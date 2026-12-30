@@ -13,10 +13,11 @@ namespace BulletSatelliteLaser {
 
 /* BulletSatelliteLaser::SatelliteLaser (class name from RTTI, with Task as its only base): the shot
  * of the weapon kinds SatelliteLaser01 and SatelliteLaser02. At the position of the parameters'
- * lock-on target it starts effect 0x28B and plays SE_SY39_HUGELASER1; once its timer, which starts
- * at 1, has been counted down by the updates' time steps, it creates a CommonBomb there for the
- * owner, plays SE_SY40_HUGELASER2, makes the pads vibrate and finishes. Without an owner or a
- * target it finishes at once (behaviour inferred). Method and member names are inferred. */
+ * lock-on target it starts COMMON_EFFECT_SPCL_BL_LASER and plays SE_SY39_HUGELASER1; once its
+ * timer, which starts at 1, has been counted down by the updates' time steps, it creates a
+ * CommonBomb there for the owner, plays SE_SY40_HUGELASER2, makes the pads vibrate and finishes.
+ * Without an owner or a target it finishes at once (behaviour inferred). Method and member names
+ * are inferred. */
 class SatelliteLaser : public Task {
   public:
     /* Weapon variant values stored in m_kind (names from SatelliteLaser01 and SatelliteLaser02;

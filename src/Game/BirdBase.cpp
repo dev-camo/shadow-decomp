@@ -12,6 +12,7 @@
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectLauncher.h"
 #include "Game/MinMax.h"
 #include "Game/AudioManager.h"
@@ -370,7 +371,8 @@ void BirdBase::ApplyDamage(float damage, const Vector3 *position, const Vector3 
     if (damage >= 1.0f) {
         /* position must be non-null (unchecked, inferred precondition): LaunchEffectAtDirection
          * takes it by reference. */
-        LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, *position, direction, 0x17, 0);
+        LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, *position, direction,
+                                COMMON_EFFECT_VEHICLE_HIT, 0);
         if (m_damageCooldown <= 0.0f) {
             m_model->ChangeState(BirdModelBase::STATE_DAMAGE);
             AddHealth(-std::floor(damage));

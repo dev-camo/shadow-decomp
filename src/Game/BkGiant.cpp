@@ -4,6 +4,7 @@
 #include "Game/BkGiant.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/EnemyCharInfo.h"
 #include "Game/EnemyEffect.h"
@@ -350,7 +351,7 @@ void BkGiant::PlayDeathEffect() {
     Matrix34 *matrix = GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId());
     if (matrix != 0) {
         PlaySound(SE_EN010_HUGEBKEXPL);
-        LaunchEnemyEffectAtMatrix(matrix, 0x23D);
+        LaunchEnemyEffectAtMatrix(matrix, COMMON_EFFECT_BKGIANT_DEAD);
     }
 }
 

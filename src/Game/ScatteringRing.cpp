@@ -6,6 +6,7 @@
  * boost::bind(&ScatteringRing::method, this, _1); their manager, invoker and copy functions come
  * from the boost headers. */
 #include "Game/ScatteringRing.h"
+#include "Game/CommonEffectId.h"
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
 #include "Game/AngleConversion.h"
@@ -145,7 +146,7 @@ void ScatteringRing::Update(float dt) {
 
             if (IsTouched(args)) {
                 AudioManager::Instance()->PlayRing();
-                PlayCommonEffect(&m_param.position, 0x8A);
+                PlayCommonEffect(&m_param.position, COMMON_EFFECT_RING_GET);
                 Finish();
                 return;
             }

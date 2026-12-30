@@ -37,10 +37,10 @@ class ChaosBlast : public Behavior {
     /* Only calls IgnoreCommandDuringChaosPower. */
     virtual void OnCommand(CharCommand *command);
     /* Runs the mode:
-     * - MODE_START launches the effect 0x25.
-     * - MODE_CHARGE accelerates the player upwards. When FLAG_CHARGED is set, it launches the
-     *   effect 0x45, starts the attack KIND_CHAOS_BLAST, shakes the camera and takes 10000 from the
-     *   dark gauge.
+     * - MODE_START launches COMMON_EFFECT_CHAOS_BLAST.
+     * - MODE_CHARGE accelerates the player upwards. When FLAG_CHARGED is set, it launches
+     *   COMMON_EFFECT_CHAOS_BLAST_B, starts the attack KIND_CHAOS_BLAST, shakes the camera and
+     *   takes 10000 from the dark gauge.
      * - MODE_BLAST lets the attack's radius grow for 1.5 seconds.
      * - MODE_END requests Fall. */
     virtual void Update(float dt);

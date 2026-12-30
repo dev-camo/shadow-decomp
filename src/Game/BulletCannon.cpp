@@ -11,6 +11,7 @@
 #include "Game/BulletUtility.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/HealingUnit.h"
 #include "Game/MetersToUnits.h"
@@ -48,11 +49,15 @@ struct CannonParams {
 CHECK_SIZEOF(CannonParams, 0xC);
 
 static CannonParams s_cannonParams[Weapon::Bullet::CannonKind::Count] = {
-    {4.0f, MetersToUnits(20.0f), 0x111},   {8.0f, MetersToUnits(30.0f), 0x10D},
-    {16.0f, MetersToUnits(30.0f), 0x11F},  {4.0f, MetersToUnits(20.0f), 0x130},
-    {8.0f, MetersToUnits(20.0f), 0x130},   {8.0f, MetersToUnits(30.0f), 0x188},
-    {99.0f, MetersToUnits(999.0f), 0x188}, {0.0f, MetersToUnits(30.0f), 0x1FD},
-    {0.0f, MetersToUnits(30.0f), 0x1FD},
+    {4.0f, MetersToUnits(20.0f), COMMON_EFFECT_GUN_GR_SMOKE},
+    {8.0f, MetersToUnits(30.0f), COMMON_EFFECT_GUN_BAZOOKA_SMOKE},
+    {16.0f, MetersToUnits(30.0f), COMMON_EFFECT_GUN_TANK_SMOKE},
+    {4.0f, MetersToUnits(20.0f), COMMON_EFFECT_BK_BL_CANNON},
+    {8.0f, MetersToUnits(20.0f), COMMON_EFFECT_BK_BL_CANNON},
+    {8.0f, MetersToUnits(30.0f), COMMON_EFFECT_EGG_BULLET_CANNON},
+    {99.0f, MetersToUnits(999.0f), COMMON_EFFECT_EGG_BULLET_CANNON},
+    {0.0f, MetersToUnits(30.0f), COMMON_EFFECT_SPCL_BL_HEALCANNON},
+    {0.0f, MetersToUnits(30.0f), COMMON_EFFECT_SPCL_BL_HEALCANNON},
 };
 
 namespace Weapon {

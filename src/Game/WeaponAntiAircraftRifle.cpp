@@ -4,6 +4,7 @@
  * order (deferred inlining emits functions last-defined first). */
 #include <cstdio>
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
@@ -29,10 +30,12 @@ class AntiAircraftRifle : public WeaponGunBase {
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     virtual void Update(float dt);
     /* Fires a bullet of the kind m_kind from the model's frame 0, plays the shot effects there
-     * (without an owner) and effect 0xDE at frame 1, and advances the shot state. */
+     * (without an owner) and COMMON_EFFECT_GUN_CARTRIDGE_C at frame 1, and advances the shot
+     * state. */
     virtual float Shoot(const Vector3 &shooterVelocity);
     /* Fires a targeted bullet of the kind m_kind from the model's frame 0, plays the shot effects
-     * there (without an owner) and effect 0xDE at frame 1, and advances the shot state. */
+     * there (without an owner) and COMMON_EFFECT_GUN_CARTRIDGE_C at frame 1, and advances the shot
+     * state. */
     virtual float Shoot(const Vector3 &shooterVelocity, const Vector3 &target);
 
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
@@ -92,7 +95,7 @@ void AntiAircraftRifle::Update(float dt) {
 float AntiAircraftRifle::Shoot(const Vector3 &shooterVelocity) {
     Bullet::Create(m_kind, MakeBulletParam(this, m_model->GetFrameMatrix(0), shooterVelocity));
     PlayShotEffects(m_model->GetFrameMatrix(0), g_noCharInfo);
-    PlayEffect(m_model->GetFrameMatrix(1), 0xDE, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(1), COMMON_EFFECT_GUN_CARTRIDGE_C, m_owner);
     AddFiredCount(1);
     return 1.0f / 6.0f;
 }
@@ -101,7 +104,7 @@ float AntiAircraftRifle::Shoot(const Vector3 &shooterVelocity, const Vector3 &ta
     Bullet::Create(m_kind,
                    MakeBulletParam(this, m_model->GetFrameMatrix(0), shooterVelocity, target));
     PlayShotEffects(m_model->GetFrameMatrix(0), g_noCharInfo);
-    PlayEffect(m_model->GetFrameMatrix(1), 0xDE, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(1), COMMON_EFFECT_GUN_CARTRIDGE_C, m_owner);
     AddFiredCount(1);
     return 1.0f / 6.0f;
 }
@@ -110,7 +113,7 @@ void AntiAircraftRifle::PlayShotEffects(const Matrix34 *matrix,
                                         const boost::weak_ptr<CharInfo> &owner) {
     Vector3 position = GetTranslation(matrix);
     AudioManager::Instance()->Play(SE_WV11_ANTIAIRCRAFT, &position, 0, SE_OPTION_POSITION, 0, 0);
-    PlayEffect(matrix, 0x158, owner);
+    PlayEffect(matrix, COMMON_EFFECT_GUN_GUN03, owner);
 }
 
 void AntiAircraftRifle::Initialize() {

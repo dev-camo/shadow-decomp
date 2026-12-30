@@ -1,18 +1,20 @@
 /* EnergyCore::SetEnergyCoreTask and EnergyCore::EnergyCoreTask (class names from RTTI; the gadget's
  * descriptor is "ENERGY_CORE"): an energy core placed as a gadget and one created at run time. Both
  * own an EnergyCore::EnergyCore (named after the class in the bound callback's RTTI string), which
- * holds a sphere probe of radius 10 around its character info and an effect (0xAD or 0xB1 by type).
- * The first player in the probe is sent the command for ITEM_HERO_GAUGE or ITEM_DARK_GAUGE (by
- * type), and the core marks itself touched; its owner then ends, the placed one after playing
- * effect 0x2A1 or 0x2A5 (by type) at its position (behaviour inferred). File name inferred from the
- * namespace. Method names marked "(name inferred)" are not original. Definitions are in reverse
- * address order (deferred inlining emits functions last-defined first).
+ * holds a sphere probe of radius 10 around its character info and an effect
+ * (COMMON_EFFECT_ECORE_HERO or COMMON_EFFECT_ECORE_DARK by type). The first player in the probe is
+ * sent the command for ITEM_HERO_GAUGE or ITEM_DARK_GAUGE (by type), and the core marks itself
+ * touched; its owner then ends, the placed one after playing COMMON_EFFECT_ECORE_HERO_GET or
+ * COMMON_EFFECT_ECORE_DARK_GET (by type) at its position (behaviour inferred). File name inferred
+ * from the namespace. Method names marked "(name inferred)" are not original. Definitions are in
+ * reverse address order (deferred inlining emits functions last-defined first).
  *
  * The probe's collision callback is a boost::function object built with
  * boost::bind(&EnergyCore::OnCollision, this, _1); its manager, invoker and copy functions come
  * from the boost headers. */
 #include "Game/EnergyCore.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetCharInfo.h"
@@ -38,7 +40,7 @@ const char *SetEnergyCoreTask::s_name = "EnergyCore::SetEnergyCoreTask";
 const char *EnergyCoreTask::s_name = "EnergyCore::EnergyCoreTask";
 
 /* The effect ids and the items of the two core types. */
-static const s32 s_effectIds[TYPE_COUNT] = {0xAD, 0xB1};
+static const s32 s_effectIds[TYPE_COUNT] = {COMMON_EFFECT_ECORE_HERO, COMMON_EFFECT_ECORE_DARK};
 static const ItemKind s_itemKinds[TYPE_COUNT] = {ITEM_HERO_GAUGE, ITEM_DARK_GAUGE};
 
 /* EnergyCore::EnergyCore (class name from the bound callback's RTTI string): the state that both
@@ -183,9 +185,9 @@ void SetEnergyCoreTask::UpdateBody(float dt) {
 
     if (m_core->IsTouched()) {
         if (m_type == TYPE_HERO) {
-            PlayCommonEffect(&m_position, 0x2A1);
+            PlayCommonEffect(&m_position, COMMON_EFFECT_ECORE_HERO_GET);
         } else {
-            PlayCommonEffect(&m_position, 0x2A5);
+            PlayCommonEffect(&m_position, COMMON_EFFECT_ECORE_DARK_GET);
         }
 
         Deactivate();

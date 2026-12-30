@@ -257,8 +257,8 @@ class HeavyDogCtrlUnit_DestroyEffect : public HeavyDogCtrlUnit {
     virtual ~HeavyDogCtrlUnit_DestroyEffect();
     virtual bool Update(float arg);
 
-    /* The effect 0x228 created by the constructor at m_position, which Update keeps at the
-     * translation of model node 4010; the destructor requests its stop. */
+    /* The COMMON_EFFECT_BOSS_END created by the constructor at m_position, which Update keeps at
+     * the translation of model node 4010; the destructor requests its stop. */
     /* 0x0C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x14 */ Vector3 m_position;
     /* 0x20 */ Vector3 m_rotation;

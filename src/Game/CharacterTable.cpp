@@ -8,6 +8,7 @@
  * 0x83D488 (pointed to by 0x7CB4E0) while "EffectLocusUSA" is at 0x80782E. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/CharacterTable.h"
+#include "Game/CommonEffectId.h"
 #include "Game/GameState.h"
 
 /* The character names, indexed like g_characterTable (name inferred from the strings and from the
@@ -20,31 +21,46 @@ static const char *s_characterNames[20] = {
 };
 
 const CharacterRecord g_characterTable[20] = {
-    {Mission::Type::None, 0.0f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 255, 255, 255},  /* --- */
-    {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 537, 538, 0, 90, 170},   /* Sonic */
-    {Mission::Type::Hero, 0.9f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 531, 532, 255, 166, 25}, /* Tails */
-    {Mission::Type::Hero, 1.0f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 533, 534, 237, 25, 58}, /* Knuckles */
-    {Mission::Type::Hero, 0.6f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 535, 536, 244, 154, 193}, /* Amy */
-    {Mission::Type::Hero, 0.9f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 541, 542, 241, 114, 172}, /* Rouge */
-    {Mission::Type::Hero, 0.8f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 543, 544, 192, 0, 0},     /* Omega */
-    {Mission::Type::Hero, 0.8f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 545, 546, 0, 128, 0},     /* Vector */
-    {Mission::Type::Hero, 1.0f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 547, 548, 0, 128, 128},   /* Espio */
-    {Mission::Type::Hero, 0.4f, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 35, 36, 255, 255, 255},   /* Maria */
-    {Mission::Type::Hero, 0.0f, 0, 0, 0, 0, 25.0f, 10.0f, 15.0f, 35, 36, 255, 255,
-     255}, /* Charmy */
-    {Mission::Type::Dark, 0.0f, 0, 0, 0, 0, 50.0f, 10.0f, 80.0f, 35, 36, 255, 255,
-     255}, /* EggMonitor */
-    {Mission::Type::Dark, 0.0f, 0, 0, 0, 0, 50.0f, 10.0f, 80.0f, 35, 36, 255, 255,
-     255},                                                                           /* DoomsEye */
-    {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 537, 538, 0, 90, 170}, /* BossSonic */
-    {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0},   /* Shadow */
-    {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0},   /* 2PYellow */
-    {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0},   /* 2PGunPink */
-    {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0},   /* 2PGunBlue */
-    {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64,
-     0}, /* 2PCannonOrange */
-    {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64,
-     0}, /* 2PCannonGreen */
+    {Mission::Type::None, 0.0f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, COMMON_EFFECT_JUMP_BALL_A,
+     COMMON_EFFECT_JUMP_BALL_B, 255, 255, 255}, /* --- */
+    {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, COMMON_EFFECT_JUMP_BALL_A_S,
+     COMMON_EFFECT_JUMP_BALL_B_S, 0, 90, 170}, /* Sonic */
+    {Mission::Type::Hero, 0.9f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, COMMON_EFFECT_JUMP_BALL_A_T,
+     COMMON_EFFECT_JUMP_BALL_B_T, 255, 166, 25}, /* Tails */
+    {Mission::Type::Hero, 1.0f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, COMMON_EFFECT_JUMP_BALL_A_K,
+     COMMON_EFFECT_JUMP_BALL_B_K, 237, 25, 58}, /* Knuckles */
+    {Mission::Type::Hero, 0.6f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, COMMON_EFFECT_JUMP_BALL_A_A,
+     COMMON_EFFECT_JUMP_BALL_B_A, 244, 154, 193}, /* Amy */
+    {Mission::Type::Hero, 0.9f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, COMMON_EFFECT_JUMP_BALL_A_R,
+     COMMON_EFFECT_JUMP_BALL_B_R, 241, 114, 172}, /* Rouge */
+    {Mission::Type::Hero, 0.8f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, COMMON_EFFECT_JUMP_BALL_A_O,
+     COMMON_EFFECT_JUMP_BALL_B_O, 192, 0, 0}, /* Omega */
+    {Mission::Type::Hero, 0.8f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, COMMON_EFFECT_JUMP_BALL_A_V,
+     COMMON_EFFECT_JUMP_BALL_B_V, 0, 128, 0}, /* Vector */
+    {Mission::Type::Hero, 1.0f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, COMMON_EFFECT_JUMP_BALL_A_E,
+     COMMON_EFFECT_JUMP_BALL_B_E, 0, 128, 128}, /* Espio */
+    {Mission::Type::Hero, 0.4f, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, COMMON_EFFECT_JUMP_BALL_A,
+     COMMON_EFFECT_JUMP_BALL_B, 255, 255, 255}, /* Maria */
+    {Mission::Type::Hero, 0.0f, 0, 0, 0, 0, 25.0f, 10.0f, 15.0f, COMMON_EFFECT_JUMP_BALL_A,
+     COMMON_EFFECT_JUMP_BALL_B, 255, 255, 255}, /* Charmy */
+    {Mission::Type::Dark, 0.0f, 0, 0, 0, 0, 50.0f, 10.0f, 80.0f, COMMON_EFFECT_JUMP_BALL_A,
+     COMMON_EFFECT_JUMP_BALL_B, 255, 255, 255}, /* EggMonitor */
+    {Mission::Type::Dark, 0.0f, 0, 0, 0, 0, 50.0f, 10.0f, 80.0f, COMMON_EFFECT_JUMP_BALL_A,
+     COMMON_EFFECT_JUMP_BALL_B, 255, 255, 255}, /* DoomsEye */
+    {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, COMMON_EFFECT_JUMP_BALL_A_S,
+     COMMON_EFFECT_JUMP_BALL_B_S, 0, 90, 170}, /* BossSonic */
+    {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, COMMON_EFFECT_JUMP_BALL_A,
+     COMMON_EFFECT_JUMP_BALL_B, 127, 64, 0}, /* Shadow */
+    {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, COMMON_EFFECT_JUMP_BALL_A,
+     COMMON_EFFECT_JUMP_BALL_B, 127, 64, 0}, /* 2PYellow */
+    {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, COMMON_EFFECT_JUMP_BALL_A,
+     COMMON_EFFECT_JUMP_BALL_B, 127, 64, 0}, /* 2PGunPink */
+    {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, COMMON_EFFECT_JUMP_BALL_A,
+     COMMON_EFFECT_JUMP_BALL_B, 127, 64, 0}, /* 2PGunBlue */
+    {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, COMMON_EFFECT_JUMP_BALL_A,
+     COMMON_EFFECT_JUMP_BALL_B, 127, 64, 0}, /* 2PCannonOrange */
+    {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, COMMON_EFFECT_JUMP_BALL_A,
+     COMMON_EFFECT_JUMP_BALL_B, 127, 64, 0}, /* 2PCannonGreen */
 };
 
 const char *GetCharacterName(int kind) {

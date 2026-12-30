@@ -9,6 +9,7 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/AngleConversion.h"
 #include "Game/Enemy.h"
@@ -164,16 +165,15 @@ void BkChibiChaos::PlaceAtRandomPosition() {
     m_charInfo->m_rotation.y = angles.y;
 }
 
-/* The chibi's update (behaviour inferred). FLAG_VACUUMED (a vacuum took it) deletes it.
- * STATE_FLOAT drifts around the owner near m_destination, kept apart from the other chibis, within
- * the owner's move range and between its two heights. FLAG_COMBINE (set by
- * BkChaos::StartCombine) moves it to STATE_COMBINE. STATE_COMBINE flies to the owner's frame
- * 0x1773 within the set data's CombineTime; on arrival the chibi is hidden, its collision and
- * target are turned off, the owner counts it in m_combinedCount and it waits in STATE_IN_BODY. In
- * STATE_IN_BODY, FLAG_RELEASE (BkChaos::ReleaseChibis) releases it at frame 0x1773 towards a new
- * point (STATE_RELEASE), from which it moves on to STATE_COMBINE once within 5 units of that
- * point. STATE_DEAD (hit, or set by BkChaos::OnDamage when the enemy dies) ends it with effect
- * 0x2D0. */
+/* The chibi's update (behaviour inferred). FLAG_VACUUMED (a vacuum took it) deletes it. STATE_FLOAT
+ * drifts around the owner near m_destination, kept apart from the other chibis, within the owner's
+ * move range and between its two heights. FLAG_COMBINE (set by BkChaos::StartCombine) moves it to
+ * STATE_COMBINE. STATE_COMBINE flies to the owner's frame 0x1773 within the set data's CombineTime;
+ * on arrival the chibi is hidden, its collision and target are turned off, the owner counts it in
+ * m_combinedCount and it waits in STATE_IN_BODY. In STATE_IN_BODY, FLAG_RELEASE
+ * (BkChaos::ReleaseChibis) releases it at frame 0x1773 towards a new point (STATE_RELEASE), from
+ * which it moves on to STATE_COMBINE once within 5 units of that point. STATE_DEAD (hit, or set by
+ * BkChaos::OnDamage when the enemy dies) ends it with COMMON_EFFECT_ACHAOS_DEAD_SM. */
 void BkChibiChaos::Update(float dt) {
     if (m_flags & FLAG_VACUUMED) {
         delete this;
@@ -288,7 +288,7 @@ void BkChibiChaos::Update(float dt) {
         }
         return;
     case STATE_DEAD:
-        LaunchEnemyEffectAtPosition(m_charInfo->m_position, 0x2D0);
+        LaunchEnemyEffectAtPosition(m_charInfo->m_position, COMMON_EFFECT_ACHAOS_DEAD_SM);
         delete this;
         return;
     }
@@ -607,7 +607,8 @@ void BkChaos::UpdateDisplay(float dt) {
     EnemyDispCommon::UpdateDisplay(dt);
     if (m_bodyScale > 0.2f) {
         if (m_bodyEffect.expired()) {
-            m_bodyEffect = LaunchEnemyEffectFollowingMatrix(GetNodeMatrix(0x1F40), 0x2AB);
+            m_bodyEffect =
+                LaunchEnemyEffectFollowingMatrix(GetNodeMatrix(0x1F40), COMMON_EFFECT_CHAOS_BUBBLE);
         }
     } else if (!m_bodyEffect.expired()) {
         m_bodyEffect.lock()->RequestStop();
@@ -678,11 +679,11 @@ bool BkChaos::OnDisplayEvent(EnemyDisplayEvent *event) {
 void BkChaos::PlayDeathEffect() {
     Matrix34 *matrix = GetNodeMatrix(0x1388);
     if (matrix != 0) {
-        LaunchEnemyEffectAtMatrix(matrix, 0x72);
+        LaunchEnemyEffectAtMatrix(matrix, COMMON_EFFECT_ROBO_DEAD);
     }
     matrix = GetNodeMatrix(0x1F40);
     if (matrix != 0) {
-        LaunchEnemyEffectAtMatrix(matrix, 0x1F3);
+        LaunchEnemyEffectAtMatrix(matrix, COMMON_EFFECT_ACHAOS_DEAD);
     }
     PlaySound(SE_EN007_MECHEXPLOSION);
 }

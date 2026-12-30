@@ -14,6 +14,7 @@
 #include "Game/ItemBox.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/CommonGadgetFile.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/GadgetCallback.h"
@@ -68,7 +69,7 @@ static const ScoreId s_scoreIds[] = {
 struct ItemBoxHitContext {
     ItemBoxHitContext() : item(ItemBox::TYPE_RING5), done(false) {}
 
-    /* 0x00 */ Vector3 position; /* where the effect 0xA9 starts */
+    /* 0x00 */ Vector3 position; /* where COMMON_EFFECT_OBJ_CRASH starts */
     /* 0x0C */ ItemBox::Type item;
     /* Set by GiveItem, which then does nothing in later calls. */
     /* 0x10 */ bool done;
@@ -80,9 +81,9 @@ CHECK_SIZEOF(ItemBoxHitContext, 0x14);
  * in with the vacuum (VacuumItemBox::OnArrived). Unless the context's done is set, sends the
  * character a Player::GetItemCommand with the item's s_itemKinds entry and a count (5, 10 or 20 for
  * TYPE_RING5, TYPE_RING10 and TYPE_RING20, 1 for the others), passes the item's s_scoreIds entry to
- * AddScore, starts the effect 0xA9 at the context's position and plays SE_SY28_ITEMBOX. A player
- * that is not on the ground is also sent a Player::HomingJumpCommand with a zero vector. Then sets
- * done. */
+ * AddScore, starts COMMON_EFFECT_OBJ_CRASH at the context's position and plays SE_SY28_ITEMBOX. A
+ * player that is not on the ground is also sent a Player::HomingJumpCommand with a zero vector.
+ * Then sets done. */
 static void GiveItem(boost::shared_ptr<CharInfo> hit, void *context) {
     ItemBoxHitContext *give = static_cast<ItemBoxHitContext *>(context);
 
@@ -99,7 +100,7 @@ static void GiveItem(boost::shared_ptr<CharInfo> hit, void *context) {
 
         SendGetItemCommand(hit, s_itemKinds[give->item], count, true);
         AddScore(hit, s_scoreIds[give->item]);
-        PlayCommonEffect(&give->position, 0xA9);
+        PlayCommonEffect(&give->position, COMMON_EFFECT_OBJ_CRASH);
         AudioManager::Instance()->Play(SE_SY28_ITEMBOX, 0, 0);
 
         if (hit->IsPlayerCharacter() && !IsPlayerOnGround(hit)) {

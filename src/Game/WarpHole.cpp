@@ -11,6 +11,7 @@
 #include "Game/WarpHole.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/DebugMissionClearCollision.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
@@ -113,7 +114,7 @@ SetWarpHole::SetWarpHole(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&SetWarpHole::OnCommand, this, _1));
     ReadOwner(m_owner);
-    m_effect = PlayCommonEffect(&m_charInfo->m_position, 0xE1);
+    m_effect = PlayCommonEffect(&m_charInfo->m_position, COMMON_EFFECT_WARP);
 
     {
         boost::shared_ptr<CharaColliBase> probe =

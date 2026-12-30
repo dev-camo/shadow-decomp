@@ -8,6 +8,7 @@
 /* GadgetTypeInfo.h comes before GunLift.h: the RTTI data of TNumEdit.h, which it includes, stands
  * before that of CharaColliBase.h at the start of the unit's .data. */
 #include "Game/GadgetTypeInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GunLift.h"
 #include "Game/AngleConversion.h"
@@ -236,7 +237,7 @@ void GunLift::StartDriving(const boost::weak_ptr<CharInfo> &character) {
     }
     m_gunParticleCtrl->PlayRefExternal(502);
 
-    m_effect = PlayCommonEffect(&m_position, 0xCC);
+    m_effect = PlayCommonEffect(&m_position, COMMON_EFFECT_CURSOR_GUN);
     AudioManager::Instance()->Play(SE_Z6055_GUNLIFT3, &m_gunInfo->m_position, 0,
                                    SE_OPTION_POSITION);
 }

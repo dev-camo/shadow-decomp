@@ -5,6 +5,7 @@
  * task classes come from RTTI and StopElectric's from a text of the North American Xbox release
  * (see the header). The other names are inferred from their use. */
 #include "Game/PlayerEffect.h"
+#include "Game/CommonEffectId.h"
 #include "Game/GroundRecord.h"
 #include "Game/PlayerJingle.h"
 #include "Game/CameraModeUser.h"
@@ -78,14 +79,22 @@ const PlayerMotion::Node s_jetNodes[4] = {
     PlayerMotion::NODE_LEFT_FOOT};
 /* The defaults that ResetPlayerGroundEffect restores in s_effects. */
 const GroundEffect s_defaultEffects[16] = {
-    {0x20, 0x56, -1, SE_Z0004_FOOTSTEP_A}, {-1, -1, -1, SE_Z0005_FOOTSTEP_B},
-    {-1, -1, -1, SE_Z0006_FOOTSTEP_C},     {0x22, 0x35, -1, SE_Z0007_FOOTSTEP_D},
-    {0x21, 0x2E, -1, SE_Z0008_FOOTSTEP_E}, {0x21, 0x2E, -1, SE_Z0009_FOOTSTEP_F},
-    {0x20, 0x32, -1, SE_Z0010_FOOTSTEP_G}, {-1, -1, -1, SE_Z0011_FOOTSTEP_H},
-    {-1, -1, -1, SE_Z0012_FOOTSTEP_I},     {0x67, 0x64, -1, SE_Z0013_FOOTSTEP_J},
-    {0x2B, 0x2F, -1, SE_Z0014_FOOTSTEP_K}, {-1, 0x59, -1, SE_Z0015_FOOTSTEP_L},
-    {-1, 0x1A6, -1, SE_Z0016_FOOTSTEP_M},  {-1, -1, -1, SE_Z0017_FOOTSTEP_N},
-    {-1, -1, -1, SE_Z0018_FOOTSTEP_O},     {-1, -1, -1, -1},
+    {COMMON_EFFECT_STEP_ROCK, COMMON_EFFECT_JET_CONCRETE, -1, SE_Z0004_FOOTSTEP_A},
+    {-1, -1, -1, SE_Z0005_FOOTSTEP_B},
+    {-1, -1, -1, SE_Z0006_FOOTSTEP_C},
+    {COMMON_EFFECT_STEP_GRASS, COMMON_EFFECT_JET_GRASS, -1, SE_Z0007_FOOTSTEP_D},
+    {COMMON_EFFECT_STEP_SAND, COMMON_EFFECT_JET_SAND, -1, SE_Z0008_FOOTSTEP_E},
+    {COMMON_EFFECT_STEP_SAND, COMMON_EFFECT_JET_SAND, -1, SE_Z0009_FOOTSTEP_F},
+    {COMMON_EFFECT_STEP_ROCK, COMMON_EFFECT_JET_ROCK, -1, SE_Z0010_FOOTSTEP_G},
+    {-1, -1, -1, SE_Z0011_FOOTSTEP_H},
+    {-1, -1, -1, SE_Z0012_FOOTSTEP_I},
+    {COMMON_EFFECT_STEP_BK, COMMON_EFFECT_JET_BK, -1, SE_Z0013_FOOTSTEP_J},
+    {COMMON_EFFECT_STEP_WATER, COMMON_EFFECT_JET_WATER, -1, SE_Z0014_FOOTSTEP_K},
+    {-1, COMMON_EFFECT_JET_WIRE, -1, SE_Z0015_FOOTSTEP_L},
+    {-1, COMMON_EFFECT_JET_TRON, -1, SE_Z0016_FOOTSTEP_M},
+    {-1, -1, -1, SE_Z0017_FOOTSTEP_N},
+    {-1, -1, -1, SE_Z0018_FOOTSTEP_O},
+    {-1, -1, -1, -1},
 };
 
 /* RangeEffect's three effects: the node at which each stands and its effect (name inferred). */
@@ -94,20 +103,29 @@ struct RangeEffectParams {
     /* 0x4 */ int effectId;
 };
 CHECK_SIZEOF(RangeEffectParams, 0x8);
-const RangeEffectParams s_rangeEffects[3] = {{PlayerMotion::NODE_LEFT_HAND_MODEL, 0x38},
-                                             {PlayerMotion::NODE_RIGHT_HAND_MODEL, 0x38},
-                                             {PlayerMotion::NODE_RIGHT_FOOT, 0x1E}};
+const RangeEffectParams s_rangeEffects[3] = {
+    {PlayerMotion::NODE_LEFT_HAND_MODEL, COMMON_EFFECT_PUNCH_EFF},
+    {PlayerMotion::NODE_RIGHT_HAND_MODEL, COMMON_EFFECT_PUNCH_EFF},
+    {PlayerMotion::NODE_RIGHT_FOOT, COMMON_EFFECT_KICK_EFF}};
 
 /* The table that the effects use, indexed by the kind of ground in the player's m_ground. */
 GroundEffect s_effects[16] = {
-    {0x20, 0x56, -1, SE_Z0004_FOOTSTEP_A}, {-1, -1, -1, SE_Z0005_FOOTSTEP_B},
-    {-1, -1, -1, SE_Z0006_FOOTSTEP_C},     {0x22, 0x35, -1, SE_Z0007_FOOTSTEP_D},
-    {0x21, 0x2E, -1, SE_Z0008_FOOTSTEP_E}, {0x21, 0x2E, -1, SE_Z0009_FOOTSTEP_F},
-    {0x20, 0x32, -1, SE_Z0010_FOOTSTEP_G}, {-1, -1, -1, SE_Z0011_FOOTSTEP_H},
-    {-1, -1, -1, SE_Z0012_FOOTSTEP_I},     {0x67, 0x64, -1, SE_Z0013_FOOTSTEP_J},
-    {0x2B, 0x2F, -1, SE_Z0014_FOOTSTEP_K}, {-1, 0x59, -1, SE_Z0015_FOOTSTEP_L},
-    {-1, 0x1A6, -1, SE_Z0016_FOOTSTEP_M},  {-1, -1, -1, SE_Z0017_FOOTSTEP_N},
-    {-1, -1, -1, SE_Z0018_FOOTSTEP_O},     {-1, -1, -1, -1},
+    {COMMON_EFFECT_STEP_ROCK, COMMON_EFFECT_JET_CONCRETE, -1, SE_Z0004_FOOTSTEP_A},
+    {-1, -1, -1, SE_Z0005_FOOTSTEP_B},
+    {-1, -1, -1, SE_Z0006_FOOTSTEP_C},
+    {COMMON_EFFECT_STEP_GRASS, COMMON_EFFECT_JET_GRASS, -1, SE_Z0007_FOOTSTEP_D},
+    {COMMON_EFFECT_STEP_SAND, COMMON_EFFECT_JET_SAND, -1, SE_Z0008_FOOTSTEP_E},
+    {COMMON_EFFECT_STEP_SAND, COMMON_EFFECT_JET_SAND, -1, SE_Z0009_FOOTSTEP_F},
+    {COMMON_EFFECT_STEP_ROCK, COMMON_EFFECT_JET_ROCK, -1, SE_Z0010_FOOTSTEP_G},
+    {-1, -1, -1, SE_Z0011_FOOTSTEP_H},
+    {-1, -1, -1, SE_Z0012_FOOTSTEP_I},
+    {COMMON_EFFECT_STEP_BK, COMMON_EFFECT_JET_BK, -1, SE_Z0013_FOOTSTEP_J},
+    {COMMON_EFFECT_STEP_WATER, COMMON_EFFECT_JET_WATER, -1, SE_Z0014_FOOTSTEP_K},
+    {-1, COMMON_EFFECT_JET_WIRE, -1, SE_Z0015_FOOTSTEP_L},
+    {-1, COMMON_EFFECT_JET_TRON, -1, SE_Z0016_FOOTSTEP_M},
+    {-1, -1, -1, SE_Z0017_FOOTSTEP_N},
+    {-1, -1, -1, SE_Z0018_FOOTSTEP_O},
+    {-1, -1, -1, -1},
 };
 
 /* The effects of s_rangeEffects. Each one follows its node as long as Show is called for it in
@@ -825,10 +843,10 @@ void Grind::Play() {
 }
 
 const AwakeParams s_awakeParams[2] = {
-    {Player::PlayerStatus::DarkAwake, 0x4B, 0x54, 0x1A, PLAYER_JINGLE_AWAKE_DARK,
-     HeroDarkGauges::DARK, HeroDarkGauges::HERO, "EFFSHADOWEVIL.DFF"},
-    {Player::PlayerStatus::HeroAwake, 0x3F, 0x49, 0x19, PLAYER_JINGLE_AWAKE_HERO,
-     HeroDarkGauges::HERO, HeroDarkGauges::DARK, "EFFSHADOWHERO.DFF"},
+    {Player::PlayerStatus::DarkAwake, COMMON_EFFECT_AWAKENING_EVIL, COMMON_EFFECT_AWOKE_EVIL, 0x1A,
+     PLAYER_JINGLE_AWAKE_DARK, HeroDarkGauges::DARK, HeroDarkGauges::HERO, "EFFSHADOWEVIL.DFF"},
+    {Player::PlayerStatus::HeroAwake, COMMON_EFFECT_AWAKENING_GOOD, COMMON_EFFECT_AWOKE_GOOD, 0x19,
+     PLAYER_JINGLE_AWAKE_HERO, HeroDarkGauges::HERO, HeroDarkGauges::DARK, "EFFSHADOWHERO.DFF"},
 };
 
 Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **slot, int type)
@@ -1311,7 +1329,7 @@ void EffectImpl::StartHeroAwake(Effect *effect) {
     new Awake(effect, m_player, &m_awake, Awake::TYPE_HERO);
 }
 
-/* Turns the screen's blur on (alpha 0x80, scale 1.05) and starts effect 0x51 (meaning unknown).
+/* Turns the screen's blur on (alpha 0x80, scale 1.05) and starts COMMON_EFFECT_CHAOS_CONTOROL.
  * StopChaosControl ends both. */
 void EffectImpl::StartChaosControl() {
     ::Effect::RW3::BlurParam parameters;
@@ -1319,8 +1337,8 @@ void EffectImpl::StartChaosControl() {
     parameters.m_alpha = 0x80;
     parameters.m_scale = 1.05f;
     EffectManagerPJS::Instance()->SetBlurParam(&parameters);
-    m_chaosControlEffect =
-        m_player->m_effect->LaunchEffectFollowingNode(PlayerMotion::NODE_PLAYER, 0x51);
+    m_chaosControlEffect = m_player->m_effect->LaunchEffectFollowingNode(
+        PlayerMotion::NODE_PLAYER, COMMON_EFFECT_CHAOS_CONTOROL);
 }
 
 void EffectImpl::StopChaosControl() {

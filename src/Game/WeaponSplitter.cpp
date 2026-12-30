@@ -2,6 +2,7 @@
  * and unnamed namespace come from the RTTI name "@unnamed@WeaponSplitter_cpp@::Splitter".
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/GadgetTypeInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
@@ -113,7 +114,7 @@ void Splitter::PlayShotEffects() {
     Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
     AudioManager::Instance()->Play(SE_WV41_LASERSPLITTER, &position, 0, SE_OPTION_POSITION, 0, 0);
-    Weapon::PlayEffect(m_model->GetFrameMatrix(0), 0x1AD, m_owner);
+    Weapon::PlayEffect(m_model->GetFrameMatrix(0), COMMON_EFFECT_BK_SHOT_SPLITTER, m_owner);
 }
 
 void Splitter::Initialize() {

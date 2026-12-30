@@ -3,6 +3,7 @@
  * functions last-defined first). */
 #include "Game/PlayerBehaviorDarkSpin.h"
 #include "Game/AngleConversion.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/MetersToUnits.h"
 #include "Game/NearZero.h"
@@ -126,7 +127,8 @@ void DarkSpin::UpdateTransform(float) {
 
 void DarkSpin::StartEffect() {
     if (m_effect.expired()) {
-        m_effect = m_player->m_effect->LaunchEffectFollowingNode(PlayerMotion::NODE_EFFECT, 0x5E);
+        m_effect = m_player->m_effect->LaunchEffectFollowingNode(PlayerMotion::NODE_EFFECT,
+                                                                 COMMON_EFFECT_DARK_SPIN_PATH);
     }
 }
 

@@ -40,9 +40,9 @@ class EnergyCoreTask : public Task {
 CHECK_SIZEOF(EnergyCoreTask, 0x48);
 
 /* EnergyCore::SetEnergyCoreTask (class name from RTTI; the gadget's descriptor is "ENERGY_CORE"):
- * the placed energy core. It reads its position, rotation and parameter from its owner and, once its
- * core has been touched, plays effect 0x2A1 or 0x2A5 (by type) at its position and finishes
- * (behaviour inferred). Member and method names are inferred. */
+ * the placed energy core. It reads its position, rotation and parameter from its owner and, once
+ * its core has been touched, plays COMMON_EFFECT_ECORE_HERO_GET or COMMON_EFFECT_ECORE_DARK_GET (by
+ * type) at its position and finishes (behaviour inferred). Member and method names are inferred. */
 class SetEnergyCoreTask : public Gadget {
   public:
     SetEnergyCoreTask(Task *parent, SetAdapter *owner);

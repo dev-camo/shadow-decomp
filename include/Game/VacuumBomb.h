@@ -16,8 +16,8 @@ class GadgetModelInfo;
  * dereferenced through object and bomb without a null check).
  *
  * The factory sets position and rotation before calling ChooseAxes() to select the axis frame used
- * by Update(), sets effect id 0x252 via SetEffect, and creates a VacuumObjectTask that retains
- * the shared_ptr<VacuumObject> (which in turn retains model).
+ * by Update(), sets COMMON_EFFECT_ENE_BULLET_A with SetEffect, and creates a VacuumObjectTask that
+ * retains the shared_ptr<VacuumObject> (which in turn retains model).
  *
  * Callers: the BAMine gadget's command handler, Bomb::OnCommand and HealingUnit::OnCommand pass
  * kind 0, 0 and 1 and release their own model pointer right after the call.

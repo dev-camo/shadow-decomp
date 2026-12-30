@@ -4,6 +4,7 @@
  * after the task's. */
 #include "Game/VehicleEffect.h"
 #include "Game/BirdBase.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectLauncher.h"
 #include "Game/TVehicleBase.h"
@@ -22,11 +23,20 @@ struct EffectIds {
 
 /* By vehicle kind (TVehicleBase::GetKind). */
 static const EffectIds s_effectIds[14] = {
-    {{-1, -1, -1}, -1},         {{-1, 0x230, 0x237}, 0x72}, {{-1, 0x230, 0x237}, 0x72},
-    {{-1, 0x230, 0x237}, 0x72}, {{-1, 0x2F3, 0x2F6}, 0x72}, {{-1, 0xD2, 0xD4}, 0x72},
-    {{-1, 0xD2, 0xD4}, 0x72},   {{-1, 0x2EA, 0x2EC}, 0x72}, {{-1, 0x2E2, 0x2E5}, 0x78},
-    {{-1, 0x2E2, 0x2E5}, 0x78}, {{-1, -1, -1}, -1},         {{-1, -1, -1}, -1},
-    {{-1, -1, -1}, -1},         {{-1, -1, -1}, -1},
+    {{-1, -1, -1}, -1},
+    {{-1, COMMON_EFFECT_CAR_SMOKE1, COMMON_EFFECT_CAR_SMOKE2}, COMMON_EFFECT_ROBO_DEAD},
+    {{-1, COMMON_EFFECT_CAR_SMOKE1, COMMON_EFFECT_CAR_SMOKE2}, COMMON_EFFECT_ROBO_DEAD},
+    {{-1, COMMON_EFFECT_CAR_SMOKE1, COMMON_EFFECT_CAR_SMOKE2}, COMMON_EFFECT_ROBO_DEAD},
+    {{-1, COMMON_EFFECT_MC_SMOKE1, COMMON_EFFECT_MC_SMOKE2}, COMMON_EFFECT_ROBO_DEAD},
+    {{-1, COMMON_EFFECT_VH_SMOKE1, COMMON_EFFECT_VH_SMOKE2}, COMMON_EFFECT_ROBO_DEAD},
+    {{-1, COMMON_EFFECT_VH_SMOKE1, COMMON_EFFECT_VH_SMOKE2}, COMMON_EFFECT_ROBO_DEAD},
+    {{-1, COMMON_EFFECT_AS_SMOKE1, COMMON_EFFECT_AS_SMOKE2}, COMMON_EFFECT_ROBO_DEAD},
+    {{-1, COMMON_EFFECT_AW_SMOKE1, COMMON_EFFECT_AW_SMOKE2}, COMMON_EFFECT_BK_DEAD},
+    {{-1, COMMON_EFFECT_AW_SMOKE1, COMMON_EFFECT_AW_SMOKE2}, COMMON_EFFECT_BK_DEAD},
+    {{-1, -1, -1}, -1},
+    {{-1, -1, -1}, -1},
+    {{-1, -1, -1}, -1},
+    {{-1, -1, -1}, -1},
 };
 
 /* The implementation behind a Vehicle::Effect (0x1C bytes; class and member names inferred, no

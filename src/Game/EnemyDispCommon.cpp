@@ -1,6 +1,7 @@
 /* EnemyDispCommon, the display component shared by the enemies (class name from RTTI); original
  * filename unknown. */
 #include "Game/EnemyDispCommon.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EnemyEffect.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectKage.h"
@@ -297,7 +298,7 @@ void EnemyDispCommon::PlayDamageEffect(const Vector3 &position, const Vector3 &d
                 AudioManager::Instance()->Play(SE_EN001_GUNDAMAGE2, &m_enemy->GetPosition(), 0,
                                                SE_OPTION_POSITION);
             }
-            LaunchEnemyEffectAtDirection(position, &angles, 0x225);
+            LaunchEnemyEffectAtDirection(position, &angles, COMMON_EFFECT_HIT_C);
         } else {
             if (static_cast<int>(2.0f * RandomFloat()) != 0) {
                 AudioManager::Instance()->Play(SE_EN002_MECHDAMAGE1, &m_enemy->GetPosition(), 0,
@@ -306,7 +307,7 @@ void EnemyDispCommon::PlayDamageEffect(const Vector3 &position, const Vector3 &d
                 AudioManager::Instance()->Play(SE_EN003_MECHDAMAGE2, &m_enemy->GetPosition(), 0,
                                                SE_OPTION_POSITION);
             }
-            LaunchEnemyEffectAtDirection(position, &angles, 0x6A);
+            LaunchEnemyEffectAtDirection(position, &angles, COMMON_EFFECT_HIT_B);
         }
         break;
     case ENEMY_GROUP_BK:
@@ -317,7 +318,7 @@ void EnemyDispCommon::PlayDamageEffect(const Vector3 &position, const Vector3 &d
             AudioManager::Instance()->Play(SE_EN005_BKDAMAGE2, &m_enemy->GetPosition(), 0,
                                            SE_OPTION_POSITION);
         }
-        LaunchEnemyEffectAtDirection(position, &angles, 0x69);
+        LaunchEnemyEffectAtDirection(position, &angles, COMMON_EFFECT_HIT_A);
         break;
     case ENEMY_GROUP_EGG:
         if (static_cast<int>(2.0f * RandomFloat()) != 0) {
@@ -327,7 +328,7 @@ void EnemyDispCommon::PlayDamageEffect(const Vector3 &position, const Vector3 &d
             AudioManager::Instance()->Play(SE_EN003_MECHDAMAGE2, &m_enemy->GetPosition(), 0,
                                            SE_OPTION_POSITION);
         }
-        LaunchEnemyEffectAtDirection(position, &angles, 0x6A);
+        LaunchEnemyEffectAtDirection(position, &angles, COMMON_EFFECT_HIT_B);
         break;
     }
 }
@@ -340,7 +341,7 @@ void EnemyDispCommon::PlayDeathEffect() {
         switch (m_enemy->m_parameter->GetGroup()) {
         case ENEMY_GROUP_GUN:
             if (m_enemy->GetKind() != ENEMY_GUN_SOLDIER) {
-                LaunchEnemyEffectAtMatrix(frame, 0x72);
+                LaunchEnemyEffectAtMatrix(frame, COMMON_EFFECT_ROBO_DEAD);
                 if (m_enemy->GetKind() == ENEMY_GUN_BIGFOOT) {
                     AudioManager::Instance()->Play(SE_EN008_HUGEMECHEXPL, &m_enemy->GetPosition(),
                                                    0, SE_OPTION_POSITION);
@@ -353,12 +354,12 @@ void EnemyDispCommon::PlayDeathEffect() {
         case ENEMY_GROUP_BK:
             AudioManager::Instance()->Play(SE_EN009_BKEXPLOSION, &m_enemy->GetPosition(), 0,
                                            SE_OPTION_POSITION);
-            LaunchEnemyEffectAtMatrix(frame, 0x78);
+            LaunchEnemyEffectAtMatrix(frame, COMMON_EFFECT_BK_DEAD);
             break;
         case ENEMY_GROUP_EGG:
             AudioManager::Instance()->Play(SE_EN007_MECHEXPLOSION, &m_enemy->GetPosition(), 0,
                                            SE_OPTION_POSITION);
-            LaunchEnemyEffectAtMatrix(frame, 0x72);
+            LaunchEnemyEffectAtMatrix(frame, COMMON_EFFECT_ROBO_DEAD);
             break;
         }
     }
@@ -368,15 +369,15 @@ void EnemyDispCommon::PlayDeathEffect() {
 void EnemyDispCommon::PlayAppearEffect() {
     Matrix34 *frame = GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId());
     if (frame) {
-        LaunchEnemyEffectAtMatrix(frame, 0xE0);
+        LaunchEnemyEffectAtMatrix(frame, COMMON_EFFECT_ENE_GEN);
     }
 }
 
-/* Skip both effect 0xE0 and its sound if the center node is missing. */
+/* Skip both COMMON_EFFECT_ENE_GEN and its sound if the center node is missing. */
 void EnemyDispCommon::PlayWarpEffect() {
     Matrix34 *frame = GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId());
     if (frame) {
-        LaunchEnemyEffectAtMatrix(frame, 0xE0);
+        LaunchEnemyEffectAtMatrix(frame, COMMON_EFFECT_ENE_GEN);
         m_enemy->PlaySound(SE_SY21_WARPOUT);
     }
 }

@@ -39,7 +39,7 @@ enum Select {
  *   looks for the ground (FindGround) and throws clones of the clumps with SetEffectCrash3D.
  * - Reads the model's data (model->m_gadgetData) unconditionally; if it is non-null and has a sound
  *   with the id modelIndex, plays it at position via AudioManager::Instance()->Play(...).
- * - Finally plays the common effect 0xB6 at position (PlayCommonEffect).
+ * - Finally plays COMMON_EFFECT_SMOKE at position (PlayCommonEffect).
  *
  * - Preconditions (unchecked in the bytes): model must be non-null (model->m_gadgetData is read
  *   without a null check even though the earlier clump lookup tests model.get() != 0), position and

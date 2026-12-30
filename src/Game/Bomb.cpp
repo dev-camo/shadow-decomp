@@ -7,6 +7,7 @@
 #include "Game/Bomb.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
@@ -334,7 +335,7 @@ BombBlast::BombBlast(Task *parent, const Vector3 *position) : Task(parent) {
 
     Vector3 direction(0.0f, 1.0f, 0.0f);
 
-    PlayCommonEffect(&m_position, &direction, 0x19);
+    PlayCommonEffect(&m_position, &direction, COMMON_EFFECT_BOMB);
     m_state = STATE_START;
     m_timer = 0.0f;
     m_radius = 0.0f;

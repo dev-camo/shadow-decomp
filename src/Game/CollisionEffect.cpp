@@ -1,4 +1,5 @@
 #include "Game/CollisionEffect.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectLauncher.h"
 #include "Game/MetersToUnits.h"
@@ -21,28 +22,44 @@ using Effect::System::EffectElement;
  * change entry 14 here and, through SetPlayerGroundEffect and ResetPlayerGroundEffect, in the
  * player's table. */
 static GroundEffect s_effects[16] = {
-    {0x20, 0x56, -1, SE_Z0004_FOOTSTEP_A}, {-1, -1, -1, SE_Z0005_FOOTSTEP_B},
-    {-1, -1, -1, SE_Z0006_FOOTSTEP_C},     {0x22, 0x35, -1, SE_Z0007_FOOTSTEP_D},
-    {0x21, 0x2E, -1, SE_Z0008_FOOTSTEP_E}, {0x21, 0x2E, -1, SE_Z0009_FOOTSTEP_F},
-    {0x20, 0x32, -1, SE_Z0010_FOOTSTEP_G}, {-1, -1, -1, SE_Z0011_FOOTSTEP_H},
-    {-1, -1, -1, SE_Z0012_FOOTSTEP_I},     {0x67, 0x64, -1, SE_Z0013_FOOTSTEP_J},
-    {0x2B, 0x2F, -1, SE_Z0014_FOOTSTEP_K}, {-1, 0x59, -1, SE_Z0015_FOOTSTEP_L},
-    {-1, 0x1A6, -1, SE_Z0016_FOOTSTEP_M},  {-1, -1, -1, SE_Z0017_FOOTSTEP_N},
-    {-1, -1, -1, SE_Z0018_FOOTSTEP_O},     {-1, -1, -1, -1},
+    {COMMON_EFFECT_STEP_ROCK, COMMON_EFFECT_JET_CONCRETE, -1, SE_Z0004_FOOTSTEP_A},
+    {-1, -1, -1, SE_Z0005_FOOTSTEP_B},
+    {-1, -1, -1, SE_Z0006_FOOTSTEP_C},
+    {COMMON_EFFECT_STEP_GRASS, COMMON_EFFECT_JET_GRASS, -1, SE_Z0007_FOOTSTEP_D},
+    {COMMON_EFFECT_STEP_SAND, COMMON_EFFECT_JET_SAND, -1, SE_Z0008_FOOTSTEP_E},
+    {COMMON_EFFECT_STEP_SAND, COMMON_EFFECT_JET_SAND, -1, SE_Z0009_FOOTSTEP_F},
+    {COMMON_EFFECT_STEP_ROCK, COMMON_EFFECT_JET_ROCK, -1, SE_Z0010_FOOTSTEP_G},
+    {-1, -1, -1, SE_Z0011_FOOTSTEP_H},
+    {-1, -1, -1, SE_Z0012_FOOTSTEP_I},
+    {COMMON_EFFECT_STEP_BK, COMMON_EFFECT_JET_BK, -1, SE_Z0013_FOOTSTEP_J},
+    {COMMON_EFFECT_STEP_WATER, COMMON_EFFECT_JET_WATER, -1, SE_Z0014_FOOTSTEP_K},
+    {-1, COMMON_EFFECT_JET_WIRE, -1, SE_Z0015_FOOTSTEP_L},
+    {-1, COMMON_EFFECT_JET_TRON, -1, SE_Z0016_FOOTSTEP_M},
+    {-1, -1, -1, SE_Z0017_FOOTSTEP_N},
+    {-1, -1, -1, SE_Z0018_FOOTSTEP_O},
+    {-1, -1, -1, -1},
 };
 
 /* The defaults that ResetStageCollisionEffect restores in s_effects. This table and s_effects
  * hold the same values as PlayerEffect.cpp's s_defaultEffects and s_effects, which suggests a
  * shared definition that is not recovered. */
 static const GroundEffect s_defaultEffects[16] = {
-    {0x20, 0x56, -1, SE_Z0004_FOOTSTEP_A}, {-1, -1, -1, SE_Z0005_FOOTSTEP_B},
-    {-1, -1, -1, SE_Z0006_FOOTSTEP_C},     {0x22, 0x35, -1, SE_Z0007_FOOTSTEP_D},
-    {0x21, 0x2E, -1, SE_Z0008_FOOTSTEP_E}, {0x21, 0x2E, -1, SE_Z0009_FOOTSTEP_F},
-    {0x20, 0x32, -1, SE_Z0010_FOOTSTEP_G}, {-1, -1, -1, SE_Z0011_FOOTSTEP_H},
-    {-1, -1, -1, SE_Z0012_FOOTSTEP_I},     {0x67, 0x64, -1, SE_Z0013_FOOTSTEP_J},
-    {0x2B, 0x2F, -1, SE_Z0014_FOOTSTEP_K}, {-1, 0x59, -1, SE_Z0015_FOOTSTEP_L},
-    {-1, 0x1A6, -1, SE_Z0016_FOOTSTEP_M},  {-1, -1, -1, SE_Z0017_FOOTSTEP_N},
-    {-1, -1, -1, SE_Z0018_FOOTSTEP_O},     {-1, -1, -1, -1},
+    {COMMON_EFFECT_STEP_ROCK, COMMON_EFFECT_JET_CONCRETE, -1, SE_Z0004_FOOTSTEP_A},
+    {-1, -1, -1, SE_Z0005_FOOTSTEP_B},
+    {-1, -1, -1, SE_Z0006_FOOTSTEP_C},
+    {COMMON_EFFECT_STEP_GRASS, COMMON_EFFECT_JET_GRASS, -1, SE_Z0007_FOOTSTEP_D},
+    {COMMON_EFFECT_STEP_SAND, COMMON_EFFECT_JET_SAND, -1, SE_Z0008_FOOTSTEP_E},
+    {COMMON_EFFECT_STEP_SAND, COMMON_EFFECT_JET_SAND, -1, SE_Z0009_FOOTSTEP_F},
+    {COMMON_EFFECT_STEP_ROCK, COMMON_EFFECT_JET_ROCK, -1, SE_Z0010_FOOTSTEP_G},
+    {-1, -1, -1, SE_Z0011_FOOTSTEP_H},
+    {-1, -1, -1, SE_Z0012_FOOTSTEP_I},
+    {COMMON_EFFECT_STEP_BK, COMMON_EFFECT_JET_BK, -1, SE_Z0013_FOOTSTEP_J},
+    {COMMON_EFFECT_STEP_WATER, COMMON_EFFECT_JET_WATER, -1, SE_Z0014_FOOTSTEP_K},
+    {-1, COMMON_EFFECT_JET_WIRE, -1, SE_Z0015_FOOTSTEP_L},
+    {-1, COMMON_EFFECT_JET_TRON, -1, SE_Z0016_FOOTSTEP_M},
+    {-1, -1, -1, SE_Z0017_FOOTSTEP_N},
+    {-1, -1, -1, SE_Z0018_FOOTSTEP_O},
+    {-1, -1, -1, -1},
 };
 
 /* The effect that entry 14 takes in the stage with the number stageNumber (struct and member names
@@ -54,16 +71,16 @@ struct StageCollisionEffect {
 CHECK_SIZEOF(StageCollisionEffect, 0x14);
 
 static StageCollisionEffect s_stageEffects[11] = {
-    {301, {0x25D, -1, -1, SE_Z0018_FOOTSTEP_O}},
-    {400, {0x268, 0x262, -1, SE_Z0018_FOOTSTEP_O}},
-    {401, {0x247, 0x24D, -1, SE_Z0018_FOOTSTEP_O}},
-    {402, {0x68, 0x61, -1, SE_Z0018_FOOTSTEP_O}},
-    {404, {0x2B, 0x2F, -1, SE_Z0018_FOOTSTEP_O}},
-    {503, {0x244, -1, -1, SE_Z0018_FOOTSTEP_O}},
-    {504, {0x24C, 0x251, -1, SE_Z0018_FOOTSTEP_O}},
-    {601, {-1, -1, 0x241, SE_Z0018_FOOTSTEP_O}},
-    {602, {-1, -1, 0x144, SE_Z0018_FOOTSTEP_O}},
-    {802, {-1, -1, 0x242, SE_Z0018_FOOTSTEP_O}},
+    {301, {COMMON_EFFECT_USER_MAT1_0301, -1, -1, SE_Z0018_FOOTSTEP_O}},
+    {400, {COMMON_EFFECT_USER_MAT1_0400, COMMON_EFFECT_USER_MAT1_0400_LP, -1, SE_Z0018_FOOTSTEP_O}},
+    {401, {COMMON_EFFECT_USER_MAT1_0401, COMMON_EFFECT_USER_MAT1_0401_LP, -1, SE_Z0018_FOOTSTEP_O}},
+    {402, {COMMON_EFFECT_STEP_0402, COMMON_EFFECT_USER0402RAIN, -1, SE_Z0018_FOOTSTEP_O}},
+    {404, {COMMON_EFFECT_STEP_WATER, COMMON_EFFECT_JET_WATER, -1, SE_Z0018_FOOTSTEP_O}},
+    {503, {COMMON_EFFECT_USER_MAT1_0503, -1, -1, SE_Z0018_FOOTSTEP_O}},
+    {504, {COMMON_EFFECT_USER_MAT1_0504, COMMON_EFFECT_USER_MAT1_0504_LP, -1, SE_Z0018_FOOTSTEP_O}},
+    {601, {-1, -1, COMMON_EFFECT_USER_MAT1_0601, SE_Z0018_FOOTSTEP_O}},
+    {602, {-1, -1, COMMON_EFFECT_USER_MAT1_0602, SE_Z0018_FOOTSTEP_O}},
+    {802, {-1, -1, COMMON_EFFECT_USER_MAT1_0802, SE_Z0018_FOOTSTEP_O}},
     {-1, {-1, -1, -1, -1}},
 };
 

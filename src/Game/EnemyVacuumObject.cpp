@@ -5,6 +5,7 @@
  * Container closely. Method and member names are inferred. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/EnemyVacuumObject.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EnemyVacuumBullet.h"
 #include "Game/EnemyRender.h"
 #include "Game/BitSet.h"
@@ -60,8 +61,8 @@ class CEnemyVacuumObject : public VacuumObject {
 };
 CHECK_SIZEOF(CEnemyVacuumObject, 0x3C);
 
-/* Creates a CEnemyVacuumObject, gives it position and rotation and effect 0x252 and starts a
- * VacuumObjectTask for it (behaviour from its body; name inferred). */
+/* Creates a CEnemyVacuumObject, gives it position, rotation and COMMON_EFFECT_ENE_BULLET_A and
+ * starts a VacuumObjectTask for it (behaviour from its body; name inferred). */
 void StartEnemyVacuumObject(VacuumCommand *command, const boost::shared_ptr<EnemyRender> &model,
                             const Vector3 *position, const Angle3 *rotation, bool absorbOnly) {
     boost::shared_ptr<VacuumObject> object =
@@ -69,7 +70,7 @@ void StartEnemyVacuumObject(VacuumCommand *command, const boost::shared_ptr<Enem
 
     object->SetPosition(position);
     object->SetRotation(rotation);
-    object->SetEffect(0x252);
+    object->SetEffect(COMMON_EFFECT_ENE_BULLET_A);
     new VacuumObjectTask(object);
 }
 

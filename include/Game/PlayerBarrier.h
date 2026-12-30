@@ -49,12 +49,13 @@ class Barrier : public Task {
      * barrier (dereferencing any non-null stored child task before clearing the pointer). */
     void ClearBarrier();
     /* Applies an item; other kinds do nothing:
-     * - ITEM_BARRIER: normal barrier (0x22E).
-     * - ITEM_HEAT_BARRIER: heat barrier (0x238, CreateBarrierHeatEffect; see
+     * - ITEM_BARRIER: normal barrier (COMMON_EFFECT_BARRIER_NORMAL).
+     * - ITEM_HEAT_BARRIER: heat barrier (COMMON_EFFECT_BARRIER_FIRE, CreateBarrierHeatEffect; see
      *   PlayerBarrierHeatEffect.h for factory preconditions).
-     * - ITEM_MAGNET_BARRIER: magnet barrier (0x231, CreateBarrierMagnetEffect; see
-     *   PlayerBarrierMagnetEffect.h for factory preconditions).
-     * - ITEM_UNBEATEN: invincibility (0x26D, 15.0f timer, PLAYER_JINGLE_INVINCIBLE). */
+     * - ITEM_MAGNET_BARRIER: magnet barrier (COMMON_EFFECT_BARRIER_THUNDER,
+     *   CreateBarrierMagnetEffect; see PlayerBarrierMagnetEffect.h for factory preconditions).
+     * - ITEM_UNBEATEN: invincibility (COMMON_EFFECT_INVINCIBLE, 15.0f timer,
+     *   PLAYER_JINGLE_INVINCIBLE). */
     void HandleItem(ItemKind item);
 
     /* 0x28 */ boost::scoped_ptr<BarrierImpl> m_impl;

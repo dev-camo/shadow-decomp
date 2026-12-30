@@ -9,6 +9,7 @@
  * header. Revisit when the header from which the original has it is found. */
 #include "Game/AllocateMemory.h"
 #include "Game/BkLarva.h"
+#include "Game/CommonEffectId.h"
 #include "Game/FrameRotationAxes.h"
 
 #include "Game/AngleConversion.h"
@@ -225,11 +226,11 @@ void BkLarva::UpdateMovement(float dt) {
     m_target->SetPosition(targetPosition);
 }
 
-/* While hidden, a DROP larva counts down and falls only when the player is in search range.
- * Once visible it lands at the generator's height and starts the same wait and move cycle as
- * a NORMAL larva. It heads towards the player when in range and picks a random direction
- * otherwise. Up to three larvae per generator play their movement sounds at once. A hit makes
- * the larva spin until its timer expires, then it explodes (effect 0x78). */
+/* While hidden, a DROP larva counts down and falls only when the player is in search range. Once
+ * visible it lands at the generator's height and starts the same wait and move cycle as a NORMAL
+ * larva. It heads towards the player when in range and picks a random direction otherwise. Up to
+ * three larvae per generator play their movement sounds at once. A hit makes the larva spin until
+ * its timer expires, then it explodes (COMMON_EFFECT_BK_DEAD). */
 void BkLarva::Update(float dt) {
     switch (m_state) {
     case STATE_HIDDEN:
@@ -320,7 +321,7 @@ void BkLarva::Update(float dt) {
                 Matrix34 matrix = ToMatrix34(modelling);
                 AudioManager::Instance()->Play(SE_EN009_BKEXPLOSION, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
-                LaunchEnemyEffectAtMatrix(&matrix, 0x78);
+                LaunchEnemyEffectAtMatrix(&matrix, COMMON_EFFECT_BK_DEAD);
             }
             Finish();
             return;
@@ -446,8 +447,8 @@ void BkLarva::OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam 
 
 /* The larva is hit: it is knocked away (away from the hit and up when the generator's up direction
  * points mostly up, along that up direction otherwise unless it points below -0.001), faces the
- * hit, plays one of two sounds and effect 0x6C, reports the kill as the VacuumCommand does and
- * enters STATE_HIT. Parameter row 9 of the enemy tables is the larva's. */
+ * hit, plays one of two sounds and COMMON_EFFECT_HIT_AA, reports the kill as the VacuumCommand does
+ * and enters STATE_HIT. Parameter row 9 of the enemy tables is the larva's. */
 void BkLarva::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
     Vector3 velocity(0.0f, 0.0f, 0.0f);
@@ -470,7 +471,7 @@ void BkLarva::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &pa
         AudioManager::Instance()->Play(SE_EN005_BKDAMAGE2, &m_charInfo->m_position, 0,
                                        SE_OPTION_POSITION);
     }
-    LaunchEnemyEffectAtDirection(param.m_point, &param.m_normal, 0x6C);
+    LaunchEnemyEffectAtDirection(param.m_point, &param.m_normal, COMMON_EFFECT_HIT_AA);
     unsigned int flags = ENEMY_COUNT_DEAD;
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
         param.m_attacker.lock();

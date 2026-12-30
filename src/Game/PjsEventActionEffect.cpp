@@ -4,6 +4,7 @@
  * TPjsEventActionFade (0x228050), and the files of a folder in alphabetical order. Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/PjsEventActionEffect.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectLauncher.h"
 #include "Game/Geometry.h"
@@ -43,11 +44,10 @@ static RwFrame *EntryEffectsCallback(RwFrame *frame, void *data);
 static bool EntryEffect(boost::weak_ptr<EffectElement> effect, RwMatrix *frameMatrix,
                         Matrix34 *matrix);
 
-/* With the names that the effects have in common/CommonEffect.one. */
 static const FrameEffectKind s_kinds[] = {
-    {25000, EFFECT_LAUNCHER_COMMON, 0x22}, /* Step_Grass */
-    {25001, EFFECT_LAUNCHER_COMMON, 0x1B}, /* BombShim */
-    {25002, EFFECT_LAUNCHER_COMMON, 0x1F}, /* Shadow_jet */
+    {25000, EFFECT_LAUNCHER_COMMON, COMMON_EFFECT_STEP_GRASS},
+    {25001, EFFECT_LAUNCHER_COMMON, COMMON_EFFECT_BOMB_SHIM},
+    {25002, EFFECT_LAUNCHER_COMMON, COMMON_EFFECT_SHADOW_JET},
 };
 
 static const int POOL_SIZE = 0x80;

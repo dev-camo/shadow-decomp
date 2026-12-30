@@ -3,6 +3,7 @@
  * emits functions last-defined first). */
 #include "Game/WalkerModel.h"
 
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectLauncher.h"
 #include "Game/TVehicleBase.h"
@@ -112,17 +113,18 @@ class WalkerModelImpl {
     /* Sets FLAG_JUMP_LAUNCH for MOTION_EVENT_ATTRIBUTE. */
     void OnMotionEvent(MotionEventArgs &args);
     /* Builds the model with the descriptor of the owner's kind, replacing any earlier one, and
-     * requests effect 0x243 on its frame 0. The effect requests (here and in StartEffects) may
-     * return empty weak pointers. A started effect keeps a pointer to the model's frame matrix and
-     * one to the scale of the owner's m_frameTime, its time-scale source. RequestStop clears the
-     * matrix source, but DestroyModel deletes the model first and requests the stops afterwards, so
-     * nothing may update the effects in between. The time-scale pointer is not cleared: the effect
-     * manager can still read it after the stop request, so that scale must outlive the effects. */
+     * requests COMMON_EFFECT_VH_ENGINE_VEHICLE on its frame 0. The effect requests (here and in
+     * StartEffects) may return empty weak pointers. A started effect keeps a pointer to the model's
+     * frame matrix and one to the scale of the owner's m_frameTime, its time-scale source.
+     * RequestStop clears the matrix source, but DestroyModel deletes the model first and requests
+     * the stops afterwards, so nothing may update the effects in between. The time-scale pointer is
+     * not cleared: the effect manager can still read it after the stop request, so that scale must
+     * outlive the effects. */
     void CreateModel();
     /* Deletes the model, then requests a stop on each effect that is still live and forgets it
      * (RequestStop clears the effect's matrix source and sets its stop-request flag). */
     void DestroyModel();
-    /* Requests effect 0x1E0 on the model's frames 4 and 5. */
+    /* Requests COMMON_EFFECT_VH_JET_VEHICLE on the model's frames 4 and 5. */
     void StartEffects();
     /* Requests a stop on each of the two frame effects that is still live and forgets it. */
     void StopEffects();
@@ -387,7 +389,8 @@ void WalkerModelImpl::CreateModel() {
     } else {
         m_model = new VehicleModel(m_owner, RESOURCE_VEHICLE, &s_cannonDesc);
     }
-    m_effect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, GetMatrix(0), 0x243,
+    m_effect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, GetMatrix(0),
+                                           COMMON_EFFECT_VH_ENGINE_VEHICLE,
                                            &m_owner->GetFrameTime()->scale);
 }
 
@@ -405,7 +408,8 @@ void WalkerModelImpl::DestroyModel() {
 
 void WalkerModelImpl::StartEffects() {
     for (int i = 0; i < 2; i++) {
-        m_effects[i] = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, GetMatrix(i + 4), 0x1E0,
+        m_effects[i] = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, GetMatrix(i + 4),
+                                                   COMMON_EFFECT_VH_JET_VEHICLE,
                                                    &m_owner->GetFrameTime()->scale);
     }
 }

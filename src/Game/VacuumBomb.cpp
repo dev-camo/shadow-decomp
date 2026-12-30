@@ -4,6 +4,7 @@
  * (deferred inlining emits functions last-defined first). */
 #include "Game/VacuumBomb.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/MinMax.h"
 #include "Game/CharCommonCommand.h"
@@ -193,7 +194,7 @@ void CreateVacuumBomb(CharCommand *command, const boost::shared_ptr<GadgetModelI
 
     object->SetPosition(position);
     object->SetRotation(rotation);
-    object->SetEffect(0x252);
+    object->SetEffect(COMMON_EFFECT_ENE_BULLET_A);
     bomb->ChooseAxes();
     new VacuumObjectTask(object);
 }

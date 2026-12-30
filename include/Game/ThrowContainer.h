@@ -45,10 +45,10 @@ void CreateThrowContainer(const boost::weak_ptr<CharInfo> &owner,
                           const Vector3 *position, const Angle3 *angles, const Vector3 *velocity,
                           const Vector3 &acceleration, float range, ScoreId scoreId);
 /* The same with an acceleration of (0, 0, 0) and a range of 600 units; afterwards it passes the
- * container (null when the allocation failed) and 0x254 to ThrowObject::StartEffect.
- * VacuumContainer::Container's Shoot calls it with the character info that pulls the container in,
- * the model, the container's parameters, two floats, the object's position and angles, its argument
- * and an id. */
+ * container (null when the allocation failed) and COMMON_EFFECT_ENE_BULLET_B to
+ * ThrowObject::StartEffect. VacuumContainer::Container's Shoot calls it with the character info
+ * that pulls the container in, the model, the container's parameters, two floats, the object's
+ * position and angles, its argument and an id. */
 void CreateThrowVacuumContainer(const boost::weak_ptr<CharInfo> &owner,
                                 const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex,
                                 Container::Select select, int value, float spin, float scale,

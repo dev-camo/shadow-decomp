@@ -4,6 +4,7 @@
  * constructor follow their first callers here. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
 #include "Game/GadgetTypeInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
@@ -110,7 +111,7 @@ void LaserRifle::PlayShotEffects() {
     Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
     AudioManager::Instance()->Play(SE_WV40_LASERIFLE, &position, 0, SE_OPTION_POSITION, 0, 0);
-    Weapon::PlayEffect(m_model->GetFrameMatrix(0), 0x1A0, m_owner);
+    Weapon::PlayEffect(m_model->GetFrameMatrix(0), COMMON_EFFECT_GUN_LASER, m_owner);
 }
 
 void LaserRifle::Initialize() {

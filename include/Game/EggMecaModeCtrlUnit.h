@@ -3,6 +3,7 @@
 
 #include "Game/BossCtrlUnit.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/CsdOneShot.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
@@ -942,7 +943,7 @@ class EggMecaModeCtrlUnit_BELOW_HALF : public EggMecaCtrlUnit {
 };
 CHECK_SIZEOF(EggMecaModeCtrlUnit_BELOW_HALF, 0x1C);
 
-/* The defeat: MOTION_DEATH with camera motion 24 and effect 0x228 at node 40. */
+/* The defeat: MOTION_DEATH with camera motion 24. */
 class EggMecaModeCtrlUnit_DEATH : public EggMecaCtrlUnit {
   public:
     EggMecaModeCtrlUnit_DEATH(EggMecaVarParam *param)
@@ -970,9 +971,12 @@ class EggMecaModeCtrlUnit_DEATH : public EggMecaCtrlUnit {
             MessageManager::Instance()->EntryMessage(0xD6, 0, 0, 0);
             break;
         }
+        //! @bug COMMON_EFFECT_BOSS_END is an effect of the common file, but this asks the file of
+        //! the boss (enemy/boss/Boss0310.one), which has no number above 32. So nothing is created,
+        //! and m_effect stays empty.
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
             boost::shared_ptr<Effect::System::EffectLaunchInfo>(m_eggMecaParam->m_effectLaunchInfo),
-            0x228);
+            COMMON_EFFECT_BOSS_END);
 
         boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());
         if (effect) {

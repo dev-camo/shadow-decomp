@@ -3,6 +3,7 @@
  * emits functions last-defined first). */
 #include "Game/PlayerBehaviorSpinDash.h"
 #include "Game/CharCommand.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
@@ -58,8 +59,8 @@ void SpinDash::Initialize(Type::Id, const InitializeArgs &) {
     m_mode = MODE_CROUCH;
     m_released = false;
     m_sound = m_player->m_sound->PlayLoopSound(0xC, this);
-    m_effect = m_player->m_effect->LaunchEffectAtRotation(&m_player->m_position,
-                                                          &m_player->m_rotation, 0x31F);
+    m_effect = m_player->m_effect->LaunchEffectAtRotation(
+        &m_player->m_position, &m_player->m_rotation, COMMON_EFFECT_SPINDASH);
 }
 
 void SpinDash::Finalize(Type::Id) {

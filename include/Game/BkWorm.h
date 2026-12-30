@@ -110,8 +110,7 @@ class BkWormBase : public EnemyWalkerCommon {
      * g_zeroVector (name inferred). */
     void ShootBullet(Matrix34 *frame, const boost::shared_ptr<Weapon::LockonTarget> &target,
                      Weapon::Kind::Id kind);
-    /* Both holes have the effect 0x83, called "wormhole" in COMMONEFFECT.EFD. The method and field
-     * names are inferred. */
+    /* Both holes have COMMON_EFFECT_WORMHOLE. The method and field names are inferred. */
     void StopHoleEffect(Hole hole);
     /* Requests a stop for the hole's live effect, if there is one, before starting its
      * replacement. */
@@ -131,8 +130,8 @@ class BkWormBase : public EnemyWalkerCommon {
     static const char *s_name;
 
     /* 0x270 */ BkWormSetData m_setData;
-    /* "Worm_Breath" (0x6D) follows frame 0xBBF. UpdateDisplay requests a stop while
-     * the worm is hidden. Otherwise it starts the effect if none is live. */
+    /* COMMON_EFFECT_WORM_BREATH follows frame 0xBBF. UpdateDisplay requests a stop while the worm
+     * is hidden. Otherwise it starts the effect if none is live. */
     /* 0x298 */ boost::weak_ptr<Effect::System::EffectElement> m_breathEffect;
     /* 0x2A0 */ boost::weak_ptr<Effect::System::EffectElement> m_holeEffects[HOLE_COUNT];
     /* Countdown to SE_EN041_BKWORMVOICE1. Starts at a random 8-12 and resets in the same

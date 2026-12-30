@@ -4,6 +4,7 @@
 #include "Game/BkWingLarge.h"
 #include "Game/AttackKind.h"
 #include "Game/AttackObject.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/EnemyDispCommon.h"
 #include "Game/EnemyEffect.h"
@@ -118,7 +119,8 @@ BkWingLargeAirCutter::BkWingLargeAirCutter(const FlyingObjectParams &params,
         m_effectAngles.x = m_rotation.x;
         m_effectAngles.y = m_rotation.y;
         m_effectAngles.z = m_rotation.z;
-        m_effect = LaunchEnemyEffectFollowingTransform(&m_position, &m_effectAngles, 0x7B);
+        m_effect = LaunchEnemyEffectFollowingTransform(&m_position, &m_effectAngles,
+                                                       COMMON_EFFECT_BKWINGCUTTER);
     }
 }
 
@@ -127,7 +129,7 @@ BkWingLargeAirCutter::~BkWingLargeAirCutter() {
     if (effect) {
         effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
         // The trail follows these angles. The last effect uses them as a direction.
-        LaunchEnemyEffectAtDirection(m_position, &m_effectAngles, 0x7F);
+        LaunchEnemyEffectAtDirection(m_position, &m_effectAngles, COMMON_EFFECT_BKWINGCUTTER_B);
     }
 }
 

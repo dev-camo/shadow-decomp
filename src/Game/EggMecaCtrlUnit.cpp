@@ -8,6 +8,7 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/EggMecaCtrlUnit.h"
@@ -157,8 +158,8 @@ bool EggMecaCtrlUnit_AttackCallback::Update(float arg) {
 }
 
 /* While the variables' m_invincible is set the hit is blocked. Otherwise it gets
- * ATTACK_RESULT_DAMAGED: a damage effect unit and effect 0x225 at the hit position are created, the
- * health in m_hp drops by the attack's damage but not below 0, m_totalDamage gains the
+ * ATTACK_RESULT_DAMAGED: a damage effect unit and COMMON_EFFECT_HIT_C at the hit position are
+ * created, the health in m_hp drops by the attack's damage but not below 0, m_totalDamage gains the
  * damage, and the damage times m_params.heroGaugePerDamage is added to the hero gauge. The
  * requested mode (m_nextMode) becomes MODE_DEATH when the health is used up, MODE_BELOW_HALF when
  * it falls below half of m_fullHp, and MODE_GET_ATK for a homing attack (behaviour from the body;
@@ -172,7 +173,7 @@ void EggMecaCtrlUnit_AttackCallback::OnDamage(AttackCallbackParam &param) {
 
     m_eggMecaParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_eggMecaParam));
     Vector3 effectVector(g_zeroVector);
-    LaunchEnemyEffectAtDirection(param.m_point, &effectVector, 0x225);
+    LaunchEnemyEffectAtDirection(param.m_point, &effectVector, COMMON_EFFECT_HIT_C);
 
     float previousHealth = m_eggMecaParam->m_hp;
     m_eggMecaParam->m_hp = previousHealth - param.m_damage;

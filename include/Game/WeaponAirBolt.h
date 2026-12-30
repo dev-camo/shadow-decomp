@@ -23,9 +23,9 @@ class AirBolt : public WeaponLockonBase {
     /* Ends the effect of the lock-on at once. */
     virtual ~AirBolt();
     /* The targets are searched from the last matrix, within the range of the bullet. While the
-     * weapon locks on, the effect 0x21B follows m_effectMatrix, which is that matrix turned by 180
-     * degrees. Afterwards the effect is asked to stop, but it keeps the pointer to m_effectMatrix,
-     * unlike after RequestStop, so the weapon must exist until it has ended. */
+     * weapon locks on, COMMON_EFFECT_AIRBOLT_CURSOL follows m_effectMatrix, which is that matrix
+     * turned by 180 degrees. Afterwards the effect is asked to stop, but it keeps the pointer to
+     * m_effectMatrix, unlike after RequestStop, so the weapon must exist until it has ended. */
     virtual void Update(float dt);
     virtual void OnLockon();
     /* Shoots from the matrix shotIndex. Returns 0.25. */

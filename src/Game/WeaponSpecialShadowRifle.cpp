@@ -6,6 +6,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
+#include "Game/CommonEffectId.h"
 #include "Game/SoundId.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponGunBase.h"
@@ -115,7 +116,7 @@ void ShadowRifle::PlayShotEffects() {
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(SE_SY48_SHADOWGUN, &position, 0, SE_OPTION_POSITION, 0, 0);
-    Weapon::PlayEffect(m_model->GetFrameMatrix(0), 0x27D, m_owner);
+    Weapon::PlayEffect(m_model->GetFrameMatrix(0), COMMON_EFFECT_SPCL_SHADOW_SHOT, m_owner);
 }
 
 } // namespace

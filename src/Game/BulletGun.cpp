@@ -8,6 +8,7 @@
 #include "Game/BulletUtility.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/MetersToUnits.h"
 #include "Game/WeaponEffect.h"
@@ -108,33 +109,33 @@ void BulletGun::Cleanup() {
 void BulletGun::OnHit(const BulletHit &hit) {
     switch (m_hitKind) {
     case HitKind::Gun:
-        PlayEffect(hit.m_position, hit.m_normal, 0xD7, m_owner);
-        PlayEffect(hit.m_position, hit.m_normal, 0xD8, m_owner);
+        PlayEffect(hit.m_position, hit.m_normal, COMMON_EFFECT_GUN_HIT_A, m_owner);
+        PlayEffect(hit.m_position, hit.m_normal, COMMON_EFFECT_GUN_HIT_B, m_owner);
         PlayMark(MarkKind::Gun, hit);
         break;
     case HitKind::LightShot:
-        PlayEffect(hit.m_position, hit.m_normal, 0xDD, m_owner);
+        PlayEffect(hit.m_position, hit.m_normal, COMMON_EFFECT_BK_HIT_A, m_owner);
         PlayMark(MarkKind::Bk, hit);
         break;
     case HitKind::GunBattery:
-        PlayEffect(hit.m_position, hit.m_normal, 0xD7, m_owner);
-        PlayEffect(hit.m_position, hit.m_normal, 0xD8, m_owner);
+        PlayEffect(hit.m_position, hit.m_normal, COMMON_EFFECT_GUN_HIT_A, m_owner);
+        PlayEffect(hit.m_position, hit.m_normal, COMMON_EFFECT_GUN_HIT_B, m_owner);
         PlayMark(MarkKind::Gun, hit);
         break;
     case HitKind::BKBattery:
         CannonBomb::Create(this, CannonKind::BKBattery, m_attack);
         break;
     case HitKind::HeavyShot:
-        PlayEffect(hit.m_position, hit.m_normal, 0x286, m_owner);
+        PlayEffect(hit.m_position, hit.m_normal, COMMON_EFFECT_BK_HIT_B, m_owner);
         break;
     case HitKind::Katana01:
-        PlayEffect(hit.m_position, hit.m_normal, 0x2FE, m_owner);
+        PlayEffect(hit.m_position, hit.m_normal, COMMON_EFFECT_SPCL_HIT_KATANA, m_owner);
         break;
     case HitKind::Katana02:
-        PlayEffect(hit.m_position, hit.m_normal, 0x305, m_owner);
+        PlayEffect(hit.m_position, hit.m_normal, COMMON_EFFECT_SPCL_HIT_KATANA_LV2, m_owner);
         break;
     case HitKind::ShadowRifle:
-        PlayEffect(hit.m_position, hit.m_normal, 0x279, m_owner);
+        PlayEffect(hit.m_position, hit.m_normal, COMMON_EFFECT_SPCL_HIT_SHADOW, m_owner);
         PlayMark(MarkKind::Gun, hit);
         break;
     }
@@ -187,65 +188,68 @@ void BulletGun::UpdateEffect() {
 }
 
 static void CreateHandGunBullet(const BulletParam &params) {
-    new BulletGun(params, 0xE2, 2.0f, g_handGunBulletDescription.range, s_speed, HitKind::Gun);
+    new BulletGun(params, COMMON_EFFECT_GUN_BULLET_GUN00, 2.0f, g_handGunBulletDescription.range,
+                  s_speed, HitKind::Gun);
 }
 
 static void CreateSubMachineGunBullet(const BulletParam &params) {
-    new BulletGun(params, 0x1C3, 2.0f, g_subMachineGunBulletDescription.range, s_speed,
-                  HitKind::Gun);
+    new BulletGun(params, COMMON_EFFECT_GUN_BULLET_GUN01, 2.0f,
+                  g_subMachineGunBulletDescription.range, s_speed, HitKind::Gun);
 }
 
 static void CreateAutoRifleBullet(const BulletParam &params) {
-    new BulletGun(params, 0xE6, 4.0f, g_autoRifleBulletDescription.range, s_speed, HitKind::Gun);
+    new BulletGun(params, COMMON_EFFECT_GUN_BULLET_GUN02, 4.0f, g_autoRifleBulletDescription.range,
+                  s_speed, HitKind::Gun);
 }
 
 static void CreateAntiAircraftRifleBullet(const BulletParam &params) {
-    new BulletGun(params, 0xE6, 6.0f, g_antiAircraftRifleBulletDescription.range, s_speed,
-                  HitKind::Gun);
+    new BulletGun(params, COMMON_EFFECT_GUN_BULLET_GUN02, 6.0f,
+                  g_antiAircraftRifleBulletDescription.range, s_speed, HitKind::Gun);
 }
 
 static void CreateEggGunBullet(const BulletParam &params) {
-    new BulletGun(params, 0x185, 2.0f, g_eggGunBulletDescription.range, s_speed, HitKind::Gun);
+    new BulletGun(params, COMMON_EFFECT_EGG_BULLET_GUN, 2.0f, g_eggGunBulletDescription.range,
+                  s_speed, HitKind::Gun);
 }
 
 static void CreateLightShotBullet(const BulletParam &params) {
-    new BulletGun(params, 0xEA, 2.0f, g_lightShotBulletDescription.range, s_speed,
-                  HitKind::LightShot);
+    new BulletGun(params, COMMON_EFFECT_BK_BULLET_A, 2.0f, g_lightShotBulletDescription.range,
+                  s_speed, HitKind::LightShot);
 }
 
 static void CreateFlashShotBullet(const BulletParam &params) {
-    new BulletGun(params, 0xEA, 2.0f, g_flashShotBulletDescription.range, s_speed,
-                  HitKind::LightShot);
+    new BulletGun(params, COMMON_EFFECT_BK_BULLET_A, 2.0f, g_flashShotBulletDescription.range,
+                  s_speed, HitKind::LightShot);
 }
 
 static void CreateHeavyShotBullet(const BulletParam &params) {
-    new BulletGun(params, 0x282, 5.0f, g_heavyShotBulletDescription.range, s_speed,
-                  HitKind::LightShot);
+    new BulletGun(params, COMMON_EFFECT_BK_BULLET_B, 5.0f, g_heavyShotBulletDescription.range,
+                  s_speed, HitKind::LightShot);
 }
 
 static void CreateGunBatteryBullet(const BulletParam &params) {
-    new BulletGun(params, 0xE6, 6.0f, g_gunBatteryBulletDescription.range, s_speed,
-                  HitKind::GunBattery);
+    new BulletGun(params, COMMON_EFFECT_GUN_BULLET_GUN02, 6.0f, g_gunBatteryBulletDescription.range,
+                  s_speed, HitKind::GunBattery);
 }
 
 static void CreateBKBatteryBullet(const BulletParam &params) {
-    new BulletGun(params, 0x130, 8.0f, g_bkBatteryBulletDescription.range, s_speed,
-                  HitKind::BKBattery);
+    new BulletGun(params, COMMON_EFFECT_BK_BL_CANNON, 8.0f, g_bkBatteryBulletDescription.range,
+                  s_speed, HitKind::BKBattery);
 }
 
 static void CreateKatana01Bullet(const BulletParam &params) {
-    new BulletGun(params, 0x1FA, 4.0f, g_katana01BulletDescription.range, s_speed,
-                  HitKind::Katana01);
+    new BulletGun(params, COMMON_EFFECT_SPCL_BL_KATANA, 4.0f, g_katana01BulletDescription.range,
+                  s_speed, HitKind::Katana01);
 }
 
 static void CreateKatana02Bullet(const BulletParam &params) {
-    new BulletGun(params, 0x2FA, 8.0f, g_katana02BulletDescription.range, s_speed,
-                  HitKind::Katana02);
+    new BulletGun(params, COMMON_EFFECT_SPCL_BL_KATANA_LV2, 8.0f, g_katana02BulletDescription.range,
+                  s_speed, HitKind::Katana02);
 }
 
 static void CreateShadowRifleBullet(const BulletParam &params) {
-    new BulletGun(params, 0x277, 32.0f, g_shadowRifleBulletDescription.range, s_speed,
-                  HitKind::ShadowRifle);
+    new BulletGun(params, COMMON_EFFECT_SPCL_BL_SHADOW, 32.0f, g_shadowRifleBulletDescription.range,
+                  s_speed, HitKind::ShadowRifle);
 }
 
 BulletHit BulletGun::EstimateHit(const BulletParam &params, float range, float speed, float time) {

@@ -66,9 +66,9 @@ class SecretDoor : public Gadget {
     /* Walks the model's parts (GadgetModelInfo::ForAllParts) and removes from its world the clump
      * of each part whose word at 0x8 is nonzero and whose clump is in a world, until count clumps
      * have been removed or the parts run out. With showEffect, each removal whose clump has a frame
-     * also starts effect 0x296 at the frame's world matrix and plays SE_SY24_UNLOCK (name inferred;
-     * the int and bool parameter types are inferred from the word and byte stores of the
-     * context). */
+     * also starts COMMON_EFFECT_SECRET_DOOR_UNLOCK at the frame's world matrix and plays
+     * SE_SY24_UNLOCK (name inferred; the int and bool parameter types are inferred from the word
+     * and byte stores of the context). */
     void RemoveLocks(int count, bool showEffect);
 
     static const char *s_name;

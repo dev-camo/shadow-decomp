@@ -4,6 +4,7 @@
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include <cstdio>
 #include "Game/GadgetTypeInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
@@ -114,7 +115,7 @@ void HeavyShot::PlayShotEffects() {
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(SE_WV18_HEAVYSHOT, &position, 0, SE_OPTION_POSITION, 0, 0);
-    PlayEffect(m_model->GetFrameMatrix(0), 0x287, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(0), COMMON_EFFECT_BK_GUN03, m_owner);
 }
 
 void HeavyShot::Initialize() {

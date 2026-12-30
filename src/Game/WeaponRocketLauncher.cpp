@@ -5,6 +5,7 @@
  * functions last-defined first). */
 #include <cstdio>
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
@@ -157,12 +158,12 @@ void RocketLauncher::PlayShotEffects(Kind::Id kind, const Matrix34 *matrix,
     (void)kind;
     Vector3 position = GetTranslation(matrix);
     AudioManager::Instance()->Play(SE_WV30_GUNLOFIRE, &position, 0, SE_OPTION_POSITION);
-    PlayEffect(matrix, 0x166, owner);
+    PlayEffect(matrix, COMMON_EFFECT_GUN_MSL_A, owner);
 }
 
 void RocketLauncher::PlayBackblastEffects() {
     m_model->SetMotion(0);
-    PlayEffect(m_model->GetFrameMatrix(0), 0x169, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(0), COMMON_EFFECT_GUN_MSL_B, m_owner);
 }
 
 void RocketLauncher::Initialize4() {

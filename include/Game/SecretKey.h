@@ -15,15 +15,15 @@
 namespace SecretKey {
 
 /* SecretKey::SecretKey (class name from RTTI; the gadget's descriptor is "SECRETKEY"): a key with
- * the model of SECRETKEY.BIN, effect 0x8D at its position and a Target. Construction and a reset
- * set STATE_RESET. UpdateBody first updates the model, which can run the collision callback, and
- * then reads the state. The callback sets STATE_TAKEN whenever a player touches the key, whatever
- * the state was. In STATE_RESET the key finishes if its id is already in the file's key list and
- * otherwise moves to STATE_WAITING. In STATE_TAKEN it passes its id to AddKey (stored only when the
- * list has a free entry), requests SE_SY23_GETKEY from AudioManager::Play, whose result is not
- * checked, and finishes. A touch that the model update of the first update after construction or a
- * reset reports therefore takes the STATE_TAKEN path without the list check (behaviour inferred).
- * Method and member names are inferred. */
+ * the model of SECRETKEY.BIN, COMMON_EFFECT_TWINKLE_A at its position and a Target. Construction
+ * and a reset set STATE_RESET. UpdateBody first updates the model, which can run the collision
+ * callback, and then reads the state. The callback sets STATE_TAKEN whenever a player touches the
+ * key, whatever the state was. In STATE_RESET the key finishes if its id is already in the file's
+ * key list and otherwise moves to STATE_WAITING. In STATE_TAKEN it passes its id to AddKey (stored
+ * only when the list has a free entry), requests SE_SY23_GETKEY from AudioManager::Play, whose
+ * result is not checked, and finishes. A touch that the model update of the first update after
+ * construction or a reset reports therefore takes the STATE_TAKEN path without the list check
+ * (behaviour inferred). Method and member names are inferred. */
 class SecretKey : public Gadget {
   public:
     /* The values of m_state (names inferred). An enumeration: the PS2 release (SLUS-21261) keeps
@@ -64,7 +64,8 @@ class SecretKey : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ State m_state;
-    /* 0x44 */ boost::weak_ptr<Effect::System::EffectElement> m_effect; /* effect 0x8D */
+    /* COMMON_EFFECT_TWINKLE_A */
+    /* 0x44 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* The owner's com id (SetAdapter::GetComId), which is the key's id in the key list (name
      * inferred). */
     /* 0x4C */ s32 m_keyId;

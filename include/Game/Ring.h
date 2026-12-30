@@ -182,7 +182,7 @@ class Ring : public Gadget {
     /* Collects each ring whose probe is touched by a player or NPC that takes items (IsTouched): in
      * ghost mode (GHOST_ON) the ring gets FLAG_GHOST, Suspend(1.0f) and the target flag word 8;
      * otherwise its probe and target are released, FLAG_PRESENT is cleared and PlayCommonEffect
-     * plays the common effect 0x8A at its position (name inferred). */
+     * plays COMMON_EFFECT_RING_GET at its position (name inferred). */
     void CollectTouchedRings();
     /* Moves each ring's target and probe to the ring's position (name inferred). */
     void UpdatePositions();

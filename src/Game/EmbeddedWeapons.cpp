@@ -5,6 +5,7 @@
  * non-virtual methods are inferred. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
 #include "Game/EffectElement.h"
+#include "Game/CommonEffectId.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerShadow.h"
@@ -47,7 +48,8 @@ class AutoRifle : public Weapon::WeaponGunBase {
     virtual float Shoot(const Vector3 &shooterVelocity);
     virtual float Shoot(const Vector3 &shooterVelocity, const Vector3 &target);
 
-    /* Plays SE_WV10_AUTORIFLE and effect 0x152 at muzzle and effect 0xD0 at second. */
+    /* Plays SE_WV10_AUTORIFLE and COMMON_EFFECT_GUN_GUN02 at muzzle and
+     * COMMON_EFFECT_GUN_CARTRIDGE_B at second. */
     void PlayShotEffects(Matrix34 *muzzle, Matrix34 *second);
 
     /* 0x3C */ boost::weak_ptr<Player::PlayerBase> m_player;
@@ -77,7 +79,7 @@ class Bazooka : public Weapon::WeaponCannonBase {
     /* Empty: Shoot plays the effects itself. */
     virtual void PlayShotEffects();
 
-    /* Plays SE_WV21_BAZOOKA and effect 0xF7 at muzzle. */
+    /* Plays SE_WV21_BAZOOKA and COMMON_EFFECT_GUN_BAZOOKA at muzzle. */
     void PlayShotEffects(Matrix34 *muzzle);
 
     /* 0x3C */ boost::weak_ptr<Player::PlayerBase> m_player;
@@ -129,8 +131,8 @@ float AutoRifle::Shoot(const Vector3 &shooterVelocity, const Vector3 &target) {
 void AutoRifle::PlayShotEffects(Matrix34 *muzzle, Matrix34 *second) {
     Vector3 position = GetTranslation(muzzle);
     AudioManager::Instance()->Play(SE_WV10_AUTORIFLE, &position, 0, SE_OPTION_POSITION);
-    Weapon::PlayEffect(muzzle, 0x152, m_owner);
-    Weapon::PlayEffect(second, 0xD0, m_owner);
+    Weapon::PlayEffect(muzzle, COMMON_EFFECT_GUN_GUN02, m_owner);
+    Weapon::PlayEffect(second, COMMON_EFFECT_GUN_CARTRIDGE_B, m_owner);
 }
 
 } // namespace EmbeddedGun
@@ -177,7 +179,7 @@ void Bazooka::PlayShotEffects() {}
 void Bazooka::PlayShotEffects(Matrix34 *muzzle) {
     Vector3 position = GetTranslation(muzzle);
     AudioManager::Instance()->Play(SE_WV21_BAZOOKA, &position, 0, SE_OPTION_POSITION);
-    Weapon::PlayEffect(muzzle, 0xF7, m_owner);
+    Weapon::PlayEffect(muzzle, COMMON_EFFECT_GUN_BAZOOKA, m_owner);
 }
 
 } // namespace EmbeddedBazooka

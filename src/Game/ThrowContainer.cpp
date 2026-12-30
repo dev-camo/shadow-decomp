@@ -5,6 +5,7 @@
  * emits functions last-defined first). */
 #include "Game/ThrowContainer.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/ThrowObject.h"
@@ -140,7 +141,7 @@ void CreateThrowVacuumContainer(const boost::weak_ptr<CharInfo> &owner,
         owner, model, modelIndex, select, value, spin, scale, &position, angles, velocity,
         s_noAcceleration, s_vacuumedRange, scoreId);
 
-    container->StartEffect(0x254);
+    container->StartEffect(COMMON_EFFECT_ENE_BULLET_B);
 }
 
 void CreateThrowContainer(const boost::weak_ptr<CharInfo> &owner,

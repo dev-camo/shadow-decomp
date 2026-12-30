@@ -96,9 +96,9 @@ class Walker : public TVehicleBase {
      * below itself: with a damage of 4 straight down and its own speed. Any other hit is cancelled,
      * and so is one on an attack object that is still in m_hitList. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Damage below 1 has no effect. Otherwise effect 0x17 starts at position, which must not be
-     * null. Unless m_damageTimer still runs from the last time, the walker also loses the health,
-     * goes to STATE_DAMAGE and gives the driver, if there is one, a vibration. */
+    /* Damage below 1 has no effect. Otherwise COMMON_EFFECT_VEHICLE_HIT starts at position, which
+     * must not be null. Unless m_damageTimer still runs from the last time, the walker also loses
+     * the health, goes to STATE_DAMAGE and gives the driver, if there is one, a vibration. */
     void ApplyDamage(float damage, const Vector3 *position, const Vector3 *direction);
     /* The CharaColliMove callback: moves and turns the walker with the surface that it stands on.
      * The sweep of that movement ignores the surface's own collision object. args.m_owner must hold

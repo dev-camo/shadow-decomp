@@ -3,6 +3,7 @@
  * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/BulletSatelliteLaser.h"
 #include "Game/CommonBomb.h"
+#include "Game/CommonEffectId.h"
 #include "Game/LockonTarget.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Target.h"
@@ -38,7 +39,7 @@ SatelliteLaser::SatelliteLaser(const Weapon::Bullet::BulletParam &params, int ki
 
     m_position = target->GetClosestPoint(&owner->m_position);
 
-    m_effect = Weapon::CreateEffect(0x28B, owner);
+    m_effect = Weapon::CreateEffect(COMMON_EFFECT_SPCL_BL_LASER, owner);
     if (!m_effect.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock();
 

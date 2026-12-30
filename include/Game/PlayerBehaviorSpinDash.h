@@ -34,7 +34,7 @@ class SpinDash : public Behavior {
     /* Always true. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Stops the player, plays STATE_SPIN (blend 5.0f) and starts the sound (0xC) and the effect
-     * (0x31F) of the charge. */
+     * (COMMON_EFFECT_SPINDASH) of the charge. */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Also gives the collision sphere its size back, and ends the attack, the sound and the
      * effect. */

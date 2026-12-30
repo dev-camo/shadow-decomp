@@ -5,6 +5,7 @@
 #include "Game/AdjustAngle.h"
 #include "Game/AngleConversion.h"
 #include "Game/CameraUtility.h"
+#include "Game/CommonEffectId.h"
 #include "Game/ScreenMode.h"
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
@@ -433,7 +434,7 @@ void EnemyBaseAI::OnCommand(CharCommand &command) {
         Matrix34 *matrix =
             m_enemy->m_display->GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId());
         if (matrix != 0) {
-            LaunchEnemyEffectAtMatrix(matrix, 0x2AA);
+            LaunchEnemyEffectAtMatrix(matrix, COMMON_EFFECT_HEALSPHERE_GET);
             m_enemy->PlaySound(SE_SY47_HEALCANNON3);
         }
         if (!m_enemy->m_status->GetStatusFlags()->Test(EnemyStatFunc::BIT_RECOVERING) &&

@@ -4,6 +4,7 @@
  * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include <cstdio>
 #include "Game/GadgetTypeInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
@@ -122,8 +123,8 @@ void AntiTankMissile::PlayShotEffects() {
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(SE_WV30_GUNLOFIRE, &position, 0, SE_OPTION_POSITION, 0, 0);
-    PlayEffect(m_model->GetFrameMatrix(2), 0x166, m_owner);
-    PlayEffect(m_model->GetFrameMatrix(0), 0x169, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(2), COMMON_EFFECT_GUN_MSL_A, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(0), COMMON_EFFECT_GUN_MSL_B, m_owner);
 }
 
 WeaponBase *AntiTankMissile::Create(const boost::weak_ptr<CharInfo> &owner) {

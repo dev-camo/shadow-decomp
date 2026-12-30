@@ -4,6 +4,7 @@
  * emits functions last-defined first). */
 #include "Game/VacuumContainer.h"
 #include "Game/AngleConversion.h"
+#include "Game/CommonEffectId.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/MinMax.h"
 #include "Game/BitSet.h"
@@ -156,7 +157,7 @@ void CreateVacuumContainer(VacuumCommand *command, const boost::shared_ptr<Gadge
 
     object->SetPosition(position);
     object->SetRotation(rotation);
-    object->SetEffect(0x252);
+    object->SetEffect(COMMON_EFFECT_ENE_BULLET_A);
     container->ChooseAxes();
     new VacuumObjectTask(object);
 }

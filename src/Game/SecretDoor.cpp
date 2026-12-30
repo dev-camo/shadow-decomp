@@ -3,6 +3,7 @@
  * first). */
 #include "Game/SecretDoor.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
@@ -46,8 +47,8 @@ CHECK_SIZEOF(RemoveLocksContext, 0x8);
  * null, which ends the walk, so the walk stops at the part after the removal that brought the count
  * to 0 (or when the parts run out). Otherwise, for a part whose word at 0x8 is nonzero and whose
  * clump is in a world, it removes the clump from that world and lowers the count; with showEffect
- * and when the clump has a frame, it also starts effect 0x296 at the frame's world matrix and plays
- * SE_SY24_UNLOCK in between. It returns the part to go on with the walk. */
+ * and when the clump has a frame, it also starts COMMON_EFFECT_SECRET_DOOR_UNLOCK at the frame's
+ * world matrix and plays SE_SY24_UNLOCK in between. It returns the part to go on with the walk. */
 static GadgetModelPart *RemoveLockPart(GadgetModelPart *part, void *userData) {
     RemoveLocksContext *context = static_cast<RemoveLocksContext *>(userData);
 
@@ -78,7 +79,7 @@ static GadgetModelPart *RemoveLockPart(GadgetModelPart *part, void *userData) {
                         matrix.values[2][2] = ltm->at.z;
                         matrix.values[2][3] = ltm->pos.z;
 
-                        PlayCommonEffect(&matrix, 0x296);
+                        PlayCommonEffect(&matrix, COMMON_EFFECT_SECRET_DOOR_UNLOCK);
                         AudioManager::Instance()->Play(SE_SY24_UNLOCK, 0, 0);
                     }
                 }

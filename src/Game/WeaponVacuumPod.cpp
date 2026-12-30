@@ -8,6 +8,7 @@
 #include <cstdio>
 
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
@@ -218,7 +219,7 @@ const Matrix34 *VacuumPod::GetMuzzleMatrix() {
 }
 
 void VacuumPod::StartEffect() {
-    m_effect = PlayEffectFollowing(m_model->GetFrameMatrix(0), 0x13E, m_owner);
+    m_effect = PlayEffectFollowing(m_model->GetFrameMatrix(0), COMMON_EFFECT_BK_VACUUM_A, m_owner);
     if (m_hidden && !m_effect.expired()) {
         m_effect.lock()->SetFlags(Effect::System::ELEMENT_HIDDEN);
     }
@@ -233,7 +234,7 @@ void VacuumPod::StopEffect() {
 
 void VacuumPod::PlayShootEffects() {
     m_model->SetMotion(1);
-    PlayEffect(m_model->GetFrameMatrix(0), 0x141, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(0), COMMON_EFFECT_BK_VACUUM_B, m_owner);
     AudioManager::Instance()->Play(SE_WV39_VPSHOT, &m_muzzlePos, 0, SE_OPTION_POSITION);
 }
 

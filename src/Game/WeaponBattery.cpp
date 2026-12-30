@@ -4,6 +4,7 @@
  * WeaponBazooka.cpp (0x2639A0). Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/MetersToUnits.h"
+#include "Game/CommonEffectId.h"
 #include "Game/Weapon.h"
 #include "Game/CharInfo.h"
 #include "Game/AudioManager.h"
@@ -15,12 +16,14 @@
  * North American Xbox release, 0x2639A0 and 0x263A40). */
 void PlayGunBatteryShotEffectsAt(const Matrix34 *matrix) {
     AudioManager::Instance()->Play(SE_WV11_ANTIAIRCRAFT, 0, 0);
-    Weapon::PlayEffect(matrix, 0x18C, boost::weak_ptr<CharInfo>(g_noCharInfo));
+    Weapon::PlayEffect(matrix, COMMON_EFFECT_GUN_BATTERY_FIRE,
+                       boost::weak_ptr<CharInfo>(g_noCharInfo));
 }
 
 void PlayBKBatteryShotEffectsAt(const Matrix34 *matrix) {
     AudioManager::Instance()->Play(SE_WV27_BIGBARREL, 0, 0);
-    Weapon::PlayEffect(matrix, 0x192, boost::weak_ptr<CharInfo>(g_noCharInfo));
+    Weapon::PlayEffect(matrix, COMMON_EFFECT_BK_BATTERY_FIRE,
+                       boost::weak_ptr<CharInfo>(g_noCharInfo));
 }
 
 Weapon::Description g_gunBatteryDescription = {

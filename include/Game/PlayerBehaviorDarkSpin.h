@@ -69,7 +69,7 @@ class DarkSpin : public Behavior {
     bool MoveAlongPath(float dt);
     /* Takes the player's position and rotation from its place on the path. */
     void UpdateTransform(float dt);
-    /* Starts the effect 0x5E at NODE_EFFECT, unless it exists already. */
+    /* Starts COMMON_EFFECT_DARK_SPIN_PATH at NODE_EFFECT, unless it exists already. */
     void StartEffect();
     void StopEffect();
 

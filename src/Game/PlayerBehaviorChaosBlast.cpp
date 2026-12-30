@@ -2,6 +2,7 @@
  * from the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/PlayerBehaviorChaosBlast.h"
+#include "Game/CommonEffectId.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerBehaviorChaosControl.h"
 #include "Game/PlayerCharaColli.h"
@@ -81,14 +82,14 @@ void ChaosBlast::Update(float dt) {
     switch (m_mode) {
     case MODE_START:
         m_player->m_effect->LaunchEffectAtDirection(&m_player->m_position, &m_player->m_velocity,
-                                                    0x25);
+                                                    COMMON_EFFECT_CHAOS_BLAST);
         m_mode = MODE_CHARGE;
         break;
     case MODE_CHARGE:
         if (m_flags.Test(FLAG_CHARGED)) {
             m_player->m_velocity.Clear();
-            m_player->m_effect->LaunchEffectAtDirection(&m_player->m_position,
-                                                        &m_player->m_velocity, 0x45);
+            m_player->m_effect->LaunchEffectAtDirection(
+                &m_player->m_position, &m_player->m_velocity, COMMON_EFFECT_CHAOS_BLAST_B);
             m_player->m_status.Set(PlayerStatus::BehaviorAttack);
             m_player->m_attack->Start(Attack::KIND_CHAOS_BLAST);
             m_radius = s_minRadius;

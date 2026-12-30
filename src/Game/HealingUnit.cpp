@@ -8,6 +8,7 @@
 #include "Game/HealingUnit.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
@@ -290,11 +291,11 @@ HealingBlast::HealingBlast(Task *parent, const boost::weak_ptr<CharInfo> &owner,
     switch (type) {
     case TYPE_LEVEL1:
         radius = 20.0f;
-        effectId = 0xC5;
+        effectId = COMMON_EFFECT_HEALSPHERE;
         break;
     case TYPE_LEVEL2:
         radius = 40.0f;
-        effectId = 0x2DA;
+        effectId = COMMON_EFFECT_HEALSPHERELV2;
         break;
     }
 

@@ -11,6 +11,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/CommonGadgetFile.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetCallback.h"
@@ -54,7 +55,7 @@ const char *Balloon::s_name = "Balloon";
 struct BalloonHitContext {
     BalloonHitContext() : item(BalloonParams::ITEM_RING5), done(false) {}
 
-    /* 0x00 */ Vector3 position; /* where the effect 0xA9 starts */
+    /* 0x00 */ Vector3 position; /* where COMMON_EFFECT_OBJ_CRASH starts */
     /* 0x0C */ BalloonParams::Item item;
     /* Set by GiveItem, which then does nothing in later calls. */
     /* 0x10 */ bool done;
@@ -65,7 +66,7 @@ CHECK_SIZEOF(BalloonHitContext, 0x14);
  * the balloon, also called directly for the character that attacks it (OnDamage) or draws it in
  * with the vacuum (VacuumBalloon::OnArrived). Unless the context's done is set, sends the character
  * a Player::GetItemCommand with the item's s_itemKinds entry and a count (5, 10 or 20 for
- * ITEM_RING5, ITEM_RING10 and ITEM_RING20, 1 for the others), starts the effect 0xA9 at the
+ * ITEM_RING5, ITEM_RING10 and ITEM_RING20, 1 for the others), starts COMMON_EFFECT_OBJ_CRASH at the
  * context's position, plays SE_SY29_BALLOON and sets done. */
 static void GiveItem(boost::shared_ptr<CharInfo> hit, void *context) {
     BalloonHitContext *give = static_cast<BalloonHitContext *>(context);
@@ -82,7 +83,7 @@ static void GiveItem(boost::shared_ptr<CharInfo> hit, void *context) {
         }
 
         SendGetItemCommand(hit, s_itemKinds[give->item], count, true);
-        PlayCommonEffect(&give->position, 0xA9);
+        PlayCommonEffect(&give->position, COMMON_EFFECT_OBJ_CRASH);
         AudioManager::Instance()->Play(SE_SY29_BALLOON, 0, 0);
 
         give->done = true;

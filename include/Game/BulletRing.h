@@ -39,7 +39,7 @@ class Ring : public BulletBase {
     /* Returns motion with its position moved by velocity * dt (name inferred). */
     Weapon::Bullet::BulletPosition AdvanceMotion(const Weapon::Bullet::BulletPosition &motion,
                                                  float dt);
-    /* Launches the hit effect (id 0x126) along the negated normalised velocity (name inferred). */
+    /* Launches COMMON_EFFECT_HIT_BKRING along the negated normalised velocity (name inferred). */
     void PlayHitEffect();
     /* Launches the flight effect effectId and stores its weak reference in m_effect (name
      * inferred). */

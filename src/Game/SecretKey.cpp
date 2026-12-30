@@ -7,6 +7,7 @@
  * from the boost headers. */
 #include "Game/SecretKey.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/CommonGadgetFile.h"
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
@@ -62,7 +63,7 @@ SecretKey::SecretKey(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_model->EnableMotionYMove();
     m_model->EnableMotionLoop("mtn");
     m_model->RequestMotion(0);
-    m_effect = PlayCommonEffect(&m_charInfo->m_position, 0x8D);
+    m_effect = PlayCommonEffect(&m_charInfo->m_position, COMMON_EFFECT_TWINKLE_A);
     m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), Target::Status::Vacuum);
     ReadOwner(m_owner);
     UpdateModelMatrix();
