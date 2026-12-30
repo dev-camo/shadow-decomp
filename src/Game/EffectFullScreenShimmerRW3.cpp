@@ -503,19 +503,36 @@ EffectShimmerRW3::EffectShimmerRW3(System::EffectShimmerDefinition *definition,
     }
     switch (m_parameters->type) {
     case System::EFFECT_SHIMMER_WAVE:
-        // The original adds one byte, although Update writes one additional float.
+        //! @bug Each allocation request and m_size increment uses sizeof(float) * m_divisions[i]
+        //! + 1, three bytes short of the (m_divisions[i] + 1) float arrays written by Update and
+        //! read by Render (the 16-byte aligned game heap rounds both sizes to the same block, so
+        //! this is a short request and m_size accounting error). Builds without SHADOW_MATCHING
+        //! request and account for sizeof(float) * (m_divisions[i] + 1).
+#ifdef SHADOW_MATCHING
         m_offsetsX = static_cast<float *>(system->Allocate(sizeof(float) * m_divisions[0] + 1));
+#else
+        m_offsetsX = static_cast<float *>(system->Allocate(sizeof(float) * (m_divisions[0] + 1)));
+#endif
         if (m_offsetsX == 0) {
             m_flags &= ~System::ELEMENT_ACTIVE;
             return;
         }
+#ifdef SHADOW_MATCHING
         m_size += sizeof(float) * m_divisions[0] + 1;
         m_offsetsY = static_cast<float *>(system->Allocate(sizeof(float) * m_divisions[1] + 1));
+#else
+        m_size += sizeof(float) * (m_divisions[0] + 1);
+        m_offsetsY = static_cast<float *>(system->Allocate(sizeof(float) * (m_divisions[1] + 1)));
+#endif
         if (m_offsetsY == 0) {
             m_flags &= ~System::ELEMENT_ACTIVE;
             return;
         }
+#ifdef SHADOW_MATCHING
         m_size += sizeof(float) * m_divisions[1] + 1;
+#else
+        m_size += sizeof(float) * (m_divisions[1] + 1);
+#endif
         break;
     }
 }

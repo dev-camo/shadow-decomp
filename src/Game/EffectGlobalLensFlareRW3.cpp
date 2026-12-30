@@ -113,9 +113,18 @@ void GlobalLensFlare::SetItems(RwTexDictionary *dictionary, GlobalLensFlareItem 
     m_items = items;
     m_dictionary = dictionary;
     if (m_dictionary == 0 || m_items == 0) {
-        // The original clears the count but leaves both deleted array pointers unchanged.
+        //! @bug When resetting an instance that already allocated its arrays, the original clears
+        //! m_count without zeroing m_vertices or m_textures, so ~GlobalLensFlare() deletes both
+        //! again and an enabled Update() passes the m_vertices == 0 check with m_count == 0.
+        //! Normal loading (EffectDrawGlobalLensFlareTask::Update) starts with both pointers null
+        //! and stops calling SetGlobalLensFlareItems once m_txd is non-null. Builds without
+        //! SHADOW_MATCHING clear both pointers.
         delete[] m_vertices;
         delete[] m_textures;
+#ifndef SHADOW_MATCHING
+        m_vertices = 0;
+        m_textures = 0;
+#endif
         m_count = 0;
     } else {
         m_count = count;
