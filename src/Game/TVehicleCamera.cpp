@@ -51,8 +51,9 @@ void TVehicleCamera::OnSwitchOff(CameraModeUser::SwitchEventArgs &args) {
     (void)args;
 }
 
-/* The share of the remaining way that the camera moves on each update (placeholder name). */
-static float lbl_805E8528 = 0.025f;
+/* Weight of the target point in the blend with the previous camera position (name inferred).
+ * OnUpdate applies it after the first update, before normalizing the direction from the car. */
+static float s_followWeight = 0.025f;
 
 void TVehicleCamera::OnUpdate(CameraModeUser::UpdateEventArgs &args) {
     (void)args;
@@ -69,7 +70,7 @@ void TVehicleCamera::OnUpdate(CameraModeUser::UpdateEventArgs &args) {
         /* The original assigns the sum to a declared vector (the assignment at 0x801B788C)
          * where it copy-constructs the other two. */
         Vector3 moved;
-        moved = target * lbl_805E8528 + m_cameraPosition * (1.0f - lbl_805E8528);
+        moved = target * s_followWeight + m_cameraPosition * (1.0f - s_followWeight);
         /* Vector3::Normalized returns the zero vector for a direction shorter than 1e-6, which puts
          * the camera on the position itself. */
         Vector3 direction(moved - *m_target.m_position);
