@@ -2,6 +2,7 @@
  * classes. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/DevilDoomCtrlUnit.h"
+#include "Game/BossEffectId.h"
 #include "Game/CommonEffectId.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MotionUtility.h"
@@ -304,7 +305,8 @@ DevilDoomCtrlUnit_AdjustEye::DevilDoomCtrlUnit_AdjustEye(DevilDoomVarParam *para
     stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x403, DispatchMotionCallback, &m_callback);
     stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x3F9, DispatchMotionCallback, &m_callback);
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo), 0x37);
+        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo),
+        DEVIL_DOOM_EFFECT_DEVILEYE);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         effect->SetMatrixSource(&m_effectMatrix);
@@ -524,14 +526,16 @@ DevilDoomCtrlUnit_FireBreath::DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *pa
     m_effectMatrix.Translate(0.0f, 0.0f, 50.0f);
 
     m_tipEffect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo), 0xB);
+        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo),
+        DEVIL_DOOM_EFFECT_DEVILFIRE_A);
     boost::shared_ptr<EffectElement> effect = m_tipEffect.lock();
     if (effect) {
         effect->SetMatrixSource(&m_effectMatrix);
         effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
     }
     m_baseEffect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo), 0xF);
+        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo),
+        DEVIL_DOOM_EFFECT_DEVILFIRE_C);
     effect = m_baseEffect.lock();
     if (effect) {
         effect->SetMatrixSource(&m_matrix);
@@ -604,7 +608,8 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
     boost::shared_ptr<EffectElement> effect;
     while (m_segmentCount < count) {
         m_segmentEffects[m_segmentCount] = Effect::PJS::EffectManagerPJS::Instance()->Create(
-            boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo), 0xD);
+            boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo),
+            DEVIL_DOOM_EFFECT_DEVILFIRE_B);
         effect = m_segmentEffects[m_segmentCount].lock();
         if (effect) {
             effect->SetMatrixSource(&m_segmentMatrices[m_segmentCount]);
@@ -613,7 +618,7 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
         effect =
             Effect::PJS::EffectManagerPJS::Instance()
                 ->Create(boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo),
-                         0x26)
+                         DEVIL_DOOM_EFFECT_DEVILFIRE_D)
                 .lock();
         if (effect) {
             Matrix34 matrix(m_effectMatrix);
@@ -811,7 +816,7 @@ bool DevilDoomCtrlUnit_WingControl::Update(float arg) {
             } else if (!m_devilDoomParam->m_fadeOut && !effect) {
                 m_effects[i] = Effect::PJS::EffectManagerPJS::Instance()->Create(
                     boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo),
-                    0x2B);
+                    DEVIL_DOOM_EFFECT_WINGDAMAGE);
                 effect = m_effects[i].lock();
                 if (effect) {
                     effect->SetMatrixSource(&m_matrices[i]);
@@ -955,7 +960,8 @@ void DevilDoomCtrlUnit_WingControl::OnDamage(AttackCallbackParam &param) {
 
         boost::weak_ptr<EffectElement> effectWeak =
             Effect::PJS::EffectManagerPJS::Instance()->Create(
-                boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo), 0x1F);
+                boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo),
+                DEVIL_DOOM_EFFECT_DEVIL_BARRIER);
         boost::shared_ptr<EffectElement> effect = effectWeak.lock();
         if (effect) {
             effect->SetBaseMatrix(matrix);

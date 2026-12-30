@@ -2,6 +2,7 @@
  * the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/DiablonPartsHead.h"
+#include "Game/BossEffectId.h"
 #include "Game/CharInfo.h"
 #include "Game/DiablonEffect.h"
 
@@ -20,8 +21,8 @@ Head::Head(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix3
            Matrix34 *targetMatrix)
     : ModelBase(parent, "Head", diablon, &s_modelDesc, matrix), m_targetMatrix(targetMatrix) {
     Matrix34 *rootMatrix = GetRootMatrix();
-    m_headEffect = diablon->m_effect->RequestEffect(rootMatrix, 0xC);
-    m_chargeEffectId = 0x1E;
+    m_headEffect = diablon->m_effect->RequestEffect(rootMatrix, DIABLON_EFFECT_BEAMER_C);
+    m_chargeEffectId = DIABLON_EFFECT_EFGUNLBEYE;
     m_chargeEffect = diablon->m_effect->RequestEffect(rootMatrix, m_chargeEffectId);
     m_target = Target::Create(boost::weak_ptr<CharInfo>(diablon),
                               Target::Status::Homing | Target::Status::Weapon |
@@ -48,9 +49,9 @@ Head::~Head() {
 void Head::Update(float dt) {
     ModelBase::Update(dt);
 
-    s32 chargeEffectId = 0x1E;
+    s32 chargeEffectId = DIABLON_EFFECT_EFGUNLBEYE;
     if (m_diablon->m_chargeLevel >= 5) {
-        chargeEffectId = 0x30;
+        chargeEffectId = DIABLON_EFFECT_EFGUNLBEYE_MAX;
     }
     if (m_chargeEffectId != chargeEffectId) {
         if (!m_chargeEffect.expired()) {

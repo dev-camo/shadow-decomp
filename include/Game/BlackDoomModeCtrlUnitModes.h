@@ -2,6 +2,7 @@
 #define GAME_BLACKDOOMMODECTRLUNITMODES_H
 
 #include "Game/BlackDoomModeCtrlUnit.h"
+#include "Game/BossEffectId.h"
 #include "Game/CsdOneShot.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
@@ -179,7 +180,7 @@ class BlackDoomModeCtrlUnit_ATK_DISK : public BlackDoomCtrlUnit {
             m_effects[i] = Effect::PJS::EffectManagerPJS::Instance()->Create(
                 boost::shared_ptr<Effect::System::EffectLaunchInfo>(
                     m_blackDoomParam->m_effectLaunchInfo),
-                6);
+                BLACK_DOOM_EFFECT_BLACK_HOLE);
             effect = m_effects[i].lock();
             if (effect) {
                 effect->SetTranslationSource(&m_hands[i]);
@@ -319,7 +320,7 @@ class BlackDoomModeCtrlUnit_ATK_BOOMERANG : public BlackDoomCtrlUnit {
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
             boost::shared_ptr<Effect::System::EffectLaunchInfo>(
                 m_blackDoomParam->m_effectLaunchInfo),
-            30);
+            BLACK_DOOM_EFFECT_AT_PRE_BOOMERANG);
         boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock();
         if (effect) {
             m_effectPosition = m_blackDoomParam->m_charInfo->m_position;

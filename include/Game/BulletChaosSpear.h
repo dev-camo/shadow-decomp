@@ -54,13 +54,14 @@ class ChaosSpear : public BulletBase {
     void UpdateEffectMatrix();
     /* When the effect has not expired, requests its stop and releases it (name inferred). */
     void StopEffect();
-    /* Sets m_effectScale (1 for a full charge, otherwise 1 + m_charge), requests the effect with
-     * id 10 for a full charge, otherwise 3, stores the returned weak reference (which can be
-     * empty) in m_effect and calls UpdateEffectMatrix, which updates the matrix only while that
-     * reference locks (name inferred). */
+    /* Sets m_effectScale (1 for a full charge, otherwise 1 + m_charge), requests
+     * SUPER_SHADOW_EFFECT_CHAOS_SPEAR_MAX for a full charge, otherwise
+     * SUPER_SHADOW_EFFECT_CHAOS_SPEAR, stores the returned weak reference (which can be empty) in
+     * m_effect and calls UpdateEffectMatrix, which updates the matrix only while that reference
+     * locks (name inferred). */
     void StartEffect();
-    /* Requests an effect at the hit's position along its normal (id 0x13 for a full charge,
-     * otherwise 0x2AB) and does not keep it (name inferred). */
+    /* Requests an effect at the hit's position along its normal (SUPER_SHADOW_EFFECT_CSHIT_MAX for
+     * a full charge, otherwise SUPER_SHADOW_EFFECT_CSHIT) and does not keep it (name inferred). */
     void PlayHitEffect(const BulletHit &hit);
 
     /* 0x3C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;

@@ -4,6 +4,7 @@
 #include "Game/AdjustAngle.h"
 #include "Game/AngleConversion.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/BossEffectId.h"
 #include "Game/CameraModeFixLookChar.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
@@ -489,7 +490,8 @@ void EggMecaCtrlUnit_DispEye::OnMotionNode(_stMtnCallbackParam &param) {
         effect->SetBaseMatrix(matrix);
     } else {
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-            boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->m_effectLaunchInfo), 0x1A);
+            boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->m_effectLaunchInfo),
+            EGG_MECA_EFFECT_EGGEYE);
         boost::shared_ptr<EffectElement> created = m_effect.lock();
         if (created) {
             created->SetBaseMatrix(matrix);
@@ -650,7 +652,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
                                     &m_acceleration, 0.0f, g_gameState.frameTime.character.time);
                     m_effect0 = Effect::PJS::EffectManagerPJS::Instance()->Create(
                         boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->m_effectLaunchInfo),
-                        0x11);
+                        EGG_MECA_EFFECT_TOGEBALL);
                     boost::shared_ptr<EffectElement> effect = m_effect0.lock();
                     if (effect) {
                         effect->SetBasePosition(m_eggMecaParam->m_ironBallPosition);
@@ -658,7 +660,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
                     }
                     m_effect1 = Effect::PJS::EffectManagerPJS::Instance()->Create(
                         boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->m_effectLaunchInfo),
-                        0xD);
+                        EGG_MECA_EFFECT_EGGSHOOT);
                     effect = m_effect1.lock();
                     if (effect) {
                         Matrix34 matrix;
@@ -738,8 +740,8 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
                         g_gameState.frameTime.character.time);
         if (m_eggMecaParam->m_ironBallPosition.y <= 0.0f) {
             m_eggMecaParam->m_ironBallPosition.y = 0.0f;
-            m_eggMecaParam->m_ctrlUnits->PushBack(
-                boost::shared_ptr<BossCtrlUnit>(new EggMecaCtrlUnit_ShockWave(m_eggMecaParam, 7)));
+            m_eggMecaParam->m_ctrlUnits->PushBack(boost::shared_ptr<BossCtrlUnit>(
+                new EggMecaCtrlUnit_ShockWave(m_eggMecaParam, EGG_MECA_EFFECT_EGGSHOCKWAVE_B)));
             m_eggMecaParam->m_ironBallState = STATE_VANISH;
             m_time = m_eggMecaParam->m_params.ironBallFadeTime;
             boost::shared_ptr<EffectElement> effect(m_effect0.lock());
@@ -985,7 +987,8 @@ void EggMecaCtrlUnit_Laser::UpdateBeam(bool attack) {
         m_started = 1;
         if (attack) {
             m_hitEffect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-                boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->m_effectLaunchInfo), 0x17);
+                boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->m_effectLaunchInfo),
+                EGG_MECA_EFFECT_BEAM_HIT);
             if (blocked) {
                 boost::shared_ptr<EffectElement> effect(m_hitEffect.lock());
                 UpdateHitEffect(effect, false);
@@ -1043,7 +1046,8 @@ bool EggMecaCtrlUnit_Laser::Update(float arg) {
                 break;
             case STATE_CHARGE:
                 m_beamEffect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-                    boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->m_effectLaunchInfo), 0x14);
+                    boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->m_effectLaunchInfo),
+                    EGG_MECA_EFFECT_BEAM);
                 AimAtTarget();
                 m_sweepAngle = 0.0f;
                 UpdateBeamEffect();
@@ -1110,7 +1114,8 @@ EggMecaCtrlUnit_Bomb::EggMecaCtrlUnit_Bomb(EggMecaVarParam *param, Vector3 cente
     m_distance = m_eggMecaParam->m_params.bombStartDistance;
     UpdatePosition();
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->m_effectLaunchInfo), 0x1D);
+        boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->m_effectLaunchInfo),
+        EGG_MECA_EFFECT_EGGBALL);
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
     if (effect) {
         effect->SetBasePosition(m_position);
@@ -1284,7 +1289,8 @@ void EggMecaCtrlUnit_RollUpper::OnMotionNode(_stMtnCallbackParam &param) {
         effect->SetBaseMatrix(matrix);
     } else {
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-            boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->m_effectLaunchInfo), 0x1B);
+            boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->m_effectLaunchInfo),
+            EGG_MECA_EFFECT_EGGLIGHT);
         boost::shared_ptr<EffectElement> created = m_effect.lock();
         if (created) {
             created->SetBaseMatrix(matrix);
@@ -1359,7 +1365,7 @@ EggMecaCtrlUnit_ShockWave::EggMecaCtrlUnit_ShockWave(EggMecaVarParam *param, int
         g_noOwner, g_zeroVector);
     m_probe->SetWantsHitInfo(true);
     m_position = position;
-    m_half = effectIndex == 7;
+    m_half = effectIndex == EGG_MECA_EFFECT_EGGSHOCKWAVE_B;
 
     if (m_probe) {
         boost::weak_ptr<CharaColliAttack> attackWeak(

@@ -1,6 +1,7 @@
 /* BlackDoomCtrlUnit_AlterEgo (class name from RTTI). */
 #include "Game/BlackDoomCtrlUnit.h"
 #include "Game/BlackDoomVarParam.h"
+#include "Game/BossEffectId.h"
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
@@ -192,7 +193,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                 m_effects[i] = Effect::PJS::EffectManagerPJS::Instance()->Create(
                     boost::shared_ptr<Effect::System::EffectLaunchInfo>(
                         m_blackDoomParam->m_effectLaunchInfo),
-                    6);
+                    BLACK_DOOM_EFFECT_BLACK_HOLE);
                 effect = m_effects[i].lock();
                 if (effect) {
                     effect->SetTranslationSource(&m_points[i]);
@@ -290,7 +291,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                     boost::shared_ptr<EffectElement> effect;
                     m_effects[point] = Effect::PJS::EffectManagerPJS::Instance()->Create(
                         boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo),
-                        6);
+                        BLACK_DOOM_EFFECT_BLACK_HOLE);
                     effect = m_effects[point].lock();
                     if (effect) {
                         effect->SetTranslationSource(&m_points[point]);
@@ -343,7 +344,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             m_effects[0] = Effect::PJS::EffectManagerPJS::Instance()->Create(
                 boost::shared_ptr<Effect::System::EffectLaunchInfo>(
                     m_blackDoomParam->m_effectLaunchInfo),
-                30);
+                BLACK_DOOM_EFFECT_AT_PRE_BOOMERANG);
             boost::shared_ptr<EffectElement> effect = m_effects[0].lock();
             if (effect) {
                 Vector3 position(m_blackDoomParam->m_alterEgos[m_slot].m_position);

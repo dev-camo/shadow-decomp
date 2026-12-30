@@ -3,6 +3,7 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/BulletHoming.h"
+#include "Game/BossEffectId.h"
 #include "Game/BulletUtility.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
@@ -70,7 +71,7 @@ static const HomingParams s_homingParams[Weapon::Bullet::HomingKind::Count] = {
      4.0f, SE_WV31_EXPLOSION05, 1},
     {RESOURCE_GUN_BIGFOOT, 0x6, EFFECT_LAUNCHER_COMMON, COMMON_EFFECT_GUN_ROCKET_FIRE, 4.0f,
      SE_WV34_EXPLOSION05, 1},
-    {-1, -1, EFFECT_LAUNCHER_BOSS, 0, 4.0f, SE_WV31_EXPLOSION05, 1},
+    {-1, -1, EFFECT_LAUNCHER_BOSS, EGG_LAST_MECH_EFFECT_EGGMISSILE, 4.0f, SE_WV31_EXPLOSION05, 1},
 };
 
 /* The speed of a bullet, how fast it turns towards its target (in degrees per second) and how fast

@@ -2,6 +2,7 @@
  * the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/DiablonPartsCharge.h"
+#include "Game/BossEffectId.h"
 #include "Game/DiablonEffect.h"
 #include "Game/MessageManager.h"
 #include "Game/AudioManager.h"
@@ -13,7 +14,8 @@ namespace Parts {
 
 /* The id of the level effect for each charge level (0 to 5); -1 shows none. The original keeps the
  * table in .data, so it is not const. */
-static s32 s_levelEffectIds[6] = {-1, -1, -1, 0x21, 0x21, 0x54};
+static s32 s_levelEffectIds[6] = {
+    -1, -1, -1, DIABLON_EFFECT_CHARGED_HALF, DIABLON_EFFECT_CHARGED_HALF, DIABLON_EFFECT_CHARGED};
 
 Charge::Charge(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix)
     : PartsBase(parent, "Charge", diablon) {
@@ -56,7 +58,7 @@ void Charge::Update(float dt) {
         if (m_timer >= m_diablon->m_params->chargeInterval) {
             m_timer -= m_diablon->m_params->chargeInterval;
             m_diablon->AddChargeLevel(1);
-            m_riseEffect = m_diablon->m_effect->RequestEffect(m_matrix, 0x1F);
+            m_riseEffect = m_diablon->m_effect->RequestEffect(m_matrix, DIABLON_EFFECT_CHARGING);
             if (m_diablon->m_chargeLevel >= 5) {
                 MessageManager *manager = MessageManager::Instance();
                 manager->EntryMessage(m_diablon->m_params->chargeFullMessageId, 0, 1, 0);

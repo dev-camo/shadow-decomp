@@ -21,13 +21,13 @@ namespace Parts {
  * Diablon::AddChargeLevel) at the matrix that Body gives it. While Diablon::FLAG_CHARGING is set
  * and the level is below 5, Update plays a charging sound and adds dt to m_timer. Once m_timer
  * reaches m_params->chargeInterval it subtracts that interval once, raises the level by one and
- * starts effect 0x1F at the matrix, so the level rises at most once per update and any excess time
- * carries over even when dt spans several intervals. When the level reaches 5 it also sends
- * message m_params->chargeFullMessageId and plays SE_ZE047_CHARGED. Whenever the id that
- * s_levelEffectIds selects for the level changes, Update stops the current level effect, caches
- * the new id and, unless that id is -1 (levels 0 to 2), requests a new level effect at the matrix
- * (see m_levelEffectId). Method and member names are inferred, as are the pointer, reference and
- * const spellings. The factory allocates 0x60 bytes. */
+ * starts DIABLON_EFFECT_CHARGING at the matrix, so the level rises at most once per update and any
+ * excess time carries over even when dt spans several intervals. When the level reaches 5 it also
+ * sends message m_params->chargeFullMessageId and plays SE_ZE047_CHARGED. Whenever the id that
+ * s_levelEffectIds selects for the level changes, Update stops the current level effect, caches the
+ * new id and, unless that id is -1 (levels 0 to 2), requests a new level effect at the matrix (see
+ * m_levelEffectId). Method and member names are inferred, as are the pointer, reference and const
+ * spellings. The factory allocates 0x60 bytes. */
 class Charge : public PartsBase {
   public:
     /* Bit indices in m_flags (name inferred from Update and OnAction). */
@@ -48,7 +48,7 @@ class Charge : public PartsBase {
      * cached apart from m_levelEffect: TYPE_DEFEAT_START stops and forgets the effect but keeps the
      * id, and an empty effect request keeps it too, so Update requests an effect again only when
      * the selected id changes to one that is not -1 (for example, not after TYPE_DEFEAT_START at
-     * level 3 while the level stays at 3 or 4, whose ids are both 0x21). */
+     * level 3 while the level stays at 3 or 4, whose ids are both DIABLON_EFFECT_CHARGED_HALF). */
     /* 0x2C */ s32 m_levelEffectId;
     /* The effect started each time the level rises. */
     /* 0x30 */ boost::weak_ptr< ::Effect::System::EffectElement> m_riseEffect;

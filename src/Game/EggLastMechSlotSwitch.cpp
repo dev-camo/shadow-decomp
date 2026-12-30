@@ -7,6 +7,7 @@
  * the boost headers. */
 #include "Game/EggLastMech.h"
 #include "Game/AngleConversion.h"
+#include "Game/BossEffectId.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
@@ -84,7 +85,8 @@ SlotSwitch::SlotSwitch(EggLastMech *mech, SlotId index)
         }
     }
 
-    m_effect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_BOSS, GetNodeMatrix(), 7,
+    m_effect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_BOSS, GetNodeMatrix(),
+                                           EGG_LAST_MECH_EFFECT_SWLIGHT_ON,
                                            &m_mech->GetFrameTime()->scale);
 }
 
@@ -163,7 +165,8 @@ void SlotSwitch::StopAt(SlotMark mark) {
         effect->SetMatrixSource(0);
         effect->RequestStop();
         m_effect.reset();
-        m_effect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_BOSS, GetNodeMatrix(), 10,
+        m_effect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_BOSS, GetNodeMatrix(),
+                                               EGG_LAST_MECH_EFFECT_SWLIGHT_OFF,
                                                &m_mech->GetFrameTime()->scale);
     }
 }
@@ -175,7 +178,8 @@ void SlotSwitch::Reset() {
         effect->SetMatrixSource(0);
         effect->RequestStop();
         m_effect.reset();
-        m_effect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_BOSS, GetNodeMatrix(), 7,
+        m_effect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_BOSS, GetNodeMatrix(),
+                                               EGG_LAST_MECH_EFFECT_SWLIGHT_ON,
                                                &m_mech->GetFrameTime()->scale);
     }
 

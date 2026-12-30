@@ -3,6 +3,7 @@
  * inferred from the classes. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/BossCtrlUnit.h"
+#include "Game/BossEffectId.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CommonBomb.h"
 #include "Game/EffectManagerPJS.h"
@@ -297,7 +298,8 @@ HeavyDog0410CtrlUnit_Dust::HeavyDog0410CtrlUnit_Dust(HeavyDog0410VarParam *param
     : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
     m_phase = PHASE_AFTER_CTRL;
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_heavyDog0410Param->m_effectLaunchInfo), 0x16);
+        boost::shared_ptr<EffectLaunchInfo>(m_heavyDog0410Param->m_effectLaunchInfo),
+        HEAVY_DOG_EFFECT_BSSMOKE);
 
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
     if (effect) {

@@ -4,6 +4,7 @@
 
 #include "Game/AngleConversion.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/BossEffectId.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
@@ -686,7 +687,8 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
     m_matrix = g_identityMatrix;
 
     m_bodyEffect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo), 6);
+        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo),
+        DEVIL_DOOM_EFFECT_BKBIT);
     boost::shared_ptr<EffectElement> effect(m_bodyEffect.lock());
     if (effect) {
         effect->SetMatrixSource(&m_matrix);
@@ -732,7 +734,7 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
         effect =
             Effect::PJS::EffectManagerPJS::Instance()
                 ->Create(boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo),
-                         0x23)
+                         DEVIL_DOOM_EFFECT_BIT_BIRTH)
                 .lock();
         if (effect) {
             Matrix34 matrix;
@@ -764,7 +766,8 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
 
 void DevilDoomCtrlUnit_Bit::StartCharge() {
     m_chargeEffect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo), 0xA);
+        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo),
+        DEVIL_DOOM_EFFECT_BKBITLIGHT);
     boost::shared_ptr<EffectElement> effect(m_chargeEffect.lock());
     if (effect) {
         effect->SetMatrixSource(&m_matrix);
@@ -798,10 +801,10 @@ void DevilDoomCtrlUnit_Bit::Break() {
     }
     m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_active = 0;
 
-    effect =
-        Effect::PJS::EffectManagerPJS::Instance()
-            ->Create(boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo), 0)
-            .lock();
+    effect = Effect::PJS::EffectManagerPJS::Instance()
+                 ->Create(boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo),
+                          DEVIL_DOOM_EFFECT_BIT_CRASH)
+                 .lock();
     if (effect) {
         effect->SetBasePosition(GetTranslation(&m_matrix));
         effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
@@ -880,14 +883,16 @@ void DevilDoomCtrlUnit_BitLaser::Init() {
     m_beamMatrix = m_matrix = g_identityMatrix;
 
     m_beamEffect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo), 0x1B);
+        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo),
+        DEVIL_DOOM_EFFECT_BIT_LASER);
     boost::shared_ptr<EffectElement> effect(m_beamEffect.lock());
     if (effect) {
         effect->SetMatrixSource(&m_beamMatrix);
         effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
     }
     m_startEffect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo), 0x1D);
+        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo),
+        DEVIL_DOOM_EFFECT_BIT_FIRE);
     effect = m_startEffect.lock();
     if (effect) {
         effect->SetMatrixSource(&m_matrix);

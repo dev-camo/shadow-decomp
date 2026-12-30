@@ -2,6 +2,7 @@
 #define GAME_EGGMECAMODECTRLUNIT_H
 
 #include "Game/BossCtrlUnit.h"
+#include "Game/BossEffectId.h"
 #include "Game/CharInfo.h"
 #include "Game/CommonEffectId.h"
 #include "Game/CsdOneShot.h"
@@ -804,8 +805,9 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
         } else {
             if (param->m_motionAttribute) {
                 if (param->m_motionAttribute->kind == 1) {
-                    m_eggMecaParam->m_ctrlUnits->PushBack(boost::shared_ptr<BossCtrlUnit>(
-                        new EggMecaCtrlUnit_ShockWave(m_eggMecaParam, 1)));
+                    m_eggMecaParam->m_ctrlUnits->PushBack(
+                        boost::shared_ptr<BossCtrlUnit>(new EggMecaCtrlUnit_ShockWave(
+                            m_eggMecaParam, EGG_MECA_EFFECT_EGGSHOCKWAVE_A)));
                     AudioManager::Instance()->Play(SE_ZC053_HAMMER3,
                                                    &m_eggMecaParam->m_charInfo->m_position, 0,
                                                    SE_OPTION_POSITION);

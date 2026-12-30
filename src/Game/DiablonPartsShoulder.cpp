@@ -2,6 +2,7 @@
  * from the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/DiablonPartsShoulder.h"
+#include "Game/BossEffectId.h"
 #include "Game/DiablonEffect.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
@@ -28,7 +29,7 @@ static const ModelDesc s_modelDesc = {
 Shoulder::Shoulder(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix)
     : ModelBase(parent, "Shoulder", diablon, &s_modelDesc, matrix) {
     Matrix34 *frameMatrix = GetFrameMatrix(0);
-    m_effect = diablon->m_effect->RequestEffect(frameMatrix, 5);
+    m_effect = diablon->m_effect->RequestEffect(frameMatrix, DIABLON_EFFECT_BEAMER);
     m_state = STATE_BARRIER_OFF_START;
 }
 
@@ -82,8 +83,9 @@ void Shoulder::EnterBarrierOn() {
         PlayMotion(1, 0.0f);
     }
     Matrix34 *frameMatrix = GetFrameMatrix(0);
-    m_barrierEffect1 = m_diablon->m_effect->RequestEffect(frameMatrix, 7);
-    m_barrierEffect2 = m_diablon->m_effect->RequestEffect(frameMatrix, 0xE);
+    m_barrierEffect1 = m_diablon->m_effect->RequestEffect(frameMatrix, DIABLON_EFFECT_BEAMACTIVE);
+    m_barrierEffect2 =
+        m_diablon->m_effect->RequestEffect(frameMatrix, DIABLON_EFFECT_BARRIER_SMALL);
     AudioManager::Instance()->Play(SE_ZE062_SHIELDON, &m_diablon->m_position, 0,
                                    SE_OPTION_POSITION);
 }

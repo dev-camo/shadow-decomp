@@ -9,6 +9,7 @@
  * come from the boost headers, and so do the shared pointer and enable_shared_from_this
  * functions. */
 #include "Game/ThrowBomb.h"
+#include "Game/BossEffectId.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
@@ -71,8 +72,9 @@ struct ThrowBombEffect {
     /* 0x0 */ int id;
     /* 0x4 */ int node;
 };
-static const ThrowBombEffect s_effects[3] = {
-    {COMMON_EFFECT_EGG_FIRE, 2000}, {COMMON_EFFECT_EGG_BOMB, 3000}, {4, -1}};
+static const ThrowBombEffect s_effects[3] = {{COMMON_EFFECT_EGG_FIRE, 2000},
+                                             {COMMON_EFFECT_EGG_BOMB, 3000},
+                                             {EGG_LAST_MECH_EFFECT_EGGBOMB, -1}};
 
 /* The parts of kind 0's model (resource 8; names inferred). */
 static const EnemyModelPartDesc s_parts[2] = {{7, -1}, {8, 2000}};

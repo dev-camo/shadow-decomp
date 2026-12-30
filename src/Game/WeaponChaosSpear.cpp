@@ -6,6 +6,7 @@
 #include "Game/BulletChaosSpear.h"
 #include "Game/CharInfo.h"
 #include "Game/EffectLauncher.h"
+#include "Game/SuperShadowEffectId.h"
 #include "Game/VibrationRequest.h"
 #include "Game/MinMax.h"
 #include "Game/Bullet.h"
@@ -100,13 +101,13 @@ float ChaosSpear::ShootCharged(const Vector3 &shooterVelocity) {
     if (charge >= 1.0f) {
         scale = 1.0f;
         sound = SE_ZH048_CHAOSSPEAR3;
-        effect = 0xF;
+        effect = SUPER_SHADOW_EFFECT_CSSHOOT_MAX;
         vibration = 3;
         AudioManager::Instance()->PlaySerif(0x10, -1, -1);
     } else {
         scale = 1.0f + charge;
         sound = SE_ZH046_CHAOSSPEAR1;
-        effect = 0;
+        effect = SUPER_SHADOW_EFFECT_CSSHOOT;
         vibration = 0;
     }
 
@@ -167,7 +168,8 @@ void ChaosSpear::StartEffect() {
     boost::shared_ptr<CharInfo> charInfo(GetOwner().lock());
 
     if (charInfo.get() != 0) {
-        m_effect = m_launcher->LaunchFollowingMatrix(&m_matrix, 9, GetTimeScaleSource(charInfo));
+        m_effect = m_launcher->LaunchFollowingMatrix(&m_matrix, SUPER_SHADOW_EFFECT_CSCHARGE,
+                                                     GetTimeScaleSource(charInfo));
     }
 }
 

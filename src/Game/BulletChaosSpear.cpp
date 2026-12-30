@@ -12,6 +12,7 @@
 #include "Game/EffectElement.h"
 #include "Game/MetersToUnits.h"
 #include "Game/BulletHit.h"
+#include "Game/SuperShadowEffectId.h"
 #include "Game/WeaponEffect.h"
 #include "Game/Geometry.h"
 #include "boost/bind.hpp"
@@ -104,7 +105,9 @@ namespace Bullet {
 namespace ChaosSpear {
 
 void ChaosSpear::PlayHitEffect(const BulletHit &hit) {
-    m_launcher->LaunchAtDirection(&hit.m_position, &hit.m_normal, m_fullCharge ? 0x13 : 0x2AB,
+    m_launcher->LaunchAtDirection(&hit.m_position, &hit.m_normal,
+                                  m_fullCharge ? SUPER_SHADOW_EFFECT_CSHIT_MAX
+                                               : SUPER_SHADOW_EFFECT_CSHIT,
                                   GetTimeScaleSource(m_owner));
 }
 
@@ -113,10 +116,10 @@ void ChaosSpear::StartEffect() {
 
     if (m_fullCharge) {
         m_effectScale = 1.0f;
-        id = 10;
+        id = SUPER_SHADOW_EFFECT_CHAOS_SPEAR_MAX;
     } else {
         m_effectScale = 1.0f + m_charge;
-        id = 3;
+        id = SUPER_SHADOW_EFFECT_CHAOS_SPEAR;
     }
 
     m_effect = m_launcher->Launch(id, GetTimeScaleSource(m_owner));

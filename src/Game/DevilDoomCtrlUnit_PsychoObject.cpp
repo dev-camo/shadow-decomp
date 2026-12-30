@@ -4,6 +4,7 @@
  * inlining emits functions last-defined first). */
 #include "Game/AngleConversion.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/BossEffectId.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CommonEffectId.h"
@@ -83,22 +84,35 @@ static int s_objectCounts[4][4] = {
 /* The angle that an object of each category takes on its list, in degrees (name inferred). */
 static float s_categoryAngles[4] = {5.0f, 5.0f, 10.0f, 40.0f};
 
+/* The kinds (name inferred). Laid out by hand to keep the values of a kind together. */
+// clang-format off
 static DevilDoomPsychoObjectKind s_kinds[14] = {
     {0, {0x16, 0x18}, -1, 0x15, 0x17, 1.0f, 0, 0x14, -1, -1, -1},
-    {1, {0x32, -1}, 0x33, 0x31, -1, 1.0f, 500, 0, -1, 0x47, -1},
-    {1, {0x35, -1}, 0x36, 0x34, -1, 1.0f, 500, 0, -1, 0x47, -1},
-    {1, {0x38, -1}, 0x39, 0x37, -1, 1.0f, 500, 0, -1, 0x47, -1},
-    {1, {0x1A, -1}, 0x1B, 0x19, -1, 1.0f, 500, 0, -1, 0x17, SE_ZH058_BRKOBJECT3},
-    {1, {0x23, -1}, 0x24, 0x22, -1, 1.0f, 500, 0, -1, 0x44, SE_ZH059_BRKOBJECT4},
-    {1, {0x29, -1}, 0x2A, 0x28, -1, 1.0f, 500, 0, -1, 0x3B, SE_ZH056_BRKOBJECT1},
-    {1, {0x3B, -1}, 0x3C, 0x3A, -1, 1.0f, 500, 0, -1, 0x4A, SE_ZH060_BRKOBJECT5},
-    {1, {0x3E, -1}, 0x3F, 0x3D, -1, 1.0f, 500, 0, -1, 0x1A, SE_ZH059_BRKOBJECT4},
-    {2, {0x20, -1}, 0x21, 0x1F, -1, 6.0f, 1000, 0, -1, 0x41, SE_ZH056_BRKOBJECT1},
-    {2, {0x26, -1}, 0x27, 0x25, -1, 6.0f, 1000, 0, -1, 0x2C, SE_ZH057_BRKOBJECT2},
-    {2, {0x2C, -1}, 0x2D, 0x2B, -1, 6.0f, 1000, 0, -1, 0x3E, SE_ZH056_BRKOBJECT1},
-    {3, {0x1D, -1}, 0x1E, 0x1C, -1, 12.0f, 2000, 0, -1, 0x2F, SE_ZH056_BRKOBJECT1},
-    {3, {0x2F, -1}, 0x30, 0x2E, -1, 12.0f, 2000, 0, -1, 0x33, SE_ZH056_BRKOBJECT1},
+    {1, {0x32, -1}, 0x33, 0x31, -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710RUBBLESM, -1},
+    {1, {0x35, -1}, 0x36, 0x34, -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710RUBBLESM, -1},
+    {1, {0x38, -1}, 0x39, 0x37, -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710RUBBLESM, -1},
+    {1, {0x1A, -1}, 0x1B, 0x19, -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710ADTOWER,
+     SE_ZH058_BRKOBJECT3},
+    {1, {0x23, -1}, 0x24, 0x22, -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710BLOCK,
+     SE_ZH059_BRKOBJECT4},
+    {1, {0x29, -1}, 0x2A, 0x28, -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710CONCPILLARLG,
+     SE_ZH056_BRKOBJECT1},
+    {1, {0x3B, -1}, 0x3C, 0x3A, -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710SIGNPARK,
+     SE_ZH060_BRKOBJECT5},
+    {1, {0x3E, -1}, 0x3F, 0x3D, -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710TRAFFICSIGNAL,
+     SE_ZH059_BRKOBJECT4},
+    {2, {0x20, -1}, 0x21, 0x1F, -1, 6.0f, 1000, 0, -1, DEVIL_DOOM_EFFECT_CT0710BLDGSML,
+     SE_ZH056_BRKOBJECT1},
+    {2, {0x26, -1}, 0x27, 0x25, -1, 6.0f, 1000, 0, -1, DEVIL_DOOM_EFFECT_CT0710CAR,
+     SE_ZH057_BRKOBJECT2},
+    {2, {0x2C, -1}, 0x2D, 0x2B, -1, 6.0f, 1000, 0, -1, DEVIL_DOOM_EFFECT_CT0710CONCWALLLG,
+     SE_ZH056_BRKOBJECT1},
+    {3, {0x1D, -1}, 0x1E, 0x1C, -1, 12.0f, 2000, 0, -1, DEVIL_DOOM_EFFECT_CT0710BLDGLRG,
+     SE_ZH056_BRKOBJECT1},
+    {3, {0x2F, -1}, 0x30, 0x2E, -1, 12.0f, 2000, 0, -1, DEVIL_DOOM_EFFECT_CT0710ROADBLOCK,
+     SE_ZH056_BRKOBJECT1},
 };
+// clang-format on
 
 /* Matching workaround: expand the product at all four call sites. An inline
  * function grows the stack frame. Revisit if the original random index API is found. */
@@ -245,7 +259,8 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
         }
 
         boost::weak_ptr<EffectElement> effectWeak(Effect::PJS::EffectManagerPJS::Instance()->Create(
-            boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo), 0x34));
+            boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo),
+            DEVIL_DOOM_EFFECT_BUILDING_ATTACK));
         boost::shared_ptr<EffectElement> effect(effectWeak.lock());
         if (effect) {
             Vector3 position(m_devilDoomParam->m_charInfo->m_position);

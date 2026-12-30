@@ -3,6 +3,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/BlackDoomVarParam.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/BossEffectId.h"
 #include "Game/CameraModeFixLookChar.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
@@ -421,7 +422,8 @@ BlackDoomCtrlUnit_Disk::BlackDoomCtrlUnit_Disk(BlackDoomVarParam *param, const V
     m_landed = 0;
 
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo), 0xF);
+        boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo),
+        BLACK_DOOM_EFFECT_AT_SHOCKWAVE);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         effect->SetMatrixSource(&m_effectMatrix);
@@ -474,7 +476,7 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
         boost::shared_ptr<EffectElement> effect =
             Effect::PJS::EffectManagerPJS::Instance()
                 ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo),
-                         0x1A)
+                         BLACK_DOOM_EFFECT_HIT_SHOCKWAVE)
                 .lock();
         if (effect) {
             effect->SetBasePosition(detail->GetPoint());
@@ -525,7 +527,7 @@ void BlackDoomCtrlUnit_Disk::UpdateMatrices() {
 }
 
 /* Sets the hit's direction from the disk and takes the damage from the attack object, and plays
- * effect 0x1A at the hit position (behaviour from the body). */
+ * BLACK_DOOM_EFFECT_HIT_SHOCKWAVE at the hit position (behaviour from the body). */
 void BlackDoomCtrlUnit_Disk::OnHitBefore(AttackCallbackParam &param) {
     boost::weak_ptr<CharaColliAttack> attackWeak = param.m_attacker;
     param.m_direction = param.m_point - m_position;
@@ -535,7 +537,7 @@ void BlackDoomCtrlUnit_Disk::OnHitBefore(AttackCallbackParam &param) {
     boost::shared_ptr<EffectElement> effect =
         Effect::PJS::EffectManagerPJS::Instance()
             ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo),
-                     0x1A)
+                     BLACK_DOOM_EFFECT_HIT_SHOCKWAVE)
             .lock();
     if (effect) {
         effect->SetBasePosition(param.m_point);
@@ -551,7 +553,8 @@ BlackDoomCtrlUnit_Meteor::BlackDoomCtrlUnit_Meteor(BlackDoomVarParam *param,
     m_velocity = *velocity;
 
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo), 3);
+        boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo),
+        BLACK_DOOM_EFFECT_AT_METEOR);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         effect->SetTranslationSource(&m_position);
@@ -595,7 +598,7 @@ BlackDoomCtrlUnit_Meteor::~BlackDoomCtrlUnit_Meteor() {
     }
     effect = Effect::PJS::EffectManagerPJS::Instance()
                  ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo),
-                          0x12)
+                          BLACK_DOOM_EFFECT_CLUSH_METEOR)
                  .lock();
     if (effect) {
         effect->SetBasePosition(m_position);
@@ -674,7 +677,8 @@ BlackDoomCtrlUnit_Boomerang::BlackDoomCtrlUnit_Boomerang(BlackDoomVarParam *para
 #endif
 
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo), 0xC);
+        boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo),
+        BLACK_DOOM_EFFECT_AT_BOOMERANG);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         effect->SetTranslationSource(&m_position);
@@ -691,7 +695,7 @@ BlackDoomCtrlUnit_Boomerang::~BlackDoomCtrlUnit_Boomerang() {
     }
     effect = Effect::PJS::EffectManagerPJS::Instance()
                  ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo),
-                          0x16)
+                          BLACK_DOOM_EFFECT_HIT_BOOMERANG)
                  .lock();
     if (effect) {
         effect->SetBasePosition(m_lastPosition);
@@ -704,9 +708,9 @@ BlackDoomCtrlUnit_Boomerang::~BlackDoomCtrlUnit_Boomerang() {
 
 /* Ends the unit once m_time passes m_params.boomerangLifetime and after the update that created a
  * probe. Otherwise it moves the boomerang; when the path hits the ground it moves to the hit
- * position, plays effect 0x16 and replaces the velocity with its negation rotated by
- * Matrix34::RotateY through twice the arcsine of the length of the cross product of the negated
- * direction and the ground's normal (behaviour from the body). */
+ * position, plays BLACK_DOOM_EFFECT_HIT_BOOMERANG and replaces the velocity with its negation
+ * rotated by Matrix34::RotateY through twice the arcsine of the length of the cross product of the
+ * negated direction and the ground's normal (behaviour from the body). */
 bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
     m_time += arg;
     if (m_time > m_blackDoomParam->m_params.boomerangLifetime) {
@@ -730,7 +734,7 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
         boost::shared_ptr<EffectElement> effect =
             Effect::PJS::EffectManagerPJS::Instance()
                 ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo),
-                         0x16)
+                         BLACK_DOOM_EFFECT_HIT_BOOMERANG)
                 .lock();
         if (effect) {
             effect->SetBasePosition(m_position);

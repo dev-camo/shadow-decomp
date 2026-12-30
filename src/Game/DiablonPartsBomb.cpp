@@ -6,6 +6,7 @@
  * boost::bind(&Bomb::..., this, _1); their manager, invoker and copy functions come from the boost
  * headers. */
 #include "Game/DiablonPartsBomb.h"
+#include "Game/BossEffectId.h"
 #include "Game/CharInfo.h"
 #include "Game/DiablonEffect.h"
 #include "Game/MetersToUnits.h"
@@ -89,7 +90,7 @@ void Bomb::OnAction(const Action &action) {
 }
 
 void Bomb::StartEffect() {
-    m_effect = m_diablon->m_effect->RequestEffect(&m_matrix, 0);
+    m_effect = m_diablon->m_effect->RequestEffect(&m_matrix, DIABLON_EFFECT_EBALL);
     m_sound = PlayLoopFollowing(SE_ZE051_CHARGING_LP, &m_diablon->m_position, this);
 }
 
@@ -112,7 +113,7 @@ void Bomb::StartGroundEffect() {
     boost::weak_ptr< ::Effect::System::EffectElement> weakEffect;
     boost::shared_ptr< ::Effect::System::EffectElement> effect;
 
-    weakEffect = m_diablon->m_effect->RequestEffect(0x32);
+    weakEffect = m_diablon->m_effect->RequestEffect(DIABLON_EFFECT_EBALL_RING);
     effect = weakEffect.lock();
 
     if (effect.get() != 0) {

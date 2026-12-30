@@ -3,6 +3,7 @@
  * last-defined first). */
 #include "Game/AngleConversion.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/BossEffectId.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharInfo.h"
@@ -421,7 +422,8 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
         Vector3 effectVector(g_zeroVector);
         LaunchEnemyEffectAtDirection(position, &effectVector, COMMON_EFFECT_ROBO_DEAD);
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo), 0xB);
+            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo),
+            HEAVY_DOG_EFFECT_MSL_CRUSHED);
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
         if (effect) {
             effect->SetBasePosition(position);
@@ -726,7 +728,8 @@ void HeavyDogCtrlUnit_Engine::OnExhaustNode(_stMtnCallbackParam &param) {
         effect->SetBaseMatrix(matrix);
     } else {
         slot = Effect::PJS::EffectManagerPJS::Instance()->Create(
-            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo), 0xE);
+            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo),
+            HEAVY_DOG_EFFECT_JET);
         boost::shared_ptr<EffectElement> created = slot.lock();
         if (created) {
             created->SetBaseMatrix(matrix);
@@ -752,7 +755,8 @@ void HeavyDogCtrlUnit_Engine::OnBackExhaustNode(_stMtnCallbackParam &param) {
         }
     } else if (m_flag) {
         slot = Effect::PJS::EffectManagerPJS::Instance()->Create(
-            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo), 0xE);
+            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo),
+            HEAVY_DOG_EFFECT_JET);
         boost::shared_ptr<EffectElement> created = slot.lock();
         if (created) {
             created->SetBaseMatrix(matrix);
@@ -772,10 +776,12 @@ HeavyDogCtrlUnit_Barrier::HeavyDogCtrlUnit_Barrier(HeavyDogVarParam *param, cons
     m_position = *position;
     if (arg) {
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo), 0x12);
+            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo),
+            HEAVY_DOG_EFFECT_BEAM_DONUT_30);
     } else {
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo), 0x12);
+            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo),
+            HEAVY_DOG_EFFECT_BEAM_DONUT_30);
     }
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
@@ -1035,19 +1041,23 @@ bool HeavyDogCtrlUnit_DispEnergy::Update(float arg) {
         switch (level) {
         case 1:
             m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-                boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo), 1);
+                boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo),
+                HEAVY_DOG_EFFECT_BEAM_RED);
             break;
         case 2:
             m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-                boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo), 0);
+                boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo),
+                HEAVY_DOG_EFFECT_BEAM_YELLOW);
             break;
         case 3:
             m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-                boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo), 2);
+                boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo),
+                HEAVY_DOG_EFFECT_GUNBEAMBLUE);
             break;
         case 4:
             m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-                boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo), 0x18);
+                boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo),
+                HEAVY_DOG_EFFECT_BEAM_BLUE);
             break;
         }
         effect = m_effect.lock();

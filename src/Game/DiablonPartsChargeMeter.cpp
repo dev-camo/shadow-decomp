@@ -2,6 +2,7 @@
  * from the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/DiablonPartsChargeMeter.h"
+#include "Game/BossEffectId.h"
 #include "Game/DiablonEffect.h"
 
 namespace Boss {
@@ -9,8 +10,14 @@ namespace Diablon {
 namespace Parts {
 
 /* The effect ids of meter 0 and meter 1 for each charge level. */
-static const s32 s_effectIds0[6] = {0x1D, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F};
-static const s32 s_effectIds1[6] = {0x1B, 0x26, 0x27, 0x28, 0x29, 0x2A};
+static const s32 s_effectIds0[6] = {
+    DIABLON_EFFECT_EFGUNLBPANEL_L000, DIABLON_EFFECT_EFGUNLBPANEL_L020,
+    DIABLON_EFFECT_EFGUNLBPANEL_L040, DIABLON_EFFECT_EFGUNLBPANEL_L060,
+    DIABLON_EFFECT_EFGUNLBPANEL_L080, DIABLON_EFFECT_EFGUNLBPANEL_L100};
+static const s32 s_effectIds1[6] = {
+    DIABLON_EFFECT_EFGUNLBPANEL_R000, DIABLON_EFFECT_EFGUNLBPANEL_R020,
+    DIABLON_EFFECT_EFGUNLBPANEL_R040, DIABLON_EFFECT_EFGUNLBPANEL_R060,
+    DIABLON_EFFECT_EFGUNLBPANEL_R080, DIABLON_EFFECT_EFGUNLBPANEL_R100};
 
 /* The models of meter 0 and meter 1: no motion player (boneResourceId is -1), motions or frames. */
 static const ModelDesc s_modelDesc0 = {5, -1, 0, 0, 0, 0};
