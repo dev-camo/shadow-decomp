@@ -10,7 +10,7 @@
 #include "Game/StageSequencePlayOnce.h"
 #include "Game/StageSequencePlayStory.h"
 #include "Game/GameState.h"
-#include "Game/UnkObject_801E59B8.h"
+#include "Game/SystemModeManager.h"
 
 StageSequenceArgs g_stageSequenceArgs;
 
@@ -105,7 +105,7 @@ int Manager::Update() {
 
 bool Manager::Finalize() {
     s_nextMode = MODE_NONE;
-    UnkObject_801E59B8::Instance()->SelectStartMode();
+    SystemModeManager::Instance()->SelectStartMode();
     return true;
 }
 

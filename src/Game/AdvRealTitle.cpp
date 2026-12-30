@@ -16,7 +16,7 @@
 #include "Game/MenuSettings.h"
 #include "Game/GamePeripheral.h"
 #include "Game/SaveData.h"
-#include "Game/UnkObject_801E59B8.h"
+#include "Game/SystemModeManager.h"
 #include "Game/CsdProjectCache.h"
 #include "Game/AdvModeManager.h"
 #include "Game/SaveCycleController.h"
@@ -562,7 +562,7 @@ bool Phase::phaseImpl::Draw() {
 /* Starts the hard mode stage sequence (MODE_HARD; name inferred): g_stageSequenceArgs.m_hardStart
  * gets HARD_RESUME to resume and HARD_NEW to start a new game. */
 void Phase::phaseImpl::StartHardMode(bool resume) {
-    UnkObject_801E59B8::Instance()->SetNextMode(UnkObject_801E59B8::MODE_STAGESEQUENCE);
+    SystemModeManager::Instance()->SetNextMode(SystemModeManager::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_HARD);
     if (resume) {
         g_stageSequenceArgs.m_hardStart = StageSequenceArgs::HARD_RESUME;

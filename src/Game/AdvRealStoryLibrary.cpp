@@ -15,7 +15,7 @@
 #include "Game/GamePeripheral.h"
 #include "Game/StageInfoTable.h"
 #include "Game/SaveData.h"
-#include "Game/UnkObject_801E59B8.h"
+#include "Game/SystemModeManager.h"
 #include "Game/CsdProjectCache.h"
 #include "Game/AdvModeManager.h"
 #include "Game/AdvMessageManager.h"
@@ -562,7 +562,7 @@ void Phase::phaseImpl::StartScenes() {
 /* Prepares the story stage sequence for a new story (g_stageSequenceArgs.m_storyStart =
  * STORY_NEW, starting at stage 100) and resets the stage records. */
 void Phase::phaseImpl::SetupNewStory() {
-    UnkObject_801E59B8::Instance()->SetNextMode(UnkObject_801E59B8::MODE_STAGESEQUENCE);
+    SystemModeManager::Instance()->SetNextMode(SystemModeManager::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_STORY);
     g_stageSequenceArgs.m_storyStart = StageSequenceArgs::STORY_NEW;
     g_gameState.sequence.Reset();
@@ -573,7 +573,7 @@ void Phase::phaseImpl::SetupNewStory() {
  * g_stageSequenceArgs.m_flashbackRouteId gets the index of entry m_entry of page m_page
  * (SaveData::ROUTE_COUNT when it is not found). */
 void Phase::phaseImpl::SetupLibraryStory() {
-    UnkObject_801E59B8::Instance()->SetNextMode(UnkObject_801E59B8::MODE_STAGESEQUENCE);
+    SystemModeManager::Instance()->SetNextMode(SystemModeManager::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_FLASHBACK);
     int count = 0;
     int page = 1;
@@ -600,7 +600,7 @@ void Phase::phaseImpl::SetupLibraryStory() {
 /* Prepares the story stage sequence for the last story (g_stageSequenceArgs.m_storyStart =
  * STORY_LAST, starting at stage 700) and resets the stage records. */
 void Phase::phaseImpl::SetupLastStory() {
-    UnkObject_801E59B8::Instance()->SetNextMode(UnkObject_801E59B8::MODE_STAGESEQUENCE);
+    SystemModeManager::Instance()->SetNextMode(SystemModeManager::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_STORY);
     g_stageSequenceArgs.m_storyStart = StageSequenceArgs::STORY_LAST;
     g_gameState.sequence.Reset();

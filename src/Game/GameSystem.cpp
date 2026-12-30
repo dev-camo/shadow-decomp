@@ -36,7 +36,7 @@
 #include "Game/MotionSystem.h"
 #include "Game/GamePeripheral.h"
 #include "Game/TCsdSystem.h"
-#include "Game/UnkObject_801E59B8.h"
+#include "Game/SystemModeManager.h"
 #include "Game/LoadingCsdProject.h"
 #include "Game/ThreadBank.h"
 #include "Game/TextureUVAnimManager.h"
@@ -209,7 +209,7 @@ bool InitializeGame() {
         InitializeMovieSystem(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene), 0);
     }
 
-    UnkObject_801E59B8::Instance()->ChangeMode(UnkObject_801E59B8::MODE_WAITINIT);
+    SystemModeManager::Instance()->ChangeMode(SystemModeManager::MODE_WAITINIT);
     TCsdSystem::Instance();
     Sonicteam::System::Singleton<LoadingCsdProject,
                                  Sonicteam::System::CreateStatic<LoadingCsdProject> >::Instance()
@@ -317,7 +317,7 @@ bool UpdateGame() {
         TaskManager::Instance()->Update(l_frameTime);
         TaskManager::Instance()->Update(l_frameTime);
         TDestroyManager::DestroyAll();
-        UnkObject_801E59B8::Instance()->ChangeToNextMode();
+        SystemModeManager::Instance()->ChangeToNextMode();
 
         TPauseManager::Instance()->Disable();
         return true;
