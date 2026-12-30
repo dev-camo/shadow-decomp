@@ -60,29 +60,23 @@ GlobalLensFlare::GlobalLensFlare(EffectManagerRW3 *manager, const GlobalLensFlar
     if (system == 0) {
         return;
     }
-    if (system->GetCamera() == 0) {
+    RwCamera *camera = system->GetCamera();
+    if (camera == 0) {
         return;
     }
+    float recipZ = 1.0f / camera->nearPlane;
     m_quad[0].z = RwIm2DGetNearScreenZ();
-    m_quad[0].r = 0xFF;
-    m_quad[0].g = 0xFF;
-    m_quad[0].b = 0xFF;
-    m_quad[0].a = 0xFF;
+    RwIm2DVertexSetRecipCameraZ(&m_quad[0], recipZ);
+    RwIm2DVertexSetIntRGBA(&m_quad[0], 0xFF, 0xFF, 0xFF, 0xFF);
     m_quad[1].z = RwIm2DGetNearScreenZ();
-    m_quad[1].r = 0xFF;
-    m_quad[1].g = 0xFF;
-    m_quad[1].b = 0xFF;
-    m_quad[1].a = 0xFF;
+    RwIm2DVertexSetRecipCameraZ(&m_quad[1], recipZ);
+    RwIm2DVertexSetIntRGBA(&m_quad[1], 0xFF, 0xFF, 0xFF, 0xFF);
     m_quad[2].z = RwIm2DGetNearScreenZ();
-    m_quad[2].r = 0xFF;
-    m_quad[2].g = 0xFF;
-    m_quad[2].b = 0xFF;
-    m_quad[2].a = 0xFF;
+    RwIm2DVertexSetRecipCameraZ(&m_quad[2], recipZ);
+    RwIm2DVertexSetIntRGBA(&m_quad[2], 0xFF, 0xFF, 0xFF, 0xFF);
     m_quad[3].z = RwIm2DGetNearScreenZ();
-    m_quad[3].r = 0xFF;
-    m_quad[3].g = 0xFF;
-    m_quad[3].b = 0xFF;
-    m_quad[3].a = 0xFF;
+    RwIm2DVertexSetRecipCameraZ(&m_quad[3], recipZ);
+    RwIm2DVertexSetIntRGBA(&m_quad[3], 0xFF, 0xFF, 0xFF, 0xFF);
     if (parameters != 0) {
         SetParam(parameters);
     } else {
@@ -126,32 +120,41 @@ void GlobalLensFlare::SetItems(RwTexDictionary *dictionary, GlobalLensFlareItem 
         m_textures = 0;
 #endif
         m_count = 0;
-    } else {
-        m_count = count;
-        EffectSystemRW3 *system =
-            dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
-        if (system != 0 && system->GetCamera() != 0) {
-            m_vertices = new RwIm2DVertex[count * 4];
-            m_textures = new RwTexture *[count];
-            for (int i = 0; i < m_count; ++i) {
-                if (m_items[i].m_name != 0) {
-                    m_textures[i] =
-                        RwTexDictionaryFindNamedTexture(m_dictionary, m_items[i].m_name);
-                    m_vertices[i * 4].u = m_items[i].m_u[0];
-                    m_vertices[i * 4].v = m_items[i].m_v[0];
-                    m_vertices[i * 4].z = RwIm2DGetNearScreenZ();
-                    m_vertices[i * 4 + 1].u = m_items[i].m_u[0];
-                    m_vertices[i * 4 + 1].v = m_items[i].m_v[1];
-                    m_vertices[i * 4 + 1].z = RwIm2DGetNearScreenZ();
-                    m_vertices[i * 4 + 2].u = m_items[i].m_u[1];
-                    m_vertices[i * 4 + 2].v = m_items[i].m_v[0];
-                    m_vertices[i * 4 + 2].z = RwIm2DGetNearScreenZ();
-                    m_vertices[i * 4 + 3].u = m_items[i].m_u[1];
-                    m_vertices[i * 4 + 3].v = m_items[i].m_v[1];
-                    m_vertices[i * 4 + 3].z = RwIm2DGetNearScreenZ();
-                }
-            }
+        return;
+    }
+    m_count = count;
+    EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
+    if (system == 0) {
+        return;
+    }
+    RwCamera *camera = system->GetCamera();
+    if (camera == 0) {
+        return;
+    }
+    m_vertices = new RwIm2DVertex[count * 4];
+    m_textures = new RwTexture *[count];
+    float recipZ = 1.0f / camera->nearPlane;
+    for (int i = 0; i < m_count; i++) {
+        if (m_items[i].m_name == 0) {
+            continue;
         }
+        m_textures[i] = RwTexDictionaryFindNamedTexture(m_dictionary, m_items[i].m_name);
+        m_vertices[i * 4 + 0].u = m_items[i].m_u[0];
+        m_vertices[i * 4 + 0].v = m_items[i].m_v[0];
+        m_vertices[i * 4 + 0].z = RwIm2DGetNearScreenZ();
+        RwIm2DVertexSetRecipCameraZ(&m_vertices[i * 4 + 0], recipZ);
+        m_vertices[i * 4 + 1].u = m_items[i].m_u[0];
+        m_vertices[i * 4 + 1].v = m_items[i].m_v[1];
+        m_vertices[i * 4 + 1].z = RwIm2DGetNearScreenZ();
+        RwIm2DVertexSetRecipCameraZ(&m_vertices[i * 4 + 1], recipZ);
+        m_vertices[i * 4 + 2].u = m_items[i].m_u[1];
+        m_vertices[i * 4 + 2].v = m_items[i].m_v[0];
+        m_vertices[i * 4 + 2].z = RwIm2DGetNearScreenZ();
+        RwIm2DVertexSetRecipCameraZ(&m_vertices[i * 4 + 2], recipZ);
+        m_vertices[i * 4 + 3].u = m_items[i].m_u[1];
+        m_vertices[i * 4 + 3].v = m_items[i].m_v[1];
+        m_vertices[i * 4 + 3].z = RwIm2DGetNearScreenZ();
+        RwIm2DVertexSetRecipCameraZ(&m_vertices[i * 4 + 3], recipZ);
     }
 }
 
@@ -177,7 +180,8 @@ void GlobalLensFlare::Update() {
         return;
     }
     RwV3d position;
-    RwV3dTransformPoint(&position, &m_parameters.m_position, &camera->viewMatrix);
+    RwMatrix *viewMatrix = &camera->viewMatrix;
+    RwV3dTransformPoint(&position, &m_parameters.m_position, viewMatrix);
     float farPlane = camera->farPlane;
     float nearPlane = camera->nearPlane;
     if (position.z < nearPlane) {
@@ -185,12 +189,9 @@ void GlobalLensFlare::Update() {
     }
     float width = camera->frameBuffer->width;
     float height = camera->frameBuffer->height;
-    RwV2d center = {0.0f, 0.0f};
-    center.x = width * 0.5f;
-    center.y = height * 0.5f;
-    RwV2d offset = {0.0f, 0.0f};
-    offset.x = position.x / position.z * width - center.x;
-    offset.y = position.y / position.z * height - center.y;
+    RwV2d center = {width * 0.5f, height * 0.5f};
+    RwV2d offset = {position.x / position.z * width - center.x,
+                    position.y / position.z * height - center.y};
     RwV2d point;
     float extent = (width > height ? width : height) * 0.5f;
     if (!(offset.x > extent || offset.x < -extent || offset.y > extent || offset.y < -extent)) {
@@ -200,7 +201,7 @@ void GlobalLensFlare::Update() {
             brightness = 0.0f;
         }
         brightness *= m_parameters.m_alpha / 255.0f;
-        for (int i = 1; i < m_count; ++i) {
+        for (int i = 1; i < m_count; i++) {
             point.x = m_items[i].m_ratio * offset.x + center.x;
             point.y = m_items[i].m_ratio * offset.y + center.y;
             /* Original swaps the green and blue channels here and for item 0 below (matching the
@@ -208,51 +209,35 @@ void GlobalLensFlare::Update() {
              * visible effect. */
             m_vertices[i * 4 + 0].x = point.x - m_items[i].m_width * 0.5f;
             m_vertices[i * 4 + 0].y = point.y - m_items[i].m_height * 0.5f;
-            m_vertices[i * 4 + 0].r = m_items[i].m_color.red;
-            m_vertices[i * 4 + 0].g = m_items[i].m_color.blue;
-            m_vertices[i * 4 + 0].b = m_items[i].m_color.green;
-            m_vertices[i * 4 + 0].a = m_items[i].m_color.alpha * brightness;
+            RwIm2DVertexSetIntRGBA(&m_vertices[i * 4 + 0], m_items[i].m_color.red,
+                                   m_items[i].m_color.blue, m_items[i].m_color.green,
+                                   m_items[i].m_color.alpha * brightness);
             m_vertices[i * 4 + 1].x = point.x - m_items[i].m_width * 0.5f;
             m_vertices[i * 4 + 1].y = point.y + m_items[i].m_height * 0.5f;
-            m_vertices[i * 4 + 1].r = m_items[i].m_color.red;
-            m_vertices[i * 4 + 1].g = m_items[i].m_color.blue;
-            m_vertices[i * 4 + 1].b = m_items[i].m_color.green;
-            m_vertices[i * 4 + 1].a = m_items[i].m_color.alpha * brightness;
+            RwIm2DVertexSetIntRGBA(&m_vertices[i * 4 + 1], m_items[i].m_color.red,
+                                   m_items[i].m_color.blue, m_items[i].m_color.green,
+                                   m_items[i].m_color.alpha * brightness);
             m_vertices[i * 4 + 2].x = point.x + m_items[i].m_width * 0.5f;
             m_vertices[i * 4 + 2].y = point.y - m_items[i].m_height * 0.5f;
-            m_vertices[i * 4 + 2].r = m_items[i].m_color.red;
-            m_vertices[i * 4 + 2].g = m_items[i].m_color.blue;
-            m_vertices[i * 4 + 2].b = m_items[i].m_color.green;
-            m_vertices[i * 4 + 2].a = m_items[i].m_color.alpha * brightness;
+            RwIm2DVertexSetIntRGBA(&m_vertices[i * 4 + 2], m_items[i].m_color.red,
+                                   m_items[i].m_color.blue, m_items[i].m_color.green,
+                                   m_items[i].m_color.alpha * brightness);
             m_vertices[i * 4 + 3].x = point.x + m_items[i].m_width * 0.5f;
             m_vertices[i * 4 + 3].y = point.y + m_items[i].m_height * 0.5f;
-            m_vertices[i * 4 + 3].r = m_items[i].m_color.red;
-            m_vertices[i * 4 + 3].g = m_items[i].m_color.blue;
-            m_vertices[i * 4 + 3].b = m_items[i].m_color.green;
-            m_vertices[i * 4 + 3].a = m_items[i].m_color.alpha * brightness;
+            RwIm2DVertexSetIntRGBA(&m_vertices[i * 4 + 3], m_items[i].m_color.red,
+                                   m_items[i].m_color.blue, m_items[i].m_color.green,
+                                   m_items[i].m_color.alpha * brightness);
         }
         float color = m_parameters.m_halation * brightness;
-        m_quad[0].r = color;
-        m_quad[0].g = color;
-        m_quad[0].b = color;
-        m_quad[0].a = 0xFF;
-        m_quad[1].r = color;
-        m_quad[1].g = color;
-        m_quad[1].b = color;
-        m_quad[1].a = 0xFF;
-        m_quad[2].r = color;
-        m_quad[2].g = color;
-        m_quad[2].b = color;
-        m_quad[2].a = 0xFF;
-        m_quad[3].r = color;
-        m_quad[3].g = color;
-        m_quad[3].b = color;
-        m_quad[3].a = 0xFF;
+        RwIm2DVertexSetIntRGBA(&m_quad[0], color, color, color, 0xFF);
+        RwIm2DVertexSetIntRGBA(&m_quad[1], color, color, color, 0xFF);
+        RwIm2DVertexSetIntRGBA(&m_quad[2], color, color, color, 0xFF);
+        RwIm2DVertexSetIntRGBA(&m_quad[3], color, color, color, 0xFF);
     }
     if (!(offset.x > width * 1.5f || offset.x < -width * 0.5f || offset.y > height * 1.5f ||
           offset.y < -height * 0.5f)) {
         m_sunCulled = false;
-        float farZ = RwEngineInstance->dOpenDevice.zBufferFar;
+        float farZ = RwIm2DGetFarScreenZ();
         float nearZ = RwIm2DGetNearScreenZ();
         float screenRange = farZ - nearZ;
         float viewRange = farPlane - nearPlane;
@@ -263,31 +248,23 @@ void GlobalLensFlare::Update() {
         m_vertices[0].x = point.x - m_items[0].m_width * 0.5f;
         m_vertices[0].y = point.y - m_items[0].m_height * 0.5f;
         m_vertices[0].z = depth;
-        m_vertices[0].r = m_items[0].m_color.red;
-        m_vertices[0].g = m_items[0].m_color.blue;
-        m_vertices[0].b = m_items[0].m_color.green;
-        m_vertices[0].a = m_items[0].m_color.alpha;
+        RwIm2DVertexSetIntRGBA(&m_vertices[0], m_items[0].m_color.red, m_items[0].m_color.blue,
+                               m_items[0].m_color.green, m_items[0].m_color.alpha);
         m_vertices[1].x = point.x - m_items[0].m_width * 0.5f;
         m_vertices[1].y = point.y + m_items[0].m_height * 0.5f;
         m_vertices[1].z = depth;
-        m_vertices[1].r = m_items[0].m_color.red;
-        m_vertices[1].g = m_items[0].m_color.blue;
-        m_vertices[1].b = m_items[0].m_color.green;
-        m_vertices[1].a = m_items[0].m_color.alpha;
+        RwIm2DVertexSetIntRGBA(&m_vertices[1], m_items[0].m_color.red, m_items[0].m_color.blue,
+                               m_items[0].m_color.green, m_items[0].m_color.alpha);
         m_vertices[2].x = point.x + m_items[0].m_width * 0.5f;
         m_vertices[2].y = point.y - m_items[0].m_height * 0.5f;
         m_vertices[2].z = depth;
-        m_vertices[2].r = m_items[0].m_color.red;
-        m_vertices[2].g = m_items[0].m_color.blue;
-        m_vertices[2].b = m_items[0].m_color.green;
-        m_vertices[2].a = m_items[0].m_color.alpha;
+        RwIm2DVertexSetIntRGBA(&m_vertices[2], m_items[0].m_color.red, m_items[0].m_color.blue,
+                               m_items[0].m_color.green, m_items[0].m_color.alpha);
         m_vertices[3].x = point.x + m_items[0].m_width * 0.5f;
         m_vertices[3].y = point.y + m_items[0].m_height * 0.5f;
         m_vertices[3].z = depth;
-        m_vertices[3].r = m_items[0].m_color.red;
-        m_vertices[3].g = m_items[0].m_color.blue;
-        m_vertices[3].b = m_items[0].m_color.green;
-        m_vertices[3].a = m_items[0].m_color.alpha;
+        RwIm2DVertexSetIntRGBA(&m_vertices[3], m_items[0].m_color.red, m_items[0].m_color.blue,
+                               m_items[0].m_color.green, m_items[0].m_color.alpha);
     }
     m_quad[0].x = 0.0f;
     m_quad[0].y = 0.0f;
@@ -349,11 +326,12 @@ void GlobalLensFlare::Draw(bool glare) {
         if (!m_flareCulled) {
             RwRenderStateSet(rwRENDERSTATEZTESTENABLE,
                              reinterpret_cast<void *>(std::uintptr_t(FALSE)));
-            for (int i = 1; i < m_count; ++i) {
-                if (glare == m_items[i].m_glare) {
-                    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_textures[i]->raster);
-                    RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, &m_vertices[i * 4], 4);
+            for (int i = 1; i < m_count; i++) {
+                if (glare != m_items[i].m_glare) {
+                    continue;
                 }
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_textures[i]->raster);
+                RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, &m_vertices[i * 4], 4);
             }
         }
         RwCameraEndUpdate(camera);
@@ -388,7 +366,7 @@ EffectLensFlareRW3::EffectLensFlareRW3(System::EffectLensFlareDefinition *defini
     : System::EffectLensFlare(definition, info, manager) {
     m_size -= sizeof(System::EffectLensFlare);
     m_size += sizeof(EffectLensFlareRW3);
-    if ((m_flags & System::ELEMENT_ACTIVE) == 0) {
+    if (!IsActive()) {
         return;
     }
     EffectManagerRW3 *rwManager = dynamic_cast<EffectManagerRW3 *>(m_manager);
@@ -411,10 +389,10 @@ EffectLensFlareRW3::~EffectLensFlareRW3() {}
 
 void EffectLensFlareRW3::Update(float deltaTime) {
     System::EffectLensFlare::Update(deltaTime);
-    if ((m_flags & System::ELEMENT_ACTIVE) == 0) {
+    if (!IsActive()) {
         return;
     }
-    if ((m_flags & System::ELEMENT_PAUSED) != 0) {
+    if (IsPaused()) {
         return;
     }
     EffectManagerRW3 *manager = dynamic_cast<EffectManagerRW3 *>(m_manager);
@@ -422,26 +400,27 @@ void EffectLensFlareRW3::Update(float deltaTime) {
         return;
     }
     GlobalLensFlareParam result = m_target;
+    const GlobalLensFlareParam &initial = m_initial;
     if (m_progress < 0.9999f) {
-        if (result.m_enable || m_initial.m_enable) {
+        if (result.m_enable || initial.m_enable) {
             result.m_enable = true;
         } else {
             result.m_enable = false;
         }
-        if (result.m_alpha != m_initial.m_alpha) {
+        if (result.m_alpha != initial.m_alpha) {
             result.m_alpha = static_cast<int>(result.m_alpha * m_progress +
-                                              m_initial.m_alpha * (1.0f - m_progress));
+                                              initial.m_alpha * (1.0f - m_progress));
         }
-        if (result.m_halation != m_initial.m_halation) {
+        if (result.m_halation != initial.m_halation) {
             result.m_halation = static_cast<int>(result.m_halation * m_progress +
-                                                 m_initial.m_halation * (1.0f - m_progress));
+                                                 initial.m_halation * (1.0f - m_progress));
         }
         result.m_position.x =
-            result.m_position.x * m_progress + m_initial.m_position.x * (1.0f - m_progress);
+            result.m_position.x * m_progress + initial.m_position.x * (1.0f - m_progress);
         result.m_position.y =
-            result.m_position.y * m_progress + m_initial.m_position.y * (1.0f - m_progress);
+            result.m_position.y * m_progress + initial.m_position.y * (1.0f - m_progress);
         result.m_position.z =
-            result.m_position.z * m_progress + m_initial.m_position.z * (1.0f - m_progress);
+            result.m_position.z * m_progress + initial.m_position.z * (1.0f - m_progress);
     }
     manager->SetGlobalLensFlareParam(result);
 }

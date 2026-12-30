@@ -75,12 +75,12 @@ FullScreenShimmer::FullScreenShimmer(EffectManagerRW3 *manager,
             &rect);
     }
     float nearZ = RwIm2DGetNearScreenZ();
-    for (int i = 0; i < 4; ++i) {
+    float nearPlane = camera->nearPlane;
+    float recipZ = 1.0f / nearPlane;
+    for (int i = 0; i < 4; i++) {
         m_quad[i].z = nearZ;
-        m_quad[i].r = 255;
-        m_quad[i].g = 255;
-        m_quad[i].b = 255;
-        m_quad[i].a = 255;
+        RwIm2DVertexSetRecipCameraZ(&m_quad[i], recipZ);
+        RwIm2DVertexSetIntRGBA(&m_quad[i], 0xFF, 0xFF, 0xFF, 0xFF);
     }
     m_baseWidth = rect.w;
     m_baseHeight = rect.h;
@@ -163,8 +163,7 @@ void FullScreenShimmer::AllocateGrid() {
     ReleaseGrid();
     m_gridCount = (m_parameters.m_width.m_divisions + 1) * (m_parameters.m_height.m_divisions + 1);
     m_grid = new ShimmerGridPoint[m_gridCount];
-    m_vertexCount =
-        m_parameters.m_height.m_divisions * ((m_parameters.m_width.m_divisions + 1) * 2);
+    m_vertexCount = (m_parameters.m_width.m_divisions + 1) * 2 * m_parameters.m_height.m_divisions;
     m_dynamicVertices = new RwIm2DVertex[m_vertexCount];
     m_columnOffsets = new float[m_parameters.m_width.m_divisions + 1];
     m_rowOffsets = new float[m_parameters.m_height.m_divisions + 1];
@@ -172,20 +171,19 @@ void FullScreenShimmer::AllocateGrid() {
         m_rowOffsets == NULL) {
         ReleaseGrid();
     }
-    // The original continues after allocation failure and does not check the cast.
+    // The original continues after allocation failure and checks neither the cast nor the camera.
+    // Only the reciprocal needs the camera, and this platform's macro drops it unevaluated.
     RwIm2DVertex *vertex = m_dynamicVertices;
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
-    system->GetCamera();
+    RwCamera *camera = system->GetCamera();
     float nearZ = RwIm2DGetNearScreenZ();
-    for (int y = 0; y < m_parameters.m_height.m_divisions; ++y) {
-        for (int x = 0; x < m_parameters.m_width.m_divisions + 1; ++x) {
-            for (int i = 0; i < 2; ++i) {
+    for (int row = 0; row < m_parameters.m_height.m_divisions; row++) {
+        for (int column = 0; column < m_parameters.m_width.m_divisions + 1; column++) {
+            for (int side = 0; side < 2; side++) {
                 vertex->z = nearZ;
-                vertex->r = 0xFF;
-                vertex->g = 0xFF;
-                vertex->b = 0xFF;
-                vertex->a = 0xFF;
-                ++vertex;
+                RwIm2DVertexSetRecipCameraZ(vertex, 1.0f / camera->nearPlane);
+                RwIm2DVertexSetIntRGBA(vertex, 0xFF, 0xFF, 0xFF, 0xFF);
+                vertex++;
             }
         }
     }
@@ -197,36 +195,39 @@ void FullScreenShimmer::AllocateGrid() {
 
 void FullScreenShimmer::LayoutGrid() {
     float xScale = static_cast<float>(m_baseWidth) / m_gridWidth;
-    float xRange[2] = {};
-    xRange[0] = (m_parameters.m_width.m_rangeMin - 0.5f) * xScale + 0.5f;
-    xRange[1] = (m_parameters.m_width.m_rangeMax - 0.5f) * xScale + 0.5f;
-    for (int i = 0; i < 2; ++i) {
-        if (xRange[i] > 1.0f)
+    float xRange[2] = {(m_parameters.m_width.m_rangeMin - 0.5f) * xScale + 0.5f,
+                       (m_parameters.m_width.m_rangeMax - 0.5f) * xScale + 0.5f};
+    int i;
+    for (i = 0; i < 2; i++) {
+        if (xRange[i] > 1.0f) {
             xRange[i] = 1.0f;
-        if (xRange[i] < 0.0f)
+        }
+        if (xRange[i] < 0.0f) {
             xRange[i] = 0.0f;
+        }
     }
     float xStep = m_gridWidth * (xRange[1] - xRange[0]) / m_parameters.m_width.m_divisions;
     float xOrigin = xRange[0] * m_gridWidth;
     float yScale = static_cast<float>(m_baseHeight) / m_gridHeight;
-    float yRange[2] = {};
-    yRange[0] = (m_parameters.m_height.m_rangeMin - 0.5f) * yScale + 0.5f;
-    yRange[1] = (m_parameters.m_height.m_rangeMax - 0.5f) * yScale + 0.5f;
-    for (int i = 0; i < 2; ++i) {
-        if (yRange[i] > 1.0f)
+    float yRange[2] = {(m_parameters.m_height.m_rangeMin - 0.5f) * yScale + 0.5f,
+                       (m_parameters.m_height.m_rangeMax - 0.5f) * yScale + 0.5f};
+    for (i = 0; i < 2; i++) {
+        if (yRange[i] > 1.0f) {
             yRange[i] = 1.0f;
-        if (yRange[i] < 0.0f)
+        }
+        if (yRange[i] < 0.0f) {
             yRange[i] = 0.0f;
+        }
     }
     float yStep = m_gridHeight * (yRange[1] - yRange[0]) / m_parameters.m_height.m_divisions;
     float yOrigin = yRange[0] * m_gridHeight;
-    for (int y = 0; y < m_parameters.m_height.m_divisions + 1; ++y) {
-        for (int x = 0; x < m_parameters.m_width.m_divisions + 1; ++x) {
-            ShimmerGridPoint *point = &m_grid[x + y * (m_parameters.m_width.m_divisions + 1)];
-            point->x = xStep * x + xOrigin;
-            point->y = yStep * y + yOrigin;
-            if (y == 0 || x == 0 || y == m_parameters.m_height.m_divisions ||
-                x == m_parameters.m_width.m_divisions) {
+    for (i = 0; i < m_parameters.m_height.m_divisions + 1; i++) {
+        for (int j = 0; j < m_parameters.m_width.m_divisions + 1; j++) {
+            ShimmerGridPoint *point = &m_grid[i * (m_parameters.m_width.m_divisions + 1) + j];
+            point->x = xStep * j + xOrigin;
+            point->y = yStep * i + yOrigin;
+            if (i == 0 || j == 0 || i == m_parameters.m_height.m_divisions ||
+                j == m_parameters.m_width.m_divisions) {
                 point->weight = 0.0f;
             } else {
                 point->weight = 1.0f;
@@ -257,40 +258,34 @@ void FullScreenShimmer::Update(float deltaTime) {
     while (m_phaseW > m_parameters.m_width.m_cycle) {
         m_phaseW -= m_parameters.m_width.m_cycle;
     }
-    float angleScale = 2.0f * g_pi;
-    float phase = (angleScale * m_phaseW) / m_parameters.m_width.m_cycle;
-    float step = (angleScale * m_gridHeight) /
-                 (m_parameters.m_height.m_divisions * m_parameters.m_height.m_waveLength);
-    for (int row = 0; row < m_parameters.m_height.m_divisions + 1; ++row) {
-        m_rowOffsets[row] = m_parameters.m_height.m_amplitude * std::sin(row * step + phase);
+    float twoPi = 2.0f * g_pi;
+    float rowPhase = twoPi * m_phaseW / m_parameters.m_width.m_cycle;
+    float rowStep = twoPi * m_gridHeight /
+                    (m_parameters.m_height.m_divisions * m_parameters.m_height.m_waveLength);
+    int i;
+    for (i = 0; i < m_parameters.m_height.m_divisions + 1; i++) {
+        m_rowOffsets[i] = m_parameters.m_height.m_amplitude * std::sin(i * rowStep + rowPhase);
     }
-    float phaseX = (angleScale * m_phaseH) / m_parameters.m_height.m_cycle;
-    float stepX = (angleScale * m_gridWidth) /
-                  (m_parameters.m_width.m_divisions * m_parameters.m_width.m_waveLength);
-    for (int column = 0; column < m_parameters.m_width.m_divisions + 1; ++column) {
-        m_columnOffsets[column] =
-            m_parameters.m_width.m_amplitude * std::sin(column * stepX + phaseX);
+    float columnPhase = twoPi * m_phaseH / m_parameters.m_height.m_cycle;
+    float columnStep = twoPi * m_gridWidth /
+                       (m_parameters.m_width.m_divisions * m_parameters.m_width.m_waveLength);
+    for (i = 0; i < m_parameters.m_width.m_divisions + 1; i++) {
+        m_columnOffsets[i] =
+            m_parameters.m_width.m_amplitude * std::sin(i * columnStep + columnPhase);
     }
-    int columns = m_parameters.m_width.m_divisions + 1;
-    int row;
     RwIm2DVertex *vertex = m_dynamicVertices;
-    for (row = 0; row < m_parameters.m_height.m_divisions; ++row) {
-        for (int column = 0; column < columns; ++column) {
-            int x;
-            if (row % 2 != 0) {
-                x = m_parameters.m_width.m_divisions - column;
-            } else {
-                x = column;
-            }
+    int columns = m_parameters.m_width.m_divisions + 1;
+    for (i = 0; i < m_parameters.m_height.m_divisions; i++) {
+        for (int j = 0; j < columns; j++) {
+            int column = i % 2 != 0 ? m_parameters.m_width.m_divisions - j : j;
             float weight;
-            float offsetY = m_columnOffsets[x];
-            for (int i = 0; i < 2; ++i) {
-                int y = row + i;
-                ShimmerGridPoint *point = &m_grid[x + columns * y];
+            float offsetY = m_columnOffsets[column];
+            for (int k = 0; k < 2; k++) {
+                ShimmerGridPoint *point = &m_grid[(i + k) * columns + column];
                 weight = point->weight;
-                vertex->x = weight * m_rowOffsets[y] + point->x;
+                vertex->x = m_rowOffsets[i + k] * weight + point->x;
                 vertex->y = offsetY * weight + point->y;
-                ++vertex;
+                vertex++;
             }
         }
     }
@@ -327,14 +322,10 @@ void FullScreenShimmer::Draw() {
     RwRaster *parent = cameraRaster->parent;
     RwUInt32 parentWidth = parent->width;
     RwUInt32 parentHeight = parent->height;
-    float u[2] = {0.0f, 0.0f};
-    u[0] = (xOffset + 0.5f) / parentWidth;
-    u[1] = (xOffset + rect.w + 0.5f) / parentWidth;
-    float v[2] = {0.0f, 0.0f};
-    v[0] = (yOffset + 0.5f) / parentHeight;
-    v[1] = (yOffset + rect.h + 0.5f) / parentHeight;
+    float u[2] = {(xOffset + 0.5f) / parentWidth, (xOffset + rect.w + 0.5f) / parentWidth};
+    float v[2] = {(yOffset + 0.5f) / parentHeight, (yOffset + rect.h + 0.5f) / parentHeight};
     int i;
-    for (i = 0; i < 4; ++i) {
+    for (i = 0; i < 4; i++) {
         m_quad[i].x = (i / 2) * rect.w;
         m_quad[i].y = (i % 2) * rect.h;
         m_quad[i].u = u[i / 2];
@@ -349,26 +340,19 @@ void FullScreenShimmer::Draw() {
     RwIm2DVertex *vertex = m_dynamicVertices;
     unsigned char alpha = m_parameters.m_alpha;
     int j;
-    int x;
+    int column;
     int k;
     ShimmerGridPoint *point;
     int columns = m_parameters.m_width.m_divisions + 1;
-    for (i = 0; i < m_parameters.m_height.m_divisions; ++i) {
-        for (j = 0; j < columns; ++j) {
-            if (i % 2 != 0) {
-                x = m_parameters.m_width.m_divisions - j;
-            } else {
-                x = j;
-            }
-            for (k = 0; k < 2; ++k) {
-                point = &m_grid[(i + k) * columns + x];
+    for (i = 0; i < m_parameters.m_height.m_divisions; i++) {
+        for (j = 0; j < columns; j++) {
+            column = i % 2 != 0 ? m_parameters.m_width.m_divisions - j : j;
+            for (k = 0; k < 2; k++) {
+                point = &m_grid[(i + k) * columns + column];
                 vertex->u = (u[1] - u[0]) * (point->x / m_gridWidth) + u[0];
                 vertex->v = (v[1] - v[0]) * (point->y / m_gridHeight) + v[0];
-                vertex->r = 0xFF;
-                vertex->g = 0xFF;
-                vertex->b = 0xFF;
-                vertex->a = alpha;
-                ++vertex;
+                RwIm2DVertexSetIntRGBA(vertex, 0xFF, 0xFF, 0xFF, alpha);
+                vertex++;
             }
         }
     }
@@ -431,75 +415,66 @@ EffectShimmerRW3::EffectShimmerRW3(System::EffectShimmerDefinition *definition,
       m_offsetsY(0) {
     m_size -= sizeof(System::EffectShimmer);
     m_size += sizeof(EffectShimmerRW3);
-    if ((m_flags & System::ELEMENT_ACTIVE) == 0) {
+    if (!IsActive()) {
         return;
     }
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     if (system == 0) {
         return;
     }
-    if (system->GetCamera() == 0) {
+    RwCamera *camera = system->GetCamera();
+    if (camera == 0) {
         return;
     }
     float nearZ = RwIm2DGetNearScreenZ();
+    float nearPlane = camera->nearPlane;
+    float recipZ = 1.0f / nearPlane;
     m_quad[0].z = nearZ;
+    RwIm2DVertexSetRecipCameraZ(&m_quad[0], recipZ);
     m_quad[1].z = nearZ;
+    RwIm2DVertexSetRecipCameraZ(&m_quad[1], recipZ);
     m_quad[2].z = nearZ;
+    RwIm2DVertexSetRecipCameraZ(&m_quad[2], recipZ);
     m_quad[3].z = nearZ;
-    m_quad[0].r = 0xFF;
-    m_quad[0].g = 0xFF;
-    m_quad[0].b = 0xFF;
-    m_quad[0].a = 0xFF;
-    m_quad[1].r = 0xFF;
-    m_quad[1].g = 0xFF;
-    m_quad[1].b = 0xFF;
-    m_quad[1].a = 0xFF;
-    m_quad[2].r = 0xFF;
-    m_quad[2].g = 0xFF;
-    m_quad[2].b = 0xFF;
-    m_quad[2].a = 0xFF;
-    m_quad[3].r = 0xFF;
-    m_quad[3].g = 0xFF;
-    m_quad[3].b = 0xFF;
-    m_quad[3].a = 0xFF;
+    RwIm2DVertexSetRecipCameraZ(&m_quad[3], recipZ);
+    RwIm2DVertexSetIntRGBA(&m_quad[0], 0xFF, 0xFF, 0xFF, 0xFF);
+    RwIm2DVertexSetIntRGBA(&m_quad[1], 0xFF, 0xFF, 0xFF, 0xFF);
+    RwIm2DVertexSetIntRGBA(&m_quad[2], 0xFF, 0xFF, 0xFF, 0xFF);
+    RwIm2DVertexSetIntRGBA(&m_quad[3], 0xFF, 0xFF, 0xFF, 0xFF);
     m_phaseX = m_phaseY = 0.0f;
     m_gridCount = (m_divisions[0] + 1) * (m_divisions[1] + 1);
     m_grid = static_cast<RwV3d *>(system->Allocate(sizeof(RwV3d) * m_gridCount));
     if (m_grid == 0) {
-        m_flags &= ~System::ELEMENT_ACTIVE;
+        Deactivate();
         return;
     }
     m_size += sizeof(RwV3d) * m_gridCount;
-    float y;
     float stepX = m_dimensions[0] / m_divisions[0];
     float stepY = m_dimensions[1] / m_divisions[1];
     int i;
-    for (i = 0; i < m_divisions[1] + 1; ++i) {
-        y = stepY * i;
-        for (int column = 0; column < m_divisions[0] + 1; ++column) {
-            RwV3d *point = &m_grid[column + i * (m_divisions[0] + 1)];
-            point->x = stepX * column - 0.5f * m_dimensions[0];
-            point->y = y - 0.5f * m_dimensions[1];
+    for (i = 0; i < m_divisions[1] + 1; i++) {
+        for (int j = 0; j < m_divisions[0] + 1; j++) {
+            RwV3d *point = &m_grid[i * (m_divisions[0] + 1) + j];
+            point->x = stepX * j - m_dimensions[0] * 0.5f;
+            point->y = stepY * i - m_dimensions[1] * 0.5f;
             point->z = 0.0f;
         }
     }
-    m_vertexCount = m_divisions[1] * ((m_divisions[0] + 1) * 2);
+    m_vertexCount = (m_divisions[0] + 1) * 2 * m_divisions[1];
     if (m_divisions[1] > 1) {
         m_vertexCount -= m_divisions[1] - 1;
     }
     m_vertices =
         static_cast<RwIm2DVertex *>(system->Allocate(sizeof(RwIm2DVertex) * m_vertexCount));
     if (m_vertices == 0) {
-        m_flags &= ~System::ELEMENT_ACTIVE;
+        Deactivate();
         return;
     }
     m_size += sizeof(RwIm2DVertex) * m_vertexCount;
-    for (i = 0; i < m_vertexCount; ++i) {
+    for (i = 0; i < m_vertexCount; i++) {
         m_vertices[i].z = nearZ;
-        m_vertices[i].r = 0xFF;
-        m_vertices[i].g = 0xFF;
-        m_vertices[i].b = 0xFF;
-        m_vertices[i].a = 0xFF;
+        RwIm2DVertexSetRecipCameraZ(&m_vertices[i], recipZ);
+        RwIm2DVertexSetIntRGBA(&m_vertices[i], 0xFF, 0xFF, 0xFF, 0xFF);
     }
     switch (m_parameters->type) {
     case System::EFFECT_SHIMMER_WAVE:
@@ -514,7 +489,7 @@ EffectShimmerRW3::EffectShimmerRW3(System::EffectShimmerDefinition *definition,
         m_offsetsX = static_cast<float *>(system->Allocate(sizeof(float) * (m_divisions[0] + 1)));
 #endif
         if (m_offsetsX == 0) {
-            m_flags &= ~System::ELEMENT_ACTIVE;
+            Deactivate();
             return;
         }
 #ifdef SHADOW_MATCHING
@@ -525,7 +500,7 @@ EffectShimmerRW3::EffectShimmerRW3(System::EffectShimmerDefinition *definition,
         m_offsetsY = static_cast<float *>(system->Allocate(sizeof(float) * (m_divisions[1] + 1)));
 #endif
         if (m_offsetsY == 0) {
-            m_flags &= ~System::ELEMENT_ACTIVE;
+            Deactivate();
             return;
         }
 #ifdef SHADOW_MATCHING
@@ -557,8 +532,13 @@ EffectShimmerRW3::~EffectShimmerRW3() {
 
 void EffectShimmerRW3::Update(float deltaTime) {
     System::EffectShimmer::Update(deltaTime);
-    if ((m_flags & System::ELEMENT_ACTIVE) == 0 || (m_flags & System::ELEMENT_PAUSED) != 0 ||
-        m_grid == 0 || m_vertices == 0) {
+    if (!IsActive()) {
+        return;
+    }
+    if (IsPaused()) {
+        return;
+    }
+    if (m_grid == 0 || m_vertices == 0) {
         return;
     }
     float twoPi = 2.0f * g_pi;
@@ -580,10 +560,11 @@ void EffectShimmerRW3::Update(float deltaTime) {
         float phaseX = twoPi * m_phaseX / m_cycle.x;
         float stepY = twoPi * m_dimensions[1] / (m_divisions[1] * m_waveLength.y);
         float phaseY = twoPi * m_phaseY / m_cycle.y;
-        for (int i = 0; i < m_divisions[0] + 1; ++i) {
+        int i;
+        for (i = 0; i < m_divisions[0] + 1; i++) {
             m_offsetsX[i] = m_amplitude.x * std::sin(i * stepX + phaseX);
         }
-        for (int i = 0; i < m_divisions[1] + 1; ++i) {
+        for (i = 0; i < m_divisions[1] + 1; i++) {
             m_offsetsY[i] = m_amplitude.y * std::sin(i * stepY + phaseY);
         }
         break;
@@ -600,10 +581,10 @@ void EffectShimmerRW3::Update(float deltaTime) {
 }
 
 void EffectShimmerRW3::Render() {
-    if ((m_flags & System::ELEMENT_ACTIVE) == 0) {
+    if (!IsActive()) {
         return;
     }
-    if ((m_flags & System::ELEMENT_HIDDEN) != 0) {
+    if (IsHidden()) {
         return;
     }
     if (m_grid == 0 || m_vertices == 0) {
@@ -627,11 +608,9 @@ void EffectShimmerRW3::Render() {
     if (parent == 0) {
         return;
     }
-    RwV3d position = {0.0f, 0.0f, 0.0f};
-    position.x = m_previousTranslation.x;
-    position.y = m_previousTranslation.y;
-    position.z = m_previousTranslation.z;
-    RwV3dTransformPoint(&position, &position, &camera->viewMatrix);
+    RwMatrix *viewMatrix = &camera->viewMatrix;
+    RwV3d position = {m_previousTranslation.x, m_previousTranslation.y, m_previousTranslation.z};
+    RwV3dTransformPoint(&position, &position, viewMatrix);
     float farPlane = camera->farPlane;
     float nearPlane = camera->nearPlane;
     if (position.z < nearPlane) {
@@ -653,21 +632,15 @@ void EffectShimmerRW3::Render() {
     float height = static_cast<float>(rect.h);
     RwUInt32 parentWidth = parent->width;
     RwUInt32 parentHeight = parent->height;
-    float u[2] = {0.0f, 0.0f};
-    u[0] = (xOffset + 0.5f) / parentWidth;
-    u[1] = (xOffset + rect.w + 0.5f) / parentWidth;
-    float v[2] = {0.0f, 0.0f};
-    v[0] = (yOffset + 0.5f) / parentHeight;
-    v[1] = (yOffset + rect.h + 0.5f) / parentHeight;
+    float u[2] = {(xOffset + 0.5f) / parentWidth, (xOffset + rect.w + 0.5f) / parentWidth};
+    float v[2] = {(yOffset + 0.5f) / parentHeight, (yOffset + rect.h + 0.5f) / parentHeight};
     float scale = 1.0f / position.z;
-    float farZ = RwEngineInstance->dOpenDevice.zBufferFar;
+    float farZ = RwIm2DGetFarScreenZ();
     float nearZ = RwIm2DGetNearScreenZ();
     float depth = (farZ - nearZ) / (farPlane - nearPlane) * (position.z - nearPlane) *
                       (farPlane / position.z) +
                   nearZ;
-    RwV2d center = {0.0f, 0.0f};
-    center.x = position.x * rect.w * scale;
-    center.y = position.y * rect.h * scale;
+    RwV2d center = {position.x * rect.w * scale, position.y * rect.h * scale};
     scale = (rect.w > rect.h ? rect.w : rect.h) * scale;
     int i;
     int j;
@@ -680,7 +653,7 @@ void EffectShimmerRW3::Render() {
     RwV2d wave;
     RwV2d frequency;
     RwV2d phase;
-    for (i = 0; i < 4; ++i) {
+    for (i = 0; i < 4; i++) {
         switch (i) {
         case 0:
             index = 0;
@@ -720,11 +693,11 @@ void EffectShimmerRW3::Render() {
     float twoPi = 2.0f * g_pi;
     switch (m_parameters->type) {
     case System::EFFECT_SHIMMER_WAVE:
-        for (i = 0; i < m_divisions[1]; ++i) {
-            for (j = 0; j < m_divisions[0] + 1; ++j) {
+        for (i = 0; i < m_divisions[1]; i++) {
+            for (j = 0; j < m_divisions[0] + 1; j++) {
                 column = i % 2 != 0 ? m_divisions[0] - j : j;
                 wave.y = m_offsetsX[column];
-                for (k = 0; k < 2; ++k) {
+                for (k = 0; k < 2; k++) {
                     if (i != 0 && j == 0 && k == 0) {
                         continue;
                     }
@@ -759,10 +732,7 @@ void EffectShimmerRW3::Render() {
                         m_vertices[vertexIndex].y = wave.y * scale * falloff.x + point.y;
                     }
                     m_vertices[vertexIndex].z = depth;
-                    m_vertices[vertexIndex].r = 0xFF;
-                    m_vertices[vertexIndex].g = 0xFF;
-                    m_vertices[vertexIndex].b = 0xFF;
-                    m_vertices[vertexIndex].a = alpha;
+                    RwIm2DVertexSetIntRGBA(&m_vertices[vertexIndex], 0xFF, 0xFF, 0xFF, alpha);
                 }
             }
         }
@@ -772,10 +742,10 @@ void EffectShimmerRW3::Render() {
         float repetitions = static_cast<float>(m_repetitions);
         frequency.x = twoPi / m_waveLength.x;
         phase.x = twoPi * m_phaseX / m_cycle.x;
-        for (i = 0; i < m_divisions[1]; ++i) {
-            for (j = 0; j < m_divisions[0] + 1; ++j) {
+        for (i = 0; i < m_divisions[1]; i++) {
+            for (j = 0; j < m_divisions[0] + 1; j++) {
                 column = i % 2 != 0 ? m_divisions[0] - j : j;
-                for (k = 0; k < 2; ++k) {
+                for (k = 0; k < 2; k++) {
                     if (i != 0 && j == 0 && k == 0) {
                         continue;
                     }
@@ -834,15 +804,12 @@ void EffectShimmerRW3::Render() {
                             m_grid[index].y * wave.x * scale * falloff.y * falloff.x + point.y;
                     }
                     m_vertices[vertexIndex].z = depth;
-                    m_vertices[vertexIndex].r = 0xFF;
-                    m_vertices[vertexIndex].g = 0xFF;
-                    m_vertices[vertexIndex].b = 0xFF;
-                    m_vertices[vertexIndex].a = alpha;
+                    RwIm2DVertexSetIntRGBA(&m_vertices[vertexIndex], 0xFF, 0xFF, 0xFF, alpha);
                 }
             }
         }
         if (finished) {
-            m_flags &= ~System::ELEMENT_ACTIVE;
+            Deactivate();
             return;
         }
         break;

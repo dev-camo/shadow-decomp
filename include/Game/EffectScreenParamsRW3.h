@@ -97,7 +97,7 @@ struct FullScreenShimmerAxisParam {
         : m_divisions(divisions), m_amplitude(amplitude), m_cycle(cycle), m_waveLength(waveLength),
           m_rangeMin(rangeMin), m_rangeMax(rangeMax) {}
 
-    /* 0x00 */ int m_divisions;
+    /* 0x00 */ s32 m_divisions;
     /* 0x04 */ float m_amplitude;
     /* 0x08 */ float m_cycle;
     /* 0x0C */ float m_waveLength;
