@@ -131,7 +131,7 @@ void Catapult::UpdateBody(float dt) {
 
     case STATE_RIDDEN:
         if (m_flags.Test(FLAG_LAUNCH)) {
-            m_model->RequestMotion(m_modelIndex, 2);
+            m_model->RequestMotion(m_modelIndex, MOTION_UP);
             m_model->DisableCollisionCallbacks(1.0f);
 
             if (boost::shared_ptr<CharInfo> user = m_user.lock()) {
@@ -238,7 +238,7 @@ void Catapult::OnCommand(CharCommand &command) {
         if (m_state == STATE_READY || m_state == STATE_RISING) {
             m_flags.Set(FLAG_RIDDEN);
             m_state = STATE_RIDDEN;
-            m_model->RequestMotion(m_modelIndex, 1);
+            m_model->RequestMotion(m_modelIndex, MOTION_DOWN);
             m_charInfo->SetId(CharInfo::ID_CATAPULT_RIDDEN);
             AudioManager::Instance()->Play(SE_Z5072_CATAPULT1, &m_charInfo->m_position, 0,
                                            SE_OPTION_POSITION);
@@ -250,7 +250,7 @@ void Catapult::OnCommand(CharCommand &command) {
             m_timer = 1.5f;
             m_state = STATE_RISING;
             m_model->EnableCollisionCallbacks();
-            m_model->RequestMotion(m_modelIndex, 2);
+            m_model->RequestMotion(m_modelIndex, MOTION_UP);
             m_flags.Reset(FLAG_RIDDEN);
             m_charInfo->SetId(CharInfo::ID_CATAPULT);
         }

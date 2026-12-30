@@ -72,6 +72,10 @@ class BAGunShip : public Gadget {
         STATE_GONE          /* ascending motion ended; next UpdateBody deactivates and finishes */
     };
 
+    /* The numbers of the motions of DM0000GUNSHIP.MTP. Their names in that file end in "_dn", "_st"
+     * and "_up". */
+    enum Motion { MOTION_DOWN = 1, MOTION_STAY = 2, MOTION_UP = 3 };
+
     /* m_gunFlags bits (names inferred). */
     enum GunFlag {
         FLAG_ATTACK,        /* "attack" is nonzero */

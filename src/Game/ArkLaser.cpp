@@ -242,11 +242,11 @@ void ArkLaser::OnStateChange(State previous, State next) {
     case STATE_OPEN:
         m_model->CreateModel(0, 0);
         m_model->SetupMotion(0);
-        m_model->RequestMotion(0, 1);
+        m_model->RequestMotion(0, MOTION_SHOT);
         UpdateModelMatrix();
         break;
     case STATE_CLOSE:
-        m_model->RequestMotion(0, 2);
+        m_model->RequestMotion(0, MOTION_CLOSE);
         break;
     case STATE_RESET:
         m_model->ReleaseAllMotions();

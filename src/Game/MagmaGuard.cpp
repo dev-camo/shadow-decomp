@@ -87,7 +87,7 @@ void SetMagmaGuard::UpdateBody(float dt) {
         if (ownerFlags & SetAdapter::FLAG_TYPE_SPECIFIC) {
             /* The owner keeps the mark that STATE_ACTIVATING sets: start active (inferred). */
             SwitchManager::Instance()->SetState(m_comId, 1);
-            m_model->RequestMotion(0, 1);
+            m_model->RequestMotion(0, MOTION_SPIN);
             if (m_particleCtrl.get() != 0) {
                 m_particleCtrl->PlayRefExternal(1);
                 m_particleCtrl->PlayRefExternal(2);
@@ -115,7 +115,7 @@ void SetMagmaGuard::UpdateBody(float dt) {
             }
         }
 
-        m_model->RequestMotion(0, 1);
+        m_model->RequestMotion(0, MOTION_SPIN);
         m_owner->SetFlags(SetAdapter::FLAG_TYPE_SPECIFIC);
         m_state = STATE_ACTIVE;
         m_owner->KeepState();
@@ -188,7 +188,7 @@ void SetMagmaGuard::OnDamage(AttackCallbackParam &param) {
             m_flags.Set(FLAG_ACTIVATED);
             GadgetUtility::StartTimedVibrationWithPos(7, 2.0f, &m_charInfo->m_position);
         } else {
-            m_model->RequestMotion(0, 2);
+            m_model->RequestMotion(0, MOTION_SHAKE);
             m_recoveryTime = 0.5f;
         }
         AudioManager::Instance()->Play(SE_Z8074_DEFMACHINE1, &m_charInfo->m_position, 0,

@@ -134,6 +134,10 @@ class CircusBall : public Gadget {
         STATE_UNUSED_3 = 3
     };
 
+    /* The numbers of the motions of PR0302CIRCUSBALL.MTP and PR0300HORRORBALL.MTP (names inferred
+     * from where they are played; in the files they end in "_scale1" and "_scale2"). */
+    enum Motion { MOTION_APPEAR = 1, MOTION_LAUNCH = 2 };
+
     CircusBall(Task *parent, SetAdapter *owner);
     virtual ~CircusBall();
     virtual void UpdateBody(float dt);
@@ -225,7 +229,7 @@ void CircusBall::UpdateBody(float dt) {
     case STATE_WAITING:
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_model->Show();
-            m_model->RequestMotion(0, 1);
+            m_model->RequestMotion(0, MOTION_APPEAR);
             m_state = STATE_ACTIVE;
             StartCollision();
 
@@ -307,7 +311,7 @@ void CircusBall::OnCollision(ColliDetectArgs &args) {
     ForEachPlayerOrNpcHit(args, LaunchChar, &context);
 
     if (context.m_hit && m_model.get() != 0) {
-        m_model->RequestMotion(0, 2);
+        m_model->RequestMotion(0, MOTION_LAUNCH);
     }
 }
 

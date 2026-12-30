@@ -151,12 +151,12 @@ static const unsigned kModelCountB = 2;
 
 /* The models of the two stage settings, and the table that lists them. */
 static const ThreatObjModel s_modelsA[kModelCountA] = {
-    {1, 2, "PR0300HORRORTHREAT_BRK.DFF"},
+    {1, 2, "PR0300HORRORTHREAT_BRK.DFF"}, /* pr0300horrorthreat_drop, then _wait */
 };
 
 static const ThreatObjModel s_modelsB[kModelCountB] = {
-    {1, -1, "PR0302CIRCUSTHREAT01BRK.DFF"},
-    {2, 1, "PR0302CIRCUSTHREAT02PBRK.DFF"},
+    {1, -1, "PR0302CIRCUSTHREAT01BRK.DFF"}, /* pr0302circusthreat01_anim */
+    {2, 1, "PR0302CIRCUSTHREAT02PBRK.DFF"}, /* pr0302circusthreat02_pop, then _move */
 };
 
 static const ThreatObjModelTable s_modelTables[] = {

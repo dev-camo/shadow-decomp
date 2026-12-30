@@ -37,14 +37,17 @@ CHECK_SIZEOF(CatapultParams, 0x18);
  * inferred. */
 class Catapult : public Gadget {
   public:
-    /* The values of m_state (names inferred: the names of the model's two motions end in "_down"
-     * and "_up"). */
+    /* The values of m_state (names inferred from the motions that the states play). */
     enum State {
         STATE_START = 0,  /* after construction, a reset or STATE_RISING, until the next update */
         STATE_READY = 1,  /* waits for a RideCommand */
         STATE_RIDDEN = 2, /* a character stands on the catapult and has pressed it down */
         STATE_RISING = 3  /* until m_timer has run out; a RideCommand is accepted as well */
     };
+
+    /* The numbers of the motions of JG0301CATAPULTLG.MTP and JG0301CATAPULTSM.MTP, with their names
+     * in those files. */
+    enum Motion { MOTION_DOWN = 1, MOTION_UP = 2 };
 
     /* Flag bits (names inferred). */
     enum Flag {
