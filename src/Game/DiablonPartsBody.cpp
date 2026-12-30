@@ -8,6 +8,7 @@
 #include "Game/DiablonPartsBody.h"
 #include "Game/BossEffectId.h"
 #include "Game/BossFile.h"
+#include "Game/BossMotionId.h"
 #include "Game/CommonEffectId.h"
 #include "Game/DiablonExecuter.h"
 #include "Game/AngleConversion.h"
@@ -62,10 +63,41 @@ static const Body::ColliderDesc s_colliders[8] = {
 };
 
 /* The motions that the motion indices of OnAction and PlayNodeBlend select. */
-static const ModelMotion s_motions[23] = {
-    {10, 0}, {9, 0},  {21, 0}, {20, 0}, {25, 0}, {23, 0}, {24, 0}, {22, 0},
-    {13, 0}, {14, 0}, {15, 0}, {2, 0},  {1, 0},  {19, 0}, {18, 0}, {7, 0},
-    {5, 0},  {8, 0},  {6, 0},  {12, 0}, {3, 0},  {4, 0},  {11, 0},
+static const ModelMotion s_motions[Body::MOTION_COUNT] = {
+    /* MOTION_FLY */
+    {DiablonMotion::GUNLASTBOSS_FLY4M, 0},
+    {DiablonMotion::GUNLASTBOSS_FLY, 0},
+    /* MOTION_FLY_FORWARD */
+    {DiablonMotion::GUNLASTBOSS_FLY4MF, 0},
+    /* MOTION_FLY_BACK */
+    {DiablonMotion::GUNLASTBOSS_FLY4MB, 0},
+    /* MOTION_TURN_RIGHT */
+    {DiablonMotion::GUNLASTBOSS_TURNR4M, 0},
+    {DiablonMotion::GUNLASTBOSS_TURNR, 0},
+    /* MOTION_TURN_LEFT */
+    {DiablonMotion::GUNLASTBOSS_TURNL4M, 0},
+    {DiablonMotion::GUNLASTBOSS_TURNL, 0},
+    /* MOTION_WIPE_START, MOTION_WIPE_ATTACK, MOTION_WIPE_END */
+    {DiablonMotion::GUNLASTBOSS_WIPE0, 0},
+    {DiablonMotion::GUNLASTBOSS_WIPE1, 0},
+    {DiablonMotion::GUNLASTBOSS_WIPE2, 0},
+    /* MOTION_BEAM_START */
+    {DiablonMotion::GUNLASTBOSS_BEAM4M, 0},
+    {DiablonMotion::GUNLASTBOSS_BEAM, 0},
+    /* MOTION_BEAM_AIM */
+    {DiablonMotion::GUNLASTBOSS_BEAMB4M, 0},
+    {DiablonMotion::GUNLASTBOSS_BEAMB, 0},
+    /* MOTION_BOMB_START */
+    {DiablonMotion::GUNLASTBOSS_ESPHERE4M0, 0},
+    {DiablonMotion::GUNLASTBOSS_ESPHERE0, 0},
+    /* MOTION_BOMB_EXPLODE */
+    {DiablonMotion::GUNLASTBOSS_ESPHERE4M1, 0},
+    {DiablonMotion::GUNLASTBOSS_ESPHERE1, 0},
+    /* MOTION_START, MOTION_TO_UNDER, MOTION_DEFEAT, MOTION_HIT */
+    {DiablonMotion::GUNLASTBOSS_START, 0},
+    {DiablonMotion::GUNLASTBOSS_DAMAGE, 0},
+    {DiablonMotion::GUNLASTBOSS_END, 0},
+    {DiablonMotion::GUNLASTBOSS_HIT, 0},
 };
 
 /* The ids of the model's frames: 0 to 8 give the matrices of the head (0 and 6), the charge
@@ -77,7 +109,12 @@ static const s32 s_frameIds[21] = {
 };
 
 static const ModelDesc s_modelDesc = {
-    DiablonFile::GUNLASTBOSS_DFF, DiablonFile::GUNLASTBOSS_BON, s_motions, 23, s_frameIds, 21,
+    DiablonFile::GUNLASTBOSS_DFF,
+    DiablonFile::GUNLASTBOSS_BON,
+    s_motions,
+    Body::MOTION_COUNT,
+    s_frameIds,
+    21,
 };
 
 /* Creates the other parts at the matrices of the model's frames (indices into s_frameIds), then
@@ -156,63 +193,63 @@ void Body::OnAction(const Action &action) {
 
     switch (action.m_type) {
     case Action::TYPE_IDLE:
-        PlayMotion(variant, 20.0f);
+        PlayMotion(MOTION_FLY + variant, 20.0f);
         break;
     case Action::TYPE_MOVE:
         switch (static_cast<const ActionMove &>(action).m_direction) {
         case ActionMove::DIRECTION_APPROACH:
-            PlayMotion(2, 30.0f);
+            PlayMotion(MOTION_FLY_FORWARD, 30.0f);
             AudioManager::Instance()->Play(SE_ZE058_VERNIER2, &m_diablon->m_position, 0,
                                            SE_OPTION_POSITION);
             break;
         case ActionMove::DIRECTION_RETREAT:
-            PlayMotion(3, 30.0f);
+            PlayMotion(MOTION_FLY_BACK, 30.0f);
             AudioManager::Instance()->Play(SE_ZE059_VERNIER3, &m_diablon->m_position, 0,
                                            SE_OPTION_POSITION);
             break;
         case ActionMove::DIRECTION_TURN_RIGHT:
-            PlayBlend(variant, variant + 4, 10.0f);
+            PlayBlend(MOTION_FLY + variant, MOTION_TURN_RIGHT + variant, 10.0f);
             m_flags.Set(FLAG_TURN_BLEND);
             m_blendRatio = 0.0f;
             break;
         default:
-            PlayBlend(variant, variant + 6, 10.0f);
+            PlayBlend(MOTION_FLY + variant, MOTION_TURN_LEFT + variant, 10.0f);
             m_flags.Set(FLAG_TURN_BLEND);
             m_blendRatio = 0.0f;
             break;
         }
         break;
     case Action::TYPE_WIPE_START:
-        PlayMotion(8, 10.0f);
+        PlayMotion(MOTION_WIPE_START, 10.0f);
         break;
     case Action::TYPE_WIPE_ATTACK:
-        PlayMotion(9, 0.0f);
+        PlayMotion(MOTION_WIPE_ATTACK, 0.0f);
         break;
     case Action::TYPE_WIPE_END:
-        PlayMotion(10, 0.0f);
+        PlayMotion(MOTION_WIPE_END, 0.0f);
         break;
     case Action::TYPE_BEAM_START:
-        PlayMotion(variant + 11, 10.0f);
+        PlayMotion(MOTION_BEAM_START + variant, 10.0f);
         CreateBeam(this, m_diablon, GetFrameMatrix(5));
         break;
     case Action::TYPE_BEAM_AIM:
-        PlayMotion(variant + 13, 0.0f);
+        PlayMotion(MOTION_BEAM_AIM + variant, 0.0f);
         break;
     case Action::TYPE_BEAM_END:
-        PlayMotion(variant, 32.0f);
+        PlayMotion(MOTION_FLY + variant, 32.0f);
         break;
     case Action::TYPE_BOMB_START:
-        PlayMotion(variant + 15, 10.0f);
+        PlayMotion(MOTION_BOMB_START + variant, 10.0f);
         CreateBomb(this, m_diablon, GetFrameMatrix(8));
         break;
     case Action::TYPE_BOMB_EXPLODE:
-        PlayMotion(variant + 17, 0.0f);
+        PlayMotion(MOTION_BOMB_EXPLODE + variant, 0.0f);
         break;
     case Action::TYPE_BOMB_END:
-        PlayMotion(variant, 32.0f);
+        PlayMotion(MOTION_FLY + variant, 32.0f);
         break;
     case Action::TYPE_DAMAGE:
-        PlayNodeBlend(22, 4030);
+        PlayNodeBlend(MOTION_HIT, 4030);
         m_diablon->AddHp(-static_cast<const ActionDamage &>(action).m_damage);
         if (!m_diablon->m_flags.Test(Diablon::FLAG_FIRST_DAMAGE)) {
             m_diablon->m_flags.Set(Diablon::FLAG_FIRST_DAMAGE);
@@ -231,14 +268,14 @@ void Body::OnAction(const Action &action) {
                                        SE_OPTION_POSITION);
         break;
     case Action::TYPE_EVENT_INTRO:
-        PlayMotion(19, 0.0f);
+        PlayMotion(MOTION_START, 0.0f);
         break;
     case Action::TYPE_EVENT_TO_UNDER:
-        PlayMotion(20, 0.0f);
+        PlayMotion(MOTION_TO_UNDER, 0.0f);
         ReplaceColliders();
         break;
     case Action::TYPE_EVENT_DEFEAT:
-        PlayMotion(21, 0.0f);
+        PlayMotion(MOTION_DEFEAT, 0.0f);
         break;
     }
 }

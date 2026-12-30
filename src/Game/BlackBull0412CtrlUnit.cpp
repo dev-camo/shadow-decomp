@@ -3,6 +3,7 @@
  * inferred from the classes. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/BlackBull0412CtrlUnit.h"
+#include "Game/BossMotionId.h"
 #include "Game/Random.h"
 #include "Game/SharedConstants.h"
 #include "Game/Geometry.h"
@@ -21,50 +22,56 @@ bool BlackBull0412CtrlUnit_MoveMotion::Update(float arg) {
         return false;
     }
 
-    u32 targetOffset = 0;
+    u32 targetMotion = 0;
     u32 current = stMtnGetMotionId(m_blackBull0412Param->m_motion, 0);
 
     float absAngle = std::fabs(m_blackBull0412Param->m_remainingTurn);
     if (absAngle * (180.0f / g_pi) > m_blackBull0412Param->m_params.turnMotionAngle) {
         if (m_blackBull0412Param->m_remainingTurn <
             -m_blackBull0412Param->m_params.turnHardAngle * (g_pi / 180.0f)) {
-            targetOffset = 15;
+            targetMotion = BlackBull0412Motion::BKBOSS2C_TURNR;
         } else if (m_blackBull0412Param->m_remainingTurn >
                    m_blackBull0412Param->m_params.turnHardAngle * (g_pi / 180.0f)) {
-            targetOffset = 11;
-        } else if (current != static_cast<u16>(m_blackBull0412Param->m_motionIdBase + 7) &&
-                   current != static_cast<u16>(m_blackBull0412Param->m_motionIdBase + 8) &&
-                   current != static_cast<u16>(m_blackBull0412Param->m_motionIdBase + 9) &&
-                   current != static_cast<u16>(m_blackBull0412Param->m_motionIdBase + 5)) {
-            targetOffset = 5;
+            targetMotion = BlackBull0412Motion::BKBOSS2C_TURN;
+        } else if (current != static_cast<u16>(m_blackBull0412Param->m_motionIdBase +
+                                               BlackBull0412Motion::BKBOSS2C_HOVERA) &&
+                   current != static_cast<u16>(m_blackBull0412Param->m_motionIdBase +
+                                               BlackBull0412Motion::BKBOSS2C_HOVERB) &&
+                   current != static_cast<u16>(m_blackBull0412Param->m_motionIdBase +
+                                               BlackBull0412Motion::BKBOSS2C_HOVERC) &&
+                   current != static_cast<u16>(m_blackBull0412Param->m_motionIdBase +
+                                               BlackBull0412Motion::BKBOSS2C_FLY)) {
+            targetMotion = BlackBull0412Motion::BKBOSS2C_FLY;
         }
     } else if (stMtnControlWorkFlag(m_blackBull0412Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
                0) {
         int roll = static_cast<int>(6.0f * RandomFloat());
         switch (roll) {
         case 0:
-            targetOffset = 7;
+            targetMotion = BlackBull0412Motion::BKBOSS2C_HOVERA;
             break;
         case 1:
-            targetOffset = 8;
+            targetMotion = BlackBull0412Motion::BKBOSS2C_HOVERB;
             break;
         case 2:
-            targetOffset = 9;
+            targetMotion = BlackBull0412Motion::BKBOSS2C_HOVERC;
             break;
         default:
-            targetOffset = 5;
+            targetMotion = BlackBull0412Motion::BKBOSS2C_FLY;
             break;
         }
     }
 
-    if (targetOffset != 0 &&
-        current != static_cast<u16>(m_blackBull0412Param->m_motionIdBase + targetOffset)) {
+    if (targetMotion != 0 &&
+        current != static_cast<u16>(m_blackBull0412Param->m_motionIdBase + targetMotion)) {
         stMtnPrepareBlendWithTarget(m_blackBull0412Param->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1,
                                     -1);
         stMtnRequestSingleMotion(m_blackBull0412Param->m_motion,
-                                 m_blackBull0412Param->m_motionIdBase + targetOffset);
-        if (targetOffset == 7 || IsMotionPlaying(m_blackBull0412Param->m_motion,
-                                                 m_blackBull0412Param->m_motionIdBase + 7)) {
+                                 m_blackBull0412Param->m_motionIdBase + targetMotion);
+        if (targetMotion == BlackBull0412Motion::BKBOSS2C_HOVERA ||
+            IsMotionPlaying(m_blackBull0412Param->m_motion,
+                            m_blackBull0412Param->m_motionIdBase +
+                                BlackBull0412Motion::BKBOSS2C_HOVERA)) {
             stMtnRequestBlendFrame(m_blackBull0412Param->m_motion, 0, 10.0f);
         } else {
             stMtnRequestBlendFrame(m_blackBull0412Param->m_motion, 0, 40.0f);

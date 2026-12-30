@@ -34,10 +34,11 @@ class BlackBull0210CtrlUnit : public BlackBullCtrlUnit {
 };
 CHECK_SIZEOF(BlackBull0210CtrlUnit, 0x20);
 
-/* Selects and blends movement motions from m_motionIdBase offsets based on m_remainingTurn
- * (radians, compared against m_params.turnMotionAngle and m_params.turnHardAngle in degrees) and
- * motion flags, after clearing NpcManager::Instance()->m_canAttack. Update requires non-null
- * NpcManager::Instance(), m_blackBull0210Param, and m_blackBull0210Param->m_motion. */
+/* Selects and blends the flying motions (BKBOSS2C_FLY, _HOVERA to _HOVERC, _TURN and _TURNR of
+ * BlackBull0210Motion) based on m_remainingTurn (radians, compared against m_params.turnMotionAngle
+ * and m_params.turnHardAngle in degrees) and motion flags, after clearing
+ * NpcManager::Instance()->m_canAttack. Update requires non-null NpcManager::Instance(),
+ * m_blackBull0210Param, and m_blackBull0210Param->m_motion. */
 class BlackBull0210CtrlUnit_MoveMotion : public BlackBull0210CtrlUnit {
   public:
     BlackBull0210CtrlUnit_MoveMotion(BlackBull0210VarParam *param);

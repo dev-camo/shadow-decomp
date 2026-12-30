@@ -11,6 +11,7 @@
 #include "Game/AttackKind.h"
 #include "Game/BossCtrlUnit.h"
 #include "Game/BossFile.h"
+#include "Game/BossMotionId.h"
 #include "Game/EffectLauncher.h"
 #include "Game/EggMeca511.h"
 #include "Game/EggMecaCtrlUnit.h"
@@ -124,7 +125,7 @@ void EggMeca511::Init() {
 
     MessageManager::Instance()->EntryMessage(211, 0, 0, 0);
     m_varParam.m_params.belowHalfCameraMotion = EggMecaFile::CAM_EGGBOSS_0511DAMAGE_CAMERA1_SNB;
-    m_varParam.m_params.belowHalfMotion = EggMecaModeCtrlUnit::MOTION_BELOW_HALF;
+    m_varParam.m_params.belowHalfMotion = EggMecaMotion::EGGBOSS_0511DAMAGE;
 }
 
 EggMeca511::~EggMeca511() {}

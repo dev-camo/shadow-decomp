@@ -6,6 +6,7 @@
  * boost::bind(&SlotSwitch::OnDamage, this, _1); its manager, invoker and copy functions come from
  * the boost headers. */
 #include "Game/BossFile.h"
+#include "Game/BossMotionId.h"
 #include "Game/EggLastMech.h"
 #include "Game/AngleConversion.h"
 #include "Game/BossEffectId.h"
@@ -199,7 +200,7 @@ void SlotSwitch::OnDamage(AttackCallbackParam &param) {
     }
 
     param.m_result = ATTACK_RESULT_DAMAGED;
-    m_model->PlayMotion(0x10, 0.0f);
+    m_model->PlayMotion(EggLastMechMotion::EGGLBSWA_ANM, 0.0f);
     m_mech->GetEffectController()->PlaySoundAtMech(SE_ZF051_SLOTBUTTON);
     m_mech->m_slotManager->StopSlotByPlayer(m_index);
     m_mech->ApplyDamage(param);

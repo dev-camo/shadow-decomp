@@ -113,7 +113,8 @@ struct DevilDoomParams {
     /* Horizontal m_targetDistance bounds checked by CheckInterrupt to request CHAOS_CONTROL. */
     /* 0x024 */ float chaosControlMinDistance;
     /* 0x028 */ float chaosControlMaxDistance;
-    /* Hold time on motion 6 in ATK_PSYCHO_PREPARE (seconds) before requesting ATK_PSYCHO_THROW. */
+    /* Hold time on DEVILDOOM_BODYPSYCHO1 in ATK_PSYCHO_PREPARE (seconds) before requesting
+     * ATK_PSYCHO_THROW. */
     /* 0x02C */ float psychoPrepareTime;
     /* Duration of the psycho-object attack phase (seconds), stored into m_psychoTimer. */
     /* 0x030 */ float psychoDuration;

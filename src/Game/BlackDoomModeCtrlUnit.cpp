@@ -7,6 +7,7 @@
 #include "Game/BlackDoomVarParam.h"
 #include "Game/BossCtrlUnit.h"
 #include "Game/BossEffectId.h"
+#include "Game/BossMotionId.h"
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
@@ -68,10 +69,10 @@ BlackDoomModeCtrlUnit_BELOW_HALF::~BlackDoomModeCtrlUnit_BELOW_HALF() {
     m_blackDoomParam->m_battleActive = 1;
 }
 
-/* Blends from motion 4 to motion 7 when motion 4 ends, and requests MODE_WAIT when motion 7
- * ends. */
+/* Blends from BLACKDOOM_DAMAGE to BLACKDOOM_STAND when the first ends, and requests MODE_WAIT when
+ * the second ends. */
 bool BlackDoomModeCtrlUnit_BELOW_HALF::Update(float arg) {
-    u16 motionId = m_blackDoomParam->m_motionIdBase + 4;
+    u16 motionId = m_blackDoomParam->m_motionIdBase + BlackDoomMotion::BLACKDOOM_DAMAGE;
     u16 current = stMtnGetMotionId(m_blackDoomParam->m_motion, 0);
     if (motionId == current) {
         if (stMtnControlWorkFlag(m_blackDoomParam->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
@@ -79,10 +80,11 @@ bool BlackDoomModeCtrlUnit_BELOW_HALF::Update(float arg) {
                                         -1);
             stMtnRequestBlendFrame(m_blackDoomParam->m_motion, 0, 20.0f);
             stMtnRequestSingleMotion(m_blackDoomParam->m_motion,
-                                     m_blackDoomParam->m_motionIdBase + 7);
+                                     m_blackDoomParam->m_motionIdBase +
+                                         BlackDoomMotion::BLACKDOOM_STAND);
         }
     } else {
-        motionId = m_blackDoomParam->m_motionIdBase + 7;
+        motionId = m_blackDoomParam->m_motionIdBase + BlackDoomMotion::BLACKDOOM_STAND;
         current = stMtnGetMotionId(m_blackDoomParam->m_motion, 0);
         if (motionId == current &&
             stMtnControlWorkFlag(m_blackDoomParam->m_motion, 0, 6, ST_MTN_FLAG_CTRL_READ) != 0) {
@@ -251,7 +253,8 @@ bool BlackDoomModeCtrlUnit_ATK_DISK::Update(float arg) {
                                         -1);
             stMtnRequestBlendFrame(m_blackDoomParam->m_motion, 0, blend);
             stMtnRequestSingleMotion(m_blackDoomParam->m_motion,
-                                     m_blackDoomParam->m_motionIdBase + 1);
+                                     m_blackDoomParam->m_motionIdBase +
+                                         BlackDoomMotion::BLACKDOOM_ATTACKA);
             if (start > 0.0f) {
                 stMtnRequestCurrentFrame(m_blackDoomParam->m_motion, 0, start);
             }

@@ -42,6 +42,28 @@ class Body : public ModelBase {
   public:
     /* Bit indices in m_flags (name inferred from Update and OnAction). */
     enum Flag { FLAG_TURN_BLEND = 0 };
+    /* The rows of the motion table (names inferred from the actions that play them). Of two rows
+     * for one motion the first plays while Diablon::FLAG_TO_UNDER is set and the second while it is
+     * clear (OnAction adds 0 or 1). */
+    enum Motion {
+        MOTION_FLY = 0,
+        MOTION_FLY_FORWARD = 2,
+        MOTION_FLY_BACK = 3,
+        MOTION_TURN_RIGHT = 4,
+        MOTION_TURN_LEFT = 6,
+        MOTION_WIPE_START = 8,
+        MOTION_WIPE_ATTACK = 9,
+        MOTION_WIPE_END = 10,
+        MOTION_BEAM_START = 11,
+        MOTION_BEAM_AIM = 13,
+        MOTION_BOMB_START = 15,
+        MOTION_BOMB_EXPLODE = 17,
+        MOTION_START = 19,
+        MOTION_TO_UNDER = 20,
+        MOTION_DEFEAT = 21,
+        MOTION_HIT = 22,
+        MOTION_COUNT = 23
+    };
     /* An entry of the collider table (USA (GUPE8P) 0x805019CC; member names inferred). Every entry
      * gets a sphere collider of radius; ReplaceColliders (called on TYPE_EVENT_TO_UNDER) replaces
      * those of the entries whose replaceOnToUnder is set. The attack of an entry whose

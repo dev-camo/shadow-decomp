@@ -7,6 +7,7 @@
 #include "Game/BlackBullCtrlUnit.h"
 #include "Game/BossCtrlUnit.h"
 #include "Game/BossEffectId.h"
+#include "Game/BossMotionId.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharInfo.h"
@@ -122,7 +123,8 @@ bool BlackBull0412ModeCtrlUnit_ATK_CHARGE::Update(float arg) {
         if (stMtnControlWorkFlag(m_blackBull0412Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
             0) {
             stMtnRequestSingleMotion(m_blackBull0412Param->m_motion,
-                                     m_blackBull0412Param->m_motionIdBase + 13);
+                                     m_blackBull0412Param->m_motionIdBase +
+                                         BlackBull0412Motion::BKBOSS4C_ATTACKB);
             m_state = STATE_ATTACK;
             CharaColliManager *manager = CharaColliManagerSingleton::Instance();
             for (int i = 0; i < 2; i++) {
@@ -157,7 +159,8 @@ bool BlackBull0412ModeCtrlUnit_ATK_CHARGE::Update(float arg) {
         if (stMtnControlWorkFlag(m_blackBull0412Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
             0) {
             stMtnRequestSingleMotion(m_blackBull0412Param->m_motion,
-                                     m_blackBull0412Param->m_motionIdBase + 14);
+                                     m_blackBull0412Param->m_motionIdBase +
+                                         BlackBull0412Motion::BKBOSS4C_ATTACKC);
             m_state = STATE_RECOVERY;
         }
         break;
@@ -231,7 +234,8 @@ bool BlackBull0412ModeCtrlUnit_ATK_WAVERING::Update(float arg) {
             stMtnRequestBlendFrame(m_blackBull0412Param->m_motion, 0,
                                    m_blackBull0412Param->m_params.waveringBlendFrames);
             stMtnRequestSingleMotion(m_blackBull0412Param->m_motion,
-                                     m_blackBull0412Param->m_motionIdBase + 4);
+                                     m_blackBull0412Param->m_motionIdBase +
+                                         BlackBull0412Motion::BKBOSS2C_FIREB);
             stMtnRequestCurrentFrame(m_blackBull0412Param->m_motion, 0,
                                      range.currentFrame -
                                          m_blackBull0412Param->m_params.waveringBlendFrames);
@@ -320,9 +324,10 @@ BlackBull0412ModeCtrlUnit_BELOW_HALF::~BlackBull0412ModeCtrlUnit_BELOW_HALF() {
     MessageManager::Instance()->Disable();
 }
 
-/* Blends from motion 1 into motion 5 when motion 1 ends, and requests WAIT when motion 5 ends. */
+/* Blends from BKBOSS2C_DAMAGE into BKBOSS2C_FLY when the first ends, and requests WAIT when the
+ * second ends. */
 bool BlackBull0412ModeCtrlUnit_BELOW_HALF::Update(float arg) {
-    u16 motionId = m_blackBull0412Param->m_motionIdBase + 1;
+    u16 motionId = m_blackBull0412Param->m_motionIdBase + BlackBull0412Motion::BKBOSS2C_DAMAGE;
     u16 current = stMtnGetMotionId(m_blackBull0412Param->m_motion, 0);
     if (motionId == current) {
         if (stMtnControlWorkFlag(m_blackBull0412Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
@@ -331,10 +336,11 @@ bool BlackBull0412ModeCtrlUnit_BELOW_HALF::Update(float arg) {
                                         -1);
             stMtnRequestBlendFrame(m_blackBull0412Param->m_motion, 0, 20.0f);
             stMtnRequestSingleMotion(m_blackBull0412Param->m_motion,
-                                     m_blackBull0412Param->m_motionIdBase + 5);
+                                     m_blackBull0412Param->m_motionIdBase +
+                                         BlackBull0412Motion::BKBOSS2C_FLY);
         }
     } else {
-        motionId = m_blackBull0412Param->m_motionIdBase + 5;
+        motionId = m_blackBull0412Param->m_motionIdBase + BlackBull0412Motion::BKBOSS2C_FLY;
         current = stMtnGetMotionId(m_blackBull0412Param->m_motion, 0);
         if (motionId == current && stMtnControlWorkFlag(m_blackBull0412Param->m_motion, 0, 6,
                                                         ST_MTN_FLAG_CTRL_READ) != 0) {

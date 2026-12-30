@@ -4,6 +4,7 @@
 #include "Game/DevilDoomCtrlUnit.h"
 #include "Game/BossEffectId.h"
 #include "Game/BossFile.h"
+#include "Game/BossMotionId.h"
 #include "Game/CommonEffectId.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MotionUtility.h"
@@ -708,14 +709,18 @@ DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *
     for (int i = 0; i < 2; i++) {
         stMtnSetPositionAndRotation(m_motions[i], &position, &rotation, 0);
     }
-    stMtnRequestSingleMotion(m_motions[0], m_devilDoomParam->m_motionIdBase + 24);
+    stMtnRequestSingleMotion(m_motions[0], m_devilDoomParam->m_motionIdBase +
+                                               DevilDoomMotion::DEVILDOOMWINGR_WINGGUARD);
     stMtnRequestFrameSpeed(m_motions[0], 0, 0.0f);
     stMtnPrepareBlendWithTarget(m_motions[0], ST_MTN_BLEND_TYPE_PARA, -1, -1);
-    stMtnRequestSingleMotion(m_motions[0], m_devilDoomParam->m_motionIdBase + 23);
-    stMtnRequestSingleMotion(m_motions[1], m_devilDoomParam->m_motionIdBase + 21);
+    stMtnRequestSingleMotion(m_motions[0], m_devilDoomParam->m_motionIdBase +
+                                               DevilDoomMotion::DEVILDOOMWINGR_WINGFLY);
+    stMtnRequestSingleMotion(m_motions[1], m_devilDoomParam->m_motionIdBase +
+                                               DevilDoomMotion::DEVILDOOMWINGL_WINGGUARD);
     stMtnRequestFrameSpeed(m_motions[1], 0, 0.0f);
     stMtnPrepareBlendWithTarget(m_motions[1], ST_MTN_BLEND_TYPE_PARA, -1, -1);
-    stMtnRequestSingleMotion(m_motions[1], m_devilDoomParam->m_motionIdBase + 20);
+    stMtnRequestSingleMotion(m_motions[1], m_devilDoomParam->m_motionIdBase +
+                                               DevilDoomMotion::DEVILDOOMWINGL_WINGFLY);
 
     m_callback = GetMotionCallback();
     stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x406, DispatchMotionCallback, &m_callback);
@@ -979,10 +984,14 @@ void DevilDoomCtrlUnit_WingControl::OnDamage(AttackCallbackParam &param) {
             stMtnPrepareBlendWithTarget(m_motions[side], ST_MTN_BLEND_TYPE_TRANS, -1, -1);
             stMtnRequestBlendFrame(m_motions[side], 0, 70.0f);
             if (side == 0) {
-                stMtnRequestSingleMotion(m_motions[0], m_devilDoomParam->m_motionIdBase + 22);
+                stMtnRequestSingleMotion(m_motions[0],
+                                         m_devilDoomParam->m_motionIdBase +
+                                             DevilDoomMotion::DEVILDOOMWINGR_WINGDAMAGE);
                 MessageManager::Instance()->EntryMessage(0x1A6, 0, 0, 0);
             } else {
-                stMtnRequestSingleMotion(m_motions[1], m_devilDoomParam->m_motionIdBase + 19);
+                stMtnRequestSingleMotion(m_motions[1],
+                                         m_devilDoomParam->m_motionIdBase +
+                                             DevilDoomMotion::DEVILDOOMWINGL_WINGDAMAGE);
                 MessageManager::Instance()->EntryMessage(0x1A7, 0, 0, 0);
             }
             MotionRange range;
@@ -1070,7 +1079,8 @@ DevilDoomCtrlUnit_BallControl::DevilDoomCtrlUnit_BallControl(DevilDoomVarParam *
     Vector3 rotation;
     rotation.x = rotation.y = rotation.z = position.x = position.y = position.z = 0.0f;
     stMtnSetPositionAndRotation(m_motion, &position, &rotation, 0);
-    stMtnRequestSingleMotion(m_motion, m_devilDoomParam->m_motionIdBase + 18);
+    stMtnRequestSingleMotion(m_motion, m_devilDoomParam->m_motionIdBase +
+                                           DevilDoomMotion::DEVILDOOMBALL_BALLFLY);
 
     m_callback = GetMotionCallback();
     stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x42E, DispatchMotionCallback, &m_callback);

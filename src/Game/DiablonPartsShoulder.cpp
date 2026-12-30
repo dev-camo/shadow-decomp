@@ -4,6 +4,7 @@
 #include "Game/DiablonPartsShoulder.h"
 #include "Game/BossEffectId.h"
 #include "Game/BossFile.h"
+#include "Game/BossMotionId.h"
 #include "Game/DiablonEffect.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
@@ -12,15 +13,20 @@ namespace Boss {
 namespace Diablon {
 namespace Parts {
 
-/* The shoulder's model: motion 0 is entry 0x10 and motion 1 entry 0x11 of the model's motions,
- * and frame 0 has the id 0x100E. */
-static const ModelMotion s_motions[2] = {
-    {0x10, 0},
-    {0x11, 0},
+/* The shoulder's model. The motions are in the order of Shoulder::Motion; frame 0 has the id
+ * 0x100E. */
+static const ModelMotion s_motions[Shoulder::MOTION_COUNT] = {
+    {DiablonMotion::GUNLASTBOSSPADR_CLOSE, 0},
+    {DiablonMotion::GUNLASTBOSSPADR_OPEN, 0},
 };
 static const s32 s_frameIds[1] = {0x100E};
 static const ModelDesc s_modelDesc = {
-    DiablonFile::GUNLASTBOSSPADR_DFF, DiablonFile::GUNLASTBOSSPADR_BON, s_motions, 2, s_frameIds, 1,
+    DiablonFile::GUNLASTBOSSPADR_DFF,
+    DiablonFile::GUNLASTBOSSPADR_BON,
+    s_motions,
+    Shoulder::MOTION_COUNT,
+    s_frameIds,
+    1,
 };
 
 /* diablon and its m_effect must be live. The effect request goes through Effect::RequestEffect,
@@ -76,12 +82,12 @@ void Shoulder::Update(float dt) {
     ModelBase::Update(dt);
 }
 
-/* Plays motion 1 unless it is the current one, starts effects 7 and 0xE at frame 0 and plays
+/* Plays MOTION_OPEN unless it is the current one, starts effects 7 and 0xE at frame 0 and plays
  * SE_ZE062_SHIELDON at the diablon's position. m_diablon and its m_effect must be live, with the
  * same time-scale and matrix requirements as the constructor's request. */
 void Shoulder::EnterBarrierOn() {
-    if (GetMotion() != 1) {
-        PlayMotion(1, 0.0f);
+    if (GetMotion() != MOTION_OPEN) {
+        PlayMotion(MOTION_OPEN, 0.0f);
     }
     Matrix34 *frameMatrix = GetFrameMatrix(0);
     m_barrierEffect1 = m_diablon->m_effect->RequestEffect(frameMatrix, DIABLON_EFFECT_BEAMACTIVE);
@@ -91,15 +97,15 @@ void Shoulder::EnterBarrierOn() {
                                    SE_OPTION_POSITION);
 }
 
-/* Plays motion 0 unless it is the current one, asks effects 7 and 0xE to stop
- * (EffectElement::RequestStop, which also clears their matrix, translation and rotation sources
- * but keeps their time-scale source, so the time-scale storage must stay valid while the stopping
+/* Plays MOTION_CLOSE unless it is the current one, asks effects 7 and 0xE to stop
+ * (EffectElement::RequestStop, which also clears their matrix, translation and rotation sources but
+ * keeps their time-scale source, so the time-scale storage must stay valid while the stopping
  * effects use it) and forgets them, then plays SE_ZE063_SHIELDOFF at the diablon's position.
  * m_diablon must be live; the locked effect pointers are trusted to be non-null while the effects
  * have not expired. */
 void Shoulder::EnterBarrierOff() {
-    if (GetMotion() != 0) {
-        PlayMotion(0, 0.0f);
+    if (GetMotion() != MOTION_CLOSE) {
+        PlayMotion(MOTION_CLOSE, 0.0f);
     }
     if (!m_barrierEffect1.expired()) {
         m_barrierEffect1.lock()->RequestStop();

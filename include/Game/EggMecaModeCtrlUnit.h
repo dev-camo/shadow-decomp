@@ -4,6 +4,7 @@
 #include "Game/BossCtrlUnit.h"
 #include "Game/BossEffectId.h"
 #include "Game/BossFile.h"
+#include "Game/BossMotionId.h"
 #include "Game/CharInfo.h"
 #include "Game/CommonEffectId.h"
 #include "Game/CsdOneShot.h"
@@ -47,13 +48,13 @@
 
 class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
   public:
-    /* Blends to MOTION_WAIT and restarts the wait timer m_timer at m_params.waitTime. */
+    /* Blends to EGGBOSS_STAND and restarts the wait timer m_timer at m_params.waitTime. */
     EggMecaModeCtrlUnit_WAIT(EggMecaVarParam *param)
         : BossCtrlUnit(param), EggMecaCtrlUnit(param), m_timer(0.0f) {
         m_eggMecaParam->m_moveStopped = 1;
         stMtnPrepareBlendWithTarget(m_eggMecaParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestSingleMotion(m_eggMecaParam->m_motion,
-                                 m_eggMecaParam->m_motionIdBase + EggMecaModeCtrlUnit::MOTION_WAIT);
+                                 m_eggMecaParam->m_motionIdBase + EggMecaMotion::EGGBOSS_STAND);
         stMtnRequestBlendFrame(m_eggMecaParam->m_motion, 0, 10.0f);
         m_eggMecaParam->m_turnStopped = 0;
         m_eggMecaParam->m_damageDisabled = 0;
@@ -258,7 +259,7 @@ class EggMecaModeCtrlUnit_EDIT : public EggMecaCtrlUnit {
   public:
     EggMecaModeCtrlUnit_EDIT(EggMecaVarParam *param) : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
         stMtnRequestSingleMotion(m_eggMecaParam->m_motion,
-                                 m_eggMecaParam->m_motionIdBase + EggMecaModeCtrlUnit::MOTION_WAIT);
+                                 m_eggMecaParam->m_motionIdBase + EggMecaMotion::EGGBOSS_STAND);
         m_eggMecaParam->m_moveStopped = 1;
         m_eggMecaParam->m_turnStopped = 1;
     }
@@ -278,7 +279,7 @@ class EggMecaModeCtrlUnit_GET_COMBO : public EggMecaCtrlUnit {
         m_eggMecaParam->m_moveStopped = 1;
         stMtnPrepareBlendWithTarget(m_eggMecaParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestSingleMotion(m_eggMecaParam->m_motion,
-                                 m_eggMecaParam->m_motionIdBase + EggMecaModeCtrlUnit::MOTION_WAIT);
+                                 m_eggMecaParam->m_motionIdBase + EggMecaMotion::EGGBOSS_STAND);
         stMtnRequestBlendFrame(m_eggMecaParam->m_motion, 0, 10.0f);
         m_time = 0.0f;
     }
@@ -311,17 +312,16 @@ CHECK_SIZEOF(EggMecaModeCtrlUnit_GET_COMBO, 0x20);
 
 class EggMecaModeCtrlUnit_GET_ATK : public EggMecaCtrlUnit {
   public:
-    /* Plays MOTION_DAMAGE from its start, blending into it unless it is already playing, turns on
+    /* Plays EGGBOSS_DAMAGE from its start, blending into it unless it is already playing, turns on
      * damage-disable flag (BossVarParam::m_damageDisabled) and counts the hit in m_comboHits. */
     EggMecaModeCtrlUnit_GET_ATK(EggMecaVarParam *param)
         : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-        u16 motionId = m_eggMecaParam->m_motionIdBase + EggMecaModeCtrlUnit::MOTION_DAMAGE;
+        u16 motionId = m_eggMecaParam->m_motionIdBase + EggMecaMotion::EGGBOSS_DAMAGE;
         u16 current = stMtnGetMotionId(m_eggMecaParam->m_motion, 0);
         if (motionId != current) {
             stMtnPrepareBlendWithTarget(m_eggMecaParam->m_motion, ST_MTN_BLEND_TYPE_PARA, -1, -1);
-            stMtnRequestSingleMotion(m_eggMecaParam->m_motion,
-                                     m_eggMecaParam->m_motionIdBase +
-                                         EggMecaModeCtrlUnit::MOTION_DAMAGE);
+            stMtnRequestSingleMotion(m_eggMecaParam->m_motion, m_eggMecaParam->m_motionIdBase +
+                                                                   EggMecaMotion::EGGBOSS_DAMAGE);
             stMtnRequestBlendRatio(m_eggMecaParam->m_motion, 0, 0.0f);
             stMtnRequestNodeBlendRatio(m_eggMecaParam->m_motion, 0, EggMecaCtrlUnit::NODE_COCKPIT,
                                        0.0f, 1.0f);
@@ -378,7 +378,7 @@ class EggMecaModeCtrlUnit_MOVE : public EggMecaCtrlUnit {
     EggMecaModeCtrlUnit_MOVE(EggMecaVarParam *param) : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
         stMtnPrepareBlendWithTarget(m_eggMecaParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestSingleMotion(m_eggMecaParam->m_motion,
-                                 m_eggMecaParam->m_motionIdBase + EggMecaModeCtrlUnit::MOTION_MOVE);
+                                 m_eggMecaParam->m_motionIdBase + EggMecaMotion::EGGBOSS_WALK);
         stMtnRequestBlendFrame(m_eggMecaParam->m_motion, 0, 10.0f);
         m_eggMecaParam->m_moveStopped = 0;
         m_eggMecaParam->m_turnStopped = 0;
@@ -421,7 +421,7 @@ class EggMecaModeCtrlUnit_DASH : public EggMecaCtrlUnit {
     EggMecaModeCtrlUnit_DASH(EggMecaVarParam *param) : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
         stMtnPrepareBlendWithTarget(m_eggMecaParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestSingleMotion(m_eggMecaParam->m_motion,
-                                 m_eggMecaParam->m_motionIdBase + EggMecaModeCtrlUnit::MOTION_DASH);
+                                 m_eggMecaParam->m_motionIdBase + EggMecaMotion::EGGBOSS_DASH);
         stMtnRequestBlendFrame(m_eggMecaParam->m_motion, 0, 10.0f);
         m_eggMecaParam->m_moveStopped = 0;
         m_eggMecaParam->m_turnStopped = 0;
@@ -472,14 +472,14 @@ class EggMecaModeCtrlUnit_DASH : public EggMecaCtrlUnit {
 };
 CHECK_SIZEOF(EggMecaModeCtrlUnit_DASH, 0x1C);
 
-/* The hammer attack: MOTION_HAMMER, then MOTION_HAMMER_END, then MODE_WAIT. */
+/* The hammer attack: EGGBOSS_ATTACKA, then EGGBOSS_ATTACKB, then MODE_WAIT. */
 class EggMecaModeCtrlUnit_ATK_HAMMER : public EggMecaCtrlUnit {
   public:
     EggMecaModeCtrlUnit_ATK_HAMMER(EggMecaVarParam *param)
         : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
         stMtnPrepareBlendWithTarget(m_eggMecaParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-        stMtnRequestSingleMotion(m_eggMecaParam->m_motion, m_eggMecaParam->m_motionIdBase +
-                                                               EggMecaModeCtrlUnit::MOTION_HAMMER);
+        stMtnRequestSingleMotion(m_eggMecaParam->m_motion,
+                                 m_eggMecaParam->m_motionIdBase + EggMecaMotion::EGGBOSS_ATTACKA);
         stMtnRequestBlendFrame(m_eggMecaParam->m_motion, 0, 10.0f);
         m_eggMecaParam->m_moveStopped = 1;
         m_eggMecaParam->m_turnStopped = 1;
@@ -488,13 +488,12 @@ class EggMecaModeCtrlUnit_ATK_HAMMER : public EggMecaCtrlUnit {
     virtual bool Update(float arg) {
         if (stMtnControlWorkFlag(m_eggMecaParam->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ)) {
             u16 current = stMtnGetMotionId(m_eggMecaParam->m_motion, 0);
-            if (current ==
-                (u16)(m_eggMecaParam->m_motionIdBase + EggMecaModeCtrlUnit::MOTION_HAMMER)) {
+            if (current == (u16)(m_eggMecaParam->m_motionIdBase + EggMecaMotion::EGGBOSS_ATTACKA)) {
                 stMtnRequestSingleMotion(m_eggMecaParam->m_motion,
                                          m_eggMecaParam->m_motionIdBase +
-                                             EggMecaModeCtrlUnit::MOTION_HAMMER_END);
-            } else if (current == (u16)(m_eggMecaParam->m_motionIdBase +
-                                        EggMecaModeCtrlUnit::MOTION_HAMMER_END)) {
+                                             EggMecaMotion::EGGBOSS_ATTACKB);
+            } else if (current ==
+                       (u16)(m_eggMecaParam->m_motionIdBase + EggMecaMotion::EGGBOSS_ATTACKB)) {
                 m_eggMecaParam->m_nextMode = EggMecaModeCtrlUnit::MODE_WAIT;
             }
         }
@@ -503,7 +502,7 @@ class EggMecaModeCtrlUnit_ATK_HAMMER : public EggMecaCtrlUnit {
 };
 CHECK_SIZEOF(EggMecaModeCtrlUnit_ATK_HAMMER, 0x1C);
 
-/* The shooting attack: MOTION_SHOOT_START, MOTION_SHOOT and MOTION_SHOOT_END in turn, then
+/* The shooting attack: EGGBOSS_SHOOTA, EGGBOSS_SHOOTB and EGGBOSS_SHOOTC in turn, then
  * MODE_WAIT. */
 class EggMecaModeCtrlUnit_ATK_SHOOT : public EggMecaCtrlUnit {
   public:
@@ -511,8 +510,7 @@ class EggMecaModeCtrlUnit_ATK_SHOOT : public EggMecaCtrlUnit {
         : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
         stMtnPrepareBlendWithTarget(m_eggMecaParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestSingleMotion(m_eggMecaParam->m_motion,
-                                 m_eggMecaParam->m_motionIdBase +
-                                     EggMecaModeCtrlUnit::MOTION_SHOOT_START);
+                                 m_eggMecaParam->m_motionIdBase + EggMecaMotion::EGGBOSS_SHOOTA);
         stMtnRequestBlendFrame(m_eggMecaParam->m_motion, 0, 10.0f);
         m_eggMecaParam->m_moveStopped = 1;
         m_eggMecaParam->m_turnStopped = 0;
@@ -522,20 +520,19 @@ class EggMecaModeCtrlUnit_ATK_SHOOT : public EggMecaCtrlUnit {
     }
     virtual ~EggMecaModeCtrlUnit_ATK_SHOOT() {}
 
-    /* At the end of MOTION_SHOOT_START starts MOTION_SHOOT, requests IronBall::STATE_THROW, plays
+    /* At the end of EGGBOSS_SHOOTA starts EGGBOSS_SHOOTB, requests IronBall::STATE_THROW, plays
      * SE_ZC055_HAMMER5 and in stages 310 and 411 queues message 0xC0 or 0xCC
-     * (MessageManager::EntryMessage); at the end of MOTION_SHOOT starts MOTION_SHOOT_END and plays
+     * (MessageManager::EntryMessage); at the end of EGGBOSS_SHOOTB starts EGGBOSS_SHOOTC and plays
      * SE_ZC056_HAMMER6; at the end of any other motion requests MODE_WAIT. */
     virtual bool Update(float arg) {
         u16 current = stMtnGetMotionId(m_eggMecaParam->m_motion, 0);
-        if (current ==
-            (u16)(m_eggMecaParam->m_motionIdBase + EggMecaModeCtrlUnit::MOTION_SHOOT_START)) {
+        if (current == (u16)(m_eggMecaParam->m_motionIdBase + EggMecaMotion::EGGBOSS_SHOOTA)) {
             if (stMtnControlWorkFlag(m_eggMecaParam->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 stMtnPrepareBlendWithTarget(m_eggMecaParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1,
                                             -1);
                 stMtnRequestSingleMotion(m_eggMecaParam->m_motion,
                                          m_eggMecaParam->m_motionIdBase +
-                                             EggMecaModeCtrlUnit::MOTION_SHOOT);
+                                             EggMecaMotion::EGGBOSS_SHOOTB);
                 stMtnRequestBlendFrame(m_eggMecaParam->m_motion, 0, 10.0f);
                 m_eggMecaParam->m_requestedIronBallState = EggMecaCtrlUnit_IronBall::STATE_THROW;
                 AudioManager::Instance()->Play(SE_ZC055_HAMMER5,
@@ -554,13 +551,13 @@ class EggMecaModeCtrlUnit_ATK_SHOOT : public EggMecaCtrlUnit {
                 }
             }
         } else if (current ==
-                   (u16)(m_eggMecaParam->m_motionIdBase + EggMecaModeCtrlUnit::MOTION_SHOOT)) {
+                   (u16)(m_eggMecaParam->m_motionIdBase + EggMecaMotion::EGGBOSS_SHOOTB)) {
             if (stMtnControlWorkFlag(m_eggMecaParam->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 stMtnPrepareBlendWithTarget(m_eggMecaParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1,
                                             -1);
                 stMtnRequestSingleMotion(m_eggMecaParam->m_motion,
                                          m_eggMecaParam->m_motionIdBase +
-                                             EggMecaModeCtrlUnit::MOTION_SHOOT_END);
+                                             EggMecaMotion::EGGBOSS_SHOOTC);
                 stMtnRequestBlendFrame(m_eggMecaParam->m_motion, 0, 10.0f);
                 m_eggMecaParam->m_turnStopped = 0;
                 m_eggMecaParam->m_turnSpeedDegrees = m_eggMecaParam->m_params.turnSpeed;
@@ -581,9 +578,8 @@ class EggMecaModeCtrlUnit_ATK_MOVE : public EggMecaCtrlUnit {
     EggMecaModeCtrlUnit_ATK_MOVE(EggMecaVarParam *param)
         : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
         stMtnPrepareBlendWithTarget(m_eggMecaParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-        stMtnRequestSingleMotion(m_eggMecaParam->m_motion,
-                                 m_eggMecaParam->m_motionIdBase +
-                                     EggMecaModeCtrlUnit::MOTION_ATK_MOVE);
+        stMtnRequestSingleMotion(m_eggMecaParam->m_motion, m_eggMecaParam->m_motionIdBase +
+                                                               EggMecaMotion::EGGBOSS_WALKATTACK);
         stMtnRequestBlendFrame(m_eggMecaParam->m_motion, 0, 10.0f);
         m_eggMecaParam->m_moveStopped = 1;
         m_eggMecaParam->m_turnStopped = 0;
@@ -609,14 +605,14 @@ CHECK_SIZEOF(EggMecaModeCtrlUnit_ATK_MOVE, 0x20);
 
 class EggMecaModeCtrlUnit_ATK_BOMB : public EggMecaCtrlUnit {
   public:
-    /* Starts MOTION_HAMMER and launches m_params.bombCount bombs around the boss at even angles
+    /* Starts EGGBOSS_ATTACKA and launches m_params.bombCount bombs around the boss at even angles
      * from its heading, at the speed m_params.bombAngularSpeed below half health and 0 otherwise;
      * plays SE_ZC058_DEVIDE1 and queues message 0xCB (MessageManager::EntryMessage). */
     EggMecaModeCtrlUnit_ATK_BOMB(EggMecaVarParam *param)
         : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
         stMtnPrepareBlendWithTarget(m_eggMecaParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-        stMtnRequestSingleMotion(m_eggMecaParam->m_motion, m_eggMecaParam->m_motionIdBase +
-                                                               EggMecaModeCtrlUnit::MOTION_HAMMER);
+        stMtnRequestSingleMotion(m_eggMecaParam->m_motion,
+                                 m_eggMecaParam->m_motionIdBase + EggMecaMotion::EGGBOSS_ATTACKA);
         stMtnRequestBlendFrame(m_eggMecaParam->m_motion, 0, 10.0f);
         m_eggMecaParam->m_moveStopped = 1;
         m_eggMecaParam->m_turnStopped = 0;
@@ -642,7 +638,7 @@ class EggMecaModeCtrlUnit_ATK_BOMB : public EggMecaCtrlUnit {
         MessageManager::Instance()->EntryMessage(0xCB, 0, 0, 0);
     }
     virtual ~EggMecaModeCtrlUnit_ATK_BOMB() {}
-    /* At the end of MOTION_HAMMER, start MOTION_HAMMER_END and play SE_ZC059_DEVIDE2. At the end of
+    /* At the end of EGGBOSS_ATTACKA, start EGGBOSS_ATTACKB and play SE_ZC059_DEVIDE2. At the end of
      * any other motion, request MODE_WAIT. */
     virtual bool Update(float arg) {
         u16 current = stMtnGetMotionId(m_eggMecaParam->m_motion, 0);
@@ -651,7 +647,7 @@ class EggMecaModeCtrlUnit_ATK_BOMB : public EggMecaCtrlUnit {
         /* Matching workaround: start with the boss-relative motion number and add the
          * base to the 16-bit ID. A single initializer changes the comparison registers.
          * Revisit if the original boss motion interface is recovered. */
-        u16 openingMotion = EggMecaModeCtrlUnit::MOTION_HAMMER;
+        u16 openingMotion = EggMecaMotion::EGGBOSS_ATTACKA;
         openingMotion += param->m_motionIdBase;
 
         if (current == openingMotion) {
@@ -660,7 +656,7 @@ class EggMecaModeCtrlUnit_ATK_BOMB : public EggMecaCtrlUnit {
                                             -1);
                 stMtnRequestSingleMotion(m_eggMecaParam->m_motion,
                                          m_eggMecaParam->m_motionIdBase +
-                                             EggMecaModeCtrlUnit::MOTION_HAMMER_END);
+                                             EggMecaMotion::EGGBOSS_ATTACKB);
                 stMtnRequestBlendFrame(m_eggMecaParam->m_motion, 0, 10.0f);
                 AudioManager::Instance()->Play(SE_ZC059_DEVIDE2,
                                                &m_eggMecaParam->m_charInfo->m_position, 0,
@@ -674,15 +670,14 @@ class EggMecaModeCtrlUnit_ATK_BOMB : public EggMecaCtrlUnit {
 };
 CHECK_SIZEOF(EggMecaModeCtrlUnit_ATK_BOMB, 0x1C);
 
-/* The laser attack: MOTION_LASER_START, then MOTION_LASER while both lasers fire. */
+/* The laser attack: EGGBOSS_BEAMA, then EGGBOSS_BEAMB while both lasers fire. */
 class EggMecaModeCtrlUnit_ATK_LASER : public EggMecaCtrlUnit {
   public:
     EggMecaModeCtrlUnit_ATK_LASER(EggMecaVarParam *param)
         : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
         stMtnPrepareBlendWithTarget(m_eggMecaParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestSingleMotion(m_eggMecaParam->m_motion,
-                                 m_eggMecaParam->m_motionIdBase +
-                                     EggMecaModeCtrlUnit::MOTION_LASER_START);
+                                 m_eggMecaParam->m_motionIdBase + EggMecaMotion::EGGBOSS_BEAMA);
         stMtnRequestBlendFrame(m_eggMecaParam->m_motion, 0, 10.0f);
         m_eggMecaParam->m_moveStopped = 1;
         m_eggMecaParam->m_turnStopped = 1;
@@ -690,7 +685,7 @@ class EggMecaModeCtrlUnit_ATK_LASER : public EggMecaCtrlUnit {
     }
     virtual ~EggMecaModeCtrlUnit_ATK_LASER() {}
 
-    /* At the end of MOTION_LASER_START, start MOTION_LASER, ask both lasers to charge
+    /* At the end of EGGBOSS_BEAMA, start EGGBOSS_BEAMB, ask both lasers to charge
      * (m_requestedLaserStates) and play SE_ZC060_LASER1. During other motions, play SE_ZC061_LASER2
      * while the first laser fires and request MODE_WAIT when both lasers are off. */
     virtual bool Update(float arg) {
@@ -698,7 +693,7 @@ class EggMecaModeCtrlUnit_ATK_LASER : public EggMecaCtrlUnit {
         EggMecaVarParam *param = m_eggMecaParam;
 
         /* Matching workaround: add the motion base as in ATK_BOMB::Update above. */
-        u16 openingMotion = EggMecaModeCtrlUnit::MOTION_LASER_START;
+        u16 openingMotion = EggMecaMotion::EGGBOSS_BEAMA;
         openingMotion += param->m_motionIdBase;
 
         if (current == openingMotion) {
@@ -707,7 +702,7 @@ class EggMecaModeCtrlUnit_ATK_LASER : public EggMecaCtrlUnit {
                                             -1);
                 stMtnRequestSingleMotion(m_eggMecaParam->m_motion,
                                          m_eggMecaParam->m_motionIdBase +
-                                             EggMecaModeCtrlUnit::MOTION_LASER);
+                                             EggMecaMotion::EGGBOSS_BEAMB);
                 stMtnRequestBlendFrame(m_eggMecaParam->m_motion, 0, 10.0f);
                 m_eggMecaParam->m_turnSpeedDegrees = m_eggMecaParam->m_params.laserTurnSpeed;
                 m_eggMecaParam->m_requestedLaserStates[1] = EggMecaCtrlUnit_Laser::STATE_CHARGE;
@@ -734,8 +729,7 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
         : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
         stMtnPrepareBlendWithTarget(m_eggMecaParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestSingleMotion(m_eggMecaParam->m_motion,
-                                 m_eggMecaParam->m_motionIdBase +
-                                     EggMecaModeCtrlUnit::MOTION_JUMP_START);
+                                 m_eggMecaParam->m_motionIdBase + EggMecaMotion::EGGBOSS_HAMMERA);
         stMtnRequestBlendFrame(m_eggMecaParam->m_motion, 0, 10.0f);
         m_eggMecaParam->m_moveStopped = 1;
         m_eggMecaParam->m_turnStopped = 1;
@@ -755,14 +749,14 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
     }
     virtual ~EggMecaModeCtrlUnit_ATK_JUMP() {}
 
-    /* MOTION_JUMP_START crouches; at its end the boss jumps (MOTION_JUMP) towards the player under
-     * m_params.gravity. On landing it plays MOTION_LANDING, SE_ZC052_HAMMER2 and a rumble; the
-     * landing motion adds a shock wave when m_motionAttribute asks for one and ends with
+    /* EGGBOSS_HAMMERA crouches; at its end the boss jumps (EGGBOSS_HAMMERB) towards the player
+     * under m_params.gravity. On landing it plays EGGBOSS_HAMMERC, SE_ZC052_HAMMER2 and a rumble;
+     * the landing motion adds a shock wave when m_motionAttribute asks for one and ends with
      * MODE_WAIT. */
     virtual bool Update(float arg) {
         u16 current = stMtnGetMotionId(m_eggMecaParam->m_motion, 0);
         EggMecaVarParam *param = m_eggMecaParam;
-        if (current == (u16)(param->m_motionIdBase + EggMecaModeCtrlUnit::MOTION_JUMP_START)) {
+        if (current == (u16)(param->m_motionIdBase + EggMecaMotion::EGGBOSS_HAMMERA)) {
             if (stMtnControlWorkFlag(param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 param = m_eggMecaParam;
                 if (CalcJumpVelocity(param->m_targetDistance - param->m_params.landingDistance,
@@ -772,7 +766,7 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
                                                 -1, -1);
                     stMtnRequestSingleMotion(m_eggMecaParam->m_motion,
                                              m_eggMecaParam->m_motionIdBase +
-                                                 EggMecaModeCtrlUnit::MOTION_JUMP);
+                                                 EggMecaMotion::EGGBOSS_HAMMERB);
                     stMtnRequestBlendFrame(m_eggMecaParam->m_motion, 0, 10.0f);
                     m_eggMecaParam->m_charInfo->m_acceleration =
                         Vector3(0.0f, -m_eggMecaParam->m_params.gravity, 0.0f);
@@ -782,7 +776,7 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
                                     g_gameState.frameTime.character.time);
                 }
             }
-        } else if (current == (u16)(param->m_motionIdBase + EggMecaModeCtrlUnit::MOTION_JUMP)) {
+        } else if (current == (u16)(param->m_motionIdBase + EggMecaMotion::EGGBOSS_HAMMERB)) {
             IntegrateMotion(&param->m_charInfo->m_position, &param->m_charInfo->m_velocity,
                             &param->m_charInfo->m_acceleration, 0.0f,
                             g_gameState.frameTime.character.time);
@@ -793,7 +787,7 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
                                             -1);
                 stMtnRequestSingleMotion(m_eggMecaParam->m_motion,
                                          m_eggMecaParam->m_motionIdBase +
-                                             EggMecaModeCtrlUnit::MOTION_LANDING);
+                                             EggMecaMotion::EGGBOSS_HAMMERC);
                 stMtnRequestBlendFrame(m_eggMecaParam->m_motion, 0, 10.0f);
                 m_eggMecaParam->m_turnStopped = 0;
                 m_eggMecaParam->m_turnSpeedDegrees = m_eggMecaParam->m_params.landingTurnSpeed;
@@ -848,13 +842,13 @@ CHECK_SIZEOF(EggMecaModeCtrlUnit_ATK_JUMP, 0x1C);
 
 class EggMecaModeCtrlUnit_START : public EggMecaCtrlUnit {
   public:
-    /* Plays MOTION_START with its camera motion, clears BossVarParam::m_battleActive, sets
+    /* Plays EGGBOSS_START with its camera motion, clears BossVarParam::m_battleActive, sets
      * m_auraVisible and passes the boss's CSD file with "bchara" and "open" to CreateCsdOneShot;
      * the destructor restores the three flags. */
     EggMecaModeCtrlUnit_START(EggMecaVarParam *param)
         : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-        stMtnRequestSingleMotion(m_eggMecaParam->m_motion, m_eggMecaParam->m_motionIdBase +
-                                                               EggMecaModeCtrlUnit::MOTION_START);
+        stMtnRequestSingleMotion(m_eggMecaParam->m_motion,
+                                 m_eggMecaParam->m_motionIdBase + EggMecaMotion::EGGBOSS_START);
         m_eggMecaParam->m_damageDisabled = 1;
         m_eggMecaParam->m_moveStopped = 1;
         m_eggMecaParam->m_turnStopped = 1;
@@ -881,7 +875,7 @@ class EggMecaModeCtrlUnit_START : public EggMecaCtrlUnit {
 CHECK_SIZEOF(EggMecaModeCtrlUnit_START, 0x1C);
 
 /* The half-health event: the motion m_params.belowHalfMotion with camera motion
- * m_params.belowHalfCameraMotion, then MOTION_WAIT, then MODE_WAIT. */
+ * m_params.belowHalfCameraMotion, then EGGBOSS_STAND, then MODE_WAIT. */
 class EggMecaModeCtrlUnit_BELOW_HALF : public EggMecaCtrlUnit {
   public:
     EggMecaModeCtrlUnit_BELOW_HALF(EggMecaVarParam *param)
@@ -918,15 +912,15 @@ class EggMecaModeCtrlUnit_BELOW_HALF : public EggMecaCtrlUnit {
         m_eggMecaParam->m_attacksCanceled = 0;
     }
 
-    /* At the end of the event motion starts MOTION_WAIT and puts the boss on the ground below
-     * node 0xD48; at the end of MOTION_WAIT requests MODE_WAIT. */
+    /* At the end of the event motion starts EGGBOSS_STAND and puts the boss on the ground below
+     * node 0xD48; at the end of EGGBOSS_STAND requests MODE_WAIT. */
     virtual bool Update(float arg) {
         u16 eventMotion = m_eggMecaParam->m_motionIdBase + m_eggMecaParam->m_params.belowHalfMotion;
         if (eventMotion == stMtnGetMotionId(m_eggMecaParam->m_motion, 0)) {
             if (stMtnControlWorkFlag(m_eggMecaParam->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 stMtnRequestSingleMotion(m_eggMecaParam->m_motion,
                                          m_eggMecaParam->m_motionIdBase +
-                                             EggMecaModeCtrlUnit::MOTION_WAIT);
+                                             EggMecaMotion::EGGBOSS_STAND);
                 RwMatrix matrix;
                 MotionTransform *transform = stMtnGetNodeTransform(m_eggMecaParam->m_motion, 0xD48);
                 MotionMatrixToRwMatrix(&matrix, &transform->matrix);
@@ -935,7 +929,7 @@ class EggMecaModeCtrlUnit_BELOW_HALF : public EggMecaCtrlUnit {
                 m_eggMecaParam->m_charInfo->m_position.z = matrix.pos.z;
             }
         } else {
-            u16 landingMotion = m_eggMecaParam->m_motionIdBase + EggMecaModeCtrlUnit::MOTION_WAIT;
+            u16 landingMotion = m_eggMecaParam->m_motionIdBase + EggMecaMotion::EGGBOSS_STAND;
             if (landingMotion == stMtnGetMotionId(m_eggMecaParam->m_motion, 0) &&
                 stMtnControlWorkFlag(m_eggMecaParam->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 m_eggMecaParam->m_nextMode = EggMecaModeCtrlUnit::MODE_WAIT;
@@ -946,15 +940,15 @@ class EggMecaModeCtrlUnit_BELOW_HALF : public EggMecaCtrlUnit {
 };
 CHECK_SIZEOF(EggMecaModeCtrlUnit_BELOW_HALF, 0x1C);
 
-/* The defeat: MOTION_DEATH with its camera motion. */
+/* The defeat: EGGBOSS_DEAD with its camera motion. */
 class EggMecaModeCtrlUnit_DEATH : public EggMecaCtrlUnit {
   public:
     EggMecaModeCtrlUnit_DEATH(EggMecaVarParam *param)
         : BossCtrlUnit(param), EggMecaCtrlUnit(param), m_finished(false) {
         stMtnPrepareBlendWithTarget(m_eggMecaParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestBlendFrame(m_eggMecaParam->m_motion, 0, 10.0f);
-        stMtnRequestSingleMotion(m_eggMecaParam->m_motion, m_eggMecaParam->m_motionIdBase +
-                                                               EggMecaModeCtrlUnit::MOTION_DEATH);
+        stMtnRequestSingleMotion(m_eggMecaParam->m_motion,
+                                 m_eggMecaParam->m_motionIdBase + EggMecaMotion::EGGBOSS_DEAD);
         m_eggMecaParam->m_damageDisabled = 1;
         m_eggMecaParam->m_moveStopped = 1;
         m_eggMecaParam->m_turnStopped = 1;

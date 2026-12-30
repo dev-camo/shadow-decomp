@@ -3,6 +3,7 @@
 
 #include "Game/BossCtrlUnit.h"
 #include "Game/BossFile.h"
+#include "Game/BossMotionId.h"
 #include "Game/CsdOneShot.h"
 #include "Game/DebugMissionClearCollision.h"
 #include "Game/HeavyDog0510CtrlUnit.h"
@@ -258,7 +259,8 @@ class HeavyDog0510ModeCtrlUnit_START : public HeavyDog0510CtrlUnit {
     HeavyDog0510ModeCtrlUnit_START(HeavyDog0510VarParam *param)
         : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
         stMtnRequestSingleMotion(m_heavyDog0510Param->m_motion,
-                                 m_heavyDog0510Param->m_motionIdBase + 3);
+                                 m_heavyDog0510Param->m_motionIdBase +
+                                     HeavyDog0510Motion::BOSSHEAVYDOG0510_START);
         m_heavyDog0510Param->m_charInfo->m_position = g_zeroVector;
         m_heavyDog0510Param->m_charInfo->m_rotation = g_zeroRotation;
         m_heavyDog0510Param->m_damageDisabled = 1;
@@ -276,7 +278,8 @@ class HeavyDog0510ModeCtrlUnit_START : public HeavyDog0510CtrlUnit {
         stMtnPrepareBlendWithTarget(m_heavyDog0510Param->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestBlendFrame(m_heavyDog0510Param->m_motion, 0, 20.0f);
         stMtnRequestSingleMotion(m_heavyDog0510Param->m_motion,
-                                 m_heavyDog0510Param->m_motionIdBase + 1);
+                                 m_heavyDog0510Param->m_motionIdBase +
+                                     HeavyDog0510Motion::BOSSHEAVYDOG0510);
         m_heavyDog0510Param->m_damageDisabled = 0;
         m_heavyDog0510Param->m_battleActive = 1;
     }
@@ -295,7 +298,8 @@ class HeavyDog0510ModeCtrlUnit_BELOW_HALF : public HeavyDog0510CtrlUnit {
     HeavyDog0510ModeCtrlUnit_BELOW_HALF(HeavyDog0510VarParam *param)
         : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
         stMtnRequestSingleMotion(m_heavyDog0510Param->m_motion,
-                                 m_heavyDog0510Param->m_motionIdBase + 4);
+                                 m_heavyDog0510Param->m_motionIdBase +
+                                     HeavyDog0510Motion::BOSSHEAVYDOG0510_DAMAGE);
         m_heavyDog0510Param->m_damageDisabled = 1;
         m_heavyDog0510Param->m_moveStopped = 1;
         m_heavyDog0510Param->m_turnStopped = 1;
@@ -311,7 +315,8 @@ class HeavyDog0510ModeCtrlUnit_BELOW_HALF : public HeavyDog0510CtrlUnit {
         stMtnPrepareBlendWithTarget(m_heavyDog0510Param->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestBlendFrame(m_heavyDog0510Param->m_motion, 0, 40.0f);
         stMtnRequestSingleMotion(m_heavyDog0510Param->m_motion,
-                                 m_heavyDog0510Param->m_motionIdBase + 1);
+                                 m_heavyDog0510Param->m_motionIdBase +
+                                     HeavyDog0510Motion::BOSSHEAVYDOG0510);
         m_heavyDog0510Param->m_damageDisabled = 0;
         m_heavyDog0510Param->m_battleActive = 1;
     }
@@ -331,7 +336,8 @@ class HeavyDog0510ModeCtrlUnit_DESTROY : public HeavyDog0510CtrlUnit {
         : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
         m_goalRequested = false;
         stMtnRequestSingleMotion(m_heavyDog0510Param->m_motion,
-                                 m_heavyDog0510Param->m_motionIdBase + 2);
+                                 m_heavyDog0510Param->m_motionIdBase +
+                                     HeavyDog0510Motion::BOSSHEAVYDOG0510_END);
         m_heavyDog0510Param->m_charInfo->m_position = g_zeroVector;
         m_heavyDog0510Param->m_charInfo->m_rotation = g_zeroRotation;
         m_heavyDog0510Param->m_damageDisabled = 1;
