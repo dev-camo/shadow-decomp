@@ -44,7 +44,9 @@ enum {
  * these set this bit and the bit of the value; the step applies the values only when it is set. */
 #define MOTION_PLAYER_REQUESTED 0x1
 /* The motion starts at MotionPlayer.startPosition, or with the rotation in startMatrix, and not
- * where the control stands. Nothing in the game sets these two bits. */
+ * where the control stands. Only functions that the game does not use set these two bits
+ * (stMtnRequestMatrix and the two before it). They do not set MOTION_PLAYER_REQUESTED, so the bits
+ * count only when a motion is requested for the same step. */
 #define MOTION_PLAYER_REQUEST_POSITION 0x2
 #define MOTION_PLAYER_REQUEST_ROTATION 0x4
 #define MOTION_PLAYER_REQUEST_START_FRAME 0x8
@@ -583,6 +585,10 @@ void stMtnUpdatePlayWork(_stMtnPlayWork *control);
 void stMtnRequestNodeBlendRatio(_stMtnPlayWork *control, int id, unsigned int nodeId, float factor,
                                 float offset);
 
+void stMtnRequestMatrix(_stMtnPlayWork *control, int id, const Matrix34 *matrix);
+void stMtnRequestRotationMatrix(_stMtnPlayWork *control, int id, const Matrix34 *matrix);
+void stMtnRequestPositionAndRotation(_stMtnPlayWork *control, int id, const Vector3 *position,
+                                     const Vector3 *rotation, int rotationOrder);
 void stMtnSetMatrix(_stMtnPlayWork *control, const Matrix34 *matrix);
 void stMtnSetRotationMatrix(_stMtnPlayWork *control, const Matrix34 *matrix);
 void stMtnSetPositionAndRotation(_stMtnPlayWork *control, const Vector3 *position,
