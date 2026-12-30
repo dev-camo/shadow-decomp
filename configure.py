@@ -1746,7 +1746,7 @@ config.libs = [
             Object(Matching, "Game/HeapAlignment.c", cflags=cflags_game),
             Object(Matching, "Game/Bullet.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BulletCannon.cpp", cflags=cflags_guarded),
-            Object(Matching, "Game/EffectCommandExec.cpp", cflags=cflags_effect),
+            Object(Matching, "Game/EffectCommandExec.cpp", cflags=cflags_effect_guarded),
             # Matching workaround: extab_padding writes the original's two padding bytes of the
             # exception action record of shared_count's constructor (extab+0x16E, 02 55 in all three
             # regions). MWCC fills that padding with leftover stack contents, so no compiler host
@@ -1761,7 +1761,7 @@ config.libs = [
             Object(Matching, "Game/EffectSystem.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectGlobalParam.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectLensFlare.cpp", cflags=cflags_effect),
-            Object(Matching, "Game/EffectShimmer.cpp", cflags=cflags_effect),
+            Object(Matching, "Game/EffectShimmer.cpp", cflags=cflags_effect_guarded),
             Object(Matching, "Game/EffectLocus.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectRayRW3.cpp", cflags=cflags_effect_guarded),
             Object(Matching, "Game/EffectGlareRW3.cpp", cflags=cflags_effect),

@@ -74,7 +74,12 @@ EffCmdVector2Exec::EffCmdVector2Exec(const EffectCommandData *command, unsigned 
         m_rate.x = data->range.x * EffectSystem::GetInstance()->Random() + data->value.x;
         m_rate.y = data->range.y * EffectSystem::GetInstance()->Random() + data->value.y;
     }
-    /* The original leaves m_rate.z unchanged, although its helpers use all three components. */
+    //! @bug The original leaves m_rate.z uninitialized even though the Vector3 operations below
+    //! and in Update read and write all three components.
+#ifndef SHADOW_MATCHING
+    // Preserve m_target->z across immediate and timed, relative and absolute updates.
+    m_rate.z = (data->relative != 0) ? 0.0f : m_target->z;
+#endif
     m_duration = data->duration;
     if (data->durationRange != 0) {
         m_duration += data->durationRange * EffectSystem::GetInstance()->Random();
@@ -355,7 +360,12 @@ EffCmd2DSclExec::EffCmd2DSclExec(const EffectCommandData *command, unsigned int 
         m_rate.x = data->range.x * EffectSystem::GetInstance()->Random() + data->value.x;
         m_rate.y = data->range.y * EffectSystem::GetInstance()->Random() + data->value.y;
     }
-    /* The original leaves m_rate.z unchanged, although its helpers use all three components. */
+    //! @bug The original leaves m_rate.z uninitialized even though the Vector3 operations below
+    //! and in Update read and write all three components.
+#ifndef SHADOW_MATCHING
+    // Preserve m_target->z across immediate and timed, relative and absolute updates.
+    m_rate.z = m_target->z;
+#endif
     m_duration = data->duration;
     if (data->durationRange != 0) {
         m_duration += data->durationRange * EffectSystem::GetInstance()->Random();

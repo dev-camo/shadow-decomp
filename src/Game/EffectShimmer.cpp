@@ -91,6 +91,14 @@ EffectShimmer::EffectShimmer(EffectElementDefinition *definition, EffectLaunchIn
     }
     m_size += m_commandPool->GetTotalSize();
     m_command = data->command;
+    //! @bug The original initializes only the components used by the shimmer mode (.x and .y for
+    //! EFFECT_SHIMMER_WAVE, .x for EFFECT_SHIMMER_RADIAL), leaving the rest uninitialized even
+    //! though 2D shimmer commands (EffCmdVector2Exec) read all three components of their target.
+#ifndef SHADOW_MATCHING
+    m_amplitude.Set(0.0f, 0.0f, 0.0f);
+    m_cycle.Set(0.0f, 0.0f, 0.0f);
+    m_waveLength.Set(0.0f, 0.0f, 0.0f);
+#endif
     switch (data->parameters->type) {
     case EFFECT_SHIMMER_WAVE: {
         EffectShimmerWaveParam *wave = static_cast<EffectShimmerWaveParam *>(data->parameters);
@@ -120,7 +128,6 @@ EffectShimmer::EffectShimmer(EffectElementDefinition *definition, EffectLaunchIn
         break;
     }
     }
-    // Only the supplied vector components are initialized.
     m_alpha = (data->alpha & 0xFF) << MATERIAL_FRACTION_BITS;
     for (int i = 0; i < 2; ++i) {
         if (m_divisions[i] < 1) {
