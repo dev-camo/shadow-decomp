@@ -175,8 +175,8 @@ CHECK_SIZEOF(Vehicle::Walker, 0x118);
 struct WalkerCannon {
     /* Print "WalkerCannon::Initialize" and "WalkerCannon::Finalize"; Initialize also makes
      * Kind::WalkerCannon available (Vehicle::SetAvailable) and adds the model's resources
-     * (WalkerModel::RequestWalkerCannonResources) and the resources 0x2E and 0x2F to the resource
-     * requests. */
+     * (WalkerModel::RequestWalkerCannonResources) and the collision files of the walker
+     * (JV_COL_HIT0.CCL and JV_COL_HIT1.CCL) to the resource requests. */
     static void Initialize();
     static void Finalize();
     /* Allocates a walker for the vehicle kind and constructs it when the allocation succeeds

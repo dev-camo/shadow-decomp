@@ -22,6 +22,7 @@
 #include "Game/CharCommonCommand.h"
 #include "Game/PlayerCommand.h"
 #include "Game/GameState.h"
+#include "Game/VehicleFile.h"
 #include "Game/VibrationRequest.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
@@ -378,10 +379,10 @@ void Walker::SetMaterialParam(const MaterialParam *parameters) {
 void Walker::CreateIdleColli() {
     ResourceManager *resources = ResourceManager::Instance();
 
-    void *collision = resources->GetData(RESOURCE_VEHICLE, 0x2E);
+    void *collision = resources->GetData(RESOURCE_VEHICLE, VehicleFile::JV_COL_HIT0_CCL);
 
     CreateRideColli(collision);
-    CreateHitColli(resources->GetData(RESOURCE_VEHICLE, 0x2F));
+    CreateHitColli(resources->GetData(RESOURCE_VEHICLE, VehicleFile::JV_COL_HIT1_CCL));
 }
 
 void Walker::CreateDrivenColli() {
@@ -708,8 +709,8 @@ void Walker::Initialize() {
     printf("%s::Initialize\n", s_name);
     SetAvailable(Kind::Walker);
     WalkerModel::RequestWalkerResources();
-    RequestResourceByIndex(0x2E, REQUEST_FILE);
-    RequestResourceByIndex(0x2F, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::JV_COL_HIT0_CCL, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::JV_COL_HIT1_CCL, REQUEST_FILE);
 }
 
 void Walker::Finalize() {
@@ -724,8 +725,8 @@ void WalkerCannon::Initialize() {
     printf("%s::Initialize\n", s_name);
     SetAvailable(Kind::WalkerCannon);
     WalkerModel::RequestWalkerCannonResources();
-    RequestResourceByIndex(0x2E, REQUEST_FILE);
-    RequestResourceByIndex(0x2F, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::JV_COL_HIT0_CCL, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::JV_COL_HIT1_CCL, REQUEST_FILE);
 }
 
 void WalkerCannon::Finalize() {

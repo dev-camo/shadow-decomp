@@ -10,6 +10,7 @@
 #include "Game/Task.h"
 #include "Game/BitSet.h"
 #include "Game/GameState.h"
+#include "Game/VehicleFile.h"
 #include "Game/VehicleModel.h"
 #include "Game/ResourceKey.h"
 #include "Game/ResourceRequest.h"
@@ -30,38 +31,42 @@ static const ExternalMotion s_motionCommands[16] = {
 
 /* The motions of the body clump, which both descriptors share. */
 static const VehicleModelMotionDesc s_bodyMotions[16] = {
-    {0x61, 0x8, 0},   {0x61, 0xF, 1},   {0x61, 0xD, 2}, {0x61, 0xE, 3},
-    {0x61, 0x3, 0},   {0x61, 0x4, 6},   {0x61, 0x5, 6}, {0x61, 0x6, 0},
-    {0x61, 0x0, 9},   {0x61, 0x1, 9},   {0x61, 0x2, 0}, {0x61, 0x9, 0xC},
-    {0x61, 0xA, 0xC}, {0x61, 0xB, 0xD}, {0x61, 0xC, 0}, {0x61, 0x7, 0xF},
+    {VehicleFile::GUN_JUMP_MTP, 0x8, 0},   {VehicleFile::GUN_JUMP_MTP, 0xF, 1},
+    {VehicleFile::GUN_JUMP_MTP, 0xD, 2},   {VehicleFile::GUN_JUMP_MTP, 0xE, 3},
+    {VehicleFile::GUN_JUMP_MTP, 0x3, 0},   {VehicleFile::GUN_JUMP_MTP, 0x4, 6},
+    {VehicleFile::GUN_JUMP_MTP, 0x5, 6},   {VehicleFile::GUN_JUMP_MTP, 0x6, 0},
+    {VehicleFile::GUN_JUMP_MTP, 0x0, 9},   {VehicleFile::GUN_JUMP_MTP, 0x1, 9},
+    {VehicleFile::GUN_JUMP_MTP, 0x2, 0},   {VehicleFile::GUN_JUMP_MTP, 0x9, 0xC},
+    {VehicleFile::GUN_JUMP_MTP, 0xA, 0xC}, {VehicleFile::GUN_JUMP_MTP, 0xB, 0xD},
+    {VehicleFile::GUN_JUMP_MTP, 0xC, 0},   {VehicleFile::GUN_JUMP_MTP, 0x7, 0xF},
 };
 
 /* The clumps for Kind::Walker. */
 static const VehicleModelPartDesc s_walkerParts[4] = {
-    {-1, 0x2D, 0xA, s_bodyMotions, 16},
-    {1, 0x2A, -1, 0, 0},
-    {1, 0x2B, -1, 0, 0},
-    {1, 0x2C, -1, 0, 0},
+    {-1, VehicleFile::JV_DFF, VehicleFile::JV_BON, s_bodyMotions, 16},
+    {1, VehicleFile::JUMP_HLIGHTS_DFF, -1, 0, 0},
+    {1, VehicleFile::JUMP_TLIGHTS_DFF, -1, 0, 0},
+    {1, VehicleFile::JUMP_WINDSHILD_DFF, -1, 0, 0},
 };
 
 static const u32 s_walkerNodeIds[6] = {1, 0xF, 0xE, 1, 0x17, 0x21};
 
 static const VehicleModelDesc s_walkerDesc = {
-    s_walkerParts, 4, s_walkerNodeIds, 6, s_motionCommands, 0x61, 0x64,
+    s_walkerParts, 4, s_walkerNodeIds, 6, s_motionCommands, VehicleFile::GUN_JUMP_MTP, 0x64,
 };
 
 /* The clumps for Kind::WalkerCannon use the same body with other attachments. */
 static const VehicleModelPartDesc s_cannonParts[4] = {
-    {-1, 0x1C, 0x6, s_bodyMotions, 16},
-    {1, 0x1B, -1, 0, 0},
-    {1, 0x19, -1, 0, 0},
-    {1, 0x1A, -1, 0, 0},
+    {-1, VehicleFile::CV_DFF, VehicleFile::CV_BON, s_bodyMotions, 16},
+    {1, VehicleFile::CANON_HLIGHTS_DFF, -1, 0, 0},
+    {1, VehicleFile::CANNON_TLIGHTS_DFF, -1, 0, 0},
+    {1, VehicleFile::CANNON_WINDSHIELD_DFF, -1, 0, 0},
 };
 
 static const u32 s_cannonNodeIds[6] = {1, 0xF, 0xE, 1, 0x17, 0x21};
 
 static const VehicleModelDesc s_cannonDesc = {
-    s_cannonParts, 4, s_cannonNodeIds, 6, s_motionCommands, 0x61, 0x64,
+    s_cannonParts, 4, s_cannonNodeIds, 6, s_motionCommands, VehicleFile::GUN_JUMP_MTP, 0x64,
 };
 
 namespace Vehicle {
@@ -487,24 +492,24 @@ BitSet32 *WalkerModel::GetFlags() {
 }
 
 void WalkerModel::RequestWalkerResources() {
-    RequestResourceByIndex(0xA, REQUEST_FILE);
-    RequestResourceByIndex(0x2D, REQUEST_FILE);
-    RequestResourceByIndex(0x2A, REQUEST_FILE);
-    RequestResourceByIndex(0x2B, REQUEST_FILE);
-    RequestResourceByIndex(0x2C, REQUEST_FILE);
-    RequestResourceByIndex(0x61, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::JV_BON, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::JV_DFF, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::JUMP_HLIGHTS_DFF, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::JUMP_TLIGHTS_DFF, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::JUMP_WINDSHILD_DFF, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::GUN_JUMP_MTP, REQUEST_FILE);
 }
 
 void WalkerModel::RequestWalkerCannonResources() {
-    RequestResourceByIndex(0xA, REQUEST_FILE);
-    RequestResourceByIndex(0x6, REQUEST_FILE);
-    RequestResourceByIndex(0x5, REQUEST_FILE);
-    RequestResourceByIndex(0x1C, REQUEST_FILE);
-    RequestResourceByIndex(0x18, REQUEST_FILE);
-    RequestResourceByIndex(0x1B, REQUEST_FILE);
-    RequestResourceByIndex(0x19, REQUEST_FILE);
-    RequestResourceByIndex(0x1A, REQUEST_FILE);
-    RequestResourceByIndex(0x61, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::JV_BON, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::CV_BON, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::CANNON_BON, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::CV_DFF, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::CANNON_DFF, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::CANON_HLIGHTS_DFF, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::CANNON_TLIGHTS_DFF, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::CANNON_WINDSHIELD_DFF, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::GUN_JUMP_MTP, REQUEST_FILE);
 }
 
 } // namespace Vehicle

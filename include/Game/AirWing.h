@@ -35,7 +35,8 @@ class AirWing : public BirdBase {
      * return a valid matrix pointer. */
     virtual void GetSeatTransform(Vector3 *position, Angle3 *rotation);
     /* Resets health/max-health to 14.0f, creates the model, runs BirdBase::SetupAttack, clears
-     * m_flags and m_forwardAccel, and registers collision resources 0x53 and 0x54. */
+     * m_flags and m_forwardAccel, and creates the collision from VH_COL_AIRWING1.CCL and
+     * VH_COL_AIRWING2.CCL. */
     virtual void OnStart();
     /* Delegates to BirdBase::OnCommand. */
     virtual void OnCommand(CharCommand *command);
@@ -50,7 +51,7 @@ class AirWing : public BirdBase {
     void CreateModel();
 
     /* Makes Kind::AirWing available, requests the model resources through LoadResources and
-     * requests collision files 0x53 and 0x54 (name inferred). */
+     * requests its two collision files (name inferred). */
     static void Initialize();
     /* Prints "%s::Finalize\n" (name inferred). */
     static void Finalize();

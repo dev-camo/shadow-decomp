@@ -18,6 +18,7 @@
 #include "Game/PlayerCalc.h"
 #include "Game/CharCommonCommand.h"
 #include "Game/PlayerCommand.h"
+#include "Game/VehicleFile.h"
 #include "Game/VibrationRequest.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
@@ -54,11 +55,11 @@ static const float s_grindAttachDistance = MetersToUnits(0.8f);
  * The body plays airsaucer_fly, the first motion in AIRSAUCER.MTP. SAUCERLIGHT.DFF
  * attaches its node 9003 to the body. The effect task follows node 9000. */
 static const WeaponModelMotionDesc s_saucerMotions[1] = {
-    {0x5C, 0, 0},
+    {VehicleFile::AIRSAUCER_MTP, 0, 0},
 };
 static const WeaponModelPartDesc s_saucerParts[2] = {
-    {-1, -1, 0x16, 3, s_saucerMotions, 1},
-    {0x2329, 0x232B, 0x3E, -1, 0, 0},
+    {-1, -1, VehicleFile::AIRSAUCER_DFF, VehicleFile::AIRSAUCER_BON, s_saucerMotions, 1},
+    {0x2329, 0x232B, VehicleFile::SAUCERLIGHT_DFF, -1, 0, 0},
 };
 static const int s_saucerNodeIds[1] = {0x2328};
 static const WeaponModelDesc s_saucerModelDesc = {s_saucerParts, 2, s_saucerNodeIds, 1};
@@ -448,10 +449,10 @@ void AirSaucer::SetMaterialParam(const MaterialParam *parameters) {
 void AirSaucer::CreateIdleColli() {
     ResourceManager *resources = ResourceManager::Instance();
 
-    void *collision = resources->GetData(RESOURCE_VEHICLE, 0x51);
+    void *collision = resources->GetData(RESOURCE_VEHICLE, VehicleFile::VH_COL_AIRSAUSER0_CCL);
 
     CreateRideColli(collision);
-    CreateHitColli(resources->GetData(RESOURCE_VEHICLE, 0x52));
+    CreateHitColli(resources->GetData(RESOURCE_VEHICLE, VehicleFile::VH_COL_AIRSAUSER1_CCL));
     m_vehicleAttack.ClearDamageCallback();
     m_vehicleAttack.ReleaseCollision();
 }
@@ -845,13 +846,13 @@ void AirSaucer::OnDamage(AttackCallbackParam &param) {
 void AirSaucer::Initialize() {
     printf("%s::Initialize\n", s_name);
     SetAvailable(Kind::AirSaucer);
-    RequestResourceByIndex(0x16, REQUEST_FILE);
-    RequestResourceByIndex(3, REQUEST_FILE);
-    RequestResourceByIndex(0x5C, REQUEST_FILE);
-    RequestResourceByIndex(0x3F, REQUEST_FILE);
-    RequestResourceByIndex(0x3E, REQUEST_FILE);
-    RequestResourceByIndex(0x51, REQUEST_FILE);
-    RequestResourceByIndex(0x52, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::AIRSAUCER_DFF, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::AIRSAUCER_BON, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::AIRSAUCER_MTP, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::SAUCERLIGHT_UVA, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::SAUCERLIGHT_DFF, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::VH_COL_AIRSAUSER0_CCL, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::VH_COL_AIRSAUSER1_CCL, REQUEST_FILE);
 }
 
 void AirSaucer::Finalize() {
