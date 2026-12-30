@@ -4233,6 +4233,94 @@ void stMtnSetMatrix(_stMtnPlayWork *control, const Matrix34 *matrix) {
     }
 }
 
+/* Lets the next motion of a player start at a position and with a rotation (angles), either of
+ * which may be null, and not where the control stands. The rotation is made as in
+ * stMtnSetPositionAndRotation.
+ *
+ * Nothing calls this function and the next two, so the linker removed them from the game. The North
+ * American Xbox release has them (0x36C2A0, 0x36C420 and 0x36C4F0). The names are inferred. */
+void stMtnRequestPositionAndRotation(_stMtnPlayWork *control, int id, const Vector3 *position,
+                                     const Vector3 *rotation, int rotationOrder) {
+    MotionPlayer *player;
+
+    if (control == 0) {
+        return;
+    }
+    player = FindPlayer(control, id);
+    if (player == 0) {
+        return;
+    }
+    if (position != 0) {
+        player->startPosition.value = *position;
+        player->stateFlags |= MOTION_PLAYER_REQUEST_POSITION;
+    }
+    if (rotation == 0) {
+        return;
+    }
+    player->startRotation.value = *rotation;
+
+    g_motionMatrixStack->Push();
+    g_motionMatrixStack->GetTop()->SetIdentity();
+    if (rotationOrder != 1) {
+        g_motionMatrixStack->GetTop()->RotateZ(rotation->z);
+        g_motionMatrixStack->GetTop()->RotateY(rotation->y);
+        g_motionMatrixStack->GetTop()->RotateX(rotation->x);
+    } else {
+        g_motionMatrixStack->GetTop()->RotateY(rotation->y);
+        g_motionMatrixStack->GetTop()->RotateX(rotation->x);
+        g_motionMatrixStack->GetTop()->RotateZ(rotation->z);
+    }
+    player->startMatrix = *g_motionMatrixStack->GetTop();
+    g_motionMatrixStack->Pop();
+    player->stateFlags |= MOTION_PLAYER_REQUEST_ROTATION;
+}
+
+/* The same with the rotation of a matrix, whose translation is not used, and without a position. */
+void stMtnRequestRotationMatrix(_stMtnPlayWork *control, int id, const Matrix34 *matrix) {
+    MotionPlayer *player;
+
+    if (control == 0) {
+        return;
+    }
+    player = FindPlayer(control, id);
+    if (player == 0 || matrix == 0) {
+        return;
+    }
+    player->startRotation.value.x = 0.0f;
+    player->startRotation.value.y = 0.0f;
+    player->startRotation.value.z = 0.0f;
+    player->startMatrix = *matrix;
+    player->startMatrix.values[0][3] = 0.0f;
+    player->startMatrix.values[1][3] = 0.0f;
+    player->startMatrix.values[2][3] = 0.0f;
+    player->stateFlags |= MOTION_PLAYER_REQUEST_ROTATION;
+}
+
+/* The same with the translation and the rotation of a matrix. */
+void stMtnRequestMatrix(_stMtnPlayWork *control, int id, const Matrix34 *matrix) {
+    MotionPlayer *player;
+
+    if (control == 0) {
+        return;
+    }
+    player = FindPlayer(control, id);
+    if (player == 0 || matrix == 0) {
+        return;
+    }
+    player->startPosition.value.x = matrix->values[0][3];
+    player->startPosition.value.y = matrix->values[1][3];
+    player->startPosition.value.z = matrix->values[2][3];
+    player->stateFlags |= MOTION_PLAYER_REQUEST_POSITION;
+    player->startRotation.value.x = 0.0f;
+    player->startRotation.value.y = 0.0f;
+    player->startRotation.value.z = 0.0f;
+    player->startMatrix = *matrix;
+    player->startMatrix.values[0][3] = 0.0f;
+    player->startMatrix.values[1][3] = 0.0f;
+    player->startMatrix.values[2][3] = 0.0f;
+    player->stateFlags |= MOTION_PLAYER_REQUEST_ROTATION;
+}
+
 /* Reads, sets or clears one of sixteen flags of a control (11 to 15) or of the player of an id (0
  * to 10) and returns whether the flag was set before. Flags 3 to 6 and 8 to 10 can only be read.
  * Two flags set and clear another bit than the one they read, as the original does:
