@@ -46,7 +46,7 @@
  * copy of its class's instance pointer (USA (GUPE8P) 0x805EF338), behind that of Vibration::Manager
  * (0x805EF334); the compiler lays them out in the reverse of the order in which the headers bring
  * them. Revisit if a header that brings it is found. */
-#include "Game/UnkObject_801E59B8.h"
+#include "Game/SystemModeManager.h"
 #include "Game/Vibration.h"
 #include "Game/Singleton.h"
 #include "Game/ResultManager.h"

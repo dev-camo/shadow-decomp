@@ -14,7 +14,7 @@
 #include "Game/GameState.h"
 #include "Game/Fade.h"
 #include "Game/SaveData.h"
-#include "Game/UnkObject_801E59B8.h"
+#include "Game/SystemModeManager.h"
 #include "Game/CsdProjectCache.h"
 #include "Game/AdvModeManager.h"
 #include "Game/AdvMessageManager.h"
@@ -636,7 +636,7 @@ bool Phase::phaseImpl::LoadProject() {
 /* Continues the story: requests the story stage sequence with STORY_CONTINUE and resets the stage
  * records (name inferred). */
 void Phase::phaseImpl::ContinueStory() {
-    UnkObject_801E59B8::Instance()->SetNextMode(UnkObject_801E59B8::MODE_STAGESEQUENCE);
+    SystemModeManager::Instance()->SetNextMode(SystemModeManager::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_STORY);
     g_stageSequenceArgs.m_storyStart = StageSequenceArgs::STORY_CONTINUE;
     g_gameState.sequence.Reset();

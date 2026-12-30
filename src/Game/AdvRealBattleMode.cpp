@@ -12,7 +12,7 @@
 #include "Game/GameState.h"
 #include "Game/Fade.h"
 #include "Game/MenuSettings.h"
-#include "Game/UnkObject_801E59B8.h"
+#include "Game/SystemModeManager.h"
 #include "Game/GamePeripheral.h"
 #include "Game/CsdProjectCache.h"
 #include "Game/AdvModeManager.h"
@@ -722,7 +722,7 @@ void Phase::phaseImpl::UpdateDisplay() {
 
 /* Starts the one-stage battle sequence (MODE_2P_ONCE) with the selected stage (name inferred). */
 void Phase::phaseImpl::StartSingleMatch() {
-    UnkObject_801E59B8::Instance()->SetNextMode(UnkObject_801E59B8::MODE_STAGESEQUENCE);
+    SystemModeManager::Instance()->SetNextMode(SystemModeManager::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_2P_ONCE);
     g_stageSequenceArgs.SetBattleOnceStageNumber(s_stageNumbers[m_settings.Get().matchOption - 1]);
     g_gameState.sequence.Reset();
@@ -731,7 +731,7 @@ void Phase::phaseImpl::StartSingleMatch() {
 
 /* Starts the battle sequence (MODE_2P_THREE) with all three stages (name inferred). */
 void Phase::phaseImpl::StartThreeMatches() {
-    UnkObject_801E59B8::Instance()->SetNextMode(UnkObject_801E59B8::MODE_STAGESEQUENCE);
+    SystemModeManager::Instance()->SetNextMode(SystemModeManager::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_2P_THREE);
     for (int i = 0; i < 3; i++) {
         g_stageSequenceArgs.m_battleThreeStageNumbers[i] = s_stageNumbers[i];

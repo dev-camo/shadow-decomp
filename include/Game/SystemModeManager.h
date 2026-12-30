@@ -1,18 +1,21 @@
-#ifndef GAME_UNKOBJECT_801E59B8_H
-#define GAME_UNKOBJECT_801E59B8_H
+#ifndef GAME_SYSTEMMODEMANAGER_H
+#define GAME_SYSTEMMODEMANAGER_H
 
 #include "Game/Singleton.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* An 8-byte object (placeholder name, after its constructor, which clears m_nextMode). ChangeMode
- * creates the next GameSystem from it, and ChangeToNextMode calls ChangeMode(m_nextMode). The
+/* An 8-byte singleton whose constructor clears m_nextMode. ChangeMode creates the next GameSystem
+ * from it, and ChangeToNextMode calls ChangeMode(m_nextMode). The name of the class is inferred
+ * from ChangeMode and from the link order, which is alphabetical here: the North American Xbox
+ * release links the class (0x5C5D0) between ScoreData.cpp (0x5C400) and Target.cpp (0x5F710), the
+ * GameCube links it between SaveData.cpp and Target.cpp (USA (GUPE8P) 0x801E4F70, 0x801E7094). The
  * method names, m_nextMode and CreateSingletons are inferred from their implementations and
  * callers; the North American Xbox release supports ChangeMode with its "MODE CHANGED" print
  * (0x5C5E0). The Singleton base, whose static object is the only instance, is inferred from the
  * copy of its instance pointer in Game/StageManager.cpp (USA (GUPE8P) 0x805EF338), which does not
  * call the accessor. */
-class UnkObject_801E59B8 : public Sonicteam::System::Singleton<UnkObject_801E59B8> {
+class SystemModeManager : public Sonicteam::System::Singleton<SystemModeManager> {
   public:
     /* The modes of the game. The North American Xbox release prints the name of each new one
      * ("***** MODE CHANGED -> [%s] *****", 0x5C5E0, table at 0x4EB354). In the PS2 release
@@ -36,7 +39,7 @@ class UnkObject_801E59B8 : public Sonicteam::System::Singleton<UnkObject_801E59B
         MODE_FONTINSTANCE
     };
 
-    UnkObject_801E59B8();
+    SystemModeManager();
 
     /* Stores MODE_ADVERTISE in m_nextMode and returns it. */
     Mode SelectStartMode();
@@ -59,7 +62,7 @@ class UnkObject_801E59B8 : public Sonicteam::System::Singleton<UnkObject_801E59B
     /* 0x0 */ Mode m_nextMode; /* the next mode */
     /* 0x4 */ u8 field_0x4[0x8 - 0x4];
 };
-CHECK_SIZEOF(UnkObject_801E59B8, 0x8);
+CHECK_SIZEOF(SystemModeManager, 0x8);
 
 /* Calls 85 different singleton accessors and other start-up functions in a fixed order, 104 calls
  * in all (InitializeGame calls it at start-up). Nineteen are called twice, among them the

@@ -6,7 +6,7 @@
 #include "layout_check.h"
 
 /* WaitInitialize (class name from RTTI, base GameSystem): the GameSystem that
- * UnkObject_801E59B8::ChangeMode creates for MODE_WAITINIT (Game/WaitInitialize.cpp). It waits 31
+ * SystemModeManager::ChangeMode creates for MODE_WAITINIT (Game/WaitInitialize.cpp). It waits 31
  * frames, then selects the next GameSystem (see Update). The size is the one that function
  * allocates. */
 class WaitInitialize : public GameSystem {
@@ -15,7 +15,7 @@ class WaitInitialize : public GameSystem {
     virtual ~WaitInitialize();
     /* Returns true at once. */
     virtual bool Initialize();
-    /* Counts the calls (one a frame). From the 31st on it stores the mode that UnkObject_801E59B8's
+    /* Counts the calls (one a frame). From the 31st on it stores the mode that SystemModeManager's
      * GetStartMode returns (MODE_ADVERTISE) as the next one (SetNextMode) and returns 1, which ends
      * this object; before that it returns 0. */
     virtual int Update();

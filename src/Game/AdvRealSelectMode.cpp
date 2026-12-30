@@ -17,7 +17,7 @@
 #include "Game/TCsdSystem.h"
 #include "Game/GameState.h"
 #include "Game/StageInfoTable.h"
-#include "Game/UnkObject_801E59B8.h"
+#include "Game/SystemModeManager.h"
 #include "Game/GamePeripheral.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
@@ -1113,7 +1113,7 @@ void Phase::phaseImpl::StartSelectedStage() {
      * and the other values directly (USA (GUPE8P) 0x802C4348 and 0x802C4360; the PS2 release
      * (SLUS-21261) does the same, 0x5A3E44 and 0x5A3E68). */
     const SelectValues &settings = s_settings.Get();
-    UnkObject_801E59B8::Instance()->SetNextMode(UnkObject_801E59B8::MODE_STAGESEQUENCE);
+    SystemModeManager::Instance()->SetNextMode(SystemModeManager::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_ONCE);
     const StageInfo *record;
     if (s_settings.Get().expert) {

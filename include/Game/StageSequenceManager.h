@@ -89,7 +89,7 @@ extern StageSequenceArgs g_stageSequenceArgs;
 namespace StageSequence {
 
 /* StageSequence::Manager (class name from RTTI, base GameSystem): 0x10-byte GameSystem that
- * UnkObject_801E59B8::ChangeMode creates for MODE_STAGESEQUENCE. Tracks the active sequence mode
+ * SystemModeManager::ChangeMode creates for MODE_STAGESEQUENCE. Tracks the active sequence mode
  * in m_currentMode (initialized to MODE_NONE) and owns the active StageSequenceBase phase in
  * m_phase. */
 class Manager : public GameSystem {
@@ -125,7 +125,7 @@ class Manager : public GameSystem {
      * 1. */
     virtual int Update();
     /* Resets s_nextMode to MODE_NONE, requests MODE_ADVERTISE via
-     * UnkObject_801E59B8::Instance()->SelectStartMode(), and returns true. */
+     * SystemModeManager::Instance()->SelectStartMode(), and returns true. */
     virtual bool Finalize();
     /* Calls m_phase->RequestExit() when m_phase is non-null. */
     virtual void RequestExit();

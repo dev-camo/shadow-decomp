@@ -1,11 +1,11 @@
-/* USA (GUPE8P) 0x801E5840 to 0x801E7094 (the original file name is unknown): UnkObject_801E59B8,
+/* USA (GUPE8P) 0x801E5840 to 0x801E7094 (the original file name is unknown): SystemModeManager,
  * which creates the next GameSystem, the start-up function CreateSingletons that calls the game's
  * singleton accessors, and the out-of-line copies of the accessors, destructors and container
  * functions that CreateSingletons is the first in the link to use.
  *
  * Game/SaveData.cpp ends at 0x801E5840. The two are separate files: the North American Xbox release
  * links ScoreData.cpp (0x5C400) between SaveData.cpp (0x5BC20) and the members of
- * UnkObject_801E59B8 (0x5C5D0).
+ * SystemModeManager (0x5C5D0).
  *
  * Definitions are in reverse address order because MWCC with -inline deferred emits functions
  * last-defined first. The out-of-line copies come after CreateSingletons in the reverse order of
@@ -74,7 +74,7 @@
 #include "Game/SaveData.h"
 #include "Game/UnkObject_800C18AC.h"
 #include "Game/UnkObject_801E29CC.h"
-#include "Game/UnkObject_801E59B8.h"
+#include "Game/SystemModeManager.h"
 #include "Game/UnkObject_801E68A4.h"
 #include "Game/CsdProjectCache.h"
 #include "Game/AdvModeManager.h"
@@ -191,7 +191,7 @@ extern "C" void CreateSingletons(void) {
     Singleton<BuildDate, CreateStatic<BuildDate> >::Instance();
     RenderLevelManager::Instance();
     SaveData::Instance();
-    UnkObject_801E59B8::Instance();
+    SystemModeManager::Instance();
     TargetManager::Instance();
     TaskManager::Instance();
     TextureUVAnimManager::Instance();
@@ -236,11 +236,11 @@ extern "C" void CreateSingletons(void) {
     BulletManagerSingleton::Instance();
 }
 
-UnkObject_801E59B8::UnkObject_801E59B8() {
+SystemModeManager::SystemModeManager() {
     m_nextMode = MODE_NONE;
 }
 
-void UnkObject_801E59B8::ChangeMode(Mode mode) {
+void SystemModeManager::ChangeMode(Mode mode) {
     NowLoading::Hide();
 
     switch (mode) {
@@ -260,19 +260,19 @@ void UnkObject_801E59B8::ChangeMode(Mode mode) {
     m_nextMode = MODE_NONE;
 }
 
-void UnkObject_801E59B8::ChangeToNextMode() {
+void SystemModeManager::ChangeToNextMode() {
     ChangeMode(m_nextMode);
 }
 
-void UnkObject_801E59B8::SetNextMode(Mode mode) {
+void SystemModeManager::SetNextMode(Mode mode) {
     m_nextMode = mode;
 }
 
-UnkObject_801E59B8::Mode UnkObject_801E59B8::GetStartMode(int arg) {
+SystemModeManager::Mode SystemModeManager::GetStartMode(int arg) {
     return MODE_ADVERTISE;
 }
 
-UnkObject_801E59B8::Mode UnkObject_801E59B8::SelectStartMode() {
+SystemModeManager::Mode SystemModeManager::SelectStartMode() {
     m_nextMode = MODE_ADVERTISE;
     return m_nextMode;
 }
