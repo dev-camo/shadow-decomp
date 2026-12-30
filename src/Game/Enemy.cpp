@@ -248,9 +248,9 @@ const RangeDesc *GetEnemyCollisionData(int key, int index) {
     return ranges;
 }
 
-EnemyParaFunc lbl_805EF6E8;
-EnemyStatFunc lbl_805EF6EC;
-EnemyDispFunc lbl_80580F78;
-EnemyMoveFunc lbl_805EF6F0;
-EnemyCtrlFunc lbl_80580F88;
-EnemySetFunc lbl_805EF6F4;
+EnemyParaFunc g_defaultEnemyParaFunc;
+EnemyStatFunc g_defaultEnemyStatFunc;
+EnemyDispFunc g_defaultEnemyDispFunc;
+EnemyMoveFunc g_defaultEnemyMoveFunc;
+EnemyCtrlFunc g_defaultEnemyCtrlFunc;
+EnemySetFunc g_defaultEnemySetFunc;

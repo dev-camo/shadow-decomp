@@ -7,6 +7,7 @@
 #include "Game/ResourceKey.h"
 #include "Game/EnemyBoundary.h"
 #include "Game/EnemyManager.h"
+#include "Game/GameState.h"
 #include "Game/Geometry.h"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
@@ -323,13 +324,40 @@ const char *GetEnemyKindName(EnemyKind kind);
  * range list or null if the resource is missing (function name and return type inferred). */
 const SonicteamUSA::System::Range::RangeDesc *GetEnemyCollisionData(int key, int index);
 
-/* The default components Enemy's constructor points each interface at until the derived class
- * installs its own (defined in Game/Enemy.cpp). */
-extern EnemyParaFunc lbl_805EF6E8;
-extern EnemyStatFunc lbl_805EF6EC;
-extern EnemyDispFunc lbl_80580F78;
-extern EnemyMoveFunc lbl_805EF6F0;
-extern EnemyCtrlFunc lbl_80580F88;
-extern EnemySetFunc lbl_805EF6F4;
+/* Each enemy starts with these six shared components from Enemy.cpp. A derived class can replace
+ * each one independently. The names are inferred. */
+extern EnemyParaFunc g_defaultEnemyParaFunc;
+extern EnemyStatFunc g_defaultEnemyStatFunc;
+extern EnemyDispFunc g_defaultEnemyDispFunc;
+extern EnemyMoveFunc g_defaultEnemyMoveFunc;
+extern EnemyCtrlFunc g_defaultEnemyCtrlFunc;
+extern EnemySetFunc g_defaultEnemySetFunc;
+
+/* The linker keeps the first copy, just after EnemyRefBase's constructor in BkSoldier.cpp (USA
+ * (GUPE8P) 0x8018F458). The PS2 release (SLUS-21261) has a copy at 0x3DC320 and expands the
+ * constructor in EnemyRefBase at 0x37BDF0. */
+inline Enemy::Enemy(EnemyKind kind)
+    : EnemyParamObjBase(&g_defaultEnemyParaFunc), EnemyStatusObjBase(&g_defaultEnemyStatFunc),
+      EnemyDispObjBase(&g_defaultEnemyDispFunc), EnemyMoveObjBase(&g_defaultEnemyMoveFunc),
+      EnemyCtrlObjBase(&g_defaultEnemyCtrlFunc), EnemySetObjBase(&g_defaultEnemySetFunc),
+      m_charInfoId(static_cast<CharInfo::Id>(CharInfo::ID_GUN_SOLDIER + kind)), m_kind(kind),
+      m_resourceKey(static_cast<ResourceKey>(RESOURCE_GUN_SOLDIER + kind)),
+      m_creationFrame(g_gameState.clock.stageFrameCount), field_0x9C(0.0f, 0.0f, 0.0f) {
+    m_registrationId = EnemyManager::Instance()->Register(this);
+    m_charInfo = CreateEnemyCharInfo(m_charInfoId);
+    m_charInfo->SetName(GetEnemyKindName(kind));
+    m_weakCharInfo = m_charInfo;
+    m_homePosition.Clear();
+    m_homeRotation.Clear();
+    field_0x54.Clear();
+    m_destination.Clear();
+    m_desiredRotation.Clear();
+    m_rotatedForward.Clear();
+    m_alpha = 0.0f;
+    m_cameraTransparency = 1.0f;
+    m_cameraTransparencyMask = 0;
+    m_appearanceFrame = 0;
+    m_lastVoiceFrame = 0;
+}
 
 #endif
