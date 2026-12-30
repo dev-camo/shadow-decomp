@@ -43,7 +43,7 @@ void Super::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_abilities.Set(PlayerAbility::UseWeapon);
     m_player->m_abilities.Set(PlayerAbility::WaitTalking);
     m_accel = 0.0f;
-    field_0x28 = 0.0f;
+    m_turnRate = 0.0f;
     SetState(STATE_WAIT_LOADED);
 }
 
@@ -94,10 +94,10 @@ void Super::UpdateWaitLoaded() {
  *   s_offsetLimit (compared squared), also adds that part, normalised, times 25.
  * - Calls PlayerBase::UpdatePosition, clears the status bit OnGround and calls MoveWithCollision
  *   with 0.
- * - When ParallelMove is set: sets field_0x28 to 15 and passes GetCameraForward's vector and
- *   field_0x28 * dt to TurnToDirection. Otherwise field_0x28 is 4 while the squared length of the
- * velocity is at most 150 * 150, 2 when it is above 300 * 300, and in between 2 + 2 *
- *   (length - 300) / -150; then, only when HasInput is set, it passes field_0x28 * dt to
+ * - When ParallelMove is set: sets m_turnRate to 15 and passes GetCameraForward's vector and
+ *   m_turnRate * dt to TurnToDirection. Otherwise m_turnRate is 4 while the squared length of the
+ *   velocity is at most 150 * 150, 2 when it is above 300 * 300, and in between 2 + 2 *
+ *   (length - 300) / -150; then, only when HasInput is set, it passes m_turnRate * dt to
  *   TurnToMoveDirection. */
 void Super::UpdateActive(float dt) {
     /* The original compares m_subState with beq and b, which a switch with one case produces
@@ -141,21 +141,21 @@ void Super::UpdateActive(float dt) {
     MoveWithCollision(m_player, 0);
 
     if (m_player->m_status.Test(PlayerStatus::ParallelMove)) {
-        field_0x28 = 15.0f;
-        TurnToDirection(m_player, GetCameraForward(m_player), field_0x28 * dt);
+        m_turnRate = 15.0f;
+        TurnToDirection(m_player, GetCameraForward(m_player), m_turnRate * dt);
     } else {
         float speedSquared = m_player->m_velocity.LengthSquared();
         if (speedSquared <= 22500.0f) {
-            field_0x28 = 4.0f;
+            m_turnRate = 4.0f;
         } else if (speedSquared > 90000.0f) {
-            field_0x28 = 2.0f;
+            m_turnRate = 2.0f;
         } else {
             float speed = std::sqrt(speedSquared);
-            field_0x28 = 2.0f * ((speed - 300.0f) / -150.0f) + 2.0f;
+            m_turnRate = 2.0f * ((speed - 300.0f) / -150.0f) + 2.0f;
         }
 
         if (m_player->m_status.Test(PlayerStatus::HasInput)) {
-            TurnToMoveDirection(m_player, field_0x28 * dt);
+            TurnToMoveDirection(m_player, m_turnRate * dt);
         }
     }
 }

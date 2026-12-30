@@ -137,7 +137,7 @@ void HeavyDog0410::Init() {
     }
     m_varParam.AddCtrlUnit(new BossCtrlUnit_Shadow(&m_varParam, m_varParam.m_params.shadowSize));
 
-    if (field_0x31) {
+    if (m_startInWait) {
         m_varParam.m_nextMode = HeavyDogCtrlUnit::MODE_WAIT;
     } else {
         m_varParam.m_nextMode = HeavyDogCtrlUnit::MODE_START;

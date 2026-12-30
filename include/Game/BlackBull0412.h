@@ -11,8 +11,8 @@ class SetAdapter;
  * type "BLACK_BULL_0412". It owns its variables, a BlackBull0412VarParam. */
 class BlackBull0412 : public BossRootTask {
   public:
-    BlackBull0412(Task *parent, SetAdapter *owner, bool flag)
-        : BossRootTask(parent, owner, flag, &m_varParam) {}
+    BlackBull0412(Task *parent, SetAdapter *owner, bool startInWait)
+        : BossRootTask(parent, owner, startInWait, &m_varParam) {}
     virtual ~BlackBull0412();
     virtual void Init();
 

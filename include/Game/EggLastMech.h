@@ -614,9 +614,12 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     /* 0x10C */ EventId m_currentEvent;
     /* Bit i is set once event i has started (AIState::BeginEvent). */
     /* 0x110 */ BitSet32 m_playedEvents;
-    /* Every update subtracts dt and clamps to 0; OnHitBefore tests whether it is > 0 (never set
-     * nonzero in this file). */
-    /* 0x114 */ float field_0x114;
+    /* Countdown timer tested in OnHitBefore to cancel hits when > 0 and the locked attacker owner
+     * has CATEGORY_PLAYER (name inferred). Cleared in the constructor, decremented by dt and
+     * clamped to 0 each Update, and never set nonzero in the recovered code; in addition,
+     * OnHitBefore checks param.m_attacker's owner (which for EggLastMech's body attack is the boss
+     * itself, CATEGORY_ENEMY), not param.m_defender's. */
+    /* 0x114 */ float m_hitCancelTimer;
     /* Set and tested by the AI states. Each update subtracts GetDeltaTime() from the remaining
      * time, which can become negative. */
     /* 0x118 */ CountdownTimer m_timer;

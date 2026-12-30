@@ -11,7 +11,7 @@ class SetAdapter;
  * "DEVIL_DOOM". It owns its variables, a DevilDoomVarParam. */
 class DevilDoom : public BossRootTask {
   public:
-    DevilDoom(Task *parent, SetAdapter *owner, bool flag);
+    DevilDoom(Task *parent, SetAdapter *owner, bool startInWait);
     virtual ~DevilDoom();
     virtual void Init();
 

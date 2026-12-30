@@ -11,7 +11,7 @@ class SetAdapter;
  * "BLACK_DOOM". It owns its variables, a BlackDoomVarParam. */
 class BlackDoom : public BossRootTask {
   public:
-    BlackDoom(Task *parent, SetAdapter *owner, bool flag);
+    BlackDoom(Task *parent, SetAdapter *owner, bool startInWait);
     virtual ~BlackDoom();
     virtual void Init();
 

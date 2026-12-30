@@ -64,8 +64,8 @@ void EggMeca411::Finalize() {
     g_bossEffectLaunchInfo.reset();
 }
 
-EggMeca411::EggMeca411(Task *parent, SetAdapter *owner, bool flag)
-    : BossRootTask(parent, owner, flag, &m_varParam) {}
+EggMeca411::EggMeca411(Task *parent, SetAdapter *owner, bool startInWait)
+    : BossRootTask(parent, owner, startInWait, &m_varParam) {}
 
 void EggMeca411::Create(SetAdapter *owner) {
     new EggMeca411(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner, false);
@@ -102,7 +102,7 @@ void EggMeca411::Init() {
     m_varParam.AddCtrlUnit(new EggMecaCtrlUnit_DispAura(&m_varParam));
     m_varParam.AddCtrlUnit(new EggMecaCtrlUnit_AdjustCircleArea(&m_varParam));
 
-    if (field_0x31) {
+    if (m_startInWait) {
         m_varParam.m_nextMode = EggMecaModeCtrlUnit::MODE_WAIT;
         m_varParam.m_battleActive = 1;
     } else {
