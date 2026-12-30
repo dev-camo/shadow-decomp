@@ -169,12 +169,12 @@ struct CarDriveInfo {
     /* A wheel has come down after at least s_minAirTime in the air. UpdateSound plays the sound and
      * clears it. */
     /* 0x14 */ bool m_landed;
-    /* What the car's last hit does to the other object; when it damages that object, the car loses
-     * the same amount (OnHitBefore and OnHitAfter). */
+    /* OnHitBefore saves the damage. OnHitAfter subtracts it only for ATTACK_RESULT_DAMAGED. */
     /* 0x18 */ int m_hitDamage;
-    /* OnHitAfter clears it for a hit that damages the other object and sets it for any other;
-     * nothing reads it. */
-    /* 0x1C */ bool field_0x1C;
+    /* OnHitAfter clears this only for ATTACK_RESULT_DAMAGED. The E3 2005 prototype (G9SJ8P)
+     * returns this flag at 0x80213494. If set, the branch at 0x8021399C skips recording the
+     * contact. Retail keeps the writes. No reader is known there. The name is inferred. */
+    /* 0x1C */ bool m_skipContactRecord;
 };
 CHECK_SIZEOF(Vehicle::CarDriveInfo, 0x20);
 

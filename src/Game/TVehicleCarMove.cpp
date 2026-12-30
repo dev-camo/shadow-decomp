@@ -1462,17 +1462,17 @@ void TVehicleCarMove::OnHitBefore(AttackCallbackParam &param) {
 }
 
 void TVehicleCarMove::OnHitAfter(AttackCallbackParam &param) {
-    m_drive.field_0x1C = true;
+    m_drive.m_skipContactRecord = true;
     switch (param.m_result) {
     case ATTACK_RESULT_DAMAGED:
         m_car->AddHealth(-m_drive.m_hitDamage);
         if (m_car->GetHealth() < 0.0f) {
             m_car->SetHealth(0.0f);
         }
-        m_drive.field_0x1C = false;
+        m_drive.m_skipContactRecord = false;
         break;
     default:
-        m_drive.field_0x1C = true;
+        m_drive.m_skipContactRecord = true;
         break;
     }
 }
