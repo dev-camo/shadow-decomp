@@ -19,10 +19,13 @@ namespace ShootingGame {
 namespace Kind {
 
 /* The balloon kinds (ShootingGame::Kind::__Kind from the RTTI names of the RandomSampling
- * instances). The enumerator names are inferred: they are the letters of the fields of the "Rate"
- * parameter's label, "B:N:E:G", whose bytes give the numbers of balloons of each kind. A burst
- * balloon adds 1 (B), -2 (E) or 2 (N) to the count of its shooting game entry, or nothing (G). */
-enum __Kind { B = 0, E = 1, N = 2, G = 3 };
+ * instances). The enumerator names are inferred from the models: a kind is the index of its model
+ * in SHOOTINGGAMEBALLOON.BIN, where they are called "normal", "egg", "bonus" and "ghost". A burst
+ * balloon adds 1 (Normal), -2 (Egg) or 2 (Bonus) to the count of its shooting game entry, or
+ * nothing (Ghost). The four bytes of the "Rate" parameter give the numbers of balloons of each
+ * kind. Its label calls them B, N, E and G, although the first counts the normal balloons and the
+ * second the bonus ones. */
+enum __Kind { Normal = 0, Egg = 1, Bonus = 2, Ghost = 3 };
 
 } // namespace Kind
 
@@ -91,7 +94,7 @@ template <class T> void RandomSampling<T>::Shuffle() {
 /* What a balloon is created with (name inferred; the binary does not name it). The generator fills
  * one per balloon; the balloon keeps a copy. */
 struct BalloonParam {
-    BalloonParam() : m_speed(0.0f), m_height(0.0f), m_kind(Kind::B), m_id(-1) {}
+    BalloonParam() : m_speed(0.0f), m_height(0.0f), m_kind(Kind::Normal), m_id(-1) {}
 
     /* Copies the members one by one, the position with the vector's out-of-line assignment. */
     BalloonParam &operator=(const BalloonParam &other) {
