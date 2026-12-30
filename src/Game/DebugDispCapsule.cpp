@@ -1,8 +1,9 @@
 /* DebugDispCapsule (class name from RTTI): see Game/DebugDispCapsule.h. File name inferred from
  * the class. Definitions are in reverse address order (the compiler emits functions last-defined
  * first). */
-/* FrameRotationAxes.h is included for its axes alone (inferred from the .rodata bytes: nothing in
- * this file calls its functions). The unit's .rodata starts with the three axes (USA (GUPE8P)
+/* Matching workaround: FrameRotationAxes.h is included for its axes alone (inferred from the
+ * .rodata bytes: nothing in this file calls its functions). Revisit when the header from which the
+ * original has them is found. The unit's .rodata starts with the three axes (USA (GUPE8P)
  * 0x80505A00), and Render addresses its vector templates from the start of the section, so the
  * unreferenced axes are kept, as in the other files that include the header. The zero templates of
  * ToRwV3d.h follow them (0x80505A24). */

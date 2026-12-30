@@ -5,8 +5,8 @@
  * TNumEdit.h, which GadgetTypeInfo.h includes, the zero templates of ToRwV3d.h (USA (GUPE8P)
  * 0x804C882C) and the type names of CharaColliBase.h, which come with BkSoldier.h, the axes of
  * FrameRotationAxes.h and the zero template of EffectLauncher.h (0x804C88DC).
- * Matching workaround: EffectLauncher.h is included only for its zero template. Revisit when the
- * header from which the original has it is found. */
+ * Matching workaround: FrameRotationAxes.h and EffectLauncher.h are included only for this data;
+ * nothing here uses them. Revisit when the headers from which the original has it are found. */
 #include "Game/GadgetTypeInfo.h"
 #include "Game/BkSoldier.h"
 #include "Game/FrameRotationAxes.h"

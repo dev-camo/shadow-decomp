@@ -4,7 +4,9 @@
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/GiMissionTarget.h"
 /* ToRwV3d.h comes first: its zero templates start the original .rodata, before the axes of
- * FrameRotationAxes.h (USA (GUPE8P) 0x804FDD78 and 0x804FDD94). */
+ * FrameRotationAxes.h (USA (GUPE8P) 0x804FDD78 and 0x804FDD94).
+ * Matching workaround: FrameRotationAxes.h is included only for its axes; nothing here calls its
+ * functions. Revisit when the header from which the original has them is found. */
 #include "Game/CameraUtility.h"
 #include "Game/ToRwV3d.h"
 #include "Game/FrameRotationAxes.h"
