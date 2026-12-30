@@ -8,7 +8,6 @@
  * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit the type
  * names, and EffectLauncher.h is included only for its zero template. Revisit when the original
  * inline functions or their real callers are recovered. */
-#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/FrameRotationAxes.h"

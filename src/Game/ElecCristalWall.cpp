@@ -8,7 +8,6 @@
 #include "Game/AngleConversion.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetCrash3D.h"
-#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SwitchManager.h"
 #include "Game/MaterialState.h"

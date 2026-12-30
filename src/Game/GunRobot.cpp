@@ -5,7 +5,6 @@
  * EffectLauncher.h (0x804CA0D0), which GunRobot.h includes. Matching workaround: as in EggPawn.cpp,
  * nothing else here uses the first two headers; their stand-in inline functions emit that data.
  * Revisit with EggPawn's. */
-#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GunRobot.h"

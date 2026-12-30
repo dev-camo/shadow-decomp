@@ -5,7 +5,6 @@
  * the type names of CharaColliBaseCharInfo.h, which includes it through RangeBase.h. Matching
  * workaround: as in GunRobot.cpp and EggPawn.cpp, nothing else here uses the two headers; their
  * stand-in inline functions emit that data. Revisit with EggPawn's. */
-#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GunSoldier.h"

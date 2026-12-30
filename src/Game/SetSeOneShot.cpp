@@ -5,7 +5,6 @@
  * their never-called stand-in functions emit (see TNumEdit.h); this file uses neither class.
  * TNumEdit.h comes first, in the order their names appear in the unit's .data, .sdata and .rodata.
  * Revisit when the original inline functions behind that data are found. */
-#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/SetSeOneShot.h"

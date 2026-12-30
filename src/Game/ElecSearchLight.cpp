@@ -10,7 +10,6 @@
  * never-called stand-in functions emit (see the Matching workaround notes there); no code in this
  * file uses them. TNumEdit.h comes first, in the order their names appear in the unit's .rodata
  * (alphabetical order would reverse them). */
-#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/ElecSearchLight.h"

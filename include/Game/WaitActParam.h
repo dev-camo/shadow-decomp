@@ -1,7 +1,7 @@
 #ifndef GAME_WAITACTPARAM_H
 #define GAME_WAITACTPARAM_H
 
-#include "Game/GadgetParamCursor.h"
+#include "Game/GadgetTypeInfo.h"
 #include "Game/WaitActTypes.h"
 #include "layout_check.h"
 #include <cstdio>

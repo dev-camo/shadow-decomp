@@ -12,7 +12,6 @@
  * ToRwV3d.h (USA (GUPE8P) 0x804BB9B0), which CharaColliBaseCharInfo.h includes through
  * RangeBase.h, and the CharaColliBase names. Revisit when the original inline functions or their
  * real callers are recovered. */
-#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/CharaColliBaseCharInfo.h"

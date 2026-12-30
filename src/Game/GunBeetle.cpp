@@ -7,7 +7,6 @@
 #include "Game/EnemyWeapon.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/Gadget.h"
-#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/ResourceManager.h"
