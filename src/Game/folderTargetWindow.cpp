@@ -23,7 +23,7 @@ struct WindowData {
 };
 CHECK_SIZEOF(WindowData, 0x68);
 
-static WindowData s_windowData[2] = {
+static WindowData s_windowData[folderTargetWindow::WINDOW_COUNT] = {
     {
         "TargetDark",
         "DarkOpen",
@@ -61,22 +61,23 @@ static WindowData s_windowData[2] = {
 static float s_narrowScale = 0.8f;
 
 /* The type of each window's mission (name inferred). */
-static Mission::Type::Id s_missionTypes[2] = {Mission::Type::Dark, Mission::Type::Hero};
+static Mission::Type::Id s_missionTypes[folderTargetWindow::WINDOW_COUNT] = {Mission::Type::Dark,
+                                                                             Mission::Type::Hero};
 
 /* Matching workaround: both callers fetch the mission's type before calling
  * MissionManager::Instance. An inline lookup in the call gives the same temporary in both. A
  * subscript in the call reads the table after Instance and makes each function one word shorter; a
  * subscript kept in a local changes two words in DrawCount and six in Update. Revisit if the
  * original table interface is recovered. */
-static inline Mission::Type::Id GetMissionType(int index) {
-    return s_missionTypes[index];
+static inline Mission::Type::Id GetMissionType(folderTargetWindow::WindowId id) {
+    return s_missionTypes[id];
 }
 
 /* Matching workaround: as in the display cleanup loops, the original copies the loop
  * counter's zero into the array offset. Writing the loop in the constructor loads zero twice
  * and changes four words. Revisit if a direct form reproduces the copy. */
 inline void folderTargetWindow::ResetWindows() {
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < WINDOW_COUNT; i++) {
         m_windows[i].scene.Stop();
         m_windows[i].state = Window::STATE_CLOSED;
         m_windows[i].isSelected = false;
@@ -108,7 +109,7 @@ void folderTargetWindow::CreateScenes(CProject *project) {
     m_scenes = project->CreateScenes("Root/TargetWindow", NULL);
 
     if (m_scenes != RCPtr<CSceneList>(NULL)) {
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < WINDOW_COUNT; i++) {
             m_windows[i].scene.SetScene(m_scenes->GetScene(s_windowData[i].scene));
         }
     }
@@ -121,12 +122,12 @@ void folderTargetWindow::CreateScenes(CProject *project) {
 
 /* Draws "count/total" for the window's mission, when it exists, at the position of the window's
  * layout: its GetCount for Mission::Counter::Success and its GetMaxCount. Before drawing it passes
- * s_narrowScale to SetHorizontalScale when GetMaxCount returns 100 or more, and 1 otherwise. index
- * selects the window and is not range-checked (Draw passes 0 or 1). sprintf writes into a 16-byte
- * buffer without a length limit, so the two numbers together must take at most 14 characters. */
-void folderTargetWindow::DrawCount(int index) {
+ * s_narrowScale to SetHorizontalScale when GetMaxCount returns 100 or more, and 1 otherwise.
+ * sprintf writes into a 16-byte buffer without a length limit, so the two numbers together must
+ * take at most 14 characters. */
+void folderTargetWindow::DrawCount(WindowId id) {
     boost::shared_ptr<Mission::Mission> mission =
-        MissionManager::Instance()->GetMission(GetMissionType(index)).lock();
+        MissionManager::Instance()->GetMission(GetMissionType(id)).lock();
 
     if (mission) {
         char text[16];
@@ -140,19 +141,9 @@ void folderTargetWindow::DrawCount(int index) {
             SetHorizontalScale(1.0f);
         }
 
-        m_font.Draw(s_windowData[index].layout.x, s_windowData[index].layout.y, text,
+        m_font.Draw(s_windowData[id].layout.x, s_windowData[id].layout.y, text,
                     TGiNumberDisplay::ALIGN_LEFT);
     }
-}
-
-/* Matching workaround: both transitions compute their own window address. With a signed
- * index or the two calls written directly in the loop, MWCC shares the earlier address and
- * drops three words. Revisit when the original motion interface is known. */
-inline void folderTargetWindow::StartMotion(unsigned index, bool open) {
-    const WindowData &data = s_windowData[index];
-    m_windows[index].scene.AddMotion(open ? data.openMotion : data.closeMotion,
-                                     TPjsSceneTour::REPEAT_ONCE);
-    m_windows[index].state = open ? Window::STATE_OPENING : Window::STATE_CLOSING;
 }
 
 /* Matching workaround: the last loop copies the count's zero to the counter. Moving this loop into
@@ -162,7 +153,7 @@ inline bool folderTargetWindow::UpdateScenes() {
     int i;
     int count = 0;
 
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < WINDOW_COUNT; i++) {
         count += m_windows[i].scene.Update(false);
     }
 
@@ -171,8 +162,7 @@ inline bool folderTargetWindow::UpdateScenes() {
 
 /* For each window: looks its mission up and updates hasTarget from it, then, when the mission
  * exists, steps the window's state:
- * - STATE_CLOSED: updates isSelected; when isSelected and hasTarget are both set, opens the window
- *   (StartMotion);
+ * - STATE_CLOSED: updates isSelected; when isSelected and hasTarget are both set, opens the window;
  * - STATE_OPENING: enters STATE_OPEN once TPjsSceneTour::IsFinished returns true;
  * - STATE_OPEN: updates isSelected; unless isSelected and hasTarget are both set, closes the
  *   window;
@@ -180,10 +170,11 @@ inline bool folderTargetWindow::UpdateScenes() {
  * hasTarget becomes true when the mission's number is from 1 to 32, 34 or 35 and false for any
  * other, but only while the mission is in progress; without a mission it becomes false. */
 bool folderTargetWindow::Update() {
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < WINDOW_COUNT; i++) {
         Window *window = &m_windows[i];
+        const WindowId id = static_cast<WindowId>(i);
         boost::shared_ptr<Mission::Mission> mission =
-            MissionManager::Instance()->GetMission(GetMissionType(i)).lock();
+            MissionManager::Instance()->GetMission(GetMissionType(id)).lock();
 
         if (mission) {
             if (mission->IsInProgress()) {
@@ -246,7 +237,9 @@ bool folderTargetWindow::Update() {
                 }
 
                 if (window->isSelected && window->hasTarget) {
-                    StartMotion(i, true);
+                    m_windows[id].scene.AddMotion(s_windowData[id].openMotion,
+                                                  TPjsSceneTour::REPEAT_ONCE);
+                    m_windows[id].state = Window::STATE_OPENING;
                 }
                 break;
             }
@@ -266,7 +259,9 @@ bool folderTargetWindow::Update() {
                 }
 
                 if (!window->isSelected || !window->hasTarget) {
-                    StartMotion(i, false);
+                    m_windows[id].scene.AddMotion(s_windowData[id].closeMotion,
+                                                  TPjsSceneTour::REPEAT_ONCE);
+                    m_windows[id].state = Window::STATE_CLOSING;
                 }
                 break;
             }
@@ -285,7 +280,7 @@ bool folderTargetWindow::Update() {
 /* Gives the font each window's colours, depth argument, scales and spacing in turn, so the
  * second window's settings are the ones that stay. */
 void folderTargetWindow::SetupFont() {
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < WINDOW_COUNT; i++) {
         const TGiNumberDisplay::Layout *layout = &s_windowData[i].layout;
 
         m_font.SetColors(layout->colors);
@@ -298,7 +293,7 @@ void folderTargetWindow::SetupFont() {
 /* Sets the font's scales from each window's layout in turn, the horizontal one multiplied by scale,
  * so the second window's values are the ones that stay. */
 void folderTargetWindow::SetHorizontalScale(float scale) {
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < WINDOW_COUNT; i++) {
         const TGiNumberDisplay::Layout *layout = &s_windowData[i].layout;
 
         m_font.SetScale(layout->scaleX * scale, layout->scaleY);
@@ -309,12 +304,12 @@ void folderTargetWindow::SetHorizontalScale(float scale) {
  * without either of them, and the PS2 release (SLUS-21261) compares the state with these three
  * values (0x478DE0, 0x478DEC and 0x478DF8). */
 void folderTargetWindow::Draw() {
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < WINDOW_COUNT; i++) {
         switch (m_windows[i].state) {
         case Window::STATE_OPENING:
             break;
         case Window::STATE_OPEN:
-            DrawCount(i);
+            DrawCount(static_cast<WindowId>(i));
             break;
         case Window::STATE_CLOSING:
             break;
