@@ -1,15 +1,15 @@
 /* EnergyCore::SetEnergyCoreTask and EnergyCore::EnergyCoreTask (class names from RTTI; the gadget's
  * descriptor is "ENERGY_CORE"): an energy core placed as a gadget and one created at run time. Both
  * own an EnergyCore::EnergyCore (named after the class in the bound callback's RTTI string), which
- * holds a sphere probe of radius 10 around its character info and an effect
- * (COMMON_EFFECT_ECORE_HERO or COMMON_EFFECT_ECORE_DARK by type). The first player in the probe is
- * sent the command for ITEM_HERO_GAUGE or ITEM_DARK_GAUGE (by type), and the core marks itself
- * touched; its owner then ends, the placed one after playing COMMON_EFFECT_ECORE_HERO_GET or
+ * holds a collision sphere of radius 10 around its character info and an effect
+ * (COMMON_EFFECT_ECORE_HERO or COMMON_EFFECT_ECORE_DARK by type). The first player in the collision
+ * object is sent the command for ITEM_HERO_GAUGE or ITEM_DARK_GAUGE (by type), and the core marks
+ * itself touched; its owner then ends, the placed one after playing COMMON_EFFECT_ECORE_HERO_GET or
  * COMMON_EFFECT_ECORE_DARK_GET (by type) at its position (behaviour inferred). File name inferred
  * from the namespace. Method names marked "(name inferred)" are not original. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first).
  *
- * The probe's collision callback is a boost::function object built with
+ * The collision callback is a boost::function object built with
  * boost::bind(&EnergyCore::OnCollision, this, _1); its manager, invoker and copy functions come
  * from the boost headers. */
 #include "Game/EnergyCore.h"
@@ -94,8 +94,8 @@ struct HitContext {
 };
 CHECK_SIZEOF(HitContext, 0x10);
 
-/* Sends the first player in the probe a Player::GetItemCommand for the item of the core's type and
- * sets m_given (name inferred). */
+/* Sends the first player in the collision object a Player::GetItemCommand for the item of the
+ * core's type and sets m_given (name inferred). */
 static void GiveItem(boost::shared_ptr<CharInfo> hit, void *arg) {
     HitContext *context = static_cast<HitContext *>(arg);
 

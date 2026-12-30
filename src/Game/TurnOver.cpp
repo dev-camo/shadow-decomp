@@ -2,8 +2,8 @@
  * namespace. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *
- * The character info's command handler and the probe's two callbacks are boost::function objects
- * built with boost::bind(&TurnOverTask::method, this, _1); their manager, invoker and copy
+ * The character info's command handler and the collision object's two callbacks are boost::function
+ * objects built with boost::bind(&TurnOverTask::method, this, _1); their manager, invoker and copy
  * functions come from the boost headers. */
 #include <cstdio>
 #include "Game/TurnOver.h"

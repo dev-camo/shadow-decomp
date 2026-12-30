@@ -23,8 +23,8 @@ namespace Door {
  * (ShowModels). Its parameters have the names, order and layout of the DOOR gadget's, so it uses
  * SetDoorParams and its Type. A key door waits until the switch of its com id is on (SwitchManager)
  * and then opens for good; a normal door (TYPE_NORMAL) starts opening in an update in which a
- * player is in its box probe (see OnCollision; FLAG_TOUCHED in m_flags), and once it is open, it
- * starts closing in the first update without one. Member names, method names and the method
+ * player is in its collision box (see OnCollision; FLAG_TOUCHED in m_flags), and once it is open,
+ * it starts closing in the first update without one. Member names, method names and the method
  * signatures (argument and return types, const qualifiers) are inferred from the code, except
  * OnCollision's type, which the RTTI of its boost::bind callback gives. */
 class SetBaseDoor : public Gadget {
@@ -60,14 +60,15 @@ class SetBaseDoor : public Gadget {
 
     /* Reads the owner's parameters (SetAdapter::GetParams copies them only when the owner's block
      * is 0x20 bytes), creates the character info, loads the models and shows m_model, creates the
-     * box probe and wraps it in m_charCollision, whose collision callback is OnCollision, and then
-     * reads the owner and places the models. */
+     * collision box and wraps it in m_charCollision, whose collision callback is OnCollision, and
+     * then reads the owner and places the models. */
     SetBaseDoor(Task *parent, SetAdapter *owner);
     virtual ~SetBaseDoor();
     /* Clears FLAG_TOUCHED and passes dt to the updates of m_charCollision (which runs OnCollision
-     * for the probe's hits and so may set the bit again), of the two models and of m_particleCtrl,
-     * whichever are not null. While FLAG_MOVING is set it plays SE_Z8073_MOVINGWALL_LP at the
-     * character info. Then, by m_state (each step only when its condition holds):
+     * for the collision object's hits and so may set the bit again), of the two models and of
+     * m_particleCtrl, whichever are not null. While FLAG_MOVING is set it plays
+     * SE_Z8073_MOVINGWALL_LP at the character info. Then, by m_state (each step only when its
+     * condition holds):
      * - STATE_START: enters STATE_LOCKED for a key door and STATE_CLOSED otherwise; when m_model is
      *   not null, creates m_particleCtrl (CreateGadgetParticleCtrl, which returns an empty pointer
      *   when its allocation fails) and walks the model's parts with GadgetModelInfo::ForAllParts,
@@ -96,8 +97,8 @@ class SetBaseDoor : public Gadget {
     /* Reads the owner and places the models. When the "model" parameter then differs from
      * m_modelIndex, takes it as m_modelIndex, releases m_particleCtrl and the models, loads the new
      * models, shows m_model and places the models again. Then, when m_model is not null, calls its
-     * UpdateMotion and DrawDebug, and when m_charCollision is not null, moves its probe to the box
-     * given by the parameters (as the constructor does) and calls its DrawDebug. */
+     * UpdateMotion and DrawDebug, and when m_charCollision is not null, moves its collision object
+     * to the box given by the parameters (as the constructor does) and calls its DrawDebug. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Requests BASEDOOR.BIN (name inferred). */
@@ -124,7 +125,8 @@ class SetBaseDoor : public Gadget {
      * EnableMotionYMove is called again after m_motionModel is loaded. The models are used without
      * null checks. */
     void LoadModels(int index);
-    /* The collision callback of the box probe: sets FLAG_TOUCHED when a player is in the box. */
+    /* The collision callback of the collision box: sets FLAG_TOUCHED when a player is in the
+     * box. */
     void OnCollision(ColliDetectArgs &args);
     /* When both models exist, places them at the character info, turned about the y axis by the
      * character info's rotation. The name, and the method not being const, are inferred: the

@@ -172,7 +172,8 @@ bool DevilDoomCtrlUnit_GetStatus::Update(float arg) {
     return false;
 }
 
-/* Installs OnDamage of this unit on the attack object of the boss's probe number index. */
+/* Installs OnDamage of this unit on the attack object of the boss's collision object number
+ * index. */
 DevilDoomCtrlUnit_AttackCallback::DevilDoomCtrlUnit_AttackCallback(DevilDoomVarParam *param,
                                                                    int index)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
@@ -674,7 +675,8 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
         m_retracting = 1;
     }
     Vector3 center = (m_tipPosition + m_position) * 0.5f;
-    /* The original does not test the probe here; the constructor must have created it. */
+    /* The original does not test the collision object here; the constructor must have created
+     * it. */
     m_colli->SetPosition(center);
     Angle3 angles;
     GetRotXYZ(&angles, &m_matrix);

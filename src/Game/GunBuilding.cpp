@@ -1,11 +1,11 @@
 /* GunBuilding (class name from RTTI; the gadget's descriptor is "GUN_BUILDING"): a building with a
- * probe and a target at (60, 55, 0) in its own frame. Each hit subtracts the attack's damage from a
- * health of 10, at most once every 0.05. When the health runs out, the building breaks: it shows a
- * break effect, switches its model to entry 1, creates an object of kind 8 and removes its probe.
- * The switch of its com id is on while it stands and off once it is broken (SwitchManager;
- * behaviour inferred). File name inferred from the class. Method names marked "(name inferred)" in
- * the header are not original. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+ * collision object and a target at (60, 55, 0) in its own frame. Each hit subtracts the attack's
+ * damage from a health of 10, at most once every 0.05. When the health runs out, the building
+ * breaks: it shows a break effect, switches its model to entry 1, creates an object of kind 8 and
+ * removes its collision object. The switch of its com id is on while it stands and off once it is
+ * broken (SwitchManager; behaviour inferred). File name inferred from the class. Method names
+ * marked "(name inferred)" in the header are not original. Definitions are in reverse address order
+ * (deferred inlining emits functions last-defined first). */
 #include "Game/GunBuilding.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetCrash3D.h"

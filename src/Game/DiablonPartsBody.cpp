@@ -371,7 +371,7 @@ void Body::CreateColliders() {
     }
 }
 
-/* Replaces the sphere collider of each entry whose replaceOnToUnder is set with the probe that
+/* Replaces the sphere collider of each entry whose replaceOnToUnder is set with the capsule that
  * CreateCapsule creates (rotated a quarter turn about x, offset by 80 along z, with 80 and the
  * entry's radius as its dimensions), and its attack object. */
 void Body::ReplaceColliders() {

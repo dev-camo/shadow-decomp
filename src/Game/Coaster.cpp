@@ -83,7 +83,7 @@ struct CoasterStage {
 };
 CHECK_SIZEOF(CoasterStage, 0x2C);
 
-/* The probe radius (name inferred). */
+/* The radius of the collision sphere (name inferred). */
 static const float s_colliRadius = MetersToUnits(1.0f);
 
 /* The preload hook must select a row before construction. ReadOwner and the callbacks use

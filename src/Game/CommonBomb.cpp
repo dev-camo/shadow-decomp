@@ -30,9 +30,9 @@ using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 namespace {
 
-/* One type of blast (names inferred from their use): the probe radius that the blast reaches at the
- * end of its duration, the duration in the units of the update's dt, and the common effect that the
- * task starts at its position. */
+/* One type of blast (names inferred from their use): the collision radius that the blast reaches at
+ * the end of its duration, the duration in the units of the update's dt, and the common effect that
+ * the task starts at its position. */
 struct BombTypeData {
     /* 0x0 */ float radius;
     /* 0x4 */ float duration;
@@ -50,10 +50,10 @@ BombTypeData s_types[COMMON_BOMB_TYPE_COUNT] = {
     {MetersToUnits(20.0f), 0.5f, COMMON_EFFECT_BOMB_SUPER},
 };
 
-/* @unnamed@CommonBomb_cpp@::Bomb (class name from RTTI, with Task as its only base): a probe sphere
- * (with an attack object) whose radius grows in proportion to m_time, reaching the type's radius
- * when m_time reaches the type's duration, without a clamp; every update with m_time at or past the
- * duration finishes the task. Behaviour inferred. */
+/* @unnamed@CommonBomb_cpp@::Bomb (class name from RTTI, with Task as its only base): a collision
+ * sphere (with an attack object) whose radius grows in proportion to m_time, reaching the type's
+ * radius when m_time reaches the type's duration, without a clamp; every update with m_time at or
+ * past the duration finishes the task. Behaviour inferred. */
 class Bomb : public Task {
   public:
     /* Builds the task under parent with the name "CommonBomb", copies *position into m_position,
@@ -68,20 +68,20 @@ class Bomb : public Task {
      * type's duration; then, in either case, calls UpdateColliSize. */
     virtual void Update(float dt);
 
-    /* Releases the probe when m_colli is not null (through ReleaseColli), creates a probe sphere at
-     * the zero vector with a radius of 0 for owner (CreateSphere with 0x100000,
+    /* Releases the collision object when m_colli is not null (through ReleaseColli), creates a
+     * collision sphere at the zero vector with a radius of 0 for owner (CreateSphere with 0x100000,
      * CULLING_GROUP_EXPLOSION and 0; its center is the zero vector too) and stores it in m_colli,
      * asks CreateAttack for its attack object and keeps it in m_attack. When that locks, makes it
      * an explosion with the strength 4, damage and the callbacks OnHitBefore and OnHitAfter
-     * (SetAttack). Then, in either case, moves the probe to *position and calls UpdateColliSize.
-     * The probe pointer is not tested for null before that move (USA (GUPE8P) 0x801DD93C): this
-     * relies on CreateSphere returning a probe. */
+     * (SetAttack). Then, in either case, moves the collision object to *position and calls
+     * UpdateColliSize. m_colli is not tested for null before that move (USA (GUPE8P) 0x801DD93C):
+     * this relies on CreateSphere returning an object. */
     void CreateColli(const Vector3 *position, float damage, boost::weak_ptr<CharInfo> owner);
     /* Resets m_colli when it is not null. */
     void ReleaseColli();
-    /* When m_colli is not null, passes m_time * radius / duration of the type to the probe's
-     * SetSize (with 0, 0 and -2). The duration is not tested for zero (the division at USA (GUPE8P)
-     * 0x801DD3E0); every entry of s_types has 0.5. */
+    /* When m_colli is not null, passes m_time * radius / duration of the type to the collision
+     * object's SetSize (with 0, 0 and -2). The duration is not tested for zero (the division at USA
+     * (GUPE8P) 0x801DD3E0); every entry of s_types has 0.5. */
     void UpdateColliSize();
     /* The attack's callback before a hit (see CreateColli). When param.m_defender and that attack's
      * m_owner still exist, stores the owner's position minus m_position in m_direction and 100 in

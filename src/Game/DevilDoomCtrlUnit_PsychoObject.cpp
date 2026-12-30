@@ -55,7 +55,7 @@ struct DevilDoomPsychoObjectKind {
     /* 0x04 */ s32 m_models[2];
     /* The model of the crash effect. */
     /* 0x0C */ s32 m_crashModel;
-    /* The collision data of the probe. */
+    /* The collision data of the collision object. */
     /* 0x10 */ s32 m_collision;
     /* The UV animation of the second model, which only the balloon has. Nothing reads it. */
     /* 0x14 */ s32 m_uvAnimation;
@@ -86,8 +86,8 @@ static int s_objectCounts[4][4] = {
 /* The angle that an object of each category takes on its list, in degrees (name inferred). */
 static float s_categoryAngles[4] = {5.0f, 5.0f, 10.0f, 40.0f};
 
-/* The kinds (name inferred). Laid out by hand: the models, the files of the crash and of the probe,
- * then the other values of a kind. */
+/* The kinds (name inferred). Laid out by hand: the models, the files of the crash and of the
+ * collision object, then the other values of a kind. */
 // clang-format off
 static DevilDoomPsychoObjectKind s_kinds[14] = {
     {0, {DevilDoomFile::BALLOON00_DFF, DevilDoomFile::BALLOON01_DFF},
@@ -472,8 +472,8 @@ DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam
     m_target = Target::Create(Target::Status::Weapon);
 }
 
-/* Takes the object off its list, destroys its models and parameters, stops its effect and
- * releases the probe and the Target. */
+/* Takes the object off its list, destroys its models and parameters, stops its effect and releases
+ * the collision object and the Target. */
 DevilDoomCtrlUnit_PsychoObject::~DevilDoomCtrlUnit_PsychoObject() {
     if (m_link.m_previous != 0) {
         m_link.m_previous->m_next = m_link.m_next;
@@ -740,8 +740,8 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
     return false;
 }
 
-/* The callback before a hit of the probe's attack: stores the hit position relative to the boss in
- * param.m_direction and the attack's damage in param.m_damage, and breaks the object
+/* The callback before a hit of the collision object's attack: stores the hit position relative to
+ * the boss in param.m_direction and the attack's damage in param.m_damage, and breaks the object
  * (STATE_BREAK). The attack must still exist: the lock's result is used without a check. */
 void DevilDoomCtrlUnit_PsychoObject::OnHitBefore(AttackCallbackParam &param) {
     boost::weak_ptr<CharaColliAttack> attackWeak(param.m_attacker);
@@ -750,9 +750,9 @@ void DevilDoomCtrlUnit_PsychoObject::OnHitBefore(AttackCallbackParam &param) {
     m_link.m_state = DevilDoomPsychoObjectLink::STATE_BREAK;
 }
 
-/* The damage callback of the probe's attack object: takes param.m_damage from the health, and when
- * none is left adds the kind's score, gives the player the kind's rings when the player's character
- * can be locked, and breaks the object (STATE_BREAK). */
+/* The damage callback of the collision object's attack object: takes param.m_damage from the
+ * health, and when none is left adds the kind's score, gives the player the kind's rings when the
+ * player's character can be locked, and breaks the object (STATE_BREAK). */
 void DevilDoomCtrlUnit_PsychoObject::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
     m_health -= param.m_damage;

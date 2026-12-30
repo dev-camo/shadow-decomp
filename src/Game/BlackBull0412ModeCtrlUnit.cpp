@@ -56,9 +56,9 @@ bool BlackBull0412ModeCtrlUnit_START::Update(float arg) {
     return false;
 }
 
-/* Moves the probe of m_colliIndex to the boss-model point of that probe (the variables'
- * m_stageParams.chargeColliOffset0 for probe 0, chargeColliOffset1 for probe 1) in the frame of the
- * callback's matrix, then switches to the other probe. */
+/* Moves the collision object of m_colliIndex to its point on the boss's model (the variables'
+ * m_stageParams.chargeColliOffset0 for index 0, chargeColliOffset1 for index 1) in the frame of the
+ * callback's matrix, then switches to the other one. */
 void BlackBull0412ModeCtrlUnit_ATK_CHARGE::OnMotionCallback(_stMtnCallbackParam &param) {
     Matrix34 matrix;
     MotionMatrixToMatrix34(&matrix, param.matrix);
@@ -74,9 +74,9 @@ void BlackBull0412ModeCtrlUnit_ATK_CHARGE::OnMotionCallback(_stMtnCallbackParam 
     m_colliIndex = 1 - m_colliIndex;
 }
 
-/* Hit callback of the probes: stores the offset of the hit from the boss and the attack's m_damage
- * (set to 1.0f by Update) in the parameter, and plays SE_ZB065_HEADATTACK at the player's position
- * (m_playerPosition). */
+/* Hit callback of the collision objects: stores the offset of the hit from the boss and the
+ * attack's m_damage (set to 1.0f by Update) in the parameter, and plays SE_ZB065_HEADATTACK at the
+ * player's position (m_playerPosition). */
 void BlackBull0412ModeCtrlUnit_ATK_CHARGE::OnHitBefore(AttackCallbackParam &param) {
     boost::weak_ptr<CharaColliAttack> attackWeak = param.m_attacker;
     param.m_direction = param.m_point - m_blackBull0412Param->m_charInfo->m_position;

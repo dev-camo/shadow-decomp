@@ -173,32 +173,33 @@ CHECK_SIZEOF(StateMachine, 0x14);
 /* EggLastMech::SlotSwitch (class name from the RTTI name of its damage callback's bind type, USA
  * (GUPE8P) 0x8050F044; Game/EggLastMechSlotSwitch.cpp): one of the three switches that SlotManager
  * creates with the boss and their index (0 to 2). Each turns a five-symbol reel (m_reelPos) and
- * carries its own model, probe, target and effect. Method and member names are inferred from
- * EggLastMechSlotSwitch.cpp. */
+ * carries its own model, collision object, target and effect. Method and member names are inferred
+ * from EggLastMechSlotSwitch.cpp. */
 class SlotSwitch {
   public:
     enum State { STATE_START, STATE_TURN, STATE_STOP, STATE_SETTLE, STATE_DONE };
     /* index must be 0 to 2: it selects the model data from a three-entry table without a check. The
      * model (EnemyRender::Create) and the target (Target::Create) must be created: they are used
-     * without a check. The probe (CreateSphere) is tested before the callback is installed, but
-     * Update, Reset and StopAt use it unconditionally, so it must be created too. The callback
-     * holds a raw this, so its calls must end before the switch is destroyed. */
+     * without a check. The collision object (CreateSphere) is tested before the callback is
+     * installed, but Update, Reset and StopAt use it unconditionally, so it must be created too.
+     * The callback holds a raw this, so its calls must end before the switch is destroyed. */
     SlotSwitch(EggLastMech *mech, SlotId index);
     ~SlotSwitch();
-    /* The probe's damage callback: a homing attack gets ATTACK_RESULT_DAMAGED and passes the hit to
-     * the boss, which then stops this switch for the player's side (SlotManager::StopSlotByPlayer).
-     * Every other attack is blocked. The attack locked from param.m_attacker is used without a null
-     * check (USA (GUPE8P) 0x8032ECB4), so it must still be alive when the callback runs. */
+    /* The collision object's damage callback: a homing attack gets ATTACK_RESULT_DAMAGED and passes
+     * the hit to the boss, which then stops this switch for the player's side
+     * (SlotManager::StopSlotByPlayer). Every other attack is blocked. The attack locked from
+     * param.m_attacker is used without a null check (USA (GUPE8P) 0x8032ECB4), so it must still be
+     * alive when the callback runs. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Makes the switch hittable again: sets m_hittable and the target's Status::Enabled, enables
-     * the probe and returns to STATE_START. */
+     * the collision object and returns to STATE_START. */
     void Reset();
     /* Stops the reel at mark: clears m_hittable and the target's Status::Enabled, disables the
-     * probe and enters STATE_STOP, in which the reel turns on until it reaches mark. */
+     * collision object and enters STATE_STOP, in which the reel turns on until it reaches mark. */
     void StopAt(SlotMark mark);
-    /* Turns the reel and moves the model, probe and target with it. Both the boss and
-     * switch models must have the requested nodes. Update dereferences both results
-     * of GetNodeMatrix without a null check. UpdateClumpUVAnim accepts a null clump. */
+    /* Turns the reel and moves the model, collision object and target with it. Both the boss and
+     * switch models must have the requested nodes. Update dereferences both results of
+     * GetNodeMatrix without a null check. UpdateClumpUVAnim accepts a null clump. */
     void Update();
     /* The matrix of this switch's node on the boss model (inline; defined in the source file). */
     Matrix34 *GetNodeMatrix();
@@ -509,8 +510,8 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     static void ShowMessage(MessageId id);
 
     /* Reads the position and rotation from the owner, installs the command handler, builds the
-     * model wrapper, the probe, the Target, the state machine and the parts, and enters the Start
-     * state. */
+     * model wrapper, the collision object, the Target, the state machine and the parts, and enters
+     * the Start state. */
     void Init(SetAdapter *owner);
     void Update(float dt);
 

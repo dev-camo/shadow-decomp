@@ -38,25 +38,26 @@ CHECK_SIZEOF(BAGunShipParams, 0x24);
 
 /* BAGunShip::BAGunShip (class name from RTTI; the gadget's descriptor is "BA GUNSHIP"): a gadget
  * that shows the BAGUNSHIP.BIN model. Once the switch of its com id reports 1 (at once when the com
- * id is not positive) it waits until a player touches its probe, then starts the descending motion
- * ("dm0000gunship_dn"). When that motion ends it enters STATE_STAY if FLAG_NO_TIME_LIMIT is set
- * ("second" <= 0) and STATE_STAY_TIMED otherwise, with m_timer set to "second", playing the stay
- * motion ("dm0000gunship_st"). Each update in STATE_STAY_TIMED first subtracts the time from
- * m_timer; once m_timer <= 0 it starts the ascending motion ("dm0000gunship_up", STATE_ASCENDING)
- * and skips the shot check in that update (a NaN "second" never ascends). Otherwise in
- * STATE_STAY_TIMED, and on every update in STATE_STAY, when "attack" is set it calls Shoot once the
- * shot timer is <= 0 and restarts the timer at the "interval" that Shoot returns; a shot needs the
- * model's muzzle frame (see Shoot). ReadOwner sets the shot timer to "interval"; in every state the
- * update subtracts the time from it and sets it to 0 only when the result is < 0 (a NaN stays).
- * Some attacks take health from it in STATE_STAY_TIMED and STATE_STAY (see OnDamage). When the
- * ascending motion ends it only sets STATE_GONE and clears FLAG_ENGINE_SOUND; the next UpdateBody
- * calls Gadget::Deactivate and finishes the task. After OnDamage has set STATE_BROKEN, the state
- * switch of UpdateBody calls StartCrashEffect, passes Weapon::Kind::BigBarrel to
- * SpawnScatteringWeapon and the preset 3 to GadgetUtility::StartVibrationWithPos, calls
- * Gadget::Deactivate and finishes the task. It also drives a SetGenerator::Manager built from
- * "ComId", "num" and "delay", rebuilt on every update in STATE_INIT; the calls on it are skipped
- * while its pointer is null. Behaviour inferred; method names marked "(name inferred)" and the
- * parameters' pointer and reference spellings are not original. */
+ * id is not positive) it waits until a player touches its collision object, then starts the
+ * descending motion ("dm0000gunship_dn"). When that motion ends it enters STATE_STAY if
+ * FLAG_NO_TIME_LIMIT is set ("second" <= 0) and STATE_STAY_TIMED otherwise, with m_timer set to
+ * "second", playing the stay motion ("dm0000gunship_st"). Each update in STATE_STAY_TIMED first
+ * subtracts the time from m_timer; once m_timer <= 0 it starts the ascending motion
+ * ("dm0000gunship_up", STATE_ASCENDING) and skips the shot check in that update (a NaN "second"
+ * never ascends). Otherwise in STATE_STAY_TIMED, and on every update in STATE_STAY, when "attack"
+ * is set it calls Shoot once the shot timer is <= 0 and restarts the timer at the "interval" that
+ * Shoot returns; a shot needs the model's muzzle frame (see Shoot). ReadOwner sets the shot timer
+ * to "interval"; in every state the update subtracts the time from it and sets it to 0 only when
+ * the result is < 0 (a NaN stays). Some attacks take health from it in STATE_STAY_TIMED and
+ * STATE_STAY (see OnDamage). When the ascending motion ends it only sets STATE_GONE and clears
+ * FLAG_ENGINE_SOUND; the next UpdateBody calls Gadget::Deactivate and finishes the task. After
+ * OnDamage has set STATE_BROKEN, the state switch of UpdateBody calls StartCrashEffect, passes
+ * Weapon::Kind::BigBarrel to SpawnScatteringWeapon and the preset 3 to
+ * GadgetUtility::StartVibrationWithPos, calls Gadget::Deactivate and finishes the task. It also
+ * drives a SetGenerator::Manager built from "ComId", "num" and "delay", rebuilt on every update in
+ * STATE_INIT; the calls on it are skipped while its pointer is null. Behaviour inferred; method
+ * names marked "(name inferred)" and the parameters' pointer and reference spellings are not
+ * original. */
 class BAGunShip : public Gadget {
   public:
     /* m_state values (names inferred from what each state does and the motions in
@@ -64,7 +65,7 @@ class BAGunShip : public Gadget {
     enum State {
         STATE_INIT,         /* after construction or a reset; waits for com id switch */
         STATE_DESCENDING,   /* descending motion ("dm0000gunship_dn", set by OnHit) */
-        STATE_WAIT_TRIGGER, /* waiting for a hit on the probe */
+        STATE_WAIT_TRIGGER, /* waiting for a hit on the collision object */
         STATE_STAY_TIMED,   /* staying ("dm0000gunship_st") with the time limit "second" */
         STATE_STAY,         /* staying ("dm0000gunship_st") without a time limit */
         STATE_ASCENDING,    /* ascending motion ("dm0000gunship_up") */

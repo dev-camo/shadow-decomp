@@ -70,11 +70,11 @@ bool HeavyDog0410CtrlUnit_Move::Update(float arg) {
 /* Clones the mine's two models (BOMB.DFF and BOMBLIGHT.DFF; a model whose file is missing is not
  * cloned), puts each clone in the world of the land manager that its model asks for
  * (GetClumpWorldParm), and moves the clone's frame to position when the clone has one. It then
- * creates the mine's own character info and a probe sphere of radius 0.25 at position with that
- * character info as its owner. When there is a probe, it sets the probe's byte at 0x2C and asks for
- * the probe's attack object; when that object still exists, OnDamage becomes its damage callback.
- * Last it creates the Target (behaviour from the body; the meanings of the numbers passed to the
- * factories are unknown). */
+ * creates the mine's own character info and a collision sphere of radius 0.25 at position with that
+ * character info as its owner. When there is one, it sets its m_wantsHitInfo and asks for its
+ * attack object; when that object still exists, OnDamage becomes its damage callback. Last it
+ * creates the Target (behaviour from the body; the meanings of the numbers passed to the factories
+ * are unknown). */
 HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param,
                                                      const Vector3 *position,
                                                      const Vector3 *velocity,
@@ -147,8 +147,8 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
                        Target::Status::Homing | Target::Status::Weapon | Target::Status::LookAt);
 }
 
-/* Takes each clone out of its world and destroys it, and releases the Target, the probe and the
- * character info, in that order. */
+/* Takes each clone out of its world and destroys it, and releases the Target, the collision object
+ * and the character info, in that order. */
 HeavyDog0410CtrlUnit_Mine::~HeavyDog0410CtrlUnit_Mine() {
     for (int i = 0; i < 2; i++) {
         if (m_clumps[i] != 0) {
@@ -178,8 +178,8 @@ HeavyDog0410CtrlUnit_Mine::~HeavyDog0410CtrlUnit_Mine() {
  *   even, and SE_ZD056_COUNTDOWN is passed to AudioManager::Play at the mine's position in the
  *   update where that number turns even.
  * - STATE_EXPLODE: creates a CommonBomb at the mine's position (with 0, 1 and 1.0), releases the
- *   Target and the probe when they exist and becomes STATE_WAIT_REMOVE. This change does not clear
- *   m_time.
+ *   Target and the collision object when they exist and becomes STATE_WAIT_REMOVE. This change does
+ *   not clear m_time.
  * - STATE_WAIT_REMOVE: the colour gets alpha 0. Once m_time is above m_mineRemoveDelay the function
  *   returns true at once, without the steps below; until then the mine does not move. The colour,
  *   white with alpha 255 unless the state changed it, is then passed to SetClumpRenderColor for
@@ -187,8 +187,8 @@ HeavyDog0410CtrlUnit_Mine::~HeavyDog0410CtrlUnit_Mine() {
  *   mine then moves: the acceleration is (m_destination - m_position) * m_mineSpring - m_velocity *
  *   m_mineDrag, m_velocity gains the acceleration times arg and m_position gains m_velocity times
  *   arg. The update that leaves STATE_EXPLODE still moves the mine. Last each frame that exists,
- *   the Target when there is one and the probe when there is one are moved to m_position, and the
- *   result is false. */
+ *   the Target when there is one and the collision object when there is one are moved to
+ *   m_position, and the result is false. */
 bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
     m_time += arg;
 

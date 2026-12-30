@@ -1,8 +1,8 @@
 /* ElecKyuu (class name from RTTI; the gadget's descriptor is "ELEC_KYUU"): a gadget of the electric
  * circuit area. It loads the clump of DE0403KYUU1.DFF, turns about its y axis and, through the
  * callback it hands to a draw layer, draws that clump 16 times around its y axis when it is in
- * view. It also creates a probe sphere around its character info (behaviour inferred). File name
- * inferred from the class. Definitions are in reverse address order (deferred inlining emits
+ * view. It also creates a collision sphere around its character info (behaviour inferred). File
+ * name inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/ElecKyuu.h"
 #include "Game/CharInfo.h"

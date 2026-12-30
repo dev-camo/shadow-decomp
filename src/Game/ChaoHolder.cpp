@@ -1,10 +1,10 @@
 /* ChaoHolder (class name from RTTI): the gadget of a Chao or Cheese (model files CHAO.BIN and
  * CHEEZ.BIN, selected by the parameter "0:CHAO 1:CHEEZ") that moves around a point (behaviour
  * inferred). It holds a Chao object (named after the boost::checked_deleter<Chao> RTTI string) that
- * shows the model, owns a probe and an attack object with a bound callback, and keeps its state in
- * a ChaoData that the owner remembers. File name inferred from the class. Method names marked
- * "(name inferred)" are not original. Definitions are in reverse address order (deferred inlining
- * emits functions last-defined first). */
+ * shows the model, owns a collision object and an attack object with a bound callback, and keeps
+ * its state in a ChaoData that the owner remembers. File name inferred from the class. Method names
+ * marked "(name inferred)" are not original. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). */
 #include "Game/CharInfo.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
@@ -46,10 +46,11 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 class Chao;
 class ChaoHolder;
 
-/* The height of the character info (probe centre) above the Chao's position, the radius of the
- * probe around the character info, the height of the mission target above the character info, the
- * distance beyond which that target is not drawn, and the movement speed that corresponds to the
- * walking motion's normal frame speed (names inferred from their uses). */
+/* The height of the character info (the centre of the collision sphere) above the Chao's position,
+ * the radius of the collision sphere around the character info, the height of the mission target
+ * above the character info, the distance beyond which that target is not drawn, and the movement
+ * speed that corresponds to the walking motion's normal frame speed (names inferred from their
+ * uses). */
 static const float s_charInfoHeight = MetersToUnits(0.2f);
 static const float s_colliRadius = MetersToUnits(0.2f);
 static const float s_missionTargetHeight = MetersToUnits(0.8f);
@@ -128,8 +129,8 @@ class Chao {
     /* Re-reads the owner's position, rotation and byte and places the model (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the Chao's position, the character info s_charInfoHeight above it, the
-     * probe and the target at the character info, and the mission target s_missionTargetHeight
-     * above the character info (name inferred). */
+     * collision object and the target at the character info, and the mission target
+     * s_missionTargetHeight above the character info (name inferred). */
     void UpdateModelMatrix();
     /* Shows a motion of the model, blending from the one shown before when blend is set (name
      * inferred). */
@@ -152,7 +153,7 @@ class Chao {
     /* 0x44 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x4C */ State m_state;
     /* 0x50 */ float m_timer;              /* seconds until the next idle sound while walking */
-    /* 0x54 */ bool m_touched;             /* the probe reported a hit in the last update */
+    /* 0x54 */ bool m_touched;             /* m_colli had a hit in the last update */
     /* 0x55 */ u8 m_comId;                 /* the owner's com id (SetAdapter::GetComId) */
     /* 0x58 */ const ChaoMotion *m_motion; /* the motion being shown */
 };

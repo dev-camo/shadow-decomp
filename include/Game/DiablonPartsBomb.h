@@ -24,7 +24,7 @@ namespace Parts {
  * it does not keep; a TYPE_BOMB_EXPLODE or TYPE_BOMB_END action that arrives before that update
  * changes the state (other kinds are ignored), and the update then takes the explode or stop case
  * instead. A TYPE_BOMB_EXPLODE action received before STATE_EXPLODE makes the next update explode
- * the bomb: it creates a probe sphere with an attack object, and the following updates grow the
+ * the bomb: it creates a collision sphere with an attack object, and the following updates grow the
  * radius towards the diablon's parameter. A TYPE_BOMB_END action received before STATE_STOP makes
  * the next update stop the effect and the sound, and the update after that stores 1 in m_finished
  * (whether or not the bomb exploded). Behaviour inferred; method and member names are inferred
@@ -68,12 +68,12 @@ class Bomb : public PartsBase {
      * diablon's position to param's m_point in m_direction (the zero vector when that difference is
      * too short to normalise), and 1 in m_speed and m_damage. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* When the probe pointer is not null, moves the probe to m_position and passes m_radius to its
-     * SetSize (with 0, 0 and -2). */
+    /* When m_colli is not null, moves it to m_position and passes m_radius to its SetSize (with 0,
+     * 0 and -2). */
     void UpdateColli();
-    /* Creates a probe sphere at the zero vector with a radius of 0 for the diablon (CreateSphere
-     * with 0x40000, CULLING_GROUP_ENEMY_ATTACK and 0) and stores it in m_colli; UpdateColli moves
-     * and sizes it later. When the probe pointer is not null, sets the probe's byte at 0x2C, asks
+    /* Creates a collision sphere at the zero vector with a radius of 0 for the diablon
+     * (CreateSphere with 0x40000, CULLING_GROUP_ENEMY_ATTACK and 0) and stores it in m_colli;
+     * UpdateColli moves and sizes it later. When m_colli is not null, sets its m_wantsHitInfo, asks
      * CreateAttack for its attack object and keeps it in m_attack; when that locks, makes it a
      * laser with the strength 4, the damage 1 and the callbacks OnHitBefore and OnHitAfter
      * (SetAttack) and stores the diablon in its m_owner. Then, in either case, stops m_sound,

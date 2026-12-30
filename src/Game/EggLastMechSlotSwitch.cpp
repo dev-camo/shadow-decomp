@@ -2,7 +2,7 @@
  * name inferred from the class name in RTTI. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first).
  *
- * The callback it hands to the probe's attack object is a boost::function built with
+ * The callback it hands to the collision object's attack object is a boost::function built with
  * boost::bind(&SlotSwitch::OnDamage, this, _1); its manager, invoker and copy functions come from
  * the boost headers. */
 #include "Game/BossFile.h"

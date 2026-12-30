@@ -64,11 +64,11 @@ struct StretchGrassState {
 CHECK_SIZEOF(StretchGrassState, 0x2C);
 
 /* StretchGrass::SetStretchGrass (class name from RTTI; the gadget's descriptor is "NOBI_KUSA"): a
- * stretching grass. A character in its probe sphere is taken out of control and carried while the
- * grass stretches up to its "length"; the grass then holds for its "charge" time and springs back,
- * launching the character at a speed that the parameter "level" selects. The grass is drawn through
- * a draw layer: with the delta morph clump of JG0404STRETCH.DFF when it is the grass selected
- * globally (the one that last began carrying a character) and its draw stretch is nonzero,
+ * stretching grass. A character in its collision sphere is taken out of control and carried while
+ * the grass stretches up to its "length"; the grass then holds for its "charge" time and springs
+ * back, launching the character at a speed that the parameter "level" selects. The grass is drawn
+ * through a draw layer: with the delta morph clump of JG0404STRETCH.DFF when it is the grass
+ * selected globally (the one that last began carrying a character) and its draw stretch is nonzero,
  * otherwise with the clump of JG0404STRETCHONE.DFF (behaviour inferred). Method names marked "(name
  * inferred)" and the member names are inferred. */
 class SetStretchGrass : public Gadget {

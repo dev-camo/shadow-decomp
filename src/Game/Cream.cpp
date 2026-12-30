@@ -1,7 +1,7 @@
 /* Cream (class name from RTTI): the gadget of a Cream (model file CREAM.BIN) that stands at a point
  * and reacts to being touched and to attacks (behaviour inferred). Like the Chao gadget it shows a
- * model, owns a probe and an attack object with a bound callback, and keeps its state in a
- * CreamSetState (class name from RTTI, derived from SetAdapterState) that the owner remembers.
+ * model, owns a collision object and an attack object with a bound callback, and keeps its state in
+ * a CreamSetState (class name from RTTI, derived from SetAdapterState) that the owner remembers.
  * File name inferred from the class. Method names marked "(name inferred)" are not original.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
@@ -40,9 +40,10 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 class Cream;
 
-/* The height of the character info (probe centre) above the Cream's position, the radius of the
- * probe around the character info, the height of the mission target above the character info and
- * the distance beyond which that target is not drawn (names inferred from their uses). */
+/* The height of the character info (the centre of the collision sphere) above the Cream's position,
+ * the radius of the collision sphere around the character info, the height of the mission target
+ * above the character info and the distance beyond which that target is not drawn (names inferred
+ * from their uses). */
 static const float s_charInfoHeight = MetersToUnits(0.4f);
 static const float s_colliRadius = MetersToUnits(0.4f);
 static const float s_missionTargetHeight = MetersToUnits(0.8f);
@@ -101,8 +102,9 @@ class Cream : public Gadget {
     /* Reads the position, the rotation and the com id from the owner and places the character info
      * the height s_charInfoHeight above the position (name inferred). */
     void ReadOwner(SetAdapter *owner);
-    /* Places the model at the Cream's position, the probe and the target at the character info, and
-     * the mission target s_missionTargetHeight above the character info (name inferred). */
+    /* Places the model at the Cream's position, the collision object and the target at the
+     * character info, and the mission target s_missionTargetHeight above the character info (name
+     * inferred). */
     void UpdateModelMatrix();
     /* Blends the model's motion control to a motion, a Motion value (name inferred). */
     void SetMotion(int motion);
@@ -120,7 +122,7 @@ class Cream : public Gadget {
     /* 0x5C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x64 */ CreamSetState *m_data;
     /* 0x68 */ State m_state;
-    /* 0x6C */ bool m_touched; /* the probe reported a hit in the last update */
+    /* 0x6C */ bool m_touched; /* m_colli had a hit in the last update */
     /* 0x6D */ u8 m_comId;     /* the owner's com id (SetAdapter::GetComId) */
 };
 CHECK_SIZEOF(Cream, 0x70);

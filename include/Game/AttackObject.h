@@ -60,7 +60,7 @@ CHECK_SIZEOF(AttackObjectParams, 0x38);
 
 class AttackObject {
   public:
-    // A null range list skips collision setup. The probe has no character owner.
+    // A null range list skips collision setup. The collision object has no character owner.
     AttackObject(const AttackObjectParams &params);
     virtual ~AttackObject();
 
@@ -112,8 +112,8 @@ class AttackObject {
     /* 0x78 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
 
   private:
-    /* Reconstruction safeguard: the probe's attack object keeps callbacks bound to this object's
-     * address, so copying is declared private and left undefined. */
+    /* Reconstruction safeguard: the collision object's attack object keeps callbacks bound to this
+     * object's address, so copying is declared private and left undefined. */
     AttackObject(const AttackObject &);
     AttackObject &operator=(const AttackObject &);
 };

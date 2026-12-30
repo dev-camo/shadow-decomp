@@ -2,9 +2,9 @@
  * CityLaser (named after the boost::checked_deleter<CityLaser> RTTI string and the CITYLASER.BIN
  * model file) that, as far as the code shows (behaviour inferred), waits until a character comes
  * within the range, counts down a timer, then shows the beam and creates a CommonBomb task at its
- * own position when the beam starts and at each new target that the beam's probe reports. File
- * name inferred from the class. Method names marked "(name inferred)" are not original.
- * Deferred inlining emits these definitions in reverse order, with helper copies after
+ * own position when the beam starts and at each new target that the beam's collision object
+ * reports. File name inferred from the class. Method names marked "(name inferred)" are not
+ * original. Deferred inlining emits these definitions in reverse order, with helper copies after
  * their callers. */
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
@@ -48,7 +48,7 @@ class CityLaserHolder;
  * segment until it is at most s_hitRadius away from it (names inferred). */
 static const float s_hitHeight = MetersToUnits(100.0f);
 static const float s_hitRadius = MetersToUnits(1.0f);
-/* The length and radius of the beam's probe (names inferred). */
+/* The length and radius of the beam's collision object (names inferred). */
 static const float s_beamLength = MetersToUnits(50.0f);
 static const float s_beamRadius = MetersToUnits(1.0f);
 
@@ -98,7 +98,7 @@ class CityLaser {
     /* Places the model at the character info's position (name inferred). */
     void UpdateModelMatrix();
     /* Draws two debug spheres (the range and a fixed radius of 50) and two debug cylinders (the
-     * beam's probe and the bomb placement radius) (name inferred). */
+     * beam's collision object and the bomb placement radius) (name inferred). */
     void DrawRange();
 
     /* Creates a blast at position (name inferred).

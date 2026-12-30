@@ -66,17 +66,18 @@ CHECK_SIZEOF(ScatteringRingState, 0x38);
  * in a circle, which falls, bounces on the ground under it, can be collected and finishes after a
  * while (behaviour inferred). Method names marked "(name inferred)" are not original.
  *
- * FLAG_COLLECTABLE is set when the ring first bounces; from then on Update tests the probe's hits
- * and counts m_param.time down (OnCommand does not test it). Update tests m_param.time against 1.5
- * before it subtracts dt. After the hit check, an update that finds FLAG_BLINKING clear sets it
- * when m_param.time <= 1.5 (a NaN time never is); one that finds FLAG_BLINKING already set toggles
- * FLAG_HIDDEN instead. OnDraw draws nothing while FLAG_HIDDEN is set. The constructor clears all
- * bits. */
+ * FLAG_COLLECTABLE is set when the ring first bounces; from then on Update tests the collision
+ * object's hits and counts m_param.time down (OnCommand does not test it). Update tests
+ * m_param.time against 1.5 before it subtracts dt. After the hit check, an update that finds
+ * FLAG_BLINKING clear sets it when m_param.time <= 1.5 (a NaN time never is); one that finds
+ * FLAG_BLINKING already set toggles FLAG_HIDDEN instead. OnDraw draws nothing while FLAG_HIDDEN is
+ * set. The constructor clears all bits. */
 class ScatteringRing : public Task {
   public:
     /* m_flags bits (names inferred; EggLastMechFeverRing has the same three). */
     enum Flag {
-        /* Set at the first bounce: Update tests the probe's hits and counts m_param.time down. */
+        /* Set at the first bounce: Update tests the collision object's hits and counts m_param.time
+         * down. */
         FLAG_COLLECTABLE = 0,
         /* Set once m_param.time <= 1.5; later updates toggle FLAG_HIDDEN. */
         FLAG_BLINKING = 1,
@@ -87,19 +88,19 @@ class ScatteringRing : public Task {
     /* Builds the Task under parent, sets the task name to s_name, copies param, builds the
      * character info (CreateGadgetCharInfo with ID_RING) and gives it a new command unit whose
      * handler is OnCommand (when that allocation fails, the handler is stored through the null
-     * pointer), creates the draw layer "ScatteringRing" with OnDraw as its callback, a probe sphere
-     * of radius 5 at the ring's position (CreateSphere with 0x40000, CULLING_GROUP_TRIGGER, 0, an
-     * empty owner and g_zeroVector) and a Target for the character info (Vacuum and Magnet), clears
-     * the flags and sets m_time to 10. The reference spelling of param is inferred. */
+     * pointer), creates the draw layer "ScatteringRing" with OnDraw as its callback, a collision
+     * sphere of radius 5 at the ring's position (CreateSphere with 0x40000, CULLING_GROUP_TRIGGER,
+     * 0, an empty owner and g_zeroVector) and a Target for the character info (Vacuum and Magnet),
+     * clears the flags and sets m_time to 10. The reference spelling of param is inferred. */
     ScatteringRing(Task *parent, const ScatteringRingState &param);
-    /* Releases the Target (Target::Release) and, when there is one, the probe
+    /* Releases the Target (Target::Release) and, when there is one, the collision object
      * (CharaColliManager::Release). */
     virtual ~ScatteringRing();
     /* In order, within one update:
-     * - Once FLAG_COLLECTABLE is set: when the probe exists and has hits (a list whose count at 0x4
-     *   is > 0) and IsTouched returns true, tries to play SE_SY11_GETRING (AudioManager::PlayRing),
-     *   plays COMMON_EFFECT_RING_GET at the position (PlayCommonEffect; the returned weak pointer
-     *   is discarded), finishes the task and returns.
+     * - Once FLAG_COLLECTABLE is set: when the collision object exists and has hits (a list whose
+     *   count at 0x4 is > 0) and IsTouched returns true, tries to play SE_SY11_GETRING
+     *   (AudioManager::PlayRing), plays COMMON_EFFECT_RING_GET at the position (PlayCommonEffect;
+     *   the returned weak pointer is discarded), finishes the task and returns.
      * - Toggles FLAG_HIDDEN when FLAG_BLINKING is set; otherwise sets FLAG_BLINKING when
      *   m_param.time, before this update's subtraction, is <= 1.5 (a NaN time is not).
      * - Once FLAG_COLLECTABLE is set, subtracts dt from m_param.time; when it is then <= 0 (a NaN
@@ -111,8 +112,9 @@ class ScatteringRing : public Task {
      *   position's y is then < the floor and the velocity's y is < 0 (both false for NaN), sets the
      *   position's y to the floor, slows x and z, reverses y (bouncing back slightly faster) and
      *   sets FLAG_COLLECTABLE.
-     * - Adds 1.5 degrees (in radians, not scaled by dt) to the y rotation, and moves the probe
-     *   (SetPosition) and the Target (Target::SetPosition) to the position when they exist. */
+     * - Adds 1.5 degrees (in radians, not scaled by dt) to the y rotation, and moves the collision
+     *   object (SetPosition) and the Target (Target::SetPosition) to the position when they
+     * exist. */
     virtual void Update(float dt);
 
     /* Creates params.ringCount rings (g_defaultRingCount when it is not positive) under the Gadget

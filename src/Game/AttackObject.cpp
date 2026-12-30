@@ -1,9 +1,9 @@
-/* AttackObject and FlyingObject (classes described in Game/AttackObject.h). File name inferred
- * from the classes. Definitions are in reverse address order (deferred inlining emits functions
+/* AttackObject and FlyingObject (classes described in Game/AttackObject.h). File name inferred from
+ * the classes. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *
- * The callbacks it hands to the probe's attack object are boost::function objects built with
- * boost::bind(&AttackObject::method, this, _1); their manager, invoker and copy functions come
+ * The callbacks it hands to the collision object's attack object are boost::function objects built
+ * with boost::bind(&AttackObject::method, this, _1); their manager, invoker and copy functions come
  * from the boost headers. */
 #include "Game/AttackObject.h"
 #include "Game/CharInfo.h"

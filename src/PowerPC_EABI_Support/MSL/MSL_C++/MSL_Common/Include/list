@@ -61,8 +61,8 @@ template <class T, class Allocator> class __list_imp {
 
     /* What the iterators point to. In the game that is the node, not its links: the code reads an
      * element's members straight from the node and computes the element's address where it needs
-     * it (GadgetModelInfo's probe lookup, 0x8016198C in USA (GUPE8P)). With a pointer to the
-     * links, the compiler computes the address once and keeps it in a saved register.
+     * it (GadgetModelInfo::DisableCollisionSetting, 0x8016198C in USA (GUPE8P)). With a pointer
+     * to the links, the compiler computes the address once and keeps it in a saved register.
      * The sentinel at the end of a list has only the links, so the conversion of its address is
      * undefined in ISO C++, although the original compiler just keeps the address. For other
      * compilers the iterators point to the links.

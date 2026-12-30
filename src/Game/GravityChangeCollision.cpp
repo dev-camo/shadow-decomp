@@ -1,7 +1,7 @@
-/* GravityChangeCollision (class name from RTTI): a gadget with a box-shaped probe (parameters
- * SIZE X m, SIZE Y m and SIZE Z m, and GRAVITY) that sets the stage's gravity direction to the
- * index in GRAVITY when a character touches the box (behaviour inferred), and then finishes. File
- * name inferred from the class. Method names marked "(name inferred)" are not original.
+/* GravityChangeCollision (class name from RTTI): a gadget with a box-shaped collision object
+ * (parameters SIZE X m, SIZE Y m and SIZE Z m, and GRAVITY) that sets the stage's gravity direction
+ * to the index in GRAVITY when a character touches the box (behaviour inferred), and then finishes.
+ * File name inferred from the class. Method names marked "(name inferred)" are not original.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/CharInfo.h"

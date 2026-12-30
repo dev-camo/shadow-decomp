@@ -1,9 +1,9 @@
 /* The ElecBar gadget and its bars (classes and behaviour described in Game/ElecBar.h). File name
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first), so the bars' methods, defined after the descriptor, come first
- * in the file's code.
+ * functions last-defined first), so the bars' methods, defined after the descriptor, come first in
+ * the file's code.
  *
- * Each bar's probe callback and command handler are boost::function objects built with
+ * Each bar's collision callback and command handler are boost::function objects built with
  * boost::bind(&ElecBarSub::OnCollision, this, _1) and boost::bind(&ElecBarSub::OnCommand, this,
  * _1); their managers, invokers and copy functions come from the boost headers. */
 #include "Game/ElecBar.h"

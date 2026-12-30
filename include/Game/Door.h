@@ -28,7 +28,7 @@ struct SetDoorParams {
 
     /* 0x00 */ s32 type; /* Type */
     /* 0x04 */ s32 model;
-    /* The box probe's sizes and its offset from the gadget's position: the probe is centred
+    /* The collision box's sizes and its offset from the gadget's position: the box is centred
      * height above (x, y, z). */
     /* 0x08 */ float width;
     /* 0x0C */ float height;
@@ -40,12 +40,12 @@ struct SetDoorParams {
 CHECK_SIZEOF(SetDoorParams, 0x20);
 
 /* Door::SetDoor (class name from RTTI; the gadget's descriptor is "DOOR"): a door that shows the
- * model of DOOR.BIN that its "model" parameter selects and keeps a box probe. A key door (TYPE_KEY)
- * waits until the switch of its com id is on (SwitchManager) and then opens for good; a normal door
- * opens while the probe has hits and closes again once they are gone. Opening and closing play the
- * model's motions and the sounds with the name of the model and "_open", "_openend", "_close" and
- * "_closestart" behind it (behaviour inferred). Member names and the names of the methods are
- * inferred from the code. */
+ * model of DOOR.BIN that its "model" parameter selects and keeps a collision box. A key door
+ * (TYPE_KEY) waits until the switch of its com id is on (SwitchManager) and then opens for good; a
+ * normal door opens while the collision object has hits and closes again once they are gone.
+ * Opening and closing play the model's motions and the sounds with the name of the model and
+ * "_open", "_openend", "_close" and "_closestart" behind it (behaviour inferred). Member names and
+ * the names of the methods are inferred from the code. */
 class SetDoor : public Gadget {
   public:
     /* The values of m_state (names inferred, the words as in SetBaseDoor). */
@@ -92,8 +92,8 @@ class SetDoor : public Gadget {
     /* The descriptor's unload hook; does nothing (name inferred). */
     static void Finalize();
 
-    /* Binds OnCommand to the character info's command unit, loads the model and creates the box
-     * probe (name inferred). */
+    /* Binds OnCommand to the character info's command unit, loads the model and creates the
+     * collision box (name inferred). */
     void Init();
     /* Copies the owner's position, rotation, parameters and com id into the gadget and returns to
      * STATE_START (name inferred). */
@@ -101,12 +101,12 @@ class SetDoor : public Gadget {
     /* Places the model at the character info, turned about the y axis by the character info's
      * rotation (name inferred). */
     void UpdateModelMatrix();
-    /* True while a player is in the box probe (name inferred). */
+    /* True while a player is in the collision box (name inferred). */
     bool IsTouched();
     /* The character info's command handler: a SetTransparentCommand passes its alpha to the model's
      * SetOpacity when it is below 1 and calls the model's ResetOpacity otherwise, and sets or
-     * clears bit 0x100 of the word of the selected model entry's probe that GetRangeFlags returns
-     * (name inferred). */
+     * clears bit 0x100 of the word of the selected model entry's collision object that
+     * GetRangeFlags returns (name inferred). */
     void OnCommand(CharCommand &command);
 
     static const char *s_name;
@@ -153,7 +153,7 @@ class SetMorphDoor : public SetDoor {
     /* The descriptor's unload hook; does nothing (name inferred). */
     static void Finalize();
 
-    /* Loads the clump, the draw layer, the model and the box probe (name inferred). */
+    /* Loads the clump, the draw layer, the model and the collision box (name inferred). */
     void Init();
     /* The draw layer's callback: draws the clump at the character info, turned by its rotation,
      * when a sphere of m_drawRadius around it is in view (name inferred). */

@@ -16,7 +16,7 @@
 class GiantLanternSetState;
 
 /* GiantLantern (class name from RTTI; the gadget's descriptor has the same name): a gadget without
- * a model of its own. A probe sphere around its character info carries an attack object, and an
+ * a model of its own. A collision sphere around its character info carries an attack object, and an
  * attack with fire lights the lantern. Once lit it starts an effect at its position, plays
  * SE_Z4049_IGNITE and SE_Z4048_TORCHFIRE, sets the state of its com id, adds one to the count of
  * the dark mission if there is one, calls SetAdapter::KeepState on its owner and drops the mission

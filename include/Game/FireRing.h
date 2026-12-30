@@ -15,11 +15,12 @@
 namespace FireRing {
 
 /* FireRing::FireRing (class name from RTTI; the gadget's descriptor is "FIRE_RING"): a ring that
- * shows the FIRERING.BIN model and has two probes, offset by (0, 0, 14) and (0, 0, -14). A
- * character that touches one probe and then the other has passed through the ring: the ring sends
- * it the command for five rings (SendGetItemCommand), shows that number (Gong::CSD::GongCSD) and
- * finishes once m_timer, set to 0.5, has counted down. Some attacks finish it too (see OnDamage).
- * Behaviour inferred; method names marked "(name inferred)" are not original. */
+ * shows the FIRERING.BIN model and has two collision objects, offset by (0, 0, 14) and (0, 0, -14).
+ * A character that touches one collision object and then the other has passed through the ring: the
+ * ring sends it the command for five rings (SendGetItemCommand), shows that number
+ * (Gong::CSD::GongCSD) and finishes once m_timer, set to 0.5, has counted down. Some attacks finish
+ * it too (see OnDamage). Behaviour inferred; method names marked "(name inferred)" are not
+ * original. */
 class FireRing : public Gadget {
   public:
     /* The values of m_state (names inferred). */
@@ -32,8 +33,8 @@ class FireRing : public Gadget {
 
     /* Bits of m_passFlags (names inferred). */
     enum PassFlag {
-        FLAG_FROM_A = 0, /* the character touched the probe of m_charCollisionA first */
-        FLAG_FROM_B = 1, /* the character touched the probe of m_charCollisionB first */
+        FLAG_FROM_A = 0, /* the character touched the collision object of m_charCollisionA first */
+        FLAG_FROM_B = 1, /* the character touched the collision object of m_charCollisionB first */
         FLAG_PASSING = 2 /* set together with one of the others; m_character is the character */
     };
 
@@ -68,10 +69,10 @@ class FireRing : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* Of the probes offset by (0, 0, 14) and (0, 0, -14). */
+    /* Of the collision objects offset by (0, 0, 14) and (0, 0, -14). */
     /* 0x40 */ boost::shared_ptr<GadgetCharCollision> m_charCollisionA;
     /* 0x48 */ boost::shared_ptr<GadgetCharCollision> m_charCollisionB;
-    /* 0x50 */ boost::weak_ptr<CharInfo> m_character; /* the character that touched a probe first */
+    /* 0x50 */ boost::weak_ptr<CharInfo> m_character; /* the character that touched either first */
     /* 0x58 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x60 */ State m_state;
     /* 0x64 */ float m_timer;

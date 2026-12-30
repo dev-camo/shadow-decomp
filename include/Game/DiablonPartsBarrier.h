@@ -20,7 +20,7 @@ namespace Parts {
  * that CreateBarrier creates around the matrix source it is given. Each Update tracks the
  * translation of *m_matrixSrc shifted up by s_yOffset, drives the barrier state machine from
  * m_diablon->m_flags FLAG_BARRIER_REQUESTED (enabling/disabling m_colli and FLAG_BARRIER_ACTIVE,
- * and growing m_scale from 0.01f to 1.0f over 0.5 seconds), updates the sphere probe while
+ * and growing m_scale from 0.01f to 1.0f over 0.5 seconds), updates the collision sphere while
  * FLAG_BARRIER_ACTIVE is set, and updates the hit effect timer. Behaviour inferred; method and
  * member names are inferred unless they are placeholders, and so are the parameters' pointer,
  * reference and const spellings. */
@@ -37,15 +37,15 @@ class Barrier : public PartsBase {
     };
 
     /* Builds the PartsBase under parent with the name "Barrier", stores matrix in m_matrixSrc,
-     * creates the collision probe via CreateCollision, sets m_hitDir to (0, 1, 0), and zeroes
+     * creates the collision object via CreateCollision, sets m_hitDir to (0, 1, 0), and zeroes
      * m_effectTimer, m_state (STATE_DISABLE) and m_scale. In matching builds CreateCollision runs
      * before the constructor sets m_scale and before the first Update populates m_position, so
      * UpdateCollision passes uninitialised m_position and m_scale; the first Update disables
-     * m_colli in STATE_DISABLE without calling UpdateCollision, leaving those probe values in
-     * place until activation (STATE_ENABLE sets FLAG_BARRIER_ACTIVE and Update then calls
-     * UpdateCollision with the live m_position and m_scale). Portable builds zero m_position and
-     * m_scale before CreateCollision. Precondition: matrix must remain live for the lifetime of
-     * this Barrier (Update dereferences m_matrixSrc unconditionally); diablon must be non-null. */
+     * m_colli in STATE_DISABLE without calling UpdateCollision, leaving those values in place until
+     * activation (STATE_ENABLE sets FLAG_BARRIER_ACTIVE and Update then calls UpdateCollision with
+     * the live m_position and m_scale). Portable builds zero m_position and m_scale before
+     * CreateCollision. Precondition: matrix must remain live for the lifetime of this Barrier
+     * (Update dereferences m_matrixSrc unconditionally); diablon must be non-null. */
     Barrier(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix);
     /* Calls DestroyCollision and, when m_effect has not expired, deactivates the effect by
      * clearing ELEMENT_ACTIVE (without clearing its matrix source pointer, so the effect must not
@@ -83,17 +83,17 @@ class Barrier : public PartsBase {
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Resets m_colli when it is not null. */
     void DestroyCollision();
-    /* Replaces any existing m_colli via DestroyCollision, creates a sphere probe with radius
+    /* Replaces any existing m_colli via DestroyCollision, creates a collision sphere with radius
      * s_baseRadius for m_diablon (CreateSphere with 0x202, CULLING_GROUP_BOSS and 0; passes an
      * uninitialised local Vector3 in matching builds and a zeroed Vector3 in portable builds), sets
-     * the probe's byte at 0x2C (m_colli is dereferenced without a null test, so CreateSphere must
+     * its m_wantsHitInfo (m_colli is dereferenced without a null test, so CreateSphere must
      * succeed), registers an attack object via CreateAttack in m_attack, binds a raw `this` Barrier
      * pointer into OnDamage at defense level 1 when m_attack locks (so the callback may only run
      * while this Barrier is alive), and calls UpdateCollision. On the constructor path in matching
      * builds, UpdateCollision runs before m_scale is set and before the first Update populates
      * m_position; the first Update disables m_colli in STATE_DISABLE without updating its
-     * transform, so the probe gets its first valid transform on activation (STATE_ENABLE sets
-     * FLAG_BARRIER_ACTIVE and Update then calls UpdateCollision). */
+     * transform, so the collision object gets its first valid transform on activation (STATE_ENABLE
+     * sets FLAG_BARRIER_ACTIVE and Update then calls UpdateCollision). */
     void CreateCollision();
     /* When m_colli is not null, moves it to m_position and sets its size to m_scale * s_baseRadius
      * (with 0.0f, 0.0f and -2). */

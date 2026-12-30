@@ -41,7 +41,7 @@ class GunBuilding : public Gadget {
     /* Places the model at the character info's position, turned about the y axis (name
      * inferred). */
     void UpdateModelMatrix();
-    /* The probe's damage callback (name inferred). */
+    /* The collision object's damage callback (name inferred). */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Shows the break effect with the file of the model's entry 2 (name inferred). */
     void ShowBreakEffect();

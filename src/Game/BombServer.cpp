@@ -25,7 +25,7 @@
 using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-/* The radius of the probe sphere (name inferred). */
+/* The radius of the collision sphere (name inferred). */
 static const float s_colliRadius = MetersToUnits(2.0f);
 
 const char *BombServer::s_name = "BombServer";
@@ -57,7 +57,8 @@ void BombServer::Create(SetAdapter *owner) {
 void BombServer::UpdateBody(float dt) {
     switch (m_state) {
     case STATE_WAIT_CLEAR: {
-        /* Set to false when a character info in the probe sphere blocks the round (inferred). */
+        /* Set to false when a character info in the collision sphere blocks the round
+         * (inferred). */
         bool clear = true;
         CollisionResultList *hits = m_colli->GetHits();
 

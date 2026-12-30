@@ -1,9 +1,9 @@
 /* The ArkLaser gadget (class described in Game/ArkLaser.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
- * The callbacks it hands to the probe's attack object are boost::function objects built with
- * boost::bind(&ArkLaser::method, this, _1); their manager, invoker and copy functions come from
- * the boost headers. */
+ * The callbacks it hands to the collision object's attack object are boost::function objects built
+ * with boost::bind(&ArkLaser::method, this, _1); their manager, invoker and copy functions come
+ * from the boost headers. */
 #include "Game/ArkLaser.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
@@ -29,7 +29,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 /* The beam length at which the model is not scaled: MakeBeamMatrix scales the model along y by the
  * length divided by this (name inferred). */
 static const float s_modelLength = MetersToUnits(10.0f);
-/* The radius of the probe (name inferred). */
+/* The radius of the collision object (name inferred). */
 static const float s_radius = MetersToUnits(5.0f);
 /* The direction that effect 0x27 is created with (name inferred). It is copy-constructed from a
  * temporary, as in the original (the call of the copy constructor at USA 0x8026EE80). */

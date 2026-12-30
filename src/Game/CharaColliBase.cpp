@@ -62,9 +62,9 @@ Range::RangeBase *CharaColliBase::CreateRange(const Range::RangeDesc *desc, cons
 }
 
 /* In this function and in SetSize, GetRangeCenter and SetRangeCenter, a selector of -2 stands for
- * the first range: GetRange's result is used without a null check, so the probe must hold a range
- * then (unchecked). For another selector with no range, this function returns -1, GetRangeCenter
- * the zero vector, and SetSize and SetRangeCenter do nothing. */
+ * the first range: GetRange's result is used without a null check, so the collision object must
+ * hold a range then (unchecked). For another selector with no range, this function returns -1,
+ * GetRangeCenter the zero vector, and SetSize and SetRangeCenter do nothing. */
 int CharaColliBase::GetSize(float *x, float *y, float *z, u32 selector) {
     Range::RangeBase *range;
     if (selector == -2) {

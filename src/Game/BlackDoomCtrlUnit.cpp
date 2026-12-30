@@ -444,8 +444,8 @@ BlackDoomCtrlUnit_Disk::~BlackDoomCtrlUnit_Disk() {
     }
 }
 
-/* Removes the probe of the previous update and ends the unit; ends it as well once it has
- * travelled more than m_params.diskMaxGroundTravel after landing or is more than 1500 from the
+/* Removes the collision object of the previous update and ends the unit; ends it as well once it
+ * has travelled more than m_params.diskMaxGroundTravel after landing or is more than 1500 from the
  * origin. Otherwise it moves the disk and, when the path hits the ground, plays the landing effect
  * and sound (behaviour from the body). */
 bool BlackDoomCtrlUnit_Disk::Update(float arg) {
@@ -615,8 +615,8 @@ BlackDoomCtrlUnit_Meteor::~BlackDoomCtrlUnit_Meteor() {
 }
 
 /* Ends the unit after a hit, when the path hits the ground (moving to the hit position) or more
- * than 1500 from the origin; otherwise moves the probe and the target along (behaviour from the
- * body). */
+ * than 1500 from the origin; otherwise moves the collision object and the target along (behaviour
+ * from the body). */
 bool BlackDoomCtrlUnit_Meteor::Update(float arg) {
     if (m_hit) {
         return true;
@@ -708,8 +708,8 @@ BlackDoomCtrlUnit_Boomerang::~BlackDoomCtrlUnit_Boomerang() {
 }
 
 /* Ends the unit once m_time passes m_params.boomerangLifetime and after the update that created a
- * probe. Otherwise it moves the boomerang; when the path hits the ground it moves to the hit
- * position, plays BLACK_DOOM_EFFECT_HIT_BOOMERANG and replaces the velocity with its negation
+ * collision object. Otherwise it moves the boomerang; when the path hits the ground it moves to the
+ * hit position, plays BLACK_DOOM_EFFECT_HIT_BOOMERANG and replaces the velocity with its negation
  * rotated by Matrix34::RotateY through twice the arcsine of the length of the cross product of the
  * negated direction and the ground's normal (behaviour from the body). */
 bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {

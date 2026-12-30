@@ -33,15 +33,15 @@ struct ElecBarParams {
 CHECK_SIZEOF(ElecBarParams, 0x20);
 
 /* ElecBarSub (class name from the RTTI of its boost::bind callbacks): one electric bar of an
- * ElecBar gadget: a BAR.BIN model, a character info whose command handler is OnCommand, a probe
- * whose collision callback is OnCollision, and a line between the bar's ends. Each update the bar
- * takes its place in the gadget's cycle of m_period seconds, shifted by its phase and the
+ * ElecBar gadget: a BAR.BIN model, a character info whose command handler is OnCommand, a collision
+ * object whose collision callback is OnCollision, and a line between the bar's ends. Each update
+ * the bar takes its place in the gadget's cycle of m_period seconds, shifted by its phase and the
  * "synchronize" parameter: it fades in its materials while it moves out during the first part of
  * "moving second", stays lit while it moves on, fades out near the end of the move (when the
  * distance still to go is within "offset" times the appearing ratio, so only for a positive offset)
  * and hides for "hiding second". Hiding disables the callbacks of m_charCollision until the bar is
- * lit again; the probe itself keeps being placed every update (behaviour inferred). Method and
- * member names are inferred. */
+ * lit again; the collision object itself keeps being placed every update (behaviour inferred).
+ * Method and member names are inferred. */
 class ElecBarSub {
   public:
     /* The values of m_state (names inferred). */
@@ -55,18 +55,19 @@ class ElecBarSub {
     ElecBarSub(ElecBar *parent);
     ~ElecBarSub();
 
-    /* Advances the bar's cycle and updates its materials, probe and placement (name inferred). */
+    /* Advances the bar's cycle and updates its materials, collision object and placement (name
+     * inferred). */
     void Update(float dt);
     /* Copies the gadget's position and rotation into the character info (name inferred). */
     void CopyFromParent();
-    /* Places the model, the line and the probe at the character info, moved by m_offset up or
-     * back by the gadget's type and scaled by "scale" along x (name inferred). */
+    /* Places the model, the line and the collision object at the character info, moved by m_offset
+     * up or back by the gadget's type and scaled by "scale" along x (name inferred). */
     void UpdateModelMatrix();
     /* The character info's command handler: a RideCommand stores its rider in m_rider, a
      * LeaveCommand releases it (name inferred). */
     void OnCommand(CharCommand &command);
-    /* The probe's collision callback: for each player that touches the bar calls SendTouchLine with
-     * the bar's character info and line (name inferred). */
+    /* The collision callback: for each player that touches the bar calls SendTouchLine with the
+     * bar's character info and line (name inferred). */
     void OnCollision(ColliDetectArgs &args);
 
     /* 0x00 */ ElecBar *m_parent;

@@ -20,20 +20,20 @@ class SetAdapter;
 
 namespace Bomb {
 
-/* Bomb::BombBlast (class name from RTTI, with Task as its only base): the blast of a bomb, a probe
- * sphere at a fixed position. Its first update requests SE_CN08_BOMB (AudioManager::Play plays
- * nothing when its sound setup returns null); after 0.13 seconds, when m_charCollision is not null,
- * it asks for an attack object for the probe (CreateAttack gives one only for a probe that passes
- * its dynamic cast) and grows the probe's radius from 5 to 50 over the next 0.87 seconds, then
- * finishes. Method and member names are inferred, and so are the parameters' pointer and const
- * spellings. */
+/* Bomb::BombBlast (class name from RTTI, with Task as its only base): the blast of a bomb, a
+ * collision sphere at a fixed position. Its first update requests SE_CN08_BOMB (AudioManager::Play
+ * plays nothing when its sound setup returns null); after 0.13 seconds, when m_charCollision is not
+ * null, it asks for an attack object for the sphere (CreateAttack gives one only for a collision
+ * object that passes its dynamic cast) and grows its radius from 5 to 50 over the next 0.87
+ * seconds, then finishes. Method and member names are inferred, and so are the parameters' pointer
+ * and const spellings. */
 class BombBlast : public Task {
   public:
     /* The values of m_state (names inferred). */
     enum State { STATE_START = 0, STATE_WAITING = 1, STATE_GROWING = 2, STATE_FINISHED = 3 };
 
     /* Builds the Task under parent, sets the task name to s_name and copies *position to
-     * m_position. Creates the sphere probe there (CreateSphere with 0x40000,
+     * m_position. Creates the collision sphere there (CreateSphere with 0x40000,
      * CULLING_GROUP_EXPLOSION, 0, an empty owner, g_zeroVector and 1) and wraps it in
      * m_charCollision, starts COMMON_EFFECT_BOMB at the position with the direction (0, 1, 0)
      * without keeping it, and enters STATE_START with the timer and the radius at 0. */
@@ -45,13 +45,13 @@ class BombBlast : public Task {
      *   STATE_WAITING.
      * - STATE_WAITING: adds dt to the timer; once it is >= 0.13 (a NaN timer never is), enters
      *   STATE_GROWING with the timer at 0 and, when m_charCollision is not null, creates the
-     *   probe's attack object (CreateAttack) and, when that locks, enables its attack, an explosion
-     *   with the strength 3 and the damage 4, and installs OnHitBefore as the callback before a
-     *   hit; then, still only when m_charCollision is not null, passes the radius to the probe's
-     *   SetSize.
+     *   collision object's attack object (CreateAttack) and, when that locks, enables its attack,
+     *   an explosion with the strength 3 and the damage 4, and installs OnHitBefore as the callback
+     *   before a hit; then, still only when m_charCollision is not null, passes the radius to the
+     *   collision object's SetSize.
      * - STATE_GROWING: adds dt to the timer and, once it is >= 0.87, sets it to 0.87 and enters
      *   STATE_FINISHED; sets the radius to (50 - 5) / 0.87 * timer + 5, limited to 50 once it is >=
-     *   50, and passes it to the probe's SetSize when m_charCollision is not null.
+     *   50, and passes it to the collision object's SetSize when m_charCollision is not null.
      * - STATE_FINISHED: finishes the task.
      * Then, in every state, updates m_charCollision when it is not null. */
     virtual void Update(float dt);
@@ -66,7 +66,7 @@ class BombBlast : public Task {
     static const char *s_name;
 
     /* 0x28 */ Vector3 m_position;
-    /* 0x34 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the sphere probe */
+    /* 0x34 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the collision sphere */
     /* 0x3C */ float m_radius;
     /* 0x40 */ float m_timer;
     /* 0x44 */ State m_state;

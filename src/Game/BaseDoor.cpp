@@ -40,7 +40,8 @@ SetBaseDoor::SetBaseDoor(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     LoadModels(m_modelIndex);
     ShowModels(MODEL_CLOSED);
 
-    /* The probe's local reference ends before ReadOwner, as in the original (0x8025773C). */
+    /* The collision object's local reference ends before ReadOwner, as in the original
+     * (0x8025773C). */
     {
         Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
         Vector3 size(m_params.width, m_params.height, m_params.depth);

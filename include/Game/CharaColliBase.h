@@ -51,7 +51,7 @@ class CharaColliBase {
      * extension (mr), while an s16 parameter emits extsh there. */
     CharaColliBase(u16 group, u16 id);
 
-    /* The number of ranges the probe holds (type inferred): CharaColliGeneral returns its halfword
+    /* The number of ranges the object holds (type inferred): CharaColliGeneral returns its halfword
      * at 0x5C (0x800C18BC) and CharaColliBody returns 1 (0x800C07C8); the caller at 0x800C2434 uses
      * the low 16 bits as the bound of a loop over GetRange. */
     virtual u16 GetRangeCount() = 0;
@@ -65,7 +65,7 @@ class CharaColliBase {
      * another selector it disables the range with that id if it is enabled, clears m_wasEnabled and
      * calls UpdateBoundingRadius. */
     virtual void Disable(u32 selector);
-    /* A pointer to the probe's position (name and behaviour inferred from the CityLaser gadget,
+    /* A pointer to the object's position (name and behaviour inferred from the CityLaser gadget,
      * which subtracts the nearest point of a segment from the vector it points to). */
     virtual const Vector3 *GetPosition() = 0;
     /* CharaColliBody returns its rotation, the vector that its SetRotation stores (0x800C07D8). */
@@ -103,13 +103,13 @@ class CharaColliBase {
     virtual int GetRangeFlagsById(u32 selector) const = 0;
     /* Returns m_boundingRadius (0x80037358). */
     virtual float GetBoundingRadius();
-    /* Moves the probe to position (behaviour inferred). The reference is inferred from
-     * DevilDoomCtrlUnit_Bit's Update, which loads and tests the probe pointer at USA (GUPE8P)
-     * 0x80326ABC, builds the position with GetTranslation at 0x80326AD0 and calls through the same
-     * register at 0x80326AE8. A named vector adds a copy, and a named reference reloads the pointer
-     * after the call (both measured). */
+    /* Moves the object to position (behaviour inferred). The reference is inferred from
+     * DevilDoomCtrlUnit_Bit's Update, which loads and tests its pointer to the object at USA
+     * (GUPE8P) 0x80326ABC, builds the position with GetTranslation at 0x80326AD0 and calls through
+     * the same register at 0x80326AE8. A named vector adds a copy, and a named reference reloads
+     * the pointer after the call (both measured). */
     virtual void SetPosition(const Vector3 &position) = 0;
-    /* Sets the probe's rotation (name inferred from RainEffect, which passes its rotation).
+    /* Sets the object's rotation (name inferred from RainEffect, which passes its rotation).
      * FallRoad passes the address of an Angle3 built in the call; the bytes do not distinguish a
      * pointer from a reference, and the reference spelling is inferred because it reproduces both
      * callers (named-local pointer forms differ by 8-9 words in ResetFromOwner). */
@@ -118,7 +118,7 @@ class CharaColliBase {
      * (RangeBase::Scale), then call UpdateBoundingRadius and set m_rangesChanged. CityGadget passes
      * its scale parameters (the pointer spelling and const are inferred). */
     virtual void Scale(const Vector3 *scale) = 0;
-    /* Sets the probe's size (name inferred): TornadoCollision passes its radius as x and 0.0f as y
+    /* Sets the object's size (name inferred): TornadoCollision passes its radius as x and 0.0f as y
      * and z, GravityChangeCollision the three half extents of its box. Both pass -2 as the selector
      * (0x800374D0), which is the last parameter in the North American Xbox release (0x366C0). */
     virtual void SetSize(float x, float y, float z, u32 selector);
@@ -137,11 +137,12 @@ class CharaColliBase {
     virtual void SetRangeOwner(boost::weak_ptr<CharaColliBase> owner) = 0;
     /* Sets the flags of the range with the given index, or of all ranges for -1. The ElecBarrier
      * gadget passes 0x30302 or 0x30301 (by barrier type) and -1, GravityChangeZone 0x140100 and -1
-     * to its zone model's probe, ElecCircuitColli 0x202 or 0x40000 and -1, and BombServer 0x10302
-     * or 0x50100 and -1. ElecCircuitColli and BombServer create their probes with the flags 0x40000
-     * and 0x50100, so they may set the same flags again. The Door gadgets pass the flags that
-     * GetRangeFlags(0) returned, with bit 0x100 set or cleared, and -1; FootingMovable passes the
-     * flags of each range back with its index, first with bit 0x100 set and later unchanged. */
+     * to its zone model's collision object, ElecCircuitColli 0x202 or 0x40000 and -1, and
+     * BombServer 0x10302 or 0x50100 and -1. ElecCircuitColli and BombServer create their collision
+     * objects with the flags 0x40000 and 0x50100, so they may set the same flags again. The Door
+     * gadgets pass the flags that GetRangeFlags(0) returned, with bit 0x100 set or cleared, and -1;
+     * FootingMovable passes the flags of each range back with its index, first with bit 0x100 set
+     * and later unchanged. */
     virtual void SetRangeFlags(int flags, int index) = 0;
     /* Sets the flags of the range with the id selector (CharaColliBody 0x800C089C,
      * CharaColliGeneral). */
@@ -182,15 +183,15 @@ class CharaColliBase {
      * UpdateRangeTransforms places the ranges anew if something changed. The four tests call these
      * two themselves and place the ranges only when the target is near enough. */
     virtual void UpdateTransform() = 0;
-    /* Tests the probe's range against each of other's ranges (CharaColliBody, 0x800C0A50). For each
-     * pair it compares the two ranges' types (0x800C0AB4-0x800C0AC8): the range with the higher
-     * type receives the test (DetectIntersectionByMyMethods), this probe's range when they are
-     * equal. On the first hit it stores this probe's range through range and other's through
+    /* Tests this object's range against each of other's ranges (CharaColliBody, 0x800C0A50). For
+     * each pair it compares the two ranges' types (0x800C0AB4-0x800C0AC8): the range with the
+     * higher type receives the test (DetectIntersectionByMyMethods), this object's range when they
+     * are equal. On the first hit it stores this object's range through range and other's through
      * otherRange, whichever range received the test, and returns true. A side asks for the detail
      * when its m_wantsHitInfo is set and its range is a sphere: detail then receives a new
-     * CollisionDetail made from the info filled for this probe if it asked, and otherDetail one for
-     * other if it asked; each receives null when its allocation fails (0x800C0BE0-0x800C0BFC and
-     * the three like it). The slot of a side that did not ask is not written. When neither side
+     * CollisionDetail made from the info filled for this object if it asked, and otherDetail one
+     * for other if it asked; each receives null when its allocation fails (0x800C0BE0-0x800C0BFC
+     * and the three like it). The slot of a side that did not ask is not written. When neither side
      * asked, each of detail and otherDetail that is not null receives null.
      * CharaColliManager::Update passes four zeroed slots. */
     virtual bool DetectIntersection(CharaColliBase *other, Range::RangeBase **range,
@@ -212,7 +213,7 @@ class CharaColliBase {
     Range::RangeBase *CreateRange(const Range::RangeDesc *desc, const Vector3 &position,
                                   const Angle3 &rotation, RotateOrder order);
 
-    /* The list of the objects the probe touched (name inferred). */
+    /* The list of the objects that this one touched (name inferred). */
     Collision::CollisionResultList *GetHits() {
         return &m_hits;
     }
@@ -220,7 +221,7 @@ class CharaColliBase {
      * Matching workaround: this inline member stands for an unknown original accessor. Called
      * through a smart pointer as a statement, an inline member leaves the smart pointer's
      * operator-> out of line, as the original does where the Helicopter gadget's constructor and
-     * the code at USA (GUPE8P) 0x80078024 store this byte right after creating a probe (both call
+     * the code at USA (GUPE8P) 0x80078024 store this byte right after creating an object (both call
      * the copy of operator-> at 0x800783F0); a plain member store expands the operator in place
      * (the Helicopter constructor is then 2 words shorter). Revisit when the original accessor is
      * identified. */
@@ -239,8 +240,8 @@ class CharaColliBase {
 
     /* The culling group (name inferred). The compiler keeps a copy for the light dash (USA (GUPE8P)
      * 0x800898C8), which goes through enemies and bosses. In the PS2 release (SLUS-21261) the copy
-     * at 0x3919C0 is called there and by EggCannonBullet, which passes the group of its own probe
-     * to its sweep. */
+     * at 0x3919C0 is called there and by EggCannonBullet, which passes the group of its own
+     * collision object to its sweep. */
     u16 GetGroup() const {
         return m_group;
     }
@@ -325,9 +326,9 @@ inline CharaColliBaseCharInfo *CastToCharaColliBaseCharInfo(CharaColliBase *coll
  * take and return (name inferred). It stands next to g_noOwner (Game/CharInfo.h). */
 extern boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> g_noAttack;
 
-/* The bit of a probe's flags word (CharaColliBase::GetRangeFlags, SetRangeFlags) that the Door
- * gadgets and the FootingMovable gadget set while they are transparent; Door clears it again
- * (meaning unknown). A const object: their set branches load 0x100 from their own .sdata2 and
+/* The bit of a collision object's flags word (CharaColliBase::GetRangeFlags, SetRangeFlags) that
+ * the Door gadgets and the FootingMovable gadget set while they are transparent; Door clears it
+ * again (meaning unknown). A const object: their set branches load 0x100 from their own .sdata2 and
  * Door's clear branch folds it into an rlwinm, while a literal is folded into an ori. */
 static const int s_transparentFlag = 0x100;
 

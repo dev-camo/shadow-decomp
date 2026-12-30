@@ -38,8 +38,8 @@ struct SetSeLoopParams {
 CHECK_SIZEOF(SetSeLoopParams, 0x1C);
 
 /* SetSeLoop (class name from RTTI; the gadget's descriptor is "SET_SE_LOOP"): a sound that plays
- * while players are inside a probe range (a sphere, box or cylinder by "RangeType"). For each
- * player in the probe's hits (CharInfo::IsPlayer), each update passes "SEID" to AudioManager::Play
+ * while players are inside its range (a sphere, box or cylinder by "RangeType"). For each player in
+ * the collision object's hits (CharInfo::IsPlayer), each update passes "SEID" to AudioManager::Play
  * with the gadget as the sound's owner: for "Type:PanCtrl" at the gadget's position with the volume
  * 0, and for "Type:FlatDamping" without a position and with a volume that comes from a distance
  * fraction: for a sphere the distance from the centre over the radius, and for a box or cylinder
@@ -62,9 +62,9 @@ class SetSeLoop : public Gadget {
     SetSeLoop(Task *parent, SetAdapter *owner);
     virtual ~SetSeLoop();
     virtual void UpdateBody(float dt);
-    /* Reads the owner again (ReadOwner); creates the probe again when "RangeType" changed,
-     * otherwise passes "ColliParam0", "ColliParam1", "ColliParam2" and -2 to the probe's SetSize;
-     * then calls DrawRange. */
+    /* Reads the owner again (ReadOwner); creates the collision object again when "RangeType"
+     * changed, otherwise passes "ColliParam0", "ColliParam1", "ColliParam2" and -2 to the collision
+     * object's SetSize; then calls DrawRange. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under the Gadget root (name inferred). */
@@ -78,15 +78,16 @@ class SetSeLoop : public Gadget {
      * and an owner with a record; on the copy path the record's 0x1C parameter bytes must be
      * readable. */
     void ReadOwner(SetAdapter *owner);
-    /* Releases the probe and creates the one of "RangeType" (flags 0x50100), or none for another
-     * value (name inferred). Requires a character info. UpdateBody and ResetFromOwner use the
-     * probe without checking for one either. */
+    /* Releases the collision object and creates the one of "RangeType" (flags 0x50100), or none for
+     * another value (name inferred). Requires a character info. UpdateBody and ResetFromOwner use
+     * the collision object without checking for one either. */
     void CreateCollision();
-    /* Calls the probe's DrawDebug and, for TYPE_FLAT_DAMPING, draws the range scaled by
+    /* Calls the collision object's DrawDebug and, for TYPE_FLAT_DAMPING, draws the range scaled by
      * "DampingRate" (the sphere's radius, the box's z half length or the cylinder's half length) in
      * a translucent magenta (name inferred). This is the nominal shape only; the degenerate cases
-     * in the class comment are not drawn differently. The probe is not checked: CreateCollision
-     * leaves it empty for a "RangeType" other than RANGE_SPHERE, RANGE_BOX and RANGE_CYLINDER. */
+     * in the class comment are not drawn differently. The collision object is not checked:
+     * CreateCollision leaves it empty for a "RangeType" other than RANGE_SPHERE, RANGE_BOX and
+     * RANGE_CYLINDER. */
     void DrawRange();
 
     static const char *s_name;

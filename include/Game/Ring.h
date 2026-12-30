@@ -59,11 +59,11 @@ struct RingElement {
     RingElement();
 
     /* Sets FLAG_SUSPENDED and the time, clears Status::Enabled of the target when there is a target
-     * and calls the probe's Disable with -1 when there is a probe (name inferred). */
+     * and calls Disable of the collision object with -1 when there is one (name inferred). */
     void Suspend(float time);
     /* While FLAG_SUSPENDED is set, subtracts dt from the time; when the time is then <= 0 (a NaN
-     * time is not), sets Status::Enabled of the target when there is a target, calls the probe's
-     * Enable with -1 when there is a probe and clears the flag (name inferred). */
+     * time is not), sets Status::Enabled of the target when there is a target, calls Enable of the
+     * collision object with -1 when there is one and clears the flag (name inferred). */
     void UpdateSuspension(float dt);
 
     /* Clears FLAG_PRESENT. Matching workaround: an inferred inline member (name inferred), of which
@@ -115,11 +115,12 @@ CHECK_SIZEOF(RingState, 0x14);
  * (the "num" parameter) placed at the character info, along a line, around a circle or, for the
  * descriptor's "parabola" type, along a line with a sine-shaped offset along x (the "type"
  * parameter). The rings are drawn by a draw layer named "SetRing", and each has a Target and a
- * probe sphere. A ring is collected when a player or NPC that takes items (CharInfo::CanGetItem)
- * touches its probe, or when a VacuumCommand or a UseCommand names its target. With GHOST_ON, a
- * collected ring stays, is drawn with a second clump and is suspended for a while; with any other
- * value it is removed. The owner keeps a RingState with the rings that are left (behaviour
- * inferred). Method and member names marked "(name inferred)" are not original. */
+ * collision sphere. A ring is collected when a player or NPC that takes items
+ * (CharInfo::CanGetItem) touches its collision object, or when a VacuumCommand or a UseCommand
+ * names its target. With GHOST_ON, a collected ring stays, is drawn with a second clump and is
+ * suspended for a while; with any other value it is removed. The owner keeps a RingState with the
+ * rings that are left (behaviour inferred). Method and member names marked "(name inferred)" are
+ * not original. */
 class Ring : public Gadget {
   public:
     /* The values of m_state (names inferred). */
@@ -170,23 +171,23 @@ class Ring : public Gadget {
     void ReadOwner(SetAdapter *owner);
     /* When params.num > 0: makes params.num rings, applies the owner's RingState when the owner
      * holds one (with ghost true unless m_params.ghost is GHOST_OFF), gives each ring that is there
-     * a target (LightDash for a ghost; Vacuum and Magnet as well for another ring) and a probe
+     * a target (LightDash for a ghost; Vacuum and Magnet as well for another ring) and a collision
      * sphere of radius 5, and creates the draw layer when there is none (name inferred). */
     void CreateRings(const RingParams &params);
-    /* Releases the targets and the probes, deletes the rings and sets the count to 0 (name
-     * inferred). */
+    /* Releases the targets and the collision objects, deletes the rings and sets the count to 0
+     * (name inferred). */
     void DestroyRings();
     /* Places the rings that are there by params.type and turns each to the character info's y
      * rotation; does nothing while there are no rings (name inferred). */
     void PlaceRings(const RingParams &params);
-    /* Collects each ring whose probe is touched by a player or NPC that takes items (IsTouched): in
-     * ghost mode (GHOST_ON) the ring gets FLAG_GHOST, Suspend(1.0f) and the target flag word 8;
-     * otherwise its probe and target are released, FLAG_PRESENT is cleared and PlayCommonEffect
-     * plays COMMON_EFFECT_RING_GET at its position (name inferred). */
+    /* Collects each ring whose collision object is touched by a player or NPC that takes items
+     * (IsTouched): in ghost mode (GHOST_ON) the ring gets FLAG_GHOST, Suspend(1.0f) and the target
+     * flag word 8; otherwise its collision object and target are released, FLAG_PRESENT is cleared
+     * and PlayCommonEffect plays COMMON_EFFECT_RING_GET at its position (name inferred). */
     void CollectTouchedRings();
-    /* Moves each ring's target and probe to the ring's position (name inferred). */
+    /* Moves each ring's target and collision object to the ring's position (name inferred). */
     void UpdatePositions();
-    /* Calls the probe's DrawDebug for each ring that has a probe (name inferred). */
+    /* Calls DrawDebug of the collision object of each ring that has one (name inferred). */
     void DrawDebug();
     /* Clears (ClearTargetFlags) or sets (SetTargetFlags) Status::Enabled of the target of each ring
      * that is there and has a target (names inferred). */

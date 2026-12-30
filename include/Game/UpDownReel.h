@@ -32,9 +32,9 @@ CHECK_SIZEOF(UpDownReelParams, 0x10);
 
 /* UpDownReel::UpDownReel (class name from RTTI; the gadget's descriptor is "UD_REEL"): a reel with
  * a rope and a handle that a character hangs on. Behaviour inferred from the code:
- * - While neither RIDE_RIDDEN nor RIDE_TOUCHED is set, a player that touches the probe at the
- *   handle (the last one of several) is sent a Player::TouchHangCommand, RIDE_TOUCHED is set,
- *   RIDE_RELEASED is cleared and the rider is forgotten.
+ * - While neither RIDE_RIDDEN nor RIDE_TOUCHED is set, a player that touches the collision object
+ *   at the handle (the last one of several) is sent a Player::TouchHangCommand, RIDE_TOUCHED is
+ *   set, RIDE_RELEASED is cleared and the rider is forgotten.
  * - A RideCommand in STATE_WAITING records its rider and sets RIDE_RIDDEN; when "length" minus
  *   "pos" is above 0 it starts STATE_SHORTENING, below 0 STATE_LENGTHENING, each with
  *   SE_CN00_UPDOWNREEL; otherwise the state stays. The two states move the rope length by 0.18 per
@@ -72,8 +72,8 @@ class UpDownReel : public Gadget {
      * length to "length", the state to STATE_WAITING, clears the ride flags and zeroes the handle's
      * rotation (name inferred). */
     void ReadOwner(SetAdapter *owner);
-    /* Places each model that exists; when part 1 exists, also the probe (when m_charCollision is
-     * not null), the line and the hang position (name inferred). */
+    /* Places each model that exists; when part 1 exists, also the collision object (when
+     * m_charCollision is not null), the line and the hang position (name inferred). */
     void UpdateModelMatrix();
     /* When the rider still exists, sends it a ClrVelocityCommand, a SetVelocityCommand with the
      * launch velocity ((0, 0, 1) turned by "angle" about x and by the reel's yaw, times "power")
@@ -81,7 +81,7 @@ class UpDownReel : public Gadget {
     void Launch();
     /* The character info's command handler (name inferred). */
     void OnCommand(CharCommand &command);
-    /* The probe's collision callback (name inferred). */
+    /* The collision callback (name inferred). */
     void OnCollision(ColliDetectArgs &args);
 
     /* The values of m_state (names inferred). STATE_WAITING moves the rope length back to "length"
@@ -100,14 +100,14 @@ class UpDownReel : public Gadget {
     enum RideFlag {
         /* Set by a RideCommand in STATE_WAITING; cleared after a release. */
         RIDE_RIDDEN = 0,
-        /* Set by a LeaveCommand; cleared by a RideCommand in STATE_WAITING, by the probe callback
-         * when a player touches the handle and after a release. */
+        /* Set by a LeaveCommand; cleared by a RideCommand in STATE_WAITING, by the collision
+         * callback when a player touches the handle and after a release. */
         RIDE_RELEASED = 1,
         /* Set by a CancelCommand; cleared by a RideCommand in STATE_WAITING. While it is set, a
          * release does not launch the rider. */
         RIDE_NO_LAUNCH = 2,
-        /* Set by the probe callback when a player touches the handle; cleared at the start of every
-         * update. */
+        /* Set by the collision callback when a player touches the handle; cleared at the start of
+         * every update. */
         RIDE_TOUCHED = 3
     };
 

@@ -1,9 +1,9 @@
 /* The FireRing gadget (class described in Game/FireRing.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
- * The callbacks it hands to the attack object and to the probes are boost::function objects built
- * with boost::bind(&FireRing::method, this, _1); their manager, invoker and copy functions come
- * from the boost headers. */
+ * The callbacks it hands to the attack object and to the collision objects are boost::function
+ * objects built with boost::bind(&FireRing::method, this, _1); their manager, invoker and copy
+ * functions come from the boost headers. */
 #include "Game/FireRing.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetCallback.h"
@@ -28,8 +28,8 @@ namespace FireRing {
 
 const char *FireRing::s_name = "FireRing";
 
-/* What StoreChar fills in (name inferred): the player that touches the probe, and whether there is
- * one. */
+/* What StoreChar fills in (name inferred): the player that touches the collision object, and
+ * whether there is one. */
 struct HitContext {
     HitContext() : m_found(false) {}
 
@@ -38,8 +38,8 @@ struct HitContext {
 };
 CHECK_SIZEOF(HitContext, 0xC);
 
-/* Stores a player that touches the probe in the context; the last one of several stays (name
- * inferred). */
+/* Stores a player that touches the collision object in the context; the last one of several stays
+ * (name inferred). */
 static void StoreChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     HitContext *context = static_cast<HitContext *>(arg);
 

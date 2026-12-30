@@ -82,7 +82,7 @@ CHECK_SIZEOF(ElecCircuitEntrance, 0x50);
 
 const char *ElecCircuitEntrance::s_name = "ElecCircuitEntrance";
 
-/* The rotation of the probe's cylinder: a quarter turn about x, which stands it upright (name
+/* The rotation of the collision cylinder: a quarter turn about x, which stands it upright (name
  * inferred). */
 static Angle3 s_colliRotation(0.5f * g_pi, 0.0f, 0.0f);
 

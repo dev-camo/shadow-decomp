@@ -11,12 +11,12 @@
 class CharCommand;
 
 /* CatchStick (class name from RTTI; the gadget's descriptor is "CATCHSTICK"): a character info
- * whose command handler does nothing, a probe made by CreateCapsule with half of the "length"
- * parameter and 2 as its two floats, and a line of length "length" through the character info's
- * position along its own z axis. The probe's collision callback sends each player that touches the
- * probe a Player::TouchLineCommand with the gadget's character info and line, unless the player's
- * last movement was more than 12 away from the line (see SendTouchLine in CatchStick.cpp; behaviour
- * inferred). Method and member names are inferred. */
+ * whose command handler does nothing, a collision object made by CreateCapsule with half of the
+ * "length" parameter and 2 as its two floats, and a line of length "length" through the character
+ * info's position along its own z axis. The collision callback sends each player that touches the
+ * collision object a Player::TouchLineCommand with the gadget's character info and line, unless the
+ * player's last movement was more than 12 away from the line (see SendTouchLine in CatchStick.cpp;
+ * behaviour inferred). Method and member names are inferred. */
 class CatchStick : public Gadget {
   public:
     CatchStick(Task *parent, SetAdapter *owner);
@@ -24,8 +24,8 @@ class CatchStick : public Gadget {
     /* Updates m_charCollision with dt; there is no null test. */
     virtual void UpdateBody(float dt);
     /* Re-reads the owner and places the line; when m_charCollision is not null, also passes the
-     * probe's SetSize 2, 0, half of m_length and -2, calls m_charCollision's DrawDebug and draws
-     * the line as a debug line. */
+     * collision object's SetSize 2, 0, half of m_length and -2, calls m_charCollision's DrawDebug
+     * and draws the line as a debug line. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under the Gadget root (name inferred). */
@@ -46,8 +46,8 @@ class CatchStick : public Gadget {
     void UpdateLine();
     /* The character info's command handler; it does nothing. */
     void OnCommand(CharCommand &command);
-    /* The probe's collision callback: sends the players that touch the stick a
-     * Player::TouchLineCommand (ForEachPlayerCharacterHit, SendTouchLine). */
+    /* The collision callback: sends the players that touch the stick a Player::TouchLineCommand
+     * (ForEachPlayerCharacterHit, SendTouchLine). */
     void OnCollision(GadgetColliDetectArgs &args);
 
     static const char *s_name;

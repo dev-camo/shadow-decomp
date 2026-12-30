@@ -1,9 +1,9 @@
 /* ElecCircuitColli (class name from RTTI; the gadget's descriptor is "ELEC_CIRCUITCOLLI"): a gadget
- * that creates a box probe with the flags 0x40000 around its character info and, while a character
- * touches the box, gives it the flags 0x202 unless IsPlayerInElectricCircuit is true for that
- * character; once nothing touches it, it gets the flags 0x40000 back (behaviour inferred). File
- * name inferred from the class. Method names marked "(name inferred)" are not original. Definitions
- * are in reverse address order (deferred inlining emits functions last-defined first).
+ * that creates a collision box with the flags 0x40000 around its character info and, while a
+ * character touches the box, gives it the flags 0x202 unless IsPlayerInElectricCircuit is true for
+ * that character; once nothing touches it, it gets the flags 0x40000 back (behaviour inferred).
+ * File name inferred from the class. Method names marked "(name inferred)" are not original.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The callbacks it hands to m_charCollision are boost::function objects built with
  * boost::bind(&ElecCircuitColli::method, this, _1); their manager, invoker and copy functions come
@@ -32,7 +32,7 @@ CHECK_SIZEOF(ElecCircuitColliHitContext, 0xC);
 
 const char *ElecCircuitColli::s_name = "ElecCircuitColli";
 
-/* The half extents of the box probe (CreateBox's halfExtents), built at startup (name
+/* The half extents of the collision box (CreateBox's halfExtents), built at startup (name
  * inferred). */
 static Vector3 s_boxHalfExtents(100.0f, 100.0f, 45.0f);
 

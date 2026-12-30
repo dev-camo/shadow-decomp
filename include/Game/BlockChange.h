@@ -17,7 +17,7 @@ struct BlockChangeParams {
     /* 0x00 */ s32 type;
     /* "On/Off" */
     /* 0x04 */ s32 onOff;
-    /* "Radius": the probe sphere's radius */
+    /* "Radius": the collision sphere's radius */
     /* 0x08 */ float radius;
     /* The four "BLOCK" entries; ProcessHits skips negative values. */
     /* 0x0C */ s32 blocks[4];
@@ -25,27 +25,27 @@ struct BlockChangeParams {
 CHECK_SIZEOF(BlockChangeParams, 0x1C);
 
 /* BlockChange (class name from RTTI, with Task as its only base; the descriptor's name is also
- * "BlockChange"): a task, derived from Task directly, that keeps a probe sphere of the "Radius"
- * parameter at the owner's position. For each hit of the probe whose collision object and owning
- * character info (CharaColliManager::GetOwner) both still exist, when that character info's
- * category is CATEGORY_PLAYER, it is a Player::Player and its m_userID is 0 or more (no upper bound
- * is checked), and TBlockManage has a manager in that slot, each "BLOCK" value that is not negative
- * is passed to the manager's RequestBlock, with REQUEST_INSIDE when "On/Off" is not 0 and
+ * "BlockChange"): a task, derived from Task directly, that keeps a collision sphere of the "Radius"
+ * parameter at the owner's position. For each hit whose collision object and owning character info
+ * (CharaColliManager::GetOwner) both still exist, when that character info's category is
+ * CATEGORY_PLAYER, it is a Player::Player and its m_userID is 0 or more (no upper bound is
+ * checked), and TBlockManage has a manager in that slot, each "BLOCK" value that is not negative is
+ * passed to the manager's RequestBlock, with REQUEST_INSIDE when "On/Off" is not 0 and
  * REQUEST_OUTSIDE when it is 0 (behaviour inferred). Method names marked "(name inferred)" and the
  * member names are not original. */
 class BlockChange : public Task {
   public:
     BlockChange(Task *parent, SetAdapter *owner);
-    /* When there is a probe, passes it to CharaColliManager::Release; then releases the owner as
-     * m_owner describes. */
+    /* When there is a collision object, passes it to CharaColliManager::Release; then releases the
+     * owner as m_owner describes. */
     virtual ~BlockChange();
     /* With an owner: when SetAdapter::IsEditing and SetAdapter::IsChanged are both true, re-reads
-     * the position and the parameters, moves the probe to the position and sets its radius (the
-     * probe pointer is not checked) and calls SetAdapter::ClearChanged (SetAdapter::IsEditing is
-     * always false in this build, see Gadget.h, so this step never runs); then, when
-     * SetAdapter::MustFinish or else SetAdapter::IsOutOfRange is true for the owner, finishes the
-     * task and returns without calling ProcessHits. Otherwise, and always without an owner, it
-     * calls ProcessHits in the same update. */
+     * the position and the parameters, moves m_colli to the position and sets its radius (m_colli
+     * is not checked) and calls SetAdapter::ClearChanged (SetAdapter::IsEditing is always false in
+     * this build, see Gadget.h, so this step never runs); then, when SetAdapter::MustFinish or else
+     * SetAdapter::IsOutOfRange is true for the owner, finishes the task and returns without calling
+     * ProcessHits. Otherwise, and always without an owner, it calls ProcessHits in the same
+     * update. */
     virtual void Update(float dt);
 
     /* Creates the task under the Gadget root when its allocation succeeds (name inferred). */
@@ -61,9 +61,9 @@ class BlockChange : public Task {
         owner->GetPosition(&m_position);
         owner->GetParams(&m_params, sizeof(m_params));
     }
-    /* Walks the probe's hits (the probe pointer is not checked) and acts on the qualifying
-     * character infos as the class comment describes (name inferred). The float is the time step
-     * that Update passes; the function does not use it. */
+    /* Walks the hits of m_colli (which is not checked) and acts on the qualifying character infos
+     * as the class comment describes (name inferred). The float is the time step that Update
+     * passes; the function does not use it. */
     void ProcessHits(float dt);
 
     static const char *s_name;

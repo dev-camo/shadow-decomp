@@ -28,7 +28,7 @@ using SonicteamUSA::System::CharaColli::CharaColliManager;
 using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-/* The colour that UpdateDebug hands to the probe. */
+/* The colour that UpdateDebug hands to the collision object. */
 static ColorARGB s_debugColor(0xE0, 0xC0, 0xFF, 0xFF);
 
 const char *LightColli::s_name = "LightColli";
@@ -62,8 +62,8 @@ LightColli::~LightColli() {
     }
 }
 
-/* An AREA gadget (and type 3) forgets its characters first. Then, for each hit of the probe whose
- * collision object and owning character info both still exist, when the character info is a player
+/* An AREA gadget (and type 3) forgets its characters first. Then, for each hit whose collision
+ * object and owning character info both still exist, when the character info is a player
  * (CATEGORY_PLAYER and ID_PLAYER):
  * - AREA and type 3: adds the character to the set and gives it a default light entry;
  * - SWITCH_ON: takes the character out of every SWITCH_ON gadget, then does the same as AREA;

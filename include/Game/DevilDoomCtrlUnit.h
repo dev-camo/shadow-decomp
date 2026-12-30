@@ -417,9 +417,10 @@ class DevilDoomCtrlUnit_PsychoObject : public DevilDoomCtrlUnit, public AttackCa
 CHECK_SIZEOF(DevilDoomCtrlUnit_PsychoObject, 0xCC);
 
 /* A laser of the DEVIL_DOOM boss's bits (class name from RTTI): a beam that grows from a start
- * point along a direction, with an attack probe along it. It either keeps its own start and
- * direction or follows two vectors of its owner, and fades out when it is told to stop or reaches
- * the player behind its end. The member names are inferred from what the functions do with them. */
+ * point along a direction, with an attacking collision object along it. It either keeps its own
+ * start and direction or follows two vectors of its owner, and fades out when it is told to stop or
+ * reaches the player behind its end. The member names are inferred from what the functions do with
+ * them. */
 class DevilDoomCtrlUnit_BitLaser : public DevilDoomCtrlUnit, public AttackCallbackContainer {
   public:
     /* A laser with a fixed start and direction (parameter names inferred). */
@@ -432,7 +433,7 @@ class DevilDoomCtrlUnit_BitLaser : public DevilDoomCtrlUnit, public AttackCallba
     virtual ~DevilDoomCtrlUnit_BitLaser();
     virtual bool Update(float arg);
     virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Creates the two effects and the attack probe (name inferred). */
+    /* Creates the two effects and the attacking collision object (name inferred). */
     void Init();
 
     /* Set by the constructor that follows its owner's vectors. */
@@ -491,8 +492,8 @@ class DevilDoomCtrlUnit_Bit : public DevilDoomCtrlUnit, public AttackCallbackCon
     void Break();
     void StopCharge();
     void StartCharge();
-    /* Creates the bit's effect, probe and target once the boss's appear delay has run out, and
-     * returns whether it did. */
+    /* Creates the bit's effect, collision object and target once the boss's appear delay has run
+     * out, and returns whether it did. */
     bool Appear();
 
     /* 0x10 */ int m_group;

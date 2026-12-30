@@ -288,7 +288,7 @@ class HeavyDogCtrlUnit_Barrier : public HeavyDogCtrlUnit, public AttackCallbackC
     /* 0x1C */ float m_radius;
     /* 0x20 */ Vector3 m_position;
     /* 0x2C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* The attack probe of the current update, replaced every update. */
+    /* The attacking collision object of the current update, replaced every update. */
     /* 0x34 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0x3C */ boost::weak_ptr<Vibration::RequestHandle> m_vibration;
 };

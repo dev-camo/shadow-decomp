@@ -45,7 +45,7 @@ CHECK_SIZEOF(WeightParams, 0x24);
  * is <= 0 (a NaN timer never ends). At the bottom it tries to play SE_CN25_WEIGHT, waits "intv
  * lower(sec)" and then rises. Back at the top it loads "intv upper(sec)" into the timer: a weight
  * of TYPE_PISTON counts that wait down and drops when it ends, and one of TYPE_FALL, whose wait at
- * the top is not counted down, drops when a player touches its trigger probe while it waits there.
+ * the top is not counted down, drops when a player touches its trigger box while it waits there.
  * ReadOwner sets the timer to 0 and the state to STATE_START, or to STATE_INACTIVE (an empty case
  * of the update) when "height" <= 0. From STATE_START with SWITCH_DISABLE, the first update starts
  * the wait at the top with that timer of 0 (when no pause has started before it), so a weight of
@@ -55,7 +55,7 @@ CHECK_SIZEOF(WeightParams, 0x24);
  * id is on (SwitchManager); its bottom wait then starts with a timer of 0 and ends under the same
  * conditions. With SWITCH_ENABLE, a weight that is back at the top while the switch is off waits
  * for that instead, and its wait at the top then starts with a timer of 0. While it falls, each
- * player that touches the press probe is sent commands that place it at its own x and z one unit
+ * player that touches the press box is sent commands that place it at its own x and z one unit
  * above the owner's height, a DamageCommand of 1.0, a command that starts external control and one
  * that clears its velocity (CatchChar). Only the last one caught is kept. When the weight is back
  * at the top with the caught flag set, it tries to send that character a
@@ -103,24 +103,24 @@ class Weight : public Gadget {
      * STATE_START otherwise (also for a NaN). */
     void ReadOwner(SetAdapter *owner);
     /* Places the model, when there is one, at the character info, turned about y by its rotation
-     * and scaled by the scale parameters. When there is a trigger probe, moves it to the owner's
+     * and scaled by the scale parameters. When there is a trigger box, moves it to the owner's
      * position and rotation; without an owner it passes a zero rotation and a position left
      * uninitialised (original behaviour). */
     void UpdateModelMatrix();
     /* Scales the unscaled sizes by the scale parameters and applies them to whichever of the model
-     * and the two probes exist: all three axes for the model's collision 0 (SetCollisionSize, then
-     * SetCollisionOffset with (0, the scaled height, 0)); x and z for the probes' SetSize, the
-     * press probe keeping its unscaled height and the trigger probe taking half of "height", which
-     * it also passes to SetRangeCenter as (0, that height, 0). */
+     * and the two boxes exist: all three axes for the model's collision 0 (SetCollisionSize, then
+     * SetCollisionOffset with (0, the scaled height, 0)); x and z for the boxes' SetSize, the press
+     * box keeping its unscaled height and the trigger box taking half of "height", which it also
+     * passes to SetRangeCenter as (0, that height, 0). */
     void ApplyScale();
     /* The model attack object's callback (behaviour in the class comment). */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The press probe's collision callback: while the weight falls (STATE_FALL), passes the hits to
+    /* The press box's collision callback: while the weight falls (STATE_FALL), passes the hits to
      * the catching callback with the owner's height; when that callback caught a character, sets
      * bit 0 of m_holdFlags and keeps the last character caught in m_target. */
     void OnPressCollision(ColliDetectArgs &args);
-    /* The trigger probe's collision callback: a weight of TYPE_FALL waiting at the top
-     * (STATE_TOP_WAIT) starts to fall when a player touches the probe. */
+    /* The trigger box's collision callback: a weight of TYPE_FALL waiting at the top
+     * (STATE_TOP_WAIT) starts to fall when a player touches the box. */
     void OnTriggerCollision(ColliDetectArgs &args);
 
     static const char *s_name;

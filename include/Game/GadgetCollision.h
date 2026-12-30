@@ -17,8 +17,8 @@ class CollisionResultList;
 } // namespace System
 } // namespace SonicteamUSA
 
-/* Helpers of the gadgets for the hits of a probe, for attacks and for the world's collision. All
- * names are inferred, that of the file too. */
+/* Helpers of the gadgets for the hits of a collision object, for attacks and for the world's
+ * collision. All names are inferred, that of the file too. */
 
 /* True when one of the hits is a player, but not the vehicle of one (CharInfo::IsPlayerCharacter);
  * false when hits is null. */
