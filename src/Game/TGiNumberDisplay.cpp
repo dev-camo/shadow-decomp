@@ -5,6 +5,7 @@
 #include "Game/TGiNumberDisplay.h"
 #include "Game/TPjsCsd.h"
 #include <cstring>
+#include <cstdint>
 
 /* Where FindTexture's callback stores what it finds (names inferred). */
 static RwRaster **s_foundRaster;
@@ -165,10 +166,12 @@ bool TGiNumberDisplay::Draw(float x, float y, const char *text, Align align) {
     RwRenderStateGet(rwRENDERSTATETEXTUREFILTER, &textureFilter);
     RwRenderStateGet(rwRENDERSTATEZTESTENABLE, &zTestEnable);
     RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &zWriteEnable);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATECULLMODE,
+                     reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLNONE)));
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,
+                     reinterpret_cast<void *>(std::uintptr_t(rwFILTERLINEAR)));
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_raster);
 
     for (int i = 0; i < length; i++, text++) {
@@ -207,9 +210,12 @@ bool TGiNumberDisplay::Draw(float x, float y, const char *text, Align align) {
     }
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)cullMode);
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)textureFilter);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)zTestEnable);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)zWriteEnable);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, reinterpret_cast<void *>(std::uintptr_t(cullMode)));
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,
+                     reinterpret_cast<void *>(std::uintptr_t(textureFilter)));
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE,
+                     reinterpret_cast<void *>(std::uintptr_t(zTestEnable)));
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
+                     reinterpret_cast<void *>(std::uintptr_t(zWriteEnable)));
     return true;
 }

@@ -1,6 +1,7 @@
 #include "Game/StaffRollText.h"
 #include "Game/AllocateMemory.h"
 #include "Game/StaffRollFont.h"
+#include <cstdint>
 
 namespace AdvReal {
 namespace StaffRoll {
@@ -66,10 +67,13 @@ void StaffRollText::Draw(const StaffRollState *roll) {
         RwRenderStateGet(rwRENDERSTATEZTESTENABLE, &zTest);
         RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &zWrite);
         RwRenderStateGet(rwRENDERSTATECULLMODE, &cullMode);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(TRUE)));
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+        RwRenderStateSet(rwRENDERSTATECULLMODE,
+                         reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLNONE)));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
 
         RwRGBA color;

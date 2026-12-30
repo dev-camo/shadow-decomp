@@ -25,6 +25,7 @@
 #include <cstdio>
 #include <dolphin/gx/GXEnum.h>
 #include <cstring>
+#include <cstdint>
 
 using SonicteamUSA::System::Camera::CameraScreenManager;
 
@@ -203,60 +204,80 @@ void LandManager::SetRenderState(u32 flags, RpWorld *world) {
         }
     }
     if (flags & RENDER_STATE_TRANS) {
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDSRCALPHA)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDINVSRCALPHA)));
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, reinterpret_cast<void *>(std::uintptr_t(TRUE)));
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(FALSE)));
         RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
         _rwDlRenderStateSetZCompLoc(TRUE);
     } else if (flags & RENDER_STATE_ADD) {
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDSRCALPHA)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, reinterpret_cast<void *>(std::uintptr_t(TRUE)));
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(FALSE)));
         RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
         _rwDlRenderStateSetZCompLoc(TRUE);
     } else if (flags & RENDER_STATE_INVERT) {
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDINVDESTCOLOR);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDINVDESTCOLOR)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDZERO)));
         RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
         _rwDlRenderStateSetZCompLoc(TRUE);
     } else if (flags & RENDER_STATE_PUNCH) {
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDSRCALPHA)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDINVSRCALPHA)));
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, reinterpret_cast<void *>(std::uintptr_t(TRUE)));
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, reinterpret_cast<void *>(std::uintptr_t(TRUE)));
         RwGameCubeSetAlphaCompare(GX_GREATER, 200, GX_AOP_AND, GX_ALWAYS, _RwDlStateCache.ref1);
         _rwDlRenderStateSetZCompLoc(FALSE);
     } else if (flags & RENDER_STATE_SPRITE) {
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDSRCALPHA)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDINVSRCALPHA)));
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(FALSE)));
         RwGameCubeSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
         _rwDlRenderStateSetZCompLoc(TRUE);
     } else {
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDSRCALPHA)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDINVSRCALPHA)));
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, reinterpret_cast<void *>(std::uintptr_t(TRUE)));
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, reinterpret_cast<void *>(std::uintptr_t(TRUE)));
         RwGameCubeSetAlphaCompare(GX_GREATER, 1, GX_AOP_AND, GX_ALWAYS, _RwDlStateCache.ref1);
         _rwDlRenderStateSetZCompLoc(FALSE);
     }
     if (flags & RENDER_STATE_LINEAR_FILTER) {
-        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,
+                         reinterpret_cast<void *>(std::uintptr_t(rwFILTERLINEAR)));
     } else {
-        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERNAFILTERMODE);
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,
+                         reinterpret_cast<void *>(std::uintptr_t(rwFILTERNAFILTERMODE)));
     }
     if (flags & RENDER_STATE_NO_CULL) {
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+        RwRenderStateSet(rwRENDERSTATECULLMODE,
+                         reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLNONE)));
     } else {
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
+        RwRenderStateSet(rwRENDERSTATECULLMODE,
+                         reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLBACK)));
     }
     if (flags & RENDER_STATE_FOG) {
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)m_fogEnabled);
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(m_fogEnabled)));
     } else {
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
     }
 }
 

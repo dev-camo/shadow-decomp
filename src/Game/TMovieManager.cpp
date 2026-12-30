@@ -21,6 +21,7 @@
 #include <cstring>
 #include <dolphin/types.h>
 #include "layout_check.h"
+#include <cstdint>
 
 using SonicteamUSA::System::Camera::CameraScreenManager;
 
@@ -317,11 +318,16 @@ bool DrawMovie(int x, int y, float scaleX, float scaleY) {
             vertices[2].y = y + height;
             vertices[3].x = x + width;
             vertices[3].y = y + height;
-            RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-            RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-            RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
-            RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
-            RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+            RwRenderStateSet(rwRENDERSTATEZTESTENABLE,
+                             reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+            RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
+                             reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+            RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                             reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+            RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,
+                             reinterpret_cast<void *>(std::uintptr_t(rwFILTERLINEAR)));
+            RwRenderStateSet(rwRENDERSTATECULLMODE,
+                             reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLNONE)));
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
             RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, vertices, 4);
             return true;

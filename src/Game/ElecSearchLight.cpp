@@ -542,12 +542,15 @@ void ElecSearchLight::OnDraw(RednerDrawArgs &args) {
     RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &zWrite);
     RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fog);
     RwRenderStateGet(rwRENDERSTATECULLMODE, &cullMode);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATECULLMODE,
+                     reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLNONE)));
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+    RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                     reinterpret_cast<void *>(std::uintptr_t(rwBLENDSRCALPHA)));
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                     reinterpret_cast<void *>(std::uintptr_t(TRUE)));
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
 
     RwMatrix matrix;
@@ -558,9 +561,9 @@ void ElecSearchLight::OnDraw(RednerDrawArgs &args) {
         RwIm3DEnd();
     }
 
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)cullMode);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)zWrite);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)fog);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, reinterpret_cast<void *>(std::uintptr_t(cullMode)));
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, reinterpret_cast<void *>(std::uintptr_t(zWrite)));
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, reinterpret_cast<void *>(std::uintptr_t(fog)));
 }
 
 void ElecSearchLight::Initialize() {

@@ -6,6 +6,7 @@
 #include "boost/scoped_array.hpp"
 #include "boost/shared_ptr.hpp"
 #include "rw/rwcore.h"
+#include <cstdint>
 
 /* Only its place at the end of this file's code ties it to the file; the parameter types are
  * those of AddShadow's GroundRecord overload. */
@@ -221,12 +222,16 @@ void EffBeltImpl::Draw() {
         RwRenderStateGet(rwRENDERSTATECULLMODE, &cullMode);
         RwRenderStateGet(rwRENDERSTATEVERTEXALPHAENABLE, &vertexAlphaEnable);
         RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fogEnable);
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDSRCALPHA)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
+        RwRenderStateSet(rwRENDERSTATECULLMODE,
+                         reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLNONE)));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(TRUE)));
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
 
         /* Two cross sections of 11 vertices each, interleaved for the strip; ten 36 degree turns
          * bring the last vertex of a section back to the first, up to rounding. */
@@ -263,11 +268,14 @@ void EffBeltImpl::Draw() {
         }
         RwIm3DEnd();
 
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)fogEnable);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)vertexAlphaEnable);
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)cullMode);
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)srcBlend);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)destBlend);
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(fogEnable)));
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(vertexAlphaEnable)));
+        RwRenderStateSet(rwRENDERSTATECULLMODE, reinterpret_cast<void *>(std::uintptr_t(cullMode)));
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, reinterpret_cast<void *>(std::uintptr_t(srcBlend)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(destBlend)));
     }
 }
 

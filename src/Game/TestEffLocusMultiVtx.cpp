@@ -3,6 +3,7 @@
 #include "Game/Geometry.h"
 #include "boost/scoped_array.hpp"
 #include "rw/rwcore.h"
+#include <cstdint>
 
 namespace Test {
 
@@ -185,12 +186,16 @@ void EffLocusMultiVtxImpl::Draw() {
         RwRenderStateGet(rwRENDERSTATECULLMODE, &cullMode);
         RwRenderStateGet(rwRENDERSTATEVERTEXALPHAENABLE, &vertexAlphaEnable);
         RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fogEnable);
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDSRCALPHA)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
+        RwRenderStateSet(rwRENDERSTATECULLMODE,
+                         reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLNONE)));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(TRUE)));
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
 
         /* The samples of two neighbouring points, interleaved for the strip: each point writes every
          * other vertex, alternating between the even and the odd ones. */
@@ -217,11 +222,14 @@ void EffLocusMultiVtxImpl::Draw() {
         }
         RwIm3DEnd();
 
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)fogEnable);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)vertexAlphaEnable);
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)cullMode);
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)srcBlend);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)destBlend);
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(fogEnable)));
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(vertexAlphaEnable)));
+        RwRenderStateSet(rwRENDERSTATECULLMODE, reinterpret_cast<void *>(std::uintptr_t(cullMode)));
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, reinterpret_cast<void *>(std::uintptr_t(srcBlend)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(destBlend)));
     }
 }
 
