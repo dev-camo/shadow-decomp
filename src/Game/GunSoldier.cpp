@@ -4,6 +4,7 @@
  * starts with the type names of TNumEdit.h, which it includes (USA (GUPE8P) 0x804CA768), and the
  * zero templates of ToRwV3d.h and the type names of CharaColliBase.h, which come with GunSoldier.h,
  * follow them. */
+#include "Game/EnemyFile.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/GunSoldier.h"
 #include "Game/EnemyTarget.h"
@@ -393,11 +394,12 @@ void GunSoldierBase::CheckAppearance() {
 
 /* Builds the display model from parts 4 and 3 (3 under frame 30) of this enemy's pack. */
 void GunSoldierBase::CreateRender() {
-    EnemyModelPartDesc parts[2] = {{4, -1}, {3, 30}};
+    EnemyModelPartDesc parts[2] = {{GunSoldierFile::SOLDIERGUN_DFF, -1},
+                                   {GunSoldierFile::SOLDIERGUNEYE_DFF, 30}};
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
-    unsigned int boneId = resources->GetBoneId(key, 7);
-    u32 motionId = resources->GetMotionId(key, 8);
+    unsigned int boneId = resources->GetBoneId(key, GunSoldierFile::SOLDIERGUN_BON);
+    u32 motionId = resources->GetMotionId(key, GunSoldierFile::GUNSOLDIER_MTP);
     m_render = EnemyRender::Create(key, EnemyModelDesc(parts, 2), boneId, motionId);
 }
 
@@ -766,7 +768,7 @@ void GunSoldierBase::OnDamage(AttackCallbackParam *param) {
 }
 
 /* The model part of the shield. */
-static const EnemyModelPartDesc s_shieldParts[1] = {{2, -1}};
+static const EnemyModelPartDesc s_shieldParts[1] = {{GunSoldierFile::SHIELDGUN_DFF, -1}};
 
 /* Attach the shield to frame 0x1C on the soldier. */
 boost::weak_ptr<EnemyShield> GunSoldierBase::CreateShield() {

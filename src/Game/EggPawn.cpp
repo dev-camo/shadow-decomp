@@ -8,6 +8,7 @@
  * has the templates is found. */
 #include "Game/EffectLauncher.h"
 #include "Game/EggPawn.h"
+#include "Game/EnemyFile.h"
 #include "Game/EnemyRender.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/EnemyShield.h"
@@ -137,10 +138,10 @@ const MotionSequenceTable s_motionTable = {s_motionSequences, 21};
 
 /* The model part of the enemy (CreateRender) and of its shield (CreateShield). */
 const EnemyModelPartDesc s_pawnParts[1] = {
-    {4, -1},
+    {EggPawnFile::PAWN_DFF, -1},
 };
 const EnemyModelPartDesc s_pawnShieldParts[1] = {
-    {3, -1},
+    {EggPawnFile::EGGSHIELD_DFF, -1},
 };
 
 /* The weapon kind passed to EnemyWeapon's constructor for each weapon type. */
@@ -195,8 +196,8 @@ void EggPawnBase::LoadSetData(SetAdapter *owner) {
 void EggPawnBase::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
-    unsigned int boneId = resources->GetBoneId(key, 5);
-    u32 motionId = resources->GetMotionId(key, 7);
+    unsigned int boneId = resources->GetBoneId(key, EggPawnFile::PAWN_BON);
+    u32 motionId = resources->GetMotionId(key, EggPawnFile::EGGPAWN_MTP);
     m_render = EnemyRender::Create(key, EnemyModelDesc(s_pawnParts, 1), boneId, motionId);
 }
 

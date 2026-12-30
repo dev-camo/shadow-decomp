@@ -7,6 +7,7 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/CommonBomb.h"
 #include "Game/EnemyCharInfo.h"
+#include "Game/EnemyFile.h"
 #include "Game/EnemyTarget.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
@@ -238,7 +239,7 @@ PierrotBall::PierrotBall(EggPierrot *owner)
                 ATTACK_LEVEL_1, AttackCallback(boost::bind(&PierrotBall::OnDamage, this, _1)));
         }
     }
-    m_model.Create(m_owner->GetResourceKey(), 2, 0);
+    m_model.Create(m_owner->GetResourceKey(), EggPierrotFile::BALL_DFF, 0);
     SetTransform(m_owner->GetPosition(), m_owner->GetRotation());
     m_target = Target::Create(boost::weak_ptr<CharInfo>(m_owner->GetCharInfo()),
                               Target::Status::Weapon | Target::Status::GroupEgg);
@@ -486,10 +487,10 @@ void EggPierrot::CheckAppearance() {
 void EggPierrot::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
-    unsigned int boneId = resources->GetBoneId(key, 7);
-    unsigned int motionId = resources->GetMotionId(key, 8);
+    unsigned int boneId = resources->GetBoneId(key, EggPierrotFile::EGGHORROR_BON);
+    unsigned int motionId = resources->GetMotionId(key, EggPierrotFile::EGGPIERROT_MTP);
     static const EnemyModelPartDesc s_modelParts[1] = {
-        {4, -1},
+        {EggPierrotFile::BODY_DFF, -1},
     };
     m_render = EnemyRender::Create(key, EnemyModelDesc(s_modelParts, 1), boneId, motionId);
 }

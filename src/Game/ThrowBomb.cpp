@@ -17,6 +17,7 @@
 #include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectLauncher.h"
+#include "Game/EnemyFile.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PickupCharInfo.h"
 #include "Game/PlayerBase.h"
@@ -87,7 +88,8 @@ static const ThrowBombEffect s_effects[3] = {{COMMON_EFFECT_EGG_FIRE, 2000},
                                              {EGG_LAST_MECH_EFFECT_EGGBOMB, -1}};
 
 /* The parts of KIND_STANDARD's model (RESOURCE_GUN_BEETLE; names inferred). */
-static const EnemyModelPartDesc s_parts[2] = {{7, -1}, {8, 2000}};
+static const EnemyModelPartDesc s_parts[2] = {{GunBeetleFile::BOMB_DFF, -1},
+                                              {GunBeetleFile::BOMBLIGHT_DFF, 2000}};
 
 /* The radius of the bomb's collision sphere and its gravity (names inferred). */
 static const float s_radius = MetersToUnits(0.32f);
@@ -745,7 +747,7 @@ void ThrowBombImpl::SetupModel(ThrowBomb::Kind kind) {
         break;
 
     case KIND_EGG_PIERROT:
-        m_model.Create(RESOURCE_EGG_PIERROT, 3, 0);
+        m_model.Create(RESOURCE_EGG_PIERROT, EggPierrotFile::BOMB_DFF, 0);
         if (GetStageGroup() != STAGE_EFFECT_NONE) {
             m_effect = LaunchEffect(EFFECT_LAUNCHER_COMMON, s_effects[GetStageGroup()].id, 0);
         }

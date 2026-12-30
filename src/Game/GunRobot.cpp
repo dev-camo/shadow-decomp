@@ -2,6 +2,7 @@
  * filename unknown. */
 #include "Game/GunRobot.h"
 #include "Game/CommonEffectId.h"
+#include "Game/EnemyFile.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceOneFile.h"
@@ -73,8 +74,12 @@ static const Weapon::Kind::Id s_weaponKinds[6] = {
     Weapon::Kind::RocketLauncher4, Weapon::Kind::RocketLauncher8,   Weapon::Kind::LaserRifle};
 
 /* Display parts by BodyType. */
-const EnemyModelPartDesc s_robotAParts[3] = {{3, -1}, {4, 30}, {5, 10}};
-const EnemyModelPartDesc s_robotBParts[3] = {{6, -1}, {7, 30}, {8, 10}};
+const EnemyModelPartDesc s_robotAParts[3] = {{GunRobotFile::GUNROBOA_DFF, -1},
+                                             {GunRobotFile::GUNROBOAEYE_DFF, 30},
+                                             {GunRobotFile::GUNROBOALIGHT_DFF, 10}};
+const EnemyModelPartDesc s_robotBParts[3] = {{GunRobotFile::GUNROBOB_DFF, -1},
+                                             {GunRobotFile::GUNROBOBEYE_DFF, 30},
+                                             {GunRobotFile::GUNROBOBLIGHT_DFF, 10}};
 
 const char *GunRobotTask::s_name = "GunRobot";
 
@@ -232,8 +237,8 @@ void GunRobot::CreateRender() {
     };
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
-    unsigned int boneId = resources->GetBoneId(key, 10);
-    u32 motionId = resources->GetMotionId(key, 12);
+    unsigned int boneId = resources->GetBoneId(key, GunRobotFile::GUNROBOB_BON);
+    u32 motionId = resources->GetMotionId(key, GunRobotFile::GUNROBOT_MTP);
     m_render = EnemyRender::Create(key, s_parts[m_setData.bodyType], boneId, motionId);
     _stMtnPlayWork *motion = m_render->GetPlayWork();
     if (motion != 0) {

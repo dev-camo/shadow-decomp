@@ -1,5 +1,6 @@
 /* BkWingSmall, the BK_WINGSMALL enemy (class names from RTTI); original filename unknown. */
 #include "Game/BkWingSmall.h"
+#include "Game/EnemyFile.h"
 #include "Game/EnemyRender.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
@@ -34,7 +35,7 @@ const MotionSequence s_motionSequences[4] = {
 const MotionSequenceTable s_motionTable = {s_motionSequences, 4};
 
 const EnemyModelPartDesc s_smallWingParts[1] = {
-    {3, -1},
+    {BkWingSmallFile::WINGBKSMALL_DFF, -1},
 };
 
 BkWingSmallBase::BkWingSmallBase() : FlyerCommonBase(ENEMY_BK_WING_SMALL) {
@@ -53,8 +54,8 @@ ScoreId BkWingSmallBase::GetScoreId() {
 void BkWingSmallBase::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
-    unsigned int boneId = resources->GetBoneId(key, 4);
-    u32 motionId = resources->GetMotionId(key, 6);
+    unsigned int boneId = resources->GetBoneId(key, BkWingSmallFile::WINGBKSMALL_BON);
+    u32 motionId = resources->GetMotionId(key, BkWingSmallFile::BKWINGSMALL_MTP);
     m_render = EnemyRender::Create(key, EnemyModelDesc(s_smallWingParts, 1), boneId, motionId);
 }
 

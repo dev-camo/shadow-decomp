@@ -3,6 +3,7 @@
  * last-defined first). */
 #include "Game/GunBeetle.h"
 #include "Game/CommonEffectId.h"
+#include "Game/EnemyFile.h"
 #include "Game/EnemyRender.h"
 #include "Game/EnemyEffect.h"
 #include "Game/EnemyWeapon.h"
@@ -49,8 +50,8 @@ const MotionSequenceTable s_motionTable = {s_motionSequences, 3};
 
 /* The parts of the model, by BodyType. */
 const EnemyModelPartDesc s_beetleParts[2][2] = {
-    {{3, -1}, {4, 2000}},
-    {{5, -1}, {6, 2000}},
+    {{GunBeetleFile::BEETLEBOMB_DFF, -1}, {GunBeetleFile::BEETLEBOMBLIGHT_DFF, 2000}},
+    {{GunBeetleFile::BEETLEGOLD_DFF, -1}, {GunBeetleFile::BEETLEGOLDLIGHT_DFF, 2000}},
 };
 
 const char *GetGunBeetleParamLabel(GadgetParamCursor *cursor);
@@ -226,8 +227,8 @@ void GunBeetleBase::OnDeath() {
 void GunBeetleBase::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
-    unsigned int boneId = resources->GetBoneId(key, 9);
-    u32 motionId = resources->GetMotionId(key, 12);
+    unsigned int boneId = resources->GetBoneId(key, GunBeetleFile::BEETLEBOMB_BON);
+    u32 motionId = resources->GetMotionId(key, GunBeetleFile::GUNBEETLE_MTP);
     m_render = EnemyRender::Create(key, EnemyModelDesc(s_beetleParts[m_setData.bodyType], 2),
                                    boneId, motionId);
 }

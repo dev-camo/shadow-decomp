@@ -6,6 +6,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
 #include "Game/EnemyCharInfo.h"
+#include "Game/EnemyFile.h"
 #include "Game/EnemyWeapon.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
@@ -99,14 +100,9 @@ static const Weapon::Kind::Id s_weaponKinds[2] = {Weapon::Kind::Vulcan,
 
 /* The display model's parts for each weapon type: the body and the gun on the frame 0xC81. */
 static const EnemyModelPartDesc s_modelParts[2][2] = {
-    {{3, -1}, {5, 0xC81}},
-    {{4, -1}, {5, 0xC81}},
+    {{GunBigfootFile::BIGFOOTA_DFF, -1}, {GunBigfootFile::BIGFOOTCANOPY_DFF, 0xC81}},
+    {{GunBigfootFile::BIGFOOTB_DFF, -1}, {GunBigfootFile::BIGFOOTCANOPY_DFF, 0xC81}},
 };
-
-/* The files of the resource that hold the packs (GetBoneId) for the two weapon types (names
- * inferred). The PS2 release (SLUS-21261) cuts the choice between them to one byte (0x5604AC), the
- * size that its compiler gives such an enum. */
-enum GunBigfootPack { PACK_VULCAN = 7, PACK_MISSILE = 8 };
 
 const char *GunBigfootTask::s_name = "GunBigfoot";
 
@@ -284,9 +280,10 @@ void GunBigfoot::OnDeath() {
 void GunBigfoot::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
-    unsigned int boneId = resources->GetBoneId(
-        key, m_setData.weaponType != WEAPON_VULCAN ? PACK_MISSILE : PACK_VULCAN);
-    unsigned int motionId = resources->GetMotionId(key, 10);
+    unsigned int boneId = resources->GetBoneId(key, m_setData.weaponType != WEAPON_VULCAN
+                                                        ? GunBigfootFile::BIGFOOTB_BON
+                                                        : GunBigfootFile::BIGFOOTA_BON);
+    unsigned int motionId = resources->GetMotionId(key, GunBigfootFile::GUNBIGFOOT_MTP);
     m_render = EnemyRender::Create(key, EnemyModelDesc(s_modelParts[m_setData.weaponType], 2),
                                    boneId, motionId);
     if (m_render) {

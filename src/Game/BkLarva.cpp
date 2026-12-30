@@ -10,6 +10,7 @@
 #include "Game/AllocateMemory.h"
 #include "Game/BkLarva.h"
 #include "Game/CommonEffectId.h"
+#include "Game/EnemyFile.h"
 #include "Game/FrameRotationAxes.h"
 
 #include "Game/AngleConversion.h"
@@ -121,7 +122,7 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
             m_missionTarget->SetVisible(true);
         }
     }
-    m_model.Create(RESOURCE_BK_LARVA, 3, 0);
+    m_model.Create(RESOURCE_BK_LARVA, BkLarvaFile::BKLARVA_DFF, 0);
     MotionTransform *transform =
         stMtnGetNodeTransform(BkLarvaGenerator::s_motions[m_motionIndex], 10);
     MotionMatrixToRwMatrix(&m_motionMatrix, &transform->matrix);
@@ -395,7 +396,7 @@ void BkLarva::AccumulateCollisionPush() {
 
 /* The model a vacuumed larva leaves behind: its single part. */
 static const EnemyModelPartDesc s_vacuumModelParts[1] = {
-    {3, -1},
+    {BkLarvaFile::BKLARVA_DFF, -1},
 };
 
 /* A VacuumCommand passes the model to CreateEnemyVacuumObject when creation succeeds. It reports
@@ -407,8 +408,8 @@ void BkLarva::OnCommand(CharCommand &command) {
     case CharCommand::TYPE_VACUUM: {
         VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
         ResourceManager *resources = ResourceManager::Instance();
-        unsigned int boneId = resources->GetBoneId(RESOURCE_BK_LARVA, 4);
-        u32 motionId = resources->GetMotionId(RESOURCE_BK_LARVA, 5);
+        unsigned int boneId = resources->GetBoneId(RESOURCE_BK_LARVA, BkLarvaFile::BKLARVA_BON);
+        u32 motionId = resources->GetMotionId(RESOURCE_BK_LARVA, BkLarvaFile::BKLARVA_MTP);
         boost::shared_ptr<EnemyRender> model = EnemyRender::Create(
             RESOURCE_BK_LARVA, EnemyModelDesc(s_vacuumModelParts, 1), boneId, motionId);
         if (model) {
@@ -502,8 +503,8 @@ BkLarvaGenerator::BkLarvaGenerator(Task *parent, SetAdapter *owner)
     m_playerInSearchRange = false;
     if (s_count == 0) {
         ResourceManager *resources = ResourceManager::Instance();
-        unsigned int boneId = resources->GetBoneId(RESOURCE_BK_LARVA, 4);
-        u16 motion = resources->GetMotionId(RESOURCE_BK_LARVA, 5);
+        unsigned int boneId = resources->GetBoneId(RESOURCE_BK_LARVA, BkLarvaFile::BKLARVA_BON);
+        u16 motion = resources->GetMotionId(RESOURCE_BK_LARVA, BkLarvaFile::BKLARVA_MTP);
         for (int i = 0; i < 5; i++) {
             _stMtnPlayWork *work = stMtnCreatePlayWork(boneId, 1);
             if (work != 0) {

@@ -1,4 +1,5 @@
 #include "Game/EnemyDataFile.h"
+#include "Game/EnemyFile.h"
 
 /* Default names in EnemyKind order. Some differ from the files on disc. GunSoldier and
  * EggPierrot add suffixes to their archive names, and BkNinja uses NINJABK.BON. */
@@ -20,9 +21,23 @@ const char *const g_enemyFileNames[15][4] = {
     {"EggShadowAndroidData.one", "SHADOW.DFF", "SHADOW.BON", ""},
 };
 
-/* ResourceOneFile::GetData counts from 2. BkLarva has no .CCL file. */
+/* The collision data of each kind, a file of its archive. BkLarva has no .CCL file. */
 const int s_collisionDataIndices[15] = {
-    6, 11, 9, 11, 5, 7, 6, 5, 9, -1, 12, 5, 6, 6, 6,
+    GunSoldierFile::SOLDIERGUN_CCL,
+    GunBeetleFile::GUNBEETLE_CCL,
+    GunBigfootFile::GUNBIGFOOT_CCL,
+    GunRobotFile::GUNROBO_CCL,
+    BkGiantFile::GIANTBK_CCL,
+    BkSoldierFile::SOLDIERBK_CCL,
+    BkWingLargeFile::BKWINGLARGE_CCL,
+    BkWingSmallFile::BKWINGSMALL_CCL,
+    BkWormFile::BKWORM_CCL,
+    -1,
+    BkChaosFile::BKCHAOS_CCL,
+    BkNinjaFile::NINJABK_CCL,
+    EggPawnFile::EGGPAWN_CCL,
+    EggPierrotFile::EGGPIERROT_CCL,
+    EggShadowAndroidFile::SHADOWROBO_CCL,
 };
 
 int GetEnemyCollisionDataIndex(EnemyKind kind) {
