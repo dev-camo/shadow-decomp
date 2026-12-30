@@ -144,9 +144,9 @@ class BkSoldierBase : public SoldierCommonBase {
     // the boundary. The effect can play once, while the remaining time is nonnegative.
     /* 0x360 */ float m_appearDelay;
     /* 0x364 */ bool m_appearEffectPlayed;
-    /* With a weapon equipped, motion event 0xD000 requests a stick attack if its
-     * second argument is zero. Each display update consumes the request. The first
-     * update without a new request ends an active stick attack. */
+    /* With a weapon equipped, MOTION_EVENT_ATTACK_WINDOW requests a stick attack if its second
+     * argument is zero. Each display update consumes the request. The first update without a new
+     * request ends an active stick attack. */
     /* 0x365 */ bool m_stickAttackRequested;
     /* 0x366 */ unsigned char field_0x366[0x2];
     /* 0x368 */ boost::weak_ptr<Vehicle::TVehicleBase> m_vehicle;

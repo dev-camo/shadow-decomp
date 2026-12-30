@@ -95,10 +95,10 @@ class TurnOverTask : public Gadget {
      *   stMtnControlWorkFlag(motion, 0, 3, ST_MTN_FLAG_CTRL_READ) is nonzero, it enters
      *   STATE_WAITING and calls Disable(-1) the same way (without the
      *   GadgetUtility::StartTimedVibrationWithPos call); in either case of that test it then passes
-     *   the sound id of the motion's event 0x5001 and the character info's position to
+     *   the sound id of MOTION_EVENT_SOUND_FRAME and the character info's position to
      *   AudioManager::Play (which returns without playing for the id 0xFFFF) and passes the value
-     *   of event 0x5000 to the particle control's Play (when there is one), for each event that
-     *   stMtnGetEventData reports.
+     *   of MOTION_EVENT_ATTRIBUTE to the particle control's Play (when there is one), for each
+     *   event that stMtnGetEventData reports.
      * - STATE_WAITING: counts m_timer down (from the 2 seconds that the UseCommand set); once it is
      *   <= 0, sets it to 1.5, passes -1.0 to the model's StartBlink and enters STATE_FINISHING.
      * - STATE_FINISHING: counts m_timer down; once it is <= 0, calls Gadget::Deactivate and

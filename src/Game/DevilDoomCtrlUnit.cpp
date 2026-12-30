@@ -1149,12 +1149,12 @@ bool DevilDoomCtrlUnit_Cloud::Update(float arg) {
     return false;
 }
 
-/* Keeps the payload of motion event 0x5000 for the mode units. */
+/* Keeps the payload of MOTION_EVENT_ATTRIBUTE for the mode units. */
 void DevilDoomCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload) {
     switch (id) {
-    case EnemyMotionEventArg::SOUND_FRAME:
+    case MOTION_EVENT_SOUND_FRAME:
         break;
-    case EnemyMotionEventArg::MOTION_ATTRIBUTE:
+    case MOTION_EVENT_ATTRIBUTE:
         m_devilDoomParam->m_motionAttribute = static_cast<const EnemyMotionAttribute *>(payload);
         break;
     }

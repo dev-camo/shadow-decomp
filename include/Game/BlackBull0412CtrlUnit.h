@@ -209,7 +209,7 @@ struct BlackBullVarParam : public BossVarParam {
     /* 0x17C */ s32 m_comboHits;
     /* Active SetControl event ID woken by 0210 WAIT (-1 when none; signedness inferred). */
     /* 0x180 */ s32 m_activeEventId;
-    /* Payload of motion event 0x5000 (see BlackBullCtrlUnit_CheckMotionAttribute). */
+    /* The payload of MOTION_EVENT_ATTRIBUTE (see BlackBullCtrlUnit_CheckMotionAttribute). */
     /* 0x184 */ const EnemyMotionAttribute *m_motionAttribute;
 };
 CHECK_SIZEOF(BlackBullVarParam, 0x188);

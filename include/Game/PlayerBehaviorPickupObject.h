@@ -41,7 +41,7 @@ class PickupObject : public Behavior {
         MODE_PICKED_UP
     };
     enum Flag {
-        FLAG_GRAB = 0,  /* the hands reach the object (motion event 0x5000 with the value 1) */
+        FLAG_GRAB = 0,  /* the hands reach the object (MOTION_ATTRIBUTE_ACTION) */
         FLAG_PICKED_UP, /* the object has answered with a ReadyCommand */
         FLAG_CANCELLED, /* a CancelCommand has come in */
         FLAG_FINISHED   /* the motion is over, or the object does not exist any more */

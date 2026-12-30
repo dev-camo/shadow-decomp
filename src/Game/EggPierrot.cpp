@@ -547,7 +547,7 @@ void EggPierrot::UpdateDisplay(float dt) {
 
 void EggPierrot::OnMotionEvent(EnemyMotionEventArg &event) {
     EnemyDispCommon::OnMotionEvent(event);
-    if (event.eventId == EnemyMotionEventArg::MOTION_ATTRIBUTE &&
+    if (event.eventId == MOTION_EVENT_ATTRIBUTE &&
         static_cast<const EnemyMotionAttribute *>(event.payload)->kind ==
             EnemyMotionAttribute::ATTACK &&
         m_canThrowBomb) {

@@ -78,13 +78,14 @@ class Effect : public Task {
     void StartSlow();
     void StopSlow();
     /* Plays the sound and the effect of a step on the ground under the player, unless the player is
-     * in the air or hidden. type is the value of the motion event 0x5000: 4 and 5 play the sound of
-     * the ground, 6 plays SE_SD01_SKATING. */
-    void PlayStepEffect(int type);
+     * in the air or hidden. The attribute is that of the motion: MOTION_ATTRIBUTE_STEP and
+     * MOTION_ATTRIBUTE_LANDING play the sound of the ground, MOTION_ATTRIBUTE_SKATING_STEP plays
+     * SE_SD01_SKATING. */
+    void PlayStepEffect(int attribute);
     /* Creates the contact effect of a kind of ground, if it has one. */
     void CreateContactEffect(int kind, const Vector3 *position, const Vector3 *normal);
     /* Shows the effect at the left hand (0), the right hand (1) or the right foot (2) for this
-     * frame. index is the payload of the motion event 0xD004. */
+     * frame. index is the payload of MOTION_EVENT_DISPLAY_WINDOW. */
     void ShowRangeEffect(const int *index);
     /* Gives an item to the player's barrier task, if it is one of the three barriers or
      * ITEM_UNBEATEN (Barrier::HandleItem). */

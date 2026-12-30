@@ -41,13 +41,13 @@ class Grind : public Behavior {
     };
     enum Flag {
         FLAG_FORWARD = 0, /* the player faces along the rail, otherwise it slides backwards */
-        FLAG_FLIPPING,    /* the motion is in the middle of the flip (event 0xD003) */
+        FLAG_FLIPPING,    /* the motion is in the middle of the flip (MOTION_EVENT_FLIP_WINDOW) */
         FLAG_JUMP,        /* these four: the command has come in (see OnCommand) */
         FLAG_ACTION,
         FLAG_THROW,
         FLAG_ATTACK,
-        FLAG_BLOW_ENDED,     /* event 0x5000 with the value 1 */
-        FLAG_RELEASE_OBJECT, /* event 0x5000 with the value 3 */
+        FLAG_BLOW_ENDED,     /* MOTION_ATTRIBUTE_ACTION */
+        FLAG_RELEASE_OBJECT, /* MOTION_ATTRIBUTE_RELEASE_OBJECT */
         FLAG_WITH_WEAPON     /* the player had a weapon when the attack began */
     };
 
@@ -88,7 +88,7 @@ class Grind : public Behavior {
     virtual void Update(float dt);
     virtual void PrintDebug();
 
-    /* Sets the flags for the events 0xD003 and 0x5000 of the motion (see Flag). */
+    /* Sets the flags for MOTION_EVENT_FLIP_WINDOW and MOTION_EVENT_ATTRIBUTE (see Flag). */
     void OnMotionEvent(MotionEventArgs &args);
 
     /* For the descriptor (see BehaviorDesc). */

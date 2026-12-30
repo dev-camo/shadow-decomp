@@ -842,11 +842,12 @@ bool BlackBullCtrlUnit_Dizzy::Update(float arg) {
     return false;
 }
 
-/* Event 0x5001 carries a sound number: the listed ones play sound 0x7B00 plus the number at the
- * boss's position. Event 0x5000's payload is kept in the variables (behaviour inferred). */
+/* MOTION_EVENT_SOUND_FRAME carries a sound number: the listed ones play sound 0x7B00 plus the
+ * number at the boss's position. The payload of MOTION_EVENT_ATTRIBUTE is kept in the variables
+ * (behaviour inferred). */
 void BlackBullCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload) {
     switch (id) {
-    case EnemyMotionEventArg::SOUND_FRAME:
+    case MOTION_EVENT_SOUND_FRAME:
         switch (static_cast<const EnemySoundEvent *>(payload)->number) {
         case 0x2E:
             AudioManager::Instance()->Play(
@@ -886,7 +887,7 @@ void BlackBullCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload
             break;
         }
         break;
-    case EnemyMotionEventArg::MOTION_ATTRIBUTE:
+    case MOTION_EVENT_ATTRIBUTE:
         m_blackBullParam->m_motionAttribute = static_cast<const EnemyMotionAttribute *>(payload);
         break;
     }

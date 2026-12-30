@@ -18,6 +18,7 @@
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"
 #include "Game/MotionControl.h"
+#include "Game/MotionEventId.h"
 #include "Game/ResourceManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
@@ -157,20 +158,20 @@ void TurnOverTask::UpdateBody(float dt) {
                 }
             }
 
-            /* stMtnGetEventData copies the data of the motion's events 0x5001 and 0x5000 into these
-             * buffers; their first words are a sound id and the number passed to the particle
-             * control's Play. The two-word size is inferred from the 8-byte stack slots that the
-             * original gives each buffer. */
+            /* stMtnGetEventData copies the data of MOTION_EVENT_SOUND_FRAME and
+             * MOTION_EVENT_ATTRIBUTE into these buffers; their first words are a sound id and the
+             * number passed to the particle control's Play. The two-word size is inferred from the
+             * 8-byte stack slots that the original gives each buffer. */
             u32 sound[2];
 
-            if (stMtnGetEventData(motion.get(), 0, 0x5001, sound, 0) != 0) {
+            if (stMtnGetEventData(motion.get(), 0, MOTION_EVENT_SOUND_FRAME, sound, 0) != 0) {
                 AudioManager::Instance()->Play(sound[0], &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
 
             s32 emitterNum[2];
 
-            if (stMtnGetEventData(motion.get(), 0, 0x5000, emitterNum, 0) != 0) {
+            if (stMtnGetEventData(motion.get(), 0, MOTION_EVENT_ATTRIBUTE, emitterNum, 0) != 0) {
                 if (m_particleCtrl.get() != 0) {
                     m_particleCtrl->Play(emitterNum[0]);
                 }

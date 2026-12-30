@@ -319,15 +319,15 @@ Path Grind::FindSwitchRail(RelativeDirection *side) {
 
 void Grind::OnMotionEvent(MotionEventArgs &args) {
     switch (args.eventId) {
-    case 0xD003:
+    case MOTION_EVENT_FLIP_WINDOW:
         m_flags.Set(FLAG_FLIPPING);
         break;
-    case 0x5000:
+    case MOTION_EVENT_ATTRIBUTE:
         switch (*static_cast<int *>(args.payload)) {
-        case 1:
+        case MOTION_ATTRIBUTE_ACTION:
             m_flags.Set(FLAG_BLOW_ENDED);
             break;
-        case 3:
+        case MOTION_ATTRIBUTE_RELEASE_OBJECT:
             m_flags.Set(FLAG_RELEASE_OBJECT);
             break;
         }

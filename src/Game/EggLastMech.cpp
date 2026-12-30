@@ -440,7 +440,7 @@ void EggLastMech::ApplyDamage(AttackCallbackParam &param) {
  * launch frame by index. The start sound requires a live effect controller. */
 void EggLastMech::OnMotionEvent(EnemyMotionEventArg &event) {
     switch (event.eventId) {
-    case EnemyMotionEventArg::MOTION_ATTRIBUTE: {
+    case MOTION_EVENT_ATTRIBUTE: {
         const EnemyMotionAttribute *attribute =
             static_cast<const EnemyMotionAttribute *>(event.payload);
         if (attribute != 0) {
@@ -463,8 +463,8 @@ void EggLastMech::OnMotionEvent(EnemyMotionEventArg &event) {
         }
         break;
     }
-    case EnemyMotionEventArg::DISPLAY_FRAME:
-    case EnemyMotionEventArg::DISPLAY_WINDOW: {
+    case MOTION_EVENT_DISPLAY_FRAME:
+    case MOTION_EVENT_DISPLAY_WINDOW: {
         const EnemyDisplayEvent *display = static_cast<const EnemyDisplayEvent *>(event.payload);
         if (display != 0) {
             switch (display->id) {

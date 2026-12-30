@@ -782,7 +782,7 @@ void BlackDoomCtrlUnit_Boomerang::OnHitBefore(AttackCallbackParam &param) {
 
 void BlackDoomCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload) {
     switch (id) {
-    case EnemyMotionEventArg::SOUND_FRAME:
+    case MOTION_EVENT_SOUND_FRAME:
         switch (static_cast<const EnemySoundEvent *>(payload)->number) {
         case 0x3B:
             AudioManager::Instance()->Play(
@@ -792,7 +792,7 @@ void BlackDoomCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload
             break;
         }
         break;
-    case EnemyMotionEventArg::MOTION_ATTRIBUTE:
+    case MOTION_EVENT_ATTRIBUTE:
         m_blackDoomParam->m_motionAttribute = static_cast<const EnemyMotionAttribute *>(payload);
         break;
     }

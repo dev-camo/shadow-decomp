@@ -236,8 +236,8 @@ struct HeavyDogVarParam : public BossVarParam {
      * BlackDoomVarParam); nothing reads it, and no code stores HeavyDogCtrlUnit::MODE_GET_ATK in
      * m_nextMode to enter GET_ATK. */
     /* 0x1D0 */ s32 m_comboHits;
-    /* Payload of motion event 0x5000, stored by HeavyDogCtrlUnit_CheckMotionAttribute's handler
-     * (0x8024A590) like EggMecaVarParam::m_motionAttribute. */
+    /* The payload of MOTION_EVENT_ATTRIBUTE, stored by HeavyDogCtrlUnit_CheckMotionAttribute's
+     * handler (0x8024A590) like EggMecaVarParam::m_motionAttribute. */
     /* 0x1D4 */ const EnemyMotionAttribute *m_motionAttribute;
 };
 CHECK_SIZEOF(HeavyDogVarParam, 0x1D8);

@@ -633,7 +633,7 @@ void BkChaos::UpdateDisplay(float dt) {
  * A nonpositive m_bodyScale suppresses both. */
 void BkChaos::OnMotionEvent(EnemyMotionEventArg &event) {
     EnemyDispCommon::OnMotionEvent(event);
-    if (m_bodyScale > 0.0f && event.eventId == EnemyMotionEventArg::ATTACK_WINDOW) {
+    if (m_bodyScale > 0.0f && event.eventId == MOTION_EVENT_ATTACK_WINDOW) {
         const EnemyAttackWindow *attack = static_cast<const EnemyAttackWindow *>(event.payload);
         Vector3 first(GetMatrixTranslation(*GetNodeMatrix(0x177A)));
         Vector3 second(GetMatrixTranslation(*GetNodeMatrix(0x1784)));

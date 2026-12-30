@@ -63,9 +63,9 @@ void Throw::Update(float) {
 
 void Throw::OnMotionEvent(MotionEventArgs &event) {
     switch (event.eventId) {
-    case 0x5000:
+    case MOTION_EVENT_ATTRIBUTE:
         switch (*static_cast<const int *>(event.payload)) {
-        case 3:
+        case MOTION_ATTRIBUTE_RELEASE_OBJECT:
             m_flags.Set(FLAG_RELEASE_OBJECT);
             break;
         }

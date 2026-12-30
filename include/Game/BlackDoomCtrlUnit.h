@@ -198,8 +198,8 @@ class BlackDoomCtrlUnit_CheckMotionAttribute : public BlackDoomCtrlUnit,
     virtual bool Update(float arg) {
         return BossCtrlUnit_CheckMotionAttribute::Update(arg);
     }
-    /* Plays SE_ZG059_THEEND at the boss for event 0x5001 with payload 0x3B, and keeps the payload
-     * of event 0x5000 in BlackDoomVarParam::m_motionAttribute. */
+    /* Plays SE_ZG059_THEEND at the boss for MOTION_EVENT_SOUND_FRAME with the number 0x3B, and
+     * keeps the payload of MOTION_EVENT_ATTRIBUTE in BlackDoomVarParam::m_motionAttribute. */
     virtual void OnMotionEvent(u16 id, void *payload);
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit_CheckMotionAttribute, 0x24);
@@ -254,9 +254,9 @@ class BlackDoomCtrlUnit_AlterEgo : public BlackDoomCtrlUnit {
      * BlackDoomModeCtrlUnit_ATK_DISK). */
     void UpdateDiskHands();
     /* Places the motion at the slot's position and angle, advances it at the game speed, updates
-     * m_motionBinding and keeps the payload of event 0x5000 in m_motionAttribute (behaviour from
-     * its body; name inferred). Update passes its frame time, which this function does not read
-     * (the parameter is kept for the call sites, which load it into f1). */
+     * m_motionBinding and keeps the payload of MOTION_EVENT_ATTRIBUTE in m_motionAttribute
+     * (behaviour from its body; name inferred). Update passes its frame time, which this function
+     * does not read (the parameter is kept for the call sites, which load it into f1). */
     void UpdateMotion(float arg);
     /* Turns the slot's angle toward m_targetPosition of the variables by at most the boss's turn
      * speed (m_params.turnSpeed, in degrees) times arg (behaviour from its body; name
@@ -273,7 +273,7 @@ class BlackDoomCtrlUnit_AlterEgo : public BlackDoomCtrlUnit {
     /* Motion work returned by stMtnCreatePlayWork (name inferred). */
     /* 0x1C */ _stMtnPlayWork *m_playWork;
     /* 0x20 */ MotionBinding *m_motionBinding;
-    /* The payload of the last motion event 0x5000 (UpdateMotion; name inferred). */
+    /* The payload of the last MOTION_EVENT_ATTRIBUTE (UpdateMotion; name inferred). */
     /* 0x24 */ const EnemyMotionAttribute *m_motionAttribute;
     /* 0x28 */ Vector3 m_points[5];
     /* 0x64 */ boost::weak_ptr<Effect::System::EffectElement> m_effects[5];

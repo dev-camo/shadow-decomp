@@ -120,12 +120,12 @@ void GroundAttack::Update(float dt) {
 
 void GroundAttack::OnMotionEvent(MotionEventArgs &event) {
     switch (event.eventId) {
-    case 0x5000:
+    case MOTION_EVENT_ATTRIBUTE:
         switch (*static_cast<const int *>(event.payload)) {
-        case 1:
+        case MOTION_ATTRIBUTE_ACTION:
             m_flags.Set(FLAG_BLOW_ENDED);
             break;
-        case 5:
+        case MOTION_ATTRIBUTE_LANDING:
             m_flags.Set(FLAG_LAND);
             break;
         }

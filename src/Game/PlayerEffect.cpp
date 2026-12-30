@@ -405,7 +405,7 @@ class EffectImpl {
     void StopChaosControl();
     void StartSlow(Effect *effect);
     void StopSlow();
-    void PlayStepEffect(int type);
+    void PlayStepEffect(int attribute);
     void CreateContactEffect(int kind, const Vector3 *position, const Vector3 *normal);
     void ShowRangeEffect(const int *index);
 
@@ -1348,16 +1348,16 @@ void EffectImpl::StopSlow() {
     }
 }
 
-void EffectImpl::PlayStepEffect(int type) {
+void EffectImpl::PlayStepEffect(int attribute) {
     if (m_player->m_status.Test(PlayerStatus::OnGround) && !m_player->IsHidden()) {
         GroundRecord *record = m_player->m_ground;
         int sound = -1;
-        switch (type) {
-        case 4:
-        case 5:
+        switch (attribute) {
+        case MOTION_ATTRIBUTE_STEP:
+        case MOTION_ATTRIBUTE_LANDING:
             sound = s_effects[record->kind].stepSound;
             break;
-        case 6:
+        case MOTION_ATTRIBUTE_SKATING_STEP:
             sound = SE_SD01_SKATING;
             break;
         }
@@ -1481,8 +1481,8 @@ void Effect::StopSlow() {
     m_impl->StopSlow();
 }
 
-void Effect::PlayStepEffect(int type) {
-    m_impl->PlayStepEffect(type);
+void Effect::PlayStepEffect(int attribute) {
+    m_impl->PlayStepEffect(attribute);
 }
 
 void Effect::CreateContactEffect(int kind, const Vector3 *position, const Vector3 *normal) {

@@ -225,8 +225,8 @@ void PlayerMotion::StartMotionPair() {
 
 } // namespace Player
 
-/* What motion event 0xD000 says about an attack, as far as it is known (names inferred). The PS2
- * release (SLUS-21261) reads each of the first two members as one byte. */
+/* What MOTION_EVENT_ATTACK_WINDOW says about an attack, as far as it is known (names inferred). The
+ * PS2 release (SLUS-21261) reads each of the first two members as one byte. */
 struct AttackEventPayload {
     /* 0x0 */ Player::Attack::Part part;
     /* 0x4 */ int field_0x4;
@@ -250,29 +250,29 @@ void PlayerMotion::DispatchMotionEvents() {
             m_owner->m_motionEventHandler(event);
         }
         switch (eventId) {
-        case 0x5000: { /* an attribute of the motion; 4, 5 and 6 are steps */
+        case MOTION_EVENT_ATTRIBUTE: {
             int attribute = *static_cast<int *>(payload);
             switch (attribute) {
-            case 4:
-            case 5:
-            case 6:
+            case MOTION_ATTRIBUTE_STEP:
+            case MOTION_ATTRIBUTE_LANDING:
+            case MOTION_ATTRIBUTE_SKATING_STEP:
                 m_owner->m_effect->PlayStepEffect(attribute);
                 break;
             }
             break;
         }
-        case 0x5001: { /* a sound */
+        case MOTION_EVENT_SOUND_FRAME: {
             int *args = static_cast<int *>(payload);
             m_owner->m_sound->PlayMotionSound(args[0], args[1]);
             break;
         }
-        case 0xD000: /* an attack with the body */
+        case MOTION_EVENT_ATTACK_WINDOW:
             attackEvent = static_cast<AttackEventPayload *>(payload);
             break;
-        case 0xD001: /* an attack with the weapon */
+        case MOTION_EVENT_WEAPON_ATTACK_WINDOW:
             weaponAttack = true;
             break;
-        case 0xD004: /* an effect at a hand or a foot */
+        case MOTION_EVENT_DISPLAY_WINDOW: /* an effect at a hand or a foot */
             m_owner->m_effect->ShowRangeEffect(static_cast<const int *>(payload));
             break;
         }

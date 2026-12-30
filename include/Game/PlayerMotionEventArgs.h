@@ -1,6 +1,7 @@
 #ifndef GAME_PLAYERMOTIONEVENTARGS_H
 #define GAME_PLAYERMOTIONEVENTARGS_H
 
+#include "Game/MotionEventId.h"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -45,10 +46,20 @@ CHECK_SIZEOF(CollisionEventCallback, 0xC);
 struct MotionEventArgs {
     MotionEventArgs(u16 id, void *data) : eventId(id), payload(data) {}
 
-    /* 0x0 */ u16 eventId;
+    /* 0x0 */ u16 eventId; /* MotionEventId */
     /* 0x4 */ void *payload;
 };
 CHECK_SIZEOF(MotionEventArgs, 0x8);
+
+/* What a motion of the player has come to: the int that the data of MOTION_EVENT_ATTRIBUTE starts
+ * with. The names are inferred from the motions that have these events and from the handlers. */
+enum MotionAttribute {
+    MOTION_ATTRIBUTE_ACTION = 1,         /* the hands have the object, or a blow is over */
+    MOTION_ATTRIBUTE_RELEASE_OBJECT = 3, /* the hands let go of the object that is thrown */
+    MOTION_ATTRIBUTE_STEP = 4,
+    MOTION_ATTRIBUTE_LANDING = 5,
+    MOTION_ATTRIBUTE_SKATING_STEP = 6
+};
 
 typedef boost::function1<void, MotionEventArgs &> MotionEventCallback;
 CHECK_SIZEOF(MotionEventCallback, 0xC);

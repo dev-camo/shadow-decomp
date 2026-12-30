@@ -297,9 +297,9 @@ void EggShadowAndroid::EndStatusUpdate(float dt) {
 
 void EggShadowAndroid::OnMotionEvent(EnemyMotionEventArg &event) {
     EnemyDispCommon::OnMotionEvent(event);
-    if (event.eventId == EnemyMotionEventArg::MOTION_ATTRIBUTE) {
+    if (event.eventId == MOTION_EVENT_ATTRIBUTE) {
         // Unlike EggLastMech's handler, this one does not test the payload for null: it assumes
-        // that the model's 0x5000 events carry one.
+        // that each MOTION_EVENT_ATTRIBUTE of the model carries one.
         const EnemyMotionAttribute *attribute =
             static_cast<const EnemyMotionAttribute *>(event.payload);
         if (attribute->kind == EnemyMotionAttribute::ATTACK) {

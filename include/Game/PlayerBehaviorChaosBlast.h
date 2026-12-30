@@ -23,7 +23,7 @@ class ChaosBlast : public Behavior {
         MODE_BLAST,
         MODE_END /* after the end of the motion */
     };
-    enum Flag { FLAG_CHARGED = 0 /* the motion event 0x5000 has come */ };
+    enum Flag { FLAG_CHARGED = 0 /* MOTION_EVENT_ATTRIBUTE has come */ };
 
     ChaosBlast(const boost::shared_ptr<PlayerBase> &player);
     virtual ~ChaosBlast();
@@ -50,7 +50,7 @@ class ChaosBlast : public Behavior {
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* The player's m_motionEventHandler: the motion event 0x5000 sets FLAG_CHARGED. */
+    /* The player's m_motionEventHandler: MOTION_EVENT_ATTRIBUTE sets FLAG_CHARGED. */
     void OnMotionEvent(MotionEventArgs &event);
 
     /* 0x1C */ int m_mode;       /* Mode */

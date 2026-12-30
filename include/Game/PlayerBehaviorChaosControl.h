@@ -38,7 +38,7 @@ class ChaosControl : public Behavior {
     enum Flag {
         FLAG_NO_CANCEL = 0, /* the player has touched ChaosControlCancelOff, see PlayerTouch */
         FLAG_CANCEL,        /* the player wants to stop, or the hero gauge is empty */
-        FLAG_CHARGED,       /* the motion event 0x5000 has come */
+        FLAG_CHARGED,       /* MOTION_EVENT_ATTRIBUTE has come */
         FLAG_SLOW_TIME      /* there is no path; Finalize starts the slow motion */
     };
 
@@ -79,7 +79,7 @@ class ChaosControl : public Behavior {
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* The player's m_motionEventHandler: the motion event 0x5000 sets FLAG_CHARGED. */
+    /* The player's m_motionEventHandler: MOTION_EVENT_ATTRIBUTE sets FLAG_CHARGED. */
     void OnMotionEvent(MotionEventArgs &event);
     /* Takes the player's position and rotation from its place on the path. */
     void UpdateTransform(float dt);

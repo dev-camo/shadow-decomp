@@ -216,7 +216,8 @@ class HeavyDogCtrlUnit_CheckMotionAttribute : public HeavyDogCtrlUnit,
     virtual bool Update(float arg) {
         return BossCtrlUnit_CheckMotionAttribute::Update(arg);
     }
-    /* Stores the payload of event 0x5000 at HeavyDogVarParam::m_motionAttribute (0x8024A590). */
+    /* Stores the payload of MOTION_EVENT_ATTRIBUTE at HeavyDogVarParam::m_motionAttribute
+     * (0x8024A590). */
     virtual void OnMotionEvent(u16 id, void *payload);
 };
 CHECK_SIZEOF(HeavyDogCtrlUnit_CheckMotionAttribute, 0x24);

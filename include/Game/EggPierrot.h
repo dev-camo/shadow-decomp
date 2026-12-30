@@ -257,8 +257,8 @@ class EggPierrot : public EnemyWalkerCommon {
     /* Set each update from m_boundary.IsInMoveRange (whether the target is within the
      * moveRange circle, not IsInBoundary's search cylinder; name inferred). */
     /* 0x2A4 */ bool m_isTargetInMoveRange;
-    /* Set during BakudanAttack to allow motion event 0x5000 kind 2 to throw a bomb (name
-     * inferred). */
+    /* Set during BakudanAttack to allow a MOTION_EVENT_ATTRIBUTE of the kind ATTACK to throw a bomb
+     * (name inferred). */
     /* 0x2A5 */ bool m_canThrowBomb;
     /* 0x2A8 */ boost::shared_ptr<BakudanManager> m_bakudan;
     /* 0x2B0 */ boost::shared_ptr<PierrotBall> m_ball;

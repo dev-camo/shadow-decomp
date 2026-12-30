@@ -876,9 +876,9 @@ bool HeavyDogCtrlUnit_CheckLauncherNum::Update(float arg) {
 
 void HeavyDogCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload) {
     switch (id) {
-    case EnemyMotionEventArg::SOUND_FRAME:
+    case MOTION_EVENT_SOUND_FRAME:
         break;
-    case EnemyMotionEventArg::MOTION_ATTRIBUTE:
+    case MOTION_EVENT_ATTRIBUTE:
         m_heavyDogParam->m_motionAttribute = static_cast<const EnemyMotionAttribute *>(payload);
         break;
     }

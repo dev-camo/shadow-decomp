@@ -268,8 +268,8 @@ void EnemyDispCommon::SetRootMotionEnabled(bool enabled) {
 /* SetupDisplay installs this callback. The display events pass their payload directly
  * to the enemy's handler. Other motion events are up to the overrides. */
 void EnemyDispCommon::OnMotionEvent(EnemyMotionEventArg &event) {
-    if ((event.eventId == EnemyMotionEventArg::DISPLAY_FRAME ||
-         event.eventId == EnemyMotionEventArg::DISPLAY_WINDOW) &&
+    if ((event.eventId == MOTION_EVENT_DISPLAY_FRAME ||
+         event.eventId == MOTION_EVENT_DISPLAY_WINDOW) &&
         event.payload != 0) {
         OnDisplayEvent(static_cast<EnemyDisplayEvent *>(event.payload));
     }

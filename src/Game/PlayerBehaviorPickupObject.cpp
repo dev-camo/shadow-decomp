@@ -114,9 +114,9 @@ void PickupObject::Update(float) {
 
 void PickupObject::OnMotionEvent(MotionEventArgs &event) {
     switch (event.eventId) {
-    case 0x5000:
+    case MOTION_EVENT_ATTRIBUTE:
         switch (*static_cast<const int *>(event.payload)) {
-        case 1:
+        case MOTION_ATTRIBUTE_ACTION:
             m_flags.Set(FLAG_GRAB);
             break;
         }

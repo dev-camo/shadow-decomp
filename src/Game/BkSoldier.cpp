@@ -514,13 +514,13 @@ void BkSoldierBase::UpdateDisplay(float dt) {
 void BkSoldierBase::OnMotionEvent(EnemyMotionEventArg &event) {
     EnemyDispCommon::OnMotionEvent(event);
     EnemyWeapon *weapon = m_weapon;
-    if (weapon != 0 && event.eventId == EnemyMotionEventArg::MOTION_ATTRIBUTE) {
+    if (weapon != 0 && event.eventId == MOTION_EVENT_ATTRIBUTE) {
         if (static_cast<const EnemyMotionAttribute *>(event.payload)->kind ==
             EnemyMotionAttribute::ATTACK) {
             weapon->m_aimAtPlayer = false;
             weapon->Shoot();
         }
-    } else if (weapon != 0 && event.eventId == EnemyMotionEventArg::ATTACK_WINDOW) {
+    } else if (weapon != 0 && event.eventId == MOTION_EVENT_ATTACK_WINDOW) {
         if (static_cast<const EnemyAttackWindow *>(event.payload)->id == 0) {
             m_stickAttackRequested = true;
         }

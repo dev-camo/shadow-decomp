@@ -251,10 +251,10 @@ void Body::HandleMotionEvents() {
         /* A null control continues with the same player's next event. */
         control = 0;
         switch (eventId) {
-        case EnemyMotionEventArg::ATTACK_WINDOW:
+        case MOTION_EVENT_ATTACK_WINDOW:
             group = static_cast<const EnemyAttackWindow *>(payload)->group;
             break;
-        case EnemyMotionEventArg::DISPLAY_FRAME:
+        case MOTION_EVENT_DISPLAY_FRAME:
             switch (static_cast<const EnemyDisplayEvent *>(payload)->id) {
             case EnemyDisplayEvent::DIABLON_DAMAGE:
                 AudioManager::Instance()->Play(SE_ZE065_DAMAGE2, &m_diablon->m_position, 0,

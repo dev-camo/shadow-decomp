@@ -1,6 +1,7 @@
 #ifndef GAME_ENEMYMOTIONEVENTARG_H
 #define GAME_ENEMYMOTIONEVENTARG_H
 
+#include "Game/MotionEventId.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -13,28 +14,16 @@
  * follow this copy on the stack before the saved registers. The size check covers
  * the known fields only. Their names follow Player::MotionEventArgs. */
 struct EnemyMotionEventArg {
-    /* A frame event fires as playback crosses its frame. A window fires on each
-     * update from its start through its end, inclusive. The dash and hover clips
-     * use -1 for the end of the motion. Event names are inferred. */
-    enum Id {
-        MOTION_ATTRIBUTE = 0x5000,
-        SOUND_FRAME = 0x5001,
-        DISPLAY_FRAME = 0x5003,
-        ATTACK_WINDOW = 0xD000,
-        DISPLAY_WINDOW = 0xD004
-    };
-
     EnemyMotionEventArg(u16 id, void *data) : eventId(id), payload(data) {}
 
-    /* 0x0 */ u16 eventId;
+    /* 0x0 */ u16 eventId; /* MotionEventId */
     /* 0x4 */ void *payload;
 };
 CHECK_SIZEOF(EnemyMotionEventArg, 0x8);
 
-/* MOTION_ATTRIBUTE in the enemy motion files (names inferred). The parameter
- * depends on the handler. During an attack, GunBigfoot checks the weapon type
- * and EggLastMech selects a launch point. Kind 1 lights a point for Black Doom
- * but creates a shock wave for Egg Mecha. */
+/* MOTION_EVENT_ATTRIBUTE in the enemy motion files (names inferred). The parameter depends on the
+ * handler. During an attack, GunBigfoot checks the weapon type and EggLastMech selects a launch
+ * point. Kind 1 lights a point for Black Doom but creates a shock wave for Egg Mecha. */
 struct EnemyMotionAttribute {
     enum Kind { ATTACK = 2 };
 
@@ -43,28 +32,28 @@ struct EnemyMotionAttribute {
 };
 CHECK_SIZEOF(EnemyMotionAttribute, 0x8);
 
-/* SOUND_FRAME carries a number local to the boss (names inferred). For example,
- * 46 plays a voice for Black Bull and a footstep for Egg Mecha. The handlers
- * read only this word of the eight-byte record. */
+/* MOTION_EVENT_SOUND_FRAME carries a number local to the boss (names inferred). For example, 46
+ * plays a voice for Black Bull and a footstep for Egg Mecha. The handlers read only this word of
+ * the eight-byte record. */
 struct EnemySoundEvent {
     /* 0x0 */ s32 number;
 };
 CHECK_SIZEOF(EnemySoundEvent, 0x4);
 
-/* The first two words of ATTACK_WINDOW (names inferred). Diablon selects a
- * group of colliders. BkChaos passes the second word to EnemyAttack as the
- * attack ID. The size check covers just this prefix of the 16-byte payload. */
+/* The first two words of MOTION_EVENT_ATTACK_WINDOW (names inferred). Diablon selects a group of
+ * colliders. BkChaos passes the second word to EnemyAttack as the attack ID. The size check covers
+ * just this prefix of the 16-byte payload. */
 struct EnemyAttackWindow {
     /* 0x0 */ s32 group;
     /* 0x4 */ s32 id;
 };
 CHECK_SIZEOF(EnemyAttackWindow, 0x8);
 
-/* DISPLAY_FRAME and DISPLAY_WINDOW have two words in the enemy motion files.
- * The handlers read only the first. The second is always zero in these files.
- * The names are inferred from the clips and the handlers. Only the handlers
- * identify the soldier's stumble and GunRobot's footstep. Black Bull has a
- * window with ID 0 but ignores it. The size check covers the first word. */
+/* MOTION_EVENT_DISPLAY_FRAME and MOTION_EVENT_DISPLAY_WINDOW have two words in the enemy motion
+ * files. The handlers read only the first. The second is always zero in these files. The names are
+ * inferred from the clips and the handlers. Only the handlers identify the soldier's stumble and
+ * GunRobot's footstep. Black Bull has a window with ID 0 but ignores it. The size check covers the
+ * first word. */
 struct EnemyDisplayEvent {
     enum Id {
         GUN_SOLDIER_STUMBLE = 0,
