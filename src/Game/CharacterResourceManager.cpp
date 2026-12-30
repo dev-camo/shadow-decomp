@@ -165,7 +165,7 @@ void CharacterResourceManager::UnloadAll() {
 }
 
 /* Precondition: character must be one of the enumerators. */
-CharacterResourceManager::Kind CharacterResourceManager::GetKind(UnkCharacterId character) {
+CharacterResourceManager::Kind CharacterResourceManager::GetKind(CharacterId character) {
     return s_characterToKind[character];
 }
 

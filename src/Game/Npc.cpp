@@ -84,7 +84,7 @@ bool NpcImpl::CanMeet(const boost::shared_ptr<PlayerBase> &self,
     return true;
 }
 
-Npc::Npc(Category category, UnkCharacterId character, const char *name, Mission::Type::Id type)
+Npc::Npc(Category category, CharacterId character, const char *name, Mission::Type::Id type)
     : PlayerBase(category, character, name), m_impl(new NpcImpl(type)) {}
 
 Npc::~Npc() {}

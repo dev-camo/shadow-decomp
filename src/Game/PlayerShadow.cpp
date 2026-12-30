@@ -46,15 +46,14 @@ const float s_radius = MetersToUnits(0.5f);
 
 namespace Player {
 
-boost::shared_ptr<Player> PlayerShadow::Create(UnkCharacterId character) {
+boost::shared_ptr<Player> PlayerShadow::Create(CharacterId character) {
     boost::shared_ptr<Player> player = boost::shared_ptr<Player>(new PlayerShadow(character));
     player->m_self = player;
     player->Initialize();
     return player;
 }
 
-PlayerShadow::PlayerShadow(UnkCharacterId character)
-    : Player(character, GetCharacterName(character)) {
+PlayerShadow::PlayerShadow(CharacterId character) : Player(character, GetCharacterName(character)) {
     Shadow::AddRefResources(character);
     SetRadius(s_radius);
     m_frameTime = &g_gameState.frameTime.play;
@@ -205,19 +204,19 @@ void PlayerShadow::Initialize() {
 
 namespace Shadow {
 
-void AddRefResources(UnkCharacterId character) {
+void AddRefResources(CharacterId character) {
     CharacterResourceManagerSingleton::Instance()->AddRef(CharacterResourceManager::KIND_SHADOW);
     CharacterResourceManagerSingleton::Instance()->AddRef(
         CharacterResourceManagerSingleton::Instance()->GetKind(character));
 }
 
-void ReleaseResources(UnkCharacterId character) {
+void ReleaseResources(CharacterId character) {
     CharacterResourceManagerSingleton::Instance()->Release(CharacterResourceManager::KIND_SHADOW);
     CharacterResourceManagerSingleton::Instance()->Release(
         CharacterResourceManagerSingleton::Instance()->GetKind(character));
 }
 
-void Spawn(UnkCharacterId character, int user, int) {
+void Spawn(CharacterId character, int user, int) {
     boost::shared_ptr<Player> player = PlayerShadow::Create(character);
     player->SetUserID(user);
     player->GetInput()->SetUser(user);

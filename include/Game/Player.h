@@ -18,7 +18,7 @@ namespace Player {
  * members and of SetPlayerId are inferred. */
 class Player : public PlayerBase {
   public:
-    Player(UnkCharacterId charId, const char *name);
+    Player(CharacterId charId, const char *name);
     virtual ~Player();
     virtual bool IsPlayerOrNpc();
     virtual bool CanGetItem();

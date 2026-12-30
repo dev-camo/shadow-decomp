@@ -9,7 +9,7 @@
 #include "Game/EventMovieManager.h"
 #include "Game/GameState.h"
 #include "Game/StageInfoTable.h"
-#include "Game/UnkCharacterId.h"
+#include "Game/CharacterId.h"
 #include "Game/SaveData.h"
 
 static const EventMovie s_eventMovieBit0 = {1001, 0};
@@ -295,7 +295,7 @@ static StageMovies s_stageMovies[65] = {
 // clang-format on
 
 /* The goal events (GetGoalEventId): a row for each character that Shadow meets at the goal
- * (UnkCharacterId, CHARACTER_NONE to CHARACTER_DOOMS_EYE) and a column for each Chaos Emerald
+ * (CharacterId, CHARACTER_NONE to CHARACTER_DOOMS_EYE) and a column for each Chaos Emerald
  * (ChaosEmerald::Id); 0 where there is none. The archives of the events have the models of that
  * character and that emerald. */
 static s32 s_goalEvents[13][8] = {

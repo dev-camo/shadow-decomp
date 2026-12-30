@@ -52,7 +52,7 @@ class EventMovieManager : public Sonicteam::System::Singleton<EventMovieManager>
     /* Sets the kind of every entry in m_entries to kind (USA (GUPE8P) 0x8025D38C). */
     void SetAllKinds(EventMovieKind kind);
     /* Returns the number of the event that plays at the goal of the current stage: the one that
-     * shows Shadow with this character (UnkCharacterId; every value but CHARACTER_SONIC to
+     * shows Shadow with this character (CharacterId; every value but CHARACTER_SONIC to
      * CHARACTER_DOOMS_EYE means Shadow alone) and the stage's Chaos Emerald, or event 900 when
      * there is no such event. The stages for two players and the last boss have events of their
      * own. Returns 0 when the stage has no record. (USA (GUPE8P) 0x8025D2C4.) */

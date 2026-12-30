@@ -44,7 +44,7 @@ class NpcManager : public Sonicteam::System::Singleton<NpcManager> {
     /* Returns the character of the NPC that accompanies the player on the selected mission, 0 if
      * there is none. */
     int GetActiveCharacter();
-    /* Returns the NPC that is this character (UnkCharacterId), or an empty pointer if there is
+    /* Returns the NPC that is this character (CharacterId), or an empty pointer if there is
      * none. */
     boost::weak_ptr<CharInfo> GetNpc(int character);
     /* Shows the NPCs of a mission if they have met the player, and hides the others. The mission

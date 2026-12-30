@@ -6,7 +6,7 @@
 #include "Game/TGameInfomation.h"
 #include "Game/EventControl.h"
 #include "Game/TPjsEventActionManager.h"
-#include "Game/UnkCharacterId.h"
+#include "Game/CharacterId.h"
 #include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/Fade.h"

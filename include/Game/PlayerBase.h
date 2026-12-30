@@ -10,7 +10,7 @@
 #include "Game/PlayerStatus.h"
 #include "Game/PlayerTargetBase.h"
 #include "Game/BitSet.h"
-#include "Game/UnkCharacterId.h"
+#include "Game/CharacterId.h"
 #include "Game/Geometry.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
@@ -94,7 +94,7 @@ class PlayerObject : public CharInfo {
     /* Returns the character (name inferred). The original has one copy, at 0x8008769C in USA
      * (GUPE8P), with four callers: 0x80087278, 0x80087DF0 and the constructors of
      * Player::ExternalOption and Player::InternalOption (0x800AB4F4 and 0x800AB6B4). */
-    UnkCharacterId GetCharacter() const {
+    CharacterId GetCharacter() const {
         return m_character;
     }
     /* Stores the character (name inferred).
@@ -104,13 +104,13 @@ class PlayerObject : public CharInfo {
      * compiler does only for the arguments of an inline call that is a whole statement; a plain
      * member store expands both in place (each constructor 0x98 bytes against 0x9C). Revisit when
      * the original accessor is identified. */
-    void SetCharacter(UnkCharacterId character) {
+    void SetCharacter(CharacterId character) {
         m_character = character;
     }
 
     /* PlayerBase's constructor stores its second argument here (name inferred: it indexes the
      * character table and other tables of 20 entries). */
-    /* 0x64 */ UnkCharacterId m_character;
+    /* 0x64 */ CharacterId m_character;
 };
 CHECK_SIZEOF(PlayerObject, 0x68);
 
@@ -126,7 +126,7 @@ CHECK_SIZEOF(PlayerObject, 0x68);
  * CharInfo slots and adds the nine slots from Initialize to IsDamageFatal. */
 class PlayerBase : public PlayerObject {
   public:
-    PlayerBase(Category category, UnkCharacterId character, const char *name);
+    PlayerBase(Category category, CharacterId character, const char *name);
     virtual ~PlayerBase();
     /* 0x800798E8: as in CharInfo, then passes userID on to the options. */
     virtual void SetUserID(int userID);

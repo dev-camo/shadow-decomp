@@ -7,7 +7,7 @@
 
 namespace Player {
 
-Player::Player(UnkCharacterId charId, const char *name)
+Player::Player(CharacterId charId, const char *name)
     : PlayerBase(CATEGORY_PLAYER, charId, name), m_heldObject(), m_playerId(-1) {}
 
 Player::~Player() {}
