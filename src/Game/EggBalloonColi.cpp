@@ -1,18 +1,16 @@
 /* The E_B_COLI gadget: a CommandCollision whose callback sends a command to the character info of
  * the EGG_BALLOON gadget's controller, as BKTankColi.cpp does for the BK_TANK gadget's. The file
  * also holds the only copies of GadgetCommand::AttackStartCommand's and AttackEndCommand's inline
- * functions and vtables (see GadgetCommand.h) and defines the Jungle stage's callbacks. File name
- * inferred from the gadget's name. Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first). */
+ * functions and vtables (see GadgetCommand.h). File name inferred from the gadget's name.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
 #include "Game/CharInfo.h"
 #include "Game/CharInfoTable.h"
 #include "Game/CommandCollision.h"
-#include "Game/EggBalloon.h"
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/CharCommonCommand.h"
-#include "Game/StageInfoTable.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -204,29 +202,3 @@ GadgetTypeInfo g_eggBalloonColiGadgetTypeInfo = {
     10,
     s_paramInfo,
 };
-
-/* The four callbacks of the "Jungle" stage's record (names and return type inferred, matching
- * BASwitch::OnStage*). */
-namespace EggBalloon {
-
-bool OnStageInitialize() {
-    CreateController();
-    return true;
-}
-
-bool OnStageResume() {
-    ResumeController();
-    return true;
-}
-
-bool OnStageStartOver() {
-    RestartController();
-    return true;
-}
-
-bool OnStageFinish() {
-    DestroyController();
-    return true;
-}
-
-} // namespace EggBalloon
