@@ -12,8 +12,8 @@
 #include "Game/fn_80411714_resource_groups.h"
 #include "Game/Geometry.h"
 #include "Game/MotionRange.h"
-#include "Game/fn_8042_byte_order.h"
-#include "Game/fn_8042_name_registry.h"
+#include "Game/MotionAram.h"
+#include "Game/MotionByteOrder.h"
 #include <cmath>
 
 static ResourceGroup *s_groupHead;

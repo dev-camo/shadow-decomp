@@ -329,7 +329,8 @@ cflags_guarded = (
 
 # Matching workaround: the cflags_library counterpart of cflags_guarded. The matrix functions index
 # each row on its own in portable builds. The control of motions saves all ratios before it
-# overrides any of them, and gives its blended values a start value.
+# overrides any of them, and gives its blended values a start value. The reversal of 32-bit values
+# copies bytes.
 cflags_library_guarded = (
     cflags_library if config.non_matching else [*cflags_library, "-DSHADOW_MATCHING"]
 )
@@ -343,7 +344,7 @@ cflags_library_guarded = (
 # The GameCube effect writer clears the padding byte at the end of its configuration header.
 # The delta morph pipeline packs only morphed streams into the portable vertex buffer.
 # The line reader uses memmove for overlapping ranges in portable builds.
-# Byte reversal and half-float conversion use byte copies in portable builds.
+# The half-float conversion uses byte copies in portable builds.
 # The packer of single pixels stores 0 for the raster formats that it does not support.
 # Revisit if a common form reproduces the original bytes.
 cflags_game_guarded = (
@@ -2039,8 +2040,8 @@ config.libs = [
             # The library code at 0x80410630-0x8042166C is built with one flag set (-O4,s,
             # -use_lmw_stmw on, -str reuse,readonly, -inline auto,level=1), taken as the
             # library's own build settings rather than per-unit workarounds. The files with
-            # cflags_library, the resource groups, the quaternions and the byte reversal also defer
-            # inlining. Game/fn_804110EC.c omits the set: its object is identical with or without it.
+            # cflags_library, the resource groups and the quaternions also defer inlining.
+            # Game/fn_804110EC.c omits the set: its object is identical with or without it.
             Object(Matching, "Game/Bone.cpp", cflags=cflags_library),
             # Replaceable memory functions of the library code at 0x80410630-0x8042166C.
             Object(Matching, "Game/fn_804110EC.c", extra_cflags=["-Cpp_exceptions on"]),
@@ -2098,34 +2099,8 @@ config.libs = [
             ),
             Object(Matching, "Game/MotionLib.cpp", cflags=cflags_library),
             Object(Matching, "Game/StrIDTable.cpp", cflags=cflags_library),
-            # Matching workaround: the 32-bit reversal calls the 16-bit one twice in place.
-            # Without deferred inlining both bodies match but are emitted in the opposite
-            # order. Defining the 32-bit routine first leaves both calls out of line. Portable
-            # builds copy bytes to avoid aliasing the caller's fields. Revisit when the
-            # library's inlining settings or a matching byte-copy form are known.
-            Object(
-                Matching,
-                "Game/fn_804210E4.c",
-                cflags=cflags_game_guarded,
-                extra_cflags=[
-                    "-Cpp_exceptions on",
-                    "-O4,s",
-                    "-use_lmw_stmw on",
-                    "-str reuse,readonly",
-                    "-inline auto,level=1,deferred",
-                ],
-            ),
-            Object(
-                Matching,
-                "Game/fn_804211CC.c",
-                extra_cflags=[
-                    "-Cpp_exceptions on",
-                    "-O4,s",
-                    "-use_lmw_stmw on",
-                    "-str reuse,readonly",
-                    "-inline auto,level=1",
-                ],
-            ),
+            Object(Matching, "Game/MotionByteOrder.cpp", cflags=cflags_library_guarded),
+            Object(Matching, "Game/MotionAram.cpp", cflags=cflags_library),
             Object(Matching, "Game/EffectObject.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectArranger.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectParticle.cpp", cflags=cflags_effect_guarded),

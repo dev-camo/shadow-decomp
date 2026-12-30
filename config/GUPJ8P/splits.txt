@@ -8818,16 +8818,17 @@ Game/StrIDTable.cpp:
 	extabindex  start:0x800081E0 end:0x80008228
 	.text       start:0x804212B4 end:0x80421724
 
-Game/fn_804210E4.c:
+Game/MotionByteOrder.cpp:
 	extab       start:0x8000604C end:0x80006054
 	extabindex  start:0x80008228 end:0x80008234
-	.text       start:0x80421724 end:0x8042180C
+	.text       start:0x80421724 end:0x80421824
+	.sbss       start:0x805F19F8 end:0x805F1A00
 
-Game/fn_804211CC.c:
+Game/MotionAram.cpp:
 	extab       start:0x80006054 end:0x8000608C
 	extabindex  start:0x80008234 end:0x80008288
-	.text       start:0x8042180C end:0x80421CAC
-	.sbss       start:0x805F19F8 end:0x805F1A10
+	.text       start:0x80421824 end:0x80421CAC
+	.sbss       start:0x805F1A00 end:0x805F1A10
 
 Game/EffectObject.cpp:
 	extab       start:0x8000608C end:0x800061D8
