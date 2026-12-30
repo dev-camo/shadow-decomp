@@ -1,12 +1,25 @@
 /* Container reward-spawn helpers SpawnContainerContents and SpawnSecretWeapons (USA (GUPE8P)
- * 0x8033E828..0x8033ED10; names inferred; SpawnSecretWeapons is confirmed cdecl, free or static
- * member function, in the North American Xbox release at 0x1917B0): SpawnContainerContents creates
- * what select says a container holds; SpawnSecretWeapons checks save flags and invokes
- * SpawnScatteringWeapon for each unlocked special weapon (incrementing the dispatch count after
- * each call even if task allocation or item creation inside SpawnScatteringWeapon fails), falling
- * back to a single SpawnScatteringWeapon call with fallbackWeapon only when no unlocked-item calls
- * to SpawnScatteringWeapon were made (save == 0 or no unlock flag group matched). Definitions are
- * in reverse address order (deferred inlining emits functions last-defined first).
+ * 0x8033E828..0x8033ED10, Japan (GUPJ8P) 0x8033EDD8..0x8033F2C0, PAL (GUPP8P)
+ * 0x8033F604..0x8033FAEC; file name ContainerItem.cpp and function names inferred;
+ * SpawnSecretWeapons is confirmed cdecl, free or static member function, in the North American
+ * Xbox release at 0x1917B0): SpawnContainerContents creates what select says a container holds;
+ * SpawnSecretWeapons checks save flags and invokes SpawnScatteringWeapon for each unlocked special
+ * weapon (incrementing the dispatch count after each call even if task allocation or item creation
+ * inside SpawnScatteringWeapon fails), falling back to a single SpawnScatteringWeapon call with
+ * fallbackWeapon only when no unlocked-item calls to SpawnScatteringWeapon were made (save == 0 or
+ * no unlock flag group matched). Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first).
+ *
+ * Translation-unit boundary and name evidence: in all three GameCube releases, .sdata2 repeats
+ * 0.0f, 1.0f and 10.0f after Game/fn_8033E644.cpp (SpawnContainerDebris), and ThrowVacuumBomb.cpp
+ * repeats 0.0f after this unit and owns its own .ctors entry. In the PS2 release (SLUS-21261),
+ * SpawnContainerDebris (0x649B20) follows SpawnContainerContents (0x649560) and
+ * SpawnSecretWeapons (0x649710), whereas the GameCube releases place SpawnContainerDebris before
+ * them (USA 0x8033E644, 0x8033E828, 0x8033E9A0), consistent with separate translation units. In
+ * the North American Xbox release, this folder links alphabetically, placing SpawnSecretWeapons
+ * (0x1917B0..0x191A3A) and SpawnContainerContents (0x191A40..0x191C28) immediately between
+ * ContainerHard (last method 0x191700..0x1917A7) and ContainerSecret (starting at 0x191C30), so
+ * the original file name sorts between ContainerHard and ContainerSecret.
  *
  * Preconditions (unchecked in the bytes): in SpawnContainerContents, position must be non-null for
  * every value but SELECT_NONE and rotation for every value but SELECT_NONE and SELECT_RING; in
