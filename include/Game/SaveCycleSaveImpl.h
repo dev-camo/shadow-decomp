@@ -2,6 +2,7 @@
 #define GAME_SAVECYCLESAVEIMPL_H
 
 #include "Game/SaveCycleController.h"
+#include "Game/SaveMessageManager.h"
 #include "layout_check.h"
 #include <dolphin/types.h>
 
@@ -77,13 +78,14 @@ class phaseImpl {
     void UpdateNestedCycle();
     /* Moves to state1, state2 or state3 when message id is answered with ANSWER_1, ANSWER_2 or
      * ANSWER_3. */
-    void PollChoiceMessage(int id, State state1, State state2, State state3);
+    void PollChoiceMessage(SaveMessageId id, State state1, State state2, State state3);
     /* Compares the unlock flags of SaveData::m_current with those of m_announced and, for the first
-     * that differs, shows its unlock notice (five two-level special weapons in messages 0x3A..0x43:
-     * Samurai Blade, Satellite Laser, Vacuum Egg, Omochao Gun and Heal Cannon; Shadow Rifle in
-     * 0x44; Last Story in 0x18; Expert Mode in 0x1A); when it is answered with ANSWER_2, marks the
-     * unlock in m_announced. Returns true when a notice was shown, false when nothing differs. Does
-     * not read this. */
+     * that differs, shows its unlock notice (five two-level special weapons in
+     * SAVE_MSG_UNLOCK_SAMURAI_BLADE..SAVE_MSG_UNLOCK_HEAL_CANNON_LV2: Samurai Blade, Satellite
+     * Laser, Vacuum Egg, Omochao Gun and Heal Cannon; Shadow Rifle in SAVE_MSG_UNLOCK_SHADOW_RIFLE;
+     * Last Story in SAVE_MSG_UNLOCK_LAST_STORY; Expert Mode in SAVE_MSG_UNLOCK_EXPERT_MODE); when
+     * it is answered with ANSWER_2, marks the unlock in m_announced. Returns true when a notice was
+     * shown, false when nothing differs. Does not read this. */
     bool PollUnlockNotices();
     /* The object's part of SaveCycle::Save::Phase::Draw (name inferred from that caller).
      * Matching workaround: the empty inline member is inferred, as for Check::phaseImpl::Draw:

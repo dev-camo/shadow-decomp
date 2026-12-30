@@ -2,6 +2,7 @@
 #define GAME_SAVECYCLELOADIMPL_H
 
 #include "Game/SaveCycleController.h"
+#include "Game/SaveMessageManager.h"
 #include "layout_check.h"
 #include <dolphin/types.h>
 
@@ -78,10 +79,10 @@ class phaseImpl {
      * builds clear them). Requires m_cycle to be non-null. */
     void UpdateNestedCycle();
     /* Moves to state when message id is answered with ANSWER_2. */
-    void PollConfirmMessage(int id, State state);
+    void PollConfirmMessage(SaveMessageId id, State state);
     /* Moves to state1, state2 or state3 when message id is answered with ANSWER_1, ANSWER_2 or
      * ANSWER_3. */
-    void PollChoiceMessage(int id, State state1, State state2, State state3);
+    void PollChoiceMessage(SaveMessageId id, State state1, State state2, State state3);
     /* The object's part of SaveCycle::Load::Phase::Draw (name inferred from that caller).
      * Matching workaround: the empty inline member is inferred, as for Check::phaseImpl::Draw:
      * the phase calls its scoped_ptr's 8-byte accessor out of line (USA 0x8035A41C calls

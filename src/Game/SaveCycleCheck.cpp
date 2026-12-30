@@ -27,13 +27,13 @@ phaseImpl::phaseImpl() : m_state(STATE_START_CHECK), m_cycle(0) {
     m_expectedResult = 0;
 #endif
 #if defined(VERSION_GUPP8P)
-    /* PAL starts by waiting for message 0x28 (STATE_AUTOSAVE_NOTICE) and does not wait for it in
-     * STATE_SUCCEED. */
+    /* PAL starts by waiting for SAVE_MSG_AUTOSAVE_NOTICE (STATE_AUTOSAVE_NOTICE) and does not wait
+     * for it in STATE_SUCCEED. */
     m_state = STATE_AUTOSAVE_NOTICE;
 #endif
 }
 
-void phaseImpl::PollChoiceMessage(int id, State state1, State state2, State state3) {
+void phaseImpl::PollChoiceMessage(SaveMessageId id, State state1, State state2, State state3) {
     switch (
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->PollMessage(
             id, 0, 0)) {
@@ -60,7 +60,7 @@ void phaseImpl::UpdateNestedCycle() {
     }
 }
 
-void phaseImpl::PollConfirmMessage(int id, State state) {
+void phaseImpl::PollConfirmMessage(SaveMessageId id, State state) {
     if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->PollMessage(
             id, 0, 0) == ANSWER_2) {
         SetState(state);
@@ -93,7 +93,7 @@ bool phaseImpl::Update() {
     switch (m_state) {
     case STATE_AUTOSAVE_NOTICE:
         if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
-                ->PollMessage(0x28, 0, 0) == ANSWER_2) {
+                ->PollMessage(SAVE_MSG_AUTOSAVE_NOTICE, 0, 0) == ANSWER_2) {
             SetState(STATE_START_CHECK);
         }
         break;
@@ -114,34 +114,41 @@ bool phaseImpl::Update() {
                 SetState(STATE_REQ_READ);
                 break;
             case CHECK_NO_CARD:
-                PollChoiceMessage(1, STATE_FAIL, STATE_START_CHECK, STATE_FAIL);
+                PollChoiceMessage(SAVE_MSG_CHECK_NO_CARD, STATE_FAIL, STATE_START_CHECK,
+                                  STATE_FAIL);
                 break;
             case CHECK_NO_FILE:
-                PollChoiceMessage(3, STATE_REQ_CREATE, STATE_CONFIRM_NO_SAVE, STATE_FAIL);
+                PollChoiceMessage(SAVE_MSG_CREATE_DATA, STATE_REQ_CREATE, STATE_CONFIRM_NO_SAVE,
+                                  STATE_FAIL);
                 break;
             case CHECK_UNFORMATTED:
-                PollChoiceMessage(6, STATE_CONFIRM_NO_SAVE, STATE_START_CHECK,
-                                  STATE_CONFIRM_FORMAT);
+                PollChoiceMessage(SAVE_MSG_CHECK_UNFORMATTED, STATE_CONFIRM_NO_SAVE,
+                                  STATE_START_CHECK, STATE_CONFIRM_FORMAT);
                 break;
             case CHECK_NO_SPACE:
-                PollChoiceMessage(8, STATE_FAIL, STATE_START_CHECK, STATE_FAIL);
+                PollChoiceMessage(SAVE_MSG_CHECK_NO_SPACE, STATE_FAIL, STATE_START_CHECK,
+                                  STATE_FAIL);
                 break;
             case CHECK_WRONG_DEVICE:
-                PollChoiceMessage(2, STATE_CONFIRM_NO_SAVE, STATE_START_CHECK, STATE_FAIL);
+                PollChoiceMessage(SAVE_MSG_CHECK_WRONG_DEVICE, STATE_CONFIRM_NO_SAVE,
+                                  STATE_START_CHECK, STATE_FAIL);
                 break;
             case CHECK_ERROR:
-                PollChoiceMessage(4, STATE_CONFIRM_NO_SAVE, STATE_START_CHECK, STATE_FAIL);
+                PollChoiceMessage(SAVE_MSG_CHECK_DAMAGED, STATE_CONFIRM_NO_SAVE, STATE_START_CHECK,
+                                  STATE_FAIL);
                 break;
             case CHECK_CORRUPT:
-                PollChoiceMessage(0x2F, STATE_CONFIRM_NO_SAVE, STATE_START_CHECK, STATE_REQ_DELETE);
+                PollChoiceMessage(SAVE_MSG_CHECK_DATA_CORRUPT, STATE_CONFIRM_NO_SAVE,
+                                  STATE_START_CHECK, STATE_REQ_DELETE);
                 break;
             case CHECK_WRONG_ENCODING:
-                PollChoiceMessage(5, STATE_CONFIRM_NO_SAVE, STATE_START_CHECK,
-                                  STATE_CONFIRM_FORMAT);
+                PollChoiceMessage(SAVE_MSG_CHECK_WRONG_ENCODING, STATE_CONFIRM_NO_SAVE,
+                                  STATE_START_CHECK, STATE_CONFIRM_FORMAT);
                 break;
             case CHECK_FATAL_ERROR:
             default:
-                PollChoiceMessage(4, STATE_CONFIRM_NO_SAVE, STATE_START_CHECK, STATE_FAIL);
+                PollChoiceMessage(SAVE_MSG_CHECK_DAMAGED, STATE_CONFIRM_NO_SAVE, STATE_START_CHECK,
+                                  STATE_FAIL);
                 break;
             }
         }
@@ -150,10 +157,10 @@ bool phaseImpl::Update() {
         UpdateNestedCycle();
         break;
     case STATE_PROMPT_NO_CARD:
-        PollChoiceMessage(1, STATE_FAIL, STATE_START_CHECK, STATE_FAIL);
+        PollChoiceMessage(SAVE_MSG_CHECK_NO_CARD, STATE_FAIL, STATE_START_CHECK, STATE_FAIL);
         break;
     case STATE_CONFIRM_FORMAT:
-        PollChoiceMessage(0x2A, STATE_REQ_FORMAT, STATE_START_CHECK, STATE_FAIL);
+        PollChoiceMessage(SAVE_MSG_CONFIRM_FORMAT, STATE_REQ_FORMAT, STATE_START_CHECK, STATE_FAIL);
         break;
     case STATE_REQ_FORMAT:
         if (card->Req_Format()) {
@@ -164,7 +171,7 @@ bool phaseImpl::Update() {
     case STATE_WAIT_FORMAT:
         g_gameState.canReset = false;
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
-            ->RequestMessage(0x17, 0, 0);
+            ->RequestMessage(SAVE_MSG_FORMATTING, 0, 0);
         if (card->GetStatus() == 0) {
             switch (card->GetResult()) {
             case TMemoryCardCtrl::RESULT_OK:
@@ -184,7 +191,8 @@ bool phaseImpl::Update() {
         SetState(STATE_START_CHECK);
         break;
     case STATE_PROMPT_DAMAGED:
-        PollChoiceMessage(4, STATE_CONFIRM_NO_SAVE, STATE_START_CHECK, STATE_FAIL);
+        PollChoiceMessage(SAVE_MSG_CHECK_DAMAGED, STATE_CONFIRM_NO_SAVE, STATE_START_CHECK,
+                          STATE_FAIL);
         break;
     case STATE_REQ_CREATE:
         if (card->Req_Create()) {
@@ -195,7 +203,7 @@ bool phaseImpl::Update() {
     case STATE_WAIT_CREATE:
         g_gameState.canReset = false;
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
-            ->RequestMessage(0, 0, 0);
+            ->RequestMessage(SAVE_MSG_SAVING, 0, 0);
         if (card->GetStatus() == 0) {
             switch (card->GetResult()) {
             case TMemoryCardCtrl::RESULT_OK:
@@ -211,13 +219,13 @@ bool phaseImpl::Update() {
         }
         break;
     case STATE_PROMPT_CREATED:
-        PollConfirmMessage(0x30, STATE_SUCCEED);
+        PollConfirmMessage(SAVE_MSG_DATA_CREATED, STATE_SUCCEED);
         break;
     case STATE_CREATE_RETRY:
         SetState(STATE_START_CHECK);
         break;
     case STATE_PROMPT_NO_SPACE:
-        PollChoiceMessage(8, STATE_FAIL, STATE_START_CHECK, STATE_FAIL);
+        PollChoiceMessage(SAVE_MSG_CHECK_NO_SPACE, STATE_FAIL, STATE_START_CHECK, STATE_FAIL);
         break;
     case STATE_REQ_READ:
         if (card->Req_Read()) {
@@ -232,7 +240,8 @@ bool phaseImpl::Update() {
                 ApplyLoadedOptions();
                 break;
             case TMemoryCardCtrl::RESULT_CORRUPT:
-                PollChoiceMessage(0x2F, STATE_CONFIRM_NO_SAVE, STATE_START_CHECK, STATE_REQ_DELETE);
+                PollChoiceMessage(SAVE_MSG_CHECK_DATA_CORRUPT, STATE_CONFIRM_NO_SAVE,
+                                  STATE_START_CHECK, STATE_REQ_DELETE);
                 break;
             case TMemoryCardCtrl::RESULT_BROKEN:
                 SetState(STATE_PROMPT_DAMAGED);
@@ -244,7 +253,8 @@ bool phaseImpl::Update() {
         }
         break;
     case STATE_PROMPT_LOAD_FAILED:
-        PollChoiceMessage(0x24, STATE_CONFIRM_NO_SAVE, STATE_START_CHECK, STATE_FAIL);
+        PollChoiceMessage(SAVE_MSG_CHECK_LOAD_FAILED, STATE_CONFIRM_NO_SAVE, STATE_START_CHECK,
+                          STATE_FAIL);
         break;
     case STATE_REQ_DELETE:
         if (card->Req_Delete()) {
@@ -255,7 +265,7 @@ bool phaseImpl::Update() {
     case STATE_WAIT_DELETE:
         g_gameState.canReset = false;
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
-            ->RequestMessage(0x33, 0, 0);
+            ->RequestMessage(SAVE_MSG_DELETING, 0, 0);
         if (card->GetStatus() == 0) {
             switch (card->GetResult()) {
             case TMemoryCardCtrl::RESULT_OK:
@@ -272,10 +282,12 @@ bool phaseImpl::Update() {
         }
         break;
     case STATE_PROMPT_DELETE_FAILED:
-        PollChoiceMessage(0x34, STATE_CONFIRM_NO_SAVE, STATE_START_CHECK, STATE_FAIL);
+        PollChoiceMessage(SAVE_MSG_DELETE_FAILED_RETRY, STATE_CONFIRM_NO_SAVE, STATE_START_CHECK,
+                          STATE_FAIL);
         break;
     case STATE_CONFIRM_NO_SAVE:
-        PollChoiceMessage(9, STATE_FAIL, STATE_START_CHECK, STATE_FAIL);
+        PollChoiceMessage(SAVE_MSG_CHECK_CONFIRM_NO_SAVE, STATE_FAIL, STATE_START_CHECK,
+                          STATE_FAIL);
         break;
     case STATE_SUCCEED:
 #if defined(VERSION_GUPP8P)
@@ -283,7 +295,7 @@ bool phaseImpl::Update() {
         return false;
 #else
         if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
-                ->PollMessage(0x28, 0, 0) == ANSWER_2) {
+                ->PollMessage(SAVE_MSG_AUTOSAVE_NOTICE, 0, 0) == ANSWER_2) {
             SetCycleSucceeded(true);
             return false;
         }

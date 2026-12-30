@@ -143,13 +143,13 @@ class TPauseManager : public Task, public HandleUser {
     /* When Scroll Lock is pressed on the first keyboard, asks for the tasks to resume and goes to
      * PAUSE_STATE_STEP. */
     void CheckStepKey();
-    /* The two questions ask the save messages 0x13 and 0x14 for the pad in m_menuPad
-     * (SaveMessageManager::PollMessage). In the finished message table these are questions about a
-     * damaged memory card and damaged save data, so the two functions are probably left over from
-     * an earlier one. ANSWER_2 means yes: ConfirmQuit then sets the stage action manager's end mode
-     * to EndMode::Exit and requests StageAction::Save (after storing the player's lives in the save
-     * data) when g_gameState.sequence.isHardMode is set, otherwise StageAction::End, and
-     * ConfirmRestart requests StageAction::Restart. */
+    /* The two questions ask SAVE_MSG_SAVE_UNFORMATTED (0x13) and SAVE_MSG_LOAD_DATA_CORRUPT (0x14)
+     * for the pad in m_menuPad (SaveMessageManager::PollMessage). In the finished message table
+     * these are questions about a damaged memory card and damaged save data, so the two functions
+     * are probably left over from an earlier one. ANSWER_2 means yes: ConfirmQuit then sets the
+     * stage action manager's end mode to EndMode::Exit and requests StageAction::Save (after
+     * storing the player's lives in the save data) when g_gameState.sequence.isHardMode is set,
+     * otherwise StageAction::End, and ConfirmRestart requests StageAction::Restart. */
     ConfirmResult ConfirmQuit();
     ConfirmResult ConfirmRestart();
     /* True when m_isInputEnabled is set and the first user presses Y, which closes the story
