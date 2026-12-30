@@ -3,6 +3,7 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/KnucklesMotion.h"
+#include "Game/CharacterFile.h"
 
 #include "Game/NpcMotion.h"
 #include "Game/NpcHand.h"
@@ -78,7 +79,8 @@ static StateFunctions s_spinFunctions = {0, &MotionImpl::PostUpdateSpin};
 static StateFunctions s_damageFunctions = {0, &MotionImpl::PostUpdateDamage};
 
 /* The models of the left and the right hand, as numbers of files in the character's archive. */
-static const int s_handIds[1][2] = {{3, 4}};
+static const int s_handIds[1][2] = {
+    {KnucklesFile::KNUCKLES_HAND_L01_DFF, KnucklesFile::KNUCKLES_HAND_R01_DFF}};
 
 /* Where the nodes of PlayerMotion::Node are (see SetNodes). */
 static const int s_nodeIds[PlayerMotion::NODE_MAX] = {
@@ -368,10 +370,10 @@ void MotionImpl::Hide() {
 void MotionImpl::Setup() {
     ResourceManager *res = ResourceManager::Instance();
     int key = m_npcOwner->GetResourceKey();
-    unsigned int boneId = res->GetBoneId(key, 6);
-    m_firstMotionId = res->GetMotionId(key, 7);
+    unsigned int boneId = res->GetBoneId(key, KnucklesFile::KNUCKLES_BON);
+    m_firstMotionId = res->GetMotionId(key, KnucklesFile::KNUCKLES_MTP);
     m_playWork = stMtnCreatePlayWork(boneId, 2);
-    m_model = NpcMotion::CreateModel(m_npcOwner, m_playWork, key, 2);
+    m_model = NpcMotion::CreateModel(m_npcOwner, m_playWork, key, KnucklesFile::KNUCKLES_DFF);
     m_hand = new NpcHand(this, m_npcOwner);
     m_hand->Load(key, s_handIds, 1, GetMaterialParam());
     SetNodes(s_nodeIds);

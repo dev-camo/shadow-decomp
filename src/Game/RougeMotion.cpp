@@ -2,6 +2,7 @@
  * The names of the file, the functions and the tables are inferred. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/RougeMotion.h"
+#include "Game/CharacterFile.h"
 
 #include "Game/NpcMotion.h"
 #include "Game/Player.h"
@@ -346,10 +347,10 @@ void MotionImpl::Hide() {
 void MotionImpl::Setup() {
     ResourceManager *res = ResourceManager::Instance();
     int key = m_npcOwner->GetResourceKey();
-    unsigned int boneId = res->GetBoneId(key, 4);
-    m_firstMotionId = res->GetMotionId(key, 5);
+    unsigned int boneId = res->GetBoneId(key, RougeFile::ROUGE_BON);
+    m_firstMotionId = res->GetMotionId(key, RougeFile::ROUGE_MTP);
     m_playWork = stMtnCreatePlayWork(boneId, 2);
-    m_model = NpcMotion::CreateModel(m_npcOwner, m_playWork, key, 2);
+    m_model = NpcMotion::CreateModel(m_npcOwner, m_playWork, key, RougeFile::ROUGE_DFF);
     SetNodes(s_nodeIds);
 }
 

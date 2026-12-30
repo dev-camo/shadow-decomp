@@ -2,6 +2,7 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first); the state's functions come first and are emitted after the task's. */
 #include "Game/PlayerShadowMotionSub.h"
+#include "Game/CharacterFile.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SetClumpWorld.h"
@@ -22,16 +23,21 @@ struct MotionSubModel {
     /* 0x4 */ int resource;
 };
 
-/* The three models of each of the four variants CreateMotionSub selects. */
+/* The three models of each of the four variants CreateMotionSub selects: the glare of the eyes and
+ * the lights of the gun, which only the robots of the 2-player mode have. */
 static const MotionSubModel s_variantModels[4][3] = {
-    {{PlayerMotion::NODE_HEAD, 5},
-     {PlayerMotion::NODE_LEFT_HAND, 8},
-     {PlayerMotion::NODE_LEFT_HAND, 9}},
-    {{PlayerMotion::NODE_HEAD, 5},
-     {PlayerMotion::NODE_LEFT_HAND, 8},
-     {PlayerMotion::NODE_LEFT_HAND, 9}},
-    {{PlayerMotion::NODE_HEAD, 5}, {PlayerMotion::NODE_LEFT_HAND, 8}, {PlayerMotion::NODE_MAX, -1}},
-    {{PlayerMotion::NODE_HEAD, 5}, {PlayerMotion::NODE_LEFT_HAND, 8}, {PlayerMotion::NODE_MAX, -1}},
+    {{PlayerMotion::NODE_HEAD, Shadow2PGunPinkFile::SWMTLPEYEGLARE_DFF},
+     {PlayerMotion::NODE_LEFT_HAND, Shadow2PGunPinkFile::SWMTLPGUNGLARE_DFF},
+     {PlayerMotion::NODE_LEFT_HAND, Shadow2PGunPinkFile::SWMTLPGUNLIGHT_DFF}},
+    {{PlayerMotion::NODE_HEAD, Shadow2PGunBlueFile::SWMTLBEYEGLARE_DFF},
+     {PlayerMotion::NODE_LEFT_HAND, Shadow2PGunBlueFile::SWMTLBGUNGLARE_DFF},
+     {PlayerMotion::NODE_LEFT_HAND, Shadow2PGunBlueFile::SWMTLBGUNLIGHT_DFF}},
+    {{PlayerMotion::NODE_HEAD, Shadow2PCannonOrangeFile::SWCNNOEYEGLARE_DFF},
+     {PlayerMotion::NODE_LEFT_HAND, Shadow2PCannonOrangeFile::SWCNNOGUNLIGHT_DFF},
+     {PlayerMotion::NODE_MAX, -1}},
+    {{PlayerMotion::NODE_HEAD, Shadow2PCannonGreenFile::SWCNNGEYEGLARE_DFF},
+     {PlayerMotion::NODE_LEFT_HAND, Shadow2PCannonGreenFile::SWCNNGGUNLIGHT_DFF},
+     {PlayerMotion::NODE_MAX, -1}},
 };
 
 class MotionSub::Impl {

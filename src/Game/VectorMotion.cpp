@@ -3,6 +3,7 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/VectorMotion.h"
+#include "Game/CharacterFile.h"
 
 #include "Game/NpcMotion.h"
 #include "Game/NpcHand.h"
@@ -79,7 +80,9 @@ static StateFunctions s_damageFunctions = {0, &MotionImpl::PostUpdateDamage};
 
 /* The models of the left and the right hand of each pair, as numbers of files in the character's
  * archive. */
-static const int s_handIds[2][2] = {{3, 5}, {4, 6}};
+static const int s_handIds[2][2] = {
+    {VectorFile::VECTOR_HAND_L01_DFF, VectorFile::VECTOR_HAND_R01_DFF},
+    {VectorFile::VECTOR_HAND_L02_DFF, VectorFile::VECTOR_HAND_R02_DFF}};
 
 /* Where the nodes of PlayerMotion::Node are (see SetNodes). */
 static const int s_nodeIds[PlayerMotion::NODE_MAX] = {
@@ -369,10 +372,10 @@ void MotionImpl::Hide() {
 void MotionImpl::Setup() {
     ResourceManager *res = ResourceManager::Instance();
     int key = m_npcOwner->GetResourceKey();
-    unsigned int boneId = res->GetBoneId(key, 8);
-    m_firstMotionId = res->GetMotionId(key, 9);
+    unsigned int boneId = res->GetBoneId(key, VectorFile::VECTOR_BON);
+    m_firstMotionId = res->GetMotionId(key, VectorFile::VECTOR_MTP);
     m_playWork = stMtnCreatePlayWork(boneId, 2);
-    m_model = NpcMotion::CreateModel(m_npcOwner, m_playWork, key, 2);
+    m_model = NpcMotion::CreateModel(m_npcOwner, m_playWork, key, VectorFile::VECTOR_DFF);
     m_hand = new NpcHand(this, m_npcOwner);
     m_hand->Load(key, s_handIds, 2, GetMaterialParam());
     SetNodes(s_nodeIds);

@@ -2,6 +2,7 @@
  * object TailImpl. File name inferred from the class. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/TailsTail.h"
+#include "Game/CharacterFile.h"
 #include "Game/Npc.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerMotion.h"
@@ -15,14 +16,17 @@ namespace Tails {
 /* The tail model's description: one part with 21 motion records (meanings of the words as described
  * in WeaponModel.h). */
 static const WeaponModelMotionDesc s_tailMotions[21] = {
-    {11, 31, 0},  {11, 22, 1},  {11, 23, 2},  {11, 24, 3},  {11, 25, 4},  {11, 26, 5},
-    {11, 27, 6},  {11, 28, 7},  {11, 29, 8},  {11, 30, 9},  {11, 32, 10}, {11, 33, 11},
-    {11, 34, 12}, {11, 35, 13}, {11, 36, 14}, {11, 37, 15}, {11, 42, 16}, {11, 39, 17},
-    {11, 38, 18}, {11, 40, 19}, {11, 41, 20},
+    {TailsFile::TAILS_MTP, 31, 0},  {TailsFile::TAILS_MTP, 22, 1},  {TailsFile::TAILS_MTP, 23, 2},
+    {TailsFile::TAILS_MTP, 24, 3},  {TailsFile::TAILS_MTP, 25, 4},  {TailsFile::TAILS_MTP, 26, 5},
+    {TailsFile::TAILS_MTP, 27, 6},  {TailsFile::TAILS_MTP, 28, 7},  {TailsFile::TAILS_MTP, 29, 8},
+    {TailsFile::TAILS_MTP, 30, 9},  {TailsFile::TAILS_MTP, 32, 10}, {TailsFile::TAILS_MTP, 33, 11},
+    {TailsFile::TAILS_MTP, 34, 12}, {TailsFile::TAILS_MTP, 35, 13}, {TailsFile::TAILS_MTP, 36, 14},
+    {TailsFile::TAILS_MTP, 37, 15}, {TailsFile::TAILS_MTP, 42, 16}, {TailsFile::TAILS_MTP, 39, 17},
+    {TailsFile::TAILS_MTP, 38, 18}, {TailsFile::TAILS_MTP, 40, 19}, {TailsFile::TAILS_MTP, 41, 20},
 };
 
 static const WeaponModelPartDesc s_tailParts[1] = {
-    {-1, -1, 3, 10, s_tailMotions, 21},
+    {-1, -1, TailsFile::TAILSTAIL_DFF, TailsFile::TAILSTAIL_BON, s_tailMotions, 21},
 };
 
 static const WeaponModelDesc s_tailModel = {s_tailParts, 1, 0, 0};

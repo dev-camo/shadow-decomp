@@ -2,6 +2,7 @@
  * has five models. The names of the file, the functions and the tables are inferred. Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/EggMonitorMotion.h"
+#include "Game/CharacterFile.h"
 
 #include "Game/NpcMotion.h"
 #include "Game/Player.h"
@@ -84,7 +85,10 @@ static StateFunctions s_defaultFunctions = {&MotionImpl::PreUpdateDefault,
                                             &MotionImpl::PostUpdateDefault};
 
 /* The models, as numbers of files in the character's archive. */
-static const int s_modelIds[5] = {5, 6, 7, 8, 9};
+static const int s_modelIds[5] = {EggMonitorFile::EGGMONITOR_DFF, EggMonitorFile::EGGMONITOREFF_DFF,
+                                  EggMonitorFile::EGGMONITORMONA_DFF,
+                                  EggMonitorFile::EGGMONITORMONB_DFF,
+                                  EggMonitorFile::EGGMONITORNZL_DFF};
 
 /* Where the nodes of PlayerMotion::Node are (see SetNodes). */
 static const int s_nodeIds[PlayerMotion::NODE_MAX] = {
@@ -269,8 +273,8 @@ void MotionImpl::Hide() {
 void MotionImpl::Setup() {
     ResourceManager *res = ResourceManager::Instance();
     int key = m_npcOwner->GetResourceKey();
-    unsigned int boneId = res->GetBoneId(key, 11);
-    m_firstMotionId = res->GetMotionId(key, 12);
+    unsigned int boneId = res->GetBoneId(key, EggMonitorFile::EGGMONITOR_BON);
+    m_firstMotionId = res->GetMotionId(key, EggMonitorFile::EGGMONITOR_MTP);
     m_playWork = stMtnCreatePlayWork(boneId, 2);
     for (int i = 0; i < 5; i++) {
         m_models[i] = NpcMotion::CreateModel(m_npcOwner, m_playWork, key, s_modelIds[i]);
