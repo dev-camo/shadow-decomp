@@ -218,7 +218,7 @@ char *TGameDefaultParam::ParseLine() {
 
         /* The result is not used. */
         if (m_line[0] != '#') {
-            FindColon();
+            strstr(m_line, ":");
         }
     }
 
@@ -283,7 +283,7 @@ const char *TGameDefaultParam::ParseInt(int *value, const char *text) {
 /* Reads count numbers after the first ':' of the current line into values; returns false when the
  * line has no ':' or fewer numbers (values then holds the ones read). */
 bool TGameDefaultParam::ReadInts(int *values, int count) {
-    const char *text = FindColon();
+    const char *text = strstr(m_line, ":");
 
     if (text == 0) {
         return false;
