@@ -5,7 +5,7 @@
 
 /* The frames and the speed with which a player of the motion control plays its motion (names after
  * the original setters stMtnRequestStartFrame, stMtnRequestEndFrame, stMtnRequestFrameSpeed and
- * stMtnRequestCurrentFrame, which store them in MotionPlayer.requestedRange). stMtnGetEvent and
+ * stMtnRequestCurrentFrame, which store them in MotionPlayer.request). stMtnGetEvent and
  * stMtnGetEventData scale the speed by the factor that stMtnSetSpeedFactor sets. In a header of its
  * own for the files that need only the range. */
 typedef struct MotionRange {

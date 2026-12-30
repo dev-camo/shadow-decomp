@@ -54,7 +54,7 @@ enum {
 #define MOTION_PLAYER_REQUEST_CURRENT_FRAME 0x20
 #define MOTION_PLAYER_REQUEST_SPEED 0x40
 /* Set by stMtnRequestMotion and stMtnRequestSingleMotion, which store the motion id in
- * MotionPlayer.requestedMotionId, and by stMtnPrepareBlendWithTarget. */
+ * MotionPlayer.request, and by stMtnPrepareBlendWithTarget. */
 #define MOTION_PLAYER_REQUEST_MOTION 0x100
 /* The motion is blended in: set by stMtnPrepareBlendWithTarget with MotionBlend.requestedType. */
 #define MOTION_PLAYER_REQUEST_BLEND 0x200
@@ -271,6 +271,16 @@ typedef struct MotionTrackNode {
 } MotionTrackNode;
 CHECK_SIZEOF(MotionTrackNode, 0x10);
 
+/* What is requested of a player for its next step: the frames, the speed and the motion (0 for
+ * none). A record of its own (name inferred): in the North American Xbox release three functions
+ * keep its address in a local variable and read the motion through that, for example
+ * MotionStartRequestedMotion (0x36FCB1). */
+typedef struct MotionPlayerRequest {
+    /* 0x00 */ MotionRange range; /* stored by the stMtnRequest frame and speed setters */
+    /* 0x10 */ unsigned short motionId;
+} MotionPlayerRequest;
+CHECK_SIZEOF(MotionPlayerRequest, 0x14);
+
 /* A player: the state of one motion in a control. The matrix is the one that the root node of the
  * tree stands on when the player plays its motion alone. MotionUpdateTransforms makes it one of the
  * world, and MotionFinalizeStep turns it back into one relative to the position and the rotation of
@@ -291,9 +301,8 @@ typedef struct MotionPlayer {
     /* 0xD0 */ MotionWorkVector lastRootPosition; /* rootPosition in the last step */
     /* 0xE0 */ MotionWorkVector rootPosition;     /* the translation of the root in the motion */
     /* 0xF0 */ MotionWorkVector rootMovement;     /* the difference of the two */
-    /* 0x100 */ MotionRange requestedRange; /* stored by the stMtnRequest frame and speed setters */
-    /* 0x110 */ unsigned short requestedMotionId;
-    /* 0x112 */ unsigned char field_0x112[0xE];
+    /* 0x100 */ MotionPlayerRequest request;
+    /* 0x114 */ unsigned char field_0x114[0xC];
     /* 0x120 */ MotionBlend *blend;
     /* 0x124 */ MotionTrackNode *tracks;
     /* 0x128 */ unsigned short motionId;
