@@ -34,28 +34,28 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 static const char *s_breakFiles[ArkCannon::TYPE_COUNT] = {"A10000ARKCANNON_BRK.DFF",
                                                           "A10000ARKCANNONAIR_BRK.DFF"};
 
-/* The number of objects that stand around the cannon (name inferred). */
-static const u32 kObjectCount = 2;
+/* The number of targets that stand around the cannon (name inferred). */
+static const u32 kTargetCount = 2;
 
 /* The ids of the model frames that the four shots are fired from (name inferred). */
 static const int s_shotFrames[4] = {2, 4, 5, 3};
 
 const char *ArkCannon::s_name = "ArkCannon";
 
-/* The distance of the objects from the cannon (name inferred). */
-static const float s_objectDistance = MetersToUnits(0.75f);
+/* The distance of these targets from the cannon (name inferred). */
+static const float s_targetDistance = MetersToUnits(0.75f);
 
 ArkCannon::ArkCannon(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_state(STATE_WAIT), m_attackFlags(0) {
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ARK_CANNON, CharInfo::CATEGORY_GADGET);
     InitFromOwner(owner);
-    m_object =
+    m_target =
         Target::Create(boost::weak_ptr<CharInfo>(m_charInfo),
                        Target::Status::Homing | Target::Status::LookAt | Target::Status::GroupNone);
-    m_objects.reserve(kObjectCount);
-    for (u32 i = 0; i < kObjectCount; i++) {
-        m_objects.push_back(Target::Create(boost::weak_ptr<CharInfo>(m_charInfo),
+    m_targets.reserve(kTargetCount);
+    for (u32 i = 0; i < kTargetCount; i++) {
+        m_targets.push_back(Target::Create(boost::weak_ptr<CharInfo>(m_charInfo),
                                            Target::Status::Weapon | Target::Status::GroupNone));
     }
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "ARKCANNON.BIN");
@@ -117,7 +117,7 @@ void ArkCannon::UpdateBody(float dt) {
         break;
 
     case STATE_TURN: {
-        boost::shared_ptr<CharInfo> target = m_target.lock();
+        boost::shared_ptr<CharInfo> target = m_targetInfo.lock();
 
         if (target.get() != 0) {
             if (TurnToTarget(dt, target)) {
@@ -130,7 +130,7 @@ void ArkCannon::UpdateBody(float dt) {
     }
 
     case STATE_FIRE: {
-        boost::shared_ptr<CharInfo> target = m_target.lock();
+        boost::shared_ptr<CharInfo> target = m_targetInfo.lock();
 
         if (target.get() != 0) {
             if (m_shotTimer < 0.0f || IsNearZero(m_shotTimer)) {
@@ -215,14 +215,14 @@ void ArkCannon::UpdateModelMatrix() {
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
     m_model->SetMatrix(&matrix);
-    m_object->SetPosition(m_charInfo->m_position);
+    m_target->SetPosition(m_charInfo->m_position);
 
-    /* The objects stand around the cannon at even angles. */
-    std::vector<boost::shared_ptr<Target> >::iterator it = m_objects.begin();
-    const float step = DegreesToRadians(360.0f) / kObjectCount;
+    /* The targets stand around the cannon at even angles. */
+    std::vector<boost::shared_ptr<Target> >::iterator it = m_targets.begin();
+    const float step = DegreesToRadians(360.0f) / kTargetCount;
 
-    for (u32 i = 0; it != m_objects.end(); ++i, ++it) {
-        Vector3 offset(s_objectDistance, 0.0f, 0.0f);
+    for (u32 i = 0; it != m_targets.end(); ++i, ++it) {
+        Vector3 offset(s_targetDistance, 0.0f, 0.0f);
 
         offset = RotateZ(offset, step * i);
         offset = matrix * offset;
@@ -318,7 +318,7 @@ void ArkCannon::Fire(u32 index, boost::shared_ptr<CharInfo> target) {
 void ArkCannon::SetState(State state) {
     switch (state) {
     case STATE_TURN:
-        m_target = PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position);
+        m_targetInfo = PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position);
         break;
     case STATE_FIRE:
         m_shotTimer = 0.0f;
@@ -326,7 +326,7 @@ void ArkCannon::SetState(State state) {
         break;
     case STATE_RELOAD:
         m_reloadTimer = 5.0f;
-        m_target.reset();
+        m_targetInfo.reset();
         break;
     }
     m_state = state;

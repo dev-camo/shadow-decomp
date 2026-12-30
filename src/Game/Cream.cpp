@@ -41,12 +41,12 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 class Cream;
 
 /* The height of the character info (probe centre) above the Cream's position, the radius of the
- * probe around the character info, the height of the second object (m_object2) above the character
- * info and the distance beyond which that object is not drawn (names inferred from their uses). */
+ * probe around the character info, the height of the mission target above the character info and
+ * the distance beyond which that target is not drawn (names inferred from their uses). */
 static const float s_charInfoHeight = MetersToUnits(0.4f);
 static const float s_probeRadius = MetersToUnits(0.4f);
-static const float s_object2Height = MetersToUnits(0.8f);
-static const float s_object2FarDistance = MetersToUnits(8.0f);
+static const float s_missionTargetHeight = MetersToUnits(0.8f);
+static const float s_missionTargetFarDistance = MetersToUnits(8.0f);
 
 /* The state that the owner remembers between the creations of a Cream (class name from RTTI,
  * derived from SetAdapterState). */
@@ -101,8 +101,8 @@ class Cream : public Gadget {
     /* Reads the position, the rotation and the com id from the owner and places the character info
      * the height s_charInfoHeight above the position (name inferred). */
     void ReadOwner(SetAdapter *owner);
-    /* Places the model at the Cream's position, the probe and the object at 0x44 at the character
-     * info, and the second object s_object2Height above the character info (name inferred). */
+    /* Places the model at the Cream's position, the probe and the target at the character info, and
+     * the mission target s_missionTargetHeight above the character info (name inferred). */
     void UpdateModelMatrix();
     /* Blends the model's motion control to a motion, a Motion value (name inferred). */
     void SetMotion(int motion);
@@ -114,8 +114,8 @@ class Cream : public Gadget {
 
     /* 0x30 */ Vector3 m_position; /* the owner's position */
     /* 0x3C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x44 */ boost::shared_ptr<Target> m_object;
-    /* 0x4C */ boost::shared_ptr<GiMissionTarget> m_object2;
+    /* 0x44 */ boost::shared_ptr<Target> m_target;
+    /* 0x4C */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
     /* 0x54 */ boost::shared_ptr<CharaColliBase> m_probe;
     /* 0x5C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x64 */ CreamSetState *m_data;
@@ -149,16 +149,16 @@ Cream::Cream(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_touched
     attack->SetDamageCallback(ATTACK_LEVEL_1,
                               AttackCallback(boost::bind(&Cream::OnDamage, this, _1)));
 
-    m_object = Target::Create(Target::Status::LookAt);
+    m_target = Target::Create(Target::Status::LookAt);
     m_model->SetupMotion(0);
     m_model->EnableMotionYMove();
 
     if (!m_data->m_flags.Test(CreamSetState::FLAG_TOUCHED)) {
         m_state = STATE_CROUCHING;
         m_model->RequestMotion(0, MOTION_CROUCH);
-        m_object2 = GiMissionTarget::Create(Mission::Type::Hero, 0);
-        m_object2->SetFarDistance(s_object2FarDistance);
-        m_object2->SetVisible(true);
+        m_missionTarget = GiMissionTarget::Create(Mission::Type::Hero, 0);
+        m_missionTarget->SetFarDistance(s_missionTargetFarDistance);
+        m_missionTarget->SetVisible(true);
     } else {
         m_state = STATE_BEGGING;
         m_model->RequestMotion(0, MOTION_BEG);
@@ -207,7 +207,7 @@ void Cream::UpdateBody(float dt) {
                         }
                     }
 
-                    m_object2.reset();
+                    m_missionTarget.reset();
                     m_owner->KeepState();
                     SwitchManager::Instance()->SetStateAndKeep(m_comId, 1);
                 }
@@ -263,13 +263,13 @@ void Cream::UpdateModelMatrix() {
     matrix.RotateY(m_charInfo->m_rotation.y);
     m_model->SetMatrix(&matrix);
     m_probe->SetPosition(m_charInfo->m_position);
-    m_object->SetPosition(m_charInfo->m_position);
+    m_target->SetPosition(m_charInfo->m_position);
 
-    if (m_object2.get() != 0) {
-        Vector3 above(0.0f, s_object2Height, 0.0f);
+    if (m_missionTarget.get() != 0) {
+        Vector3 above(0.0f, s_missionTargetHeight, 0.0f);
 
-        const Vector3 &object2Position = above + m_charInfo->m_position;
-        m_object2->SetPosition(object2Position);
+        const Vector3 &missionTargetPosition = above + m_charInfo->m_position;
+        m_missionTarget->SetPosition(missionTargetPosition);
     }
 }
 

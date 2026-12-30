@@ -46,7 +46,7 @@ static Vector3 s_hangarOffset(0.186f, -59.141f, 6.969f);
 /* The range that FindFrames gives each target, and what UpdateModelMatrix adds to the y of the
  * character info's position for m_missionTarget (names inferred). */
 static const float s_targetRange = MetersToUnits(100.0f);
-static const float s_objectHeight = MetersToUnits(-5.0f);
+static const float s_missionTargetHeight = MetersToUnits(-5.0f);
 
 namespace EscapePlane {
 
@@ -217,7 +217,7 @@ void SetEscapePlane::UpdateModelMatrix() {
     if (m_missionTarget.get() != 0) {
         Vector3 position(m_charInfo->m_position);
 
-        position.y += s_objectHeight;
+        position.y += s_missionTargetHeight;
         m_missionTarget->SetPosition(position);
     }
 }

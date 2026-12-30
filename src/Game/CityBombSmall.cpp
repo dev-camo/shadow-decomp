@@ -43,8 +43,8 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 static const float s_unusedValue = g_vacuumTargetSize / 10.0f;
 /* The height of the mission target above the position it follows and the depth beyond which it is
  * not drawn (names inferred from their uses). */
-static const float s_object2Height = MetersToUnits(1.6f);
-static const float s_object2FarDistance = MetersToUnits(40.0f);
+static const float s_missionTargetHeight = MetersToUnits(1.6f);
+static const float s_missionTargetFarDistance = MetersToUnits(40.0f);
 
 const char *CityBombSmall::s_name = "CityBombSmall";
 
@@ -88,7 +88,7 @@ CityBombSmall::CityBombSmall(Task *parent, SetAdapter *owner)
                                               Target::Status::LookAt | Target::Status::GroupNone);
     if (g_gameState.currentStage.stage == Stage::City2) {
         m_missionTarget = GiMissionTarget::Create(Mission::Type::Hero, 0);
-        m_missionTarget->SetFarDistance(s_object2FarDistance);
+        m_missionTarget->SetFarDistance(s_missionTargetFarDistance);
         m_missionTarget->SetVisible(true);
     }
     UpdateModelMatrix();
@@ -245,7 +245,7 @@ void CityBombSmall::UpdateModelMatrix() {
     }
 
     if (m_missionTarget.get() != 0) {
-        Vector3 above(0.0f, s_object2Height, 0.0f);
+        Vector3 above(0.0f, s_missionTargetHeight, 0.0f);
 
         const Vector3 &position = above + m_charInfo->m_position;
         m_missionTarget->SetPosition(position);
@@ -336,7 +336,7 @@ void VacuumCityBombSmall::Update(float dt) {
     }
 
     if (m_missionTarget.get() != 0) {
-        Vector3 above(0.0f, s_object2Height, 0.0f);
+        Vector3 above(0.0f, s_missionTargetHeight, 0.0f);
 
         const Vector3 &abovePosition = position + above;
         m_missionTarget->SetPosition(abovePosition);

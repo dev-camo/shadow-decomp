@@ -32,8 +32,8 @@ static Vector3 s_effectDirection = Vector3(0.0f, 0.0f, -1.0f);
 
 /* The height of the mission target above the character info's position and the depth beyond which
  * it is not drawn (names inferred from their uses). */
-static const float s_objectHeight = MetersToUnits(1.3f);
-static const float s_objectFarDistance = MetersToUnits(40.0f);
+static const float s_missionTargetHeight = MetersToUnits(1.3f);
+static const float s_missionTargetFarDistance = MetersToUnits(40.0f);
 
 /* The state that the owner remembers between the creations of a giant lantern (class name from
  * RTTI, derived from SetAdapterState): FLAG_LIT is set once the lantern has been lit (behaviour
@@ -94,10 +94,10 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
         }
     } else {
         m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 0);
-        m_missionTarget->SetFarDistance(s_objectFarDistance);
+        m_missionTarget->SetFarDistance(s_missionTargetFarDistance);
         m_missionTarget->SetVisible(true);
 
-        Vector3 above(0.0f, s_objectHeight, 0.0f);
+        Vector3 above(0.0f, s_missionTargetHeight, 0.0f);
 
         const Vector3 &missionTargetPosition = above + m_charInfo->m_position;
         m_missionTarget->SetPosition(missionTargetPosition);
@@ -196,7 +196,7 @@ void GiantLantern::UpdatePositions() {
     }
 
     if (m_missionTarget.get() != 0) {
-        Vector3 above(0.0f, s_objectHeight, 0.0f);
+        Vector3 above(0.0f, s_missionTargetHeight, 0.0f);
 
         const Vector3 &missionTargetPosition = above + m_charInfo->m_position;
         m_missionTarget->SetPosition(missionTargetPosition);

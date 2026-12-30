@@ -85,9 +85,9 @@ StoneStatue::StoneStatue(Task *parent, SetAdapter *owner)
         }
     }
 
-    m_object = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo),
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo),
                               Target::Status::Homing | Target::Status::LookAt);
-    m_object->SetFlags(Target::Status::Enabled);
+    m_target->SetFlags(Target::Status::Enabled);
     UpdateModelMatrix();
 
     m_particleCtrl = CreateGadgetParticleCtrl();
@@ -173,8 +173,8 @@ void StoneStatue::UpdateModelMatrix() {
         m_model->SetMatrix(&matrix);
     }
 
-    if (m_object.get() != 0) {
-        m_object->SetPosition(m_charInfo->m_position);
+    if (m_target.get() != 0) {
+        m_target->SetPosition(m_charInfo->m_position);
     }
 }
 

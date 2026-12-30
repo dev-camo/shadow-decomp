@@ -24,7 +24,7 @@ static ColorARGB s_colorHR(0x80, 0x35, 0xAD, 0xFF);
 static ColorARGB *s_sphereColors[] = {&s_colorDK, &s_colorNM, &s_colorHR};
 
 /* How far above the gadget the mission target is placed. */
-static const float s_objectHeight = MetersToUnits(4.0f);
+static const float s_missionTargetHeight = MetersToUnits(4.0f);
 
 MissionClearCollision::MissionClearCollision(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner) {
@@ -37,7 +37,7 @@ MissionClearCollision::MissionClearCollision(Task *parent, SetAdapter *owner)
         m_missionTarget = GiMissionTarget::Create(static_cast<Mission::Type::Id>(m_params.type), 0);
         m_missionTarget->SetVisible(true);
 
-        Vector3 offset(0.0f, s_objectHeight, 0.0f);
+        Vector3 offset(0.0f, s_missionTargetHeight, 0.0f);
 
         const Vector3 &position = m_charInfo->m_position + offset;
         m_missionTarget->SetPosition(position);

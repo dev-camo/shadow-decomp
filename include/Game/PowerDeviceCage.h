@@ -76,9 +76,9 @@ class PowerDeviceCage : public Gadget {
     /* Sets up what a state shows (name inferred). For STATE_ACTIVE it sets up the model with
      * "CoreMtn" and the model parameter, creates m_particleCtrl, passes
      * GadgetUtility::AddPartToParticleCtrl and a weak pointer to m_particleCtrl to the model's
-     * ForAllParts, requests SE_Z3058_POWEROTATE for m_activeSound and releases m_object. For
-     * STATE_IDLE it requests SE_Z3056_POWERIDLE for m_idleSound and creates m_object, placed
-     * s_objectHeight above the character info. */
+     * ForAllParts, requests SE_Z3058_POWEROTATE for m_activeSound and releases m_missionTarget. For
+     * STATE_IDLE it requests SE_Z3056_POWERIDLE for m_idleSound and creates m_missionTarget, placed
+     * s_missionTargetHeight above the character info. */
     void EnterState(State state);
     /* Ends what a state shows (name inferred). For STATE_ACTIVE it calls the model's
      * ReleaseAllMotions, releases m_particleCtrl and stops m_activeSound; for STATE_IDLE it stops
@@ -99,7 +99,7 @@ class PowerDeviceCage : public Gadget {
     /* Created when STATE_ACTIVE is entered, released when it is left. */
     /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* Created when STATE_IDLE is entered, released when STATE_ACTIVE is entered. */
-    /* 0x48 */ boost::shared_ptr<GiMissionTarget> m_object;
+    /* 0x48 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
     /* 0x50 */ State m_state;
     /* 0x54 */ BitSet32 m_flags; /* Flag bits */
     /* 0x58 */ PowerDeviceCageParams m_params;

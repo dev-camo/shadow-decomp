@@ -131,7 +131,8 @@ class Coaster : public Gadget {
 
     /* Reads the parameters and flags from the owner (name inferred). */
     void ReadOwner(SetAdapter *owner);
-    /* Places the model at the matrix and the object at the character info (name inferred). */
+    /* Places the model at the matrix, the target at the character info and the collision sphere at
+     * m_hangPosition (name inferred). */
     void UpdateModelMatrix();
     /* Builds the matrices of the model and of the player from the rotation and the roll, and the
      * place of the player's hands (name inferred). */
@@ -150,7 +151,7 @@ class Coaster : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<SonicteamUSA::System::PathCtrl> m_path;
     /* 0x38 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x40 */ boost::shared_ptr<Target> m_object;
+    /* 0x40 */ boost::shared_ptr<Target> m_target;
     /* 0x48 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x50 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x58 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
@@ -233,7 +234,7 @@ Coaster::Coaster(Task *parent, SetAdapter *owner)
         m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&Coaster::OnCollision, this, _1));
     }
-    m_object = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), Target::Status::LookAt);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), Target::Status::LookAt);
     UpdateModelMatrix();
 
     m_particleCtrl = CreateGadgetParticleCtrl();
@@ -605,7 +606,7 @@ void Coaster::BuildMatrices() {
 
 void Coaster::UpdateModelMatrix() {
     m_model->SetMatrix(&m_matrix);
-    m_object->SetPosition(m_charInfo->m_position);
+    m_target->SetPosition(m_charInfo->m_position);
     if (m_charCollision.get() != 0) {
         m_charCollision->m_probe->SetPosition(m_hangPosition);
     }

@@ -49,7 +49,7 @@ class Spring : public Gadget {
      * inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position, turned by its x and z rotations, and
-     * m_position and the target object at (0, 10, 0) in that frame (name inferred). */
+     * m_position and the target at (0, 10, 0) in that frame (name inferred). */
     void UpdateModelMatrix();
     /* The command handler of the character info: a BindCommand clears FLAG_ENABLED and bit 0 of the
      * target's flag word, a ReleaseCommand sets both (name inferred). */
@@ -63,7 +63,7 @@ class Spring : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<Target> m_object;
+    /* 0x40 */ boost::shared_ptr<Target> m_target;
     /* 0x48 */ boost::shared_ptr<GadgetUtility::Watcher> m_watcher;
     /* 0x50 */ SpringParams m_params;
     /* 0x58 */ Vector3 m_position; /* (0, 10, 0) in the model's frame */

@@ -47,13 +47,13 @@ class Chao;
 class ChaoHolder;
 
 /* The height of the character info (probe centre) above the Chao's position, the radius of the
- * probe around the character info, the height of the second object (m_object2) above the character
- * info, the distance beyond which that object is not drawn, and the movement speed that corresponds
- * to the walking motion's normal frame speed (names inferred from their uses). */
+ * probe around the character info, the height of the mission target above the character info, the
+ * distance beyond which that target is not drawn, and the movement speed that corresponds to the
+ * walking motion's normal frame speed (names inferred from their uses). */
 static const float s_charInfoHeight = MetersToUnits(0.2f);
 static const float s_probeRadius = MetersToUnits(0.2f);
-static const float s_object2Height = MetersToUnits(0.8f);
-static const float s_object2FarDistance = MetersToUnits(8.0f);
+static const float s_missionTargetHeight = MetersToUnits(0.8f);
+static const float s_missionTargetFarDistance = MetersToUnits(8.0f);
 static const float s_animationSpeedBase = MetersToUnits(0.7f);
 
 /* The gadget parameters in the order of the descriptor's table below. */
@@ -128,7 +128,7 @@ class Chao {
     /* Re-reads the owner's position, rotation and byte and places the model (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the Chao's position, the character info s_charInfoHeight above it, the
-     * probe and the object at 0x2C at the character info, and the second object s_object2Height
+     * probe and the target at the character info, and the mission target s_missionTargetHeight
      * above the character info (name inferred). */
     void UpdateModelMatrix();
     /* Shows a motion of the model, blending from the one shown before when blend is set (name
@@ -146,8 +146,8 @@ class Chao {
     /* 0x0C */ Vector3 m_center;  /* the owner's position */
     /* 0x18 */ Angle3 m_rotation; /* the owner's rotation */
     /* 0x24 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x2C */ boost::shared_ptr<Target> m_object;
-    /* 0x34 */ boost::shared_ptr<GiMissionTarget> m_object2;
+    /* 0x2C */ boost::shared_ptr<Target> m_target;
+    /* 0x34 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
     /* 0x3C */ boost::shared_ptr<CharaColliBase> m_probe;
     /* 0x44 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x4C */ State m_state;
@@ -229,9 +229,9 @@ Chao::Chao(ChaoHolder *holder, SetAdapter *owner)
                 m_state = STATE_WALKING;
             }
 
-            m_object2 = GiMissionTarget::Create(Mission::Type::Hero, 0);
-            m_object2->SetFarDistance(s_object2FarDistance);
-            m_object2->SetVisible(true);
+            m_missionTarget = GiMissionTarget::Create(Mission::Type::Hero, 0);
+            m_missionTarget->SetFarDistance(s_missionTargetFarDistance);
+            m_missionTarget->SetVisible(true);
         }
     } else {
         if (m_data->m_flags.Test(ChaoData::FLAG_ATTACKED)) {
@@ -256,7 +256,7 @@ Chao::Chao(ChaoHolder *holder, SetAdapter *owner)
     attack->SetDamageCallback(ATTACK_LEVEL_1,
                               AttackCallback(boost::bind(&Chao::OnDamage, this, _1)));
 
-    m_object = Target::Create(Target::Status::LookAt);
+    m_target = Target::Create(Target::Status::LookAt);
     UpdateModelMatrix();
     m_timer = RandomRange(0.5f, 6.0f);
 }
@@ -290,7 +290,7 @@ void Chao::Update(float dt) {
                             }
                         }
 
-                        m_object2.reset();
+                        m_missionTarget.reset();
                         SwitchManager::Instance()->SetStateAndKeep(m_comId, 1);
 
                         if (m_holder->m_owner != 0) {
@@ -440,13 +440,13 @@ void Chao::UpdateModelMatrix() {
     matrix.RotateY(m_charInfo->m_rotation.y);
     m_model->SetMatrix(&matrix);
     m_probe->SetPosition(m_charInfo->m_position);
-    m_object->SetPosition(m_charInfo->m_position);
+    m_target->SetPosition(m_charInfo->m_position);
 
-    if (m_object2.get() != 0) {
-        Vector3 above(0.0f, s_object2Height, 0.0f);
+    if (m_missionTarget.get() != 0) {
+        Vector3 above(0.0f, s_missionTargetHeight, 0.0f);
 
-        const Vector3 &object2Position = above + m_charInfo->m_position;
-        m_object2->SetPosition(object2Position);
+        const Vector3 &missionTargetPosition = above + m_charInfo->m_position;
+        m_missionTarget->SetPosition(missionTargetPosition);
     }
 }
 

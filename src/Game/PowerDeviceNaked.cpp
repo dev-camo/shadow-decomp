@@ -81,8 +81,8 @@ class PowerDeviceNaked : public Gadget {
     /* Reads the position, the rotation, the parameters and the com id from the owner (name
      * inferred). */
     void ReadOwner(SetAdapter *owner);
-    /* When both models exist, places them at the character info, m_object above it and, while
-     * there is one, m_object2 above it (name inferred). */
+    /* When both models exist, places them at the character info, m_target above it and, while there
+     * is one, m_missionTarget above it (name inferred). */
     void UpdateModelMatrix();
     /* Gives each core part that GadgetModelInfo::GetMaterialState finds the colour of the damage
      * level and passes the level's id to m_particleCtrl when there is one (name inferred). */
@@ -97,9 +97,9 @@ class PowerDeviceNaked : public Gadget {
 
     /* The names of the members below are inferred. */
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x38 */ boost::shared_ptr<Target> m_object;
+    /* 0x38 */ boost::shared_ptr<Target> m_target;
     /* Present while the core is intact. */
-    /* 0x40 */ boost::shared_ptr<GiMissionTarget> m_object2;
+    /* 0x40 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
     /* 0x48 */ boost::shared_ptr<GadgetModelInfo> m_model; /* the base */
     /* 0x50 */ boost::shared_ptr<GadgetModelInfo> m_coreModel;
     /* 0x58 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
@@ -130,10 +130,10 @@ class PowerDeviceNakedSetState : public SetAdapterState {
 };
 CHECK_SIZEOF(PowerDeviceNakedSetState, 0xC);
 
-/* The height of m_object above the character info, the colours of the two core parts for each
- * damage level, the height of m_object2 above the character info and the distance beyond which it
- * is not drawn (names inferred from their uses). */
-static const float s_objectHeight = MetersToUnits(3.5f);
+/* The height of m_target above the character info, the colours of the two core parts for each
+ * damage level, the height of m_missionTarget above the character info and the distance beyond
+ * which it is not drawn (names inferred from their uses). */
+static const float s_targetHeight = MetersToUnits(3.5f);
 static ColorARGB s_part0Colors[4] = {
     ColorARGB(0xFF, 0x13, 0xFF, 0x68),
     ColorARGB(0xFF, 0xFF, 0xFC, 0x00),
@@ -146,8 +146,8 @@ static ColorARGB s_part1Colors[4] = {
     ColorARGB(0xFF, 0x7E, 0x3B, 0x00),
     ColorARGB(0xFF, 0x7E, 0x03, 0x00),
 };
-static const float s_object2Height = MetersToUnits(5.4f);
-static const float s_object2FarDistance = MetersToUnits(20.0f);
+static const float s_missionTargetHeight = MetersToUnits(5.4f);
+static const float s_missionTargetFarDistance = MetersToUnits(20.0f);
 
 /* The damage level for the core's health (name inferred): 0 from three quarters of the full
  * health of 12 up, 3 below one quarter. */
@@ -194,7 +194,7 @@ PowerDeviceNaked::PowerDeviceNaked(Task *parent, SetAdapter *owner)
     m_model->CreateModel(m_params.model, 0);
     m_coreModel->CreateModel("Core", 0);
     m_model->EnableCollisionSetting("BaseColli", boost::weak_ptr<CharInfo>(m_charInfo));
-    m_object = Target::Create(Target::Status::Weapon | Target::Status::LookAt);
+    m_target = Target::Create(Target::Status::Weapon | Target::Status::LookAt);
 
     /* The original reads the flag here without a dynamic_cast (there is no __dynamic_cast call). */
     if (static_cast<PowerDeviceNakedSetState *>(owner->m_adapterState)->m_broken) {
@@ -321,10 +321,10 @@ void PowerDeviceNaked::EnterState(State state) {
         }
 
         m_coreModel->RequestMotion(0);
-        m_object->SetFlags(Target::Status::Enabled);
-        m_object2 = GiMissionTarget::Create(Mission::Type::Hero, 0);
-        m_object2->SetFarDistance(s_object2FarDistance);
-        m_object2->SetVisible(true);
+        m_target->SetFlags(Target::Status::Enabled);
+        m_missionTarget = GiMissionTarget::Create(Mission::Type::Hero, 0);
+        m_missionTarget->SetFarDistance(s_missionTargetFarDistance);
+        m_missionTarget->SetVisible(true);
         UpdateModelMatrix();
         m_sound = PlayLoopAt(SE_Z3057_POWERENERGY, &m_charInfo->m_position, this);
         m_particleCtrl = CreateGadgetParticleCtrl();
@@ -350,8 +350,8 @@ void PowerDeviceNaked::EnterState(State state) {
         m_coreModel->DisableAllCollisionSettings();
         m_coreModel->ReleaseAllMotions();
         m_sound.Stop();
-        m_object->ClearFlags(Target::Status::Enabled);
-        m_object2.reset();
+        m_target->ClearFlags(Target::Status::Enabled);
+        m_missionTarget.reset();
         UpdateModelMatrix();
         break;
     }
@@ -374,15 +374,15 @@ void PowerDeviceNaked::UpdateModelMatrix() {
         m_model->SetMatrix(&matrix);
         m_coreModel->SetMatrix(&matrix);
 
-        Vector3 objectPosition = m_charInfo->m_position;
-        objectPosition.y += s_objectHeight;
-        m_object->SetPosition(objectPosition);
+        Vector3 targetPosition = m_charInfo->m_position;
+        targetPosition.y += s_targetHeight;
+        m_target->SetPosition(targetPosition);
 
-        if (m_object2.get() != 0) {
-            Vector3 above(0.0f, s_object2Height, 0.0f);
+        if (m_missionTarget.get() != 0) {
+            Vector3 above(0.0f, s_missionTargetHeight, 0.0f);
 
-            const Vector3 &object2Position = above + m_charInfo->m_position;
-            m_object2->SetPosition(object2Position);
+            const Vector3 &missionTargetPosition = above + m_charInfo->m_position;
+            m_missionTarget->SetPosition(missionTargetPosition);
         }
     }
 }

@@ -24,7 +24,7 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 /* The height of the mission target above the character info's position (name inferred). */
-static const float s_object2Height = MetersToUnits(9.4f);
+static const float s_missionTargetHeight = MetersToUnits(9.4f);
 
 /* The health of an undamaged gadget (name inferred). */
 static const float s_fullHealth = 12.0f;
@@ -159,7 +159,7 @@ void SetMagmaGuard::UpdateModelMatrix() {
     }
     if (m_missionTarget.get() != 0) {
         Vector3 missionTargetPosition = m_charInfo->m_position;
-        missionTargetPosition.y += s_object2Height;
+        missionTargetPosition.y += s_missionTargetHeight;
         m_missionTarget->SetPosition(missionTargetPosition);
     }
 }

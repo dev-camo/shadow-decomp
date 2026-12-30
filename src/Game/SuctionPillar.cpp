@@ -23,7 +23,7 @@ static const char *s_modelFile = "SUCTIONPILLAR.BIN";
 
 /* The range that the constructor gives each target, and the height at which the pillar stops rising
  * (names inferred). */
-static const float s_objectRange = MetersToUnits(4.0f);
+static const float s_targetRange = MetersToUnits(4.0f);
 static const float s_riseLimit = MetersToUnits(8.0f);
 
 namespace SuctionPillar {
@@ -44,7 +44,7 @@ SuctionPillar::SuctionPillar(Task *parent, SetAdapter *owner) : Gadget(parent, o
     for (int i = 0; i < 2; i++) {
         m_targets[i] =
             Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), Target::Status::Vacuum);
-        m_targets[i]->SetRange(s_objectRange);
+        m_targets[i]->SetRange(s_targetRange);
     }
 
     if (m_model.get() != 0) {

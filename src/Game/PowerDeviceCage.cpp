@@ -35,10 +35,10 @@ using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* The height of m_object above the character info and the distance beyond which it is not drawn
- * (names inferred from their uses). */
-static const float s_objectHeight = MetersToUnits(5.8f);
-static const float s_objectFarDistance = MetersToUnits(20.0f);
+/* The height of m_missionTarget above the character info and the distance beyond which it is not
+ * drawn (names inferred from their uses). */
+static const float s_missionTargetHeight = MetersToUnits(5.8f);
+static const float s_missionTargetFarDistance = MetersToUnits(20.0f);
 
 const char *PowerDeviceCage::s_name = "PowerDeviceCage";
 
@@ -197,19 +197,19 @@ void PowerDeviceCage::EnterState(State state) {
         }
 
         m_activeSound = PlayLoopAt(SE_Z3058_POWEROTATE, &m_charInfo->m_position, this);
-        m_object.reset();
+        m_missionTarget.reset();
         break;
 
     case STATE_IDLE: {
         m_idleSound = PlayLoopAt(SE_Z3056_POWERIDLE, &m_charInfo->m_position, this);
-        m_object = GiMissionTarget::Create(Mission::Type::Dark, 0);
-        m_object->SetFarDistance(s_objectFarDistance);
-        m_object->SetVisible(true);
+        m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 0);
+        m_missionTarget->SetFarDistance(s_missionTargetFarDistance);
+        m_missionTarget->SetVisible(true);
 
-        Vector3 above(0.0f, s_objectHeight, 0.0f);
+        Vector3 above(0.0f, s_missionTargetHeight, 0.0f);
 
-        const Vector3 &objectPosition = above + m_charInfo->m_position;
-        m_object->SetPosition(objectPosition);
+        const Vector3 &missionTargetPosition = above + m_charInfo->m_position;
+        m_missionTarget->SetPosition(missionTargetPosition);
         break;
     }
     }
