@@ -19,7 +19,10 @@ CHECK_SIZEOF(SBkLarvaStateData, 0xC);
  * is inline: BkLarvaGenerator's constructor and two functions of EnemyManager call the one copy
  * (0x8018A3D4, USA (GUPE8P)). */
 struct BkLarvaSetData : public EnemySetData {
-    BkLarvaSetData() : num(1), appearRange(0.0f), appearType(0), offsetY(0.0f) {}
+    // Inferred from the AppearType labels in BK_LARVA.
+    enum AppearType { APPEAR_NORMAL = 0, APPEAR_DROP = 1 };
+
+    BkLarvaSetData() : num(1), appearRange(0.0f), appearType(APPEAR_NORMAL), offsetY(0.0f) {}
     /* Member names from the BK_LARVA parameter table's entry names ("Num", "AppearRange",
      * "AppearType", "Offset_Y"). */
     /* 0x1C */ int num;

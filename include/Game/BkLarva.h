@@ -35,17 +35,17 @@ class BkLarvaGenerator : public SetEnemyBase {
     virtual void ResetFromOwner(SetAdapter *owner);
     /* Saves the remaining larva count in the owner's state (0x80189A4C, USA). */
     void SaveState();
-    /* Reads the placement: position, rotation and parameters, then the boundary and the character
-     * info's position (0x8018962C, USA; name inferred, as Balloon's). */
+    /* Read the placement and set up the boundary and rotation matrices. A saved count
+     * replaces Num when the generator returns (USA 0x8018962C, name inferred). */
     void ReadOwner(SetAdapter *owner);
     // Marks only Generate as received (USA 0x80189610, name inferred).
     void OnCommand(CharCommand &command);
-    /* The larvae's base speed: 12.5 times the MoveSpeedRatio parameter (0x80189600, USA; inferred). */
-    float fn_80189600() const;
-    /* field_0x13C (20.0) plus that base speed (0x8018B114, USA; inferred). Its copy stands right
-     * behind Update, its only caller, so it is an inline function. */
-    float fn_8018B114() const {
-        return field_0x13C + fn_80189600();
+    /* BkLarva::Update picks a speed between these limits. The minimum is 12.5 times
+     * MoveSpeedRatio (USA 0x80189600). The inline copy of GetMaxMoveSpeed at
+     * 0x8018B114 immediately follows its only caller, BkLarva::Update. */
+    float GetMinMoveSpeed() const;
+    float GetMaxMoveSpeed() const {
+        return m_moveSpeedRange + GetMinMoveSpeed();
     }
 
     /* The five motions all generators share: the first constructor loads them, the last
@@ -57,34 +57,36 @@ class BkLarvaGenerator : public SetEnemyBase {
      * 0x805EF658). */
     static u32 s_motionFrame;
 
+    /* State names inferred from UpdateBody. The PS2 release (SLUS-21261, 0x3D0FB4) reads a byte
+     * for this state. GameCube reads a word. */
+    enum State {
+        STATE_WAIT_RESOURCES = 0, /* Find the blocks after the stage and resources load. */
+        STATE_WAIT_BLOCKS = 1,    /* Wait for any one of those blocks. */
+        STATE_SPAWN = 2,          /* Spawn one larva per update. */
+        STATE_WATCH = 3           /* Check for the player every eight frames. */
+    };
+
     /* 0x38 */ boost::shared_ptr<EnemyCharInfo> m_charInfo;
     /* 0x40 */ Vector3 m_position;
     /* 0x4C */ Angle3 m_rotation;
     /* 0x58 */ BkLarvaSetData m_setData;
-    /* 0x84 */ int field_0x84;
+    /* 0x84 */ State m_state;
     /* 0x88 */ EnemyBoundary m_boundary;
     /* The placement's rotation as a matrix (ReadOwner). */
-    /* 0xCC */ Matrix34 m_matrix;
-    /* The inverse of m_matrix (ReadOwner). */
-    /* 0xFC */ Matrix34 field_0xFC;
-    /* m_matrix applied to (0, 1, 0): the placement's up direction (ReadOwner). */
+    /* 0xCC */ Matrix34 m_rotationMatrix;
+    /* The inverse of m_rotationMatrix (ReadOwner). */
+    /* 0xFC */ Matrix34 m_inverseRotation;
+    /* ReadOwner rotates (0, 1, 0) into the placement's up direction. */
     /* 0x12C */ Vector3 m_up;
     /* The most recent search test for player one. */
     /* 0x138 */ bool m_playerInSearchRange;
-    /* 0x13C */ float field_0x13C;
+    /* 0x13C */ float m_moveSpeedRange;
     /* 0x140 */ int m_spawnCount;
     /* Larvae currently playing their movement sound (BkLarva caps it at 3). */
     /* 0x144 */ int m_soundCount;
     /* Starts at Num and drops when a larva runs STATE_HIT or is taken by a vacuum. */
     /* 0x148 */ int m_larvaCount;
     /* 0x14C */ u32 field_0x14C;
-
-    enum {
-        STATE_WAIT_RESOURCES = 0, /* the 0x10 resources are loaded: finds the blocks around it */
-        STATE_WAIT_BLOCKS = 1,    /* waits for one of those blocks to be loaded */
-        STATE_SPAWN = 2,          /* spawns one per frame up to m_setData.num */
-        STATE_WATCH = 3           /* tests the player against the boundary (names inferred) */
-    };
 };
 CHECK_SIZEOF(BkLarvaGenerator, 0x150);
 
@@ -97,16 +99,18 @@ class BkLarva : public Task {
     BkLarva(BkLarvaGenerator *generator, int index);
     virtual ~BkLarva();
     virtual void Update(float dt);
-    /* Moves the larva by its velocity (0x8018B12C, USA; not yet read). */
-    void fn_8018B12C(float dt);
+    /* Applies velocity and collision pushes, then places the model and the target
+     * (USA 0x8018B12C). Member, method and state names are inferred. */
+    void UpdateMovement(float dt);
 
-    enum {
+    /* Update reads a byte for the state on PS2 (SLUS-21261, 0x3D2480) and a word on GameCube. */
+    enum State {
         STATE_HIDDEN = 0,
         STATE_FALL = 1,
         STATE_WAIT = 2,
         STATE_MOVE = 3,
         STATE_HIT = 4,
-        STATE_SPIN = 5 /* names inferred */
+        STATE_SPIN = 5
     };
 
     // Handles Vacuum and marks every command as received (USA 0x8018A6D0, name inferred).
@@ -115,10 +119,10 @@ class BkLarva : public Task {
      * USA) stores the direction of the hit, OnDamage (0x8018A41C) takes the hit. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Places the larva at a random point around the generator (0x8018B3F0, USA). */
-    void fn_8018B3F0();
-    /* Pushes the larva out of what its collision touches (0x8018A92C, USA). */
-    void fn_8018A92C();
+    /* Picks a position around the generator and copies its rotation (USA 0x8018B3F0). */
+    void SetSpawnPose();
+    /* Adds the push from the collision hits to the next movement delta (USA 0x8018A92C). */
+    void AccumulateCollisionPush();
 
     /* The larva's number in its generator's spawn order. */
     /* 0x28 */ int m_index;
@@ -128,22 +132,21 @@ class BkLarva : public Task {
     /* 0x34 */ boost::shared_ptr<EnemyCharInfo> m_charInfo;
     /* 0x3C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_collision;
     /* 0x44 */ EnemyModel m_model;
-    /* Set from the larva's shared motion (the constructor, through MotionMatrixToRwMatrix). */
-    /* 0x4C */ RwMatrix field_0x4C;
+    /* Transform of node 10 in the shared motion, before placing the model. */
+    /* 0x4C */ RwMatrix m_motionMatrix;
     /* Seconds until the next decision of the current state. */
     /* 0x8C */ float m_timer;
     /* 0x90 */ boost::shared_ptr<Target> m_target;
-    /* The constructor sets it when the generator's field_0x24 parameter is 1. */
-    /* 0x98 */ bool field_0x98;
+    /* Enabled while dropping and when a hit sends the larva spinning. */
+    /* 0x98 */ bool m_useGravity;
     /* 0x99 */ unsigned char field_0x99[0x9C - 0x99];
-    /* Spin speeds of the hit larva around x and z, radians per second (state 4). */
+    /* Radians per second about X and Z. STATE_HIT sets both, STATE_SPIN applies them. */
     /* 0x9C */ float m_spinX;
     /* 0xA0 */ u32 field_0xA0;
     /* 0xA4 */ float m_spinZ;
-    /* 0xA8 */ AudioLoopHandle field_0xA8;
+    /* 0xA8 */ AudioLoopHandle m_moveSound;
     /* 0xC4 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
-    /* 0 or 2 from the constructor (a state, meaning unknown). */
-    /* 0xCC */ int field_0xCC;
+    /* 0xCC */ State m_state;
 };
 CHECK_SIZEOF(BkLarva, 0xD0);
 
