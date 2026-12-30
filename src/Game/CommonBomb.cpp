@@ -29,24 +29,24 @@ using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 namespace {
 
-/* One blast type (placeholder name; member names inferred from their use): the probe radius that
- * the blast reaches at the end of its duration, the duration in the units of the update's dt, and
- * the effect id that the task starts at its position. */
-struct UnkBombType_8053D570 {
+/* One type of blast (names inferred from their use): the probe radius that the blast reaches at the
+ * end of its duration, the duration in the units of the update's dt, and the common effect that the
+ * task starts at its position. */
+struct BombTypeData {
     /* 0x0 */ float radius;
     /* 0x4 */ float duration;
     /* 0x8 */ int effect;
 };
-CHECK_SIZEOF(UnkBombType_8053D570, 0xC);
+CHECK_SIZEOF(BombTypeData, 0xC);
 
-/* The blast types, indexed by the task's m_type without a range check: valid types are 0 through 3
- * (read in USA (GUPE8P) at 0x801DDC5C by the constructor, 0x801DDB04 by Update and 0x801DD3A8 by
+/* The blast types, by CommonBombType. The task's m_type indexes the table without a range check
+ * (USA (GUPE8P) loads it at 0x801DDC5C in the constructor, 0x801DDB04 in Update and 0x801DD3A8 in
  * UpdateProbeSize). */
-UnkBombType_8053D570 s_types[4] = {
-    {MetersToUnits(2.5f), 0.5f, 15},
-    {MetersToUnits(5.0f), 0.5f, 25},
-    {MetersToUnits(10.0f), 0.5f, 0},
-    {MetersToUnits(20.0f), 0.5f, 789},
+BombTypeData s_types[COMMON_BOMB_TYPE_COUNT] = {
+    {MetersToUnits(2.5f), 0.5f, 15},   /* Bomb_SMALL */
+    {MetersToUnits(5.0f), 0.5f, 25},   /* Bomb */
+    {MetersToUnits(10.0f), 0.5f, 0},   /* Bomb_BIG */
+    {MetersToUnits(20.0f), 0.5f, 789}, /* Bomb_SUPER */
 };
 
 /* @unnamed@CommonBomb_cpp@::Bomb (class name from RTTI, with Task as its only base): a probe sphere
@@ -56,11 +56,11 @@ UnkBombType_8053D570 s_types[4] = {
 class Bomb : public Task {
   public:
     /* Builds the task under parent with the name "CommonBomb", copies *position into m_position,
-     * stores type and mask, clears m_time, starts the type's effect at m_position with the zero
+     * stores type and hitFlags, clears m_time, starts the type's effect at m_position with the zero
      * vector as its direction (LaunchEffectAtDirection; the effect is not kept), then calls
      * CreateProbe with m_position, damage and a copy of owner. */
-    Bomb(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Vector3 *position, int type,
-         int mask, float damage);
+    Bomb(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Vector3 *position,
+         CommonBombType type, int hitFlags, float damage);
     /* Calls ReleaseProbe before the members are destroyed. */
     virtual ~Bomb();
     /* Adds dt to m_time and finishes the task when m_time is then greater than or equal to the
@@ -84,9 +84,8 @@ class Bomb : public Task {
     void UpdateProbeSize();
     /* The attack's callback before a hit (see CreateProbe). When param.m_defender and that attack's
      * m_owner still exist, stores the owner's position minus m_position in m_direction and 100 in
-     * m_speed. Then it returns without further change when bit 2 of m_mask is set and the owner's
-     * category is CATEGORY_GADGET, when bit 1 is set and it is CATEGORY_ENEMY, or when bit 0 is set
-     * and it is CATEGORY_PLAYER or CATEGORY_VEHICLE; otherwise it sets m_isCancelled. */
+     * m_speed. Then it cancels the hit (m_isCancelled) unless m_hitFlags has the flag for the
+     * owner's category. */
     void OnHitBefore(AttackCallbackParam &param);
     /* The attack's callback after a hit (see CreateProbe): when the result is ATTACK_RESULT_DAMAGED
      * and m_attack locks, passes param.m_defender to the attack object's AddHit. */
@@ -96,10 +95,8 @@ class Bomb : public Task {
     /* 0x30 */ boost::weak_ptr<CharaColliAttack> m_attack;
     /* 0x38 */ Vector3 m_position;
     /* 0x44 */ float m_time; /* the sum of the dt values of the updates */
-    /* 0x48 */ int m_type;   /* an index into s_types */
-    /* Tested against the category of the owner of the attack object in the callback parameter's
-     * m_defender. */
-    /* 0x4C */ int m_mask;
+    /* 0x48 */ CommonBombType m_type;
+    /* 0x4C */ int m_hitFlags; /* CommonBombHitFlag bits */
 
   private:
     /* Reconstruction safeguard: the attack object keeps callbacks bound to this object's address,
@@ -110,9 +107,9 @@ class Bomb : public Task {
 };
 CHECK_SIZEOF(Bomb, 0x50);
 
-Bomb::Bomb(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Vector3 *position, int type,
-           int mask, float damage)
-    : Task(parent), m_position(*position), m_type(type), m_mask(mask) {
+Bomb::Bomb(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Vector3 *position,
+           CommonBombType type, int hitFlags, float damage)
+    : Task(parent), m_position(*position), m_type(type), m_hitFlags(hitFlags) {
     m_name = "CommonBomb";
     m_time = 0.0f;
 
@@ -184,14 +181,16 @@ void Bomb::OnHitBefore(AttackCallbackParam &param) {
 
                 CharInfo::Category category = owner->GetCategory();
 
-                if ((m_mask & 4) && category == CharInfo::CATEGORY_GADGET) {
+                if ((m_hitFlags & COMMON_BOMB_HIT_GADGET) &&
+                    category == CharInfo::CATEGORY_GADGET) {
                     return;
                 }
-                if ((m_mask & 2) && category == CharInfo::CATEGORY_ENEMY) {
+                if ((m_hitFlags & COMMON_BOMB_HIT_ENEMY) && category == CharInfo::CATEGORY_ENEMY) {
                     return;
                 }
-                if ((m_mask & 1) && (category == CharInfo::CATEGORY_PLAYER ||
-                                     category == CharInfo::CATEGORY_VEHICLE)) {
+                if ((m_hitFlags & COMMON_BOMB_HIT_PLAYER) &&
+                    (category == CharInfo::CATEGORY_PLAYER ||
+                     category == CharInfo::CATEGORY_VEHICLE)) {
                     return;
                 }
                 param.m_isCancelled = true;
@@ -215,13 +214,13 @@ void Bomb::OnHitAfter(AttackCallbackParam &param) {
 
 } // namespace
 
-void CreateCommonBomb(const Vector3 *position, int type, int mask, float damage) {
+void CreateCommonBomb(const Vector3 *position, CommonBombType type, int hitFlags, float damage) {
     new Bomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), boost::weak_ptr<CharInfo>(),
-             position, type, mask, damage);
+             position, type, hitFlags, damage);
 }
 
-void CreateCommonBomb(const boost::weak_ptr<CharInfo> &owner, const Vector3 *position, int type,
-                      int mask, float damage) {
-    new Bomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner, position, type, mask,
-             damage);
+void CreateCommonBomb(const boost::weak_ptr<CharInfo> &owner, const Vector3 *position,
+                      CommonBombType type, int hitFlags, float damage) {
+    new Bomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner, position, type,
+             hitFlags, damage);
 }

@@ -306,21 +306,21 @@ void PierrotBall::Update() {
 
 void PierrotBall::Explode() {
     int vibration;
-    int level = 2;
+    CommonBombType type = COMMON_BOMB_BIG;
     if (m_hp < 2.0f) {
-        level = 0;
+        type = COMMON_BOMB_SMALL;
     } else if (m_hp < 5.0f) {
-        level = 1;
+        type = COMMON_BOMB_NORMAL;
     }
     const Vector3 &center = m_owner->GetPosition() + Vector3(0.0f, m_radius, 0.0f);
-    CreateCommonBomb(&center, level, 3, 1.0f);
+    CreateCommonBomb(&center, type, COMMON_BOMB_HIT_PLAYER | COMMON_BOMB_HIT_ENEMY, 1.0f);
     CameraManager::Instance()->StartShake(0.5f,
-                                          level == 2
+                                          type == COMMON_BOMB_BIG
                                               ? SonicteamUSA::System::Camera::CAMERA_SHAKE_MEDIUM
                                               : SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK,
                                           0);
     vibration = 8;
-    if (level == 2) {
+    if (type == COMMON_BOMB_BIG) {
         vibration = 7;
     }
     Vibration::StartWithPos(vibration, &m_owner->GetPosition(), Vibration::PAD_ALL);

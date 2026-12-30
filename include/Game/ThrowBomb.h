@@ -11,17 +11,17 @@ class Task;
  * are inferred from ThrowBombImpl::Launch. */
 struct ThrowBombParam {
     ThrowBombParam()
-        : position(g_zeroVector), velocity(g_zeroVector), fuseTime(5.0f), explosionRadius(4.0f),
+        : position(g_zeroVector), velocity(g_zeroVector), fuseTime(5.0f), damage(4.0f),
           explodeOnTouch(true) {}
     ThrowBombParam(const Vector3 &position_, const Vector3 &velocity_, float fuseTime_,
                    bool explodeOnTouch_)
-        : position(position_), velocity(velocity_), fuseTime(fuseTime_), explosionRadius(4.0f),
+        : position(position_), velocity(velocity_), fuseTime(fuseTime_), damage(4.0f),
           explodeOnTouch(explodeOnTouch_) {}
 
     /* 0x00 */ Vector3 position;
     /* 0x0C */ Vector3 velocity;
     /* 0x18 */ float fuseTime; /* in seconds */
-    /* 0x1C */ float explosionRadius;
+    /* 0x1C */ float damage;   /* of the explosion */
     /* 0x20 */ bool explodeOnTouch;
 };
 CHECK_SIZEOF(ThrowBombParam, 0x24);

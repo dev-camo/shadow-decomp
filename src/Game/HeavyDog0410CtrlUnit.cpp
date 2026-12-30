@@ -217,7 +217,7 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
         }
         break;
     case STATE_EXPLODE:
-        CreateCommonBomb(&m_position, 0, 1, 1.0f);
+        CreateCommonBomb(&m_position, COMMON_BOMB_SMALL, COMMON_BOMB_HIT_PLAYER, 1.0f);
         if (m_target) {
             m_target.reset();
         }

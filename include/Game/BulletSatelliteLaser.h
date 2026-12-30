@@ -29,9 +29,9 @@ class SatelliteLaser : public Task {
     /* Counts m_timer down by dt; when it reaches 0 or less, calls Explode and finishes the task. */
     virtual void Update(float dt);
 
-    /* Creates the CommonBomb at m_position for the owner (CreateCommonBomb) with type 0 and the
-     * value 10 for KIND_01, and type 1 and the value 18 for any other kind; it hits gadgets and,
-     * for Side::Player, enemies or, for Side::Enemy, players and vehicles. Then plays
+    /* Creates the CommonBomb at m_position for the owner (CreateCommonBomb): COMMON_BOMB_SMALL with
+     * the damage 10 for KIND_01, and COMMON_BOMB_NORMAL with 18 for any other kind. It hits gadgets
+     * and, for Side::Player, enemies or, for Side::Enemy, players and vehicles. Then plays
      * SE_SY40_HUGELASER2 and makes the pads vibrate. */
     void Explode();
 

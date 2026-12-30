@@ -63,17 +63,16 @@ struct CityLaserParams {
 };
 CHECK_SIZEOF(CityLaserParams, 0xC);
 
-/* Two words per mode (names inferred): the mask that the laser passes to CreateCommonBomb for each
- * bomb, and whether STATE_FIRING plays the model's particle effects. */
+/* Two words per mode (names inferred): whom the laser's bombs hit, and whether STATE_FIRING plays
+ * the model's particle effects. */
 struct CityLaserConfig {
-    /* (name inferred): a bit mask that the CommonBomb task tests against the category of the
-     * character that is hit */
-    /* 0x0 */ s32 bombFlags;
+    /* 0x0 */ s32 bombFlags; /* CommonBombHitFlag bits */
     /* 0x4 */ u8 playsEffects;
 };
 CHECK_SIZEOF(CityLaserConfig, 0x8);
 
-static const CityLaserConfig s_configs[2] = {{7, 1}, {6, 0}};
+static const CityLaserConfig s_configs[2] = {{COMMON_BOMB_HIT_ALL, 1},
+                                             {COMMON_BOMB_HIT_ENEMY | COMMON_BOMB_HIT_GADGET, 0}};
 
 class CityLaser {
   public:
@@ -102,13 +101,13 @@ class CityLaser {
      * beam's probe and the bomb placement radius) (name inferred). */
     void DrawRange();
 
-    /* Creates a CommonBomb task with this laser's mask at position (name inferred).
+    /* Creates a blast at position (name inferred).
      *
      * Matching workaround: SpawnBomb exists only as an inline member so that the caller's character
-     * info position is read through the out-of-line operator->, as in the original. Revisit if
-     * the original's helper is found. */
+     * info position is read through the out-of-line operator->, as in the original. Revisit if the
+     * original's helper is found. */
     void SpawnBomb(const Vector3 *position) {
-        CreateCommonBomb(position, 1, m_config->bombFlags, 1.0f);
+        CreateCommonBomb(position, COMMON_BOMB_NORMAL, m_config->bombFlags, 1.0f);
     }
 
     /* 0x00 */ CityLaserHolder *m_holder;

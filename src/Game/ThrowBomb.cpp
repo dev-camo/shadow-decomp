@@ -216,13 +216,13 @@ class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<Th
     /* 0x70 */ Vector3 m_spin;
     /* 0x7C */ Matrix34 m_grabMatrix; /* not initialised by the constructor; see OnCommand */
     /* 0xAC */ float m_timer;
-    /* 0xB0 */ float m_explosionRadius;
+    /* 0xB0 */ float m_damage; /* of the explosion */
     /* 0xB4 */ float m_pickTime;
     /* 0xB8 */ float m_pickDuration;
     /* 0xBC */ float m_alpha;
     /* 0xC0 */ boost::weak_ptr<EffectElement> m_effect;
     /* 0xC8 */ CollisionResultList *m_contacts;
-    /* 0xCC */ s32 m_explosionType;
+    /* 0xCC */ CommonBombType m_explosionType;
     /* 0xD0 */ bool m_exploded;
     /* 0xD1 */ bool m_explodeOnTouch;
 };
@@ -283,16 +283,16 @@ ThrowBombImpl::ThrowBombImpl(int kind)
     field_0x14.Clear();
     m_contactFlags.Clear();
     m_timer = 0.0f;
-    m_explosionRadius = 4.0f;
+    m_damage = 4.0f;
     m_alpha = 1.0f;
     CreateCharInfo();
     m_gravityDirection.Clear();
     m_gravityDirection.y = 1.0f;
     m_gravity = s_gravity;
     if (kind == 2) {
-        m_explosionType = 3;
+        m_explosionType = COMMON_BOMB_SUPER;
     } else {
-        m_explosionType = 0;
+        m_explosionType = COMMON_BOMB_SMALL;
     }
     SetupModel(kind);
 }
@@ -475,7 +475,7 @@ void ThrowBombImpl::Launch(const ThrowBombParam *params) {
     m_charInfo->m_position = params->position;
     m_charInfo->m_velocity = params->velocity;
     m_timer = params->fuseTime;
-    m_explosionRadius = params->explosionRadius;
+    m_damage = params->damage;
     CreateCollision();
     if (params->explodeOnTouch) {
         m_explodeOnTouch = true;
@@ -793,9 +793,10 @@ void ThrowBombImpl::Explode() {
         m_exploded = true;
         if (!m_owner.expired()) {
             CreateCommonBomb(GetExternalOption(m_owner), &m_charInfo->m_position, m_explosionType,
-                             7, m_explosionRadius);
+                             COMMON_BOMB_HIT_ALL, m_damage);
         } else {
-            CreateCommonBomb(&m_charInfo->m_position, m_explosionType, 7, m_explosionRadius);
+            CreateCommonBomb(&m_charInfo->m_position, m_explosionType, COMMON_BOMB_HIT_ALL,
+                             m_damage);
         }
         const Vector3 &camera = CameraManager::Instance()->GetEye(0);
 
