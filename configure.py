@@ -1668,7 +1668,7 @@ config.libs = [
             Object(Matching, "Game/HeavyDogCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/HeavyDog0510ModeCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/HeavyDog0510.cpp", cflags=cflags_guarded),
-            Object(Matching, "Game/lbl_805F7558.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/HeavyDogMaxLaunchers.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HeavyDog0410.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/HeavyDog0410ModeCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/DevilDoomCtrlUnit.cpp", cflags=cflags_guarded),
@@ -2706,7 +2706,7 @@ GAME_UNITS_WITHOUT_USA_TEXT = {
     "Game/DiablonParam.cpp",
     "Game/PadStatusChecker.cpp",
     "Game/GaugeMax.cpp",
-    "Game/lbl_805F7558.cpp",
+    "Game/HeavyDogMaxLaunchers.cpp",
     "Game/Pi.cpp",
 }
 

@@ -4559,7 +4559,7 @@ Game/HeavyDogCtrlUnit.cpp:
 	.sbss       start:0x805F05A0 end:0x805F05B0
 	.sdata2     start:0x805F7B40 end:0x805F7B80
 
-Game/lbl_805F7558.cpp:
+Game/HeavyDogMaxLaunchers.cpp:
 	.sdata2     start:0x805F7B80 end:0x805F7B88
 
 Game/HeavyDog0410.cpp:
