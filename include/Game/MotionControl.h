@@ -365,7 +365,7 @@ CHECK_SIZEOF(MotionStaticStepData, 0x4);
 #define MOTION_ANGLE_UNITS_PER_TURN 65536.0f
 #define MOTION_RADIANS_PER_TURN 6.2831855f
 #define MOTION_RADIANS_TO_UNITS(radians)                                                           \
-    ((int)(MOTION_ANGLE_UNITS_PER_TURN * (radians) / MOTION_RADIANS_PER_TURN))
+    (static_cast<int>(MOTION_ANGLE_UNITS_PER_TURN * (radians) / MOTION_RADIANS_PER_TURN))
 /* Only the low 16 bits of the units count. */
 #define MOTION_UNITS_TO_RADIANS(units)                                                             \
     (MOTION_RADIANS_PER_TURN * ((units) & 0xFFFF) / MOTION_ANGLE_UNITS_PER_TURN)
@@ -498,24 +498,6 @@ typedef struct MotionStepExtra {
     /* 0x08 */ const float *grandchildOffset;
 } MotionStepExtra;
 CHECK_SIZEOF(MotionStepExtra, 0xC);
-
-typedef struct MotionScaleTrackStorage {
-    /* 0x00 */ MotionTrackNode node;
-    /* 0x10 */ MotionScaleTrack data;
-} MotionScaleTrackStorage;
-CHECK_SIZEOF(MotionScaleTrackStorage, 0xE0);
-
-typedef struct MotionTranslationTrackStorage {
-    /* 0x00 */ MotionTrackNode node;
-    /* 0x10 */ MotionTranslationTrack data;
-} MotionTranslationTrackStorage;
-CHECK_SIZEOF(MotionTranslationTrackStorage, 0xF0);
-
-typedef struct MotionRotationTrackStorage {
-    /* 0x00 */ MotionTrackNode node;
-    /* 0x10 */ MotionRotationTrack data;
-} MotionRotationTrackStorage;
-CHECK_SIZEOF(MotionRotationTrackStorage, 0xF0);
 
 extern "C" {
 
