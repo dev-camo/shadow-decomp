@@ -197,12 +197,12 @@ class BossCtrlUnit_Shadow : public BossCtrlUnit {
   public:
     BossCtrlUnit_Shadow(BossVarParam *param, float size);
     virtual ~BossCtrlUnit_Shadow();
-    /* Shows the shadow while BossVarParam::m_fadeOut is zero, places it at the first hit of a
-     * probe from the boss's position 1000 units straight down (keeping the last position when
-     * nothing is hit) and passes m_groundRecord with m_size to fn_802DE99C. Returns false. */
+    /* Casts a line 1000 units down from the boss. The first hit supplies the position and normal.
+     * A miss leaves both unchanged. Passes the record to AddGroundShadow with isFound set while
+     * the boss is not fading out. Returns false. */
     virtual bool Update(float arg);
 
-    /* The shadow size passed to fn_802DE99C (meaning inferred). */
+    /* The shadow size passed to AddGroundShadow (meaning inferred). */
     /* 0x0C */ float m_size;
     /* 0x10 */ GroundRecord m_groundRecord;
 };
