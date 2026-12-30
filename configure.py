@@ -318,10 +318,11 @@ cflags_library = [
 # builds. The three displays, fog loader, fog task, mission target, project cache and the Egg
 # Mecha canopy, Eggman, iron ball, shock wave and save-cycle check, load, save and memory-card
 # units, the boss control units, DiablonPartsBarrier, the gadget model info, the box range, Tails'
-# motion, CharaColliManager, CharInfo, Enemy, EnemyBaseAI, EnemyStatusCommon, EnemyWalkerAI,
-# EnemyWeapon, IsndADX, TVehicleCar, TVehicleCarMove, StageSequencePlayStory, StageRouteDisplay,
-# TGiCommandWindow, PlayerEffect and the units that include BulletHit.h use defined alternatives in
-# portable builds. Revisit if a common form reproduces the original behaviour and bytes.
+# motion, CharaColliManager, CharInfo, Enemy, EnemyAttack, EnemyBaseAI, EnemyStatusCommon,
+# EnemyWalkerAI, EnemyWeapon, IsndADX, TVehicleCar, TVehicleCarMove, StageSequencePlayStory,
+# StageRouteDisplay, TGiCommandWindow, PlayerEffect and the units that include BulletHit.h use
+# defined alternatives in portable builds. Revisit if a common form reproduces the original
+# behaviour and bytes.
 cflags_guarded = (
     cflags_game_cpp if config.non_matching else [*cflags_game_cpp, "-DSHADOW_MATCHING"]
 )
@@ -1322,7 +1323,7 @@ config.libs = [
             Object(Matching, "Game/TailsSound.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowSound.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerSoundBase.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/EnemyAttack.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/EnemyAttack.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/DiablonEffect.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecFootingRotate.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TestEffBelt.cpp", cflags=cflags_game_cpp),

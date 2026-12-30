@@ -12,7 +12,14 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::Range::RangeDesc;
 
-EnemyAttack::EnemyAttack() : m_id(-1) {}
+EnemyAttack::EnemyAttack() : m_id(-1) {
+    //! @bug BkChaos can call Update before the first Request. With its chibis still separate,
+    //! the body has zero scale and neither attack is requested. The original reads the unset
+    //! flag in USA (GUPE8P) at 0x802DC738. Portable builds start with no request.
+#ifndef SHADOW_MATCHING
+    m_requested = false;
+#endif
+}
 
 EnemyAttack::~EnemyAttack() {
     ReleaseCollision();
