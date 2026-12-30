@@ -30,9 +30,10 @@ class BkSoldierAI : public SoldierCommonAI {
   public:
     // OFFSETPOS and WARP enter AppearHome only once. WarpAppear also sets this flag.
     /* 0x7C */ bool m_appearanceStarted;
-    // Set by the NearAttack state's Update when it repeats the attack; cleared by the next Update
-    // and by Exit.
-    /* 0x7D */ bool field_0x7D;
+    // NearAttack sets this when it repeats a finished attack. It clears the flag on the next
+    // update inside the boundary or on exit. The E3 2005 build (G9SJ8P, 0x801DAB78) uses it
+    // to resume a stick attack. The name is inferred.
+    /* 0x7D */ bool m_nearAttackRestarted;
     // The constructor stores a dynamic_cast of the enemy's display component to BkSoldierBase here.
     /* 0x80 */ BkSoldierBase *m_bkSoldier;
 };
