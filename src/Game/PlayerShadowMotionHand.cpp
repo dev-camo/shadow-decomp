@@ -402,8 +402,8 @@ void MotionHandImpl::LoadResources() {
     ResourceManager *manager = ResourceManager::Instance();
     m_owner->GetResourceKey();
 
-    bonIds[0] = PackFindEntryIdByPath("lte.bon");
-    bonIds[1] = PackFindEntryIdByPath("rte.bon");
+    bonIds[0] = BoneFindIdByPath("lte.bon");
+    bonIds[1] = BoneFindIdByPath("rte.bon");
 
     m_firstMotionId =
         manager->GetMotionId(m_resources.motions.resourceKey, m_resources.motions.index);

@@ -60,7 +60,7 @@ static inline void AdvanceRecord(ResourceRecord *&record, unsigned short size) {
 static inline ResourceItem *FindItem(unsigned short id) {
     ResourceGroup *group = s_groupHead;
 
-    /* As in FindEntry, the original checks the head before the loop (MotionResourceGetName+0x20).
+    /* As in FindBones, the original checks the head before the loop (MotionResourceGetName+0x20).
      */
     if (group == 0) {
         return 0;
@@ -511,7 +511,7 @@ unsigned short MotionResourceRegisterGroup(ResourceGroup *group) {
     }
 
     for (index = 0; index < group->count; index++) {
-        group->items[index].data->entryId = PackFindEntryIdByName(group->items[index].data->name);
+        group->items[index].data->entryId = BoneFindIdByName(group->items[index].data->name);
     }
     return MotionResourceMoveGroupToAram(group)->firstId;
 }

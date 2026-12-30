@@ -283,12 +283,12 @@ bool ResourceOneFile::LoadFiles(TOneFile *file) {
             m_records[i].data = file->OneFileLoadData(index, NULL, NULL);
             m_records[i].type = Record::TYPE_BON_BOP;
             m_records[i].boneId =
-                PackLoadEntry(static_cast<PackEntry *>(m_records[i].data), FreeBoneData);
+                BoneLoadData(static_cast<BoneData *>(m_records[i].data), FreeBoneData);
             m_records[i].size = entry->size;
         } else if (nFileName::CheckFileExt(entry->name, ".BOP")) {
             m_records[i].data = file->OneFileLoadData(index, NULL, NULL);
             m_records[i].type = Record::TYPE_BON_BOP;
-            m_records[i].boneId = PackLoadFile(m_records[i].data, FreeBoneData);
+            m_records[i].boneId = BoneLoadPack(m_records[i].data, FreeBoneData);
             m_records[i].size = entry->size;
         } else if (nFileName::CheckFileExt(entry->name, ".MTN")) {
             m_records[i].data = file->OneFileLoadData(index, NULL, NULL);
@@ -346,7 +346,7 @@ bool ResourceOneFile::UnloadFiles() {
     for (int i = m_recordCount - 1; i >= 0; i--) {
         switch (m_records[i].type) {
         case Record::TYPE_BON_BOP:
-            PackUnload(m_records[i].boneId);
+            BoneUnload(m_records[i].boneId);
             break;
         case Record::TYPE_MTN_MTP:
             MotionResourceUnloadGroup(m_records[i].motionId);

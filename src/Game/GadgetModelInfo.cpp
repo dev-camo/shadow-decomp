@@ -1026,7 +1026,7 @@ bool GadgetModelInfo::SetupMotionSub(int index) {
                 return false;
             }
 
-            unsigned int boneId = PackFindEntryIdByName(motionInfo->boneName);
+            unsigned int boneId = BoneFindIdByName(motionInfo->boneName);
             const char *extension = strchr(motionInfo->motionFile, '.');
             bool isMotionPack;
             if (extension != 0 && strncmp(extension, ".MTP", 4) == 0) {

@@ -253,7 +253,7 @@ EventPackList::~EventPackList() {}
 
 void TPjsEventActionModelMotion::OnBoneLoaded(void *data, void *user) {
     TPjsEventActionModelMotion *actor = static_cast<TPjsEventActionModelMotion *>(user);
-    actor->m_motion.boneData = static_cast<PackEntry *>(data);
+    actor->m_motion.boneData = static_cast<BoneData *>(data);
     actor->m_motion.boneState = LOAD_STATE_LOADED;
     actor->m_motion.boneId = EventPackListSingleton::Instance()->Add(actor->m_motion.boneData);
     CreateMotionWorks(actor);

@@ -48,8 +48,8 @@ class Resource {
     /* Returns the data of the file with that name, or null (0x800148E0; EffectObjectPJS calls
      * it). */
     virtual void *GetData(const char *name) = 0;
-    /* Return the bone id that the loader got for a .BON or .BOP file (PackLoadEntry,
-     * PackLoadFile), by index (0x8001483C) or by name (0x800147C4), or 0. */
+    /* Return the bone id that the loader got for a .BON or .BOP file (BoneLoadData, BoneLoadPack),
+     * by index (0x8001483C) or by name (0x800147C4), or 0. */
     virtual unsigned int GetBoneId(int index) = 0;
     virtual unsigned int GetBoneId(const char *name) = 0;
     /* Return the id that the loader got for a .MTN or .MTP file (MotionResourceLoadItem,
