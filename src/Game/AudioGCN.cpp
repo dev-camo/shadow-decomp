@@ -12,6 +12,7 @@
 #include "Game/FileManager.h"
 #include "Game/GameState.h"
 #include "Game/gcaxSnd.h"
+#include <cstdint>
 
 /* The key of every note that players 0 to 2 start and stop. */
 #define AUDIO_GCN_KEY 0x30
@@ -135,7 +136,9 @@ bool AudioGCN::LoadBankFile(const char *path) {
     /* Unsigned: the original tests it with an unsigned comparison at the end. */
     u32 error = gcaxSndOpenLoad(&load);
     if (error == 0) {
-        if (gcaxSndSetLoadData(load, (u8 *)file, size, (GcaxCallback)-1, NULL) == 0) {
+        if (gcaxSndSetLoadData(load, static_cast<u8 *>(file), size,
+                               reinterpret_cast<GcaxCallback>(static_cast<std::intptr_t>(-1)),
+                               NULL) == 0) {
             error = gcaxSndLoadBankList(load);
         }
     }

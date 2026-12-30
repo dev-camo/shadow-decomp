@@ -21,7 +21,7 @@ void Crypt(SAVEDATA *save, int encrypt) {
         TDes cipher;
         /* Whole 8-byte blocks only: the last 4 bytes stay as they are. */
         u32 left = sizeof(SAVEDATA) & ~7;
-        u8 *block = (u8 *)save;
+        u8 *block = reinterpret_cast<u8 *>(save);
 
         cipher.MakeKey(DESKEY);
         do {
@@ -41,7 +41,8 @@ void MakeMD5(SAVEDATA *save) {
     TMD5 md5;
 
     md5.Begin();
-    md5.Update((u8 *)save + sizeof(save->digest), sizeof(SAVEDATA) - sizeof(save->digest));
+    md5.Update(reinterpret_cast<u8 *>(save) + sizeof(save->digest),
+               sizeof(SAVEDATA) - sizeof(save->digest));
     md5.End(save->digest);
 }
 
@@ -50,7 +51,8 @@ bool CheckMD5(SAVEDATA *save) {
     TMD5 md5;
 
     md5.Begin();
-    md5.Update((u8 *)save + sizeof(save->digest), sizeof(SAVEDATA) - sizeof(save->digest));
+    md5.Update(reinterpret_cast<u8 *>(save) + sizeof(save->digest),
+               sizeof(SAVEDATA) - sizeof(save->digest));
     md5.End(digest);
     bool intact = memcmp(digest, save->digest, sizeof(digest)) == 0;
     memset(digest, 0, sizeof(digest));

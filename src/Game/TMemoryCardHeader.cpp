@@ -71,7 +71,7 @@ u32 TMemoryCardHeader::GetHeaderSize() const {
 }
 
 u32 TMemoryCardHeader::MakeHeader(void *buffer) {
-    u8 *dst = (u8 *)buffer;
+    u8 *dst = static_cast<u8 *>(buffer);
 
     memcpy(dst, m_text, 64);
     dst += 64;
@@ -87,7 +87,7 @@ u32 TMemoryCardHeader::MakeHeader(void *buffer) {
     }
     if (m_icons == NULL) {
         /* One 32x32 RGB5A3 icon of descending colour values. */
-        u16 *pixel = (u16 *)dst;
+        u16 *pixel = reinterpret_cast<u16 *>(dst);
         u16 color = 0xFFFF;
         int y;
         int x;

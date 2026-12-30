@@ -214,22 +214,26 @@ int StaffRollTask::Advance(float dt) {
  * non-null). The pointers are converted in place, so the file's offset fields must be as wide as a
  * pointer (32-bit slots), and the swaps assume a big-endian target reading a little-endian file. */
 void StaffRollTask::OnLoadComplete(FileRequest *request) {
-    StaffRollData *data = (StaffRollData *)request->data;
+    StaffRollData *data = static_cast<StaffRollData *>(request->data);
     strncmp(data->magic, "SSRD", 4);
     RwMemNative32(&data->spacing, sizeof(*data) - sizeof(data->magic));
-    data->pages = (StaffRollPage *)((std::uintptr_t)data + (std::uintptr_t)data->pages);
-    data->glyphs = (StaffRollGlyph *)((std::uintptr_t)data + (std::uintptr_t)data->glyphs);
+    data->pages = reinterpret_cast<StaffRollPage *>(reinterpret_cast<std::uintptr_t>(data) +
+                                                    reinterpret_cast<std::uintptr_t>(data->pages));
+    data->glyphs = reinterpret_cast<StaffRollGlyph *>(
+        reinterpret_cast<std::uintptr_t>(data) + reinterpret_cast<std::uintptr_t>(data->glyphs));
 
     StaffRollPage *page = data->pages;
     for (u32 i = 0; i < data->pageCount; i++, page++) {
         RwMemNative32(page, sizeof(*page));
-        page->lines = (StaffRollLine *)((std::uintptr_t)data + (std::uintptr_t)page->lines);
+        page->lines = reinterpret_cast<StaffRollLine *>(
+            reinterpret_cast<std::uintptr_t>(data) + reinterpret_cast<std::uintptr_t>(page->lines));
         StaffRollLine *line = page->lines;
         for (u32 j = 0; j < page->lineCount; j++, line++) {
             RwMemNative32(&line->kind, sizeof(line->kind));
             RwMemNative16(&line->x, sizeof(line->x) + sizeof(line->y));
             RwMemNative32(&line->text, sizeof(line->text));
-            line->text = (char *)((std::uintptr_t)data + (std::uintptr_t)line->text);
+            line->text = reinterpret_cast<char *>(reinterpret_cast<std::uintptr_t>(data) +
+                                                  reinterpret_cast<std::uintptr_t>(line->text));
         }
     }
 
@@ -238,7 +242,7 @@ void StaffRollTask::OnLoadComplete(FileRequest *request) {
         RwMemNative16(glyph, sizeof(*glyph));
     }
 
-    StaffRollTask *task = (StaffRollTask *)request->userData;
+    StaffRollTask *task = static_cast<StaffRollTask *>(request->userData);
     task->m_request.data = request->data;
     task->m_roll.data = data;
     task->m_loaded = 1;

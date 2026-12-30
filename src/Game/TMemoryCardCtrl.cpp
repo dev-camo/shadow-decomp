@@ -98,8 +98,8 @@ TMemoryCardCtrl::TMemoryCardCtrl(Task *parent) : Task(parent) {
     /* The header block takes whole 32-byte units and the file whole 0x2000-byte card blocks. */
     m_headerSize = (m_header->GetHeaderSize() + 0x1F) & ~0x1F;
     m_fileSize = (m_headerSize + sizeof(SAVEDATA) + 0x1FFF) & ~0x1FFF;
-    m_fileBuffer = (u8 *)AllocateClearedMemory(m_fileSize, 1, HEAP_ETC);
-    m_saveData = (SAVEDATA *)(m_fileBuffer + m_headerSize);
+    m_fileBuffer = static_cast<u8 *>(AllocateClearedMemory(m_fileSize, 1, HEAP_ETC));
+    m_saveData = reinterpret_cast<SAVEDATA *>(m_fileBuffer + m_headerSize);
     m_exWork = 0;
     m_readBuffer = 0;
     m_previousID = 0;
@@ -284,7 +284,7 @@ void TMemoryCardCtrl::ExecExistNum(eMC_SUBMODE subMode) {
         break;
     case MC_SUBMODE_1:
         if (m_drive->GetStatus() == 0) {
-            SAVEDATA *save = (SAVEDATA *)(m_readBuffer + m_headerSize);
+            SAVEDATA *save = reinterpret_cast<SAVEDATA *>(m_readBuffer + m_headerSize);
 
             switch (m_drive->GetResult()) {
             case TMemoryCardDrive::RESULT_OK:

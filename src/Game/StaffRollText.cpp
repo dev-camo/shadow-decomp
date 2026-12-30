@@ -107,10 +107,10 @@ void StaffRollText::Draw(const StaffRollState *roll) {
  * 0x25000 bytes), then frees the file. When the file holds no texture dictionary the stream is
  * not closed and m_dict stays null; m_loaded is set either way. */
 void StaffRollText::OnLoadComplete(FileRequest *request) {
-    StaffRollText *text = (StaffRollText *)request->userData;
+    StaffRollText *text = static_cast<StaffRollText *>(request->userData);
     if (request->data != NULL) {
         RwMemory memory;
-        memory.start = (RwUInt8 *)request->data;
+        memory.start = static_cast<RwUInt8 *>(request->data);
         if (request->size != 0) {
             memory.length = request->size;
         } else {
