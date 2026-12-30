@@ -65,8 +65,10 @@ void LoadProject(Project **project, void *file) {
     NormalizeProject(*project);
 }
 
-/* The parts of a project file that ResolveProject reads. The member names are inferred. The layout
- * agrees with the project files on the PlayStation 2 disc. */
+/* A project file has SEGA's NN format (csdChunkTags.h): the chunk "NGIF" with the header, one data
+ * chunk "nCPJ" with the project, the chunk "NOF0" with the places of the pointers, and "NEND". So
+ * do the 74 project files that the USA (GUPE8P) disc has outside its archives. The records below
+ * are the parts that ResolveProject reads. Their member names are inferred. */
 struct FileHeader {
     /* 0x00 */ std::uint32_t tag;
     /* 0x04 */ std::uint32_t size; /* of the header behind this word */
@@ -85,12 +87,12 @@ struct FileChunk {
 };
 CHECK_SIZEOF(FileChunk, 0xC);
 
-/* The offsets of the table follow it. */
+/* The chunk "NOF0". The offsets of the table follow it. */
 struct PointerTable {
     /* 0x00 */ std::uint32_t tag;
     /* 0x04 */ std::uint32_t size;
     /* 0x08 */ std::int32_t count;
-    /* 0x0C */ std::uint32_t field_0xC;
+    /* 0x0C */ std::uint32_t padding; /* 0 */
 };
 CHECK_SIZEOF(PointerTable, 0x10);
 
@@ -132,7 +134,7 @@ void ResolveProject(Project **project, void *file) {
     for (int i = 0; i < chunkCount; i++) {
         const FileChunk *chunk = reinterpret_cast<const FileChunk *>(position);
 
-        if (chunk->tag == 0x6E43504A /* "nCPJ" */) {
+        if (chunk->tag == 'nCPJ') {
             if (project != NULL) {
                 *project = reinterpret_cast<Project *>(data + chunk->projectOffset);
             }
@@ -166,7 +168,7 @@ void ExtractFileParts(void **part1, u32 *size1, void **part2, u32 *size2, void *
                       u32 fileSize) {
     std::uint32_t tag;
     ReadFileWord(file, tag);
-    if (tag == 0x43504146 /* "CPAF" */) {
+    if (tag == 'CPAF') {
         const u8 *data = static_cast<const u8 *>(file) + 4;
         std::uint32_t length;
         ReadFileWord(data, length);
@@ -181,7 +183,7 @@ void ExtractFileParts(void **part1, u32 *size1, void **part2, u32 *size2, void *
         *part2 = Alloc(length, __FILE__, 480);
         *size2 = length;
         memcpy(*part2, data, length);
-    } else if (tag == 0x46415043 /* "FAPC" */) {
+    } else if (tag == 'FAPC') {
         /* The byte-reversed tag: the lengths are byte-reversed too. */
         const u8 *data = static_cast<const u8 *>(file) + 4;
         std::uint32_t length;

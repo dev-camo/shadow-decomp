@@ -3,25 +3,28 @@
 
 #include <dolphin/types.h>
 
-/* The four-character tags of the library's project file format (csdPlatform.cpp). They are
- * variables that the library's RenderWare initialisation (InitLibraryRW) fills in as
- * multi-character constants. The first letters differ by platform: the PS2 release (SLUS-21261) has
- * "NSIF" and "NSTL" for "NGIF" and "NGTL". ResolveProject reads g_csdFileHeaderTag and
- * g_csdEndChunkTag (names inferred from those checks); the other twelve are write-only and keep
- * their USA (GUPE8P) addresses. The file name is not an original one. */
-extern u32 g_csdFileHeaderTag; /* "NGIF", the first word of a project file */
-extern u32 lbl_805859E4;       /* "NGTL" */
-extern u32 lbl_805859E8;       /* "NGOB" */
-extern u32 lbl_805859EC;       /* "NGMO" */
-extern u32 lbl_805859F0;       /* "NGMM" */
-extern u32 lbl_805859F4;       /* "NGMC" */
-extern u32 lbl_805859F8;       /* "NGML" */
-extern u32 lbl_805859FC;       /* "NGMA" */
-extern u32 lbl_80585A00;       /* "NGLI" */
-extern u32 lbl_80585A04;       /* "NGCA" */
-extern u32 lbl_80585A08;       /* "NGMT" */
-extern u32 lbl_80585A0C;       /* "NGNN" */
-extern u32 lbl_80585A10;       /* "NOF0" */
-extern u32 g_csdEndChunkTag;   /* "NEND", the tag that ends the list of chunks */
+/* The tags of the chunks in SEGA's NN format, which the library's project files have
+ * (docs/PROVENANCE.md has the sources). The second letter stands for the platform: the PS2 release
+ * (SLUS-21261) has "NSIF" and "NSTL" for "NGIF" and "NGTL". So the tags are variables
+ * (csdPlatform.cpp), which the library's RenderWare initialisation (InitLibraryRW) fills in as
+ * multi-character constants. ResolveProject reads only the first and the last of them.
+ *
+ * The names are inferred from what the sources say about the chunks. They do not describe "NGMT",
+ * whose name comes from the format's records for morph targets (NNS_MORPHTARGETLIST). The file name
+ * is not an original one. */
+extern u32 g_csdFileHeaderTag;          /* "NGIF": information, which a file begins with */
+extern u32 g_csdTextureListChunkTag;    /* "NGTL" */
+extern u32 g_csdObjectChunkTag;         /* "NGOB" */
+extern u32 g_csdMotionChunkTag;         /* "NGMO" */
+extern u32 g_csdMorphMotionChunkTag;    /* "NGMM" */
+extern u32 g_csdCameraMotionChunkTag;   /* "NGMC" */
+extern u32 g_csdLightMotionChunkTag;    /* "NGML" */
+extern u32 g_csdMaterialMotionChunkTag; /* "NGMA" */
+extern u32 g_csdLightChunkTag;          /* "NGLI" */
+extern u32 g_csdCameraChunkTag;         /* "NGCA" */
+extern u32 g_csdMorphTargetChunkTag;    /* "NGMT" */
+extern u32 g_csdNodeNameChunkTag;       /* "NGNN" */
+extern u32 g_csdOffsetListChunkTag;     /* "NOF0": where the file has pointers */
+extern u32 g_csdEndChunkTag;            /* "NEND": ends the list of chunks */
 
 #endif

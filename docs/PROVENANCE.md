@@ -82,6 +82,7 @@ Every reconstructed file is still verified against this game's own executable.
 | Project | Used for |
 | --- | --- |
 | [BlueBlur](https://github.com/blueskythlikesclouds/BlueBlur) (Sonic Generations), [SWA](https://github.com/hedge-dev/SWA) (Sonic Unleashed), [Marathon Recompiled](https://github.com/sonicnext-dev/MarathonRecomp) and [Marathon Library](https://github.com/ReimousTH/Sonic-The-Hedgehog-2006-Marathon-Library) (Sonic the Hedgehog, 2006), [OpenLW](https://github.com/Radfordhound/OpenLW) (list of file names) | Names only: the classes `SubjectBase`, `CObserverBase`, `CSceneObserver`, `CNodeObserver`, `CSceneMotionRepeat`, `CMotionPattern`, `CMotionPalette` and `CFontCollection`, the data types `Scene`, `Node` and `MotionPattern`, and the original names of the library's files |
+| [Sega NN Binary Chunk File Specification](https://gist.github.com/Radfordhound/5650ef12209da2709a6bf9b705bdd79c), [Marathon](https://github.com/hyperbx/Marathon) (Sonic the Hedgehog, 2006) and [Sonic4Episode1](https://github.com/WanKerr/Sonic4Episode1) (Windows Phone) | The chunks of SEGA's NN format, after which the tags of `csdChunkTags.h` are named |
 
 ## Game code
 

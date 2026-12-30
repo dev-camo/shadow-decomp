@@ -12,18 +12,18 @@
  * (GUPE8P) and in the PS2 release (SLUS-21261, 0x893890), where the variables of InitLibraryRW
  * separate them from those of the file before. */
 u32 g_csdFileHeaderTag;
-u32 lbl_805859E4;
-u32 lbl_805859E8;
-u32 lbl_805859EC;
-u32 lbl_805859F0;
-u32 lbl_805859F4;
-u32 lbl_805859F8;
-u32 lbl_805859FC;
-u32 lbl_80585A00;
-u32 lbl_80585A04;
-u32 lbl_80585A08;
-u32 lbl_80585A0C;
-u32 lbl_80585A10;
+u32 g_csdTextureListChunkTag;
+u32 g_csdObjectChunkTag;
+u32 g_csdMotionChunkTag;
+u32 g_csdMorphMotionChunkTag;
+u32 g_csdCameraMotionChunkTag;
+u32 g_csdLightMotionChunkTag;
+u32 g_csdMaterialMotionChunkTag;
+u32 g_csdLightChunkTag;
+u32 g_csdCameraChunkTag;
+u32 g_csdMorphTargetChunkTag;
+u32 g_csdNodeNameChunkTag;
+u32 g_csdOffsetListChunkTag;
 u32 g_csdEndChunkTag;
 
 namespace Chao {
