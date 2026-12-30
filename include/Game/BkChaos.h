@@ -137,6 +137,15 @@ class BkChaos : public EnemyFlyerCommon {
      * copy the pointer into an argument temporary; name inferred). */
     void OnChibiLost(boost::shared_ptr<CharInfo> attacker);
 
+    /* Matching workaround: inferred inline setter. The USA release (GUPE8P, 0x802B07C4) and
+     * the PS2 release (SLUS-21261, 0x58E998) load the offset and height before calling
+     * GetPosition. With only height and offset as arguments, SetMoveHeightRange stays out
+     * of line on GameCube. Revisit the signature if a release keeps a copy. */
+    void SetMoveHeightRange(float y, float height, float offset) {
+        m_moveHeightMax = offset + (y + height);
+        m_moveHeightMin = offset + (y - height);
+    }
+
     /* Two entries of the set data (names inferred). The PS2 release (SLUS-21261) keeps a copy of
      * the second one at 0x590470, called for a chibi that flies to the enemy (0x58FF58).
      * Matching workaround: GetChibiNum is an inferred inline member (name inferred), of which no
@@ -224,6 +233,20 @@ class BkChibiChaos {
      * m_owner->GetMoveRange() away in a random direction, at a random height between the owner's
      * m_moveHeightMin and m_moveHeightMax. */
     Vector3 GetRandomPosition();
+
+    /* Matching workaround: the two inline requests are inferred from the PS2 release
+     * (SLUS-21261). ReleaseChibis and StartCombine call the local iterator dereference at
+     * 0x58DAE0. The direct state write in BkChaos::OnDamage uses the shared one at 0x2AAE80.
+     * Revisit if either request turns up out of line. */
+    void RequestRelease() {
+        if (m_state == STATE_IN_BODY) {
+            m_flags |= FLAG_RELEASE;
+        }
+    }
+
+    void RequestCombine() {
+        m_flags |= FLAG_COMBINE;
+    }
 
     /* STATE_FLOAT or STATE_IN_BODY at construction (STATE_IN_BODY when shapeType != SHAPE_CHIBI).
      */

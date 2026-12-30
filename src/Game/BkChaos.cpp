@@ -508,20 +508,7 @@ void BkChaos::LoadSetData(SetAdapter *owner) {
     TEnemySetBase::LoadSetData(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
 
-    /* Matching workaround: height is declared before offset and assigned after it. The original
-     * reads the offset first (USA (GUPE8P) 0x802B07C4 and 0x802B07CC), and when height is declared
-     * behind offset, the two exchange their registers (6 words differ). An inline function with the
-     * parameters height and offset gives this code as well, but no release has a copy of one.
-     * Revisit if one turns up. */
-    float height;
-    float offset;
-    offset = m_setData.moveHeightOffset;
-    height = m_setData.moveHeight;
-
-    float y = GetPosition().y;
-
-    m_moveHeightMax = offset + (y + height);
-    m_moveHeightMin = offset + (y - height);
+    SetMoveHeightRange(GetPosition().y, m_setData.moveHeight, m_setData.moveHeightOffset);
 
     if (m_setData.shapeType == SHAPE_CHIBI) {
         if (m_setData.combineStartTime > 0.0f) {
@@ -776,16 +763,13 @@ void BkChaos::AddKillScore(boost::shared_ptr<CharInfo> &attacker) {
 void BkChaos::StartCombine() {
     m_combineState = COMBINE_ON;
     for (std::list<BkChibiChaos *>::iterator it = m_chibis.begin(); it != m_chibis.end(); ++it) {
-        (*it)->m_flags |= BkChibiChaos::FLAG_COMBINE;
+        (*it)->RequestCombine();
     }
 }
 
 void BkChaos::ReleaseChibis() {
     for (std::list<BkChibiChaos *>::iterator it = m_chibis.begin(); it != m_chibis.end(); ++it) {
-        BkChibiChaos *chibi = *it;
-        if (chibi->m_state == BkChibiChaos::STATE_IN_BODY) {
-            chibi->m_flags |= BkChibiChaos::FLAG_RELEASE;
-        }
+        (*it)->RequestRelease();
     }
     PlaySound(SE_EN109_CHAOS1);
 }
