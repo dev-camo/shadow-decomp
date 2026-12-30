@@ -27,8 +27,8 @@ struct EnemyAttackShape {
 CHECK_SIZEOF(EnemyAttackShape, 0x8);
 
 /* What an EnemyAttack's owner requests each frame (name inferred): an id that tells the requests
- * apart, the kinds of the attack, the range of the probe and the character info that the probe
- * belongs to. */
+ * apart, the kinds of the attack, the range of the collision object and the character info that the
+ * collision object belongs to. */
 struct EnemyAttackParams {
     /* Defined in the struct: BkChaos's file keeps a copy of this constructor (USA (GUPE8P)
      * 0x802B0200) after its first caller there. The shape is taken by value: the caller builds
@@ -37,7 +37,7 @@ struct EnemyAttackParams {
                       const boost::weak_ptr<CharInfo> &owner)
         : id(id), kindFlags(kindFlags), shape(shape), owner(owner) {}
 
-    /* Compared with EnemyAttack::m_id: a new id makes EnemyAttack create a new probe. */
+    /* Compared with EnemyAttack::m_id: a new id makes EnemyAttack create a new collision object. */
     /* 0x00 */ s32 id;
     /* 0x04 */ int kindFlags; /* of the attack object */
     /* 0x08 */ EnemyAttackShape shape;
@@ -46,47 +46,48 @@ struct EnemyAttackParams {
 CHECK_SIZEOF(EnemyAttackParams, 0x18);
 
 /* EnemyAttack (class name from the type name of the boost::bind objects its members make): a
- * reference to a probe and a handle to its attack object, kept while its owner requests the attack
- * every frame.
+ * reference to a collision object and a handle to its attack object, kept while its owner requests
+ * the attack every frame.
  *
- * It holds one shared reference to the probe (m_colli) and a weak handle to its attack object
- * (m_attack). Releasing resets that shared reference and does nothing else
- * (CharaColliManager::Release), so it does not show that the probe is destroyed or that the attack
- * object stops calling back. The callbacks are bound to a raw this: the EnemyAttack must stay alive
- * and at one address for every call they get, including calls after a release while another owner
- * still holds the attack object. It is not copyable (a copy would share the probe and the callbacks
- * bound to the original). In USA (GUPE8P), BkChaos constructs one at +0x2A8 (0x802B0C50). */
+ * It holds one shared reference to the collision object (m_colli) and a weak handle to its attack
+ * object (m_attack). Releasing resets that shared reference and does nothing else
+ * (CharaColliManager::Release), so it does not show that the collision object is destroyed or that
+ * the attack object stops calling back. The callbacks are bound to a raw this: the EnemyAttack must
+ * stay alive and at one address for every call they get, including calls after a release while
+ * another owner still holds the attack object. It is not copyable (a copy would share the collision
+ * object and the callbacks bound to the original). In USA (GUPE8P), BkChaos constructs one at
+ * +0x2A8 (0x802B0C50). */
 class EnemyAttack {
   public:
     EnemyAttack();
     ~EnemyAttack();
 
-    /* When params.id differs from the last request's id, drops the probe reference and creates a
-     * new probe (ReleaseCollision is called twice, here and in CreateCollision; the second call
-     * finds m_colli empty). Then moves the probe to position and marks the attack as requested
-     * for this frame (name inferred). A new id must satisfy CreateCollision's
-     * requirements, and position must be readable whenever a probe exists. */
+    /* When params.id differs from the last request's id, drops m_colli and creates a new collision
+     * object (ReleaseCollision is called twice, here and in CreateCollision; the second call finds
+     * m_colli empty). Then moves it to position and marks the attack as requested for this frame
+     * (name inferred). A new id must satisfy CreateCollision's requirements, and position must be
+     * readable whenever a collision object exists. */
     void Request(const EnemyAttackParams &params, const Vector3 *position);
-    /* Drops the probe reference (through Reset) when no request came since the last call, and
-     * clears the request mark (name inferred). */
+    /* Drops m_colli (through Reset) when no request came since the last call, and clears the
+     * request mark (name inferred). */
     void Update();
 
   private:
-    /* Forgets the request id and drops the probe reference (name inferred). */
+    /* Forgets the request id and drops m_colli (name inferred). */
     void Reset();
-    /* Drops any probe reference, creates a probe whose range is params.shape for params.owner,
+    /* Drops m_colli, creates a collision object whose range is params.shape for params.owner,
      * placed at g_zeroVector with the rotation g_zeroRotation until SetPosition moves it, and, when
      * its attack object exists, gives that object the two callbacks below (name inferred). Requires
      * a supported params.shape.type with readable data of that type, and allocations that succeed:
      * CharaColliManager::Create uses its new object (0x800C8768),
      * CharaColliBody::UpdateBoundingRadius reads the range made for it, and CreateAttack receives
-     * the new probe without a null test and uses its own allocation (0x800C43E0). The later
-     * m_attack test cannot recover from those failures. */
+     * the new collision object without a null test and uses its own allocation (0x800C43E0). The
+     * later m_attack test cannot recover from those failures. */
     void CreateCollision(const EnemyAttackParams &params);
-    /* Resets m_colli through CharaColliManager::Release when it holds a probe; other holders can
-     * keep the probe and its attack object alive (name inferred). */
+    /* Resets m_colli through CharaColliManager::Release when it holds a collision object; other
+     * holders can keep that object and its attack object alive (name inferred). */
     void ReleaseCollision();
-    /* Moves the probe to position when there is one; the probe copies the vector through the
+    /* Moves the collision object to position when there is one; it copies the vector through the
      * pointer (name inferred). */
     void SetPosition(const Vector3 *position);
 
@@ -101,7 +102,7 @@ class EnemyAttack {
 
     /* 0x00 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0x08 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
-    /* The id of the request the probe was made for; -1 when there is none. */
+    /* The id of the request the collision object was made for; -1 when there is none. */
     /* 0x10 */ s32 m_id;
     /* 0x14 */ bool m_requested;
 

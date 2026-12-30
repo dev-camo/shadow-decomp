@@ -90,7 +90,7 @@ const EnemyModelPartDesc s_chibiModelParts[3] = {
 
 /* Creates the character info (type 0xA3) with OnCommand as its command handler at the owner's
  * position, the model (resource key RESOURCE_BK_CHAOS), and, with the collision data
- * BKCHIBICHAOS.CCL, the collision probe with OnHitBefore, OnHitAfter and OnDamage as its attack
+ * BKCHIBICHAOS.CCL, the collision object with OnHitBefore, OnHitAfter and OnDamage as its attack
  * object's callbacks, then the target, and adds itself to the owner's list. With the owner's shape
  * type SHAPE_CHIBI it starts in STATE_FLOAT at a random point around the owner
  * (PlaceAtRandomPosition); with SHAPE_OYA it starts joined to the owner (STATE_IN_BODY, hidden,

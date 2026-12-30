@@ -1,12 +1,12 @@
 /* ElecCoreWall (class name from RTTI; the gadget's descriptor is "ELEC_COREWALL"): a wall of the
  * electric circuit area made of the clumps of DE0403COREWALL11.DFF, 12.DFF, 21.DFF and 22.DFF,
  * drawn through the callback it hands to a draw layer in copies turned about the y axis in steps of
- * a 32nd of a turn. A box probe around its character info sets the state to STATE_FORWARD while a
- * character info touches it, which runs the delta morph animation of the 11 and 21 clumps forwards;
- * once nothing touches it the state is STATE_BACKWARD and the animation runs backwards. At the end
- * of the animation the 12 and 22 clumps are drawn instead (behaviour inferred). File name inferred
- * from the class. Method names marked "(name inferred)" are not original. Definitions are in
- * reverse address order (deferred inlining emits functions last-defined first).
+ * a 32nd of a turn. A collision box around its character info sets the state to STATE_FORWARD while
+ * a character info touches it, which runs the delta morph animation of the 11 and 21 clumps
+ * forwards; once nothing touches it the state is STATE_BACKWARD and the animation runs backwards.
+ * At the end of the animation the 12 and 22 clumps are drawn instead (behaviour inferred). File
+ * name inferred from the class. Method names marked "(name inferred)" are not original. Definitions
+ * are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The callbacks it hands to the draw layer and to m_charCollision are boost::function objects built
  * with boost::bind(&ElecCoreWall::method, this, _1); their manager, invoker and copy functions come

@@ -21,7 +21,8 @@ using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionResult;
 
-/* The half extents of the box probe that the constructor creates (name inferred from that call). */
+/* The half extents of the collision box that the constructor creates (name inferred from that
+ * call). */
 static Vector3 s_colliSize(10.0f, 10.0f, 10.0f);
 
 ContainerBehavior::ContainerBehavior(const Vector3 *position,
@@ -34,7 +35,7 @@ ContainerBehavior::ContainerBehavior(const Vector3 *position,
 
     {
         /* The original copies the static size into a local before the call and releases its pointer
-         * to the probe before the stores below. */
+         * to the collision object before the stores below. */
         Vector3 colliSize = s_colliSize;
         boost::shared_ptr<CharaColliBase> colli = CharaColliManagerSingleton::Instance()->CreateBox(
             m_state.m_position, colliSize, m_state.m_rotation, ROTATE_ORDER_ZXY, 0x80002,

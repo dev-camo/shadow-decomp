@@ -44,9 +44,9 @@ enum Id {
 /* Weapon::Bullet::CannonBomb (class name from RTTI, with Weapon::Bullet::BulletBase as its only
  * direct base): expanding explosion sphere spawned from an impacting cannon bullet. It copies
  * position/owner from the parent bullet, plays a sound and effect from its per-kind table, creates
- * a sphere collision probe whose radius grows linearly over the entry's duration, and destroys
- * itself in Update once m_timer reaches the duration. Member names and non-virtual method names
- * are inferred from the bodies. */
+ * a collision sphere whose radius grows linearly over the entry's duration, and destroys itself in
+ * Update once m_timer reaches the duration. Member names and non-virtual method names are inferred
+ * from the bodies. */
 class CannonBomb : public BulletBase {
   public:
     CannonBomb(
@@ -55,9 +55,9 @@ class CannonBomb : public BulletBase {
     virtual ~CannonBomb();
     virtual void Update(float dt);
 
-    /* Creates the explosion sphere probe and attack object, installs the callbacks, copies any
-     * already-hit targets from prevAttack when non-expired, and sets the initial probe size (name
-     * inferred). */
+    /* Creates the explosion's collision sphere and attack object, installs the callbacks, copies
+     * any already-hit targets from prevAttack when non-expired, and sets the sphere's initial size
+     * (name inferred). */
     void SetupCollision(
         const BulletBase &parent, float damage,
         const boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &prevAttack);

@@ -66,7 +66,7 @@ CHECK_SIZEOF(BlackDoomCtrlUnit, 0x1C);
 
 /* A boomerang thrown by Black Doom or an alter ego (behaviour from the bodies; member names
  * inferred). It moves along m_velocity, turning its velocity at the ground, and creates an
- * attacking probe at the player once the player is within m_radius; it ends after
+ * attacking collision object at the player once the player is within m_radius; it ends after
  * m_params.boomerangLifetime. */
 class BlackDoomCtrlUnit_Boomerang : public BlackDoomCtrlUnit, public AttackCallbackContainer {
   public:
@@ -89,10 +89,9 @@ class BlackDoomCtrlUnit_Boomerang : public BlackDoomCtrlUnit, public AttackCallb
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit_Boomerang, 0x70);
 
-/* A meteor sent by Black Doom or an alter ego (behaviour from the bodies; member names
- * inferred). It moves along m_velocity with an attacking probe and a lock-on target at its
- * position until it hits the ground, is hit or hits, or leaves a radius of 1500 around the
- * origin. */
+/* A meteor sent by Black Doom or an alter ego (behaviour from the bodies; member names inferred).
+ * It moves along m_velocity with an attacking collision object and a lock-on target at its position
+ * until it hits the ground, is hit or hits, or leaves a radius of 1500 around the origin. */
 class BlackDoomCtrlUnit_Meteor : public BlackDoomCtrlUnit, public AttackCallbackContainer {
   public:
     BlackDoomCtrlUnit_Meteor(BlackDoomVarParam *param, const Vector3 *position,
@@ -113,11 +112,10 @@ class BlackDoomCtrlUnit_Meteor : public BlackDoomCtrlUnit, public AttackCallback
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit_Meteor, 0x58);
 
-/* A disk thrown by Black Doom or an alter ego (behaviour from the bodies; member names
- * inferred). It flies along its velocity, stops falling at 40 below the variables'
- * m_homePosition.y, and creates an attacking probe at the player once the player, in the disk's
- * local space, is within its radius and less than 10 from the plane x = 0 (an absolute local x
- * test). */
+/* A disk thrown by Black Doom or an alter ego (behaviour from the bodies; member names inferred).
+ * It flies along its velocity, stops falling at 40 below the variables' m_homePosition.y, and
+ * creates an attacking collision object at the player once the player, in the disk's local space,
+ * is within its radius and less than 10 from the plane x = 0 (an absolute local x test). */
 class BlackDoomCtrlUnit_Disk : public BlackDoomCtrlUnit, public AttackCallbackContainer {
   public:
     BlackDoomCtrlUnit_Disk(BlackDoomVarParam *param, const Vector3 *position, Vector3 *velocity);

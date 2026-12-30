@@ -2,9 +2,10 @@
  * from the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *
- * The probe's and the model attack object's callbacks are boost::function objects built with
- * boost::bind(&SetDefenseWall::OnCollision, this, _1) and boost::bind(&SetDefenseWall::OnDamage,
- * this, _1); their managers, invokers and copy functions come from the boost headers. */
+ * The collision object's and the model attack object's callbacks are boost::function objects built
+ * with boost::bind(&SetDefenseWall::OnCollision, this, _1) and
+ * boost::bind(&SetDefenseWall::OnDamage, this, _1); their managers, invokers and copy functions
+ * come from the boost headers. */
 #include "Game/DefenseWall.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharInfo.h"

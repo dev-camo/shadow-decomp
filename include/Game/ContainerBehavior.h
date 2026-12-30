@@ -57,10 +57,10 @@ class ContainerBehavior {
     };
 
     /* Copies *position to the state's position, keeps model in m_model, builds m_blockCheck for the
-     * position and wraps a new box probe at the state's position and rotation in m_charCollision
-     * (0x800F9354; the parameter types are inferred: the BOMB gadget and the five container gadgets
-     * pass their character info's position and a copy of their model pointer that they destroy
-     * after the call). */
+     * position and wraps a new collision box at the state's position and rotation in
+     * m_charCollision (0x800F9354; the parameter types are inferred: the BOMB gadget and the five
+     * container gadgets pass their character info's position and a copy of their model pointer that
+     * they destroy after the call). */
     ContainerBehavior(const Vector3 *position, boost::shared_ptr<GadgetModelInfo> model);
     /* 0x800F9290. */
     virtual ~ContainerBehavior();

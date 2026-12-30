@@ -27,7 +27,7 @@ namespace Weapon {
 namespace Bullet {
 
 /* Weapon::Bullet::Ring (class name from RTTI, with Weapon::Bullet::BulletBase as its only direct
- * base): the bullet of the RingShot. It flies along its motion with a CharaColliBase probe/attack
+ * base): the bullet of the RingShot. It flies along its motion with a collision object, an attack
  * object and an effect, and destroys itself in Update once a hit has set m_hit or once m_distance
  * reaches m_range. Member names and non-virtual method names are inferred from the bodies. */
 class Ring : public BulletBase {
@@ -49,7 +49,7 @@ class Ring : public BulletBase {
     /* Updates the effect position and rotation while it is still active, or resets m_effect when
      * flag bit 0 is clear (name inferred). */
     void UpdateEffect();
-    /* Creates the bullet's collision probe and attack object and installs the two callbacks (name
+    /* Creates the bullet's collision object and attack object and installs the two callbacks (name
      * inferred). side is unused: the body passes m_cullingGroup to CreateCylinder. */
     void SetupCollision(Side::Id side, boost::weak_ptr<CharInfo> owner, float damage);
     /* Moves m_colli to the midpoint of from and to and sets its Z half-length to half the step

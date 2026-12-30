@@ -8,9 +8,9 @@
 #include "layout_check.h"
 
 /* DarkSpinEntrance (class name from RTTI; the gadget's descriptor is "DARKSPINENTRANCE"). It
- * creates a probe for its character info and passes the gadget's "radius" parameter to
- * CreateCylinder and to the probe's SetSize. Method names marked "(name inferred)" are not
- * original. */
+ * creates a collision object for its character info and passes the gadget's "radius" parameter to
+ * CreateCylinder and to the collision object's SetSize. Method names marked "(name inferred)" are
+ * not original. */
 class DarkSpinEntrance : public Gadget {
   public:
     DarkSpinEntrance(Task *parent, SetAdapter *owner);
@@ -28,7 +28,7 @@ class DarkSpinEntrance : public Gadget {
     /* Copies the owner's position and rotation into the character info and reads the radius
      * parameter (name inferred). */
     void ReadOwner(SetAdapter *owner);
-    /* Passes the radius, 0, 2.5 and -2 to the probe's SetSize (name inferred). */
+    /* Passes the radius, 0, 2.5 and -2 to the collision object's SetSize (name inferred). */
     void UpdateColli();
     /* Calls m_charCollision's DrawDebug, then draws a debug capsule that is turned like the
      * character info, with its centre half the radius behind it. The capsule's half length is half

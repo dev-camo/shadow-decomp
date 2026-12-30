@@ -166,7 +166,7 @@ class SetWatchCamera : public Gadget {
     virtual void UpdateDebug(float dt);
     /* Calls ReadOwner (which clears all flags but leaves a running camera mode and its request in
      * place), then places the model, calls the model's UpdateMotion when there is a model, and
-     * places the probe. */
+     * places the collision object. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under the Enemy root. */
@@ -184,9 +184,9 @@ class SetWatchCamera : public Gadget {
     void ReadOwner(SetAdapter *owner);
     /* When there is a model, places it at the character info's matrix. */
     void UpdateModelMatrix();
-    /* When m_charCollision is not null, places its probe: the position offset by the gadget's
-     * position, the angles converted to radians, and the size (passed with -2, as RainEffect passes
-     * its size). */
+    /* When m_charCollision is not null, places its collision object: the position offset by the
+     * gadget's position, the angles converted to radians, and the size (passed with -2, as
+     * RainEffect passes its size). */
     void UpdateColli();
     /* The collision callback of m_charCollision: when a player is in the box, starts the camera
      * unless FLAG_CAMERA_ACTIVE is set (then also hides the model when there is one, sets

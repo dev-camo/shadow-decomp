@@ -74,9 +74,9 @@ CHECK_SIZEOF(GadgetColliDetectArgs, 0xC);
 typedef boost::function1<void, GadgetColliDetectArgs &> GadgetColliDetectCallback;
 CHECK_SIZEOF(GadgetColliDetectCallback, 0xC);
 
-/* A probe of a gadget with the gadget's callbacks for its hits; CreateGadgetCharCollision makes it.
- * The class name comes from the RTTI of the shared pointers' counter,
- * boost::detail::sp_counted_base_impl<GadgetCharCollision *,
+/* A collision object of a gadget with the gadget's callbacks for its hits;
+ * CreateGadgetCharCollision makes it. The class name comes from the RTTI of the shared pointers'
+ * counter, boost::detail::sp_counted_base_impl<GadgetCharCollision *,
  * boost::checked_deleter<GadgetCharCollision>> (string at USA (GUPE8P) 0x804C2458, vtable at
  * 0x8052AF24), whose dispose deletes the object through this class's destructor. The other names
  * are inferred; callbacks and flags mean the same as in GadgetModelInfo, which has them for the
@@ -94,24 +94,24 @@ class GadgetCharCollision {
 
     /* Constructs the members, stores colli and clears the flags and the time (0x8015C228). */
     GadgetCharCollision(boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> colli);
-    /* Clears the ignored types and, when there is a probe, passes it to CharaColliManager::Release
-     * before the members are destroyed (0x8015C0CC). */
+    /* Clears the ignored types and, when there is a collision object, passes it to
+     * CharaColliManager::Release before the members are destroyed (0x8015C0CC). */
     ~GadgetCharCollision();
 
-    /* Calls the callbacks for the probe's present hits; the gadgets call it in every update. The
-     * hits count only when one of them is of a character info that is not ignored. Then
+    /* Calls the callbacks for the collision object's present hits; the gadgets call it in every
+     * update. The hits count only when one of them is of a character info that is not ignored. Then
      * m_collisionCallback is called every time and m_collisionStartCallback only the first time;
      * m_collisionEndCallback is called when there are no hits at all any more. While one of the two
      * flags for no callbacks is set, only the time of FLAG_NO_CALLBACKS_FOR_TIME runs down by dt.
-     * Otherwise the probe must exist (unchecked). */
+     * Otherwise the collision object must exist (unchecked). */
     void Update(float dt);
-    /* Draws the probe, if there is one, for debugging (CharaColliBase::DrawDebug). */
+    /* Draws the collision object, if there is one, for debugging (CharaColliBase::DrawDebug). */
     void DrawDebug();
     /* Makes Update ignore the hits of character infos with this category and id: the Fan gadget
      * ignores the internal option of a player, the WatchCamera the NPCs. */
     void IgnoreCharType(CharInfo::Category category, CharInfo::Id id);
-    /* Whether every hit whose probe and character info still exist is of an ignored type. hits must
-     * not be null. */
+    /* Whether every hit whose collision object and character info still exist is of an ignored
+     * type. hits must not be null. */
     bool AreAllIgnored(SonicteamUSA::System::Collision::CollisionResultList *hits);
 
     /* Stop and restart the callbacks, like GadgetModelInfo's functions of the same names. Those

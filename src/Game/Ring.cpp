@@ -86,7 +86,7 @@ void RingElement::Suspend(float time) {
 }
 
 /* Gives the ring to a player or NPC that touches it and takes items (name inferred): unless m_ghost
- * is set, or m_hit by an earlier call for the same probe, gives the character one ring
+ * is set, or m_hit by an earlier call for the same collision object, gives the character one ring
  * (SendGetItemCommand), passes the character to AddScore with SCORE_RING and plays the sound of a
  * ring (AudioManager::PlayRing with SE_SY11_GETRING). Then sets m_hit. */
 static void GiveRing(boost::shared_ptr<CharInfo> hit, void *arg) {
@@ -392,10 +392,11 @@ void Ring::CollectTouchedRings() {
     ColliDetectArgs args;
 
     for (int i = 0; i < m_count; i++) {
-        /* Matching workaround: the probe is tested as m_colli != 0, which converts it with operator
-         * bool and keeps the result (addic, subfe and clrlwi. at 0x80112B34-0x80112B3C) as the
-         * original does; if (m_rings[i].m_colli) tests the pointer with one cmplwi (2 words
-         * shorter). Revisit if the original form of this test is identified. */
+        /* Matching workaround: the collision object is tested as m_colli != 0, which converts it
+         * with operator bool and keeps the result (addic, subfe and clrlwi. at
+         * 0x80112B34-0x80112B3C) as the original does; if (m_rings[i].m_colli) tests the pointer
+         * with one cmplwi (2 words shorter). Revisit if the original form of this test is
+         * identified. */
         if (m_rings[i].m_colli != 0) {
             CollisionResultList *hits = m_rings[i].m_colli->GetHits();
 
@@ -484,8 +485,8 @@ void Ring::OnDraw(RednerDrawArgs &args) {
 
 /* A VacuumCommand or a UseCommand whose m_target locks to the target of a ring that is there
  * collects the first such ring and returns. With GHOST_ON the ring gets FLAG_GHOST, Suspend(1.0f)
- * runs and its target's flag word becomes 8; otherwise its probe and target are released and its
- * FLAG_PRESENT is cleared. A VacuumCommand then passes the command, the ring's position and
+ * runs and its target's flag word becomes 8; otherwise its collision object and target are released
+ * and its FLAG_PRESENT is cleared. A VacuumCommand then passes the command, the ring's position and
  * rotation and 1 to CreateVacuumRing. A UseCommand sends the character info in m_user the command
  * for one ring (SendGetItemCommand) and passes it to AddScore with SCORE_RING when m_user still
  * locks; with GHOST_ON it does so only if the ring was no ghost before. The command is marked as

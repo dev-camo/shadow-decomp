@@ -1,7 +1,7 @@
 /* GadgetCharCollision (class name from the RTTI of its shared pointer's counter; the file name is
- * inferred from it): the object that passes a gadget probe's hits to the gadget's callbacks.
- * Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
+ * inferred from it): the object that passes the hits of a gadget's collision object to the gadget's
+ * callbacks. Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first). */
 #include "Game/GadgetCharCollision.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharInfo.h"

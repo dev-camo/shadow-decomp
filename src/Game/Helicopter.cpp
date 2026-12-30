@@ -40,16 +40,16 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResultIterator;
 
 /* Half the length of each bar along z (name inferred): the bar segments end this far from the bar
- * centres, and it is the half length of both bar probes. */
+ * centres, and it is the half length of both bars' collision objects. */
 static const float s_barHalfLength = 13.5f;
 
 /* The centres of the two bars and the bars as segments along z, in the model's space (names
- * inferred: the bar probes sit at the centres, the bar Targets follow them and OnCollision hangs
- * the character on the segments).
+ * inferred: the bars' collision objects sit at the centres, the bar Targets follow them and
+ * OnCollision hangs the character on the segments).
  *
- * The static initialiser uses the start of .bss (USA (GUPE8P) 0x80584B78) as its base.
- * The attack list pool's 0xC-byte registration record precedes the centres at offsets
- * 0xC and 0x18 and the segments at 0x24 and 0x3C. */
+ * The static initialiser uses the start of .bss (USA (GUPE8P) 0x80584B78) as its base. The attack
+ * list pool's 0xC-byte registration record precedes the centres at offsets 0xC and 0x18 and the
+ * segments at 0x24 and 0x3C. */
 static Vector3 s_barCenterA(13.25f, -19.3f, 0.325f);
 static Vector3 s_barCenterB(-13.25f, -19.3f, 0.325f);
 static Line s_barA(s_barCenterA + Vector3(0.0f, 0.0f, s_barHalfLength),

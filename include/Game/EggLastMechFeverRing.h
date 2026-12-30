@@ -41,15 +41,15 @@ CHECK_SIZEOF(FeverRingState, 0x34);
  * throws out, which flies, falls, bounces at its floor height, can be collected and finishes after
  * a while (behaviour inferred). Method names are inferred.
  *
- * The constructor sets FLAG_COLLECTABLE in m_flags, so Update tests the probe's hits from the
- * start. After the hit check, an update that finds FLAG_BLINKING clear sets it when m_param.time <=
- * 1.5 (a NaN time never is); one that finds FLAG_BLINKING already set toggles FLAG_HIDDEN instead.
- * OnDraw draws nothing while FLAG_HIDDEN is set. */
+ * The constructor sets FLAG_COLLECTABLE in m_flags, so Update tests the collision object's hits
+ * from the start. After the hit check, an update that finds FLAG_BLINKING clear sets it when
+ * m_param.time <= 1.5 (a NaN time never is); one that finds FLAG_BLINKING already set toggles
+ * FLAG_HIDDEN instead. OnDraw draws nothing while FLAG_HIDDEN is set. */
 class EggLastMechFeverRing : public Task {
   public:
     /* m_flags bits (names inferred; ScatteringRing has the same three). */
     enum Flag {
-        /* Set by the constructor: Update tests the probe's hits. */
+        /* Set by the constructor: Update tests the collision object's hits. */
         FLAG_COLLECTABLE = 0,
         /* Set once m_param.time <= 1.5; later updates toggle FLAG_HIDDEN. */
         FLAG_BLINKING = 1,
@@ -59,18 +59,18 @@ class EggLastMechFeverRing : public Task {
 
     /* Builds the Task under parent, sets the task name to s_name, copies param, builds the
      * character info (CreateGadgetCharInfo with ID_RING), creates the draw layer
-     * "EggLastMechFeverRing" with OnDraw as its callback and a probe sphere of radius 5 at the
+     * "EggLastMechFeverRing" with OnDraw as its callback and a collision sphere of radius 5 at the
      * ring's position (CreateSphere with 0x40000, CULLING_GROUP_TRIGGER, 0, an empty owner and
      * g_zeroVector), and sets FLAG_COLLECTABLE in m_flags. The reference spelling of param is
      * inferred. */
     EggLastMechFeverRing(Task *parent, const FeverRingState &param);
-    /* Releases the probe (CharaColliManager::Release) when there is one. */
+    /* Releases the collision object (CharaColliManager::Release) when there is one. */
     virtual ~EggLastMechFeverRing();
     /* In order, within one update:
-     * - Once FLAG_COLLECTABLE is set: when the probe exists and has hits (a list whose count at 0x4
-     *   is > 0) and IsTouched returns true, tries to play SE_SY11_GETRING (AudioManager::PlayRing),
-     *   plays COMMON_EFFECT_RING_GET at the position (PlayCommonEffect; the returned weak pointer
-     *   is discarded), finishes the task and returns.
+     * - Once FLAG_COLLECTABLE is set: when the collision object exists and has hits (a list whose
+     *   count at 0x4 is > 0) and IsTouched returns true, tries to play SE_SY11_GETRING
+     *   (AudioManager::PlayRing), plays COMMON_EFFECT_RING_GET at the position (PlayCommonEffect;
+     *   the returned weak pointer is discarded), finishes the task and returns.
      * - Toggles FLAG_HIDDEN when FLAG_BLINKING is set; otherwise sets FLAG_BLINKING when
      *   m_param.time, before this update's subtraction, is <= 1.5 (a NaN time is not).
      * - Subtracts dt from m_param.time; when it is then < 0 (a NaN time is not), finishes the task
@@ -80,8 +80,8 @@ class EggLastMechFeverRing : public Task {
      *   velocity. When the position's y is then < the floor and the velocity's y is < 0 (both false
      *   for NaN), sets the position's y to the floor, scales x and z by 1 / e^(0.9 dt) and y by
      *   -0.45.
-     * - Adds 90 degrees per second times dt (in radians) to the y rotation, and moves the probe
-     *   (SetPosition) to the position when it exists. */
+     * - Adds 90 degrees per second times dt (in radians) to the y rotation, and moves the collision
+     *   object (SetPosition) to the position when it exists. */
     virtual void Update(float dt);
 
     /* Gives the ring to the first player or NPC of args that takes items (GiveRing); true when

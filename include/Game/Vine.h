@@ -193,9 +193,9 @@ CHECK_SIZEOF(FireBallParam, 0x1C);
  * STATE_FLYING without moving it; the clump and m_charCollision are still updated in that update,
  * and m_charCollision can already call the collision callback. Each flying update adds its velocity
  * to the position unless the segment to its next position meets the world, in which case it moves
- * to the hit point and enters STATE_BURST; its probe's collision callback also does so while it
- * flies. STATE_BURST creates a Vine::FireBallBlast at the next update and enters STATE_FINISHED.
- * When the lifetime, which only flying updates reduce, becomes negative the update also enters
+ * to the hit point and enters STATE_BURST; its collision callback also does so while it flies.
+ * STATE_BURST creates a Vine::FireBallBlast at the next update and enters STATE_FINISHED. When the
+ * lifetime, which only flying updates reduce, becomes negative the update also enters
  * STATE_FINISHED (still updating the clump and m_charCollision that time); in an update where the
  * segment hits and the lifetime runs out, the expiry overwrites STATE_BURST and no blast is
  * created. STATE_FINISHED finishes the task at the next update (behaviour inferred). Method and
@@ -214,7 +214,7 @@ class FireBall : public Task {
 
     /* Moves the clump's frame to the character info's position. */
     void UpdateClumpPosition();
-    /* The probe's collision callback: in STATE_FLYING, enters STATE_BURST. */
+    /* The collision callback: in STATE_FLYING, enters STATE_BURST. */
     void OnCollision(ColliDetectArgs &args);
 
     static const char *s_name;
@@ -229,13 +229,13 @@ class FireBall : public Task {
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(FireBall, 0x68);
 
-/* Vine::FireBallBlast (class name from RTTI): the blast of a fire ball, a probe sphere at a fixed
- * position. It plays SE_Z5068_FIRE2 and starts STAGE_EFFECT_FIREBALL_EXP. After 0.13 seconds, if
- * m_charCollision is not null, it requests an attack object for its probe, configures the attack
- * only if the returned weak pointer locks, and sizes the probe to the radius. The radius, 5 from
- * its first update, grows to 15 over the next 0.87 seconds, resizing the probe only when
- * m_charCollision is not null; then it finishes (behaviour inferred). Method and member names are
- * inferred. */
+/* Vine::FireBallBlast (class name from RTTI): the blast of a fire ball, a collision sphere at a
+ * fixed position. It plays SE_Z5068_FIRE2 and starts STAGE_EFFECT_FIREBALL_EXP. After 0.13 seconds,
+ * if m_charCollision is not null, it requests an attack object for its collision object, configures
+ * the attack only if the returned weak pointer locks, and sizes the collision object to the radius.
+ * The radius, 5 from its first update, grows to 15 over the next 0.87 seconds, resizing the
+ * collision object only when m_charCollision is not null; then it finishes (behaviour inferred).
+ * Method and member names are inferred. */
 class FireBallBlast : public Task {
   public:
     /* The values of m_state (names inferred). */

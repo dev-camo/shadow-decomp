@@ -1,11 +1,11 @@
-/* RainEffect (class name from RTTI): a gadget with a box probe whose size the parameters
- * COLLI_WIDTH m, COLLI_HEIGHT m and COLLI_DEPTH m give. The probe is tested against a sphere of
- * radius 0 at the camera's position (the eye of camera unit 0's view). On contact the gadget starts
- * the model RAINEFFECT.BIN and SE_Z3062_WIND1. During contact it places the model in front of the
- * camera and chooses another sound when a timer set to 3 to 6 seconds drops below zero. When
- * contact ends it stops the model and SE_Z3062_WIND1 (behaviour inferred).
- * File name inferred from the class. Method names marked "(name inferred)" are provisional.
- * Deferred inlining emits the functions in reverse definition order. */
+/* RainEffect (class name from RTTI): a gadget with a collision box whose size the parameters
+ * COLLI_WIDTH m, COLLI_HEIGHT m and COLLI_DEPTH m give. The collision object is tested against a
+ * sphere of radius 0 at the camera's position (the eye of camera unit 0's view). On contact the
+ * gadget starts the model RAINEFFECT.BIN and SE_Z3062_WIND1. During contact it places the model in
+ * front of the camera and chooses another sound when a timer set to 3 to 6 seconds drops below
+ * zero. When contact ends it stops the model and SE_Z3062_WIND1 (behaviour inferred). File name
+ * inferred from the class. Method names marked "(name inferred)" are provisional. Deferred inlining
+ * emits the functions in reverse definition order. */
 #include "Game/CharInfo.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetModelInfo.h"
@@ -31,7 +31,8 @@ using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraScreenManager;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
-/* The sounds that the gadget plays at random while the probe touches the camera's position. */
+/* The sounds that the gadget plays at random while the collision object touches the camera's
+ * position. */
 static const u16 s_sounds[2] = {SE_Z3064_THUNDER1, SE_Z3065_THUNDER2};
 
 /* The gadget parameters in the order of the descriptor's table below. ReadOwner converts the three
@@ -46,7 +47,8 @@ CHECK_SIZEOF(RainEffectParams, 0xC);
 
 class RainEffect : public Gadget {
   public:
-    /* The values of m_state (names inferred): whether the probe touches the camera's position. */
+    /* The values of m_state (names inferred): whether the collision object touches the camera's
+     * position. */
     enum State { STATE_OFF = 0, STATE_RAINING = 1 };
 
     RainEffect(Task *parent, SetAdapter *owner);
@@ -65,7 +67,8 @@ class RainEffect : public Gadget {
     /* Reads position, rotation and parameters from the owner; the box size is turned into half
      * extents (name inferred). */
     void ReadOwner(SetAdapter *owner);
-    /* Gives the probe the gadget's position, rotation and half extents (name inferred). */
+    /* Gives the collision object the gadget's position, rotation and half extents (name
+     * inferred). */
     void UpdateColli();
     /* Places the model in front of the camera (name inferred). */
     void UpdateModelMatrix();
@@ -86,8 +89,8 @@ CHECK_SIZEOF(RainEffect, 0x88);
 
 const char *RainEffect::s_name = "RainEffect";
 
-/* The owner must provide the pose and parameters. The model is used immediately and the
- * probe must be live when ResetFromOwner updates it. */
+/* The owner must provide the pose and parameters. The model is used immediately and the collision
+ * object must be live when ResetFromOwner updates it. */
 RainEffect::RainEffect(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_state(STATE_OFF) {
     m_name = s_name;

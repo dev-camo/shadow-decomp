@@ -70,9 +70,9 @@ class TurnOverTask : public Gadget {
     enum Sound { SOUND_LIFTUP = 0, SOUND_CANCEL = 1 };
 
     /* modelKey goes to ResourceManager::GetData and CreateGadgetModelInfo together with fileName:
-     * the common gadget file for "TANK", the stage's for "TURNOVER". After building the probe
-     * (CreateColli), the constructor passes -1 to the probe's Disable when m_charCollision is not
-     * null; the UseCommand later passes -1 to its Enable. */
+     * the common gadget file for "TANK", the stage's for "TURNOVER". After building the collision
+     * object (CreateColli), the constructor passes -1 to the collision object's Disable when
+     * m_charCollision is not null; the UseCommand later passes -1 to its Enable. */
     TurnOverTask(Task *parent, SetAdapter *owner, ResourceKey modelKey, const char *fileName);
     virtual ~TurnOverTask();
     /* Advances the model (unchecked), and the particle control and m_charCollision when they exist,
@@ -89,9 +89,9 @@ class TurnOverTask : public Gadget {
      *   STATE_IDLE, passes 1 to the particle control's Play when there is one, passes 5 and the
      *   character info's position to GadgetUtility::StartVibrationWithPos and SOUND_CANCEL to
      *   PlaySound, whose lookup can fail as well.
-     * - STATE_TURNING: when m_motion has expired, enters STATE_WAITING, passes -1 to the probe's
-     *   Disable when m_charCollision is not null and passes 8, 2.0 and the character info's
-     *   position to GadgetUtility::StartTimedVibrationWithPos. Otherwise, when
+     * - STATE_TURNING: when m_motion has expired, enters STATE_WAITING, passes -1 to the collision
+     *   object's Disable when m_charCollision is not null and passes 8, 2.0 and the character
+     *   info's position to GadgetUtility::StartTimedVibrationWithPos. Otherwise, when
      *   stMtnControlWorkFlag(motion, 0, 3, ST_MTN_FLAG_CTRL_READ) is nonzero, it enters
      *   STATE_WAITING and calls Disable(-1) the same way (without the
      *   GadgetUtility::StartTimedVibrationWithPos call); in either case of that test it then passes
@@ -108,10 +108,11 @@ class TurnOverTask : public Gadget {
      * control and m_charCollision and calls the model's DisableAllCollisionSettings,
      * ReleaseAllMotions and DeleteAllModels; it then returns at once unless the model has an entry
      * with the new value (GadgetModelInfo::HasModel), and otherwise shows that entry and finds
-     * frames 1000 and 1001 again. The probe is not rebuilt. Then (also when the parameter is
-     * unchanged) it queues a debug cross at each end of the line target's segment and a debug line
-     * between them, calls UpdatePositions and UpdateLineTarget, the model's UpdateMotion and
-     * DrawDebug, and m_charCollision's DrawDebug when m_charCollision is not null. */
+     * frames 1000 and 1001 again. The collision object is not rebuilt. Then (also when the
+     * parameter is unchanged) it queues a debug cross at each end of the line target's segment and
+     * a debug line between them, calls UpdatePositions and UpdateLineTarget, the model's
+     * UpdateMotion and DrawDebug, and m_charCollision's DrawDebug when m_charCollision is not
+     * null. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Create the gadget under the Gadget root for the "TANK" and "TURNOVER" descriptors (names
@@ -142,7 +143,7 @@ class TurnOverTask : public Gadget {
      *   and passes 1 to the particle control's Play when there is one.
      * - UseCommand, only in STATE_LIFTING: sets m_timer to 2, keeps the motion control of the entry
      *   (GadgetModelInfo::GetMotionPlayWork) in m_motion, passes 2 to the particle control's Play
-     *   when there is one and -1 to the probe's Enable when m_charCollision is not null.
+     *   when there is one and -1 to the collision object's Enable when m_charCollision is not null.
      * - CancelCommand, only in STATE_LIFTING: clears m_user.
      * - ScoreCommand, in any state: while m_user still locks, passes it a new ScoreCommand with the
      *   received one's numbers (a null pointer when the allocation fails). */
@@ -152,13 +153,13 @@ class TurnOverTask : public Gadget {
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The attack's callback after a hit; it does nothing. */
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Builds the probe of the model entry from its collision file
+    /* Builds the collision object of the model entry from its collision file
      * (GadgetModelInfo::GetCollisionData) and its motion control
      * (GadgetModelInfo::GetMotionPlayWork) with CreateGeneralBone, only when the file is not null
-     * and the motion control still locks; when the probe's attack object exists, gives it the two
-     * callbacks above with the strength 3, the damage 999 and the kinds of bullets, sticks, lasers,
-     * explosions and homing bullets (SetAttack); then wraps the probe in m_charCollision (name
-     * inferred). */
+     * and the motion control still locks; when the collision object's attack object exists, gives
+     * it the two callbacks above with the strength 3, the damage 999 and the kinds of bullets,
+     * sticks, lasers, explosions and homing bullets (SetAttack); then wraps the collision object in
+     * m_charCollision (name inferred). */
     void CreateColli();
     /* Releases m_charCollision (name inferred). */
     void ReleaseColli();

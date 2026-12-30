@@ -19,8 +19,8 @@ namespace CommandCollision {
  * constructor and ResetFromOwner copy from the owner (SetAdapter::GetParams). The E_P_COLI,
  * E_B_COLI and BK_TANK_COLI gadgets, which create CommandCollision objects, describe six
  * parameters: "X", "Y", "Z", "type" and two floats whose labels depend on the type.
- * CommandCollision passes the first three to its box probe as the size; the gadgets' callbacks read
- * the others (member names inferred from the labels). */
+ * CommandCollision passes the first three to its collision box as the size; the gadgets' callbacks
+ * read the others (member names inferred from the labels). */
 struct Params {
     Params() : m_x(1.0f), m_y(1.0f), m_z(1.0f), m_type(0), m_time(1.0f), m_value(0.0f) {}
 
@@ -60,7 +60,7 @@ typedef boost::function1<void, Args &> Callback;
 CHECK_SIZEOF(Callback, 0xC);
 
 /* CommandCollision::CommandCollision (class name from RTTI, with Gadget as its base): a gadget with
- * a box probe sized from its parameters. OnColliDetect (0x8026003C) forwards collision hits to
+ * a collision box sized from its parameters. OnColliDetect (0x8026003C) forwards collision hits to
  * m_callback with an Args struct pointing to the detect args, m_params and m_flags while m_callback
  * is non-empty and FLAG_TRIGGERED is clear. UpdateBody advances m_state:
  * - STATE_START: advances to STATE_ACTIVE.
@@ -74,33 +74,34 @@ class CommandCollision : public Gadget {
     enum State { STATE_START = 0, STATE_ACTIVE = 1, STATE_FINISHED = 2 };
 
     /* Requires owner != 0 (passed directly to SetAdapter::GetParams and ReadOwner). The creation
-     * calls CreateGadgetCharInfo (m_charInfo), CreateBox (box probe) and CreateGadgetCharCollision
-     * (m_charCollision, with non-null m_charCollision->m_colli) must all succeed because the
-     * constructor and ReadOwner dereference them without null checks. The collision callback
-     * installed on m_charCollision binds raw this, so it must only run while this CommandCollision
-     * instance is alive. group is the culling group of the box probe: the E_P_COLI gadget passes
-     * CULLING_GROUP_8, E_B_COLI and BK_TANK_COLI pass CULLING_GROUP_GADGET. */
+     * calls CreateGadgetCharInfo (m_charInfo), CreateBox (collision box) and
+     * CreateGadgetCharCollision (m_charCollision, with non-null m_charCollision->m_colli) must all
+     * succeed because the constructor and ReadOwner dereference them without null checks. The
+     * collision callback installed on m_charCollision binds raw this, so it must only run while
+     * this CommandCollision instance is alive. group is the culling group of the collision box: the
+     * E_P_COLI gadget passes CULLING_GROUP_8, E_B_COLI and BK_TANK_COLI pass
+     * CULLING_GROUP_GADGET. */
     CommandCollision(Task *parent, SetAdapter *owner, int group);
     virtual ~CommandCollision();
     virtual void UpdateBody(float dt);  /* 0x802601EC */
     virtual void UpdateDebug(float dt); /* 0x802601C0 */
     /* Requires owner != 0 (forwarded to ReadOwner). If m_charCollision is non-null, requires
-     * m_charCollision->m_colli != 0 before resizing the box probe and calling m_charCollision's
+     * m_charCollision->m_colli != 0 before resizing the collision box and calling m_charCollision's
      * DrawDebug. */
     virtual void ResetFromOwner(SetAdapter *owner); /* 0x8026015C */
 
     /* Copies position, rotation, m_params and m_comId from owner, resets m_state to STATE_START and
      * clears m_flags (name inferred). Requires owner != 0 and m_charInfo != 0. */
     void ReadOwner(SetAdapter *owner);
-    /* Probe collision callback installed on m_charCollision (name inferred). Constructs a
-     * stack-local Args pointing to args, m_params and m_flags and passes it to m_callback while
-     * m_callback is non-empty and FLAG_TRIGGERED is clear. Borrowed pointers in Args remain valid
-     * only for the duration of the callback call. */
+    /* Collision callback installed on m_charCollision (name inferred). Constructs a stack-local
+     * Args pointing to args, m_params and m_flags and passes it to m_callback while m_callback is
+     * non-empty and FLAG_TRIGGERED is clear. Borrowed pointers in Args remain valid only for the
+     * duration of the callback call. */
     void OnColliDetect(ColliDetectArgs &args);
 
     /* 0x30 */ CallbackSlot<void, Args &> m_callback;
     /* 0x3C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x44 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the box probe */
+    /* 0x44 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the collision box */
     /* 0x4C */ Params m_params;
     /* 0x64 */ State m_state;
     /* The callback receives its address; the gadget files' callbacks set FLAG_TRIGGERED. */

@@ -33,10 +33,10 @@ struct SetSeOneShotParams {
 CHECK_SIZEOF(SetSeOneShotParams, 0x18);
 
 /* SetSeOneShot (class name from RTTI; the gadget's descriptor is "SET_SE_ONESHOT"): a sound request
- * made when players are in a probe range (a sphere, box, capsule or cylinder by "RangeType"). While
- * the owner's com id is not 0 and its switch is on (SwitchManager), an update only clears m_played.
- * Otherwise the first player in the probe's hits (CharInfo::IsPlayer) whose weak reference still
- * locks ends the update:
+ * made when players are in its range (a sphere, box, capsule or cylinder by "RangeType"). While the
+ * owner's com id is not 0 and its switch is on (SwitchManager), an update only clears m_played.
+ * Otherwise the first player in the collision object's hits (CharInfo::IsPlayer) whose weak
+ * reference still locks ends the update:
  * - "Type:OnlyOnce": passes "SEID" to AudioManager::Play at the gadget's position, calls
  *   SetAdapter::Deactivate on its owner and finishes the task.
  * - "Type:CallAgain": passes "SEID" to AudioManager::Play the same way only when m_played is clear,
@@ -61,9 +61,9 @@ class SetSeOneShot : public Gadget {
     SetSeOneShot(Task *parent, SetAdapter *owner);
     virtual ~SetSeOneShot();
     virtual void UpdateBody(float dt);
-    /* Reads the owner again (ReadOwner); creates the probe again when "RangeType" changed,
-     * otherwise passes "ColliParam0", "ColliParam1", "ColliParam2" and -2 to the probe's SetSize;
-     * then calls the probe's DrawDebug. */
+    /* Reads the owner again (ReadOwner); creates the collision object again when "RangeType"
+     * changed, otherwise passes "ColliParam0", "ColliParam1", "ColliParam2" and -2 to the collision
+     * object's SetSize; then calls the collision object's DrawDebug. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under the Gadget root (name inferred). */
@@ -74,9 +74,9 @@ class SetSeOneShot : public Gadget {
      * SetSeOneShotParams), and clears m_played (name inferred). Requires a character info and an
      * owner with a record; on the copy path the record's 0x18 parameter bytes must be readable. */
     void ReadOwner(SetAdapter *owner);
-    /* Releases the probe and creates the one of "RangeType" (flags 0x50100), or none for another
-     * value (name inferred). Requires a character info. UpdateBody and ResetFromOwner use the
-     * probe without checking for one. */
+    /* Releases the collision object and creates the one of "RangeType" (flags 0x50100), or none for
+     * another value (name inferred). Requires a character info. UpdateBody and ResetFromOwner use
+     * the collision object without checking for one. */
     void CreateCollision();
 
     static const char *s_name;

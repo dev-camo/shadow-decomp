@@ -61,16 +61,16 @@ class EggMecaCtrlUnit : public virtual BossCtrlUnit {
 CHECK_SIZEOF(EggMecaCtrlUnit, 0x1C);
 
 /* The constructor binds the two callbacks below to the attack objects of the boss's first two
- * collision probes. */
+ * collision objects. */
 class EggMecaCtrlUnit_AttackCallback : public EggMecaCtrlUnit {
   public:
     EggMecaCtrlUnit_AttackCallback(EggMecaVarParam *param);
     virtual ~EggMecaCtrlUnit_AttackCallback();
     virtual bool Update(float arg);
-    /* The first probe's damage callback: the boss takes a hit (name inferred). */
+    /* The first collision object's damage callback: the boss takes a hit (name inferred). */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The callback before a hit of the second probe's attack: the boss hits with its body (name
-     * inferred). */
+    /* The callback before a hit of the second collision object's attack: the boss hits with its
+     * body (name inferred). */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 };
 CHECK_SIZEOF(EggMecaCtrlUnit_AttackCallback, 0x1C);
@@ -320,10 +320,10 @@ CHECK_SIZEOF(EggMecaCtrlUnit_Bomb, 0x64);
 
 /* A shock wave on the ground below EggMecaVarParam::m_ironBallPosition (behaviour from the bodies;
  * member and helper names inferred). The constructor starts effect effectIndex there, shakes the
- * camera, vibrates the pad and creates an attacking probe of radius m_params.ironBallRadius. Update
- * grows the probe over m_params.shockWaveTime to m_params.shockWaveRadius (half that for
- * EGG_MECA_EFFECT_EGGSHOCKWAVE_B, the one the iron ball starts when it lands), keeping it on a cone
- * 0.45 pi below m_position, and reports true once the time is up. */
+ * camera, vibrates the pad and creates an attacking collision sphere of radius
+ * m_params.ironBallRadius. Update grows it over m_params.shockWaveTime to m_params.shockWaveRadius
+ * (half that for EGG_MECA_EFFECT_EGGSHOCKWAVE_B, the one the iron ball starts when it lands),
+ * keeping it on a cone 0.45 pi below m_position, and reports true once the time is up. */
 class EggMecaCtrlUnit_ShockWave : public EggMecaCtrlUnit {
   public:
     EggMecaCtrlUnit_ShockWave(EggMecaVarParam *param, int effectIndex);

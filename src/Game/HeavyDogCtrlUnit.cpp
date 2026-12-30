@@ -154,8 +154,8 @@ bool HeavyDogCtrlUnit_GetStatus::Update(float arg) {
 }
 
 /* Installs OnHitBefore and OnDamage of this unit (GetHitBeforeCallback and GetDamageCallback) on
- * the attack object of the variables' probe of index colliIndex. The attack object is not checked
- * for null. */
+ * the attack object of the variables' collision object of index colliIndex. The attack object is
+ * not checked for null. */
 HeavyDogCtrlUnit_AttackCallback::HeavyDogCtrlUnit_AttackCallback(HeavyDogVarParam *param,
                                                                  int colliIndex)
     : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
@@ -309,13 +309,13 @@ bool HeavyDogCtrlUnit_Rotate::Update(float arg) {
 
 /* Takes the next launcher entry of the variables (m_index is -1 when all g_heavyDogMaxLaunchers (7)
  * are taken or a part could not be created). Every launcher except the last registers its node's
- * motion callback after creating a 10-unit sphere probe on node `node` and a lock-on target; the
- * last one only registers the callback.
+ * motion callback after creating a 10-unit collision sphere on node `node` and a lock-on target;
+ * the last one only registers the callback.
  *
- * When the probe or the target cannot be created, m_index becomes -1 after the entry was set up,
- * yet the motion callback is still registered, and a probe created before a failed target keeps its
- * damage callback. Update returns at once for such a launcher, but the two callbacks do not check
- * m_index (see their comments). */
+ * When the collision object or the target cannot be created, m_index becomes -1 after the entry was
+ * set up, yet the motion callback is still registered, and a collision object created before a
+ * failed target keeps its damage callback. Update returns at once for such a launcher, but the two
+ * callbacks do not check m_index (see their comments). */
 HeavyDogCtrlUnit_RocketLauncher::HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarParam *param, int node)
     : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
     m_phase = PHASE_POST_MODE;
@@ -381,15 +381,15 @@ HeavyDogCtrlUnit_RocketLauncher::~HeavyDogCtrlUnit_RocketLauncher() {
 }
 
 /* Returns true for a launcher without an entry (m_index -1). A launcher whose entry's presence byte
- * (active) is clear drops its probe and target. A destroyed launcher clears its entry's presence,
- * spawns a pickup weapon (Weapon::Kind::RocketLauncher4, ammo m_params.launcherDropAmmo) from its
- * node away from node 4010 (SpawnScatteringWeapon) and starts explosion effect 0xB there. Otherwise
- * it reloads for m_params.launcherReloadTime and, once loaded and asked to fire (m_aimed), fires a
- * rocket (the same kind) backwards from node m_node + 1 and hands the selection to the next intact
- * launcher. A launcher that is not firing starts aiming (m_aiming) when its entry's fireRequested
- * is set and the turn speed (m_turnSpeed) is below 0.0001; fireRequested is cleared on every update
- * that gets this far. Its target is lockable only while the variables' m_damageDisabled is
- * clear. */
+ * (active) is clear drops its collision object and target. A destroyed launcher clears its entry's
+ * presence, spawns a pickup weapon (Weapon::Kind::RocketLauncher4, ammo m_params.launcherDropAmmo)
+ * from its node away from node 4010 (SpawnScatteringWeapon) and starts explosion effect 0xB there.
+ * Otherwise it reloads for m_params.launcherReloadTime and, once loaded and asked to fire
+ * (m_aimed), fires a rocket (the same kind) backwards from node m_node + 1 and hands the selection
+ * to the next intact launcher. A launcher that is not firing starts aiming (m_aiming) when its
+ * entry's fireRequested is set and the turn speed (m_turnSpeed) is below 0.0001; fireRequested is
+ * cleared on every update that gets this far. Its target is lockable only while the variables'
+ * m_damageDisabled is clear. */
 bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
     if (m_index < 0) {
         return true;
@@ -479,12 +479,12 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
     return false;
 }
 
-/* Hit callback of the launcher's probe. The variables' m_hp (the boss's health) and the
- * launcher's own health (m_launcherHealth) both lose the hit's damage. A launcher whose health
- * runs out is destroyed (destroyed of its entry) and m_launcherHealth gets m_params.launcherHealth
- * back; when it was the selected launcher, the selection moves on to the next launcher that is
- * still present and not destroyed. Once the boss's health has fallen from above half to half or
- * less of m_fullHp, its state becomes 7. */
+/* Hit callback of the launcher's collision object. The variables' m_hp (the boss's health) and the
+ * launcher's own health (m_launcherHealth) both lose the hit's damage. A launcher whose health runs
+ * out is destroyed (destroyed of its entry) and m_launcherHealth gets m_params.launcherHealth back;
+ * when it was the selected launcher, the selection moves on to the next launcher that is still
+ * present and not destroyed. Once the boss's health has fallen from above half to half or less of
+ * m_fullHp, its state becomes 7. */
 void HeavyDogCtrlUnit_RocketLauncher::OnDamage(AttackCallbackParam &param) {
     if (m_heavyDogParam->m_invincible) {
         param.m_result = ATTACK_RESULT_BLOCKED;
@@ -806,9 +806,9 @@ HeavyDogCtrlUnit_Barrier::~HeavyDogCtrlUnit_Barrier() {
 
 /* Grows the barrier to the radius in the variables' m_params.barrierRadius over its first half
  * second, then ends it (returning true) after m_params.barrierDuration. Every update it plays its
- * sound and replaces the probe: a 10-unit attack probe at the player (m_playerPosition) while the
- * player is within the radius and less than half of m_params.barrierHeight above or below the
- * barrier. */
+ * sound and replaces the collision object: an attacking sphere of 10 units at the player
+ * (m_playerPosition) while the player is within the radius and less than half of
+ * m_params.barrierHeight above or below the barrier. */
 bool HeavyDogCtrlUnit_Barrier::Update(float arg) {
     m_time += arg;
     m_radius = m_heavyDogParam->m_params.barrierRadius;

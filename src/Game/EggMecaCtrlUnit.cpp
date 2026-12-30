@@ -123,9 +123,10 @@ bool EggMecaCtrlUnit_GetStatus::Update(float arg) {
     return false;
 }
 
-/* Installs OnDamage as the damage callback of the first probe's attack object, and OnHitBefore as
- * the callback before a hit of the second probe's, whose ranges all get the flags 0x40004. The
- * attack objects are not checked for null, and the variables must have at least the probes used. */
+/* Installs OnDamage as the damage callback of the first collision object's attack object, and
+ * OnHitBefore as the callback before a hit of the second collision object's, whose ranges all get
+ * the flags 0x40004. The attack objects are not checked for null, and the variables must have at
+ * least the collision objects used. */
 EggMecaCtrlUnit_AttackCallback::EggMecaCtrlUnit_AttackCallback(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
     m_phase = PHASE_PRE_MODE;
@@ -1346,7 +1347,7 @@ EggMecaCtrlUnit_ShockWave::EggMecaCtrlUnit_ShockWave(EggMecaVarParam *param, int
     Vector3 position;
     boost::shared_ptr<EffectElement> effect(Effect::PJS::EffectManagerPJS::Instance()->Create(
         boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->m_effectLaunchInfo), m_effectIndex));
-    //! @bug position is set only when the effect starts; the probe, m_position and the
+    //! @bug position is set only when the effect starts; the collision object, m_position and the
     //! vibration below read it uninitialized when it does not.
 #ifndef SHADOW_MATCHING
     position = m_eggMecaParam->m_ironBallPosition;

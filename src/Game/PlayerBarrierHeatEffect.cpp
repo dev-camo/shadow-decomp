@@ -33,22 +33,22 @@ static const float s_radius = MetersToUnits(2.0f);
 /* HeatEffect (class name from RTTI): a 0x50-byte Task subclass that sets the status bit
  * HeatBarrier, creates an attack collision sphere of radius s_radius around the player, tracks
  * recent attack hits in m_hitList (setting param.m_isCancelled when an already-tracked attack hits
- * again), and clears the status bit and releases the probe on destruction. */
+ * again), and clears the status bit and releases the collision object on destruction. */
 class HeatEffect : public Task {
   public:
     /* Requires player and player->m_options to be non-null; CreateSphere must return a non-null
-     * probe (m_collision->SetWantsHitInfo(true) dereferences it immediately without a null check).
+     * object (m_collision->SetWantsHitInfo(true) dereferences it immediately without a null check).
      * When m_attack.lock() is non-null, also requires player->m_charaColli to be non-null. Binds
      * raw `this` pointers into CharaColliAttack's callbacks, so attack dispatch must stop before
      * teardown starts (resetting m_collision leaves any externally retained attack alive while
      * ~HeatEffect() destroys m_hitList and this task). */
     HeatEffect(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
     /* Requires m_player non-null (clears the status bit without a null check). Attack dispatch must
-     * stop before ~HeatEffect() runs, since DestroyCollision() only releases this task's probe
-     * reference and ~HeatEffect() then destroys m_hitList accessed by OnHitBefore(). */
+     * stop before ~HeatEffect() runs, since DestroyCollision() only releases this task's collision
+     * object reference and ~HeatEffect() then destroys m_hitList accessed by OnHitBefore(). */
     virtual ~HeatEffect();
 
-    /* Moves the probe to the player if the motion and the probe exist, then steps and prunes
+    /* Moves the collision object to the player if it and the motion exist, then steps and prunes
      * m_hitList. Requires m_player non-null. */
     virtual void Update(float /*dt*/);
 
@@ -58,7 +58,7 @@ class HeatEffect : public Task {
     void OnHitBefore(AttackCallbackParam &param);
     /* The attack's callback after a hit (name inferred); it does nothing. */
     void OnHitAfter(AttackCallbackParam &param);
-    /* Creates the attack probe and registers callbacks (name inferred). */
+    /* Creates the attacking collision object and registers callbacks (name inferred). */
     void CreateCollision();
     /* Releases m_collision if non-null (name inferred). */
     void DestroyCollision();
@@ -139,9 +139,9 @@ void HeatEffect::UpdateCollisionPosition() {
 /* Factory for HeatEffect (name inferred; USA (GUPE8P) 0x8033FBA0). Allocates and attaches a new
  * HeatEffect task to parent via Task(parent); caller owns the task via the Task tree (returns null
  * on outer task allocation failure). When allocation succeeds, requires player and
- * player->m_options to be non-null, requires probe creation via CreateSphere to succeed (the
- * constructor dereferences the returned probe immediately), and requires player->m_charaColli to be
- * non-null whenever m_attack.lock() succeeds. */
+ * player->m_options to be non-null, requires CreateSphere to return a collision object (the
+ * constructor dereferences it immediately), and requires player->m_charaColli to be non-null
+ * whenever m_attack.lock() succeeds. */
 namespace Player {
 Task *CreateBarrierHeatEffect(Task *parent, const boost::shared_ptr<PlayerBase> &player) {
     return new HeatEffect(parent, player);

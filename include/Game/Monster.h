@@ -26,14 +26,14 @@ CHECK_SIZEOF(MonsterParams, 0x10);
  * on path 0x22. The MonsterControl gadgets pass it their kind (MonsterControlParams::Kind) through
  * its MonsterCharInfo. After KIND_START and its start motion it moves along the path. Its target
  * speed is the minimum speed while the distance of the character that PlayerManager::GetPlayer
- * returns along the monster's negative z axis, less the probe's depth, is below m_leadDistance, and
- * the maximum speed otherwise. Each update that finds that character moves it along the path by a
- * step made from the length of its previous displacement: the step moves towards the target speed
- * multiplied by the current dt, by at most the acceleration (the deceleration when the step
- * shrinks) multiplied by dt squared. It passes its motion's MOTION_EVENT_ATTRIBUTE to its particle
- * control and MOTION_EVENT_SOUND_FRAME to the sound player. The Chaos Blast of a player or NPC
- * finishes it (behaviour inferred). Method names marked "(name inferred)" are not original; all
- * member names are inferred. */
+ * returns along the monster's negative z axis, less the collision object's depth, is below
+ * m_leadDistance, and the maximum speed otherwise. Each update that finds that character moves it
+ * along the path by a step made from the length of its previous displacement: the step moves
+ * towards the target speed multiplied by the current dt, by at most the acceleration (the
+ * deceleration when the step shrinks) multiplied by dt squared. It passes its motion's
+ * MOTION_EVENT_ATTRIBUTE to its particle control and MOTION_EVENT_SOUND_FRAME to the sound player.
+ * The Chaos Blast of a player or NPC finishes it (behaviour inferred). Method names marked "(name
+ * inferred)" are not original; all member names are inferred. */
 class Monster : public Gadget {
   public:
     /* The values of m_state (names inferred, the last one from the motion). */
@@ -67,7 +67,7 @@ class Monster : public Gadget {
      * monster, KIND_MISS takes 75 units off m_leadDistance of a walking one and KIND_END finishes
      * it; each plays SE_Z4079_SCREAM when it acts. */
     void OnControl(MonsterControlParams::Kind kind);
-    /* The callback of the probe's attack object (name inferred). */
+    /* The callback of the collision object's attack object (name inferred). */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
@@ -79,10 +79,10 @@ class Monster : public Gadget {
     /* 0x58 */ boost::shared_ptr<SonicteamUSA::System::PathCtrl> m_path;
     /* 0x60 */ State m_state;
     /* UpdateBody compares the character's distance along the monster's negative z axis, less the
-     * probe's depth, with this: below it the target speed is the minimum speed, otherwise the
-     * maximum speed. The length of the previous displacement then moves towards the target speed
-     * multiplied by dt, by at most the acceleration or deceleration multiplied by dt squared, and
-     * gives the step along the path; 150 units at first. */
+     * collision object's depth, with this: below it the target speed is the minimum speed,
+     * otherwise the maximum speed. The length of the previous displacement then moves towards the
+     * target speed multiplied by dt, by at most the acceleration or deceleration multiplied by dt
+     * squared, and gives the step along the path; 150 units at first. */
     /* 0x64 */ float m_leadDistance;
     /* 0x68 */ bool m_started; /* an update has run in STATE_STARTING */
     /* 0x6C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;

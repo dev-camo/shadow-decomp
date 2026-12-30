@@ -7,8 +7,8 @@
 
 struct BossVarParam;
 
-/* BossCharaColli (RTTI name, task name "CharaColli"). BossCtrl::Impl creates this task
- * (0x8017A170) to manage the boss's collision probes and push the boss out of the level geometry.
+/* BossCharaColli (RTTI name, task name "CharaColli"). BossCtrl::Impl creates this task (0x8017A170)
+ * to manage the boss's collision objects and push the boss out of the level geometry.
  * BossCharaColliImpl.h defines Impl (nested name inferred). */
 class BossCharaColli : public Task {
   public:

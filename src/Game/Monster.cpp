@@ -29,10 +29,10 @@ using SonicteamUSA::System::PathCtrl;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* The half extents of the box probe, 6 by 6 by 0.5 metres. */
+/* The half extents of the collision box, 6 by 6 by 0.5 metres. */
 static Vector3 s_colliHalfExtents(MetersToUnits(6.0f), MetersToUnits(6.0f), MetersToUnits(0.5f));
-/* The centre of the box probe relative to the monster: 5 metres down and 6 metres along negative z,
- * towards the character (see UpdateBody). */
+/* The centre of the collision box relative to the monster: 5 metres down and 6 metres along
+ * negative z, towards the character (see UpdateBody). */
 static Vector3 s_colliCenter(0.0f, MetersToUnits(-5.0f), MetersToUnits(-6.0f));
 /* The absolute z of s_colliCenter (60), which UpdateBody subtracts from the character's
  * distance. */

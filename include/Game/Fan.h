@@ -40,11 +40,11 @@ struct FanParams {
 };
 CHECK_SIZEOF(FanParams, 0x28);
 
-/* Fan::Fan (class name from RTTI; the gadget's descriptors are "FAN" and "FAN STAGE"). The fan
- * runs while its switch is on, or always when it has none; when "sec_active" and "sec_negative"
- * are both positive it also alternates between running and stopped on its timer. While it runs it
- * starts an effect, speeds its motion up and requests a sound, and blows the character infos its
- * probe touches; while it is stopped it ends the effect and slows the motion down (behaviour
+/* Fan::Fan (class name from RTTI; the gadget's descriptors are "FAN" and "FAN STAGE"). The fan runs
+ * while its switch is on, or always when it has none; when "sec_active" and "sec_negative" are both
+ * positive it also alternates between running and stopped on its timer. While it runs it starts an
+ * effect, speeds its motion up and requests a sound, and blows the character infos its collision
+ * object touches; while it is stopped it ends the effect and slows the motion down (behaviour
  * inferred). Member and method names are inferred. */
 class Fan : public Gadget {
   public:
@@ -90,8 +90,8 @@ class Fan : public Gadget {
     void CopyFromOwner(SetAdapter *owner);
     /* Places the model, and the effect when there is one, at the character info (name inferred). */
     void UpdateModelMatrix();
-    /* Creates the probe of the parameter "form", wraps it in m_charCollision and binds OnCollision
-     * (name inferred). */
+    /* Creates the collision object of the parameter "form", wraps it in m_charCollision and binds
+     * OnCollision (name inferred). */
     void CreateColli();
     /* Follows the switch, starts or ends the effect, spins the motion up or down, and switches
      * between running and stopped when the timer runs out (name inferred). */

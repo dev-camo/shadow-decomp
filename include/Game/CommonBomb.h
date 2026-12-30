@@ -30,9 +30,9 @@ enum CommonBombHitFlag {
  * of the explosion. The empty weak pointer and the task are constructed only when the allocation of
  * the task succeeds; nothing else is done when it fails, and nothing is returned. */
 void CreateCommonBomb(const Vector3 *position, CommonBombType type, int hitFlags, float damage);
-/* The same with a copy of owner passed to the probe that the task creates (CreateSphere). The task
- * is constructed only when its allocation succeeds. The const reference is inferred; the code is
- * that of a pointer parameter. */
+/* The same with a copy of owner passed to the collision object that the task creates
+ * (CreateSphere). The task is constructed only when its allocation succeeds. The const reference is
+ * inferred; the code is that of a pointer parameter. */
 void CreateCommonBomb(const boost::weak_ptr<CharInfo> &owner, const Vector3 *position,
                       CommonBombType type, int hitFlags, float damage);
 

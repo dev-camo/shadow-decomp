@@ -16,10 +16,10 @@
 namespace Fire {
 
 /* Fire::Fire (class name from RTTI; the gadget's descriptor is "FIRE"): a fire without a model. It
- * starts COMMON_EFFECT_FLAME at the owner's position and keeps a sphere probe of radius 10 there,
- * with a GadgetCharCollision and an attack object, and a Target. While it waits (STATE_WAITING), a
- * VacuumCommand, a hit of its own attack (OnHitBefore) or an attack on it with a body blow, a dash,
- * a Chaos Blast or a stick (OnDamage) puts it out: on the next update it starts
+ * starts COMMON_EFFECT_FLAME at the owner's position and keeps a collision sphere of radius 10
+ * there, with a GadgetCharCollision and an attack object, and a Target. While it waits
+ * (STATE_WAITING), a VacuumCommand, a hit of its own attack (OnHitBefore) or an attack on it with a
+ * body blow, a dash, a Chaos Blast or a stick (OnDamage) puts it out: on the next update it starts
  * COMMON_EFFECT_FLAME_OFF at its position and finishes. Behaviour inferred; method names marked
  * "(name inferred)" are not original. */
 class Fire : public Gadget {
@@ -65,7 +65,7 @@ class Fire : public Gadget {
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the sphere probe */
+    /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the collision sphere */
     /* 0x40 */ boost::shared_ptr<Target> m_target;
     /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect; /* COMMON_EFFECT_FLAME */
     /* 0x50 */ State m_state;

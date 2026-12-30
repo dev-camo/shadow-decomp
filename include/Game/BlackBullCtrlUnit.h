@@ -34,10 +34,10 @@ class EffectElement;
 
 /* BlackBullCtrlUnit_WallFire (class name from RTTI): a wall of fire that moves from position along
  * m_velocity with an effect turned to face the way it moves. Each update it replaces its attacking
- * probe with one at the variables' m_playerPosition while that point is inside the wall (within 100
- * across, within m_params.fireWaveHalfHeight in height, and z in (-60, fireWaveThickness - 60)); it
- * ends more than sqrt(1280000) from the origin (behaviour from the bodies; member names
- * inferred). */
+ * collision object with one at the variables' m_playerPosition while that point is inside the wall
+ * (within 100 across, within m_params.fireWaveHalfHeight in height, and z in (-60,
+ * fireWaveThickness - 60)); it ends more than sqrt(1280000) from the origin (behaviour from the
+ * bodies; member names inferred). */
 class BlackBullCtrlUnit_WallFire : public BlackBullCtrlUnit, public AttackCallbackContainer {
   public:
     BlackBullCtrlUnit_WallFire(BlackBullVarParam *param, const Vector3 *position,
@@ -58,9 +58,10 @@ CHECK_SIZEOF(BlackBullCtrlUnit_WallFire, 0x58);
 /* BlackBullCtrlUnit_WaveRingFire (class name from RTTI): a ring of fire that grows from m_center by
  * m_growth per unit of time, with an effect drawn through m_matrix. While the variables'
  * m_playerPosition is at the ring's edge (within m_params.fireWaveThickness inside 120 times the
- * scale, and within m_params.fireWaveHalfHeight of its height) it has an attacking probe there. It
- * ends when the ring's radius passes m_params.fireWaveMaxRadius, then sends two walls of fire
- * across the arena if m_spawnWalls is set (behaviour from the bodies; member names inferred). */
+ * scale, and within m_params.fireWaveHalfHeight of its height) it has an attacking collision object
+ * there. It ends when the ring's radius passes m_params.fireWaveMaxRadius, then sends two walls of
+ * fire across the arena if m_spawnWalls is set (behaviour from the bodies; member names
+ * inferred). */
 class BlackBullCtrlUnit_WaveRingFire : public BlackBullCtrlUnit, public AttackCallbackContainer {
   public:
     BlackBullCtrlUnit_WaveRingFire(BlackBullVarParam *param, const Vector3 *center, int spawnWalls);
@@ -80,8 +81,8 @@ CHECK_SIZEOF(BlackBullCtrlUnit_WaveRingFire, 0x78);
 
 /* BlackBullCtrlUnit_FireExplosion (class name from RTTI): an explosion at m_center with an effect
  * scaled to m_maxRadius / 50. After 0.167 its radius jumps from -1 to m_maxRadius; while the
- * variables' m_playerPosition is within that radius it has an attacking probe there. It ends after
- * 0.5 (behaviour from the bodies; member names inferred). */
+ * variables' m_playerPosition is within that radius it has an attacking collision object there. It
+ * ends after 0.5 (behaviour from the bodies; member names inferred). */
 class BlackBullCtrlUnit_FireExplosion : public BlackBullCtrlUnit, public AttackCallbackContainer {
   public:
     BlackBullCtrlUnit_FireExplosion(BlackBullVarParam *param, const Vector3 *center,
@@ -100,10 +101,11 @@ class BlackBullCtrlUnit_FireExplosion : public BlackBullCtrlUnit, public AttackC
 CHECK_SIZEOF(BlackBullCtrlUnit_FireExplosion, 0x48);
 
 /* BlackBullCtrlUnit_FireBall (class name from RTTI): a fireball of radius m_radius that flies from
- * m_start along m_velocity with an attacking probe at m_position. When it hits the ground it leaves
- * a fire explosion (KIND_EXPLOSION) or a wave ring of fire without (KIND_WAVE_RING) or with
- * (KIND_WAVE_RING_WALLS) walls; it also ends m_blackBullParam->m_params.fireBallMaxDistance from
- * where it started (behaviour from the bodies; member names inferred). */
+ * m_start along m_velocity with an attacking collision object at m_position. When it hits the
+ * ground it leaves a fire explosion (KIND_EXPLOSION) or a wave ring of fire without
+ * (KIND_WAVE_RING) or with (KIND_WAVE_RING_WALLS) walls; it also ends
+ * m_blackBullParam->m_params.fireBallMaxDistance from where it started (behaviour from the bodies;
+ * member names inferred). */
 class BlackBullCtrlUnit_FireBall : public BlackBullCtrlUnit, public AttackCallbackContainer {
   public:
     /* Impact payload selected by m_kind (names inferred from Update; m_kind is a 4-byte word in
@@ -129,10 +131,10 @@ class BlackBullCtrlUnit_FireBall : public BlackBullCtrlUnit, public AttackCallba
 CHECK_SIZEOF(BlackBullCtrlUnit_FireBall, 0x60);
 
 /* BlackBullCtrlUnit_AttackCallback (class name from RTTI): the base of the units that take the hits
- * on one of the boss's probes. Its constructor installs OnHitBefore and OnDamage of this unit on
- * the attack object of probe number index of the variables' m_charaColli. The destructor and Update
- * are inline; the copies the linker keeps are at USA (GUPE8P) 0x80232AB0 (destructor) and
- * 0x80233580 (Update). */
+ * on one of the boss's collision objects. Its constructor installs OnHitBefore and OnDamage of this
+ * unit on the attack object of collision object number index of the variables' m_charaColli. The
+ * destructor and Update are inline; the copies the linker keeps are at USA (GUPE8P) 0x80232AB0
+ * (destructor) and 0x80233580 (Update). */
 class BlackBullCtrlUnit_AttackCallback : public BlackBullCtrlUnit, public AttackCallbackContainer {
   public:
     BlackBullCtrlUnit_AttackCallback(BlackBullVarParam *param, int index);
@@ -143,11 +145,11 @@ class BlackBullCtrlUnit_AttackCallback : public BlackBullCtrlUnit, public Attack
 };
 CHECK_SIZEOF(BlackBullCtrlUnit_AttackCallback, 0x20);
 
-/* The hit units of the boss's body, eye and other probes (class names from RTTI). Their
+/* The hit units of the boss's body, eye and other collision objects (class names from RTTI). Their
  * constructors are inline (the copies the linker keeps are at USA (GUPE8P) 0x80232BD8, 0x80232B48
  * and 0x80232A20); their destructors are implicit. A hit while the variables' m_invincible is set
- * is blocked. The body and other probes only show the damage effect; the eye takes the damage
- * (behaviour from the bodies). */
+ * is blocked. The body and other collision objects only show the damage effect; the eye takes the
+ * damage (behaviour from the bodies). */
 class BlackBullCtrlUnit_AttackCallbackBody : public BlackBullCtrlUnit_AttackCallback {
   public:
     BlackBullCtrlUnit_AttackCallbackBody(BlackBullVarParam *param, int index)

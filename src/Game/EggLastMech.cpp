@@ -341,7 +341,7 @@ void EggLastMech::InitModel() {
     }
 }
 
-/* Set the flags in EGGLASTBOSS.CCL even if the model is missing. Only the probe needs
+/* Set the flags in EGGLASTBOSS.CCL even if the model is missing. Only the collision object needs
  * the model's motion control. */
 void EggLastMech::InitCollision() {
     const RangeDesc *ranges =

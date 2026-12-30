@@ -234,10 +234,10 @@ struct BlackBull0412Params {
     /* Upward acceleration in 0412 ESCAPE and Y height that ends the upward climb phase. */
     /* 0x08 */ float escapeAccel;
     /* 0x0C */ float escapeHeight;
-    /* Local offsets of ATK_CHARGE's two attack probes in nodes 0x139D and 0x139F. */
+    /* Local offsets of ATK_CHARGE's two attacking collision objects in nodes 0x139D and 0x139F. */
     /* 0x10 */ Vector3 chargeColliOffset0;
     /* 0x1C */ Vector3 chargeColliOffset1;
-    /* Sphere radius of ATK_CHARGE's two attack probes. */
+    /* Radius of ATK_CHARGE's two attacking collision spheres. */
     /* 0x28 */ float chargeColliRadius;
 };
 CHECK_SIZEOF(BlackBull0412Params, 0x2C);

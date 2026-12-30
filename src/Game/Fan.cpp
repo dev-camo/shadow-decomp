@@ -1,18 +1,17 @@
 /* Fan::Fan (class name from RTTI; the gadget's descriptors are "FAN" and "FAN STAGE", which differ
  * in the first argument the constructor passes to CreateGadgetModelInfo with FAN.BIN): a fan with a
- * cylinder or box probe. While the fan runs, every character info its probe touches is sent an
- * AccelerateCommand along the fan's axis scaled by the parameter "power" (for an upward fan, less
- * the higher it is above the fan; none once the fan's own character info has expired), and, when
- * IsPlayerInStream is false for the character info nearest to the fan, every character info its
- * probe touches that has ID_PLAYER is sent a ClrVelocityCommand and a Player::StreamCommand
- * (m_target keeps the last one) that UpdateBody ends again. Each command is a request: the pointer
- * passed is null when its allocation fails (behaviour inferred). File name inferred from the
- * namespace. Method names marked "(name inferred)" are not original. Definitions are in reverse
- * address order (deferred inlining emits functions last-defined first).
+ * collision cylinder or box. While the fan runs, every character info its collision object touches
+ * is sent an AccelerateCommand along the fan's axis scaled by the parameter "power" (for an upward
+ * fan, less the higher it is above the fan; none once the fan's own character info has expired),
+ * and, when IsPlayerInStream is false for the character info nearest to the fan, every character
+ * info its collision object touches that has ID_PLAYER is sent a ClrVelocityCommand and a
+ * Player::StreamCommand (m_target keeps the last one) that UpdateBody ends again. Each command is a
+ * request: the pointer passed is null when its allocation fails (behaviour inferred). File name
+ * inferred from the namespace. Method names marked "(name inferred)" are not original. Definitions
+ * are in reverse address order (deferred inlining emits functions last-defined first).
  *
- * The probe's collision callback is a boost::function object built with
- * boost::bind(&Fan::OnCollision, this, _1); its manager, invoker and copy functions come from the
- * boost headers. */
+ * The collision callback is a boost::function object built with boost::bind(&Fan::OnCollision,
+ * this, _1); its manager, invoker and copy functions come from the boost headers. */
 #include <cmath>
 #include "Game/Fan.h"
 #include "Game/CharInfo.h"

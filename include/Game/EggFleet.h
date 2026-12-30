@@ -69,8 +69,8 @@ class EggCannonBullet : public Task {
     /* STATE_HOMING turns the shell towards the target position by up to 150 degrees a second until
      * it is within s_bulletHomingRange of it on the ground plane (STATE_STRAIGHT). Both move it by
      * its direction times s_bulletSpeed a second. They enter STATE_HIT when the distance flown
-     * exceeds s_bulletMaxDistance, or on a hit that is neither the shell's own probe nor a
-     * collision with any bit of 0x40018 in its flags. STATE_HIT, on the next update, removes the
+     * exceeds s_bulletMaxDistance, or on a hit that is neither the shell's own collision object nor
+     * a collision with any bit of 0x40018 in its flags. STATE_HIT, on the next update, removes the
      * collision, makes an explosion (CreateCommonBomb) and finishes the task (behaviour
      * inferred). */
     virtual void Update(float dt);

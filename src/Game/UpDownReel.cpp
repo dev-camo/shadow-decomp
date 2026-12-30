@@ -36,7 +36,7 @@ static const float s_halfTurn = DegreesToRadians(180.0f);
 
 const char *UpDownReel::s_name = "UpDownReel";
 
-/* What the probe callback passes to StoreChar (name inferred). The probe callback fills in
+/* What the collision callback passes to StoreChar (name inferred). The collision callback fills in
  * m_charInfo and m_line, which StoreChar does not read; StoreChar stores the player in m_hit and
  * sets m_found. */
 struct HitContext {

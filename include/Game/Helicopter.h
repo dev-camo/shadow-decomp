@@ -32,7 +32,7 @@ CHECK_SIZEOF(HelicopterParams, 0x18);
 
 /* Helicopter (class name from RTTI; the gadget's descriptor has the same name): the model
  * HELICOPTER.BIN, moved by its parameters, with two bars below it that the character of g_player1Id
- * can hang on (the bars and the hanging are inferred from the probes and the
+ * can hang on (the bars and the hanging are inferred from the collision objects and the
  * Player::TouchHangCommand it sends). Behaviour inferred from the code:
  * - "Straight" moves it from the owner's position along the "MoveLength" vector on a half cosine
  *   over "MoveSec" seconds. When the timer reaches "MoveSec" (or at once when IsNearZero reports
@@ -47,10 +47,10 @@ CHECK_SIZEOF(HelicopterParams, 0x18);
  *   at the angle "InitPos" (MoveCircle, ReadOwner).
  * - Each update turns its yaw towards its horizontal movement and leans it forward with the speed
  *   (UpdateTilt).
- * - When a hit of one of the two bar probes is the character of g_player1Id, it sends that
- *   character a TouchHangCommand with the nearest point of the bar (OnCollision). A RideCommand
- *   received after that makes the command's own weak rider the rider, without checking that it is
- *   the character the bar hit; while FLAG_RIDDEN is set, every update sends the rider a
+ * - When a hit of one of the two bars' collision objects is the character of g_player1Id, it sends
+ *   that character a TouchHangCommand with the nearest point of the bar (OnCollision). A
+ *   RideCommand received after that makes the command's own weak rider the rider, without checking
+ *   that it is the character the bar hit; while FLAG_RIDDEN is set, every update sends the rider a
  *   TouchHangCommand again. A LeaveCommand, or a rider that no longer exists, ends the ride
  *   (ReleaseRider). ReadOwner clears FLAG_RIDDEN without calling ReleaseRider, which stops these
  *   sends but keeps the rider and leaves the callbacks of the bars' collisions disabled.
@@ -85,8 +85,8 @@ class Helicopter : public Gadget {
      * homing attack; UpdateModelMatrix places them), loads the model and calls its CreateModel,
      * SetupMotion, EnableMotionLoop, EnableMotionYMove, RequestMotion and EnableCollisionSetting,
      * and, when the attack object that the model's CreateAttack(0) returns still exists, installs
-     * OnDamage as that object's callback (SetDamageCallback with 1). Then it creates the two bar
-     * probes, wrapped in m_barCollisionA and m_barCollisionB with OnCollisionBarA and
+     * OnDamage as that object's callback (SetDamageCallback with 1). Then it creates the two bars'
+     * collision objects, wrapped in m_barCollisionA and m_barCollisionB with OnCollisionBarA and
      * OnCollisionBarB as their collision callbacks, places everything, hands a particle control to
      * the model's parts and starts SE_Z1059_HELLICOPTER1 at the position. */
     Helicopter(Task *parent, SetAdapter *owner);

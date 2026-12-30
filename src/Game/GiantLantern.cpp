@@ -1,9 +1,9 @@
 /* The GiantLantern gadget (behaviour in the class comment). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
- * The three callbacks of the probe's attack object are boost::function objects built with
- * boost::bind(&GiantLantern::..., this, _1); their manager, invoker and copy functions come from
- * the boost headers. */
+ * The three callbacks of the collision object's attack object are boost::function objects built
+ * with boost::bind(&GiantLantern::..., this, _1); their manager, invoker and copy functions come
+ * from the boost headers. */
 #include "Game/GadgetCollision.h"
 #include "Game/GadgetStageData.h"
 #include "Game/GiantLantern.h"

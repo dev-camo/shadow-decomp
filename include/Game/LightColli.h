@@ -108,13 +108,13 @@ class LightColli : public Gadget {
      * null test, so both allocations must succeed. */
     LightColli(Task *parent, SetAdapter *owner);
     virtual ~LightColli();
-    /* Collects the characters that the probe touches (see the comment at the definition). The hit
-     * list is read through m_charCollision and its probe without a null test, so CreateCollision
-     * must have created it with a live probe: the "Shape" parameter must be one of the three
-     * shapes. */
+    /* Collects the characters that the collision object touches (see the comment at the
+     * definition). The hit list is read through m_charCollision and its collision object without a
+     * null test, so CreateCollision must have created it with a live collision object: the "Shape"
+     * parameter must be one of the three shapes. */
     virtual void UpdateBody(float dt);
-    /* When m_charCollision is not null, calls the probe's slot 18 and then m_charCollision's
-     * DrawDebug (see the comment at the definition). */
+    /* When m_charCollision is not null, calls the collision object's SetDebugColor and then
+     * m_charCollision's DrawDebug (see the comment at the definition). */
     virtual void UpdateDebug(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
     /* As Gadget::IsFinished, except that a SWITCH_ON gadget with characters in its set does not
@@ -126,8 +126,8 @@ class LightColli : public Gadget {
     /* Reads the owner's position, rotation and parameters and rebuilds m_matrix from the
      * position and rotation (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
-    /* Creates the probe of the "Shape" parameter and wraps it in m_charCollision (name inferred);
-     * any other shape leaves m_charCollision as it is. */
+    /* Creates the collision object of the "Shape" parameter and wraps it in m_charCollision (name
+     * inferred); any other shape leaves m_charCollision as it is. */
     void CreateCollision();
 
     /* Descriptor hooks (names inferred): Initialize creates LightColliMasterTask when absent,

@@ -20,12 +20,12 @@ class SetAdapter;
 namespace HealingUnit {
 
 /* HealingUnit::HealingBlast (class name from RTTI, with Task as its only base): a task with a
- * character info ("HealingBlast") at a position, a sphere probe there with a GadgetCharCollision,
- * and an effect. The first time m_charCollision passes the probe's hits on, OnCollision sends the
- * character infos in them RecoverCommands (see OnCollision). The 1-second timer counts down from
- * the second update on; the update that finds it <= 0 enters STATE_FINISHED and the next one marks
- * the task finished. Method and member names are inferred, and so are the parameters' pointer,
- * reference and const spellings. */
+ * character info ("HealingBlast") at a position, a collision sphere there with a
+ * GadgetCharCollision, and an effect. The first time m_charCollision passes the collision object's
+ * hits on, OnCollision sends the character infos in them RecoverCommands (see OnCollision). The
+ * 1-second timer counts down from the second update on; the update that finds it <= 0 enters
+ * STATE_FINISHED and the next one marks the task finished. Method and member names are inferred,
+ * and so are the parameters' pointer, reference and const spellings. */
 class HealingBlast : public Task {
   public:
     /* The two sizes of the blast (names inferred from their effects, COMMON_EFFECT_HEALSPHERE and
@@ -39,13 +39,13 @@ class HealingBlast : public Task {
 
     /* Builds the Task under parent, sets the task name to s_name, builds the character info
      * (CreateGadgetCharInfo with ID_HEALING_UNIT and "HealingBlast") and copies *position to its
-     * position. TYPE_LEVEL1 gives a probe radius of 20 and COMMON_EFFECT_HEALSPHERE, TYPE_LEVEL2 a
-     * radius of 40 and COMMON_EFFECT_HEALSPHERELV2, and any other value a radius of 0 and effect 0.
-     * Creates the sphere probe at the character info's position (CreateSphere with 0x40000,
-     * CULLING_GROUP_PLAYER_ATTACK, 0, an empty owner and g_zeroVector), wraps it in m_charCollision
-     * with OnCollision as its collision callback, starts the effect at the position with the
-     * direction (0, 1, 0), stores amount, enters STATE_START with the timer at 1 and copies
-     * owner. */
+     * position. TYPE_LEVEL1 gives a collision radius of 20 and COMMON_EFFECT_HEALSPHERE,
+     * TYPE_LEVEL2 a radius of 40 and COMMON_EFFECT_HEALSPHERELV2, and any other value a radius of 0
+     * and effect 0. Creates the collision sphere at the character info's position (CreateSphere
+     * with 0x40000, CULLING_GROUP_PLAYER_ATTACK, 0, an empty owner and g_zeroVector), wraps it in
+     * m_charCollision with OnCollision as its collision callback, starts the effect at the position
+     * with the direction (0, 1, 0), stores amount, enters STATE_START with the timer at 1 and
+     * copies owner. */
     HealingBlast(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Vector3 *position,
                  float amount, Type type);
     /* Clears the effect's active flag while the effect exists, before the members are
@@ -62,15 +62,15 @@ class HealingBlast : public Task {
      * Weapon::Bullet::Cannon::OnHit passes both types. */
     static void Create(const boost::weak_ptr<CharInfo> &owner, const Vector3 *position, Type type);
 
-    /* The collision callback of m_charCollision: sends everything in the probe that can recover a
-     * RecoverCommand with the owner and the amount (ForEachRecoverableHit, SendRecover). Then
-     * disables the callbacks of m_charCollision, so this runs once. */
+    /* The collision callback of m_charCollision: sends everything in the collision object that can
+     * recover a RecoverCommand with the owner and the amount (ForEachRecoverableHit, SendRecover).
+     * Then disables the callbacks of m_charCollision, so this runs once. */
     void OnCollision(ColliDetectArgs &args);
 
     static const char *s_name;
 
     /* 0x28 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x30 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the sphere probe */
+    /* 0x30 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the collision sphere */
     /* 0x38 */ boost::weak_ptr<CharInfo> m_owner; /* the sender of the RecoverCommands */
     /* 0x40 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x48 */ State m_state;

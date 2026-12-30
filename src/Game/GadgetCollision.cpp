@@ -1,7 +1,8 @@
-/* Helpers of the gadgets for the hits of a probe, for attacks and for the world's collision. File
- * name inferred from the contents and from the place in the link, where the gadget files stand in
- * alphabetical order; this one lies between GadgetCharInfo.cpp and GadgetCommand.cpp. Definitions
- * are in reverse address order (deferred inlining emits functions last-defined first). */
+/* Helpers of the gadgets for the hits of a collision object, for attacks and for the world's
+ * collision. File name inferred from the contents and from the place in the link, where the gadget
+ * files stand in alphabetical order; this one lies between GadgetCharInfo.cpp and
+ * GadgetCommand.cpp. Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first). */
 #include "Game/GadgetCollision.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliManager.h"

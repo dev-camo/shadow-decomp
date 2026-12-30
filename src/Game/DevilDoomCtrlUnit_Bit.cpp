@@ -1003,7 +1003,7 @@ bool DevilDoomCtrlUnit_BitLaser::Update(float arg) {
     position = m_beamMatrix * position;
     Angle3 angles;
     GetRotXYZ(&angles, &m_matrix);
-    /* The original does not test the probe here; Init must have created it. */
+    /* The original does not test the collision object here; Init must have created it. */
     m_colli->SetPosition(position);
     m_colli->SetRotation(angles);
     m_colli->SetSize(m_width, 0.0f, 0.5f * length, -2);

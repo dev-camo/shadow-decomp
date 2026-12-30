@@ -2,7 +2,7 @@
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first).
  *
- * The model attack object's callback and the two probes' collision callbacks are boost::function
+ * The model attack object's callback and the two collision boxes' callbacks are boost::function
  * objects built with boost::bind(&Weight::OnDamage, this, _1) and its siblings; their managers,
  * invokers and copy functions come from the boost headers. */
 #include "Game/GadgetCallback.h"
@@ -25,12 +25,12 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 /* The unscaled sizes (names inferred from their uses): ApplyScale scales s_modelSize for the
- * model's part 0, s_triggerSize for the trigger probe and s_pressSize for the press probe, and the
- * constructor creates the press and trigger probes with s_pressSize and s_triggerSize.
+ * model's part 0, s_triggerSize for the trigger box and s_pressSize for the press box, and the
+ * constructor creates the press and trigger boxes with s_pressSize and s_triggerSize.
  *
- * ApplyScale and the static initialiser use the start of .bss (USA (GUPE8P) 0x8057FFA8)
- * as their base. The attack list pool's 0xC-byte registration record precedes the three
- * vectors at offsets 0xC, 0x18 and 0x24. */
+ * ApplyScale and the static initialiser use the start of .bss (USA (GUPE8P) 0x8057FFA8) as their
+ * base. The attack list pool's 0xC-byte registration record precedes the three vectors at offsets
+ * 0xC, 0x18 and 0x24. */
 static Vector3 s_modelSize(30.0f, 15.0f, 20.0f);
 static Vector3 s_triggerSize(30.0f, 15.0f, 20.0f);
 static Vector3 s_pressSize(28.0f, 15.0f, 18.0f);
@@ -104,8 +104,8 @@ Weight::Weight(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         attack->m_damageCallback = AttackCallback(boost::bind(&Weight::OnDamage, this, _1));
     }
 
-    /* Each probe is a local of its own block: the original releases the press probe right after
-     * its callback is set, before it creates the trigger probe. */
+    /* Each box is a local of its own block: the original releases the press box right after its
+     * callback is set, before it creates the trigger box. */
     {
         Vector3 pressSize = s_pressSize;
         boost::shared_ptr<CharaColliBase> colli = CharaColliManagerSingleton::Instance()->CreateBox(

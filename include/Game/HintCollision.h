@@ -28,11 +28,11 @@ enum TargetFlag {
     TARGET_FLAG_COUNT = 8
 };
 
-/* Parameter "appear" values (names from s_appearLabels: "Disappear", "Appear").
- * DISAPPEAR_ON_SWITCH starts active and finishes when the switch turns on; APPEAR_ON_SWITCH
- * disables the probe and target bit 0 in the constructor and activates when the switch turns
- * on. Any other nonzero value leaves the probe enabled in the constructor while still
- * entering STATE_WAIT_APPEAR in UpdateBody. */
+/* Parameter "appear" values (names from s_appearLabels: "Disappear", "Appear"). DISAPPEAR_ON_SWITCH
+ * starts active and finishes when the switch turns on; APPEAR_ON_SWITCH disables the collision
+ * object and target bit 0 in the constructor and activates when the switch turns on. Any other
+ * nonzero value leaves the collision object enabled in the constructor while still entering
+ * STATE_WAIT_APPEAR in UpdateBody. */
 enum Appear { DISAPPEAR_ON_SWITCH = 0, APPEAR_ON_SWITCH = 1, APPEAR_COUNT = 2 };
 
 /* The gadget parameters in the order of the descriptor's table (names from the table's strings
@@ -61,20 +61,20 @@ struct SetHintCollisionParams {
 CHECK_SIZEOF(SetHintCollisionParams, 0x28);
 
 /* HintCollision::SetHintCollision (class name from RTTI; the gadget's descriptor is "HINT
- * COLLISION"): a probe without a model, a sphere, box or cylinder by the parameter "form", sized by
- * "X", "Y" and "Z", that requests a message (MessageManager::EntryMessage) once its hit test
- * reports true, and optionally a Target with the bits that "flag" selects. Behaviour inferred;
- * method names are inferred.
+ * COLLISION"): a collision object without a model, a sphere, box or cylinder by the parameter
+ * "form", sized by "X", "Y" and "Z", that requests a message (MessageManager::EntryMessage) once
+ * its hit test reports true, and optionally a Target with the bits that "flag" selects. Behaviour
+ * inferred; method names are inferred.
  *
  * Each update first updates m_charCollision, when it is not null, which can call OnCollision and so
  * set STATE_FINISHED before the same update's switch runs; then: STATE_START becomes STATE_ACTIVE
  * for DISAPPEAR_ON_SWITCH and STATE_WAIT_APPEAR for any other value; in STATE_WAIT_APPEAR, once the
- * switch of m_comId is on (SwitchManager), it becomes STATE_ACTIVE, calls the probe's Enable(-1)
- * when m_charCollision is not null and sets bit 0 of the Target's flags when there is a Target; in
- * STATE_ACTIVE with DISAPPEAR_ON_SWITCH it becomes STATE_FINISHED once that switch is on; in
- * STATE_FINISHED it calls Gadget::Deactivate and finishes the task. Only with APPEAR_ON_SWITCH does
- * the constructor call the probe's Disable(-1) when m_charCollision is not null and clear bit 0 of
- * the Target's flags when there is a Target. */
+ * switch of m_comId is on (SwitchManager), it becomes STATE_ACTIVE, calls the collision object's
+ * Enable(-1) when m_charCollision is not null and sets bit 0 of the Target's flags when there is a
+ * Target; in STATE_ACTIVE with DISAPPEAR_ON_SWITCH it becomes STATE_FINISHED once that switch is
+ * on; in STATE_FINISHED it calls Gadget::Deactivate and finishes the task. Only with
+ * APPEAR_ON_SWITCH does the constructor call the collision object's Disable(-1) when
+ * m_charCollision is not null and clear bit 0 of the Target's flags when there is a Target. */
 class SetHintCollision : public Gadget {
   public:
     /* Gadget states (names inferred from UpdateBody, CopyFromOwner, and OnCollision; four-byte
@@ -95,22 +95,22 @@ class SetHintCollision : public Gadget {
     /* Calls m_charCollision's DrawDebug when m_charCollision is not null. */
     virtual void UpdateDebug(float);
     /* Copies the owner's settings (CopyFromOwner) and moves the existing Target to the character
-     * info's position; then creates the probe again when "form" changed and the Target when "flag"
-     * changed (a Target created here is not moved again on this path); then passes "X", "Y", "Z"
-     * and -2 to the probe's SetSize when m_charCollision is not null. */
+     * info's position; then creates the collision object again when "form" changed and the Target
+     * when "flag" changed (a Target created here is not moved again on this path); then passes "X",
+     * "Y", "Z" and -2 to the collision object's SetSize when m_charCollision is not null. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under the Gadget root. */
     static void Create(SetAdapter *owner);
 
     /* The collision callback of m_charCollision, a one-shot message request: unless FLAG_PLAYED is
-     * set in m_hintFlags, when a player touches the probe, or an NPC while FLAG_ALLOW_NPC is set,
-     * it requests "Message Id" with "Brunch" through MessageManager::EntryMessage, or with a
-     * negative "Brunch" with the type of the selected mission as the branch
-     * (MissionManager::m_selected, 0-2; for other values it requests nothing).
-     * MessageManager::EntryMessage's result is ignored, so a request that fails (-1) still counts.
-     * Either way it then sets FLAG_PLAYED and STATE_FINISHED, which consumes the activation;
-     * CopyFromOwner clears m_hintFlags again. */
+     * set in m_hintFlags, when a player touches the collision object, or an NPC while
+     * FLAG_ALLOW_NPC is set, it requests "Message Id" with "Brunch" through
+     * MessageManager::EntryMessage, or with a negative "Brunch" with the type of the selected
+     * mission as the branch (MissionManager::m_selected, 0-2; for other values it requests
+     * nothing). MessageManager::EntryMessage's result is ignored, so a request that fails (-1)
+     * still counts. Either way it then sets FLAG_PLAYED and STATE_FINISHED, which consumes the
+     * activation; CopyFromOwner clears m_hintFlags again. */
     void OnCollision(ColliDetectArgs &args);
     /* Releases the Target and sets FLAG_ALLOW_NPC in m_hintFlags; then creates a Target with
      * HeroMission for TARGET_FLAG_H and TARGET_FLAG_HE, DarkMission for TARGET_FLAG_D and
@@ -127,19 +127,19 @@ class SetHintCollision : public Gadget {
      * (SetAdapter::GetParams); then sets STATE_START and clears m_hintFlags, which re-arms
      * OnCollision. */
     void CopyFromOwner(SetAdapter *owner);
-    /* Creates the probe of the parameter "form" (flags 0x40100, 10 after them), sets the id of the
-     * character info to ID_NONE when there is one, wraps the probe in a new GadgetCharCollision,
-     * binds OnCollision to it and passes "X", "Y", "Z" and -2 to the probe's SetSize. Requires
-     * "form" in FORM_SPHERE..FORM_CYLINDER (the descriptor's range; other values leave the probe
-     * empty) and that both objects could be created, because they are used without checks. The
-     * callback holds this gadget as a raw pointer: m_charCollision, which the gadget owns, must not
-     * call it after the gadget is destroyed. */
+    /* Creates the collision object of the parameter "form" (flags 0x40100, 10 after them), sets the
+     * id of the character info to ID_NONE when there is one, wraps the collision object in a new
+     * GadgetCharCollision, binds OnCollision to it and passes "X", "Y", "Z" and -2 to the collision
+     * object's SetSize. Requires "form" in FORM_SPHERE..FORM_CYLINDER (the descriptor's range;
+     * other values leave the collision object empty) and that both objects could be created,
+     * because they are used without checks. The callback holds this gadget as a raw pointer:
+     * m_charCollision, which the gadget owns, must not call it after the gadget is destroyed. */
     void CreateCollision();
 
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the probe */
+    /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the collision object */
     /* 0x40 */ boost::shared_ptr<Target> m_target;
     /* 0x48 */ SetHintCollisionParams m_params;
     /* 0x70 */ State m_state;

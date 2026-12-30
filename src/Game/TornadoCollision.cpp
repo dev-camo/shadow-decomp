@@ -1,6 +1,6 @@
-/* TornadoCollision (class name from RTTI): a task, derived from Task directly, that keeps a probe
- * sphere (gadget parameter "Radius") at the owner's position and offers every character it
- * touches to the tornado character infos. File name inferred from the class. Method names marked
+/* TornadoCollision (class name from RTTI): a task, derived from Task directly, that keeps a
+ * collision sphere (gadget parameter "Radius") at the owner's position and offers every character
+ * it touches to the tornado character infos. File name inferred from the class. Method names marked
  * "(name inferred)" are not original. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
 #include "Game/CharInfo.h"
@@ -34,8 +34,8 @@ class TornadoCollision : public Task {
     /* Offers charInfo to the character info of each tornado (ID_TORNADO) until one accepts it for
      * this task's com id (name inferred). */
     bool AddToTornado(boost::shared_ptr<CharInfo> charInfo);
-    /* Offers the characters that the probe touches to the tornado (name inferred). The float is
-     * the time step that Update passes; the function does not use it. */
+    /* Offers the characters that the collision object touches to the tornado (name inferred). The
+     * float is the time step that Update passes; the function does not use it. */
     void ProcessHits(float dt);
 
     static const char *s_name;

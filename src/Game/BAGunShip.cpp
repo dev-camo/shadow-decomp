@@ -1,9 +1,9 @@
 /* The BAGunShip gadget (class described in Game/BAGunShip.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
- * The callbacks it hands to the attack object and to the probe are boost::function objects built
- * with boost::bind(&BAGunShip::method, this, _1); their manager, invoker and copy functions come
- * from the boost headers. */
+ * The callbacks it hands to the attack object and to the collision object are boost::function
+ * objects built with boost::bind(&BAGunShip::method, this, _1); their manager, invoker and copy
+ * functions come from the boost headers. */
 #include "Game/BAGunShip.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
