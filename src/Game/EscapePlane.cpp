@@ -75,7 +75,8 @@ void SetEscapePlane::Initialize() {
 
     FindFrames();
 
-    m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 1);
+    m_missionTarget =
+        GiMissionTarget::Create(Mission::Type::Dark, GiMissionTarget::ORIENTATION_UPSIDE_DOWN);
     m_missionTarget->SetVisible(true);
 
     UpdateModelMatrix();

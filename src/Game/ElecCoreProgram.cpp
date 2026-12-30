@@ -58,7 +58,8 @@ ElecCoreProgram::ElecCoreProgram(Task *parent, SetAdapter *owner) : Gadget(paren
     m_charInfo =
         CreateGadgetCharInfo(CharInfo::ID_SPRING, CharInfo::CATEGORY_GADGET, "ElecCoreProgram");
 
-    m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 0);
+    m_missionTarget =
+        GiMissionTarget::Create(Mission::Type::Dark, GiMissionTarget::ORIENTATION_UPRIGHT);
     m_missionTarget->SetFarDistance(1200.0f);
     m_missionTarget->SetVisible(true);
 

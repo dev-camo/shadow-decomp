@@ -322,7 +322,8 @@ void PowerDeviceNaked::EnterState(State state) {
 
         m_coreModel->RequestMotion(0);
         m_target->SetFlags(Target::Status::Enabled);
-        m_missionTarget = GiMissionTarget::Create(Mission::Type::Hero, 0);
+        m_missionTarget =
+            GiMissionTarget::Create(Mission::Type::Hero, GiMissionTarget::ORIENTATION_UPRIGHT);
         m_missionTarget->SetFarDistance(s_missionTargetFarDistance);
         m_missionTarget->SetVisible(true);
         UpdateModelMatrix();

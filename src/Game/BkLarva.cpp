@@ -114,7 +114,8 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
                                   Target::Status::Weapon | Target::Status::GroupBk);
     m_target->SetFlags(Target::Status::Enabled);
     if (GetEnemyMissionMask() & (1 << Mission::Type::Hero)) {
-        m_missionTarget = GiMissionTarget::Create(Mission::Type::Hero, 0);
+        m_missionTarget =
+            GiMissionTarget::Create(Mission::Type::Hero, GiMissionTarget::ORIENTATION_UPRIGHT);
         if (m_missionTarget) {
             m_missionTarget->SetVisible(true);
         }

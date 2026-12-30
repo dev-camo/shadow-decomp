@@ -49,7 +49,8 @@ BASwitch::BASwitch(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     CopyFromOwner(owner);
     SetupModels();
 
-    m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 0);
+    m_missionTarget =
+        GiMissionTarget::Create(Mission::Type::Dark, GiMissionTarget::ORIENTATION_UPRIGHT);
     m_missionTarget->SetVisible(true);
     m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), Target::Status::Vacuum);
 

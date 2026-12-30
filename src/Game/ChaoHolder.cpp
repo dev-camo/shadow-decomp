@@ -229,7 +229,8 @@ Chao::Chao(ChaoHolder *holder, SetAdapter *owner)
                 m_state = STATE_WALKING;
             }
 
-            m_missionTarget = GiMissionTarget::Create(Mission::Type::Hero, 0);
+            m_missionTarget =
+                GiMissionTarget::Create(Mission::Type::Hero, GiMissionTarget::ORIENTATION_UPRIGHT);
             m_missionTarget->SetFarDistance(s_missionTargetFarDistance);
             m_missionTarget->SetVisible(true);
         }

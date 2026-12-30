@@ -69,11 +69,13 @@ void EnemyDispCommon::SetupDisplay() {
     }
     if (m_enemy->m_parameter->GetGroup() == ENEMY_GROUP_GUN) {
         if (GetEnemyMissionMask() & (1 << Mission::Type::Dark)) {
-            m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 0);
+            m_missionTarget =
+                GiMissionTarget::Create(Mission::Type::Dark, GiMissionTarget::ORIENTATION_UPRIGHT);
         }
     } else if (m_enemy->m_parameter->GetGroup() == ENEMY_GROUP_BK) {
         if (GetEnemyMissionMask() & (1 << Mission::Type::Hero)) {
-            m_missionTarget = GiMissionTarget::Create(Mission::Type::Hero, 0);
+            m_missionTarget =
+                GiMissionTarget::Create(Mission::Type::Hero, GiMissionTarget::ORIENTATION_UPRIGHT);
         }
     }
     if (m_missionTarget) {

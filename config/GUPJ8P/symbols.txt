@@ -24560,7 +24560,7 @@ PlayMark__Q26Weapon6BulletFQ46Weapon6Bullet8MarkKind2IdRCQ36Weapon6Bullet9Bullet
 __ct<8CharInfo>__Q25boost19weak_ptr<8CharInfo>FRCQ25boost21shared_ptr<8CharInfo> = .text:0x802B44FC; // type:function size:0x40 scope:local
 UnloadModels__15GiMissionTargetFv = .text:0x802B453C; // type:function size:0x70
 LoadModel__15GiMissionTargetFQ37Mission4Type2Id = .text:0x802B45AC; // type:function size:0xC0
-Create__15GiMissionTargetFQ37Mission4Type2Idi = .text:0x802B466C; // type:function size:0x88
+Create__15GiMissionTargetFQ37Mission4Type2IdQ215GiMissionTarget11Orientation = .text:0x802B466C; // type:function size:0x88
 __ct__Q25boost29shared_ptr<15GiMissionTarget>FRCQ25boost29shared_ptr<15GiMissionTarget> = .text:0x802B46F4; // type:function size:0x40 scope:weak
 __ct<15GiMissionTarget>__Q25boost29shared_ptr<15GiMissionTarget>FP15GiMissionTarget = .text:0x802B4734; // type:function size:0x5C scope:local
 __ct<P15GiMissionTarget,Q25boost34checked_deleter<15GiMissionTarget>>__Q35boost6detail12shared_countFP15GiMissionTargetQ25boost34checked_deleter<15GiMissionTarget> = .text:0x802B4790; // type:function size:0x9C scope:local
@@ -24576,7 +24576,7 @@ IsVisible__15GiMissionTargetCFv = .text:0x802B4960; // type:function size:0x24
 __dt__15GiMissionTargetFv = .text:0x802B4984; // type:function size:0x4C
 __dt__Q25boost33scoped_ptr<19GiMissionTargetImpl>Fv = .text:0x802B49D0; // type:function size:0x4C scope:weak
 checked_delete<19GiMissionTargetImpl>__5boostFP19GiMissionTargetImpl = .text:0x802B4A1C; // type:function size:0x24 scope:local
-__ct__15GiMissionTargetFQ37Mission4Type2Idi = .text:0x802B4A40; // type:function size:0x58
+__ct__15GiMissionTargetFQ37Mission4Type2IdQ215GiMissionTarget11Orientation = .text:0x802B4A40; // type:function size:0x58
 OnDraw__19GiMissionTargetImplFR14RednerDrawArgs = .text:0x802B4A98; // type:function size:0x2C0
 __dt__19GiMissionTargetImplFv = .text:0x802B4D58; // type:function size:0x94
 manage__Q45boost6detail8function227functor_manager<Q35boost3_bi152bind_t<v,Q35boost4_mfi46mf1<v,19GiMissionTargetImpl,R14RednerDrawArgs>,Q35boost3_bi66list2<Q35boost3_bi29value<P19GiMissionTargetImpl>,Q25boost6arg<1>>>,Q23std34allocator<Q25boost13function_base>>FQ45boost6detail8function11any_pointerQ45boost6detail8function30functor_manager_operation_type = .text:0x802B4DEC; // type:function size:0x88 scope:weak
@@ -24590,7 +24590,7 @@ __cl<14RednerDrawArgs>__Q35boost3_bi152bind_t<v,Q35boost4_mfi46mf1<v,19GiMission
 __cl<Q35boost4_mfi46mf1<v,19GiMissionTargetImpl,R14RednerDrawArgs>,Q35boost3_bi24list1<R14RednerDrawArgs>>__Q35boost3_bi66list2<Q35boost3_bi29value<P19GiMissionTargetImpl>,Q25boost6arg<1>>FQ35boost3_bi7type<v>RQ35boost4_mfi46mf1<v,19GiMissionTargetImpl,R14RednerDrawArgs>RQ35boost3_bi24list1<R14RednerDrawArgs>i = .text:0x802B504C; // type:function size:0x78 scope:local
 unwrap<Q35boost4_mfi46mf1<v,19GiMissionTargetImpl,R14RednerDrawArgs>>__Q25boost3_biFPQ35boost4_mfi46mf1<v,19GiMissionTargetImpl,R14RednerDrawArgs>l = .text:0x802B50C4; // type:function size:0x4 scope:local
 __vc<P19GiMissionTargetImpl>__Q35boost3_bi24list1<R14RednerDrawArgs>CFRQ35boost3_bi29value<P19GiMissionTargetImpl> = .text:0x802B50C8; // type:function size:0x8 scope:local
-__ct__19GiMissionTargetImplFQ37Mission4Type2Idi = .text:0x802B50D0; // type:function size:0x1CC
+__ct__19GiMissionTargetImplFQ37Mission4Type2IdQ215GiMissionTarget11Orientation = .text:0x802B50D0; // type:function size:0x1CC
 ResetFactors__13MaterialParamFv = .text:0x802B529C; // type:function size:0x34 scope:weak
 __ct<Q35boost3_bi152bind_t<v,Q35boost4_mfi46mf1<v,19GiMissionTargetImpl,R14RednerDrawArgs>,Q35boost3_bi66list2<Q35boost3_bi29value<P19GiMissionTargetImpl>,Q25boost6arg<1>>>>__Q25boost73function1<v,R14RednerDrawArgs,Q23std34allocator<Q25boost13function_base>>FQ35boost3_bi152bind_t<v,Q35boost4_mfi46mf1<v,19GiMissionTargetImpl,R14RednerDrawArgs>,Q35boost3_bi66list2<Q35boost3_bi29value<P19GiMissionTargetImpl>,Q25boost6arg<1>>> = .text:0x802B52D0; // type:function size:0x74 scope:local
 assign_to<Q35boost3_bi152bind_t<v,Q35boost4_mfi46mf1<v,19GiMissionTargetImpl,R14RednerDrawArgs>,Q35boost3_bi66list2<Q35boost3_bi29value<P19GiMissionTargetImpl>,Q25boost6arg<1>>>>__Q25boost73function1<v,R14RednerDrawArgs,Q23std34allocator<Q25boost13function_base>>FQ35boost3_bi152bind_t<v,Q35boost4_mfi46mf1<v,19GiMissionTargetImpl,R14RednerDrawArgs>,Q35boost3_bi66list2<Q35boost3_bi29value<P19GiMissionTargetImpl>,Q25boost6arg<1>>> = .text:0x802B5344; // type:function size:0x5C scope:local

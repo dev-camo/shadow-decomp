@@ -50,7 +50,8 @@ SetMagmaGuard::SetMagmaGuard(Task *parent, SetAdapter *owner) : Gadget(parent, o
         attack->m_damageCallback = AttackCallback(boost::bind(&SetMagmaGuard::OnDamage, this, _1));
     }
 
-    m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 0);
+    m_missionTarget =
+        GiMissionTarget::Create(Mission::Type::Dark, GiMissionTarget::ORIENTATION_UPRIGHT);
     m_missionTarget->SetVisible(true);
     UpdateModelMatrix();
 }

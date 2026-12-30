@@ -156,7 +156,8 @@ Cream::Cream(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_touched
     if (!m_data->m_flags.Test(CreamSetState::FLAG_TOUCHED)) {
         m_state = STATE_CROUCHING;
         m_model->RequestMotion(0, MOTION_CROUCH);
-        m_missionTarget = GiMissionTarget::Create(Mission::Type::Hero, 0);
+        m_missionTarget =
+            GiMissionTarget::Create(Mission::Type::Hero, GiMissionTarget::ORIENTATION_UPRIGHT);
         m_missionTarget->SetFarDistance(s_missionTargetFarDistance);
         m_missionTarget->SetVisible(true);
     } else {
