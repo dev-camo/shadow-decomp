@@ -79,7 +79,7 @@ void CameraTask::Update(float dt) {
 
 EggLastMechCamera::EggLastMechCamera(EggLastMech *mech)
     : m_mech(mech), m_camera(0), m_motion(0), m_finished(true), m_stopped(false),
-      field_0x5A(false) {
+      m_updateDisabled(false) {
     m_camera = new Boss::Camera::Lamborghini(mech->GetPlayer(), mech->GetWeakSelf());
     if (m_camera != 0) {
         m_camera->SetFirstOffset(s_firstOffset);
@@ -138,7 +138,7 @@ void EggLastMechCamera::PlayMotion(int id, const Vector3 &position, const Angle3
 }
 
 void EggLastMechCamera::Update(float dt) {
-    if (field_0x5A) {
+    if (m_updateDisabled) {
         return;
     }
     if (m_motion != 0 && !m_finished) {

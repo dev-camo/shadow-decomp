@@ -69,9 +69,8 @@ class EggLastMechCamera {
      * stopped, it stays stopped until that squared distance is above m_stopDistanceSquared and the
      * player stands on the ground (IsPlayerOnGround). */
     bool ShouldStopFollowCamera();
-    /* Per-frame update: advances a playing motion, otherwise stops or restarts the Lamborghini
-     * camera as ShouldStopFollowCamera says and updates it. Does nothing while the byte at 0x5A is
-     * set. */
+    /* Unless m_updateDisabled is set, advances a playing motion or updates the Lamborghini
+     * camera, stopping or restarting it as needed. */
     void Update(float dt);
     /* Plays the camera motion of the file id (an EggLastMechFile::Id), placed at position and
      * turned by rotation (y, then x, then z). When the motion is not found it only stores the null
@@ -95,7 +94,8 @@ class EggLastMechCamera {
     /* 0x28 */ Matrix34 m_matrix;
     /* 0x58 */ bool m_finished;
     /* 0x59 */ bool m_stopped;
-    /* 0x5A */ bool field_0x5A;
+    /* The constructor clears this flag. No known caller sets it. */
+    /* 0x5A */ bool m_updateDisabled;
     /* The squared distance below which the Lamborghini camera stops: 62500 in
      * Stage::BossEggmanRobbo_0615, 90000 in the other stages. */
     /* 0x5C */ float m_stopDistanceSquared;
@@ -110,6 +110,7 @@ CHECK_OFFSETOF(EggLastMechCamera, m_request, 0xC);
 CHECK_OFFSETOF(EggLastMechCamera, m_motion, 0x1C);
 CHECK_OFFSETOF(EggLastMechCamera, m_matrix, 0x28);
 CHECK_OFFSETOF(EggLastMechCamera, m_finished, 0x58);
+CHECK_OFFSETOF(EggLastMechCamera, m_updateDisabled, 0x5A);
 CHECK_OFFSETOF(EggLastMechCamera, m_stopDistanceSquared, 0x5C);
 CHECK_SIZEOF(EggLastMechCamera, 0x60);
 
