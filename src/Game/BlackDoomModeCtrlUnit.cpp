@@ -6,6 +6,7 @@
 #include "Game/BlackDoomCtrlUnit.h"
 #include "Game/BlackDoomVarParam.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/BossEffectId.h"
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
@@ -171,7 +172,8 @@ bool BlackDoomModeCtrlUnit_ATK_METEOR::Update(float arg) {
                 int point = event->parameter;
                 boost::shared_ptr<EffectElement> effect;
                 m_effects[point] = Effect::PJS::EffectManagerPJS::Instance()->Create(
-                    boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo), 6);
+                    boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo),
+                    BLACK_DOOM_EFFECT_BLACK_HOLE);
                 effect = m_effects[point].lock();
                 if (effect) {
                     effect->SetTranslationSource(&m_points[point]);

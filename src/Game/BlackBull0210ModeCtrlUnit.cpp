@@ -6,6 +6,7 @@
 #include "Game/BlackBull0210CtrlUnit.h"
 #include "Game/BlackBullCtrlUnit.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/BossEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/MotionUtility.h"
@@ -176,7 +177,8 @@ BlackBull0210ModeCtrlUnit_DEATH::~BlackBull0210ModeCtrlUnit_DEATH() {
 bool BlackBull0210ModeCtrlUnit_DEATH::Update(float arg) {
     if (m_blackBull0210Param->m_motionAttribute) {
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-            boost::shared_ptr<EffectLaunchInfo>(m_blackBull0210Param->m_effectLaunchInfo), 0);
+            boost::shared_ptr<EffectLaunchInfo>(m_blackBull0210Param->m_effectLaunchInfo),
+            BLACK_BULL_EFFECT_DEAD);
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
         if (effect) {
             Vector3 position(m_blackBull0210Param->m_charInfo->m_position);

@@ -17,12 +17,13 @@ namespace Parts {
 
 /* Boss::Diablon::Parts::Head (class name from RTTI, with ModelBase as its only base): the boss's
  * head, which Body creates at its frame 0 with its frame 6 as the target matrix. The constructor
- * starts effect 0xC and effect 0x1E at the matrix its model follows and creates a Target for the
- * diablon. Update selects effect 0x30 while the charge level (the diablon's m_chargeLevel) is 5 and
- * effect 0x1E below that; when the selection differs from m_chargeEffectId, the id of the last
- * request, it stops the second effect, caches the new id and requests that effect in its place.
- * Update also moves the Target to the translation of the target matrix. Method and member names are
- * inferred, as are the pointer, reference and const spellings. The factory allocates 0x48 bytes. */
+ * starts DIABLON_EFFECT_BEAMER_C and DIABLON_EFFECT_EFGUNLBEYE at the matrix its model follows and
+ * creates a Target for the diablon. Update selects DIABLON_EFFECT_EFGUNLBEYE_MAX while the charge
+ * level (the diablon's m_chargeLevel) is 5 and DIABLON_EFFECT_EFGUNLBEYE below that; when the
+ * selection differs from m_chargeEffectId, the id of the last request, it stops the second effect,
+ * caches the new id and requests that effect in its place. Update also moves the Target to the
+ * translation of the target matrix. Method and member names are inferred, as are the pointer,
+ * reference and const spellings. The factory allocates 0x48 bytes. */
 class Head : public ModelBase {
   public:
     /* Body passes a non-null matrix, so ModelBase's constructor also needs its 0x38-byte model
@@ -34,14 +35,15 @@ class Head : public ModelBase {
     virtual ~Head();
     virtual void Update(float dt);
 
-    /* Effect 0xC, started by the constructor. */
+    /* DIABLON_EFFECT_BEAMER_C, started by the constructor. */
     /* 0x28 */ boost::weak_ptr< ::Effect::System::EffectElement> m_headEffect;
     /* The weak handle that the last request for m_chargeEffectId returned (possibly empty or
      * expired). */
     /* 0x30 */ boost::weak_ptr< ::Effect::System::EffectElement> m_chargeEffect;
-    /* The id of the last request for m_chargeEffect: 0x1E, or 0x30 while the charge level is 5.
-     * Update caches it before the request, so when the request returns an empty handle or the
-     * effect later expires, later updates with the same selection request nothing. */
+    /* The id of the last request for m_chargeEffect: DIABLON_EFFECT_EFGUNLBEYE, or
+     * DIABLON_EFFECT_EFGUNLBEYE_MAX while the charge level is 5. Update caches it before the
+     * request, so when the request returns an empty handle or the effect later expires, later
+     * updates with the same selection request nothing. */
     /* 0x38 */ s32 m_chargeEffectId;
     /* The matrix whose translation Update gives m_target (Body's frame 6). */
     /* 0x3C */ Matrix34 *m_targetMatrix;

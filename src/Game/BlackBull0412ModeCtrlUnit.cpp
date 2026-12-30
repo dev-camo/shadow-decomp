@@ -6,6 +6,7 @@
 #include "Game/BlackBull0412CtrlUnit.h"
 #include "Game/BlackBullCtrlUnit.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/BossEffectId.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharInfo.h"
@@ -288,7 +289,8 @@ BlackBull0412ModeCtrlUnit_DEATH::~BlackBull0412ModeCtrlUnit_DEATH() {
 bool BlackBull0412ModeCtrlUnit_DEATH::Update(float arg) {
     if (m_blackBull0412Param->m_motionAttribute) {
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-            boost::shared_ptr<EffectLaunchInfo>(m_blackBull0412Param->m_effectLaunchInfo), 0);
+            boost::shared_ptr<EffectLaunchInfo>(m_blackBull0412Param->m_effectLaunchInfo),
+            BLACK_BULL_EFFECT_DEAD);
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
         if (effect) {
             Vector3 position(m_blackBull0412Param->m_charInfo->m_position);

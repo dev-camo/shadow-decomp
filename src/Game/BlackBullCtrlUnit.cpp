@@ -1,6 +1,7 @@
 /* The control units shared by the BlackBull bosses (class names from RTTI). File name inferred
  * from the classes. Definitions are in address order. */
 #include "Game/BlackBullCtrlUnit.h"
+#include "Game/BossEffectId.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharInfo.h"
@@ -453,7 +454,8 @@ BlackBullCtrlUnit_FireBall::BlackBullCtrlUnit_FireBall(BlackBullVarParam *param,
     m_kind = kind;
 
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_blackBullParam->m_effectLaunchInfo), 9);
+        boost::shared_ptr<EffectLaunchInfo>(m_blackBullParam->m_effectLaunchInfo),
+        BLACK_BULL_EFFECT_FIREBALL);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         Matrix34 matrix;
@@ -561,7 +563,8 @@ BlackBullCtrlUnit_FireExplosion::BlackBullCtrlUnit_FireExplosion(BlackBullVarPar
     m_time = 0.0f;
 
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_blackBullParam->m_effectLaunchInfo), 0x11);
+        boost::shared_ptr<EffectLaunchInfo>(m_blackBullParam->m_effectLaunchInfo),
+        BLACK_BULL_EFFECT_FIRE_BALL_HIT);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         Matrix34 matrix;
@@ -637,7 +640,8 @@ BlackBullCtrlUnit_WaveRingFire::BlackBullCtrlUnit_WaveRingFire(BlackBullVarParam
     m_spawnWalls = spawnWalls;
 
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_blackBullParam->m_effectLaunchInfo), 5);
+        boost::shared_ptr<EffectLaunchInfo>(m_blackBullParam->m_effectLaunchInfo),
+        BLACK_BULL_EFFECT_SUPER_FLAME);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         effect->SetMatrixSource(&m_matrix);
@@ -750,7 +754,8 @@ BlackBullCtrlUnit_WallFire::BlackBullCtrlUnit_WallFire(BlackBullVarParam *param,
     m_velocity = *velocity;
 
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_blackBullParam->m_effectLaunchInfo), 0xD);
+        boost::shared_ptr<EffectLaunchInfo>(m_blackBullParam->m_effectLaunchInfo),
+        BLACK_BULL_EFFECT_SUPER_FLAME_B);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         Vector3 rotation(g_zeroVector);

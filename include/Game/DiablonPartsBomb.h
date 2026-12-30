@@ -81,9 +81,9 @@ class Bomb : public PartsBase {
      * its sound setup returns null) and makes the pads vibrate, more weakly the farther the
      * character is from there. */
     void Explode();
-    /* Asks the diablon's Effect for effect 0x32 (RequestEffect) and, when it locks, passes a
-     * matrix with the identity rotation and the translation (m_position.x, 0, m_position.z) to
-     * SetBaseMatrix; the effect is not kept. */
+    /* Asks the diablon's Effect for DIABLON_EFFECT_EBALL_RING (RequestEffect) and, when it locks,
+     * passes a matrix with the identity rotation and the translation (m_position.x, 0,
+     * m_position.z) to SetBaseMatrix; the effect is not kept. */
     void StartGroundEffect();
     /* Sets m_matrix to the identity rotation with the translation m_position, then scales its
      * rotation columns by m_radius / s_baseRadius. */
@@ -91,8 +91,8 @@ class Bomb : public PartsBase {
     /* When m_effect has not expired, requests the effect to stop through the locked pointer (which
      * is not tested for null) and resets m_effect; then, in either case, stops m_sound. */
     void StopEffect();
-    /* Asks the diablon's Effect for effect 0 (RequestEffect, which keeps m_matrix as the effect's
-     * matrix source when the effect locks) and keeps it in m_effect, then starts
+    /* Asks the diablon's Effect for DIABLON_EFFECT_EBALL (RequestEffect, which keeps m_matrix as
+     * the effect's matrix source when the effect locks) and keeps it in m_effect, then starts
      * SE_ZE051_CHARGING_LP following the diablon's position, with this part as its owner, and keeps
      * its handle in m_sound. */
     void StartEffect();

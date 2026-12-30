@@ -2,6 +2,7 @@
  * method and file names inferred; no RTTI). Its code and read-only data follow
  * Game/MaterialBlink.cpp's (USA (GUPE8P) 0x80336AE4 and 0x8050FD68). */
 #include "Game/EffectElement.h"
+#include "Game/BossEffectId.h"
 #include "Game/CommonEffectId.h"
 #include "Game/EffectLauncher.h"
 #include "Game/EggLastMech.h"
@@ -22,9 +23,12 @@ struct EffectSetting {
 
 /* The effect for each mode (USA (GUPE8P) 0x8050FD68). */
 const EffectSetting s_effects[6] = {
-    {0x0D, EFFECT_LAUNCHER_BOSS}, {0x10, EFFECT_LAUNCHER_BOSS},
-    {0x98, EFFECT_LAUNCHER_BOSS}, {0x14, EFFECT_LAUNCHER_BOSS},
-    {0x17, EFFECT_LAUNCHER_BOSS}, {COMMON_EFFECT_BOSS_END, EFFECT_LAUNCHER_COMMON},
+    {EGG_LAST_MECH_EFFECT_EGGRUNEFFECT, EFFECT_LAUNCHER_BOSS},
+    {EGG_LAST_MECH_EFFECT_EGGFALL, EFFECT_LAUNCHER_BOSS},
+    {EGG_LAST_MECH_EFFECT_EGGBOOST, EFFECT_LAUNCHER_BOSS},
+    {EGG_LAST_MECH_EFFECT_EGGJET, EFFECT_LAUNCHER_BOSS},
+    {EGG_LAST_MECH_EFFECT_EGGBRAKEEFFECT, EFFECT_LAUNCHER_BOSS},
+    {COMMON_EFFECT_BOSS_END, EFFECT_LAUNCHER_COMMON},
 };
 
 /* The model frame each slot's effect follows (USA (GUPE8P) 0x8050FD98); slots 5 and 7 share frame

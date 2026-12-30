@@ -15,14 +15,15 @@ namespace Diablon {
 namespace Parts {
 
 /* Boss::Diablon::Parts::Shoulder (class name from RTTI, with ModelBase as its only base): one of
- * the boss's two shoulders, which Body creates at its frames 3 and 4. The constructor starts effect
- * 5 at the model's frame 0. Update follows Diablon::FLAG_BARRIER_ACTIVE, which Barrier sets
- * while the barrier is enabled: when the bit is set it plays motion 1, starts effects 7 and 0xE at
- * frame 0 and plays SE_ZE062_SHIELDON (EnterBarrierOn); when it is clear again it plays motion 0,
- * stops those effects and plays SE_ZE063_SHIELDOFF (EnterBarrierOff). The constructor starts in
- * STATE_BARRIER_OFF_START, so the first update also runs EnterBarrierOff and plays that sound, and
- * the destructor runs it once more. Method, member and state names are inferred, as are the
- * pointer, reference and const spellings. The factory allocates 0x44 bytes. */
+ * the boss's two shoulders, which Body creates at its frames 3 and 4. The constructor starts
+ * DIABLON_EFFECT_BEAMER at the model's frame 0. Update follows Diablon::FLAG_BARRIER_ACTIVE, which
+ * Barrier sets while the barrier is enabled: when the bit is set it plays motion 1, starts
+ * DIABLON_EFFECT_BEAMACTIVE and DIABLON_EFFECT_BARRIER_SMALL at frame 0 and plays SE_ZE062_SHIELDON
+ * (EnterBarrierOn); when it is clear again it plays motion 0, stops those effects and plays
+ * SE_ZE063_SHIELDOFF (EnterBarrierOff). The constructor starts in STATE_BARRIER_OFF_START, so the
+ * first update also runs EnterBarrierOff and plays that sound, and the destructor runs it once
+ * more. Method, member and state names are inferred, as are the pointer, reference and const
+ * spellings. The factory allocates 0x44 bytes. */
 class Shoulder : public ModelBase {
   public:
     enum State {
@@ -43,9 +44,10 @@ class Shoulder : public ModelBase {
     void EnterBarrierOff();
     void EnterBarrierOn();
 
-    /* Effect 5, started by the constructor. */
+    /* DIABLON_EFFECT_BEAMER, started by the constructor. */
     /* 0x28 */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect;
-    /* Effects 7 and 0xE, started by EnterBarrierOn and stopped by EnterBarrierOff. */
+    /* DIABLON_EFFECT_BEAMACTIVE and DIABLON_EFFECT_BARRIER_SMALL, started by EnterBarrierOn and
+     * stopped by EnterBarrierOff. */
     /* 0x30 */ boost::weak_ptr< ::Effect::System::EffectElement> m_barrierEffect1;
     /* 0x38 */ boost::weak_ptr< ::Effect::System::EffectElement> m_barrierEffect2;
     /* 0x40 */ s32 m_state;

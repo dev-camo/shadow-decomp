@@ -6,6 +6,7 @@
  * boost::bind(&Body::member, this, _1); their manager, invoker and copy functions come from the
  * boost headers. */
 #include "Game/DiablonPartsBody.h"
+#include "Game/BossEffectId.h"
 #include "Game/CommonEffectId.h"
 #include "Game/DiablonExecuter.h"
 #include "Game/AngleConversion.h"
@@ -288,7 +289,7 @@ void Body::HandleMotionEvents() {
 void Body::StartEffects() {
     for (int i = 0; i < 4; i++) {
         Matrix34 *matrix = GetFrameMatrix(i + 9);
-        m_effects[i] = m_diablon->m_effect->RequestEffect(matrix, 0x10);
+        m_effects[i] = m_diablon->m_effect->RequestEffect(matrix, DIABLON_EFFECT_JET);
     }
     m_sound = PlayLoopFollowing(SE_ZE056_VERNIER1_LP, &m_diablon->m_position, this);
 }

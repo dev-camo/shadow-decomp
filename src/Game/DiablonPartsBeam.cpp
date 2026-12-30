@@ -1,6 +1,7 @@
 /* File name inferred from the RTTI name Boss::Diablon::Parts::Beam. */
 #include "Game/DiablonPartsBeam.h"
 #include "Game/AngleConversion.h"
+#include "Game/BossEffectId.h"
 #include "Game/DiablonEffect.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
@@ -136,7 +137,7 @@ void Beam::OnAction(const Action &action) {
 }
 
 void Beam::StartBeam() {
-    m_beamEffect = m_diablon->m_effect->RequestEffect(&m_matrix, 0x14);
+    m_beamEffect = m_diablon->m_effect->RequestEffect(&m_matrix, DIABLON_EFFECT_BEAM);
     CreateAttack();
     AudioManager::Instance()->Play(SE_ZE049_ELECSHOT, &m_diablon->m_position, 0,
                                    SE_OPTION_POSITION);
@@ -243,7 +244,7 @@ void Beam::OnHitBefore(AttackCallbackParam &param) {
 void Beam::OnHitAfter(AttackCallbackParam &param) {}
 
 void Beam::StartChargeEffect() {
-    m_chargeEffect = m_diablon->m_effect->RequestEffect(m_sourceMatrix, 2);
+    m_chargeEffect = m_diablon->m_effect->RequestEffect(m_sourceMatrix, DIABLON_EFFECT_EBEAM);
     AudioManager::Instance()->Play(SE_ZE048_CHARGING, &m_diablon->m_position, 0,
                                    SE_OPTION_POSITION);
 }
@@ -257,7 +258,7 @@ void Beam::StopChargeEffect() {
 
 void Beam::UpdateHitEffect(const Vector3 &position, const Vector3 &hitNormal) {
     if (m_hitEffect.expired()) {
-        m_hitEffect = m_diablon->m_effect->RequestEffect(0x17);
+        m_hitEffect = m_diablon->m_effect->RequestEffect(DIABLON_EFFECT_BEAM_HIT);
     }
     if (!m_hitEffect.expired()) {
         boost::shared_ptr< ::Effect::System::EffectElement> effect(m_hitEffect.lock());

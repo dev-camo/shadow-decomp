@@ -203,8 +203,8 @@ class EggMecaCtrlUnit_DispEggman : public EggMecaCtrlUnit {
 };
 CHECK_SIZEOF(EggMecaCtrlUnit_DispEggman, 0x24);
 
-/* The eye effect (effect 0x1A), placed on each update of NODE_COCKPIT (30) by OnMotionNode, which
- * the constructor registers with the boss's motion through m_callback. */
+/* The eye effect (EGG_MECA_EFFECT_EGGEYE), placed on each update of NODE_COCKPIT (30) by
+ * OnMotionNode, which the constructor registers with the boss's motion through m_callback. */
 class EggMecaCtrlUnit_DispEye : public EggMecaCtrlUnit {
   public:
     EggMecaCtrlUnit_DispEye(EggMecaVarParam *param);
@@ -343,10 +343,10 @@ CHECK_SIZEOF(EggMecaCtrlUnit_Bomb, 0x64);
 
 /* A shock wave on the ground below EggMecaVarParam::m_ironBallPosition (behaviour from the bodies;
  * member and helper names inferred). The constructor starts effect effectIndex there, shakes the
- * camera, vibrates the pad and creates an attacking probe of radius m_params.ironBallRadius.
- * Update grows the probe over m_params.shockWaveTime to m_params.shockWaveRadius (half that for
- * effect 7, the one the iron ball starts when it lands), keeping it on a cone 0.45 pi below
- * m_position, and reports true once the time is up. */
+ * camera, vibrates the pad and creates an attacking probe of radius m_params.ironBallRadius. Update
+ * grows the probe over m_params.shockWaveTime to m_params.shockWaveRadius (half that for
+ * EGG_MECA_EFFECT_EGGSHOCKWAVE_B, the one the iron ball starts when it lands), keeping it on a cone
+ * 0.45 pi below m_position, and reports true once the time is up. */
 class EggMecaCtrlUnit_ShockWave : public EggMecaCtrlUnit {
   public:
     EggMecaCtrlUnit_ShockWave(EggMecaVarParam *param, int effectIndex);
@@ -363,11 +363,11 @@ class EggMecaCtrlUnit_ShockWave : public EggMecaCtrlUnit {
 };
 CHECK_SIZEOF(EggMecaCtrlUnit_ShockWave, 0x3C);
 
-/* Turns the upper body (behaviour from the bodies; member and helper names inferred). Update
- * only keeps the frame time; the motion callback of NODE_UPPER_BODY (10) turns the node by
- * m_angle, driven by m_params.rollAcceleration and m_params.rollDrag while
- * EggMecaVarParam::m_rollingUpper is set, then slowed by the drag alone while m_angularVelocity is
- * above m_params.minRollSpeed, then stepped back to 0. Effect 0x1B follows the node. */
+/* Turns the upper body (behaviour from the bodies; member and helper names inferred). Update only
+ * keeps the frame time; the motion callback of NODE_UPPER_BODY (10) turns the node by m_angle,
+ * driven by m_params.rollAcceleration and m_params.rollDrag while EggMecaVarParam::m_rollingUpper
+ * is set, then slowed by the drag alone while m_angularVelocity is above m_params.minRollSpeed,
+ * then stepped back to 0. EGG_MECA_EFFECT_EGGLIGHT follows the node. */
 class EggMecaCtrlUnit_RollUpper : public EggMecaCtrlUnit {
   public:
     EggMecaCtrlUnit_RollUpper(EggMecaVarParam *param);

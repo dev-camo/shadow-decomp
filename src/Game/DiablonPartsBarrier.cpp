@@ -6,6 +6,7 @@
  * boost::bind(&Barrier::OnDamage, this, _1); its manager, invoker and copy functions come from the
  * boost headers. */
 #include "Game/DiablonPartsBarrier.h"
+#include "Game/BossEffectId.h"
 #include "Game/CharInfo.h"
 #include "Game/DiablonEffect.h"
 #include "Game/MetersToUnits.h"
@@ -168,7 +169,7 @@ void Barrier::OnDamage(AttackCallbackParam &param) {
     m_hitDir = (m_position - param.m_point).Normalized();
     UpdateMatrix();
     if (m_effect.expired()) {
-        m_effect = m_diablon->m_effect->RequestEffect(&m_matrix, 10);
+        m_effect = m_diablon->m_effect->RequestEffect(&m_matrix, DIABLON_EFFECT_BARRIER);
     }
     m_diablon->m_flags.Set(Diablon::FLAG_BARRIER_HIT);
     AudioManager::Instance()->Play(SE_ZE064_SHIELDING, &m_diablon->m_position, 0,
