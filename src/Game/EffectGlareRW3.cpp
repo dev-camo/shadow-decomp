@@ -18,8 +18,8 @@ namespace RW3 {
 struct Glare {
     Glare(EffectManagerRW3 *manager, const GlareParam *parameters);
     ~Glare() {
-        for (int i = 0; i < 3; ++i) {
-            for (int j = 0; j < 2; ++j) {
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 2; j++) {
                 if (m_ownedRasters[i][j] != 0) {
                     if (m_ownedRasters[i][j]->parent != m_ownedRasters[i][j]) {
                         RwRasterDestroy(m_ownedRasters[i][j]->parent);
@@ -114,8 +114,9 @@ Glare::Glare(EffectManagerRW3 *manager, const GlareParam *parameters) : m_manage
     if ((m_camera = system->GetCamera()) == 0) {
         return;
     }
-    for (int i = 0; i < 3; ++i) {
-        for (int j = 0; j < 2; ++j) {
+    int i;
+    for (i = 0; i < 3; i++) {
+        for (int j = 0; j < 2; j++) {
             m_ownedRasters[i][j] = 0;
             m_rasters[i][j] = 0;
         }
@@ -149,12 +150,10 @@ Glare::Glare(EffectManagerRW3 *manager, const GlareParam *parameters) : m_manage
         return;
     }
     m_recipNearPlane = 1.0f / m_camera->nearPlane;
-    for (int i = 0; i < 4; ++i) {
+    for (i = 0; i < 4; i++) {
         m_quad[i].z = RwIm2DGetNearScreenZ();
-        m_quad[i].r = 255;
-        m_quad[i].g = 255;
-        m_quad[i].b = 255;
-        m_quad[i].a = 255;
+        RwIm2DVertexSetRecipCameraZ(&m_quad[i], m_recipNearPlane);
+        RwIm2DVertexSetIntRGBA(&m_quad[i], 0xFF, 0xFF, 0xFF, 0xFF);
     }
     if (parameters != 0) {
         SetParam(parameters);
@@ -217,20 +216,17 @@ void Glare::PreGlare() {
     rectangle.h = m_frameBuffer->height;
     RwRasterSubRaster(m_rasters[0][0], m_rasters[0][0]->parent, &rectangle);
     RwRasterSubRaster(m_rasters[0][1], m_rasters[0][1]->parent, &rectangle);
-    unsigned int width = m_frameBuffer->parent->width;
-    unsigned int height = m_frameBuffer->parent->height;
+    RwRaster *parent = m_frameBuffer->parent;
+    unsigned int width = parent->width;
+    unsigned int height = parent->height;
     m_u[0][0] = (xOffset + 0.5f) / width;
     m_v[0][0] = (yOffset + 0.5f) / height;
     m_u[0][1] = (xOffset + rectangle.w + 0.5f) / width;
     m_v[0][1] = (yOffset + rectangle.h + 0.5f) / height;
-    m_v[1][0] = 0.0f;
-    m_u[1][0] = 0.0f;
-    m_v[1][1] = 1.0f;
-    m_u[1][1] = 1.0f;
-    m_v[2][0] = 0.0f;
-    m_u[2][0] = 0.0f;
-    m_v[2][1] = 1.0f;
-    m_u[2][1] = 1.0f;
+    m_u[1][0] = m_v[1][0] = 0.0f;
+    m_u[1][1] = m_v[1][1] = 1.0f;
+    m_u[2][0] = m_v[2][0] = 0.0f;
+    m_u[2][1] = m_v[2][1] = 1.0f;
     RwGameCubeCameraTextureFlush(m_rasters[0][1], FALSE);
     if (xOffset != 0 || yOffset != 0) {
         rectangle.x = xOffset;
@@ -262,8 +258,7 @@ void Glare::PreGlare() {
         m_rasters[1][1] = m_ownedRasters[1][1];
         m_u[1][0] = (xOffset != 0 ? xOffset + 0.5f : xOffset) / (xOffset + 128);
         m_v[1][0] = (yOffset != 0 ? yOffset + 0.5f : yOffset) / (yOffset + 128);
-        m_v[1][1] = 1.0f;
-        m_u[1][1] = 1.0f;
+        m_u[1][1] = m_v[1][1] = 1.0f;
         rectangle.w = 64;
         rectangle.h = 64;
         if (m_rasters[2][1] != 0) {
@@ -291,8 +286,7 @@ void Glare::PreGlare() {
         m_rasters[2][1] = m_ownedRasters[2][1];
         m_u[2][0] = (xOffset != 0 ? xOffset + 0.5f : xOffset) / (xOffset + 64);
         m_v[2][0] = (yOffset != 0 ? yOffset + 0.5f : yOffset) / (yOffset + 64);
-        m_v[2][1] = 1.0f;
-        m_u[2][1] = 1.0f;
+        m_u[2][1] = m_v[2][1] = 1.0f;
         m_indices[1] = 1;
         m_indices[2] = 1;
     } else {
@@ -379,48 +373,59 @@ void Glare::PostGlare() {
 
 void Glare::SetQuad(float x, float y, float width, float height, float u0, float v0, float u1,
                     float v1) {
-    float left = 0.0f;
+    float left;
+    float right;
+    float leftU;
+    float rightU;
     if (x >= 0.0f) {
-        u1 -= (u1 - u0) * (x / width);
         left = x;
+        right = width;
+        leftU = u0;
+        rightU = u1 - (u1 - u0) * (x / width);
     } else {
-        u0 -= (u1 - u0) * (x / width);
-        width += x;
+        left = 0.0f;
+        right = width + x;
+        leftU = u0 - (u1 - u0) * (x / width);
+        rightU = u1;
     }
-    float top = 0.0f;
+    float top;
+    float bottom;
+    float topV;
+    float bottomV;
     if (y >= 0.0f) {
-        v1 -= (v1 - v0) * (y / height);
         top = y;
+        bottom = height;
+        topV = v0;
+        bottomV = v1 - (v1 - v0) * (y / height);
     } else {
-        v0 -= (v1 - v0) * (y / height);
-        height += y;
+        top = 0.0f;
+        bottom = height + y;
+        topV = v0 - (v1 - v0) * (y / height);
+        bottomV = v1;
     }
     m_quad[0].x = left;
     m_quad[0].y = top;
-    m_quad[0].u = u0;
-    m_quad[0].v = v0;
+    m_quad[0].u = leftU;
+    m_quad[0].v = topV;
     m_quad[1].x = left;
-    m_quad[1].y = height;
-    m_quad[1].u = u0;
-    m_quad[1].v = v1;
-    m_quad[2].x = width;
+    m_quad[1].y = bottom;
+    m_quad[1].u = leftU;
+    m_quad[1].v = bottomV;
+    m_quad[2].x = right;
     m_quad[2].y = top;
-    m_quad[2].u = u1;
-    m_quad[2].v = v0;
-    m_quad[3].x = width;
-    m_quad[3].y = height;
-    m_quad[3].u = u1;
-    m_quad[3].v = v1;
+    m_quad[2].u = rightU;
+    m_quad[2].v = topV;
+    m_quad[3].x = right;
+    m_quad[3].y = bottom;
+    m_quad[3].u = rightU;
+    m_quad[3].v = bottomV;
 }
 
 /* Draws source in the size of destination, multiplied by the gray level color, and copies the image
  * to destination. */
 void Glare::Downsample(RwRaster *destination, RwRaster *source, unsigned char color) {
-    for (int i = 0; i < 4; ++i) {
-        m_quad[i].r = color;
-        m_quad[i].g = color;
-        m_quad[i].b = color;
-        m_quad[i].a = 255;
+    for (int i = 0; i < 4; i++) {
+        RwIm2DVertexSetIntRGBA(&m_quad[i], color, color, color, 0xFF);
     }
     if (source != 0 && RwCameraBeginUpdate(m_camera) != 0) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, source->parent);
@@ -434,11 +439,8 @@ void Glare::Downsample(RwRaster *destination, RwRaster *source, unsigned char co
         RwCameraEndUpdate(m_camera);
     }
     RwGameCubeCameraTextureFlush(destination, FALSE);
-    for (int i = 0; i < 4; ++i) {
-        m_quad[i].r = 255;
-        m_quad[i].g = 255;
-        m_quad[i].b = 255;
-        m_quad[i].a = 255;
+    for (int i = 0; i < 4; i++) {
+        RwIm2DVertexSetIntRGBA(&m_quad[i], 0xFF, 0xFF, 0xFF, 0xFF);
     }
 }
 
@@ -457,8 +459,8 @@ void Glare::BlurRaster(RwRaster **rasters, int *index, int xCount, int yCount, f
                     m_v[m_indices[0]][1]);
             RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
             float sign = 1.0f;
-            for (int i = 0; i < xCount; ++i) {
-                SetQuad((i / 2 + 1) * (sign * distance) - 0.5f, -0.5f, rasters[*index]->width,
+            for (int i = 0; i < xCount; i++) {
+                SetQuad(sign * distance * (i / 2 + 1) - 0.5f, -0.5f, rasters[*index]->width,
                         rasters[*index]->height, m_u[m_indices[0]][0], m_v[m_indices[0]][0],
                         m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
                 RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
@@ -481,8 +483,8 @@ void Glare::BlurRaster(RwRaster **rasters, int *index, int xCount, int yCount, f
                     m_v[m_indices[0]][1]);
             RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
             float sign = 1.0f;
-            for (int i = 0; i < yCount; ++i) {
-                SetQuad(-0.5f, (i / 2 + 1) * (sign * distance) - 0.5f, rasters[*index]->width,
+            for (int i = 0; i < yCount; i++) {
+                SetQuad(-0.5f, sign * distance * (i / 2 + 1) - 0.5f, rasters[*index]->width,
                         rasters[*index]->height, m_u[m_indices[0]][0], m_v[m_indices[0]][0],
                         m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
                 RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);

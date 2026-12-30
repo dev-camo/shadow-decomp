@@ -620,10 +620,22 @@ extern RwGlobals *RwEngineInstance;
 #define RwRenderStateGet(state, value)                                                             \
     (RwEngineInstance->dOpenDevice.fpRenderStateGet((state), (value)))
 #define RwIm2DGetNearScreenZ() (RwEngineInstance->dOpenDevice.zBufferNear)
+#define RwIm2DGetFarScreenZ() (RwEngineInstance->dOpenDevice.zBufferFar)
 /* This platform's 2D vertex has no member for the reciprocal of the camera space depth, so the
  * value is dropped. Inferred from CharsetProcessString, whose PlayStation 2 version computes it
- * (0x0021D30C) and stores it in each vertex (0x0021D53C). */
+ * (0x0021D30C) and stores it in each vertex (0x0021D53C), and from the constructor of
+ * Effect::RW3::ScreenColor, which does the same in the North American Xbox release (0x3218B0). */
 #define RwIm2DVertexSetRecipCameraZ(vert, recipz)
+/* Sets the color of a 2D vertex. Inferred from Effect::RW3::VolumeShadow::EndPass, which stores the
+ * four values as one packed color in the North American Xbox release (0x321340): each platform
+ * defines the macro for its own vertex. */
+#define RwIm2DVertexSetIntRGBA(vert, red, green, blue, alpha)                                      \
+    do {                                                                                           \
+        (vert)->r = (red);                                                                         \
+        (vert)->g = (green);                                                                       \
+        (vert)->b = (blue);                                                                        \
+        (vert)->a = (alpha);                                                                       \
+    } while (0)
 #define RwIm2DRenderPrimitive(primType, vertices, numVertices)                                     \
     (RwEngineInstance->dOpenDevice.fpIm2DRenderPrimitive((primType), (vertices), (numVertices)))
 #define RwIm2DRenderIndexedPrimitive(primType, vertices, numVertices, indices, numIndices)         \

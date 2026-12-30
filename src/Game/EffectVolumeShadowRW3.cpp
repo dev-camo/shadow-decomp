@@ -56,12 +56,8 @@ void VolumeShadow::BeginFrontFacePass() {
     RwRaster *parent = m_cameraRaster->parent;
     unsigned int parentWidth = parent->width;
     unsigned int parentHeight = parent->height;
-    float u[2] = {0.0f, 0.0f};
-    u[0] = (0.5f + static_cast<float>(xOffset)) / parentWidth;
-    u[1] = (0.5f + static_cast<float>(xOffset + rect.w)) / parentWidth;
-    float v[2] = {0.0f, 0.0f};
-    v[0] = (0.5f + static_cast<float>(yOffset)) / parentHeight;
-    v[1] = (0.5f + static_cast<float>(yOffset + rect.h)) / parentHeight;
+    float u[2] = {(0.5f + xOffset) / parentWidth, (0.5f + (xOffset + rect.w)) / parentWidth};
+    float v[2] = {(0.5f + yOffset) / parentHeight, (0.5f + (yOffset + rect.h)) / parentHeight};
 
     m_vertices[0].x = 0.0f;
     m_vertices[0].y = 0.0f;
@@ -138,11 +134,9 @@ void VolumeShadow::EndPass(bool add, int overlapMax, const RwRGBA &color) {
     if (m_sceneRaster == 0) {
         return;
     }
-    for (int i = 0; i < 4; ++i) {
-        m_vertices[i].r = 255;
-        m_vertices[i].g = 255;
-        m_vertices[i].b = 255;
-        m_vertices[i].a = 255;
+    int i;
+    for (i = 0; i < 4; i++) {
+        RwIm2DVertexSetIntRGBA(&m_vertices[i], 255, 255, 255, 255);
     }
     RwGameCubeCameraTextureFlush(m_shadowRaster, FALSE);
     if (RwCameraBeginUpdate(m_camera) != 0) {
@@ -154,7 +148,7 @@ void VolumeShadow::EndPass(bool add, int overlapMax, const RwRGBA &color) {
         RwRenderStateSet(rwRENDERSTATEDESTBLEND,
                          reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
         if (!m_debug) {
-            for (int i = overlapMax; i != 0; i /= 2) {
+            for (i = overlapMax; i != 0; i /= 2) {
                 RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, 4);
             }
         }
@@ -171,11 +165,8 @@ void VolumeShadow::EndPass(bool add, int overlapMax, const RwRGBA &color) {
         RwCameraEndUpdate(m_camera);
     }
     int alpha = color.alpha;
-    for (int i = 0; i < 4; ++i) {
-        m_vertices[i].r = color.red;
-        m_vertices[i].g = color.green;
-        m_vertices[i].b = color.blue;
-        m_vertices[i].a = alpha;
+    for (i = 0; i < 4; i++) {
+        RwIm2DVertexSetIntRGBA(&m_vertices[i], color.red, color.green, color.blue, alpha);
     }
     if (RwCameraBeginUpdate(m_camera) != 0) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_shadowRaster->parent);
