@@ -8788,10 +8788,15 @@ Game/fn_80420724.cpp:
 	.text       start:0x80421774 end:0x80421C80
 	.sdata2     start:0x805FBEA8 end:0x805FBEC0
 
-Game/fn_80420C30.c:
-	extab       start:0x8000600C end:0x8000604C
-	extabindex  start:0x800081C8 end:0x80008228
-	.text       start:0x80421C80 end:0x80422134
+Game/MotionLib.cpp:
+	extab       start:0x8000600C end:0x8000601C
+	extabindex  start:0x800081C8 end:0x800081E0
+	.text       start:0x80421C80 end:0x80421CC4
+
+Game/StrIDTable.cpp:
+	extab       start:0x8000601C end:0x8000604C
+	extabindex  start:0x800081E0 end:0x80008228
+	.text       start:0x80421CC4 end:0x80422134
 
 Game/fn_804210E4.c:
 	extab       start:0x8000604C end:0x80006054

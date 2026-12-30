@@ -5,12 +5,12 @@
 #include "Game/Bone.h"
 #include "Game/fn_8042_byte_order.h"
 #include "Game/fn_804110EC_allocator_hooks.h"
-#include "Game/fn_8042_name_registry.h"
+#include "Game/StrIDTable.h"
 
 /* The loaded packs form a list. */
 static BonePack *s_bonePacks;
-static NameRegistry *s_boneNames;
-static NameRegistry *s_nodeNames;
+static StrIDTable *s_boneNames;
+static StrIDTable *s_nodeNames;
 
 /* The bones that follow in a pack, behind the nodes of these. */
 #define NEXT_BONES(bones)                                                                          \
@@ -33,7 +33,7 @@ static void BoneRelocateNodeTree(BoneData *bones, BoneNode *node) {
         MotionSwapBytes32(&node->child, &node->child, 1);
         MotionSwapBytes32(&node->sibling, &node->sibling, 1);
     }
-    NameRegistryRegisterWithId(s_nodeNames, node->name, node->id);
+    StrIDTableAddPair(s_nodeNames, node->name, node->id);
 
     if (node->child.offset != 0) {
         node->child.node = reinterpret_cast<BoneNode *>(node->child.offset +
@@ -49,7 +49,7 @@ static void BoneRelocateNodeTree(BoneData *bones, BoneNode *node) {
 
 /* Takes the names of a node and of the nodes behind its links back from the table. */
 static void BoneUnregisterNodeTree(BoneData *bones, BoneNode *node) {
-    NameRegistryRelease(s_nodeNames, node->name, node->id);
+    StrIDTableRemovePair(s_nodeNames, node->name, node->id);
     if (node->child.node != 0) {
         BoneUnregisterNodeTree(bones, node->child.node);
     }
@@ -114,7 +114,7 @@ static int BoneRegisterPack(BonePack *pack) {
         if (!FixBoneHeader(bones)) {
             return 0;
         }
-        bones->info.id = NameRegistryRegister(s_boneNames, bones->info.name);
+        bones->info.id = StrIDTableAdd(s_boneNames, bones->info.name);
         if (bones->info.id != 0) {
             pack->id = bones->info.id;
         }
@@ -203,7 +203,7 @@ void BoneUnload(unsigned int id) {
             bones = pack->bones.data;
             for (index = 0; index < pack->count; index++) {
                 BoneUnregisterNodeTree(bones, reinterpret_cast<BoneNode *>(bones + 1));
-                NameRegistryRelease(s_boneNames, bones->info.name, bones->info.id);
+                StrIDTableRemovePair(s_boneNames, bones->info.name, bones->info.id);
                 bones = NEXT_BONES(bones);
             }
 
@@ -224,17 +224,17 @@ void BoneUnload(unsigned int id) {
 }
 
 void BoneInit(int arg0, int arg1, int arg2, int arg3) {
-    s_boneNames = NameRegistryCreate();
-    s_nodeNames = NameRegistryCreate();
+    s_boneNames = StrIDTableCreate();
+    s_nodeNames = StrIDTableCreate();
 }
 
 void BoneShutdown() {
     if (s_boneNames != 0) {
-        NameRegistryDestroy(s_boneNames);
+        StrIDTableDestroy(s_boneNames);
         s_boneNames = 0;
     }
     if (s_nodeNames != 0) {
-        NameRegistryDestroy(s_nodeNames);
+        StrIDTableDestroy(s_nodeNames);
         s_nodeNames = 0;
     }
 }
@@ -272,14 +272,14 @@ BoneInfo *BoneFindInfo(unsigned int id) {
 
 unsigned int BoneFindIdByName(const char *name) {
     if (s_boneNames != 0) {
-        return NameRegistryFind(s_boneNames, name);
+        return StrIDTableFindId(s_boneNames, name);
     }
     return 0;
 }
 
 unsigned int BoneFindNodeIdByName(const char *name) {
     if (s_nodeNames != 0) {
-        return NameRegistryFind(s_nodeNames, name);
+        return StrIDTableFindId(s_nodeNames, name);
     }
     return 0;
 }
