@@ -332,13 +332,13 @@ void MotionStepSingleStaticScale(void *data) {
     }
 }
 
-/* Reads the pointer with the given number from an array whose pointers have different types.
- * Matching workaround: the number is made unsigned. The original counts the pointers (index * 2 for
- * the track of a player and index * 2 + 1 for its blend, as in the PS2 and Xbox releases) and
- * scales the number afterwards (0x8041D7B0 in the USA release: addi, slwi, lwzx). With a signed
- * number the compiler adds the 1 to the offset of the load instead. Revisit if the original type of
- * the index is found. */
-#define MOTION_POINTER(type, pointers, number) (((type **)(pointers))[(unsigned int)(number)])
+/* The pointer with the given number in a row of pointers of different types: after its first two
+ * words the data of a step has two pointers for each player, its track (index * 2) and its blend
+ * (index * 2 + 1). The original calculates the number and then its offset in bytes (0x8041D7B0 in
+ * the USA release: addi, slwi, lwzx); ((type **)pointers)[number] would add the 1 to the offset of
+ * the load. */
+#define MOTION_POINTER(type, pointers, number) \
+    (*(type **)((char *)(pointers) + (number) * sizeof(void *)))
 
 void MotionStepSingleDynamicTranslate(void *data) {
     MotionPlayerList *players = *(MotionPlayerList **)data;
