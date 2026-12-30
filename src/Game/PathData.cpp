@@ -9,7 +9,7 @@
 #include "Game/SharedConstants.h"
 #include <cmath>
 #include <cstring>
-#include "Game/CharaColliManager.h"
+#include "Game/ToRwV3d.h"
 /* Matching workaround: no function of this file uses the next three headers. The file's .sbss has
  * the static pointers of their singletons, in the reverse of this order (USA (GUPE8P) 0x805EE014,
  * 0x805EE01C and 0x805EE020). The sound manager's pointer between the first two (0x805EE018), its

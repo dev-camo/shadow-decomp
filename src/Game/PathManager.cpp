@@ -5,7 +5,6 @@
 #include "Game/PathCtrl.h"
 #include "Game/SharedConstants.h"
 #include "Game/ToRwV3d.h"
-#include "Game/CharaColliManager.h"
 
 using namespace SonicteamUSA::System;
 

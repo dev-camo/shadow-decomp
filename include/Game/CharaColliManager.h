@@ -278,10 +278,4 @@ typedef Sonicteam::System::Singleton<
     Sonicteam::System::CreateStatic<SonicteamUSA::System::CharaColli::CharaColliManager> >
     CharaColliManagerSingleton;
 
-/* Returns the vector as a Vector3 (name inferred). */
-inline Vector3 ToVector3(const RwV3d *vector) {
-    Vector3 result(vector->x, vector->y, vector->z);
-    return result;
-}
-
 #endif

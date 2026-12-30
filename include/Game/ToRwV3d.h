@@ -16,6 +16,12 @@ inline RwV3d ToRwV3d(const Vector3 &vector) {
     return result;
 }
 
+/* Returns the RwV3d as a Vector3 (name inferred). */
+inline Vector3 ToVector3(const RwV3d *vector) {
+    Vector3 result(vector->x, vector->y, vector->z);
+    return result;
+}
+
 /* Matching workaround: an unused inline function that stands for an unknown one. Its name, its
  * parameters and what it does are made up; its place and the size of the aggregate it initializes
  * are known. The compiler writes the zero template of such a local aggregate to .rodata when it

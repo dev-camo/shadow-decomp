@@ -6,7 +6,6 @@
 #include "Game/ToRwV3d.h"
 #include "Game/RangeBoxShape.h"
 #include "Game/CollisionDetail.h"
-#include "Game/CharaColliManager.h"
 #include "Game/Geometry.h"
 #include "layout_check.h"
 
