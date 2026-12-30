@@ -897,8 +897,6 @@ const char *GetParamName(GadgetParamCursor *cursor) {
     return cursor->m_params[cursor->m_index].name;
 }
 
-void Gadget::UpdateDebug(float dt) {}
-
 static GadgetParamInfo s_paramInfo[] = {
     {PARAM_UINT32, "0:BATTLE 1:MOTHER", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
     {PARAM_SINGLE, "RANGE_R m", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamName, 0},
