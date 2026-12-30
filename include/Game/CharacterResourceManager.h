@@ -2,7 +2,7 @@
 #define GAME_CHARACTERRESOURCEMANAGER_H
 
 #include "Game/Singleton.h"
-#include "Game/UnkCharacterId.h"
+#include "Game/CharacterId.h"
 #include "boost/scoped_ptr.hpp"
 #include "layout_check.h"
 
@@ -22,7 +22,7 @@
 class CharacterResourceManager {
   public:
     /* Archive indices matching the 20 .one files in character/ (names inferred from the filenames
-     * and UnkCharacterId; 1-byte enum in SLUS-21261). */
+     * and CharacterId; 1-byte enum in SLUS-21261). */
     enum Kind {
         KIND_SONIC,
         KIND_TAILS,
@@ -71,7 +71,7 @@ class CharacterResourceManager {
     int GetResourceKey(Kind kind);
     /* Maps a character (unchecked) to its archive kind (0x8027A994; Xbox 0x95EF0, PS2 0x54EA90).
      * CHARACTER_NONE maps to KIND_COUNT, which must not be passed to the methods above. */
-    static Kind GetKind(UnkCharacterId character);
+    static Kind GetKind(CharacterId character);
 
   private:
     struct Entry;

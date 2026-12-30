@@ -28,7 +28,7 @@ class NpcImpl;
 class Npc : public PlayerBase {
   public:
     /* category is CATEGORY_NPC, or CATEGORY_ENEMY for Boss Sonic. */
-    Npc(Category category, UnkCharacterId character, const char *name, Mission::Type::Id type);
+    Npc(Category category, CharacterId character, const char *name, Mission::Type::Id type);
     virtual ~Npc();
     /* The overrides of CharInfo's flags in each NPC's vtable (USA (GUPE8P) 0x800735D0-0x800735F0):
      * the first three return true, the last two false. */

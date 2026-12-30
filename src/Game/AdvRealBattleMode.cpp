@@ -8,7 +8,7 @@
 #include "Game/Singleton.h"
 #include "Game/StageManager.h"
 #include "Game/StageSequenceManager.h"
-#include "Game/UnkCharacterId.h"
+#include "Game/CharacterId.h"
 #include "Game/GameState.h"
 #include "Game/Fade.h"
 #include "Game/MenuSettings.h"
@@ -331,7 +331,7 @@ bool Phase::phaseImpl::UpdateCharacterSelect() {
             IsMenuButtonPressed(MENU_BUTTON_START, 4)) {
             AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
             g_gameState.sequence.characters[0] =
-                static_cast<UnkCharacterId>(m_settings.Get().cursor[0] + CHARACTER_SHADOW);
+                static_cast<CharacterId>(m_settings.Get().cursor[0] + CHARACTER_SHADOW);
 #if defined(VERSION_GUPE8P)
             GamePeripheralSingleton::Instance()->m_userPads[0] = GetLastDecidePad();
 #endif
@@ -395,7 +395,7 @@ bool Phase::phaseImpl::UpdateCharacterSelect() {
             IsMenuButtonPressed(MENU_BUTTON_START, 5)) {
             AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
             g_gameState.sequence.characters[1] =
-                static_cast<UnkCharacterId>(m_settings.Get().cursor[1] + CHARACTER_SHADOW);
+                static_cast<CharacterId>(m_settings.Get().cursor[1] + CHARACTER_SHADOW);
 #if defined(VERSION_GUPE8P)
             GamePeripheralSingleton::Instance()->m_userPads[1] = GetLastDecidePad();
 #endif

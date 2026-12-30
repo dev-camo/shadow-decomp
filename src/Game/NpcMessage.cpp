@@ -83,7 +83,7 @@ static const StageMessageRow s_rows[Stage::Count] = {
     {{0, 0, 0}, {0, 0, 0, 0}, 0},                  /* EVENT0911 */
 };
 
-/* The first message id of each character (UnkCharacterId), -1 for none. The entries of the
+/* The first message id of each character (CharacterId), -1 for none. The entries of the
  * 2-player characters are 0. */
 static const int s_npcMessages[20] = {-1,   1681, 1694, 1707, 1720, 1733, 1746, 1759, 1785, 1798,
                                       1772, 1824, 1811, -1,   -1,   0,    0,    0,    0,    0};
@@ -172,7 +172,7 @@ void CallMessageEnemyDeadByPlayer(const boost::shared_ptr<Player::Npc::Npc> &npc
     int step = count - 1;
     if (step % 3 == 0) {
         int index = step / 3 % 3;
-        UnkCharacterId character = npc->m_character;
+        CharacterId character = npc->m_character;
         if (character == CHARACTER_MARIA) {
             switch (group) {
             case ENEMY_GROUP_GUN:

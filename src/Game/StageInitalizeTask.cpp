@@ -116,8 +116,8 @@ bool TStageInitalizeTask::SetupPlayers(bool spawnPlayers) {
             if ((record->flags & StageInfo::FLAG_TWO_PLAYER) == 0) {
                 Player::Shadow::Spawn(CHARACTER_SHADOW, 0, 0);
             } else {
-                UnkCharacterId character1 = g_gameState.sequence.characters[0];
-                UnkCharacterId character2 = g_gameState.sequence.characters[1];
+                CharacterId character1 = g_gameState.sequence.characters[0];
+                CharacterId character2 = g_gameState.sequence.characters[1];
                 if (character1 > CHARACTER_2P_CANNON_GREEN || character1 < CHARACTER_SHADOW) {
                     character1 = CHARACTER_SHADOW;
                 }

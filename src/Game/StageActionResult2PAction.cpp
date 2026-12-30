@@ -8,7 +8,7 @@
 #include "Game/TGameInfomation.h"
 #include "Game/EventControl.h"
 #include "Game/TPjsEventActionManager.h"
-#include "Game/UnkCharacterId.h"
+#include "Game/CharacterId.h"
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"
 #include "Game/GameState.h"

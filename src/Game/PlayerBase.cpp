@@ -31,7 +31,7 @@
 
 namespace Player {
 
-PlayerBase::PlayerBase(Category category, UnkCharacterId character, const char *name)
+PlayerBase::PlayerBase(Category category, CharacterId character, const char *name)
     : PlayerObject(ID_PLAYER), m_input(new PlayerInput()) {
     m_category = category;
     SetName(name);

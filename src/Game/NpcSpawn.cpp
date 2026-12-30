@@ -12,7 +12,7 @@
 #include "Game/NpcSonic.h"
 #include "Game/NpcTails.h"
 #include "Game/NpcVector.h"
-#include "Game/UnkCharacterId.h"
+#include "Game/CharacterId.h"
 
 namespace Player {
 namespace Npc {

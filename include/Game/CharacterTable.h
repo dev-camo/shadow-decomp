@@ -2,7 +2,7 @@
 #define GAME_CHARACTERTABLE_H
 
 #include "Game/MissionType.h"
-#include "Game/UnkCharacterId.h"
+#include "Game/CharacterId.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 

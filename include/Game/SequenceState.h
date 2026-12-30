@@ -1,7 +1,7 @@
 #ifndef GAME_SEQUENCESTATE_H
 #define GAME_SEQUENCESTATE_H
 
-#include "Game/UnkCharacterId.h"
+#include "Game/CharacterId.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -56,7 +56,7 @@ struct SequenceState {
      * Player::Shadow::Spawn in such a stage (StageInfo::FLAG_TWO_PLAYER) and takes CHARACTER_SHADOW
      * for a value outside CHARACTER_SHADOW to CHARACTER_2P_CANNON_GREEN;
      * StageAction::Result2PAction indexes them by GameState::roundWinner. */
-    /* 0x70 */ UnkCharacterId characters[2];
+    /* 0x70 */ CharacterId characters[2];
 };
 CHECK_SIZEOF(SequenceState, 0x78);
 
