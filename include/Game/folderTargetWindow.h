@@ -17,6 +17,9 @@
  * callback. The names of the methods and members are inferred. */
 class folderTargetWindow {
   public:
+    /* The two windows, named after the missions that they belong to (names inferred). */
+    enum WindowId { WINDOW_DARK, WINDOW_HERO, WINDOW_COUNT };
+
     folderTargetWindow(Chao::CSD::CProject *project);
     ~folderTargetWindow();
 
@@ -37,11 +40,10 @@ class folderTargetWindow {
     folderTargetWindow &operator=(const folderTargetWindow &);
 
     void ResetWindows();
-    void StartMotion(unsigned index, bool open);
     bool UpdateScenes();
 
     void CreateScenes(Chao::CSD::CProject *project);
-    void DrawCount(int index);
+    void DrawCount(WindowId id);
     void SetupFont();
     void SetHorizontalScale(float scale);
     /* One target window (the struct's name is inferred; the original constructs and destroys the
@@ -64,7 +66,7 @@ class folderTargetWindow {
     };
 
     /* 0x000 */ Chao::CSD::RCPtr<Chao::CSD::CSceneList> m_scenes; /* "Root/TargetWindow" */
-    /* 0x004 */ Window m_windows[2];
+    /* 0x004 */ Window m_windows[WINDOW_COUNT];
     /* 0x03C */ TGiNumberDisplay m_font;
 };
 CHECK_SIZEOF(folderTargetWindow, 0x51C);
