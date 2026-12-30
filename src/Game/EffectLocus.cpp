@@ -300,6 +300,14 @@ void EffectLocus::EmitUnits(float deltaTime) {
                 if (m_head != 0) {
                     m_head->m_prev = 0;
                 }
+                //! @bug When recycling the only node (m_head == m_tail, e.g. m_capacity == 2),
+                //! the original clears m_head without clearing m_tail; reallocating that block
+                //! then links m_tail to itself and leaves m_head null.
+#ifndef SHADOW_MATCHING
+                if (m_head == 0) {
+                    m_tail = 0;
+                }
+#endif
                 delete unit;
                 --m_unitCount;
                 ++m_removedCount;
@@ -447,7 +455,12 @@ void EffectLocus::Update(float deltaTime) {
             ExpireUnits(deltaTime);
         } else {
             DrainUnits(deltaTime);
-            // The original expiration path uses the currently selected pool.
+            //! @bug For finite-lifetime loci, DrainUnits returns early without switching the
+            //! active pool from m_commandPool, so ExpireUnits frees nodes into m_commandPool
+            //! instead of m_nodePool.
+#ifndef SHADOW_MATCHING
+            EffectSystem::GetInstance()->SetPool(m_nodePool);
+#endif
             ExpireUnits(deltaTime);
             if (m_unitCount == 0) {
                 Deactivate();
