@@ -38,7 +38,7 @@
 #include "Game/TCsdSystem.h"
 #include "Game/UnkObject_801E59B8.h"
 #include "Game/LoadingCsdProject.h"
-#include "Game/UnkObject_80359424.h"
+#include "Game/ThreadBank.h"
 #include "Game/TextureUVAnimManager.h"
 #include "Game/DeltaMorphAnimManager.h"
 #include "Game/ResourceManager.h"
@@ -167,8 +167,8 @@ static inline void UpdateVideoMode() {
 /* Sets up the game's systems, tasks and singletons once at start-up and returns true. */
 bool InitializeGame() {
     UpdateVideoMode();
-    Sonicteam::System::Singleton<UnkObject_80359424,
-                                 Sonicteam::System::CreateStatic<UnkObject_80359424> >::Instance();
+    Sonicteam::System::Singleton<ThreadBank,
+                                 Sonicteam::System::CreateStatic<ThreadBank> >::Instance();
 
     int size = 0x70000;
 
@@ -287,8 +287,8 @@ bool UpdateGame() {
     }
 
     UpdateVideoMode();
-    Sonicteam::System::Singleton<UnkObject_80359424,
-                                 Sonicteam::System::CreateStatic<UnkObject_80359424> >::Instance()
+    Sonicteam::System::Singleton<ThreadBank,
+                                 Sonicteam::System::CreateStatic<ThreadBank> >::Instance()
         ->DeleteFinished();
     UpdateFrameTime();
     g_unclampedFrameTime = l_measuredFrameTime;

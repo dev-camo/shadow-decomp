@@ -7002,7 +7002,7 @@ Game/Thread.cpp:
 	.data       start:0x8055FE48 end:0x8055FE60
 	.sdata      start:0x805EE0E8 end:0x805EE0F0
 
-Game/UnkObject_80359424.cpp:
+Game/ThreadBank.cpp:
 	.text       start:0x803599FC end:0x80359C14
 
 Game/StageSequenceMovieTest.cpp:

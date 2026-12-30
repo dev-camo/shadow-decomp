@@ -3,7 +3,7 @@
 #include "Game/Thread.h"
 #include <cstring>
 #include "Game/Singleton.h"
-#include "Game/UnkObject_80359424.h"
+#include "Game/ThreadBank.h"
 #include <dolphin/os.h>
 
 namespace SonicteamUSA {
@@ -30,8 +30,8 @@ Thread::Thread(u32 stackSize) {
                    OS_THREAD_ATTR_DETACH);
     OSResumeThread(&m_thread);
 
-    m_id = Sonicteam::System::Singleton<
-               UnkObject_80359424, Sonicteam::System::CreateStatic<UnkObject_80359424> >::Instance()
+    m_id = Sonicteam::System::Singleton<ThreadBank,
+                                        Sonicteam::System::CreateStatic<ThreadBank> >::Instance()
                ->Register(this);
 }
 
@@ -44,8 +44,8 @@ Thread::~Thread() {
         delete[] m_stack;
         m_stack = 0;
     }
-    Sonicteam::System::Singleton<UnkObject_80359424,
-                                 Sonicteam::System::CreateStatic<UnkObject_80359424> >::Instance()
+    Sonicteam::System::Singleton<ThreadBank,
+                                 Sonicteam::System::CreateStatic<ThreadBank> >::Instance()
         ->Unregister(m_id);
 }
 

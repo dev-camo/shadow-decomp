@@ -1,18 +1,20 @@
-/* UnkObject_80359424, the registry of the game's threads (placeholder name after its constructor):
- * USA (GUPE8P) 0x803593C8-0x803595E0. File name from the class; the original name is unknown.
+/* ThreadBank, the registry of the game's threads: USA (GUPE8P) 0x803593C8-0x803595E0. Class and
+ * file name are inferred from Thread and the North American Xbox release text for Register at
+ * 0x42C4C8 (in Japanese, that the bank size is insufficient); the original names are unknown.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
- * That it is a file of its own is inferred from the Xbox release (NA), which repeats the constant
- * 0.0001f once per source file, in front of the data that the file's code uses: one copy stands in
- * front of Thread's vtable (0x42C4B0), the next one in front of the text that Register uses there
- * (0x42C4C4). Thread's functions stand in front of the registry's on both consoles, although the
- * Xbox release has the functions of one file in the opposite order. */
-#include "Game/UnkObject_80359424.h"
+ * That it is a file of its own is inferred from the North American Xbox release, which repeats the
+ * constant 0.0001f once per source file, in front of the data that the file's code uses: one copy
+ * stands in front of Thread's vtable (0x42C4B0), the next one in front of the text that Register
+ * passes to 0xE53B0 there (0x42C4C4), directly before CharCommandManagerTask (0x42C4E0). Thread's
+ * functions stand in front of the bank's on both consoles, although the Xbox release has the
+ * functions of one file in the opposite order. */
+#include "Game/ThreadBank.h"
 #include <cstring>
 #include "Game/Thread.h"
 #include <dolphin/os.h>
 
-int UnkObject_80359424::Register(SonicteamUSA::System::Thread *thread) {
+int ThreadBank::Register(SonicteamUSA::System::Thread *thread) {
     BOOL enabled = OSDisableInterrupts();
     OSDisableScheduler();
 
@@ -33,12 +35,12 @@ int UnkObject_80359424::Register(SonicteamUSA::System::Thread *thread) {
     return id;
 }
 
-void UnkObject_80359424::Unregister(int id) {
+void ThreadBank::Unregister(int id) {
     m_entries[id].thread = 0;
     m_entries[id].used = 0;
 }
 
-void UnkObject_80359424::DeleteFinished() {
+void ThreadBank::DeleteFinished() {
     OSWakeupThread(&m_queue);
 
     for (int i = 0; i < 128; i++) {
@@ -56,14 +58,14 @@ void UnkObject_80359424::DeleteFinished() {
     }
 }
 
-UnkObject_80359424::UnkObject_80359424() {
+ThreadBank::ThreadBank() {
     m_next = 0;
     m_entries = new Entry[128];
     memset(m_entries, 0, sizeof(Entry) * 128);
     OSInitThreadQueue(&m_queue);
 }
 
-UnkObject_80359424::~UnkObject_80359424() {
+ThreadBank::~ThreadBank() {
     if (m_entries != 0) {
         delete[] m_entries;
         m_entries = 0;
