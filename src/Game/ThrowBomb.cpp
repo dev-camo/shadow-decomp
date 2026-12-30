@@ -181,8 +181,9 @@ class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<Th
     void OnDamage(AttackCallbackParam &param);
     /* The character info handlers. Unchecked: the throw and cast commands turn their velocity with
      * m_grabMatrix, which only OnSetGrabPosition writes (the pickup command does not). They are
-     * accepted in the picked, held and vacuumed states (m_state >= STATE_PICKED), and in each of them
-     * they require the grab callback to have run first; the state test alone does not ensure it. */
+     * accepted in the picked, held and vacuumed states (m_state >= STATE_PICKED), and in each of
+     * them they require the grab callback to have run first; the state test alone does not ensure
+     * it. */
     void OnCommand(CharCommand &command);
     void OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args);
     /* The vacuum's release: throws the bomb with velocity (non-null) and makes it explode on
@@ -533,11 +534,11 @@ void ThrowBombImpl::Sweep(float dt) {
     int hits = 0;
     CollisionResultList *list;
     bool bounced = true;
-    /* Matching workaround: initialised from a local to keep the guarded startup of this
-     * function-local static (USA (GUPE8P) 0x805EFC7C, guard 0x805EFC80); a constant initialiser
-     * folds it. The original initialiser is unknown. Revisit when it is found. */
-    int maxSteps = 4;
-    static int s_maxSteps = maxSteps;
+    /* Both s_maxSteps and s_restSpeed below are plain non-const function-local statics: the North
+     * American Xbox release stores them in .data (0x4EBA88 and 0x4EBA84) and the PS2 release
+     * (SLUS-21261) in its main section (0x7CA858 and 0x7CA860) with no runtime guard, while
+     * GameCube emits guarded .sbss startup for non-const local scalars. */
+    static int s_maxSteps = 4;
 
     for (int i = 0; i < s_maxSteps; i++) {
         Vector3 previousMotion = motion;
@@ -572,7 +573,7 @@ void ThrowBombImpl::Sweep(float dt) {
 
             SplitVector(&normalTravel, &tangentTravel, travelled, normal);
 
-            static const float s_restSpeed = MetersToUnits(1.0f);
+            static float s_restSpeed = 10.0f;
             float fall = Dot(normal, GetGravity() * dt);
 
             if (normalVelocity.Length() < s_restSpeed - fall) {
