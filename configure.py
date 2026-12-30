@@ -254,10 +254,9 @@ cflags_game = [
     "-i include/libc",
 ]
 
-# The MSL C, math and C++ library headers. The C++ units built with cflags_game_cpp or cflags_csd and
-# Game/fn_8041116C.cpp and Game/fn_80420724.cpp (for <cmath>) search them in place of include/libc,
-# and the CRI middleware before it (cflags_cri); other C game code and the other fn_8040 C++ helpers
-# (cflags_game) keep the C declarations in include/libc.
+# The MSL C, math and C++ library headers. The C++ files of src/Game search them in place of
+# include/libc, and the CRI middleware before it (cflags_cri). The C files of src/Game and src/rw
+# keep the C declarations in include/libc.
 msl_includes = [
     "-i src/PowerPC_EABI_Support",
     "-i src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Include",
@@ -2036,10 +2035,7 @@ config.libs = [
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on", "-sdata2 0"],
             ),
-            # The library code at 0x80410630-0x8042166C is built with one flag set (-O4,s,
-            # -use_lmw_stmw on, -str reuse,readonly, -inline auto,level=1), taken as the
-            # library's own build settings rather than per-unit workarounds. The files with
-            # cflags_library and the quaternions also defer inlining.
+            # The motion library.
             Object(Matching, "Game/Bone.cpp", cflags=cflags_library),
             Object(Matching, "Game/MotionMemory.cpp", cflags=cflags_library),
             Object(Matching, "Game/MotionMatrix.cpp", cflags=cflags_library_guarded),
@@ -2048,22 +2044,7 @@ config.libs = [
             # The control of motions. Ten of its functions reach the work arrays through one base
             # register, which the compiler does only for arrays of the same file.
             Object(Matching, "Game/MotionControl.cpp", cflags=cflags_library_guarded),
-            # Matching workaround: defer inlining so the two named quaternion constants
-            # land in .sdata2. Without deferred inlining, the late definitions go into
-            # .sdata and MWCC emits these definitions in source order, which is reverse
-            # address order here. Revisit if the library flags or constant definitions turn up.
-            Object(
-                Matching,
-                "Game/fn_80420724.cpp",
-                cflags=[*cflags_base, *msl_includes],
-                extra_cflags=[
-                    "-Cpp_exceptions on",
-                    "-O4,s",
-                    "-use_lmw_stmw on",
-                    "-str reuse,readonly",
-                    "-inline auto,level=1,deferred",
-                ],
-            ),
+            Object(Matching, "Game/MotionQuat.cpp", cflags=cflags_library),
             Object(Matching, "Game/MotionLib.cpp", cflags=cflags_library),
             Object(Matching, "Game/StrIDTable.cpp", cflags=cflags_library),
             Object(Matching, "Game/MotionByteOrder.cpp", cflags=cflags_library_guarded),
