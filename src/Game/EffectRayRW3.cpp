@@ -11,6 +11,7 @@
  * first in .rodata, so Render sets up an address for each of its six loads of a constant. Revisit
  * if the original header is known. */
 #include <cmath>
+#include <cstdint>
 
 namespace Effect {
 namespace RW3 {
@@ -143,13 +144,17 @@ void EffectRayRW3::Render() {
         RwRenderStateGet(rwRENDERSTATEVERTEXALPHAENABLE, &vertexAlpha);
         RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fog);
         RwRenderStateGet(rwRENDERSTATETEXTURERASTER, &raster);
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+        RwRenderStateSet(rwRENDERSTATECULLMODE,
+                         reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLNONE)));
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(TRUE)));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
         if ((m_definitionFlags & System::EFFECT_DEF_DISABLE_FOG) != 0) {
-            RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+            RwRenderStateSet(rwRENDERSTATEFOGENABLE,
+                             reinterpret_cast<void *>(std::uintptr_t(FALSE)));
         } else {
-            RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
+            RwRenderStateSet(rwRENDERSTATEFOGENABLE,
+                             reinterpret_cast<void *>(std::uintptr_t(TRUE)));
         }
         ray = m_head;
         for (int i = 0; i < m_capacity; ++i, ray = ray->m_next) {
@@ -161,9 +166,10 @@ void EffectRayRW3::Render() {
             }
         }
         RwIm3DEnd();
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)fog);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)vertexAlpha);
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)cullMode);
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, reinterpret_cast<void *>(std::uintptr_t(fog)));
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(vertexAlpha)));
+        RwRenderStateSet(rwRENDERSTATECULLMODE, reinterpret_cast<void *>(std::uintptr_t(cullMode)));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
     }
 }

@@ -5,6 +5,7 @@
 #include "Game/EffectLensFlareRW3.h"
 #include "Game/EffectSystemRW3.h"
 #include "Game/EffectFileData.h"
+#include <cstdint>
 
 namespace Effect {
 namespace RW3 {
@@ -319,19 +320,26 @@ void GlobalLensFlare::Draw(bool glare) {
     RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fog);
     RwRenderStateGet(rwRENDERSTATETEXTUREFILTER, &filter);
     if (RwCameraBeginUpdate(camera)) {
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
-        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERNEAREST);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDSRCALPHA)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(TRUE)));
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,
+                         reinterpret_cast<void *>(std::uintptr_t(rwFILTERNEAREST)));
         if (!m_sunCulled && glare != m_items[0].m_glare) {
-            RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+            RwRenderStateSet(rwRENDERSTATEZTESTENABLE,
+                             reinterpret_cast<void *>(std::uintptr_t(TRUE)));
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_textures[0]->raster);
             RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, 4);
         }
         if (!m_flareCulled) {
-            RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
+            RwRenderStateSet(rwRENDERSTATEZTESTENABLE,
+                             reinterpret_cast<void *>(std::uintptr_t(FALSE)));
             for (int i = 1; i < m_count; ++i) {
                 if (glare == m_items[i].m_glare) {
                     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_textures[i]->raster);
@@ -343,18 +351,24 @@ void GlobalLensFlare::Draw(bool glare) {
     }
     if (RwCameraBeginUpdate(camera)) {
         if (!m_flareCulled && !glare) {
-            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+            RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                             reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
+            RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                             reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
             RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
         }
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)srcBlend);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)dstBlend);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)vertexAlpha);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)zTest);
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)zWrite);
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)fog);
-        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)filter);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, reinterpret_cast<void *>(std::uintptr_t(srcBlend)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(dstBlend)));
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(vertexAlpha)));
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, reinterpret_cast<void *>(std::uintptr_t(zTest)));
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(zWrite)));
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, reinterpret_cast<void *>(std::uintptr_t(fog)));
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,
+                         reinterpret_cast<void *>(std::uintptr_t(filter)));
         RwCameraEndUpdate(camera);
     }
 }

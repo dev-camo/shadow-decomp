@@ -5,6 +5,7 @@
 #include "Game/EffectSystemRW3.h"
 #include "Game/EffectScreenParamsRW3.h"
 #include "rw/rpworld.h"
+#include <cstdint>
 
 /* Factor applied to m_alpha2/m_alpha4 when sampling from the base framebuffer (name inferred). */
 float g_glareBaseAlphaScale = 0.95f;
@@ -339,11 +340,15 @@ void Glare::PostGlare() {
     // The original detaches the depth raster (stores null), restoring neither it nor ZWRITEENABLE.
     m_camera->zBuffer = 0;
     if (RwCameraBeginUpdate(m_camera) != 0) {
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-        RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
-        RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEGOURAUD);
-        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+        RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS,
+                         reinterpret_cast<void *>(std::uintptr_t(rwTEXTUREADDRESSCLAMP)));
+        RwRenderStateSet(rwRENDERSTATESHADEMODE,
+                         reinterpret_cast<void *>(std::uintptr_t(rwSHADEMODEGOURAUD)));
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,
+                         reinterpret_cast<void *>(std::uintptr_t(rwFILTERLINEAR)));
         RwCameraEndUpdate(m_camera);
     }
     RwGameCubeCameraTextureFlush(m_rasters[0][0], FALSE);
@@ -351,17 +356,23 @@ void Glare::PostGlare() {
     if (RwCameraBeginUpdate(m_camera) != 0) {
         SetQuad(0.0f, 0.0f, m_frameBuffer->width, m_frameBuffer->height, m_u[0][0], m_v[0][0],
                 m_u[0][1], m_v[0][1]);
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_rasters[0][1]->parent);
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)srcBlend);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)destBlend);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)zTest);
-        RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)address);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)alpha);
-        RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)shade);
-        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)filter);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, reinterpret_cast<void *>(std::uintptr_t(srcBlend)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(destBlend)));
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, reinterpret_cast<void *>(std::uintptr_t(zTest)));
+        RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS,
+                         reinterpret_cast<void *>(std::uintptr_t(address)));
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(alpha)));
+        RwRenderStateSet(rwRENDERSTATESHADEMODE, reinterpret_cast<void *>(std::uintptr_t(shade)));
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,
+                         reinterpret_cast<void *>(std::uintptr_t(filter)));
         RwCameraEndUpdate(m_camera);
     }
 }
@@ -413,8 +424,10 @@ void Glare::Downsample(RwRaster *destination, RwRaster *source, unsigned char co
     }
     if (source != 0 && RwCameraBeginUpdate(m_camera) != 0) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, source->parent);
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDZERO)));
         SetQuad(-0.5f, -0.5f, destination->width, destination->height, m_u[m_indices[0]][0],
                 m_v[m_indices[0]][0], m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
@@ -434,8 +447,10 @@ void Glare::BlurRaster(RwRaster **rasters, int *index, int xCount, int yCount, f
     if (xCount != 0) {
         RwCameraClear(m_camera, &clear, rwCAMERACLEARIMAGE);
         if (RwCameraBeginUpdate(m_camera) != 0) {
-            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+            RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                             reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
+            RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                             reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, rasters[*index]->parent);
             SetQuad(-0.5f, -0.5f, rasters[*index]->width, rasters[*index]->height,
                     m_u[m_indices[0]][0], m_v[m_indices[0]][0], m_u[m_indices[0]][1],
@@ -456,8 +471,10 @@ void Glare::BlurRaster(RwRaster **rasters, int *index, int xCount, int yCount, f
     if (yCount != 0) {
         RwCameraClear(m_camera, &clear, rwCAMERACLEARIMAGE);
         if (RwCameraBeginUpdate(m_camera) != 0) {
-            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+            RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                             reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
+            RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                             reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, rasters[*index]->parent);
             SetQuad(-0.5f, -0.5f, rasters[*index]->width, rasters[*index]->height,
                     m_u[m_indices[0]][0], m_v[m_indices[0]][0], m_u[m_indices[0]][1],
@@ -483,8 +500,10 @@ void Glare::AddRaster(RwRaster *area, RwRaster *source) {
         SetQuad(0.0f, 0.0f, area->width, area->height, m_u[m_indices[0]][0], m_v[m_indices[0]][0],
                 m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, source->parent);
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
         RwCameraEndUpdate(m_camera);
     }

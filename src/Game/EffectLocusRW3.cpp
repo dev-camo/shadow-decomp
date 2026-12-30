@@ -6,6 +6,7 @@
 #include "Game/EffectSystemRW3.h"
 #include "Game/EffectCommandExec.h"
 #include "Game/EffectFileData.h"
+#include <cstdint>
 
 namespace Effect {
 namespace RW3 {
@@ -64,13 +65,17 @@ void EffectLocusRW3::Render() {
         RwRenderStateGet(rwRENDERSTATEVERTEXALPHAENABLE, &vertexAlpha);
         RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fog);
         RwRenderStateGet(rwRENDERSTATETEXTURERASTER, &raster);
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+        RwRenderStateSet(rwRENDERSTATECULLMODE,
+                         reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLNONE)));
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(TRUE)));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
         if (m_definitionFlags & System::EFFECT_DEF_DISABLE_FOG) {
-            RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+            RwRenderStateSet(rwRENDERSTATEFOGENABLE,
+                             reinterpret_cast<void *>(std::uintptr_t(FALSE)));
         } else {
-            RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
+            RwRenderStateSet(rwRENDERSTATEFOGENABLE,
+                             reinterpret_cast<void *>(std::uintptr_t(TRUE)));
         }
 
         if (m_capacity <= m_pointCount) {
@@ -92,9 +97,10 @@ void EffectLocusRW3::Render() {
             // The original does not end the Im3D transform in this branch.
         }
 
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)fog);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)vertexAlpha);
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)cullMode);
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, reinterpret_cast<void *>(std::uintptr_t(fog)));
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(vertexAlpha)));
+        RwRenderStateSet(rwRENDERSTATECULLMODE, reinterpret_cast<void *>(std::uintptr_t(cullMode)));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
     }
 }
