@@ -1,8 +1,7 @@
 /* Game/CommonBomb.cpp (file name from the type name of its task class,
- * "@unnamed@CommonBomb_cpp@::Bomb"): the blast task that fn_801DD0BC and fn_801DD040 create. The
- * task class name comes from RTTI; the names of its methods, members and table are inferred from
- * their use. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first).
+ * "@unnamed@CommonBomb_cpp@::Bomb"): the blast task that CreateCommonBomb creates. The task class
+ * name comes from RTTI; the names of its methods, members and table are inferred from their use.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The two callbacks of the attack object are boost::function objects built with
  * boost::bind(&Bomb::..., this, _1); their manager, invoker and copy functions come from the boost
@@ -216,13 +215,13 @@ void Bomb::OnHitAfter(AttackCallbackParam &param) {
 
 } // namespace
 
-void fn_801DD0BC(const Vector3 *position, int type, int mask, float damage) {
+void CreateCommonBomb(const Vector3 *position, int type, int mask, float damage) {
     new Bomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), boost::weak_ptr<CharInfo>(),
              position, type, mask, damage);
 }
 
-void fn_801DD040(const boost::weak_ptr<CharInfo> &owner, const Vector3 *position, int type,
-                 int mask, float damage) {
+void CreateCommonBomb(const boost::weak_ptr<CharInfo> &owner, const Vector3 *position, int type,
+                      int mask, float damage) {
     new Bomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner, position, type, mask,
              damage);
 }

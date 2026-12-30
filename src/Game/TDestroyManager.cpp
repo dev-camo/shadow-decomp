@@ -1,19 +1,18 @@
-/* TDestroyManager (class name from RTTI): the task that destroys queued RenderWare objects, and
- * two functions that destroy a texture dictionary or a world at once. Definitions are in reverse
- * address order (deferred inlining emits the last definition first). */
+/* TDestroyManager (class name from RTTI): the task that destroys queued RenderWare objects.
+ * Definitions are in reverse address order (deferred inlining emits the last definition first). */
 #include "Game/TDestroyManager.h"
 #include "Game/RasterCache.h"
 #include "rw/rpworld.h"
 
 TDestroyManager *TDestroyManager::s_instance;
 
-bool fn_80043A64(RpWorld *world, const char *file, int line) {
+bool TDestroyManager::DestroyWorld(RpWorld *world, const char *file, int line) {
     RpWorldDestroy(world);
     return true;
 }
 
-bool fn_80043A40(RwTexDictionary *txd, const char *file, int line) {
-    RasterCacheDestroyTexDictionary(txd);
+bool TDestroyManager::DestroyTexDictionary(RwTexDictionary *texDict, const char *file, int line) {
+    RasterCacheDestroyTexDictionary(texDict);
     return true;
 }
 

@@ -22,8 +22,8 @@
  * is below 0, or 0 as IsNearZero judges it, sets FLAG_TRIGGERED in m_stateFlags. An update in
  * STATE_ARMED that finds FLAG_TRIGGERED set enters STATE_COUNTDOWN, and from then on each update
  * subtracts its time step from m_countdown (1 after ReadOwner). When m_countdown is below 0, or 0
- * as IsNearZero judges it, the gadget requests a CommonBomb at its position (fn_801DD0BC) and
- * finishes (see UpdateBody). Behaviour, method, member and constant names are inferred. */
+ * as IsNearZero judges it, the gadget creates a CommonBomb at its position and finishes (see
+ * UpdateBody). Behaviour, method, member and constant names are inferred. */
 class CityBombBig : public Gadget {
   public:
     /* m_state values (names inferred: attacks only count in STATE_ARMED; four-byte enumeration in
@@ -45,13 +45,12 @@ class CityBombBig : public Gadget {
      * RESOURCE_STAGE_GADGET under the name of the model's entry 1000, which
      * GadgetModelInfo::GetPartInfo finds and the code reads without a test; the lookup result is
      * null when the resource is absent and is not tested; the pieces keep falling), passes the
-     * position, 2, 7 and 25 to fn_801DD0BC (a CommonBomb request), plays SE_Z1075_BOMBEXPL1 there,
-     * adds one to the count of the dark mission (of the normal one when
-     * g_gameState.sequence.isHardMode is set) if there is one, turns the switch of its com id on
-     * (SwitchManager::SetStateAndKeep), shakes the camera (duration 2.2, amplitude 3, frequency
-     * 15), releases m_missionTarget, calls SetAdapter::DeactivateAndKeepState on its owner and
-     * finishes the task. In every state it then advances the model by dt and, when it is not null,
-     * the particle control. */
+     * position, 2, 7 and 25 to CreateCommonBomb, plays SE_Z1075_BOMBEXPL1 there, adds one to the
+     * count of the dark mission (of the normal one when g_gameState.sequence.isHardMode is set) if
+     * there is one, turns the switch of its com id on (SwitchManager::SetStateAndKeep), shakes the
+     * camera (duration 2.2, amplitude 3, frequency 15), releases m_missionTarget, calls
+     * SetAdapter::DeactivateAndKeepState on its owner and finishes the task. In every state it then
+     * advances the model by dt and, when it is not null, the particle control. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner), places the model (UpdateModelMatrix) and calls the model's
      * UpdateMotion and DrawDebug. */

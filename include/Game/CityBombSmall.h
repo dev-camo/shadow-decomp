@@ -20,9 +20,9 @@
  * FLAG_TRIGGERED gets set by a character within m_range (see UpdateBody) or by the attack after
  * which the health is below 0, or 0 as IsNearZero judges it (see OnDamage); the update in
  * STATE_WAITING that finds the flag set (the same one, when a character test sets it) starts the
- * countdown (STATE_COUNTDOWN). When the countdown runs out, the gadget requests a CommonBomb at its
- * position (fn_801DD0BC) and finishes. A VacuumCommand in STATE_WAITING with the flag clear creates
- * a VacuumCityBombSmall, which keeps its own references to the model, m_missionTarget and the
+ * countdown (STATE_COUNTDOWN). When the countdown runs out, the gadget creates a CommonBomb at its
+ * position and finishes. A VacuumCommand in STATE_WAITING with the flag clear creates a
+ * VacuumCityBombSmall, which keeps its own references to the model, m_missionTarget and the
  * particle control when its allocation succeeds; the gadget then releases its references and
  * finishes (see OnCommand). Behaviour, method, member and constant names are inferred. */
 class CityBombSmall : public Gadget {
@@ -49,10 +49,10 @@ class CityBombSmall : public Gadget {
      * RESOURCE_STAGE_GADGET under the name of the model's entry 1000, which
      * GadgetModelInfo::GetPartInfo finds and the code reads without a test; the lookup result is
      * null when the resource is absent and is not tested; the pieces keep falling), passes the
-     * position, 1, 7 and 8 to fn_801DD0BC (a CommonBomb request), plays SE_Z1076_BOMBEXPL2 there,
-     * turns the switch of its com id on (SwitchManager::SetStateAndKeep), releases m_missionTarget,
-     * calls SetAdapter::DeactivateAndKeepState on its owner and finishes the task. In every state
-     * it then advances the model and the particle control by dt, each when it is not null. */
+     * position, 1, 7 and 8 to CreateCommonBomb, plays SE_Z1076_BOMBEXPL2 there, turns the switch of
+     * its com id on (SwitchManager::SetStateAndKeep), releases m_missionTarget, calls
+     * SetAdapter::DeactivateAndKeepState on its owner and finishes the task. In every state it then
+     * advances the model and the particle control by dt, each when it is not null. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner) and places the model (UpdateModelMatrix); when the model is not
      * null, it calls the model's UpdateMotion and DrawDebug. */

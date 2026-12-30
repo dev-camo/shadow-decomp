@@ -198,7 +198,7 @@ void EggCannonBullet::Update(float dt) {
         break;
     case STATE_HIT:
         m_model->DisableCollisionSetting("CannonBulletColli");
-        fn_801DD0BC(&m_charInfo->m_position, 1, 7, 3.0f);
+        CreateCommonBomb(&m_charInfo->m_position, 1, 7, 3.0f);
         m_particleCtrl->Stop();
         Finish();
         return;
