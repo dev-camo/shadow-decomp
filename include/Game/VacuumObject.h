@@ -31,9 +31,9 @@ class WeaponVacuumBase;
  * listed in vtable slot order (USA (GUPE8P) 0x80547A24). */
 class VacuumObject {
   public:
-    /* Pull behaviour selected by the kind passed to the constructor (names inferred; stored and
-     * returned as a single-byte enumeration in the PS2 release SLUS-21261 at 0x5064AC and
-     * 0x505B78, kept int on the signatures here because the original type name is unknown):
+    /* Pull behaviour selected by the kind passed to the constructor (enum and enumerator names
+     * inferred; stored and returned as a single-byte enumeration in the PS2 release (SLUS-21261)
+     * at 0x5064AC (sb), 0x505B78 (lb), and 0x505820 (andi 0xff)):
      *   KIND_ABSORB_UNTRACKED: finishes with OnArrived() on arrival without updating the weapon.
      *   KIND_ABSORB:           tracks weapon vacuuming count/ammo and finishes with OnArrived().
      *   KIND_HOLD:             registers as the weapon's held object, requests SE_WV38_VPSTUCK once
@@ -52,7 +52,7 @@ class VacuumObject {
      * SetItem::VacuumItemBox, SelectHoldableVacuumKind for VacuumContainer::Container);
      * VacuumObjectTask reacts to the flags of KIND_ABSORB_UNTRACKED..KIND_HOLD and tells the weapon
      * about KIND_ABSORB and KIND_HOLD. */
-    VacuumObject(int kind, VacuumCommand *command);
+    VacuumObject(Kind kind, VacuumCommand *command);
     virtual ~VacuumObject();
     /* Sets the object's position in the space of m_impl->m_matrix, resets velocity and spin and
      * records the initial distance (name inferred). */
@@ -106,7 +106,7 @@ class VacuumObject {
     /* Return the weapon pulling the object and the kind passed to the constructor (names
      * inferred). */
     const boost::weak_ptr<Weapon::WeaponVacuumBase> &GetWeapon();
-    int GetKind();
+    Kind GetKind();
 
     /* The constructor's 0x84-byte implementation object (name inferred). A scoped_ptr:
      * VacuumObject's destructor destroys it with boost::checked_delete (0x80238400), and several
@@ -138,7 +138,7 @@ CHECK_SIZEOF(VacuumObjectTask, 0x30);
  * VacuumCityBombSmall, and dead-stripped SecretKey::VacuumSecretKey). Confirmed cdecl in the North
  * American Xbox release (0x13D170, merged with other return-1 helpers; callers include 0x184D5C
  * and 0x1A2C56); cdecl does not distinguish a free function from a static member function. */
-int SelectAbsorbVacuumKind(VacuumCommand *command);
+VacuumObject::Kind SelectAbsorbVacuumKind(VacuumCommand *command);
 /* Returns VacuumObject::KIND_ABSORB when command->m_weapon has not expired and its kind is
  * Weapon::Kind::VacuumEgg01 or VacuumEgg02, otherwise VacuumObject::KIND_HOLD (including when
  * command->m_weapon has expired; name inferred; behaviour from its body). Requires command non-null
@@ -148,7 +148,7 @@ int SelectAbsorbVacuumKind(VacuumCommand *command);
  * VacuumContainer::Container, CEnemyVacuumObject, and VacuumBomb::Bomb). Confirmed cdecl in the
  * North American Xbox release (0x675F0; callers 0x63754, 0xCEF02, 0x1BEC14, and 0x1BF2C4); cdecl
  * does not distinguish a free function from a static member function. */
-int SelectHoldableVacuumKind(VacuumCommand *command);
+VacuumObject::Kind SelectHoldableVacuumKind(VacuumCommand *command);
 
 /* Target shrunk size (3.5) for vacuumed models, at the start of VacuumObject.cpp's .sdata2 (name
  * and role inferred from its four static-initialiser readers: Balloon divides it by 15 for the

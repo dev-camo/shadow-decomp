@@ -33,7 +33,7 @@ SlotManager::SlotManager(EggLastMech *mech) : m_mech(mech) {
         m_selectedMark[i] = SLOT_MARK_MISSILE;
     }
     for (int i = 0; i < 3; i++) {
-        m_switches[i] = new SlotSwitch(mech, i);
+        m_switches[i] = new SlotSwitch(mech, static_cast<SlotId>(i));
     }
     m_display = EggLastMechSlotDisp2D::Create();
 }
@@ -90,7 +90,7 @@ void SlotManager::ChooseMarks() {
     }
 }
 
-void SlotManager::SelectSlot(int slot, SlotSide side, SlotMark mark) {
+void SlotManager::SelectSlot(SlotId slot, SlotSide side, SlotMark mark) {
     m_mech->m_slotSelectedThisFrame = true;
     if (mark != SLOT_MARK_NONE) {
         m_selectedMark[side] = mark;
@@ -125,13 +125,13 @@ void SlotManager::ResetSlots() {
     m_result.Reset();
 }
 
-int SlotManager::GetFirstSpinningSlot() {
+SlotId SlotManager::GetFirstSpinningSlot() {
     for (int i = 0; i < 3; i++) {
         if (m_spinningMask & (1 << i)) {
-            return i;
+            return static_cast<SlotId>(i);
         }
     }
-    return 0;
+    return SLOT_0;
 }
 
 void SlotManager::Update() {
@@ -181,11 +181,11 @@ void SlotManager::Update() {
     }
     for (int i = 0; i < 3; i++) {
         m_switches[i]->Update();
-        SetDisplayReelPosition(i, m_switches[i]->m_reelPos);
+        SetDisplayReelPosition(static_cast<SlotId>(i), m_switches[i]->m_reelPos);
     }
 }
 
-void SlotManager::StopSlotByPlayer(int slot) {
+void SlotManager::StopSlotByPlayer(SlotId slot) {
     SelectSlot(slot, SLOT_SIDE_PLAYER, SLOT_MARK_NONE);
 }
 
@@ -193,7 +193,7 @@ void SlotManager::StartNewRound() {
     m_state = STATE_NEW_ROUND;
 }
 
-void SlotManager::SetDisplayReelPosition(int slot, float value) {
+void SlotManager::SetDisplayReelPosition(SlotId slot, float value) {
     if (m_display) {
         m_display->SetReelPosition(slot, value);
     }

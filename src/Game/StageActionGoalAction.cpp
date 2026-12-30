@@ -207,23 +207,23 @@ void GoalAction::Update() {
                 if (g_gameState.currentStage.isBoss) {
                     Sonicteam::System::Singleton<
                         ResultManager, Sonicteam::System::CreateStatic<ResultManager> >::Instance()
-                        ->Open(ResultTask::TYPE_BOSS);
+                        ->Open(RESULT_TYPE_BOSS);
                 } else {
                     switch (m_missionType) {
                     case Mission::Type::Dark:
                         Sonicteam::System::Singleton<ResultManager, Sonicteam::System::CreateStatic<
                                                                         ResultManager> >::Instance()
-                            ->Open(ResultTask::TYPE_DARK);
+                            ->Open(RESULT_TYPE_DARK);
                         break;
                     case Mission::Type::Hero:
                         Sonicteam::System::Singleton<ResultManager, Sonicteam::System::CreateStatic<
                                                                         ResultManager> >::Instance()
-                            ->Open(ResultTask::TYPE_HERO);
+                            ->Open(RESULT_TYPE_HERO);
                         break;
                     case Mission::Type::Normal:
                         Sonicteam::System::Singleton<ResultManager, Sonicteam::System::CreateStatic<
                                                                         ResultManager> >::Instance()
-                            ->Open(ResultTask::TYPE_NORMAL);
+                            ->Open(RESULT_TYPE_NORMAL);
                         break;
                     }
                 }

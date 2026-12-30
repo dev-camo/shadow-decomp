@@ -63,8 +63,8 @@ class EggLastMechSlotDisp2D::Impl {
     /* When "DisplaySml" exists, plays it backwards and sets m_state to STATE_CLOSING. */
     void CloseSmallDisplay();
     /* When icon scene slot exists, sets its frame to 60 times value, less 50 when that is
-     * above 50, and updates it by 0.001. slot must be 0, 1 or 2 (not checked). */
-    void SetReelPosition(int slot, float value);
+     * above 50, and updates it by 0.001. slot must be SLOT_0, SLOT_1 or SLOT_2 (not checked). */
+    void SetReelPosition(SlotId slot, float value);
     /* When "DisplayLg" exists, sets its motion for side from frame 0, resumes it and gives its
      * three icon nodes the pattern for mark (0 to 4, not checked); the nodes "icon1" to
      * "icon3" must exist. Then calls CloseSmallDisplay. */
@@ -152,7 +152,7 @@ void EggLastMechSlotDisp2D::Impl::ShowResult(SlotMark mark, SlotSide side) {
     CloseSmallDisplay();
 }
 
-void EggLastMechSlotDisp2D::Impl::SetReelPosition(int slot, float value) {
+void EggLastMechSlotDisp2D::Impl::SetReelPosition(SlotId slot, float value) {
     if (m_iconScenes[slot] != NULL) {
         float frame = 60.0f * value;
 
@@ -221,7 +221,7 @@ void EggLastMechSlotDisp2D::ShowResult(SlotMark mark, SlotSide side) {
     m_impl->ShowResult(mark, side);
 }
 
-void EggLastMechSlotDisp2D::SetReelPosition(int slot, float value) {
+void EggLastMechSlotDisp2D::SetReelPosition(SlotId slot, float value) {
     m_impl->SetReelPosition(slot, value);
 }
 

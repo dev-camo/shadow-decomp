@@ -56,11 +56,11 @@ BASwitch::BASwitch(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     if (IsSwitchRecordOn(m_comId)) {
         SwitchManager::Instance()->SetState(m_comId, 1);
         m_models[0]->RequestMotionAtEnd(0, 2);
-        ShowState(2);
+        ShowState(DISPLAY_ON);
     } else {
         SwitchManager::Instance()->SetState(m_comId, 0);
         m_models[0]->RequestMotionAtEnd(0, 1);
-        ShowState(1);
+        ShowState(DISPLAY_OFF);
     }
 
     UpdateModelMatrix();
@@ -174,7 +174,7 @@ void BASwitch::Toggle() {
     if (SwitchManager::Instance()->GetState(m_comId) == 1) {
         SwitchManager::Instance()->SetState(m_comId, 0);
         m_models[0]->RequestMotion(0, 1);
-        ShowState(1);
+        ShowState(DISPLAY_OFF);
 
         boost::shared_ptr<Mission::Mission> mission =
             MissionManager::Instance()->GetMission(Mission::Type::Dark).lock();
@@ -186,7 +186,7 @@ void BASwitch::Toggle() {
     } else {
         SwitchManager::Instance()->SetState(m_comId, 1);
         m_models[0]->RequestMotion(0, 2);
-        ShowState(2);
+        ShowState(DISPLAY_ON);
 
         boost::shared_ptr<Mission::Mission> mission =
             MissionManager::Instance()->GetMission(Mission::Type::Dark).lock();
@@ -234,9 +234,9 @@ void BASwitch::SetupModels() {
     }
 }
 
-void BASwitch::ShowState(int state) {
+void BASwitch::ShowState(DisplayState state) {
     switch (state) {
-    case 1:
+    case DISPLAY_OFF:
         if (m_models[1].get() != 0) {
             m_models[1]->Show();
         }
@@ -250,7 +250,7 @@ void BASwitch::ShowState(int state) {
             m_particleCtrls[2]->Hide();
         }
         break;
-    case 2:
+    case DISPLAY_ON:
         if (m_models[2].get() != 0) {
             m_models[2]->Show();
         }

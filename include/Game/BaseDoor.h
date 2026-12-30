@@ -54,6 +54,10 @@ class SetBaseDoor : public Gadget {
      * "_op" or "_o" and in "_cl" or "_c". */
     enum Motion { MOTION_OPEN = 1, MOTION_CLOSE = 2 };
 
+    /* Which of the two door models ShowModels displays (enum and enumerator names inferred;
+     * single-byte enumeration in the PS2 release (SLUS-21261) at 0x514934 (andi 0xff)). */
+    enum ModelState { MODEL_CLOSED = 0, MODEL_OPEN = 1 };
+
     /* Reads the owner's parameters (SetAdapter::GetParams copies them only when the owner's block
      * is 0x20 bytes), creates the character info, loads the models and shows m_model, creates the
      * box probe and wraps it in m_charCollision, whose collision callback is OnCollision, and then
@@ -103,11 +107,11 @@ class SetBaseDoor : public Gadget {
     /* Creates the gadget under the Gadget root. */
     static void Create(SetAdapter *owner);
 
-    /* With 0 shows m_model and hides m_motionModel, with 1 the other way round. The collision of
-     * the shown model is switched on and that of the hidden one off (EnableCollision and
-     * DisableCollision with the model's entry and -1). Each model is used only when it is not null;
-     * other values do nothing. */
-    void ShowModels(int open);
+    /* With MODEL_CLOSED shows m_model and hides m_motionModel, with MODEL_OPEN the other way
+     * round. The collision of the shown model is switched on and that of the hidden one off
+     * (EnableCollision and DisableCollision with the model's entry and -1). Each model is used
+     * only when it is not null; other values do nothing. */
+    void ShowModels(ModelState state);
     /* Releases both models and m_motion. */
     void ReleaseModels();
     /* Loads both models from BASEDOOR.BIN (entries index and index + 1000), tries to attach the
