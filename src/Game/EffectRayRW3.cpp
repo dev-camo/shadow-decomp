@@ -30,6 +30,15 @@ EffectRayRW3::EffectRayRW3(System::EffectElementDefinition *definition,
         return;
     }
     m_size += sizeof(*m_vertices) * m_capacity;
+    //! @bug Render's degenerate continue paths (length < 0.0001f and view-aligned
+    //! side.Length() < 0.0001f) leave m_vertices[i] unwritten, while its draw loop still
+    //! submits m_vertices[i] to RwIm3DTransform and RwIm3DRenderPrimitive (USA (GUPE8P)
+    //! 0x8042CFB8 and 0x8042CFC8). Until a slot has been filled once, that reads uninitialized
+    //! heap bytes (position and color). Portable builds clear m_vertices on allocation; a slot
+    //! filled on an earlier frame still keeps its previous vertices on later skips in both builds.
+#ifndef SHADOW_MATCHING
+    System::EffectSystem::GetInstance()->Fill(m_vertices, 0, sizeof(*m_vertices) * m_capacity);
+#endif
 }
 
 EffectRayRW3::~EffectRayRW3() {
@@ -74,7 +83,8 @@ void EffectRayRW3::Render() {
     Vector3 direction;
     Vector3 cameraDirection;
     System::EffectRayExecUnit *ray = m_head;
-    /* Both degenerate paths leave the slice unwritten; the later draw loop still submits it. */
+    /* Both degenerate paths leave the slice unwritten; the later draw loop still submits it
+     * (zeroed on allocation in portable builds; earlier vertices stay on later skips in both). */
     for (int i = 0; i < m_capacity; i++, ray = ray->m_next) {
         if (ray == 0) {
             break;
