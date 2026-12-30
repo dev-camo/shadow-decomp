@@ -197,9 +197,11 @@ void Belt::Update(float dt) {
     }
 }
 
-/* Leaves m_owner set, so ~Belt calls StopFlightEffect on the owner once more when the task is
- * destroyed. The owner's destructor reaches this through StopBelt, so that later call can reach an
- * owner that has already been destroyed (original behaviour, read from the code). */
+/* Stops the belt and the owner's flight effect, leaving m_owner set so ~Belt calls
+ * StopFlightEffect once more when the task is destroyed (including the live-owner case where
+ * RejectHoming::Exit stops the belt just before Falling::Enter starts a new flight effect).
+ * ~EggShadowAndroidTask detaches owned Belt siblings in portable builds so that call cannot reach
+ * a destroyed owner. */
 void Belt::Stop() {
     if (m_belt != NULL) {
         m_belt->Stop();
@@ -505,7 +507,32 @@ EggShadowAndroidTask::EggShadowAndroidTask(Task *parent, SetAdapter *owner)
     m_name = s_name;
 }
 
-EggShadowAndroidTask::~EggShadowAndroidTask() {}
+EggShadowAndroidTask::~EggShadowAndroidTask() {
+    //! @bug StartBelt attaches Belt to TaskRoot::Enemy as a sibling of EggShadowAndroidTask, and
+    //! Belt::Stop (USA (GUPE8P) 0x8029D83C, Japan (GUPJ8P) 0x8029DC54, PAL (GUPP8P) 0x8029DC48)
+    //! leaves m_owner set. Because the two tasks are siblings, Belt can outlive the enemy (after
+    //! RequestFinish before Belt::Update finishes it, or when TaskManager::ResetSetObjects marks
+    //! both finished and Task::UpdateDescendants deletes the enemy before the belt), and ~Belt
+    //! (0x8029D928 / 0x8029DD40 / 0x8029DD34) then calls m_owner->StopFlightEffect() on the freed
+    //! enemy. Portable builds stop any active belt and detach every live Belt sibling owned by
+    //! this enemy before ~Task unlinks it, which also covers a belt already stopped by
+    //! RejectHoming::Exit while keeping live-owner RejectHoming::Exit -> Falling::Enter timing
+    //! unchanged.
+#ifndef SHADOW_MATCHING
+    StopBelt();
+    if (m_parent != NULL) {
+        for (Task *sibling = m_parent->m_child; sibling != NULL; sibling = sibling->m_next) {
+            if (sibling == static_cast<Task *>(this)) {
+                continue;
+            }
+            Belt *belt = dynamic_cast<Belt *>(sibling);
+            if (belt != NULL && belt->m_owner == static_cast<EggShadowAndroid *>(this)) {
+                belt->m_owner = NULL;
+            }
+        }
+    }
+#endif
+}
 
 /* Label callback of the AppearType and OffsetPos entries: the label of the AppearType value
  * (recording it), and the entry names of the OffsetPos entries for APPEAR_OFFSET (name
