@@ -3,6 +3,7 @@
 
 #include "Game/BossCtrlUnit.h"
 #include "Game/BossFile.h"
+#include "Game/BossMotionId.h"
 #include "Game/CsdOneShot.h"
 #include "Game/DevilDoomCtrlUnit.h"
 #include "Game/DevilDoomVarParam.h"
@@ -24,23 +25,24 @@
  * DevilDoomModeCtrlUnit.cpp, which follow CreateUnit. Each unit uses the variables through
  * DevilDoomCtrlUnit::m_devilDoomParam; the parameter types are inferred from the boss task, which
  * passes its DevilDoomVarParam. The motions are numbered from the base id at
- * BossVarParam::m_motionIdBase: a unit passes that word plus the motion's number as a 16-bit motion
- * id. Where a unit compares stMtnGetMotionId's result with a motion id, both are locals and the id
- * is set before the call, as the original computes it there and compares the result with it (a
- * later motion request, when made, reads m_motionIdBase again). */
+ * BossVarParam::m_motionIdBase: a unit passes that word plus a DevilDoomMotion::Id as a 16-bit
+ * motion id. Where a unit compares stMtnGetMotionId's result with a motion id, both are locals and
+ * the id is set before the call, as the original computes it there and compares the result with it
+ * (a later motion request, when made, reads m_motionIdBase again). */
 
 class DevilDoomModeCtrlUnit_WAIT : public DevilDoomCtrlUnit {
   public:
-    /* Blends to motion 4 unless stMtnGetMotionId already reports it for player 0. */
+    /* Blends to DEVILDOOM_BODYFLY unless stMtnGetMotionId already reports it for player 0. */
     DevilDoomModeCtrlUnit_WAIT(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-        u16 motionId = m_devilDoomParam->m_motionIdBase + 4;
+        u16 motionId = m_devilDoomParam->m_motionIdBase + DevilDoomMotion::DEVILDOOM_BODYFLY;
         u16 current = stMtnGetMotionId(m_devilDoomParam->m_motion, 0);
         if (current != motionId) {
             stMtnPrepareBlendWithTarget(m_devilDoomParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1,
                                         -1);
             stMtnRequestSingleMotion(m_devilDoomParam->m_motion,
-                                     m_devilDoomParam->m_motionIdBase + 4);
+                                     m_devilDoomParam->m_motionIdBase +
+                                         DevilDoomMotion::DEVILDOOM_BODYFLY);
             stMtnRequestBlendFrame(m_devilDoomParam->m_motion, 0, 30.0f);
             if (m_devilDoomParam->m_motionMirrored) {
                 stMtnControlWorkFlag(m_devilDoomParam->m_motion, 0, ST_MTN_FLG_MIRROR,
@@ -57,7 +59,9 @@ class DevilDoomModeCtrlUnit_EDIT : public DevilDoomCtrlUnit {
   public:
     DevilDoomModeCtrlUnit_EDIT(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-        stMtnRequestSingleMotion(m_devilDoomParam->m_motion, m_devilDoomParam->m_motionIdBase + 4);
+        stMtnRequestSingleMotion(m_devilDoomParam->m_motion,
+                                 m_devilDoomParam->m_motionIdBase +
+                                     DevilDoomMotion::DEVILDOOM_BODYFLY);
         m_devilDoomParam->m_turnStopped = 1;
     }
     virtual ~DevilDoomModeCtrlUnit_EDIT();
@@ -71,7 +75,9 @@ class DevilDoomModeCtrlUnit_GET_ATK : public DevilDoomCtrlUnit {
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
         stMtnPrepareBlendWithTarget(m_devilDoomParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestBlendFrame(m_devilDoomParam->m_motion, 0, 30.0f);
-        stMtnRequestSingleMotion(m_devilDoomParam->m_motion, m_devilDoomParam->m_motionIdBase + 13);
+        stMtnRequestSingleMotion(m_devilDoomParam->m_motion,
+                                 m_devilDoomParam->m_motionIdBase +
+                                     DevilDoomMotion::DEVILDOOM_BODYHIT);
         if (m_devilDoomParam->m_eyeOpen[1]) {
             stMtnControlWorkFlag(m_devilDoomParam->m_motion, 0, ST_MTN_FLG_MIRROR,
                                  ST_MTN_FLAG_CTRL_SET);
@@ -94,7 +100,7 @@ class DevilDoomModeCtrlUnit_GET_ATK : public DevilDoomCtrlUnit {
         m_eventStep = 0;
         m_devilDoomParam->m_motionAttribute = 0;
         m_devilDoomParam->AddCtrlUnit(new DevilDoomCtrlUnit_DoomsEye(
-            m_devilDoomParam, m_devilDoomParam->m_motionIdBase + 25));
+            m_devilDoomParam, m_devilDoomParam->m_motionIdBase + DevilDoomMotion::DOOMSEYE_DDHIT));
     }
     virtual ~DevilDoomModeCtrlUnit_GET_ATK();
     virtual bool Update(float arg);
@@ -113,7 +119,9 @@ class DevilDoomModeCtrlUnit_INVERSE : public DevilDoomCtrlUnit {
     DevilDoomModeCtrlUnit_INVERSE(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
         stMtnPrepareBlendWithTarget(m_devilDoomParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-        stMtnRequestSingleMotion(m_devilDoomParam->m_motion, m_devilDoomParam->m_motionIdBase + 11);
+        stMtnRequestSingleMotion(m_devilDoomParam->m_motion,
+                                 m_devilDoomParam->m_motionIdBase +
+                                     DevilDoomMotion::DEVILDOOM_BODYCHANGE);
         stMtnRequestBlendFrame(m_devilDoomParam->m_motion, 0, 30.0f);
         if (m_devilDoomParam->m_motionMirrored) {
             stMtnControlWorkFlag(m_devilDoomParam->m_motion, 0, ST_MTN_FLG_MIRROR,
@@ -132,13 +140,14 @@ class DevilDoomModeCtrlUnit_CHAOS_CONTROL : public DevilDoomCtrlUnit {
     DevilDoomModeCtrlUnit_CHAOS_CONTROL(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
         m_timer = 0.0f;
-        u16 motionId = m_devilDoomParam->m_motionIdBase + 4;
+        u16 motionId = m_devilDoomParam->m_motionIdBase + DevilDoomMotion::DEVILDOOM_BODYFLY;
         u16 current = stMtnGetMotionId(m_devilDoomParam->m_motion, 0);
         if (current != motionId) {
             stMtnPrepareBlendWithTarget(m_devilDoomParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1,
                                         -1);
             stMtnRequestSingleMotion(m_devilDoomParam->m_motion,
-                                     m_devilDoomParam->m_motionIdBase + 4);
+                                     m_devilDoomParam->m_motionIdBase +
+                                         DevilDoomMotion::DEVILDOOM_BODYFLY);
             stMtnRequestBlendFrame(m_devilDoomParam->m_motion, 0, 30.0f);
             if (m_devilDoomParam->m_motionMirrored) {
                 stMtnControlWorkFlag(m_devilDoomParam->m_motion, 0, ST_MTN_FLG_MIRROR,
@@ -179,7 +188,9 @@ class DevilDoomModeCtrlUnit_ATK_FIRE : public DevilDoomCtrlUnit {
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
         m_timer = 0.0f;
         stMtnPrepareBlendWithTarget(m_devilDoomParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-        stMtnRequestSingleMotion(m_devilDoomParam->m_motion, m_devilDoomParam->m_motionIdBase + 1);
+        stMtnRequestSingleMotion(m_devilDoomParam->m_motion,
+                                 m_devilDoomParam->m_motionIdBase +
+                                     DevilDoomMotion::DEVILDOOM_BODYFIRE0);
         stMtnRequestBlendFrame(m_devilDoomParam->m_motion, 0, 30.0f);
         if (m_devilDoomParam->m_motionMirrored) {
             stMtnControlWorkFlag(m_devilDoomParam->m_motion, 0, ST_MTN_FLG_MIRROR,
@@ -193,9 +204,9 @@ class DevilDoomModeCtrlUnit_ATK_FIRE : public DevilDoomCtrlUnit {
     virtual ~DevilDoomModeCtrlUnit_ATK_FIRE();
     virtual bool Update(float arg);
 
-    /* Update clears it when it switches from motion 1 to motion 2 and, while motion 2 plays, adds
-     * its argument to it and compares the sum with 800 / m_params.fireBreathSpeed (name
-     * inferred). */
+    /* Update clears it when it switches from DEVILDOOM_BODYFIRE0 to DEVILDOOM_BODYFIRE1 and, while
+     * that plays, adds its argument to it and compares the sum with 800 / m_params.fireBreathSpeed
+     * (name inferred). */
     /* 0x0C */ float m_timer;
 };
 CHECK_SIZEOF(DevilDoomModeCtrlUnit_ATK_FIRE, 0x20);
@@ -204,7 +215,7 @@ class DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE : public DevilDoomCtrlUnit {
   public:
     /* When m_targetDistance is below m_params.psychoOrbitMaxRadius it only requests
      * MODE_CHAOS_CONTROL and sets m_warpForPsycho; otherwise it sets m_lastAttackType,
-     * m_attackPhase and m_psychoTimer and blends to motion 5. */
+     * m_attackPhase and m_psychoTimer and blends to DEVILDOOM_BODYPSYCHO0. */
     DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
         m_timer = 0.0f;
@@ -217,7 +228,9 @@ class DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE : public DevilDoomCtrlUnit {
         m_devilDoomParam->m_attackPhase = DevilDoomVarParam::ATTACK_PHASE_PSYCHO;
         m_devilDoomParam->m_psychoTimer = m_devilDoomParam->m_params.psychoDuration;
         stMtnPrepareBlendWithTarget(m_devilDoomParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-        stMtnRequestSingleMotion(m_devilDoomParam->m_motion, m_devilDoomParam->m_motionIdBase + 5);
+        stMtnRequestSingleMotion(m_devilDoomParam->m_motion,
+                                 m_devilDoomParam->m_motionIdBase +
+                                     DevilDoomMotion::DEVILDOOM_BODYPSYCHO0);
         stMtnRequestBlendFrame(m_devilDoomParam->m_motion, 0, 30.0f);
         if (m_devilDoomParam->m_motionMirrored) {
             stMtnControlWorkFlag(m_devilDoomParam->m_motion, 0, ST_MTN_FLG_MIRROR,
@@ -229,26 +242,29 @@ class DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE : public DevilDoomCtrlUnit {
     virtual ~DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE();
     virtual bool Update(float arg);
 
-    /* Update clears it when it switches from motion 5 to motion 6 and, while motion 6 plays, adds
-     * its argument to it and compares the sum with m_params.psychoPrepareTime (name inferred). */
+    /* Update clears it when it switches from DEVILDOOM_BODYPSYCHO0 to DEVILDOOM_BODYPSYCHO1 and,
+     * while that plays, adds its argument to it and compares the sum with
+     * m_params.psychoPrepareTime (name inferred). */
     /* 0x0C */ float m_timer;
 };
 CHECK_SIZEOF(DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE, 0x20);
 
 class DevilDoomModeCtrlUnit_ATK_PSYCHO_THROW : public DevilDoomCtrlUnit {
   public:
-    /* Blends to motion 9 when m_secondThrowMotion is set and clears it, else motion 8 and sets
-     * it. */
+    /* Blends to DEVILDOOM_BODYPSYTHROWR when m_secondThrowMotion is set and clears it, else to
+     * DEVILDOOM_BODYPSYTHROWL and sets it. */
     DevilDoomModeCtrlUnit_ATK_PSYCHO_THROW(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
         stMtnPrepareBlendWithTarget(m_devilDoomParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         if (m_devilDoomParam->m_secondThrowMotion) {
             stMtnRequestSingleMotion(m_devilDoomParam->m_motion,
-                                     m_devilDoomParam->m_motionIdBase + 9);
+                                     m_devilDoomParam->m_motionIdBase +
+                                         DevilDoomMotion::DEVILDOOM_BODYPSYTHROWR);
             m_devilDoomParam->m_secondThrowMotion = 0;
         } else {
             stMtnRequestSingleMotion(m_devilDoomParam->m_motion,
-                                     m_devilDoomParam->m_motionIdBase + 8);
+                                     m_devilDoomParam->m_motionIdBase +
+                                         DevilDoomMotion::DEVILDOOM_BODYPSYTHROWL);
             m_devilDoomParam->m_secondThrowMotion = 1;
         }
         stMtnRequestBlendFrame(m_devilDoomParam->m_motion, 0, 30.0f);
@@ -323,7 +339,8 @@ class DevilDoomModeCtrlUnit_START : public DevilDoomCtrlUnit {
   public:
     DevilDoomModeCtrlUnit_START(DevilDoomVarParam *param)
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-        stMtnRequestSingleMotion(m_devilDoomParam->m_motion, m_devilDoomParam->m_motionIdBase + 10);
+        stMtnRequestSingleMotion(m_devilDoomParam->m_motion, m_devilDoomParam->m_motionIdBase +
+                                                                 DevilDoomMotion::DEVILDOOM_START);
         if (m_devilDoomParam->m_motionMirrored) {
             stMtnControlWorkFlag(m_devilDoomParam->m_motion, 0, ST_MTN_FLG_MIRROR,
                                  ST_MTN_FLAG_CTRL_SET);
@@ -358,7 +375,7 @@ class DevilDoomModeCtrlUnit_BELOW_HALF : public DevilDoomCtrlUnit {
         /* Matching workaround: passing the sum directly or using a mutable u16 puts
          * passCharPose in r30 and this in r31. The const ID restores the original order
          * in all 38 instructions. Revisit if the motion request interface changes. */
-        const u16 motionId = m_devilDoomParam->m_motionIdBase + 13;
+        const u16 motionId = m_devilDoomParam->m_motionIdBase + DevilDoomMotion::DEVILDOOM_BODYHIT;
         stMtnRequestSingleMotion(m_devilDoomParam->m_motion, motionId);
         if (m_devilDoomParam->m_eyeOpen[1]) {
             stMtnControlWorkFlag(m_devilDoomParam->m_motion, 0, ST_MTN_FLG_MIRROR,
@@ -389,7 +406,7 @@ class DevilDoomModeCtrlUnit_BELOW_HALF : public DevilDoomCtrlUnit {
         m_eventStep = 0;
         m_devilDoomParam->m_motionAttribute = 0;
         m_devilDoomParam->AddCtrlUnit(new DevilDoomCtrlUnit_DoomsEye(
-            m_devilDoomParam, m_devilDoomParam->m_motionIdBase + 25));
+            m_devilDoomParam, m_devilDoomParam->m_motionIdBase + DevilDoomMotion::DOOMSEYE_DDHIT));
         m_devilDoomParam->m_attackPhase = DevilDoomVarParam::ATTACK_PHASE_NONE;
         MessageManager::Instance()->EntryMessage(424, 0, 0, 0);
         AudioManager::Instance()->Play(SE_ZH068_BDDAMAGE3, 0, 0);
@@ -411,7 +428,8 @@ class DevilDoomModeCtrlUnit_DEATH : public DevilDoomCtrlUnit {
         : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
         bool passCharPose = false;
         m_goalRequested = 0;
-        stMtnRequestSingleMotion(m_devilDoomParam->m_motion, m_devilDoomParam->m_motionIdBase + 14);
+        stMtnRequestSingleMotion(m_devilDoomParam->m_motion, m_devilDoomParam->m_motionIdBase +
+                                                                 DevilDoomMotion::DEVILDOOM_END1);
         if (m_devilDoomParam->m_eyeOpen[1]) {
             stMtnControlWorkFlag(m_devilDoomParam->m_motion, 0, ST_MTN_FLG_MIRROR,
                                  ST_MTN_FLAG_CTRL_SET);

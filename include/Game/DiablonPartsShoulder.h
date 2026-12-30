@@ -17,9 +17,9 @@ namespace Parts {
 /* Boss::Diablon::Parts::Shoulder (class name from RTTI, with ModelBase as its only base): one of
  * the boss's two shoulders, which Body creates at its frames 3 and 4. The constructor starts
  * DIABLON_EFFECT_BEAMER at the model's frame 0. Update follows Diablon::FLAG_BARRIER_ACTIVE, which
- * Barrier sets while the barrier is enabled: when the bit is set it plays motion 1, starts
+ * Barrier sets while the barrier is enabled: when the bit is set it plays MOTION_OPEN, starts
  * DIABLON_EFFECT_BEAMACTIVE and DIABLON_EFFECT_BARRIER_SMALL at frame 0 and plays SE_ZE062_SHIELDON
- * (EnterBarrierOn); when it is clear again it plays motion 0, stops those effects and plays
+ * (EnterBarrierOn); when it is clear again it plays MOTION_CLOSE, stops those effects and plays
  * SE_ZE063_SHIELDOFF (EnterBarrierOff). The constructor starts in STATE_BARRIER_OFF_START, so the
  * first update also runs EnterBarrierOff and plays that sound, and the destructor runs it once
  * more. Method, member and state names are inferred, as are the pointer, reference and const
@@ -32,6 +32,8 @@ class Shoulder : public ModelBase {
         STATE_BARRIER_ON_START = 100,
         STATE_BARRIER_ON = 101
     };
+    /* The rows of the motion table (names inferred from the motions' names in the file). */
+    enum Motion { MOTION_CLOSE = 0, MOTION_OPEN = 1, MOTION_COUNT = 2 };
 
     /* Body passes a non-null matrix, so ModelBase's constructor also needs its 0x38-byte model
      * allocation to succeed: it keeps the allocation result at 0x24 even when it is null and then

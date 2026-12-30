@@ -8,6 +8,7 @@
  * invoker and copy functions come from the boost headers. */
 #include "Game/EggLastMech.h"
 #include "Game/BossFile.h"
+#include "Game/BossMotionId.h"
 #include "Game/CommonEffectId.h"
 #include "Game/MaterialBlink.h"
 #include "Game/EggLastMechAIState.h"
@@ -320,8 +321,8 @@ static const EnemyModelPartDesc s_parts[8] = {
     {EggLastMechFile::EGGLBSLOTPANELR_DFF, 5001}, {EggLastMechFile::EGGLBSLOTPANELRL_DFF, 5001},
 };
 
-/* Creates the model from RESOURCE_BOSS. On success, sets its pose, requests
- * motion 12, updates the motion and model, then installs OnMotionEvent. */
+/* Creates the model from RESOURCE_BOSS. On success, sets its pose, requests EGGLASTBOSS_STAND,
+ * updates the motion and model, then installs OnMotionEvent. */
 void EggLastMech::InitModel() {
     unsigned int boneId =
         ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, EggLastMechFile::EGGLASTBOSS_BON);
@@ -331,7 +332,8 @@ void EggLastMech::InitModel() {
     if (m_model) {
         m_model->SetAlpha(1.0f);
         m_model->SetPose(m_position, m_rotation);
-        m_model->GetMotion()->PlayMotion(12, 0.0f, ST_MTN_BLEND_TYPE_TRANS);
+        m_model->GetMotion()->PlayMotion(EggLastMechMotion::EGGLASTBOSS_STAND, 0.0f,
+                                         ST_MTN_BLEND_TYPE_TRANS);
         m_model->UpdateMotion(0.0f);
         m_model->UpdateModel();
         m_model->SetMotionEventCallback(boost::function1<void, EnemyMotionEventArg &>(

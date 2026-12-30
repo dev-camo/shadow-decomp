@@ -4,6 +4,7 @@
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/HeavyDog0410ModeCtrlUnit.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/BossMotionId.h"
 #include "Game/DebugMissionClearCollision.h"
 #include "Game/EffectElement.h"
 #include "Game/HeavyDog0410CtrlUnit.h"
@@ -104,7 +105,8 @@ bool HeavyDog0410ModeCtrlUnit_DESTROY::Update(float arg) {
 
 HeavyDog0410ModeCtrlUnit_BELOW_HALF::~HeavyDog0410ModeCtrlUnit_BELOW_HALF() {
     stMtnRequestSingleMotion(m_heavyDog0410Param->m_motion,
-                             m_heavyDog0410Param->m_motionIdBase + 1);
+                             m_heavyDog0410Param->m_motionIdBase +
+                                 HeavyDog0410Motion::BOSSHEAVYDOG0410);
     m_heavyDog0410Param->m_damageDisabled = 0;
     m_heavyDog0410Param->m_battleActive = 1;
     m_heavyDog0410Param->m_maxEnergy *= 0.5f;
@@ -120,7 +122,8 @@ bool HeavyDog0410ModeCtrlUnit_BELOW_HALF::Update(float arg) {
 
 HeavyDog0410ModeCtrlUnit_START::~HeavyDog0410ModeCtrlUnit_START() {
     stMtnRequestSingleMotion(m_heavyDog0410Param->m_motion,
-                             m_heavyDog0410Param->m_motionIdBase + 1);
+                             m_heavyDog0410Param->m_motionIdBase +
+                                 HeavyDog0410Motion::BOSSHEAVYDOG0410);
     m_heavyDog0410Param->m_damageDisabled = 0;
     m_heavyDog0410Param->m_battleActive = 1;
 }

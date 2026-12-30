@@ -110,29 +110,6 @@ class EggMecaModeCtrlUnit : public EggMecaCtrlUnit, public BossModeCtrlUnit {
         MODE_DEATH = 16
     };
 
-    /* Boss-relative motion offsets added to BossVarParam::m_motionIdBase (names inferred from the
-     * mode units that play each motion). */
-    enum Motion {
-        MOTION_HAMMER = 1,
-        MOTION_HAMMER_END = 2,
-        MOTION_LASER_START = 3,
-        MOTION_LASER = 4,
-        MOTION_DAMAGE = 5,
-        MOTION_DEATH = 6,
-        MOTION_JUMP_START = 7,
-        MOTION_JUMP = 8,
-        MOTION_LANDING = 9,
-        MOTION_SHOOT_START = 10,
-        MOTION_SHOOT = 11,
-        MOTION_SHOOT_END = 12,
-        MOTION_WAIT = 13,
-        MOTION_START = 14,
-        MOTION_MOVE = 15,
-        MOTION_ATK_MOVE = 18,
-        MOTION_DASH = 19,
-        MOTION_BELOW_HALF = 20
-    };
-
     EggMecaModeCtrlUnit(EggMecaVarParam *param)
         : BossCtrlUnit(param), EggMecaCtrlUnit(param), BossModeCtrlUnit(param) {}
     virtual ~EggMecaModeCtrlUnit();

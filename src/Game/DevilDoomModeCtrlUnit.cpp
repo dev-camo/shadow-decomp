@@ -4,6 +4,7 @@
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/DevilDoomModeCtrlUnit.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/BossMotionId.h"
 #include "Game/DebugMissionClearCollision.h"
 #include "Game/DevilDoomCtrlUnit.h"
 #include "Game/DevilDoomVarParam.h"
@@ -26,32 +27,34 @@
 DevilDoomModeCtrlUnit_DEATH::~DevilDoomModeCtrlUnit_DEATH() {}
 
 bool DevilDoomModeCtrlUnit_DEATH::Update(float arg) {
-    u16 motionId = m_devilDoomParam->m_motionIdBase + 14;
+    u16 motionId = m_devilDoomParam->m_motionIdBase + DevilDoomMotion::DEVILDOOM_END1;
     u16 current = stMtnGetMotionId(m_devilDoomParam->m_motion, 0);
     if (current == motionId) {
         if (stMtnControlWorkFlag(m_devilDoomParam->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
             stMtnRequestSingleMotion(m_devilDoomParam->m_motion,
-                                     m_devilDoomParam->m_motionIdBase + 15);
+                                     m_devilDoomParam->m_motionIdBase +
+                                         DevilDoomMotion::DEVILDOOM_END2);
             if (m_devilDoomParam->m_eyeOpen[1]) {
                 stMtnControlWorkFlag(m_devilDoomParam->m_motion, 0, ST_MTN_FLG_MIRROR,
                                      ST_MTN_FLAG_CTRL_SET);
             }
         }
     } else {
-        motionId = m_devilDoomParam->m_motionIdBase + 15;
+        motionId = m_devilDoomParam->m_motionIdBase + DevilDoomMotion::DEVILDOOM_END2;
         current = stMtnGetMotionId(m_devilDoomParam->m_motion, 0);
         if (current == motionId) {
             if (stMtnControlWorkFlag(m_devilDoomParam->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
                 0) {
                 stMtnRequestSingleMotion(m_devilDoomParam->m_motion,
-                                         m_devilDoomParam->m_motionIdBase + 16);
+                                         m_devilDoomParam->m_motionIdBase +
+                                             DevilDoomMotion::DEVILDOOM_END3);
                 if (m_devilDoomParam->m_eyeOpen[1]) {
                     stMtnControlWorkFlag(m_devilDoomParam->m_motion, 0, ST_MTN_FLG_MIRROR,
                                          ST_MTN_FLAG_CTRL_SET);
                 }
             }
         } else {
-            motionId = m_devilDoomParam->m_motionIdBase + 16;
+            motionId = m_devilDoomParam->m_motionIdBase + DevilDoomMotion::DEVILDOOM_END3;
             current = stMtnGetMotionId(m_devilDoomParam->m_motion, 0);
             if (current == motionId && !m_goalRequested) {
                 MotionRange range;
@@ -168,7 +171,7 @@ bool DevilDoomModeCtrlUnit_ATK_PSYCHO_THROW::Update(float arg) {
 DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE::~DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE() {}
 
 bool DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE::Update(float arg) {
-    u16 motionId = m_devilDoomParam->m_motionIdBase + 5;
+    u16 motionId = m_devilDoomParam->m_motionIdBase + DevilDoomMotion::DEVILDOOM_BODYPSYCHO0;
     u16 current = stMtnGetMotionId(m_devilDoomParam->m_motion, 0);
     if (current == motionId) {
         if (m_devilDoomParam->m_motionAttribute) {
@@ -180,7 +183,8 @@ bool DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE::Update(float arg) {
         }
         if (stMtnControlWorkFlag(m_devilDoomParam->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
             stMtnRequestSingleMotion(m_devilDoomParam->m_motion,
-                                     m_devilDoomParam->m_motionIdBase + 6);
+                                     m_devilDoomParam->m_motionIdBase +
+                                         DevilDoomMotion::DEVILDOOM_BODYPSYCHO1);
             if (m_devilDoomParam->m_motionMirrored) {
                 stMtnControlWorkFlag(m_devilDoomParam->m_motion, 0, ST_MTN_FLG_MIRROR,
                                      ST_MTN_FLAG_CTRL_SET);
@@ -188,7 +192,7 @@ bool DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE::Update(float arg) {
             m_timer = 0.0f;
         }
     } else {
-        motionId = m_devilDoomParam->m_motionIdBase + 6;
+        motionId = m_devilDoomParam->m_motionIdBase + DevilDoomMotion::DEVILDOOM_BODYPSYCHO1;
         current = stMtnGetMotionId(m_devilDoomParam->m_motion, 0);
         if (current == motionId) {
             m_timer += arg;
@@ -196,7 +200,7 @@ bool DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE::Update(float arg) {
                 m_devilDoomParam->m_nextMode = DevilDoomModeCtrlUnit::MODE_ATK_PSYCHO_THROW;
             }
         } else {
-            motionId = m_devilDoomParam->m_motionIdBase + 7;
+            motionId = m_devilDoomParam->m_motionIdBase + DevilDoomMotion::DEVILDOOM_BODYPSYCHO2;
             current = stMtnGetMotionId(m_devilDoomParam->m_motion, 0);
             if (current == motionId) {
                 if (stMtnControlWorkFlag(m_devilDoomParam->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
@@ -216,12 +220,13 @@ DevilDoomModeCtrlUnit_ATK_FIRE::~DevilDoomModeCtrlUnit_ATK_FIRE() {
 }
 
 bool DevilDoomModeCtrlUnit_ATK_FIRE::Update(float arg) {
-    u16 motionId = m_devilDoomParam->m_motionIdBase + 1;
+    u16 motionId = m_devilDoomParam->m_motionIdBase + DevilDoomMotion::DEVILDOOM_BODYFIRE0;
     u16 current = stMtnGetMotionId(m_devilDoomParam->m_motion, 0);
     if (current == motionId) {
         if (stMtnControlWorkFlag(m_devilDoomParam->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
             stMtnRequestSingleMotion(m_devilDoomParam->m_motion,
-                                     m_devilDoomParam->m_motionIdBase + 2);
+                                     m_devilDoomParam->m_motionIdBase +
+                                         DevilDoomMotion::DEVILDOOM_BODYFIRE1);
             if (m_devilDoomParam->m_motionMirrored) {
                 stMtnControlWorkFlag(m_devilDoomParam->m_motion, 0, ST_MTN_FLG_MIRROR,
                                      ST_MTN_FLAG_CTRL_SET);
@@ -253,7 +258,7 @@ bool DevilDoomModeCtrlUnit_ATK_FIRE::Update(float arg) {
                 new DevilDoomCtrlUnit_FireBreath(m_devilDoomParam, &position, &direction));
         }
     } else {
-        motionId = m_devilDoomParam->m_motionIdBase + 2;
+        motionId = m_devilDoomParam->m_motionIdBase + DevilDoomMotion::DEVILDOOM_BODYFIRE1;
         current = stMtnGetMotionId(m_devilDoomParam->m_motion, 0);
         if (current == motionId) {
             m_timer += arg;
@@ -261,7 +266,8 @@ bool DevilDoomModeCtrlUnit_ATK_FIRE::Update(float arg) {
                 stMtnPrepareBlendWithTarget(m_devilDoomParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1,
                                             -1);
                 stMtnRequestSingleMotion(m_devilDoomParam->m_motion,
-                                         m_devilDoomParam->m_motionIdBase + 3);
+                                         m_devilDoomParam->m_motionIdBase +
+                                             DevilDoomMotion::DEVILDOOM_BODYFIRE2);
                 stMtnRequestBlendFrame(m_devilDoomParam->m_motion, 0, 30.0f);
                 if (m_devilDoomParam->m_motionMirrored) {
                     stMtnControlWorkFlag(m_devilDoomParam->m_motion, 0, ST_MTN_FLG_MIRROR,
@@ -269,7 +275,7 @@ bool DevilDoomModeCtrlUnit_ATK_FIRE::Update(float arg) {
                 }
             }
         } else {
-            motionId = m_devilDoomParam->m_motionIdBase + 3;
+            motionId = m_devilDoomParam->m_motionIdBase + DevilDoomMotion::DEVILDOOM_BODYFIRE2;
             current = stMtnGetMotionId(m_devilDoomParam->m_motion, 0);
             if (current == motionId) {
                 if (stMtnControlWorkFlag(m_devilDoomParam->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) !=

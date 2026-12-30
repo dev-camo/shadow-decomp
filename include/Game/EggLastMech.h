@@ -378,7 +378,7 @@ class PathNavigator {
      * does not set it in the original, so SampleNextPoint needs an earlier SelectDirection that
      * wrote it: the boss's Flee and Pursuit states call SelectDirection on entry, but with a zero
      * vector (no player) the value stays unset. UpdateCornerMotion in the AI state file picks
-     * motion 15 when it is backward and motion 14 otherwise. */
+     * EGGLASTBOSS_TURNR when it is backward and EGGLASTBOSS_TURNL otherwise. */
     /* 0x5C */ PathDirection m_direction;
 };
 CHECK_OFFSETOF(PathNavigator, m_path, 0x4);

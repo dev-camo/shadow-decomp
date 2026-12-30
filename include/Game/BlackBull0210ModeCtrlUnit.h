@@ -5,6 +5,7 @@
 #include "Game/BlackBullCtrlUnit.h"
 #include "Game/BossCtrlUnit.h"
 #include "Game/BossFile.h"
+#include "Game/BossMotionId.h"
 #include "Game/CsdOneShot.h"
 #include "Game/EffectElement.h"
 #include "Game/SharedConstants.h"
@@ -84,7 +85,8 @@ class BlackBull0210ModeCtrlUnit_EDIT : public BlackBull0210CtrlUnit {
     BlackBull0210ModeCtrlUnit_EDIT(BlackBull0210VarParam *param)
         : BossCtrlUnit(param), BlackBull0210CtrlUnit(param) {
         stMtnRequestSingleMotion(m_blackBull0210Param->m_motion,
-                                 m_blackBull0210Param->m_motionIdBase + 5);
+                                 m_blackBull0210Param->m_motionIdBase +
+                                     BlackBull0210Motion::BKBOSS2C_FLY);
         m_blackBull0210Param->m_moveStopped = 1;
         m_blackBull0210Param->m_turnStopped = 1;
     }
@@ -230,7 +232,8 @@ class BlackBull0210ModeCtrlUnit_DIZZY : public BlackBull0210CtrlUnit {
         stMtnPrepareBlendWithTarget(m_blackBull0210Param->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1,
                                     -1);
         stMtnRequestSingleMotion(m_blackBull0210Param->m_motion,
-                                 m_blackBull0210Param->m_motionIdBase + 13);
+                                 m_blackBull0210Param->m_motionIdBase +
+                                     BlackBull0210Motion::BKBOSS2C_KO);
         stMtnRequestBlendFrame(m_blackBull0210Param->m_motion, 0, 10.0f);
         if (!m_blackBull0210Param->m_dizzyActive) {
             m_blackBull0210Param->AddCtrlUnit(new BlackBullCtrlUnit_Dizzy(m_blackBull0210Param));
@@ -254,7 +257,8 @@ class BlackBull0210ModeCtrlUnit_GET_COMBO : public BlackBull0210CtrlUnit {
         stMtnPrepareBlendWithTarget(m_blackBull0210Param->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1,
                                     -1);
         stMtnRequestSingleMotion(m_blackBull0210Param->m_motion,
-                                 m_blackBull0210Param->m_motionIdBase + 5);
+                                 m_blackBull0210Param->m_motionIdBase +
+                                     BlackBull0210Motion::BKBOSS2C_FLY);
         stMtnRequestBlendFrame(m_blackBull0210Param->m_motion, 0, 10.0f);
     }
     virtual ~BlackBull0210ModeCtrlUnit_GET_COMBO();
@@ -262,19 +266,20 @@ class BlackBull0210ModeCtrlUnit_GET_COMBO : public BlackBull0210CtrlUnit {
 };
 CHECK_SIZEOF(BlackBull0210ModeCtrlUnit_GET_COMBO, 0x20);
 
-/* Starts motion 6 from its first frame, blending into it unless it is already playing, and
+/* Starts BKBOSS2C_HIT from its first frame, blending into it unless it is already playing, and
  * counts the hit in m_comboHits. */
 class BlackBull0210ModeCtrlUnit_GET_ATK : public BlackBull0210CtrlUnit {
   public:
     BlackBull0210ModeCtrlUnit_GET_ATK(BlackBull0210VarParam *param)
         : BossCtrlUnit(param), BlackBull0210CtrlUnit(param) {
-        u16 motionId = m_blackBull0210Param->m_motionIdBase + 6;
+        u16 motionId = m_blackBull0210Param->m_motionIdBase + BlackBull0210Motion::BKBOSS2C_HIT;
         u16 current = stMtnGetMotionId(m_blackBull0210Param->m_motion, 0);
         if (motionId != current) {
             stMtnPrepareBlendWithTarget(m_blackBull0210Param->m_motion, ST_MTN_BLEND_TYPE_PARA, -1,
                                         -1);
             stMtnRequestSingleMotion(m_blackBull0210Param->m_motion,
-                                     m_blackBull0210Param->m_motionIdBase + 6);
+                                     m_blackBull0210Param->m_motionIdBase +
+                                         BlackBull0210Motion::BKBOSS2C_HIT);
             stMtnRequestBlendRatio(m_blackBull0210Param->m_motion, 0, 0.0f);
             stMtnRequestNodeBlendRatio(m_blackBull0210Param->m_motion, 0, 5010, 0.0f, 1.0f);
         } else {
@@ -308,7 +313,8 @@ class BlackBull0210ModeCtrlUnit_BELOW_HALF : public BlackBull0210CtrlUnit {
                                     -1);
         stMtnRequestBlendFrame(m_blackBull0210Param->m_motion, 0, 20.0f);
         stMtnRequestSingleMotion(m_blackBull0210Param->m_motion,
-                                 m_blackBull0210Param->m_motionIdBase + 1);
+                                 m_blackBull0210Param->m_motionIdBase +
+                                     BlackBull0210Motion::BKBOSS2C_DAMAGE);
         m_blackBull0210Param->m_damageDisabled = 1;
         m_blackBull0210Param->m_neckTrackEnabled = 0;
         m_blackBull0210Param->m_moveStopped = 1;
@@ -328,7 +334,8 @@ class BlackBull0210ModeCtrlUnit_DEATH : public BlackBull0210CtrlUnit {
     BlackBull0210ModeCtrlUnit_DEATH(BlackBull0210VarParam *param)
         : BossCtrlUnit(param), BlackBull0210CtrlUnit(param), m_goalRequested(0) {
         stMtnRequestSingleMotion(m_blackBull0210Param->m_motion,
-                                 m_blackBull0210Param->m_motionIdBase + 2);
+                                 m_blackBull0210Param->m_motionIdBase +
+                                     BlackBull0210Motion::BKBOSS2C_DEAD);
         m_blackBull0210Param->m_charInfo->m_position.y = 80.0f;
         m_blackBull0210Param->m_damageDisabled = 1;
         m_blackBull0210Param->m_eyeTrackEnabled = 0;
@@ -362,7 +369,8 @@ class BlackBull0210ModeCtrlUnit_ATK_BREATH : public BlackBull0210CtrlUnit {
                                     -1);
         stMtnRequestBlendFrame(m_blackBull0210Param->m_motion, 0, 10.0f);
         stMtnRequestSingleMotion(m_blackBull0210Param->m_motion,
-                                 m_blackBull0210Param->m_motionIdBase + 3);
+                                 m_blackBull0210Param->m_motionIdBase +
+                                     BlackBull0210Motion::BKBOSS2C_FIREA);
         m_blackBull0210Param->m_moveStopped = 1;
         m_blackBull0210Param->m_turnStopped = 1;
         m_blackBull0210Param->m_motionAttribute = 0;
@@ -381,7 +389,8 @@ class BlackBull0210ModeCtrlUnit_ATK_WAVERING : public BlackBull0210CtrlUnit {
                                     -1);
         stMtnRequestBlendFrame(m_blackBull0210Param->m_motion, 0, 10.0f);
         stMtnRequestSingleMotion(m_blackBull0210Param->m_motion,
-                                 m_blackBull0210Param->m_motionIdBase + 4);
+                                 m_blackBull0210Param->m_motionIdBase +
+                                     BlackBull0210Motion::BKBOSS2C_FIREB);
         m_blackBull0210Param->m_eyeTrackEnabled = 0;
         m_blackBull0210Param->m_neckTrackEnabled = 0;
         m_blackBull0210Param->m_moveStopped = 1;
@@ -406,7 +415,8 @@ class BlackBull0210ModeCtrlUnit_ATK_CLOSERANGE : public BlackBull0210CtrlUnit {
                                     -1);
         stMtnRequestBlendFrame(m_blackBull0210Param->m_motion, 0, 10.0f);
         stMtnRequestSingleMotion(m_blackBull0210Param->m_motion,
-                                 m_blackBull0210Param->m_motionIdBase + 4);
+                                 m_blackBull0210Param->m_motionIdBase +
+                                     BlackBull0210Motion::BKBOSS2C_FIREB);
         m_blackBull0210Param->m_eyeTrackEnabled = 0;
         m_blackBull0210Param->m_neckTrackEnabled = 0;
         m_blackBull0210Param->m_moveStopped = 1;
@@ -423,7 +433,8 @@ class BlackBull0210ModeCtrlUnit_START : public BlackBull0210CtrlUnit {
     BlackBull0210ModeCtrlUnit_START(BlackBull0210VarParam *param)
         : BossCtrlUnit(param), BlackBull0210CtrlUnit(param) {
         stMtnRequestSingleMotion(m_blackBull0210Param->m_motion,
-                                 m_blackBull0210Param->m_motionIdBase + 10);
+                                 m_blackBull0210Param->m_motionIdBase +
+                                     BlackBull0210Motion::BKBOSS2C_START);
         m_blackBull0210Param->m_damageDisabled = 1;
         m_blackBull0210Param->m_neckTrackEnabled = 0;
         m_blackBull0210Param->m_moveStopped = 1;

@@ -3,6 +3,7 @@
 
 #include "Game/BossCtrlUnit.h"
 #include "Game/BossFile.h"
+#include "Game/BossMotionId.h"
 #include "Game/CsdOneShot.h"
 #include "Game/EffectElement.h"
 #include "Game/HeavyDog0410CtrlUnit.h"
@@ -101,7 +102,8 @@ class HeavyDog0410ModeCtrlUnit_START : public HeavyDog0410CtrlUnit {
     HeavyDog0410ModeCtrlUnit_START(HeavyDog0410VarParam *param)
         : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
         stMtnRequestSingleMotion(m_heavyDog0410Param->m_motion,
-                                 m_heavyDog0410Param->m_motionIdBase + 4);
+                                 m_heavyDog0410Param->m_motionIdBase +
+                                     HeavyDog0410Motion::BOSSHEAVYDOG0410_START);
         m_heavyDog0410Param->m_charInfo->m_position = g_zeroVector;
         m_heavyDog0410Param->m_charInfo->m_rotation = g_zeroRotation;
         m_heavyDog0410Param->m_damageDisabled = 1;
@@ -124,7 +126,8 @@ class HeavyDog0410ModeCtrlUnit_BELOW_HALF : public HeavyDog0410CtrlUnit {
     HeavyDog0410ModeCtrlUnit_BELOW_HALF(HeavyDog0410VarParam *param)
         : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
         stMtnRequestSingleMotion(m_heavyDog0410Param->m_motion,
-                                 m_heavyDog0410Param->m_motionIdBase + 2);
+                                 m_heavyDog0410Param->m_motionIdBase +
+                                     HeavyDog0410Motion::BOSSHEAVYDOG0410_DAMAGE);
         m_heavyDog0410Param->m_damageDisabled = 1;
         m_heavyDog0410Param->m_moveStopped = 1;
         m_heavyDog0410Param->m_turnStopped = 1;
@@ -146,7 +149,8 @@ class HeavyDog0410ModeCtrlUnit_DESTROY : public HeavyDog0410CtrlUnit {
         : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
         m_goalRequested = 0;
         stMtnRequestSingleMotion(m_heavyDog0410Param->m_motion,
-                                 m_heavyDog0410Param->m_motionIdBase + 3);
+                                 m_heavyDog0410Param->m_motionIdBase +
+                                     HeavyDog0410Motion::BOSSHEAVYDOG0410_END);
         m_heavyDog0410Param->m_charInfo->m_position = g_zeroVector;
         m_heavyDog0410Param->m_charInfo->m_rotation = g_zeroRotation;
         m_heavyDog0410Param->m_damageDisabled = 1;

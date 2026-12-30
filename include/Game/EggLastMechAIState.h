@@ -143,8 +143,9 @@ CHECK_SIZEOF(Brake, 0x8);
 
 /* The reaction states, which the boss enters through Brake (EggLastMech::StartReactionState). */
 
-/* Fires (motion 6, SE_ZF060_MISSILEFEVER1) once the boss has stopped, then changes to Idle, waiting
- * 2.5 time units when the reaction's side is SLOT_SIDE_PLAYER (SlotResult::m_side). */
+/* Fires (EGGLASTBOSS_FEVERMSLNOCAM, SE_ZF060_MISSILEFEVER1) once the boss has stopped, then changes
+ * to Idle, waiting 2.5 time units when the reaction's side is SLOT_SIDE_PLAYER
+ * (SlotResult::m_side). */
 class FeverMissile : public EggLastMechAIStateBase {
   public:
     static FeverMissile *Instance();
@@ -157,8 +158,8 @@ class FeverMissile : public EggLastMechAIStateBase {
 };
 CHECK_SIZEOF(FeverMissile, 0x4);
 
-/* Drops the bomb (motion 4) once the boss has stopped, then changes to FeverBombFailed when the
- * reaction's side is SLOT_SIDE_PLAYER and to Pursuit otherwise. */
+/* Drops the bomb (EGGLASTBOSS_FEVERBOMBNOCAM) once the boss has stopped, then changes to
+ * FeverBombFailed when the reaction's side is SLOT_SIDE_PLAYER and to Pursuit otherwise. */
 class FeverBomb : public EggLastMechAIStateBase {
   public:
     static FeverBomb *Instance();
@@ -171,7 +172,8 @@ class FeverBomb : public EggLastMechAIStateBase {
 };
 CHECK_SIZEOF(FeverBomb, 0x4);
 
-/* Four timed motion steps (0x11 to 0x13) with SE_ZF055_DAMAGE2 and SpawnBomb, then Idle. */
+/* Four steps with the motions EGGLASTBOSS_FEVERBOMBFAILEDA, B and C, SE_ZF055_DAMAGE2 and
+ * SpawnBomb, then Idle. */
 class FeverBombFailed : public EggLastMechAIStateBase {
   public:
     static FeverBombFailed *Instance();
@@ -184,8 +186,9 @@ class FeverBombFailed : public EggLastMechAIStateBase {
 };
 CHECK_SIZEOF(FeverBombFailed, 0x4);
 
-/* Plays motion 8; at its end, wakes the objects near the player (WakeNearbyObjects) and plays
- * SE_ZF064_PAWNFEVER2 if the player still exists, then changes to Idle. */
+/* Plays EGGLASTBOSS_FEVEROTHERNOCAM; at its end, wakes the objects near the player
+ * (WakeNearbyObjects) and plays SE_ZF064_PAWNFEVER2 if the player still exists, then changes to
+ * Idle. */
 class FeverPawn : public EggLastMechAIStateBase {
   public:
     static FeverPawn *Instance();
@@ -198,8 +201,8 @@ class FeverPawn : public EggLastMechAIStateBase {
 };
 CHECK_SIZEOF(FeverPawn, 0x4);
 
-/* Plays motion 8 and SE_ZF067_SHADOWFEVER; at the motion's end, calls FillDarkGauge and changes to
- * Idle. */
+/* Plays EGGLASTBOSS_FEVEROTHERNOCAM and SE_ZF067_SHADOWFEVER; at the motion's end, calls
+ * FillDarkGauge and changes to Idle. */
 class FeverShadow : public EggLastMechAIStateBase {
   public:
     static FeverShadow *Instance();
@@ -212,8 +215,8 @@ class FeverShadow : public EggLastMechAIStateBase {
 };
 CHECK_SIZEOF(FeverShadow, 0x4);
 
-/* Plays motion 8; at its end, calls SpawnFeverRings if the player still exists, then changes to
- * Idle. */
+/* Plays EGGLASTBOSS_FEVEROTHERNOCAM; at its end, calls SpawnFeverRings if the player still exists,
+ * then changes to Idle. */
 class FeverRing : public EggLastMechAIStateBase {
   public:
     static FeverRing *Instance();
