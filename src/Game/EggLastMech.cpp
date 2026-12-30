@@ -159,14 +159,14 @@ void EggLastMech::HandleSlotReaction() {
     }
 }
 
-/* Unless EVENT_END has been played, once the health is <= 0: sets bit 0 of field_0xC4, hides the
- * slot display, starts EFFECT_MODE_5 (when m_effectController exists) and changes to End. */
+/* When health reaches zero or below and the end event has yet to play, set bit 0 of
+ * field_0xC4, hide the slots, start the boss end effect if possible and switch to End. */
 void EggLastMech::CheckDefeated() {
     if (!m_playedEvents.Test(EVENT_END) && m_health <= 0.0f) {
         field_0xC4.Set(0);
         m_slotManager->HideDisplay();
         if (m_effectController != 0) {
-            m_effectController->StartEffect(EFFECT_MODE_5);
+            m_effectController->StartEffect(EFFECT_MODE_BOSS_END);
         }
         ChangeState(AIState::End::Instance(), 0);
     }
@@ -274,17 +274,17 @@ void EggLastMech::StartReactionState(SlotReaction reaction) {
     }
 }
 
-/* Whether there is a current AI state, its GetId returns 4 and m_currentEvent is
- * EVENT_HALF_HEALTH. The first two tests are stored as a bool before m_currentEvent is tested (USA
- * (GUPE8P) 0x802FCE9C-0x802FCEA8). */
+/* Check the event only while the Event state is active. The original keeps the state test
+ * as a separate bool (USA 0x802FCE9C to 0x802FCEA8). */
 bool EggLastMech::IsPlayingHalfHealthEvent() {
-    bool inState4;
-    if (m_stateMachine->m_current != 0 && m_stateMachine->m_current->GetId() == 4) {
-        inState4 = true;
+    bool inEvent;
+    if (m_stateMachine->m_current != 0 &&
+        m_stateMachine->m_current->GetId() == AIState::STATE_EVENT) {
+        inEvent = true;
     } else {
-        inState4 = false;
+        inEvent = false;
     }
-    if (inState4 && m_currentEvent == EVENT_HALF_HEALTH) {
+    if (inEvent && m_currentEvent == EVENT_HALF_HEALTH) {
         return true;
     }
     return false;

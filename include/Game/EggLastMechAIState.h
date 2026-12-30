@@ -7,13 +7,31 @@
 namespace EggLastMech {
 namespace AIState {
 
-/* EggLastMech::AIState::* (class names from RTTI): the boss's AI states, defined in
- * Game/EggLastMechAIState.cpp in the order they are declared here. Each has one instance,
- * constructed on first use by Instance (name inferred, as for the enemy AI states). GetId returns
- * the state's number (values from the code; EggLastMech::IsPlayingHalfHealthEvent tests for Event's
- * 4). The boss changes state through ChangeState; the argument it passes is described at
- * EggLastMechAIStateBase::Enter. Behaviour descriptions come from the code; the meanings of the
- * motion, sound and camera numbers are not known. */
+/* Each state returns its number from GetId. The names follow the state classes in the RTTI.
+ * EggLastMech::IsPlayingHalfHealthEvent tests for STATE_EVENT (USA 0x802FCE60). */
+enum StateId {
+    STATE_NOP = 0,
+    STATE_START = 1,
+    STATE_IDLE = 2,
+    STATE_EVENT_START = 3,
+    STATE_EVENT = 4,
+    STATE_FLEE = 5,
+    STATE_PURSUIT = 6,
+    STATE_FEVER_MISSILE = 7,
+    STATE_FEVER_BOMB = 8,
+    STATE_FEVER_BOMB_FAILED = 9,
+    STATE_FEVER_PAWN = 10,
+    STATE_FEVER_SHADOW = 11,
+    STATE_FEVER_RING = 12,
+    STATE_BREAK_TIME = 13,
+    STATE_END = 14,
+    STATE_BRAKE = 15
+};
+
+/* Each state has one instance, constructed on first use by Instance (name inferred). The boss
+ * switches states with ChangeState. See EggLastMechAIStateBase::Enter for the argument passed
+ * to the next state. The methods in EggLastMechAIState.cpp follow the declaration order here.
+ * The timers count down in seconds of scaled character time. */
 
 /* Does nothing. The boss's state machine starts with it as its current and previous state. */
 class Nop : public EggLastMechAIStateBase {
@@ -23,7 +41,7 @@ class Nop : public EggLastMechAIStateBase {
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
-        return 0;
+        return STATE_NOP;
     }
 };
 CHECK_SIZEOF(Nop, 0x4);
@@ -37,7 +55,7 @@ class EventStart : public EggLastMechAIStateBase {
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
-        return 3;
+        return STATE_EVENT_START;
     }
 
     /* 0x4 */ EventId m_event;
@@ -54,7 +72,7 @@ class Event : public EggLastMechAIStateBase {
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
-        return 4;
+        return STATE_EVENT;
     }
 
     /* The original's instance is 8 bytes (USA (GUPE8P) .sbss 0x805F0998), but nothing in this
@@ -72,7 +90,7 @@ class Start : public EggLastMechAIStateBase {
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
-        return 1;
+        return STATE_START;
     }
 };
 CHECK_SIZEOF(Start, 0x4);
@@ -85,14 +103,14 @@ class Idle : public EggLastMechAIStateBase {
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
-        return 2;
+        return STATE_IDLE;
     }
 };
 CHECK_SIZEOF(Idle, 0x4);
 
-/* Moves the boss toward the destination that PathNavigator::SampleNextPoint gives for a random 8
- * to 12 time units, then stops the first switch that still spins for the boss's side
- * (SlotManager::SelectSlot) and either keeps fleeing or brakes into Idle. */
+/* Runs away from the player along the path. The timer starts at 8 to 12 seconds. Selecting
+ * a slot resets it. On expiry the boss selects the first spinning slot, then either keeps
+ * fleeing or brakes into Idle. */
 class Flee : public EggLastMechAIStateBase {
   public:
     static Flee *Instance();
@@ -100,13 +118,13 @@ class Flee : public EggLastMechAIStateBase {
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
-        return 5;
+        return STATE_FLEE;
     }
 };
 CHECK_SIZEOF(Flee, 0x4);
 
-/* Chases the destination that PathNavigator gives toward the player for 10 time units at speed
- * 800 (SpawnBomb every 0.6 of them while more than 1 is left), then brakes into Idle. */
+/* Follows the path toward the player for 10 seconds at a target speed of 800, then brakes
+ * into Idle. While more than a second remains, a 0.6-second timer triggers SpawnBomb. */
 class Pursuit : public EggLastMechAIStateBase {
   public:
     static Pursuit *Instance();
@@ -114,11 +132,10 @@ class Pursuit : public EggLastMechAIStateBase {
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
-        return 6;
+        return STATE_PURSUIT;
     }
 
-    /* The boss's speed (EnemyCharInfo::field_0xAC) before Enter set it, restored by Exit (name
-     * inferred). */
+    /* Enter saves EnemyCharInfo::m_moveSpeed here and Exit restores it (name inferred). */
     /* 0x4 */ float m_savedSpeed;
     /* Counts down to the next SpawnBomb call (name inferred). */
     /* 0x8 */ float m_bombTimer;
@@ -134,7 +151,7 @@ class Brake : public EggLastMechAIStateBase {
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
-        return 15;
+        return STATE_BRAKE;
     }
 
     /* 0x4 */ EggLastMechAIStateBase *m_next;
@@ -144,7 +161,7 @@ CHECK_SIZEOF(Brake, 0x8);
 /* The reaction states, which the boss enters through Brake (EggLastMech::StartReactionState). */
 
 /* Fires (EGGLASTBOSS_FEVERMSLNOCAM, SE_ZF060_MISSILEFEVER1) once the boss has stopped, then changes
- * to Idle, waiting 2.5 time units when the reaction's side is SLOT_SIDE_PLAYER
+ * to Idle, waiting 2.5 seconds when the reaction's side is SLOT_SIDE_PLAYER
  * (SlotResult::m_side). */
 class FeverMissile : public EggLastMechAIStateBase {
   public:
@@ -153,7 +170,7 @@ class FeverMissile : public EggLastMechAIStateBase {
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
-        return 7;
+        return STATE_FEVER_MISSILE;
     }
 };
 CHECK_SIZEOF(FeverMissile, 0x4);
@@ -167,7 +184,7 @@ class FeverBomb : public EggLastMechAIStateBase {
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
-        return 8;
+        return STATE_FEVER_BOMB;
     }
 };
 CHECK_SIZEOF(FeverBomb, 0x4);
@@ -181,7 +198,7 @@ class FeverBombFailed : public EggLastMechAIStateBase {
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
-        return 9;
+        return STATE_FEVER_BOMB_FAILED;
     }
 };
 CHECK_SIZEOF(FeverBombFailed, 0x4);
@@ -196,7 +213,7 @@ class FeverPawn : public EggLastMechAIStateBase {
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
-        return 10;
+        return STATE_FEVER_PAWN;
     }
 };
 CHECK_SIZEOF(FeverPawn, 0x4);
@@ -210,7 +227,7 @@ class FeverShadow : public EggLastMechAIStateBase {
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
-        return 11;
+        return STATE_FEVER_SHADOW;
     }
 };
 CHECK_SIZEOF(FeverShadow, 0x4);
@@ -224,12 +241,12 @@ class FeverRing : public EggLastMechAIStateBase {
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
-        return 12;
+        return STATE_FEVER_RING;
     }
 };
 CHECK_SIZEOF(FeverRing, 0x4);
 
-/* Waits 1 time unit, wakes the objects of the player's cell (SetControl::Wakeup), then changes to
+/* Waits one second, wakes the objects of the player's cell (SetControl::Wakeup), then changes to
  * Flee. */
 class BreakTime : public EggLastMechAIStateBase {
   public:
@@ -238,7 +255,7 @@ class BreakTime : public EggLastMechAIStateBase {
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
-        return 13;
+        return STATE_BREAK_TIME;
     }
 };
 CHECK_SIZEOF(BreakTime, 0x4);
@@ -253,7 +270,7 @@ class End : public EggLastMechAIStateBase {
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
-        return 14;
+        return STATE_END;
     }
 };
 CHECK_SIZEOF(End, 0x4);

@@ -83,13 +83,15 @@ enum MessageId {
     MESSAGE_SLOT_STOP_1 = 11,
     MESSAGE_SLOT_STOP_2 = 12
 };
+/* Indices into EffectController's effect table (USA 0x8050FD68). The names follow the
+ * effect records in EggLastMechEffect.one and the common BossEnd effect. */
 enum EffectMode {
-    EFFECT_MODE_0,
-    EFFECT_MODE_1,
-    EFFECT_MODE_2,
-    EFFECT_MODE_3,
-    EFFECT_MODE_4,
-    EFFECT_MODE_5
+    EFFECT_MODE_RUN,
+    EFFECT_MODE_FALL,
+    EFFECT_MODE_BOOST,
+    EFFECT_MODE_JET,
+    EFFECT_MODE_BRAKE,
+    EFFECT_MODE_BOSS_END
 };
 enum SlotReaction {
     SLOT_REACTION_NONE = -2,
@@ -121,7 +123,8 @@ class EggLastMechAIStateBase {
     virtual void Execute(EggLastMech *mech) = 0;
     /* Called with the boss when the state is left. */
     virtual void Exit(EggLastMech *mech) = 0;
-    /* Returns a number; IsPlayingHalfHealthEvent compares it with 4. */
+    /* Returns the state's number (AIState::StateId). IsPlayingHalfHealthEvent compares the
+     * full result with STATE_EVENT in the PS2 release (SLUS-21261, 0x604878 to 0x604884). */
     virtual int GetId() = 0;
 };
 CHECK_SIZEOF(EggLastMechAIStateBase, 0x4);
@@ -451,8 +454,8 @@ Vector3 GetArenaCenter();
 
 /* The boss's effect and sound helper (class, method and member names inferred;
  * Game/EggLastMechEffectController.cpp). It keeps ten effect slots, which follow eight distinct
- * model frames; the modes of StartEffect and StopEffect select slots 0-3 (modes 0 and 4), 4, 5-6,
- * 7-8 or 9. */
+ * model frames. Running and braking share slots 0 to 3. Falling uses slot 4, boost uses 5
+ * and 6, the jets use 7 and 8, and the final effect uses 9. */
 class EffectController {
   public:
     EffectController(EggLastMech *mech);
