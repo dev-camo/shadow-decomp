@@ -100,15 +100,15 @@ class SetEggBalloon : public PathObject {
     /* Builds the character info ("SetEggBalloon") and the model with its first set, attaches the
      * character info to the model's part 0 and, when the attack object of that part still exists,
      * switches its attack off (m_attackEnabled), opens it to attacks (m_damageEnabled) and installs
-     * OnDamage as its damage callback. Then it finds the frames (FindFrames(0)), creates field_0x24
-     * (GiMissionTarget::Create(Mission::Type::Hero, 0)) and passes it true and 300, keeps the aim
-     * frames' matrices (FindMatrixFrames(0)), places the model, and resets the timers,
-     * m_shotInterval (1), the state, the flags and the angles. */
+     * OnDamage as its damage callback. Then it finds the frames (FindFrames(0)), creates
+     * m_missionTarget (GiMissionTarget::Create(Mission::Type::Hero, 0)) and passes it true and 300,
+     * keeps the aim frames' matrices (FindMatrixFrames(0)), places the model, and resets the
+     * timers, m_shotInterval (1), the state, the flags and the angles. */
     virtual void Initialize();
     virtual void UnkSlot3();
     /* When there is a model, passes it the character info's matrix. Turns each frame of m_aimFrames
      * by its angles (y with RotateY, x with RotateX) and applies its kept matrix after them
-     * (RwFrameTransform with 2); the frame pointers are not tested. Moves field_0x24, when the
+     * (RwFrameTransform with 2); the frame pointers are not tested. Moves m_missionTarget, when the
      * pointer is not null, to 105 below the character info's position, and each target whose
      * pointer is not null to the position of the matching m_aimFrames frame. */
     virtual void UpdateModelMatrix();
@@ -197,7 +197,7 @@ class SetEggBalloon : public PathObject {
     /* 0x014 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_damageParticleCtrl;
     /* 0x01C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* From GiMissionTarget::Create(Mission::Type::Hero, 0). */
-    /* 0x024 */ boost::shared_ptr<GiMissionTarget> field_0x24;
+    /* 0x024 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
     /* 0x02C */ float m_health;       /* 400 at construction */
     /* 0x030 */ float m_hitTimer;     /* 0.5 after an accepted hit; hits are ignored above 0 */
     /* 0x034 */ float m_fireTime;     /* the firing time left (OnCommand) */

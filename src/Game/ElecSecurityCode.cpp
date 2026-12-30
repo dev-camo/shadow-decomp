@@ -196,7 +196,7 @@ bool ElecSecurityCode::Update(float dt) {
                 new ElecSecurityCode(m_type + 1, m_charInfo->m_position - direction * 5.0f,
                                      m_generator, ForwardToAngles(direction), SPLIT_SIDE_LEFT));
 
-            m_generator->field_0x3C = nearest;
+            m_generator->m_breaker = nearest;
             return false;
         } else if (m_type == 2) {
             ShowBreakEffect();

@@ -105,9 +105,9 @@ void SetEggBalloon::Initialize() {
 
     FindFrames(0);
 
-    field_0x24 = GiMissionTarget::Create(Mission::Type::Hero, 0);
-    field_0x24->SetVisible(true);
-    field_0x24->SetFarDistance(300.0f);
+    m_missionTarget = GiMissionTarget::Create(Mission::Type::Hero, 0);
+    m_missionTarget->SetVisible(true);
+    m_missionTarget->SetFarDistance(300.0f);
 
     FindMatrixFrames(0);
     UpdateModelMatrix();
@@ -261,11 +261,11 @@ void SetEggBalloon::UpdateModelMatrix() {
         RwFrameTransform(m_aimFrames[i], &m_aimMatrices[i], rwCOMBINEPOSTCONCAT);
     }
 
-    if (field_0x24.get() != 0) {
+    if (m_missionTarget.get() != 0) {
         Vector3 position(m_charInfo->m_position);
 
         position.y += -105.0f;
-        field_0x24->SetPosition(position);
+        m_missionTarget->SetPosition(position);
     }
 
     for (int i = 0; i < 6; i++) {

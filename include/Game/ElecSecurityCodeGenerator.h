@@ -61,9 +61,10 @@ class ElecSecurityCodeGenerator : public Gadget {
     static const char *s_name;
 
     /* 0x30 */ std::list<ElecSecurityCode *> m_codes;
-    /* Assigned by ElecSecurityCode::Update; when set, the generator passes it to AddScore with
-     * SCORE_ELEC_GUN_SECURITY or SCORE_ELEC_EGG_SECURITY as it finishes. */
-    /* 0x3C */ boost::shared_ptr<CharInfo> field_0x3C;
+    /* The player nearest to the code that split last (ElecSecurityCode::Update). Once no code is
+     * left, it gets the score: SCORE_ELEC_GUN_SECURITY or SCORE_ELEC_EGG_SECURITY (name
+     * inferred). */
+    /* 0x3C */ boost::shared_ptr<CharInfo> m_breaker;
     /* 0x44 */ ElecSecurityCodeGeneratorParams m_params;
     /* 0x4C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x54 */ GadgetModelInfo *m_model; /* created by the debug display only */

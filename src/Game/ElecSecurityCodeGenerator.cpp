@@ -70,11 +70,11 @@ void ElecSecurityCodeGenerator::UpdateBody(float dt) {
                 SwitchManager::Instance()->SetState(m_comId, 1);
             }
 
-            if (field_0x3C.get() != 0) {
+            if (m_breaker.get() != 0) {
                 if (g_gameState.currentStage.stageNumber == 200) {
-                    AddScore(field_0x3C, SCORE_ELEC_GUN_SECURITY);
+                    AddScore(m_breaker, SCORE_ELEC_GUN_SECURITY);
                 } else {
-                    AddScore(field_0x3C, SCORE_ELEC_EGG_SECURITY);
+                    AddScore(m_breaker, SCORE_ELEC_EGG_SECURITY);
                 }
             }
 

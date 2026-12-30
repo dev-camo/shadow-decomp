@@ -20,16 +20,19 @@ namespace CommandCollision {
  * E_B_COLI and BK_TANK_COLI gadgets, which create CommandCollision objects, describe six
  * parameters: "X", "Y", "Z", "type" and two floats whose labels depend on the type.
  * CommandCollision passes the first three to its box probe as the size; the gadgets' callbacks read
- * the others (member names inferred from the labels, placeholders for the two floats). */
+ * the others (member names inferred from the labels). */
 struct Params {
-    Params() : m_x(1.0f), m_y(1.0f), m_z(1.0f), m_type(0), field_0x10(1.0f), field_0x14(0.0f) {}
+    Params() : m_x(1.0f), m_y(1.0f), m_z(1.0f), m_type(0), m_time(1.0f), m_value(0.0f) {}
 
     /* 0x00 */ float m_x;
     /* 0x04 */ float m_y;
     /* 0x08 */ float m_z;
     /* 0x0C */ s32 m_type;
-    /* 0x10 */ float field_0x10;
-    /* 0x14 */ float field_0x14;
+    /* The label is "sec" or, up to 0, "no timer"; for the type "SetPos" it is "route". */
+    /* 0x10 */ float m_time;
+    /* The label is "speed" for the type "Accelerate" ("Speed" in BK_TANK_COLI), "rate(0.0 - 1.0)"
+     * for "SetPos" and otherwise "attack timer" (E_B_COLI) or "Not in Use". */
+    /* 0x14 */ float m_value;
 };
 CHECK_SIZEOF(Params, 0x18);
 

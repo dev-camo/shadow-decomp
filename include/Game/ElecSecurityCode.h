@@ -92,7 +92,7 @@ class ElecSecurityCode {
     /* 0x038 */ RwMatrix m_partMatrices[3];
     /* 0x0F8 */ float m_partAngles[3];
     /* The generator passed to the constructor; a code that splits adds the new codes to this
-     * generator's list and assigns the generator's field_0x3C. */
+     * generator's list and sets the generator's m_breaker. */
     /* 0x104 */ ElecSecurityCodeGenerator *m_generator;
     /* The pitch and the yaw that the code moves along (inferred). */
     /* 0x108 */ Angle2 m_rotation;

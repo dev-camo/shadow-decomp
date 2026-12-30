@@ -16,14 +16,14 @@ namespace SavePointSelect {
 class SavePointSelectImpl;
 
 /* SavePointSelect::Args (name from the RTTI name of the SAVEPOINT gadget's callback binder): the
- * argument of the task's two callbacks. The task builds it on the stack and passes the id of the
- * chosen save point to the select callback and -1 to the cancel callback. Only the word at 0x0 is
- * known; nothing reads past it. */
+ * argument of the task's two callbacks. The task builds it on the stack for each call. Only the
+ * word at 0x0 is known; nothing reads past it. */
 struct Args {
     /* Inferred, see SavePointSelectImpl::GetSelectedId in Game/SavePointSelect.cpp. */
-    Args(s32 id) : field_0x0(id) {}
+    Args(s32 id) : savePointId(id) {}
 
-    /* 0x0 */ s32 field_0x0;
+    /* The chosen save point; -1 for the cancel callback (name inferred). */
+    /* 0x0 */ s32 savePointId;
 };
 CHECK_SIZEOF(Args, 0x4);
 
