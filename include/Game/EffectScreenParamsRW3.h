@@ -47,13 +47,24 @@ CHECK_SIZEOF(GlareParam, 0x20);
 
 /* Blur (E3 variable-editor group "Blur": Enable, Alpha, Scale). */
 struct BlurParam {
-    // The constructor leaves the last two floats uninitialized, as in the original.
+    //! @bug The original constructor leaves field_0x8[0..1] uninitialized, yet callers copy all 16
+    //! bytes through GetBlurParam/SetBlurParam and EffectGlobalParamRW3::Update blends
+    //! m_initialBlur.field_0x8[0..1] (undefined read; EffectBlurRW3 never reads field_0x8, so
+    //! nothing rendered depends on those values). Builds without SHADOW_MATCHING zero both floats.
     BlurParam(bool enable = false, unsigned char alpha = 0, float scale = 1.0f)
-        : m_enable(enable), m_alpha(alpha), m_scale(scale) {}
+        : m_enable(enable), m_alpha(alpha), m_scale(scale) {
+#ifndef SHADOW_MATCHING
+        field_0x8[0] = 0.0f;
+        field_0x8[1] = 0.0f;
+#endif
+    }
 
     /* 0x00 */ bool m_enable;
     /* 0x01 */ unsigned char m_alpha;
     /* 0x04 */ float m_scale;
+    /* All six blur records on the disc (90, 91, 285 and 286 of common/CommonEffect.one, 202 and
+     * 203 of common/SShadowEffect.one) store 0.5f in both slots, the point about which Blur::Draw
+     * scales the picture; no platform's Blur::Draw reads them, so the placeholder name stays. */
     /* 0x08 */ float field_0x8[2];
 };
 CHECK_SIZEOF(BlurParam, 0x10);

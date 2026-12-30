@@ -320,8 +320,8 @@ cflags_library = [
 # units, the boss control units, DiablonPartsBarrier, the gadget model info, the box range, Tails'
 # motion, CharaColliManager, CharInfo, Enemy, EnemyBaseAI, EnemyStatusCommon, EnemyWalkerAI,
 # EnemyWeapon, IsndADX, TVehicleCar, TVehicleCarMove, StageSequencePlayStory, StageRouteDisplay,
-# TGiCommandWindow and the units that include BulletHit.h use defined alternatives in portable
-# builds. Revisit if a common form reproduces the original behaviour and bytes.
+# TGiCommandWindow, PlayerEffect and the units that include BulletHit.h use defined alternatives in
+# portable builds. Revisit if a common form reproduces the original behaviour and bytes.
 cflags_guarded = (
     cflags_game_cpp if config.non_matching else [*cflags_game_cpp, "-DSHADOW_MATCHING"]
 )
@@ -362,7 +362,8 @@ cflags_effect = [
     "-sym on",
 ]
 
-# Keep the original default-shape velocity copy in matching builds.
+# Keep the original copy of the default shape's velocity, and the two floats that BlurParam leaves
+# unset, in matching builds.
 cflags_effect_guarded = (
     cflags_effect if config.non_matching else [*cflags_effect, "-DSHADOW_MATCHING"]
 )
@@ -1577,7 +1578,7 @@ config.libs = [
             Object(Matching, "Game/GameState.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x800A25E0-0x800A72E4
             # (174 functions) with its .rodata, .data, .bss, .sdata, .sbss, .sdata2 and .sbss2.
-            Object(Matching, "Game/PlayerEffect.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerEffect.cpp", cflags=cflags_guarded),
             # Player::Executer, Player::WaitTalkingCommand and their template copies
             # span 0x800A72E4-0x800A82C8 in USA (GUPE8P).
             Object(Matching, "Game/PlayerExecuter.cpp", cflags=cflags_game_cpp),
@@ -1760,7 +1761,7 @@ config.libs = [
             Object(Matching, "Game/EffectLocus.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectRayRW3.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectGlareRW3.cpp", cflags=cflags_effect),
-            Object(Matching, "Game/EffectBlurRW3.cpp", cflags=cflags_effect),
+            Object(Matching, "Game/EffectBlurRW3.cpp", cflags=cflags_effect_guarded),
             Object(Matching, "Game/EffectGlobalLensFlareRW3.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectManagerRW3.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectObjectRW3.cpp", cflags=cflags_effect),
@@ -1769,7 +1770,7 @@ config.libs = [
             Object(Matching, "Game/EffectFullScreenShimmerRW3.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectVolumeShadowRW3.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectScreenColorRW3.cpp", cflags=cflags_effect),
-            Object(Matching, "Game/EffectGlobalParamRW3.cpp", cflags=cflags_effect),
+            Object(Matching, "Game/EffectGlobalParamRW3.cpp", cflags=cflags_effect_guarded),
             Object(Matching, "Game/EffectLocusRW3.cpp", cflags=cflags_effect),
             Object(Matching, "Game/CameraModeMtnViewer.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeStop.cpp", cflags=cflags_game_cpp),
