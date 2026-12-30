@@ -100,11 +100,15 @@ void CNode::SetPattern(int pattern) {
 }
 
 void CNode::GetPattern(int *pattern, int *nextPattern, f32 *blend) const {
-    UnpackPatternBlend(pattern, nextPattern, blend, m_pattern->GetPattern());
+    f32 packed = m_pattern->GetPattern();
+
+    UnpackPatternBlend(pattern, nextPattern, blend, packed);
 }
 
 void CNode::SetPattern(int pattern, int nextPattern, f32 blend) {
-    m_pattern->SetPattern(PackPatternBlend(pattern, nextPattern, blend));
+    f32 packed = PackPatternBlend(pattern, nextPattern, blend);
+
+    m_pattern->SetPattern(packed);
 }
 
 u32 CNode::GetTint() const {
@@ -297,7 +301,7 @@ void CNode::SetScaleY(f32 scaleY) {
 void CNode::AllocExtraMatrices() {
     u32 flags = GetData()->flags;
 
-    GetData()->flags = flags & ~ELEMENT_SCALE_MASK;
+    GetData()->flags &= ~ELEMENT_SCALE_MASK;
     GetScene()->RebuildPalette();
     GetData()->flags = flags;
 

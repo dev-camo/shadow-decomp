@@ -17,7 +17,9 @@ static void ReleasePaletteBlock(unsigned char *block) {
 }
 
 CMotionPalette::CMotionPalette(const Scene *scene, const FontCollection *fonts) {
-    m_data = static_cast<MotionPalette *>(Alloc(GetPaletteSize(scene), __FILE__, 55));
+    u32 size = GetPaletteSize(scene);
+
+    m_data = static_cast<MotionPalette *>(Alloc(size, __FILE__, 55));
     m_ref.Reset(reinterpret_cast<unsigned char *>(m_data),
                 RCPtr<unsigned char>::FunctionRelease(ReleasePaletteBlock));
     InitPalette(m_data, scene, fonts);

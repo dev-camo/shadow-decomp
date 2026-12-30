@@ -90,10 +90,13 @@ int CProject::LoadFile(const char *path) {
 
         GetDirectory(savedDirectory, sizeof(savedDirectory));
 
-        const char *slash = strrchr(path, '/');
-        const char *directoryEnd = slash;
-        if (slash == NULL) {
-            directoryEnd = strrchr(path, '\\');
+        /* The casts choose the overload of strrchr for text that can be changed. With it GC/2.7
+         * tests the first result before the copy to the variable's register, as in the original.
+         * With the overload for const text that takes a second variable, and the North American
+         * Xbox release (0x2B47C0) has a single one. */
+        char *directoryEnd = strrchr(const_cast<char *>(path), '/');
+        if (directoryEnd == NULL) {
+            directoryEnd = strrchr(const_cast<char *>(path), '\\');
         }
         if (directoryEnd != NULL) {
             char *directory = static_cast<char *>(Alloc(strlen(path) + 1, __FILE__, 161));
@@ -171,36 +174,45 @@ int CProject::Load(void *file, u32 size, const char *directory) {
 }
 
 void CProject::Update() {
-    if (GetData() != NULL) {
-        ApplyRemovals();
-        ApplyOrderChanges();
-        OrderMap::iterator scene;
-        for (scene = m_scenesByOrder.begin(); scene != m_scenesByOrder.end(); ++scene) {
-            scene->second->Update();
-        }
+    if (GetData() == NULL) {
+        return;
+    }
+    ApplyRemovals();
+    ApplyOrderChanges();
+
+    OrderMap::iterator scene;
+    for (scene = m_scenesByOrder.begin(); scene != m_scenesByOrder.end(); ++scene) {
+        scene->second->Update();
     }
 }
 
 void CProject::Update(f32 dt) {
-    if (GetData() != NULL) {
-        ApplyRemovals();
-        ApplyOrderChanges();
-        OrderMap::iterator scene;
-        for (scene = m_scenesByOrder.begin(); scene != m_scenesByOrder.end(); ++scene) {
-            scene->second->Update(dt);
-        }
+    if (GetData() == NULL) {
+        return;
+    }
+    ApplyRemovals();
+    ApplyOrderChanges();
+
+    OrderMap::iterator scene;
+    for (scene = m_scenesByOrder.begin(); scene != m_scenesByOrder.end(); ++scene) {
+        scene->second->Update(dt);
     }
 }
 
 void CProject::Draw() {
-    if (GetData() != NULL && m_texList != NULL) {
-        GetRenderState().Enter();
-        OrderMap::iterator scene;
-        for (scene = m_scenesByOrder.begin(); scene != m_scenesByOrder.end(); ++scene) {
-            scene->second->Draw(m_texList);
-        }
-        GetRenderState().Leave();
+    if (GetData() == NULL) {
+        return;
     }
+    if (!m_texList) {
+        return;
+    }
+    GetRenderState().Enter();
+
+    OrderMap::iterator scene;
+    for (scene = m_scenesByOrder.begin(); scene != m_scenesByOrder.end(); ++scene) {
+        scene->second->Draw(m_texList);
+    }
+    GetRenderState().Leave();
 }
 
 RCPtr<CScene> CProject::CreateScene(const char *name, int motion, CSceneCreator *creator) {
@@ -267,7 +279,7 @@ RCPtr<CSceneList> CProject::CreateScenes(const char *name, CSceneCreator *creato
     if (GetData() == NULL) {
         return RCPtr<CSceneList>(NULL);
     }
-    SceneFolder *folder;
+    SceneFolder *folder = NULL;
     if (strchr(name, '/') != NULL) {
         folder = GetFolderByPath(name, GetData());
     } else {
@@ -462,8 +474,8 @@ RCPtr<CScene> CProject::CreateScene(const char *name, CSceneCreator *creator) {
     if (GetData() == NULL) {
         return RCPtr<CScene>(NULL);
     }
+    Scene *data = NULL;
     const char *key = NULL;
-    Scene *data;
     if (strchr(name, '/') != NULL) {
         data = GetSceneByPath(name, GetData(), &key);
     } else {
