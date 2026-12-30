@@ -12,6 +12,7 @@
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
@@ -91,15 +92,15 @@ const char *WormShooterBase::s_name = "WormShooter";
 int WormShooterBase::s_ammo = 6;
 
 const WeaponModelPartDesc s_wormParts[1] = {
-    {-1, -1, 0x2D, -1, 0, 0},
+    {-1, -1, WeaponFile::BKWSPARTSS_DFF, -1, 0, 0},
 };
 
 const WeaponModelDesc s_wormModel = {s_wormParts, 1, 0, 0};
 
 const WeaponModelPartDesc s_weaponParts[3] = {
-    {-1, 0x2328, 0x29, -1, 0, 0},
-    {0x238C, -1, 0x23, -1, 0, 0},
-    {0x238C, -1, 0x24, -1, 0, 0},
+    {-1, 0x2328, WeaponFile::BKWSHOOTER2_DFF, -1, 0, 0},
+    {0x238C, -1, WeaponFile::BKWHOOTER2LIGHTA_DFF, -1, 0, 0},
+    {0x238C, -1, WeaponFile::BKWHOOTER2LIGHTB_DFF, -1, 0, 0},
 };
 
 const int s_weaponNodeIds[3] = {0x2329, 0x2329, 0x232A};
@@ -107,9 +108,9 @@ const int s_weaponNodeIds[3] = {0x2329, 0x2329, 0x232A};
 const WeaponModelDesc s_weaponModel = {s_weaponParts, 3, s_weaponNodeIds, 3};
 
 const WeaponModelPartDesc s_itemParts[3] = {
-    {-1, 0x801, 0x29, -1, 0, 0},
-    {0x238C, -1, 0x23, -1, 0, 0},
-    {0x238C, -1, 0x24, -1, 0, 0},
+    {-1, 0x801, WeaponFile::BKWSHOOTER2_DFF, -1, 0, 0},
+    {0x238C, -1, WeaponFile::BKWHOOTER2LIGHTA_DFF, -1, 0, 0},
+    {0x238C, -1, WeaponFile::BKWHOOTER2LIGHTB_DFF, -1, 0, 0},
 };
 
 const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -120,15 +121,15 @@ const char *WormShooterBase::s_nameWide = "WideWormShooter";
 int WormShooterBase::s_ammoWide = 0x12;
 
 const WeaponModelPartDesc s_wormPartsWide[1] = {
-    {-1, -1, 0x2D, -1, 0, 0},
+    {-1, -1, WeaponFile::BKWSPARTSS_DFF, -1, 0, 0},
 };
 
 const WeaponModelDesc s_wormModelWide = {s_wormPartsWide, 1, 0, 0};
 
 const WeaponModelPartDesc s_weaponPartsWide[3] = {
-    {-1, 0x2328, 0x2A, -1, 0, 0},
-    {0x238C, -1, 0x25, -1, 0, 0},
-    {0x238C, -1, 0x26, -1, 0, 0},
+    {-1, 0x2328, WeaponFile::BKWSHOOTER6_DFF, -1, 0, 0},
+    {0x238C, -1, WeaponFile::BKWHOOTER6LIGHTA_DFF, -1, 0, 0},
+    {0x238C, -1, WeaponFile::BKWHOOTER6LIGHTB_DFF, -1, 0, 0},
 };
 
 const int s_weaponNodeIdsWide[7] = {0x2329, 0x2329, 0x232A, 0x232B, 0x232C, 0x232D, 0x232E};
@@ -136,9 +137,9 @@ const int s_weaponNodeIdsWide[7] = {0x2329, 0x2329, 0x232A, 0x232B, 0x232C, 0x23
 const WeaponModelDesc s_weaponModelWide = {s_weaponPartsWide, 3, s_weaponNodeIdsWide, 7};
 
 const WeaponModelPartDesc s_itemPartsWide[3] = {
-    {-1, 0x801, 0x2A, -1, 0, 0},
-    {0x238C, -1, 0x25, -1, 0, 0},
-    {0x238C, -1, 0x26, -1, 0, 0},
+    {-1, 0x801, WeaponFile::BKWSHOOTER6_DFF, -1, 0, 0},
+    {0x238C, -1, WeaponFile::BKWHOOTER6LIGHTA_DFF, -1, 0, 0},
+    {0x238C, -1, WeaponFile::BKWHOOTER6LIGHTB_DFF, -1, 0, 0},
 };
 
 const int s_itemNodeIdsWide[2] = {0x2328, 0x801};
@@ -149,15 +150,15 @@ const char *WormShooterBase::s_nameBig = "BigWormShooter";
 int WormShooterBase::s_ammoBig = 8;
 
 const WeaponModelPartDesc s_wormPartsBig[1] = {
-    {-1, -1, 0x2C, -1, 0, 0},
+    {-1, -1, WeaponFile::BKWSPARTSL_DFF, -1, 0, 0},
 };
 
 const WeaponModelDesc s_wormModelBig = {s_wormPartsBig, 1, 0, 0};
 
 const WeaponModelPartDesc s_weaponPartsBig[3] = {
-    {-1, 0x2328, 0x2B, -1, 0, 0},
-    {0x238C, -1, 0x27, -1, 0, 0},
-    {0x238C, -1, 0x28, -1, 0, 0},
+    {-1, 0x2328, WeaponFile::BKWSHOOTERB_DFF, -1, 0, 0},
+    {0x238C, -1, WeaponFile::BKWHOOTERBLIGHTA_DFF, -1, 0, 0},
+    {0x238C, -1, WeaponFile::BKWHOOTERBLIGHTB_DFF, -1, 0, 0},
 };
 
 const int s_weaponNodeIdsBig[3] = {0x2329, 0x2329, 0x232A};
@@ -165,9 +166,9 @@ const int s_weaponNodeIdsBig[3] = {0x2329, 0x2329, 0x232A};
 const WeaponModelDesc s_weaponModelBig = {s_weaponPartsBig, 3, s_weaponNodeIdsBig, 3};
 
 const WeaponModelPartDesc s_itemPartsBig[3] = {
-    {-1, 0x801, 0x2B, -1, 0, 0},
-    {0x238C, -1, 0x27, -1, 0, 0},
-    {0x238C, -1, 0x28, -1, 0, 0},
+    {-1, 0x801, WeaponFile::BKWSHOOTERB_DFF, -1, 0, 0},
+    {0x238C, -1, WeaponFile::BKWHOOTERBLIGHTA_DFF, -1, 0, 0},
+    {0x238C, -1, WeaponFile::BKWHOOTERBLIGHTB_DFF, -1, 0, 0},
 };
 
 const int s_itemNodeIdsBig[2] = {0x2328, 0x801};
@@ -251,10 +252,10 @@ void WormShooterBase::PlayShotSound(Weapon::Kind::Id kind, const Matrix34 *matri
 
 void WormShooterBase::Initialize() {
     printf("%s::Initialize\n", s_name);
-    RequestResourceByIndex(0x23, REQUEST_FILE);
-    RequestResourceByIndex(0x24, REQUEST_FILE);
-    RequestResourceByIndex(0x29, REQUEST_FILE);
-    RequestResourceByIndex(0x2D, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKWHOOTER2LIGHTA_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKWHOOTER2LIGHTB_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKWSHOOTER2_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKWSPARTSS_DFF, REQUEST_FILE);
     Weapon::Bullet::Initialize(Weapon::Kind::WormShooter);
     Weapon::SetAvailable(Weapon::Kind::WormShooter);
 }
@@ -279,10 +280,10 @@ void WormShooterBase::PlayShotSoundAt(const Matrix34 *matrix) {
 
 void WormShooterBase::InitializeWide() {
     printf("%s::Initialize\n", s_nameWide);
-    RequestResourceByIndex(0x25, REQUEST_FILE);
-    RequestResourceByIndex(0x26, REQUEST_FILE);
-    RequestResourceByIndex(0x2A, REQUEST_FILE);
-    RequestResourceByIndex(0x2D, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKWHOOTER6LIGHTA_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKWHOOTER6LIGHTB_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKWSHOOTER6_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKWSPARTSS_DFF, REQUEST_FILE);
     Weapon::Bullet::Initialize(Weapon::Kind::WideWormShooter);
     Weapon::SetAvailable(Weapon::Kind::WideWormShooter);
 }
@@ -307,10 +308,10 @@ void WormShooterBase::PlayShotSoundAtWide(const Matrix34 *matrix) {
 
 void WormShooterBase::InitializeBig() {
     printf("%s::Initialize\n", s_nameBig);
-    RequestResourceByIndex(0x27, REQUEST_FILE);
-    RequestResourceByIndex(0x28, REQUEST_FILE);
-    RequestResourceByIndex(0x2B, REQUEST_FILE);
-    RequestResourceByIndex(0x2C, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKWHOOTERBLIGHTA_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKWHOOTERBLIGHTB_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKWSHOOTERB_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKWSPARTSL_DFF, REQUEST_FILE);
     Weapon::Bullet::Initialize(Weapon::Kind::BigWormShooter);
     Weapon::SetAvailable(Weapon::Kind::BigWormShooter);
 }

@@ -8,6 +8,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/VariableEditor.h"
 #include "Game/WeaponGunBase.h"
@@ -47,13 +48,13 @@ CHECK_SIZEOF(Weapon::RingShot, 0x3C);
 const char *RingShot::s_name = "RingShot";
 
 static const WeaponModelMotionDesc s_ringShotMotions[1] = {
-    {0x6A, 0, 0},
+    {WeaponFile::BKGUN02CORE_ANM_MTN, 0, 0},
 };
 
 static const WeaponModelPartDesc s_weaponParts[3] = {
-    {-1, 0x2328, 0x10, -1, 0, 0},
-    {0x251C, -1, 0x11, 0x5B, s_ringShotMotions, 1},
-    {0x251C, -1, 0x12, -1, 0, 0},
+    {-1, 0x2328, WeaponFile::BKGUN02_DFF, -1, 0, 0},
+    {0x251C, -1, WeaponFile::BKGUN02CORE_DFF, WeaponFile::BKGUN02CORE_BON, s_ringShotMotions, 1},
+    {0x251C, -1, WeaponFile::BKGUN02LIGHT_DFF, -1, 0, 0},
 };
 
 static const int s_weaponNodeIds[1] = {0x2329};
@@ -61,9 +62,9 @@ static const int s_weaponNodeIds[1] = {0x2329};
 static const WeaponModelDesc s_weaponModel = {s_weaponParts, 3, s_weaponNodeIds, 1};
 
 static const WeaponModelPartDesc s_itemParts[3] = {
-    {-1, 0x2328, 0x10, -1, 0, 0},
-    {0x251C, -1, 0x11, 0x5B, s_ringShotMotions, 1},
-    {0x251C, -1, 0x12, -1, 0, 0},
+    {-1, 0x2328, WeaponFile::BKGUN02_DFF, -1, 0, 0},
+    {0x251C, -1, WeaponFile::BKGUN02CORE_DFF, WeaponFile::BKGUN02CORE_BON, s_ringShotMotions, 1},
+    {0x251C, -1, WeaponFile::BKGUN02LIGHT_DFF, -1, 0, 0},
 };
 
 static const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -117,11 +118,11 @@ void RingShot::PlayShotEffects() {
 
 void RingShot::Initialize() {
     printf("%s::Initialize\n", s_name);
-    RequestResourceByIndex(0x10, REQUEST_FILE);
-    RequestResourceByIndex(0x11, REQUEST_FILE);
-    RequestResourceByIndex(0x12, REQUEST_FILE);
-    RequestResourceByIndex(0x5B, REQUEST_FILE);
-    RequestResourceByIndex(0x6A, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKGUN02_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKGUN02CORE_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKGUN02LIGHT_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKGUN02CORE_BON, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKGUN02CORE_ANM_MTN, REQUEST_FILE);
     Bullet::Initialize(Kind::RingShot);
     SetAvailable(Kind::RingShot);
 }

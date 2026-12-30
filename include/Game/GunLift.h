@@ -74,10 +74,10 @@ class GunLift : public TVehicleBase {
     virtual void GetSeatTransform(Vector3 *position, Angle3 *rotation);
     /* Clears the angles, the speed, the shot timer and the lift flags, passes 1.0f to SetHealth,
      * builds the character infos and models of the three parts (the turret model is attached to the
-     * vehicle itself (GetSelf), not to m_turretInfo), passes the collision resource 0x79 to
-     * CreateRideColli, gives the turret's and the gun's attack objects OnDamage and sets their
-     * m_damageEnabled to false (each only when its attack object locks), creates the lift's and the
-     * turret's particle controls and m_camera with OnCameraUpdate. */
+     * vehicle itself (GetSelf), not to m_turretInfo), passes the collision data of
+     * A20504GUNLIFT_RIDE.CCL to CreateRideColli, gives the turret's and the gun's attack objects
+     * OnDamage and sets their m_damageEnabled to false (each only when its attack object locks),
+     * creates the lift's and the turret's particle controls and m_camera with OnCameraUpdate. */
     virtual void OnStart();
     /* An AccelerateInputCommand turns the turret and tilts the gun, which is kept between -10 and
      * 60 degrees. A ControlVehicleCommand changes the lift flags (see m_liftFlags), or calls

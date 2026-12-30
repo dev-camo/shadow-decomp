@@ -8,6 +8,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/Weapon.h"
@@ -47,11 +48,11 @@ const char *HandGun::s_name = "HandGun";
 
 static const WeaponModelMotionDesc s_handGunMotions[2] = {
     {-1, 0, 0},
-    {0x74, 0, 0},
+    {WeaponFile::GUNGUN00_SHOT_MTN, 0, 0},
 };
 
 static const WeaponModelPartDesc s_weaponParts[1] = {
-    {-1, 0x2328, 0x39, 0x63, s_handGunMotions, 2},
+    {-1, 0x2328, WeaponFile::GUNGUN00_DFF, WeaponFile::GUNGUN00_BON, s_handGunMotions, 2},
 };
 
 static const int s_weaponNodeIds[2] = {0x2329, 0x2332};
@@ -59,7 +60,7 @@ static const int s_weaponNodeIds[2] = {0x2329, 0x2332};
 static const WeaponModelDesc s_weaponModel = {s_weaponParts, 1, s_weaponNodeIds, 2};
 
 static const WeaponModelPartDesc s_itemParts[1] = {
-    {-1, 0x801, 0x39, -1, 0, 0},
+    {-1, 0x801, WeaponFile::GUNGUN00_DFF, -1, 0, 0},
 };
 
 static const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -74,9 +75,9 @@ inline HandGun::HandGun(const boost::weak_ptr<CharInfo> &owner)
 
 void HandGun::Initialize() {
     printf("%s::Initialize\n", s_name);
-    RequestResourceByIndex(0x39, REQUEST_FILE);
-    RequestResourceByIndex(0x63, REQUEST_FILE);
-    RequestResourceByIndex(0x74, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::GUNGUN00_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::GUNGUN00_BON, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::GUNGUN00_SHOT_MTN, REQUEST_FILE);
     Bullet::Initialize(Kind::HandGun);
     SetAvailable(Kind::HandGun);
 }

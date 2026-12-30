@@ -9,6 +9,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/Weapon.h"
@@ -55,7 +56,7 @@ CHECK_SIZEOF(Weapon::AntiAircraftRifle, 0x3C);
 const char *AntiAircraftRifle::s_name = "AntiAircraftRifle";
 
 static const WeaponModelPartDesc s_weaponParts[1] = {
-    {-1, 0x2328, 0x3C, -1, 0, 0},
+    {-1, 0x2328, WeaponFile::GUNGUN03_DFF, -1, 0, 0},
 };
 
 static const int s_weaponNodeIds[2] = {0x2329, 0x2332};
@@ -63,7 +64,7 @@ static const int s_weaponNodeIds[2] = {0x2329, 0x2332};
 static const WeaponModelDesc s_weaponModel = {s_weaponParts, 1, s_weaponNodeIds, 2};
 
 static const WeaponModelPartDesc s_itemParts[1] = {
-    {-1, 0x801, 0x3C, -1, 0, 0},
+    {-1, 0x801, WeaponFile::GUNGUN03_DFF, -1, 0, 0},
 };
 
 static const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -118,7 +119,7 @@ void AntiAircraftRifle::PlayShotEffects(const Matrix34 *matrix,
 
 void AntiAircraftRifle::Initialize() {
     printf("%s::Initialize\n", s_name);
-    RequestResourceByIndex(0x3C, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::GUNGUN03_DFF, REQUEST_FILE);
     Bullet::Initialize(Kind::AntiAircraftRifle);
     SetAvailable(Kind::AntiAircraftRifle);
 }

@@ -7,6 +7,7 @@
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
@@ -45,13 +46,13 @@ CHECK_SIZEOF(Reflector, 0x48);
 const char *Reflector::s_name = "Reflector";
 
 const WeaponModelMotionDesc s_motions[1] = {
-    {0x6B, 0, 0},
+    {WeaponFile::BKREFRACTORPUMP_ANM_MTN, 0, 0},
 };
 
 const WeaponModelPartDesc s_weaponParts[3] = {
-    {-1, 0x2328, 0x14, -1, 0, 0},
-    {0x238C, -1, 0x15, -1, 0, 0},
-    {0x251C, -1, 0x16, 0x5C, s_motions, 1},
+    {-1, 0x2328, WeaponFile::BKREFRACTOR_DFF, -1, 0, 0},
+    {0x238C, -1, WeaponFile::BKREFRACTORGLARE_DFF, -1, 0, 0},
+    {0x251C, -1, WeaponFile::BKREFRACTORPUMP_DFF, WeaponFile::BKREFRACTORPUMP_BON, s_motions, 1},
 };
 
 const int s_weaponNodeIds[1] = {0x2329};
@@ -59,9 +60,9 @@ const int s_weaponNodeIds[1] = {0x2329};
 const WeaponModelDesc s_weaponModel = {s_weaponParts, 3, s_weaponNodeIds, 1};
 
 const WeaponModelPartDesc s_itemParts[3] = {
-    {-1, 0x801, 0x14, -1, 0, 0},
-    {0x238C, -1, 0x15, -1, 0, 0},
-    {0x251C, -1, 0x16, 0x5C, s_motions, 1},
+    {-1, 0x801, WeaponFile::BKREFRACTOR_DFF, -1, 0, 0},
+    {0x238C, -1, WeaponFile::BKREFRACTORGLARE_DFF, -1, 0, 0},
+    {0x251C, -1, WeaponFile::BKREFRACTORPUMP_DFF, WeaponFile::BKREFRACTORPUMP_BON, s_motions, 1},
 };
 
 const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -119,11 +120,11 @@ void Reflector::PlayShotEffects() {
 
 void Reflector::Initialize() {
     std::printf("%s::Initialize\n", s_name);
-    RequestResourceByIndex(0x5C, REQUEST_FILE);
-    RequestResourceByIndex(0x14, REQUEST_FILE);
-    RequestResourceByIndex(0x15, REQUEST_FILE);
-    RequestResourceByIndex(0x16, REQUEST_FILE);
-    RequestResourceByIndex(0x6B, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKREFRACTORPUMP_BON, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKREFRACTOR_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKREFRACTORGLARE_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKREFRACTORPUMP_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKREFRACTORPUMP_ANM_MTN, REQUEST_FILE);
     Weapon::Bullet::Initialize(Weapon::Kind::Reflector);
     Weapon::SetAvailable(Weapon::Kind::Reflector);
 }

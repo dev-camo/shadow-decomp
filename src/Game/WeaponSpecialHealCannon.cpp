@@ -7,6 +7,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponCannonBase.h"
 #include "Game/Weapon.h"
@@ -48,9 +49,9 @@ CHECK_SIZEOF(HealCannon, 0x3C);
 
 /* The model descriptions of the weapon and of its item; both weapon kinds use them. */
 const WeaponModelPartDesc s_weaponParts[3] = {
-    {-1, 0x2328, 0x48, -1, 0, 0},
-    {0x2328, -1, 0x4A, -1, 0, 0},
-    {0x2328, -1, 0x49, -1, 0, 0},
+    {-1, 0x2328, WeaponFile::SPCLHEALGUN_DFF, -1, 0, 0},
+    {0x2328, -1, WeaponFile::SPCLHEALGUN_UNIT_DFF, -1, 0, 0},
+    {0x2328, -1, WeaponFile::SPCLHEALGUN_GLASS_DFF, -1, 0, 0},
 };
 
 const int s_weaponNodeIds[1] = {0x2329};
@@ -58,9 +59,9 @@ const int s_weaponNodeIds[1] = {0x2329};
 const WeaponModelDesc s_weaponModel = {s_weaponParts, 3, s_weaponNodeIds, 1};
 
 const WeaponModelPartDesc s_itemParts[3] = {
-    {-1, 0x801, 0x48, -1, 0, 0},
-    {0x2328, -1, 0x4A, -1, 0, 0},
-    {0x2328, -1, 0x49, -1, 0, 0},
+    {-1, 0x801, WeaponFile::SPCLHEALGUN_DFF, -1, 0, 0},
+    {0x2328, -1, WeaponFile::SPCLHEALGUN_UNIT_DFF, -1, 0, 0},
+    {0x2328, -1, WeaponFile::SPCLHEALGUN_GLASS_DFF, -1, 0, 0},
 };
 
 const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -93,9 +94,9 @@ namespace WeaponSpecialHealCannon {
  * this is the heal cannon's load hook is inferred from Weapon::HeavyShot::Initialize, which also
  * makes these calls. WeaponSpecial::Initialize calls it. */
 void Initialize() {
-    RequestResourceByIndex(0x48, REQUEST_FILE);
-    RequestResourceByIndex(0x49, REQUEST_FILE);
-    RequestResourceByIndex(0x4A, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::SPCLHEALGUN_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::SPCLHEALGUN_GLASS_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::SPCLHEALGUN_UNIT_DFF, REQUEST_FILE);
     Weapon::SetAvailable(Weapon::Kind::HealCannon01);
     Weapon::SetAvailable(Weapon::Kind::HealCannon02);
 }

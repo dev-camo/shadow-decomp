@@ -8,6 +8,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponCannonBase.h"
 #include "Game/Weapon.h"
@@ -42,11 +43,11 @@ const char *TankCannon::s_name = "TankCannon";
 
 static const WeaponModelMotionDesc s_tankCannonMotions[2] = {
     {-1, 0, 0},
-    {0x73, 0, 0},
+    {WeaponFile::GUNCANNON02_ANM_SHOT_MTN, 0, 0},
 };
 
 static const WeaponModelPartDesc s_weaponParts[1] = {
-    {-1, 0x2328, 0x38, 0x62, s_tankCannonMotions, 2},
+    {-1, 0x2328, WeaponFile::GUNCANNON02_DFF, WeaponFile::GUNCANNON02_BON, s_tankCannonMotions, 2},
 };
 
 static const int s_weaponNodeIds[1] = {0x2329};
@@ -54,7 +55,7 @@ static const int s_weaponNodeIds[1] = {0x2329};
 static const WeaponModelDesc s_weaponModel = {s_weaponParts, 1, s_weaponNodeIds, 1};
 
 static const WeaponModelPartDesc s_itemParts[1] = {
-    {-1, 0x801, 0x38, -1, 0, 0},
+    {-1, 0x801, WeaponFile::GUNCANNON02_DFF, -1, 0, 0},
 };
 
 static const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -76,9 +77,9 @@ void TankCannon::PlayShotEffects() {
 
 void TankCannon::Initialize() {
     printf("%s::Initialize\n", s_name);
-    RequestResourceByIndex(0x38, REQUEST_FILE);
-    RequestResourceByIndex(0x62, REQUEST_FILE);
-    RequestResourceByIndex(0x73, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::GUNCANNON02_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::GUNCANNON02_BON, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::GUNCANNON02_ANM_SHOT_MTN, REQUEST_FILE);
     Bullet::Initialize(Kind::TankCannon);
     SetAvailable(Kind::TankCannon);
 }

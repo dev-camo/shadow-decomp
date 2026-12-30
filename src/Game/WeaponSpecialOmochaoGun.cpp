@@ -8,6 +8,7 @@
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
@@ -53,7 +54,7 @@ class OmochaoGun : public Weapon::WeaponLaserBase {
 CHECK_SIZEOF(OmochaoGun, 0x54);
 
 const WeaponModelPartDesc s_weaponParts[1] = {
-    {-1, 0x2328, 0x4F, -1, 0, 0},
+    {-1, 0x2328, WeaponFile::SPCLOMOCHAOGUN_DFF, -1, 0, 0},
 };
 
 const int s_weaponNodeIds[1] = {0x2329};
@@ -61,7 +62,7 @@ const int s_weaponNodeIds[1] = {0x2329};
 const WeaponModelDesc s_weaponModel = {s_weaponParts, 1, s_weaponNodeIds, 1};
 
 const WeaponModelPartDesc s_itemParts[1] = {
-    {-1, 0x801, 0x4F, -1, 0, 0},
+    {-1, 0x801, WeaponFile::SPCLOMOCHAOGUN_DFF, -1, 0, 0},
 };
 
 const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -167,7 +168,7 @@ void OmochaoGun::PlayShotSound() {
 namespace WeaponSpecialOmochaoGun {
 
 void Initialize() {
-    RequestResourceByIndex(0x4F, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::SPCLOMOCHAOGUN_DFF, REQUEST_FILE);
     Weapon::Bullet::Initialize(Weapon::Kind::OmochaoGun01);
     Weapon::Bullet::Initialize(Weapon::Kind::OmochaoGun02);
     Weapon::SetAvailable(Weapon::Kind::OmochaoGun01);

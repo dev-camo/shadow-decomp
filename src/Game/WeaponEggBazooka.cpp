@@ -9,6 +9,7 @@
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponCannonBase.h"
 #include "Game/Weapon.h"
@@ -40,8 +41,8 @@ CHECK_SIZEOF(Weapon::EggBazooka, 0x3C);
 const char *EggBazooka::s_name = "EggBazooka";
 
 static const WeaponModelPartDesc s_weaponParts[2] = {
-    {-1, 0x2328, 0x30, -1, 0, 0},
-    {0x233C, -1, 0x31, -1, 0, 0},
+    {-1, 0x2328, WeaponFile::EGGCANNON01_DFF, -1, 0, 0},
+    {0x233C, -1, WeaponFile::EGGCANNON01LIGHT_DFF, -1, 0, 0},
 };
 
 static const int s_weaponNodeIds[2] = {0x2329, 0x2332};
@@ -49,8 +50,8 @@ static const int s_weaponNodeIds[2] = {0x2329, 0x2332};
 static const WeaponModelDesc s_weaponModel = {s_weaponParts, 2, s_weaponNodeIds, 2};
 
 static const WeaponModelPartDesc s_itemParts[2] = {
-    {-1, 0x801, 0x30, -1, 0, 0},
-    {0x233C, -1, 0x31, -1, 0, 0},
+    {-1, 0x801, WeaponFile::EGGCANNON01_DFF, -1, 0, 0},
+    {0x233C, -1, WeaponFile::EGGCANNON01LIGHT_DFF, -1, 0, 0},
 };
 
 static const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -74,8 +75,8 @@ void EggBazooka::PlayShotEffects() {
 
 void EggBazooka::Initialize() {
     printf("%s::Initialize\n", s_name);
-    RequestResourceByIndex(0x30, REQUEST_FILE);
-    RequestResourceByIndex(0x31, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::EGGCANNON01_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::EGGCANNON01LIGHT_DFF, REQUEST_FILE);
     Bullet::Initialize(Kind::EggBazooka);
     SetAvailable(Kind::EggBazooka);
 }

@@ -18,6 +18,7 @@
 #include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
@@ -69,22 +70,22 @@ const char *VacuumPod::s_name = "VacuumPod";
 static const float s_vacuumRadius = MetersToUnits(20.0f);
 
 static const WeaponModelMotionDesc s_motions1[3] = {
-    {0x71, 0, 0},
-    {0x70, 0, 0},
-    {0x72, 0, 2},
+    {WeaponFile::BKVP00_ANM_USUAL_MTN, 0, 0},
+    {WeaponFile::BKVP00_ANM_SHOT_MTN, 0, 0},
+    {WeaponFile::BKVP00_ANM_VACUUM_MTN, 0, 2},
 };
 
 static const WeaponModelMotionDesc s_motions2[3] = {
-    {0x6F, 0, 0},
-    {0x6F, 0, 0},
-    {0x6F, 0, 0},
+    {WeaponFile::BKVP00CORE_ANM_PUMP_MTN, 0, 0},
+    {WeaponFile::BKVP00CORE_ANM_PUMP_MTN, 0, 0},
+    {WeaponFile::BKVP00CORE_ANM_PUMP_MTN, 0, 0},
 };
 
 static const WeaponModelPartDesc s_weaponParts[4] = {
-    {-1, 0x2328, 0x1F, 0x60, s_motions1, 3},
-    {0x251C, -1, 0x20, 0x61, s_motions2, 3},
-    {0x26AC, -1, 0x22, -1, 0, 0},
-    {0x2649, -1, 0x21, -1, 0, 0},
+    {-1, 0x2328, WeaponFile::BKVP00_DFF, WeaponFile::BKVP00_BON, s_motions1, 3},
+    {0x251C, -1, WeaponFile::BKVP00CORE_DFF, WeaponFile::BKVP00CORE_BON, s_motions2, 3},
+    {0x26AC, -1, WeaponFile::BKVP00LIGHT_DFF, -1, 0, 0},
+    {0x2649, -1, WeaponFile::BKVP00COVERMDLB_DFF, -1, 0, 0},
 };
 
 static const int s_weaponNodeIds[1] = {0x2329};
@@ -92,10 +93,10 @@ static const int s_weaponNodeIds[1] = {0x2329};
 static const WeaponModelDesc s_weaponModel = {s_weaponParts, 4, s_weaponNodeIds, 1};
 
 static const WeaponModelPartDesc s_itemParts[4] = {
-    {-1, 0x801, 0x1F, 0x60, s_motions1, 3},
-    {0x251C, -1, 0x20, 0x61, s_motions2, 3},
-    {0x26AC, -1, 0x22, -1, 0, 0},
-    {0x2649, -1, 0x21, -1, 0, 0},
+    {-1, 0x801, WeaponFile::BKVP00_DFF, WeaponFile::BKVP00_BON, s_motions1, 3},
+    {0x251C, -1, WeaponFile::BKVP00CORE_DFF, WeaponFile::BKVP00CORE_BON, s_motions2, 3},
+    {0x26AC, -1, WeaponFile::BKVP00LIGHT_DFF, -1, 0, 0},
+    {0x2649, -1, WeaponFile::BKVP00COVERMDLB_DFF, -1, 0, 0},
 };
 
 static const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -240,16 +241,16 @@ void VacuumPod::PlayShootEffects() {
 
 void VacuumPod::Initialize() {
     std::printf("%s::Initialize\n", s_name);
-    RequestResourceByIndex(0x60, REQUEST_FILE);
-    RequestResourceByIndex(0x61, REQUEST_FILE);
-    RequestResourceByIndex(0x1F, REQUEST_FILE);
-    RequestResourceByIndex(0x20, REQUEST_FILE);
-    RequestResourceByIndex(0x22, REQUEST_FILE);
-    RequestResourceByIndex(0x21, REQUEST_FILE);
-    RequestResourceByIndex(0x70, REQUEST_FILE);
-    RequestResourceByIndex(0x71, REQUEST_FILE);
-    RequestResourceByIndex(0x72, REQUEST_FILE);
-    RequestResourceByIndex(0x6F, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKVP00_BON, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKVP00CORE_BON, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKVP00_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKVP00CORE_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKVP00LIGHT_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKVP00COVERMDLB_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKVP00_ANM_SHOT_MTN, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKVP00_ANM_USUAL_MTN, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKVP00_ANM_VACUUM_MTN, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKVP00CORE_ANM_PUMP_MTN, REQUEST_FILE);
     SetAvailable(Kind::VacuumPod);
 }
 

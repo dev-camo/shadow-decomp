@@ -12,6 +12,7 @@
 #include "Game/CameraScreen.h"
 #include "Game/CameraScreenManager.h"
 #include "Game/TaskManager.h"
+#include "Game/WeaponFile.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -26,7 +27,7 @@ namespace Weapon {
 
 /* Implementation of Weapon::LockonMark (name from the RTTI of the draw callback's binder). The
  * constructor leaves m_position and m_scale unset; the first UpdateFadeIn sets them. OnDraw uses
- * both textures without a test, so the resource 0x56 of the weapons must be loaded. */
+ * both textures without a test, so WeaponFile::WEAPONRESOURCE_TXD must be loaded. */
 class LockonMarkImpl {
   public:
     /* The values of m_state. */
@@ -67,8 +68,8 @@ LockonMarkImpl::LockonMarkImpl(const boost::weak_ptr<Target> &target)
     m_alpha = 0.0f;
     m_state = STATE_FADE_IN;
     m_referencePos = g_zeroVector;
-    RwTexDictionary *dict =
-        static_cast<RwTexDictionary *>(ResourceManager::Instance()->GetData(RESOURCE_WEAPON, 0x56));
+    RwTexDictionary *dict = static_cast<RwTexDictionary *>(
+        ResourceManager::Instance()->GetData(RESOURCE_WEAPON, WeaponFile::WEAPONRESOURCE_TXD));
     if (dict != NULL) {
         m_texture0 = RwTexDictionaryFindNamedTexture(dict, "am_tgt0");
         m_texture1 = RwTexDictionaryFindNamedTexture(dict, "am_tgt1");

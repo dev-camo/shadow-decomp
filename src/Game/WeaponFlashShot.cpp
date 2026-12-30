@@ -8,6 +8,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/Weapon.h"
@@ -46,13 +47,13 @@ CHECK_SIZEOF(Weapon::FlashShot, 0x3C);
 const char *FlashShot::s_name = "FlashShot";
 
 static const WeaponModelMotionDesc s_motions[1] = {
-    {0x69, 0, 0},
+    {WeaponFile::BKGUN01CORE_ANM_MTN, 0, 0},
 };
 
 static const WeaponModelPartDesc s_weaponParts[3] = {
-    {-1, 0x2328, 0xD, -1, 0, 0},
-    {0x251C, -1, 0xE, 0x5A, s_motions, 1},
-    {0x251C, -1, 0xF, -1, 0, 0},
+    {-1, 0x2328, WeaponFile::BKGUN01_DFF, -1, 0, 0},
+    {0x251C, -1, WeaponFile::BKGUN01CORE_DFF, WeaponFile::BKGUN01CORE_BON, s_motions, 1},
+    {0x251C, -1, WeaponFile::BKGUN01LIGHT_DFF, -1, 0, 0},
 };
 
 static const int s_weaponNodeIds[1] = {0x2329};
@@ -60,9 +61,9 @@ static const int s_weaponNodeIds[1] = {0x2329};
 static const WeaponModelDesc s_weaponModel = {s_weaponParts, 3, s_weaponNodeIds, 1};
 
 static const WeaponModelPartDesc s_itemParts[3] = {
-    {-1, 0x801, 0xD, -1, 0, 0},
-    {0x251C, -1, 0xE, 0x5A, s_motions, 1},
-    {0x251C, -1, 0xF, -1, 0, 0},
+    {-1, 0x801, WeaponFile::BKGUN01_DFF, -1, 0, 0},
+    {0x251C, -1, WeaponFile::BKGUN01CORE_DFF, WeaponFile::BKGUN01CORE_BON, s_motions, 1},
+    {0x251C, -1, WeaponFile::BKGUN01LIGHT_DFF, -1, 0, 0},
 };
 
 static const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -117,11 +118,11 @@ void FlashShot::PlayShotEffects() {
 
 void FlashShot::Initialize() {
     printf("%s::Initialize\n", s_name);
-    RequestResourceByIndex(0xD, REQUEST_FILE);
-    RequestResourceByIndex(0xE, REQUEST_FILE);
-    RequestResourceByIndex(0xF, REQUEST_FILE);
-    RequestResourceByIndex(0x5A, REQUEST_FILE);
-    RequestResourceByIndex(0x69, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKGUN01_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKGUN01CORE_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKGUN01LIGHT_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKGUN01CORE_BON, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKGUN01CORE_ANM_MTN, REQUEST_FILE);
     Bullet::Initialize(Kind::FlashShot);
     SetAvailable(Kind::FlashShot);
 }

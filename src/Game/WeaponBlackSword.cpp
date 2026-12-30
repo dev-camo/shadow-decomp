@@ -10,6 +10,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Task.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
@@ -71,8 +72,8 @@ CHECK_SIZEOF(Weapon::BlackSword, 0xB0);
 const char *BlackSword::s_name = "BlackSword";
 
 static const WeaponModelPartDesc s_weaponParts[2] = {
-    {-1, 0x2328, 0x1A, -1, 0, 0},
-    {0x233C, -1, 0x1B, -1, 0, 0},
+    {-1, 0x2328, WeaponFile::BKSWORD00_DFF, -1, 0, 0},
+    {0x233C, -1, WeaponFile::BKSWORD00EFF_DFF, -1, 0, 0},
 };
 
 static const int s_weaponNodeIds[2] = {0x233C, 0x233D};
@@ -80,8 +81,8 @@ static const int s_weaponNodeIds[2] = {0x233C, 0x233D};
 static const WeaponModelDesc s_weaponModel = {s_weaponParts, 2, s_weaponNodeIds, 2};
 
 static const WeaponModelPartDesc s_itemParts[2] = {
-    {-1, 0x801, 0x1A, -1, 0, 0},
-    {0x233C, -1, 0x1B, -1, 0, 0},
+    {-1, 0x801, WeaponFile::BKSWORD00_DFF, -1, 0, 0},
+    {0x233C, -1, WeaponFile::BKSWORD00EFF_DFF, -1, 0, 0},
 };
 
 static const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -90,9 +91,9 @@ static const WeaponModelDesc s_itemModel = {s_itemParts, 2, s_itemNodeIds, 2};
 
 void BlackSword::Initialize() {
     printf("%s::Initialize\n", s_name);
-    RequestResourceByIndex(0x1A, REQUEST_FILE);
-    RequestResourceByIndex(0x2, REQUEST_FILE);
-    RequestResourceByIndex(0x1B, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKSWORD00_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKSWORD00EFF_UVA, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKSWORD00EFF_DFF, REQUEST_FILE);
     SetAvailable(Kind::BlackSword);
 }
 

@@ -8,6 +8,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/Weapon.h"
@@ -46,12 +47,12 @@ CHECK_SIZEOF(Weapon::LightShot, 0x3C);
 const char *LightShot::s_name = "LightShot";
 
 static const WeaponModelMotionDesc s_motions[1] = {
-    {0x68, 0, 0},
+    {WeaponFile::BKGUN00CORE_ANM_MTN, 0, 0},
 };
 
 static const WeaponModelPartDesc s_weaponParts[2] = {
-    {-1, 0x2328, 0xB, -1, 0, 0},
-    {0x251C, -1, 0xC, 0x59, s_motions, 1},
+    {-1, 0x2328, WeaponFile::BKGUN00_DFF, -1, 0, 0},
+    {0x251C, -1, WeaponFile::BKGUN00CORE_DFF, WeaponFile::BKGUN00CORE_BON, s_motions, 1},
 };
 
 static const int s_weaponNodeIds[1] = {0x2329};
@@ -59,8 +60,8 @@ static const int s_weaponNodeIds[1] = {0x2329};
 static const WeaponModelDesc s_weaponModel = {s_weaponParts, 2, s_weaponNodeIds, 1};
 
 static const WeaponModelPartDesc s_itemParts[2] = {
-    {-1, 0x801, 0xB, -1, 0, 0},
-    {0x251C, -1, 0xC, 0x59, s_motions, 1},
+    {-1, 0x801, WeaponFile::BKGUN00_DFF, -1, 0, 0},
+    {0x251C, -1, WeaponFile::BKGUN00CORE_DFF, WeaponFile::BKGUN00CORE_BON, s_motions, 1},
 };
 
 static const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -115,10 +116,10 @@ void LightShot::PlayShotEffects() {
 
 void LightShot::Initialize() {
     printf("%s::Initialize\n", s_name);
-    RequestResourceByIndex(0xB, REQUEST_FILE);
-    RequestResourceByIndex(0xC, REQUEST_FILE);
-    RequestResourceByIndex(0x59, REQUEST_FILE);
-    RequestResourceByIndex(0x68, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKGUN00_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKGUN00CORE_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKGUN00CORE_BON, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKGUN00CORE_ANM_MTN, REQUEST_FILE);
     Bullet::Initialize(Kind::LightShot);
     SetAvailable(Kind::LightShot);
 }

@@ -6,6 +6,7 @@
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
@@ -46,8 +47,8 @@ CHECK_SIZEOF(SatelliteLaser, 0x3C);
 float SatelliteLaser::s_fireInterval = 0.25f;
 
 const WeaponModelPartDesc s_weaponParts[2] = {
-    {-1, 0x2328, 0x4D, -1, 0, 0},
-    {0x233C, -1, 0x4E, -1, 0, 0},
+    {-1, 0x2328, WeaponFile::SPCLLASERGUN_DFF, -1, 0, 0},
+    {0x233C, -1, WeaponFile::SPCLLASERGUN_EFF_DFF, -1, 0, 0},
 };
 
 const int s_weaponNodeIds[2] = {0x2329, 0x2329};
@@ -55,8 +56,8 @@ const int s_weaponNodeIds[2] = {0x2329, 0x2329};
 const WeaponModelDesc s_weaponModel = {s_weaponParts, 2, s_weaponNodeIds, 2};
 
 const WeaponModelPartDesc s_itemParts[2] = {
-    {-1, 0x801, 0x4D, -1, 0, 0},
-    {0x233C, -1, 0x4E, -1, 0, 0},
+    {-1, 0x801, WeaponFile::SPCLLASERGUN_DFF, -1, 0, 0},
+    {0x233C, -1, WeaponFile::SPCLLASERGUN_EFF_DFF, -1, 0, 0},
 };
 
 const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -103,8 +104,8 @@ void SatelliteLaser::OnLockon() {
 }
 
 void Initialize() {
-    RequestResourceByIndex(0x4D, REQUEST_FILE);
-    RequestResourceByIndex(0x4E, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::SPCLLASERGUN_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::SPCLLASERGUN_EFF_DFF, REQUEST_FILE);
     Weapon::Bullet::Initialize(Weapon::Kind::SatelliteLaser01);
     Weapon::Bullet::Initialize(Weapon::Kind::SatelliteLaser02);
     Weapon::SetAvailable(Weapon::Kind::SatelliteLaser01);

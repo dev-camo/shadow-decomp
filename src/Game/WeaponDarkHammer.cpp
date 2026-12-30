@@ -10,6 +10,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Task.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/Weapon.h"
 #include "Game/SoundId.h"
@@ -73,11 +74,11 @@ CHECK_SIZEOF(Weapon::DarkHammer, 0x74);
 const char *DarkHammer::s_name = "DarkHammer";
 
 /* The model descriptions of the weapon and of its item. */
-static const WeaponModelMotionDesc s_motions[1] = {{0x6D, 0, 0}};
+static const WeaponModelMotionDesc s_motions[1] = {{WeaponFile::BKSWORD01CORE_ANM_MTN, 0, 0}};
 
 static const WeaponModelPartDesc s_weaponParts[2] = {
-    {-1, 0x2328, 0x1C, -1, 0, 0},
-    {0x233C, -1, 0x1D, 0x5E, s_motions, 1},
+    {-1, 0x2328, WeaponFile::BKSWORD01_DFF, -1, 0, 0},
+    {0x233C, -1, WeaponFile::BKSWORD01CORE_DFF, WeaponFile::BKSWORD01CORE_BON, s_motions, 1},
 };
 
 static const int s_weaponNodeIds[2] = {0x233C, 0x233D};
@@ -85,8 +86,8 @@ static const int s_weaponNodeIds[2] = {0x233C, 0x233D};
 static const WeaponModelDesc s_weaponModel = {s_weaponParts, 2, s_weaponNodeIds, 2};
 
 static const WeaponModelPartDesc s_itemParts[2] = {
-    {-1, 0x801, 0x1C, -1, 0, 0},
-    {0x233C, -1, 0x1D, 0x5E, s_motions, 1},
+    {-1, 0x801, WeaponFile::BKSWORD01_DFF, -1, 0, 0},
+    {0x233C, -1, WeaponFile::BKSWORD01CORE_DFF, WeaponFile::BKSWORD01CORE_BON, s_motions, 1},
 };
 
 static const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -170,10 +171,10 @@ void DarkHammer::UpdateLine() {
 
 void DarkHammer::Initialize() {
     printf("%s::Initialize\n", s_name);
-    RequestResourceByIndex(0x1C, REQUEST_FILE);
-    RequestResourceByIndex(0x1D, REQUEST_FILE);
-    RequestResourceByIndex(0x5E, REQUEST_FILE);
-    RequestResourceByIndex(0x6D, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKSWORD01_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKSWORD01CORE_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKSWORD01CORE_BON, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKSWORD01CORE_ANM_MTN, REQUEST_FILE);
     SetAvailable(Kind::DarkHammer);
 }
 

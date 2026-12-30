@@ -8,6 +8,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponCannonBase.h"
 #include "Game/Weapon.h"
@@ -41,8 +42,8 @@ CHECK_SIZEOF(Weapon::Bazooka, 0x3C);
 const char *Bazooka::s_name = "Bazooka";
 
 static const WeaponModelPartDesc s_weaponParts[2] = {
-    {-1, 0x2328, 0x36, -1, 0, 0},
-    {0x233C, -1, 0x37, -1, 0, 0},
+    {-1, 0x2328, WeaponFile::GUNCANNON01_DFF, -1, 0, 0},
+    {0x233C, -1, WeaponFile::GUNCANNON01SCOPE_DFF, -1, 0, 0},
 };
 
 static const int s_weaponNodeIds[2] = {0x2329, 0x2332};
@@ -50,8 +51,8 @@ static const int s_weaponNodeIds[2] = {0x2329, 0x2332};
 static const WeaponModelDesc s_weaponModel = {s_weaponParts, 2, s_weaponNodeIds, 2};
 
 static const WeaponModelPartDesc s_itemParts[2] = {
-    {-1, 0x801, 0x36, -1, 0, 0},
-    {0x233C, -1, 0x37, -1, 0, 0},
+    {-1, 0x801, WeaponFile::GUNCANNON01_DFF, -1, 0, 0},
+    {0x233C, -1, WeaponFile::GUNCANNON01SCOPE_DFF, -1, 0, 0},
 };
 
 static const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -74,8 +75,8 @@ void Bazooka::PlayShotEffects() {
 
 void Bazooka::Initialize() {
     printf("%s::Initialize\n", s_name);
-    RequestResourceByIndex(0x36, REQUEST_FILE);
-    RequestResourceByIndex(0x37, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::GUNCANNON01_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::GUNCANNON01SCOPE_DFF, REQUEST_FILE);
     Bullet::Initialize(Kind::Bazooka);
     SetAvailable(Kind::Bazooka);
 }

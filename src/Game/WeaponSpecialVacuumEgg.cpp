@@ -14,6 +14,7 @@
 #include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
@@ -112,8 +113,8 @@ class VacuumEggItem : public Weapon::Item {
 CHECK_SIZEOF(VacuumEggItem, 0x10);
 
 const WeaponModelPartDesc s_weaponParts[2] = {
-    {-1, 0x2328, 0x54, -1, 0, 0},
-    {0x251C, -1, 0x55, -1, 0, 0},
+    {-1, 0x2328, WeaponFile::SPCLVACUUMEEGG_DFF, -1, 0, 0},
+    {0x251C, -1, WeaponFile::SPCLVACUUMEGG_EGG_DFF, -1, 0, 0},
 };
 
 const int s_weaponNodeIds[2] = {0x2329, 0x251C};
@@ -121,8 +122,8 @@ const int s_weaponNodeIds[2] = {0x2329, 0x251C};
 const WeaponModelDesc s_weaponModel = {s_weaponParts, 2, s_weaponNodeIds, 2};
 
 const WeaponModelPartDesc s_itemParts[2] = {
-    {-1, 0x801, 0x54, -1, 0, 0},
-    {0x251C, -1, 0x55, -1, 0, 0},
+    {-1, 0x801, WeaponFile::SPCLVACUUMEEGG_DFF, -1, 0, 0},
+    {0x251C, -1, WeaponFile::SPCLVACUUMEGG_EGG_DFF, -1, 0, 0},
 };
 
 const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -312,8 +313,8 @@ void VacuumEggItem::SetAmmo(int ammo) {
 namespace WeaponSpecialVacuumEgg {
 
 void Initialize() {
-    RequestResourceByIndex(0x54, REQUEST_FILE);
-    RequestResourceByIndex(0x55, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::SPCLVACUUMEEGG_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::SPCLVACUUMEGG_EGG_DFF, REQUEST_FILE);
     Weapon::SetAvailable(Weapon::Kind::VacuumEgg01);
     Weapon::SetAvailable(Weapon::Kind::VacuumEgg02);
 }

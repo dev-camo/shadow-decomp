@@ -8,6 +8,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponCannonBase.h"
 #include "Game/Weapon.h"
@@ -40,7 +41,7 @@ CHECK_SIZEOF(Weapon::Grenade, 0x3C);
 const char *Grenade::s_name = "Grenade";
 
 static const WeaponModelPartDesc s_weaponParts[1] = {
-    {-1, 0x2328, 0x35, -1, 0, 0},
+    {-1, 0x2328, WeaponFile::GUNCANNON00_DFF, -1, 0, 0},
 };
 
 static const int s_weaponNodeIds[1] = {0x2329};
@@ -48,7 +49,7 @@ static const int s_weaponNodeIds[1] = {0x2329};
 static const WeaponModelDesc s_weaponModel = {s_weaponParts, 1, s_weaponNodeIds, 1};
 
 static const WeaponModelPartDesc s_itemParts[1] = {
-    {-1, 0x801, 0x35, -1, 0, 0},
+    {-1, 0x801, WeaponFile::GUNCANNON00_DFF, -1, 0, 0},
 };
 
 static const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -69,7 +70,7 @@ void Grenade::PlayShotEffects() {
 
 void Grenade::Initialize() {
     printf("%s::Initialize\n", s_name);
-    RequestResourceByIndex(0x35, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::GUNCANNON00_DFF, REQUEST_FILE);
     Bullet::Initialize(Kind::Grenade);
     SetAvailable(Kind::Grenade);
 }

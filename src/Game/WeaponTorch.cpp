@@ -14,6 +14,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/StageEffectId.h"
+#include "Game/StageGadgetFile.h"
 #include "Game/Task.h"
 #include "Game/ResourceKey.h"
 #include "Game/WeaponModel.h"
@@ -345,20 +346,20 @@ namespace Torch0300 {
 const char *s_name = "Torch0300";
 
 const WeaponModelPartDesc s_weaponParts[1] = {
-    {-1, 0x2328, 0x26, -1, 0, 0},
+    {-1, 0x2328, StageGadgetFile::STG0300_PR0300STICK_DFF, -1, 0, 0},
 };
 const int s_weaponNodeIds[2] = {0x233C, 0x233D};
 const WeaponModelDesc s_weaponModel = {s_weaponParts, 1, s_weaponNodeIds, 2};
 
 const WeaponModelPartDesc s_itemParts[1] = {
-    {-1, 0x801, 0x26, -1, 0, 0},
+    {-1, 0x801, StageGadgetFile::STG0300_PR0300STICK_DFF, -1, 0, 0},
 };
 const int s_itemNodeIds[3] = {0x2328, 0x801, 0x233D};
 const WeaponModelDesc s_itemModel = {s_itemParts, 1, s_itemNodeIds, 3};
 
 void Initialize() {
     printf("%s::Initialize\n", s_name);
-    RequestResourceByIndex(0x26, REQUEST_FILE);
+    RequestResourceByIndex(StageGadgetFile::STG0300_PR0300STICK_DFF, REQUEST_FILE);
     Weapon::SetAvailable(Weapon::Kind::Torch0300);
 }
 

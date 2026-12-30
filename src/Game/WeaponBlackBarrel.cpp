@@ -8,6 +8,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponCannonBase.h"
 #include "Game/Weapon.h"
@@ -40,14 +41,15 @@ CHECK_SIZEOF(Weapon::BlackBarrel, 0x3C);
 const char *BlackBarrel::s_name = "BlackBarrel";
 
 static const WeaponModelMotionDesc s_barrelMotions[1] = {
-    {0x66, 0, 0},
+    {WeaponFile::BKCANNON00PUMP_ANM_MTN, 0, 0},
 };
 
 static const WeaponModelPartDesc s_weaponParts[4] = {
-    {-1, 0x2328, 0x3, -1, 0, 0},
-    {0x251C, -1, 0x6, 0x57, s_barrelMotions, 1},
-    {0x251C, -1, 0x4, -1, 0, 0},
-    {0x251C, -1, 0x5, -1, 0, 0},
+    {-1, 0x2328, WeaponFile::BKCANNON00_DFF, -1, 0, 0},
+    {0x251C, -1, WeaponFile::BKCANNON00PUMP_DFF, WeaponFile::BKCANNON00PUMP_BON, s_barrelMotions,
+     1},
+    {0x251C, -1, WeaponFile::BKCANNON00LIGHT_DFF, -1, 0, 0},
+    {0x251C, -1, WeaponFile::BKCANNON00MUZZLE_DFF, -1, 0, 0},
 };
 
 static const int s_weaponNodeIds[2] = {0x2329, 0x2329};
@@ -55,10 +57,11 @@ static const int s_weaponNodeIds[2] = {0x2329, 0x2329};
 static const WeaponModelDesc s_weaponModel = {s_weaponParts, 4, s_weaponNodeIds, 2};
 
 static const WeaponModelPartDesc s_itemParts[4] = {
-    {-1, 0x801, 0x3, -1, 0, 0},
-    {0x251C, -1, 0x6, 0x57, s_barrelMotions, 1},
-    {0x251C, -1, 0x4, -1, 0, 0},
-    {0x251C, -1, 0x5, -1, 0, 0},
+    {-1, 0x801, WeaponFile::BKCANNON00_DFF, -1, 0, 0},
+    {0x251C, -1, WeaponFile::BKCANNON00PUMP_DFF, WeaponFile::BKCANNON00PUMP_BON, s_barrelMotions,
+     1},
+    {0x251C, -1, WeaponFile::BKCANNON00LIGHT_DFF, -1, 0, 0},
+    {0x251C, -1, WeaponFile::BKCANNON00MUZZLE_DFF, -1, 0, 0},
 };
 
 static const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -79,12 +82,12 @@ void BlackBarrel::PlayShotEffects() {
 
 void BlackBarrel::Initialize() {
     printf("%s::Initialize\n", s_name);
-    RequestResourceByIndex(0x57, REQUEST_FILE);
-    RequestResourceByIndex(0x66, REQUEST_FILE);
-    RequestResourceByIndex(0x3, REQUEST_FILE);
-    RequestResourceByIndex(0x6, REQUEST_FILE);
-    RequestResourceByIndex(0x4, REQUEST_FILE);
-    RequestResourceByIndex(0x5, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKCANNON00PUMP_BON, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKCANNON00PUMP_ANM_MTN, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKCANNON00_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKCANNON00PUMP_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKCANNON00LIGHT_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKCANNON00MUZZLE_DFF, REQUEST_FILE);
     Bullet::Initialize(Kind::BlackBarrel);
     SetAvailable(Kind::BlackBarrel);
 }

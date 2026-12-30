@@ -24,6 +24,7 @@
 #include "Game/PJSCameraIds.h"
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"
+#include "Game/StageGadgetFile.h"
 #include "Game/Vehicle.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionEventId.h"
@@ -123,7 +124,8 @@ void GunLift::OnStart() {
     m_gunModel->CreateModel(2, 0);
     m_gunModel->EnableCollisionSetting(2, boost::weak_ptr<CharInfo>(m_gunInfo));
 
-    void *collision = ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, 0x79);
+    void *collision = ResourceManager::Instance()->GetData(
+        RESOURCE_STAGE_GADGET, StageGadgetFile::STG0504_A20504GUNLIFT_RIDE_CCL);
 
     CreateRideColli(collision);
 

@@ -8,6 +8,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/Weapon.h"
@@ -47,11 +48,11 @@ const char *Vulcan::s_name = "Vulcan";
 
 static const WeaponModelMotionDesc s_motions[2] = {
     {-1, 0, 0},
-    {0x75, 0, 0},
+    {WeaponFile::GUNGUN04_SHOT_MTN, 0, 0},
 };
 
 static const WeaponModelPartDesc s_weaponParts[1] = {
-    {-1, 0x2328, 0x3D, 0x64, s_motions, 2},
+    {-1, 0x2328, WeaponFile::GUNGUN04_DFF, WeaponFile::GUNGUN04_BON, s_motions, 2},
 };
 
 static const int s_weaponNodeIds[2] = {0x2329, 0x2332};
@@ -59,7 +60,7 @@ static const int s_weaponNodeIds[2] = {0x2329, 0x2332};
 static const WeaponModelDesc s_weaponModel = {s_weaponParts, 1, s_weaponNodeIds, 2};
 
 static const WeaponModelPartDesc s_itemParts[1] = {
-    {-1, 0x801, 0x3D, -1, 0, 0},
+    {-1, 0x801, WeaponFile::GUNGUN04_DFF, -1, 0, 0},
 };
 
 static const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -115,9 +116,9 @@ void Vulcan::PlayShotEffects() {
 
 void Vulcan::Initialize() {
     printf("%s::Initialize\n", s_name);
-    RequestResourceByIndex(0x3D, REQUEST_FILE);
-    RequestResourceByIndex(0x64, REQUEST_FILE);
-    RequestResourceByIndex(0x75, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::GUNGUN04_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::GUNGUN04_BON, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::GUNGUN04_SHOT_MTN, REQUEST_FILE);
     Bullet::Initialize(Kind::Vulcan);
     SetAvailable(Kind::Vulcan);
 }

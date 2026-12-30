@@ -15,6 +15,7 @@
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
@@ -31,8 +32,8 @@ namespace {
 
 /* The model descriptions of the weapon and of its item, shared by both weapon kinds. */
 const WeaponModelPartDesc s_weaponParts[2] = {
-    {-1, 0x2328, 0x4B, -1, 0, 0},
-    {0x233C, -1, 0x4C, -1, 0, 0},
+    {-1, 0x2328, WeaponFile::SPCLKATANA_DFF, -1, 0, 0},
+    {0x233C, -1, WeaponFile::SPCLKATANA_EFF_DFF, -1, 0, 0},
 };
 
 const int s_weaponNodeIds[2] = {0x233C, 0x233D};
@@ -40,8 +41,8 @@ const int s_weaponNodeIds[2] = {0x233C, 0x233D};
 const WeaponModelDesc s_weaponModel = {s_weaponParts, 2, s_weaponNodeIds, 2};
 
 const WeaponModelPartDesc s_itemParts[2] = {
-    {-1, 0x801, 0x4B, -1, 0, 0},
-    {0x233C, -1, 0x4C, -1, 0, 0},
+    {-1, 0x801, WeaponFile::SPCLKATANA_DFF, -1, 0, 0},
+    {0x233C, -1, WeaponFile::SPCLKATANA_EFF_DFF, -1, 0, 0},
 };
 
 const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -205,8 +206,8 @@ namespace WeaponSpecialKatana {
  * Weapon::HeavyShot::Initialize, which also makes these calls. WeaponSpecial::Initialize calls
  * it. */
 void Initialize() {
-    RequestResourceByIndex(0x4B, REQUEST_FILE);
-    RequestResourceByIndex(0x4C, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::SPCLKATANA_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::SPCLKATANA_EFF_DFF, REQUEST_FILE);
     Weapon::Bullet::Initialize(Weapon::Kind::Katana01);
     Weapon::Bullet::Initialize(Weapon::Kind::Katana02);
     Weapon::SetAvailable(Weapon::Kind::Katana01);

@@ -10,6 +10,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
@@ -77,8 +78,8 @@ const char *RocketLauncher::s_name4 = "RocketLauncher4";
 int RocketLauncher::s_ammo4 = 12;
 
 static const WeaponModelPartDesc s_weaponParts4[2] = {
-    {-1, 0x2328, 0x43, -1, 0, 0},
-    {0x233C, -1, 0x44, -1, 0, 0},
+    {-1, 0x2328, WeaponFile::GUNLOCKON01_DFF, -1, 0, 0},
+    {0x233C, -1, WeaponFile::GUNLOCKON01SCOPE_DFF, -1, 0, 0},
 };
 
 static const int s_weaponNodeIds4[6] = {0x2332, 0x2346, 0x2329, 0x232A, 0x232B, 0x232C};
@@ -86,8 +87,8 @@ static const int s_weaponNodeIds4[6] = {0x2332, 0x2346, 0x2329, 0x232A, 0x232B, 
 static const WeaponModelDesc s_weaponModel4 = {s_weaponParts4, 2, s_weaponNodeIds4, 6};
 
 static const WeaponModelPartDesc s_itemParts4[2] = {
-    {-1, 0x801, 0x43, -1, 0, 0},
-    {0x233C, -1, 0x44, -1, 0, 0},
+    {-1, 0x801, WeaponFile::GUNLOCKON01_DFF, -1, 0, 0},
+    {0x233C, -1, WeaponFile::GUNLOCKON01SCOPE_DFF, -1, 0, 0},
 };
 
 static const int s_itemNodeIds4[2] = {0x2328, 0x801};
@@ -98,8 +99,8 @@ const char *RocketLauncher::s_name8 = "RocketLauncher8";
 int RocketLauncher::s_ammo8 = 24;
 
 static const WeaponModelPartDesc s_weaponParts8[2] = {
-    {-1, 0x2328, 0x45, -1, 0, 0},
-    {0x233C, -1, 0x46, -1, 0, 0},
+    {-1, 0x2328, WeaponFile::GUNLOCKON02_DFF, -1, 0, 0},
+    {0x233C, -1, WeaponFile::GUNLOCKON02SCOPE_DFF, -1, 0, 0},
 };
 
 static const int s_weaponNodeIds8[10] = {
@@ -109,8 +110,8 @@ static const int s_weaponNodeIds8[10] = {
 static const WeaponModelDesc s_weaponModel8 = {s_weaponParts8, 2, s_weaponNodeIds8, 10};
 
 static const WeaponModelPartDesc s_itemParts8[2] = {
-    {-1, 0x801, 0x45, -1, 0, 0},
-    {0x233C, -1, 0x46, -1, 0, 0},
+    {-1, 0x801, WeaponFile::GUNLOCKON02_DFF, -1, 0, 0},
+    {0x233C, -1, WeaponFile::GUNLOCKON02SCOPE_DFF, -1, 0, 0},
 };
 
 static const int s_itemNodeIds8[2] = {0x2328, 0x801};
@@ -168,8 +169,8 @@ void RocketLauncher::PlayBackblastEffects() {
 
 void RocketLauncher::Initialize4() {
     printf("%s::Initialize\n", s_name4);
-    RequestResourceByIndex(0x43, REQUEST_FILE);
-    RequestResourceByIndex(0x44, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::GUNLOCKON01_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::GUNLOCKON01SCOPE_DFF, REQUEST_FILE);
     Bullet::Initialize(Kind::RocketLauncher4);
     SetAvailable(Kind::RocketLauncher4);
 }
@@ -194,8 +195,8 @@ void RocketLauncher::PlayShotEffectsAt(const Matrix34 *matrix) {
 
 void RocketLauncher::Initialize8() {
     printf("%s::Initialize\n", s_name8);
-    RequestResourceByIndex(0x45, REQUEST_FILE);
-    RequestResourceByIndex(0x46, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::GUNLOCKON02_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::GUNLOCKON02SCOPE_DFF, REQUEST_FILE);
     Bullet::Initialize(Kind::RocketLauncher8);
     SetAvailable(Kind::RocketLauncher8);
 }
