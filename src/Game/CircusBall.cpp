@@ -36,9 +36,12 @@ using Sonicteam::System::Geometry::Line;
 
 /* The gadget parameters in the order of the descriptor's table below. */
 struct CircusBallParams {
-    CircusBallParams() : type(0), level(0.0f), noControlTime(0.0f), angle(0.0f) {}
+    /* The values of type, named after the table's labels "type : normal" and "type : key". */
+    enum Type { TYPE_NORMAL = 0, TYPE_KEY = 1 };
 
-    /* 0x0 */ s32 type;            /* 0 normal, 1 key */
+    CircusBallParams() : type(TYPE_NORMAL), level(0.0f), noControlTime(0.0f), angle(0.0f) {}
+
+    /* 0x0 */ s32 type;            /* Type */
     /* 0x4 */ float level;         /* selects the launch speed */
     /* 0x8 */ float noControlTime; /* seconds the character cannot be controlled */
     /* 0xC */ float angle;         /* degrees */
@@ -210,7 +213,7 @@ void CircusBall::UpdateBody(float dt) {
     switch (m_state) {
     case STATE_START:
         /* A normal ball is active at once, a key ball waits for its switch. */
-        if (m_params.type == 0) {
+        if (m_params.type == CircusBallParams::TYPE_NORMAL) {
             m_state = STATE_ACTIVE;
             StartCollision();
         } else {

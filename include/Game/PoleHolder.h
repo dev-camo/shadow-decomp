@@ -25,16 +25,21 @@ class StonePole;
  * "STEP_2 0:SOFT 1:HARD" to "STEP_6 0:SOFT 1:HARD"). PoleHolder::ReadParams converts the
  * distances from metres to the game's units and halves the range height. */
 struct PoleHolderParams {
-    /* 0x00 */ u32 type; /* 0 flat, 1 slope or 2 air: the class of the pole */
-    /* 0x04 */ u32 fall; /* 0 left or 1 right */
+    /* The values of type, fall and steps, named after the entries of the table: the class of the
+     * pole, the side to which it falls, and what each of its five stones is. */
+    enum Type { TYPE_FLAT = 0, TYPE_SLOPE = 1, TYPE_AIR = 2 };
+    enum Fall { FALL_LEFT = 0, FALL_RIGHT = 1 };
+    enum Step { STEP_SOFT = 0, STEP_HARD = 1 };
+
+    /* 0x00 */ u32 type; /* Type */
+    /* 0x04 */ u32 fall; /* Fall */
     /* 0x08 */ float rangeRadius;
     /* 0x0C */ float rangeHeight;
     /* Converted by PoleHolder::ReadParams and not used otherwise. */
     /* 0x10 */ float rollingSpeed;
     /* How far a stone rolls before its removal is queued. */
     /* 0x14 */ float rollingDistance;
-    /* The kind of each of the five stones: 0 soft or 1 hard. */
-    /* 0x18 */ u32 steps[5];
+    /* 0x18 */ u32 steps[5]; /* Step */
 };
 CHECK_SIZEOF(PoleHolderParams, 0x2C);
 
@@ -58,7 +63,7 @@ class FallingStone {
     /* Called at the end of UpdateModelMatrix (name inferred). */
     virtual void UpdateAttachments() = 0;
 
-    /* Creates a hard stone when kind is 1 and a soft one otherwise (name inferred). */
+    /* Creates a hard stone when kind is STEP_HARD and a soft one otherwise (name inferred). */
     static boost::shared_ptr<FallingStone> Create(SetAdapter *owner, StonePole *pole, u32 index,
                                                   int kind);
 
@@ -215,8 +220,8 @@ class StonePole {
 CHECK_SIZEOF(StonePole, 0x58);
 
 /* StonePoleFlat (class name from RTTI, derived from StonePole): a pole whose stones stay where the
- * fall leaves them (FallingStone::UpdatePosition does not roll the stones of type 0, and its roll
- * velocity is zero; behaviour inferred). */
+ * fall leaves them (FallingStone::UpdatePosition does not roll the stones of TYPE_FLAT, and its
+ * roll velocity is zero; behaviour inferred). */
 class StonePoleFlat : public StonePole {
   public:
     StonePoleFlat(PoleHolder *holder, SetAdapter *owner) : StonePole(holder, owner) {}

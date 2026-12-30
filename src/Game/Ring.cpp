@@ -163,7 +163,7 @@ void Ring::UpdateBody(float dt) {
             }
 
             if (!anyThere) {
-                if (m_params.ghost == 1) {
+                if (m_params.ghost == GHOST_ON) {
                     DeactivateUntilOutOfRange();
                 } else {
                     Deactivate();
@@ -242,7 +242,7 @@ void Ring::CreateRings(const RingParams &params) {
             /* The original has two calls that differ only in the last argument
              * (0x801136A0-0x801136C4). The E3 2005 prototype (G9SJ8P) expands both, each with its
              * own loop (0x80152CF8 and 0x80152D60). */
-            if (m_params.ghost == 0) {
+            if (m_params.ghost == GHOST_OFF) {
                 state->Apply(m_rings, m_count, false);
             } else {
                 state->Apply(m_rings, m_count, true);
@@ -407,7 +407,7 @@ void Ring::CollectTouchedRings() {
                     ghost = true;
                 }
                 if (IsTouched(args, ghost)) {
-                    if (m_params.ghost == 1) {
+                    if (m_params.ghost == GHOST_ON) {
                         m_rings[i].m_flags.Set(RingElement::FLAG_GHOST);
                         m_rings[i].Suspend(1.0f);
                         m_rings[i].m_target->SetFlagWord(Target::Status::LightDash);
@@ -482,13 +482,13 @@ void Ring::OnDraw(RednerDrawArgs &args) {
 }
 
 /* A VacuumCommand or a UseCommand whose m_target locks to the target of a ring that is there
- * collects the first such ring and returns. When m_params.ghost == 1 the ring gets FLAG_GHOST,
- * Suspend(1.0f) runs and its target's flag word becomes 8; otherwise its probe and target are
- * released and its FLAG_PRESENT is cleared. A VacuumCommand then passes the command, the ring's
- * position and rotation and 1 to CreateVacuumRing. A UseCommand sends the character info in m_user
- * the command for one ring (SendGetItemCommand) and passes it to AddScore with SCORE_RING when
- * m_user still locks; when ghost == 1 it does so only if the ring was no ghost before. The command
- * is marked as received only when a ring is collected; other commands are ignored. */
+ * collects the first such ring and returns. With GHOST_ON the ring gets FLAG_GHOST, Suspend(1.0f)
+ * runs and its target's flag word becomes 8; otherwise its probe and target are released and its
+ * FLAG_PRESENT is cleared. A VacuumCommand then passes the command, the ring's position and
+ * rotation and 1 to CreateVacuumRing. A UseCommand sends the character info in m_user the command
+ * for one ring (SendGetItemCommand) and passes it to AddScore with SCORE_RING when m_user still
+ * locks; with GHOST_ON it does so only if the ring was no ghost before. The command is marked as
+ * received only when a ring is collected; other commands are ignored. */
 void Ring::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_VACUUM: {
@@ -497,7 +497,7 @@ void Ring::OnCommand(CharCommand &command) {
         for (int i = 0; i < m_count; i++) {
             if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT) &&
                 m_rings[i].m_target == vac.m_target.lock()) {
-                if (m_params.ghost == 1) {
+                if (m_params.ghost == GHOST_ON) {
                     m_rings[i].m_flags.Set(RingElement::FLAG_GHOST);
                     m_rings[i].Suspend(1.0f);
                     m_rings[i].m_target->SetFlagWord(Target::Status::LightDash);
@@ -521,7 +521,7 @@ void Ring::OnCommand(CharCommand &command) {
         for (int i = 0; i < m_count; i++) {
             if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT) &&
                 m_rings[i].m_target == use.m_target.lock()) {
-                if (m_params.ghost == 1) {
+                if (m_params.ghost == GHOST_ON) {
                     if (!m_rings[i].m_flags.Test(RingElement::FLAG_GHOST)) {
                         if (boost::shared_ptr<CharInfo> user = use.m_user.lock()) {
                             SendGetItemCommand(user, ITEM_RING, 1, false);

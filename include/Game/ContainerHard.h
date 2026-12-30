@@ -108,11 +108,11 @@ class ContainerHard : public GadgetPickup::PickupBase {
      * form. */
     ScoreId GetScoreId() const {
         switch (m_params.model) {
-        case 0:
+        case ContainerParams::MODEL_ARMY:
             return SCORE_CONTAINER_HARD_GUN;
-        case 1:
+        case ContainerParams::MODEL_BK:
             return SCORE_CONTAINER_HARD_BK;
-        case 2:
+        case ContainerParams::MODEL_EGG:
             return SCORE_CONTAINER_HARD_EGG;
         default:
             return SCORE_UNKNOWN;

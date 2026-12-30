@@ -22,18 +22,21 @@ namespace RegularRing {
  * "type : liner", "type : circle" and "type : parabola". */
 enum { TYPE_NORMAL = 0, TYPE_LINER = 1, TYPE_CIRCLE = 2, TYPE_PARABOLA = 3 };
 
+/* The values of the "ghost" parameter, named after the labels "ghost off" and "ghost on". */
+enum Ghost { GHOST_OFF = 0, GHOST_ON = 1 };
+
 /* The gadget parameters in the order of the RING descriptor's table, whose entry names give the
  * member names. SetAdapter::GetParams reads them from the owner. The labels that the descriptor
  * shows for param0 and param1 depend on the type: "length" and nothing for a line, "radius" and
  * nothing for a circle, "length" and "height" for a parabola. */
 struct RingParams {
-    RingParams() : type(0), num(1), param0(0.0f), param1(0.0f), ghost(0) {}
+    RingParams() : type(TYPE_NORMAL), num(1), param0(0.0f), param1(0.0f), ghost(GHOST_OFF) {}
 
     /* 0x00 */ s32 type;     /* TYPE_ values */
     /* 0x04 */ s32 num;      /* the number of rings */
     /* 0x08 */ float param0; /* the length of a line or parabola, the radius of a circle */
     /* 0x0C */ float param1; /* the height of a parabola */
-    /* 0x10 */ s32 ghost;    /* 1 "ghost on", 0 "ghost off" */
+    /* 0x10 */ s32 ghost;    /* Ghost */
 };
 CHECK_SIZEOF(RingParams, 0x14);
 
@@ -46,9 +49,9 @@ struct RingElement {
          * it. */
         FLAG_PRESENT = 1,
         /* The ring is drawn with the second clump. It is set when the ring is collected while
-         * m_params.ghost is 1, and by RingState::Apply with ghost true for every ring whose saved
-         * bit is clear, including rings past the count the state was made for, so it does not prove
-         * that the ring was collected before. Nothing clears it. */
+         * m_params.ghost is GHOST_ON, and by RingState::Apply with ghost true for every ring whose
+         * saved bit is clear, including rings past the count the state was made for, so it does not
+         * prove that the ring was collected before. Nothing clears it. */
         FLAG_GHOST = 2,
         FLAG_SUSPENDED = 3 /* Suspend's time runs */
     };
@@ -113,9 +116,9 @@ CHECK_SIZEOF(RingState, 0x14);
  * descriptor's "parabola" type, along a line with a sine-shaped offset along x (the "type"
  * parameter). The rings are drawn by a draw layer named "SetRing", and each has a Target and a
  * probe sphere. A ring is collected when a player or NPC that takes items (CharInfo::CanGetItem)
- * touches its probe, or when a VacuumCommand or a UseCommand names its target. With "ghost" equal
- * to 1, a collected ring stays, is drawn with a second clump and is suspended for a while; with any
- * other value it is removed. The owner keeps a RingState with the rings that are left (behaviour
+ * touches its probe, or when a VacuumCommand or a UseCommand names its target. With GHOST_ON, a
+ * collected ring stays, is drawn with a second clump and is suspended for a while; with any other
+ * value it is removed. The owner keeps a RingState with the rings that are left (behaviour
  * inferred). Method and member names marked "(name inferred)" are not original. */
 class Ring : public Gadget {
   public:
@@ -143,9 +146,9 @@ class Ring : public Gadget {
      * clears FLAG_HIDDEN and sets the targets' Status::Enabled. STATE_ACTIVE, only while there are
      * rings: each ring that is there runs UpdateSuspension(dt), adds 0.01 to its phase (once per
      * update, not scaled by dt) and adds 0.05 times the sine of the new phase to its y rotation.
-     * When no ring is there, it calls Gadget::DeactivateUntilOutOfRange if m_params.ghost == 1 and
-     * Gadget::Deactivate otherwise, and finishes the task; otherwise it runs CollectTouchedRings.
-     * The state changes take effect in the next update. */
+     * When no ring is there, it calls Gadget::DeactivateUntilOutOfRange if m_params.ghost is
+     * GHOST_ON and Gadget::Deactivate otherwise, and finishes the task; otherwise it runs
+     * CollectTouchedRings. The state changes take effect in the next update. */
     virtual void UpdateBody(float dt);
     /* Reads the owner again. When m_params.num differs from m_count and is > 0, makes the rings
      * anew and places them; when it equals the count, places the existing rings again (if there are
@@ -166,9 +169,9 @@ class Ring : public Gadget {
      * inferred). */
     void ReadOwner(SetAdapter *owner);
     /* When params.num > 0: makes params.num rings, applies the owner's RingState when the owner
-     * holds one (with ghost true when m_params.ghost is not 0), gives each ring that is there a
-     * target (LightDash for a ghost; Vacuum and Magnet as well for another ring) and a probe sphere
-     * of radius 5, and creates the draw layer when there is none (name inferred). */
+     * holds one (with ghost true unless m_params.ghost is GHOST_OFF), gives each ring that is there
+     * a target (LightDash for a ghost; Vacuum and Magnet as well for another ring) and a probe
+     * sphere of radius 5, and creates the draw layer when there is none (name inferred). */
     void CreateRings(const RingParams &params);
     /* Releases the targets and the probes, deletes the rings and sets the count to 0 (name
      * inferred). */
@@ -177,9 +180,9 @@ class Ring : public Gadget {
      * rotation; does nothing while there are no rings (name inferred). */
     void PlaceRings(const RingParams &params);
     /* Collects each ring whose probe is touched by a player or NPC that takes items (IsTouched): in
-     * ghost mode (m_params.ghost == 1) the ring gets FLAG_GHOST, Suspend(1.0f) and the target flag
-     * word 8; otherwise its probe and target are released, FLAG_PRESENT is cleared and
-     * PlayCommonEffect plays the common effect 0x8A at its position (name inferred). */
+     * ghost mode (GHOST_ON) the ring gets FLAG_GHOST, Suspend(1.0f) and the target flag word 8;
+     * otherwise its probe and target are released, FLAG_PRESENT is cleared and PlayCommonEffect
+     * plays the common effect 0x8A at its position (name inferred). */
     void CollectTouchedRings();
     /* Moves each ring's target and probe to the ring's position (name inferred). */
     void UpdatePositions();

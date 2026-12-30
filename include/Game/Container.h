@@ -23,10 +23,14 @@ namespace Container {
 /* The CONTAINER gadget's parameters, in the order of its parameter table ("model", "select",
  * "value"; member names from the table). */
 struct ContainerParams {
-    ContainerParams() : model(0), select(SELECT_NONE), value(0) {}
+    /* The values of model, named after the model entries of CONTAINER.BIN: "info_army_wood",
+     * "info_bk_wood" and "info_egg_wood". Those of CONTAINERHARD.BIN are "info_army_metal",
+     * "info_bk_metal" and "info_egg_metal". */
+    enum Model { MODEL_ARMY = 0, MODEL_BK = 1, MODEL_EGG = 2 };
 
-    /* The model's index; the table's limit is 2. */
-    /* 0x0 */ s32 model;
+    ContainerParams() : model(MODEL_ARMY), select(SELECT_NONE), value(0) {}
+
+    /* 0x0 */ s32 model;  /* Model */
     /* 0x4 */ s32 select; /* Select: what the container holds */
     /* 0x8 */ s32 value;  /* its meaning depends on select (see Select) */
 };
@@ -155,11 +159,11 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      * form. */
     ScoreId GetScoreId() const {
         switch (m_params.model) {
-        case 0:
+        case ContainerParams::MODEL_ARMY:
             return SCORE_CONTAINER_GUN;
-        case 1:
+        case ContainerParams::MODEL_BK:
             return SCORE_CONTAINER_BK;
-        case 2:
+        case ContainerParams::MODEL_EGG:
             return SCORE_CONTAINER_EGG;
         default:
             return SCORE_UNKNOWN;

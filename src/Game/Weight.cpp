@@ -138,7 +138,7 @@ Weight::~Weight() {}
 void Weight::UpdateBody(float dt) {
     switch (m_state) {
     case STATE_START:
-        if (m_params.sw == 0) {
+        if (m_params.sw == WeightParams::SWITCH_DISABLE) {
             m_state = STATE_TOP_WAIT;
         } else {
             m_charInfo->m_position.y = m_baseY;
@@ -161,7 +161,7 @@ void Weight::UpdateBody(float dt) {
         break;
 
     case STATE_TOP_WAIT:
-        if (m_params.type == 0) {
+        if (m_params.type == WeightParams::TYPE_PISTON) {
             m_timer -= dt;
             if (m_timer <= 0.0f) {
                 m_state = STATE_FALL;
@@ -193,7 +193,8 @@ void Weight::UpdateBody(float dt) {
                 m_holdFlags.Reset(0);
             }
 
-            if (m_params.sw == 1 && SwitchManager::Instance()->GetState(m_comId) != 1) {
+            if (m_params.sw == WeightParams::SWITCH_ENABLE &&
+                SwitchManager::Instance()->GetState(m_comId) != 1) {
                 m_state = STATE_TOP_WAIT_SWITCH;
             }
 
@@ -361,7 +362,8 @@ void Weight::OnPressCollision(ColliDetectArgs &args) {
 }
 
 void Weight::OnTriggerCollision(ColliDetectArgs &args) {
-    if (m_params.type == 1 && m_state == STATE_TOP_WAIT && IsTouchedByPlayer(args)) {
+    if (m_params.type == WeightParams::TYPE_FALL && m_state == STATE_TOP_WAIT &&
+        IsTouchedByPlayer(args)) {
         m_state = STATE_FALL;
     }
 }

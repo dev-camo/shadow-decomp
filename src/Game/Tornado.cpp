@@ -66,7 +66,7 @@ TornadoTowing::TornadoTowing(Task *parent, Tornado *tornado, boost::shared_ptr<C
 
         Vector3 direction = toCenter.Normalized();
 
-        if (m_tornado->m_params.turn != 0) {
+        if (m_tornado->m_params.turn != TornadoParams::TURN_LEFT) {
             direction = RotateY(direction, angle);
         } else {
             direction = RotateY(direction, -angle);
@@ -78,7 +78,7 @@ TornadoTowing::TornadoTowing(Task *parent, Tornado *tornado, boost::shared_ptr<C
     } else if (distance != 0.0f) {
         /* Inside it the start is the point of the cylinder's surface at right angles to the
          * direction to the centre, on the side that "TURN" selects. */
-        Vector3 sideways = m_tornado->m_params.turn != 0
+        Vector3 sideways = m_tornado->m_params.turn != TornadoParams::TURN_LEFT
                                ? Cross(Vector3(0.0f, 1.0f, 0.0f), toCenter)
                                : Cross(toCenter, Vector3(0.0f, 1.0f, 0.0f));
 
@@ -172,7 +172,7 @@ bool TornadoTowing::Rise(boost::shared_ptr<CharInfo> charInfo, float dt) {
     Vector3 offset = m_position - m_tornado->m_charInfo->m_position;
     offset.y = 0.0f;
 
-    if (m_tornado->m_params.turn == 0) {
+    if (m_tornado->m_params.turn == TornadoParams::TURN_LEFT) {
         offset = RotateY(offset, angle);
     } else {
         offset = RotateY(offset, -angle);
@@ -211,7 +211,7 @@ bool TornadoTowing::Circle(boost::shared_ptr<CharInfo> charInfo, float dt) {
 
     offset.Normalize();
 
-    if (m_tornado->m_params.turn == 0) {
+    if (m_tornado->m_params.turn == TornadoParams::TURN_LEFT) {
         offset = RotateY(offset, angle);
     } else {
         offset = RotateY(offset, -angle);

@@ -172,36 +172,36 @@ void HintRing::SetHintRing::CreateTarget() {
     m_flags.Set(FLAG_FOR_NPCS);
 
     switch (m_params.navi) {
-    case 0:
+    case SetHintRingParams::NAVI_H:
         m_target = Target::Create(Target::Status::HeroMission);
         break;
 
-    case 1:
+    case SetHintRingParams::NAVI_D:
         m_target = Target::Create(Target::Status::DarkMission);
         break;
 
-    case 2:
+    case SetHintRingParams::NAVI_E:
         break;
 
-    case 3:
+    case SetHintRingParams::NAVI_H_D:
         m_target = Target::Create(Target::Status::HeroMission | Target::Status::DarkMission);
         break;
 
-    case 4:
+    case SetHintRingParams::NAVI_H_E:
         m_target = Target::Create(Target::Status::HeroMission);
         break;
 
-    case 5:
+    case SetHintRingParams::NAVI_D_E:
         m_target = Target::Create(Target::Status::DarkMission);
         break;
 
-    case 6:
+    case SetHintRingParams::NAVI_H_D_E:
         m_target = Target::Create(Target::Status::HeroMission | Target::Status::DarkMission);
         break;
 
-    /* 7 is "navi None"; the original's jump table covers 0 to 7, and 7 shares the code of the
-     * values above 7. */
-    case 7:
+    /* The original's jump table has an entry for NAVI_NONE, with the code of the values above
+     * it. */
+    case SetHintRingParams::NAVI_NONE:
     default:
         m_flags.Reset(FLAG_FOR_NPCS);
         break;

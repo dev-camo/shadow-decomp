@@ -14,14 +14,18 @@
 class ElecSecurityCodeGenerator;
 
 /* ElecSecurityCode (class name from RTTI): the objects that an ElecSecurityCodeGenerator keeps in
- * its list and updates. A code shows the SECURITY.BIN model entry of its type (0 to 2) and grows
- * in, then chases the nearest character info until an attack hits it (OnDamage). A code of type 0
- * or 1 then creates two codes of the next type on either side of it, which first fly apart before
- * they chase; a code of type 2 shows a break effect instead. Either way the generator deletes the
- * code (behaviour inferred). Method names marked "(name inferred)" are not original. It has no
+ * its list and updates. A code shows the SECURITY.BIN model entry of its type and grows in, then
+ * chases the nearest character info until an attack hits it (OnDamage). A large or a medium code
+ * then creates two codes of the next smaller type on either side of it, which first fly apart
+ * before they chase; a small code shows a break effect instead. Either way the generator deletes
+ * the code (behaviour inferred). Method names marked "(name inferred)" are not original. It has no
  * virtual functions. */
 class ElecSecurityCode {
   public:
+    /* The values of m_type (names inferred from the radius in Move: 15, 10 and 7.5). Each is also
+     * the number of a model entry in SECURITY.BIN: "security1", "security2" and "security3". */
+    enum Type { TYPE_LARGE = 0, TYPE_MEDIUM = 1, TYPE_SMALL = 2 };
+
     /* The values of m_state (names inferred from what each state does). Nothing stores
      * STATE_UNUSED_3. */
     enum State {
@@ -79,7 +83,7 @@ class ElecSecurityCode {
     /* 0x000 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x008 */ GadgetModelInfo *m_model;
     /* 0x00C */ boost::shared_ptr<Target> m_target;
-    /* 0x014 */ s32 m_type; /* 0 to 2: the model entry and the radius */
+    /* 0x014 */ s32 m_type; /* Type */
     /* 0x018 */ State m_state;
     /* The time in STATE_GROWING: dt is added each update; the scale follows it up to 1, where the
      * code enters STATE_CHASING. */

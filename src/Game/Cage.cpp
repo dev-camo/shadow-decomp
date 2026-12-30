@@ -133,11 +133,11 @@ void Cage::UpdateBody(float dt) {
             }
 
             switch (m_params.model) {
-            case 0:
+            case CageParams::MODEL_BK:
                 AudioManager::Instance()->Play(SE_CN02_BKCAGE, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
                 break;
-            case 1:
+            case CageParams::MODEL_GUN:
                 AudioManager::Instance()->Play(SE_CN01_GUNCAGE, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
                 break;
