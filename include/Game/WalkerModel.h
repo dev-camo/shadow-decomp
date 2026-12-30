@@ -36,7 +36,7 @@ class WalkerModel {
     enum State {
         STATE_GROUND = 0, /* motion 0, 1 or 2 by owner speed */
         STATE_DAMAGE = 1, /* motion 4, then returns to STATE_GROUND */
-        STATE_JUMP = 3,   /* motion 11 with OnMotionEvent for event 0x5000 */
+        STATE_JUMP = 3,   /* motion 11 with OnMotionEvent for MOTION_EVENT_ATTRIBUTE */
         STATE_FALL = 4,   /* motion 13 */
         STATE_LAND = 5,   /* motion 14 */
         STATE_HOVER = 6   /* frame 4/5 effects and motion 15 */
@@ -46,7 +46,7 @@ class WalkerModel {
     enum Flag {
         FLAG_HIDDEN = 0,     /* clumps currently hidden */
         FLAG_BLINKING = 1,   /* alternates visibility every other frame */
-        FLAG_JUMP_LAUNCH = 3 /* set by OnMotionEvent on motion event 0x5000 */
+        FLAG_JUMP_LAUNCH = 3 /* set by OnMotionEvent on MOTION_EVENT_ATTRIBUTE */
     };
 
     /* 0x8020E39C: allocates the WalkerModelImpl for vehicle. */

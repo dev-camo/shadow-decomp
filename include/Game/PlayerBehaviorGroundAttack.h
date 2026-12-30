@@ -49,8 +49,8 @@ class GroundAttack : public Behavior {
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* The player's m_motionEventHandler: the motion event 0x5000 sets FLAG_BLOW_ENDED with the
-     * value 1 and FLAG_LAND with the value 5. */
+    /* The player's m_motionEventHandler: MOTION_ATTRIBUTE_ACTION sets FLAG_BLOW_ENDED and
+     * MOTION_ATTRIBUTE_LANDING sets FLAG_LAND. */
     void OnMotionEvent(MotionEventArgs &event);
 
     /* 0x1C */ int m_combination; /* the number of the blow, from 1 on */

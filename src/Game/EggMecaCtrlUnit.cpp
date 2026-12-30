@@ -339,12 +339,12 @@ bool EggMecaCtrlUnit_FixLookCharCamera::UpdateCondition() {
     return true;
 }
 
-/* Event 0x5001 plays SE_ZC046_FOOTSTEP at the boss for payload value 0x2E and SE_ZC062_JUMPDOWN
- * without a position for 0x3E; event 0x5000 keeps the payload in m_motionAttribute (behaviour from
- * the body). */
+/* MOTION_EVENT_SOUND_FRAME plays SE_ZC046_FOOTSTEP at the boss for the number 0x2E and
+ * SE_ZC062_JUMPDOWN without a position for 0x3E; the payload of MOTION_EVENT_ATTRIBUTE is kept in
+ * m_motionAttribute (behaviour from the body). */
 void EggMecaCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload) {
     switch (id) {
-    case EnemyMotionEventArg::SOUND_FRAME:
+    case MOTION_EVENT_SOUND_FRAME:
         switch (static_cast<const EnemySoundEvent *>(payload)->number) {
         case 0x2E:
             AudioManager::Instance()->Play(
@@ -355,7 +355,7 @@ void EggMecaCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload) 
             return;
         }
         break;
-    case EnemyMotionEventArg::MOTION_ATTRIBUTE:
+    case MOTION_EVENT_ATTRIBUTE:
         m_eggMecaParam->m_motionAttribute = static_cast<const EnemyMotionAttribute *>(payload);
         break;
     }

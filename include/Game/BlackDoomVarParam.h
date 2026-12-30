@@ -278,8 +278,8 @@ struct BlackDoomVarParam : public BossVarParam {
     /* 0x190 */ float m_attackWait;
     /* One slot per alter ego (name inferred). */
     /* 0x194 */ BlackDoomAlterEgoSlot m_alterEgos[kAlterEgoLimit];
-    /* Payload of motion event 0x5000 stored by BlackDoomCtrlUnit_CheckMotionAttribute (matches
-     * EggMecaVarParam::m_motionAttribute). */
+    /* The payload of MOTION_EVENT_ATTRIBUTE, stored by BlackDoomCtrlUnit_CheckMotionAttribute
+     * (matches EggMecaVarParam::m_motionAttribute). */
     /* 0x284 */ const EnemyMotionAttribute *m_motionAttribute;
 };
 CHECK_SIZEOF(BlackDoomVarParam, 0x288);

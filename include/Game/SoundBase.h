@@ -58,10 +58,10 @@ class SoundBase : public Task {
   public:
     SoundBase(Task *parent, const boost::shared_ptr<PlayerBase> &player);
     virtual ~SoundBase();
-    /* Pure; called from PlayerMotion on motion event 0x5001. The subclasses differ:
+    /* Pure; called from PlayerMotion on MOTION_EVENT_SOUND_FRAME. The subclasses differ:
      * Player::Shadow::Sound's implementation (USA (GUPE8P) 0x802DBA38) handles index 1 specially
-     * for stick weapons. Npc: plays entry index of its table's motionSounds list when that entry
-     * is used (the index and id offset types and the void return are inferred). */
+     * for stick weapons. Npc: plays entry index of its table's motionSounds list when that entry is
+     * used (the index and id offset types and the void return are inferred). */
     virtual void PlayMotionSound(int index, int idOffset) = 0;
     /* Pure; called from player behaviours, effects, GetItemCommand, Player::Control::UserInput and
      * ThrowHeldObject. Player::Shadow::Sound's implementation (0x802DB8B4) handles indices 15, 16

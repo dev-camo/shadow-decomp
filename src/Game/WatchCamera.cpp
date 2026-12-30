@@ -20,6 +20,7 @@
 #include "Game/CollisionManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/MotionControl.h"
+#include "Game/MotionEventId.h"
 #include "Game/PlayerManager.h"
 #include "Game/Random.h"
 #include "Game/TaskManager.h"
@@ -195,7 +196,7 @@ void SetWatchCamera::UpdateBody(float dt) {
              * size of the buffer (8 bytes) is inferred from the stack frame. */
             u32 payload[2];
 
-            if (stMtnGetEventData(motion.get(), 0, 0x5001, payload, 0) != 0) {
+            if (stMtnGetEventData(motion.get(), 0, MOTION_EVENT_SOUND_FRAME, payload, 0) != 0) {
                 AudioManager::Instance()->Play(payload[0], &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }

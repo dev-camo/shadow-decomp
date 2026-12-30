@@ -11,6 +11,7 @@
 #include "Game/fn_80411714_resource_groups.h"
 #include "Game/fn_804110EC_allocator_hooks.h"
 #include "Game/MotionControl.h"
+#include "Game/MotionEventId.h"
 #include <cmath>
 
 /* The names of the variables of this file are inferred. */
@@ -3041,20 +3042,20 @@ void MotionStartRequestedMotion(_stMtnPlayWork *control, int playerIndex) {
     } else {
         player->motionId = player->requestedMotionId;
         if (player->stateFlags & MOTION_PLAYER_REQUEST_MIRROR) {
-            if (MotionResourceFindEvent(player->motionId, 2, 0, 0, 0)) {
+            if (MotionResourceFindEvent(player->motionId, MOTION_EVENT_MIRROR, 0, 0, 0)) {
                 player->flags &= ~MOTION_PLAYER_MIRROR;
             } else {
                 player->flags |= MOTION_PLAYER_MIRROR;
             }
         } else {
-            if (MotionResourceFindEvent(player->motionId, 2, 0, 0, 0)) {
+            if (MotionResourceFindEvent(player->motionId, MOTION_EVENT_MIRROR, 0, 0, 0)) {
                 player->flags |= MOTION_PLAYER_MIRROR;
             } else {
                 player->flags &= ~MOTION_PLAYER_MIRROR;
             }
         }
         if (!(player->stateFlags & MOTION_PLAYER_LOOP_CHANGED)) {
-            if (MotionResourceFindEvent(player->motionId, 1, 0, 0, 0)) {
+            if (MotionResourceFindEvent(player->motionId, MOTION_EVENT_LOOP, 0, 0, 0)) {
                 player->flags |= MOTION_PLAYER_LOOP;
             } else {
                 player->flags &= ~MOTION_PLAYER_LOOP;

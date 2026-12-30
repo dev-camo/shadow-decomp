@@ -243,7 +243,7 @@ void BkGiant::UpdateDisplay(float dt) {
 void BkGiant::OnMotionEvent(EnemyMotionEventArg &event) {
     EnemyDispCommon::OnMotionEvent(event);
     EnemyWeapon *weapon = m_weapon;
-    if (weapon != NULL && event.eventId == EnemyMotionEventArg::MOTION_ATTRIBUTE &&
+    if (weapon != NULL && event.eventId == MOTION_EVENT_ATTRIBUTE &&
         static_cast<const EnemyMotionAttribute *>(event.payload)->kind ==
             EnemyMotionAttribute::ATTACK) {
         weapon->m_aimAtPlayer = false;

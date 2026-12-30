@@ -28,6 +28,7 @@
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"
 #include "Game/MotionControl.h"
+#include "Game/MotionEventId.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
@@ -46,8 +47,6 @@ static const char *s_modelFile = "VINE.BIN";
 /* The names of the two models' entries, motions and attack nodes. */
 static const char *s_vine = "vine";
 static const char *s_seed = "seed";
-/* The event of the vine's attack motion at which it shoots a fire ball (name inferred). */
-static const unsigned short s_fireBallEvent = 0x5000;
 
 /* The numbers of the motions of JG0000FVINE.MTP and JG0000FVINESEED.MTP, with their names in the
  * files. */
@@ -375,8 +374,8 @@ void Vine::UpdateWait(float dt) {
     }
 }
 
-/* STATE_ATTACK: plays the vine's motion "shot", shoots a fire ball at the motion's event 0x5000 and
- * returns to STATE_WAIT when the motion ends. */
+/* STATE_ATTACK: plays the vine's motion "shot", shoots a fire ball at its MOTION_EVENT_ATTRIBUTE
+ * and returns to STATE_WAIT when the motion ends. */
 void Vine::UpdateAttack(float dt) {
     switch (m_step) {
     case STEP_ENTER:
@@ -388,7 +387,7 @@ void Vine::UpdateAttack(float dt) {
             /* stMtnGetEventData copies the event's data here; it is not used. */
             u8 payload[8];
 
-            if (stMtnGetEventData(motion.get(), 0, s_fireBallEvent, payload, 0) != 0) {
+            if (stMtnGetEventData(motion.get(), 0, MOTION_EVENT_ATTRIBUTE, payload, 0) != 0) {
                 ShootFireBall();
             }
         }

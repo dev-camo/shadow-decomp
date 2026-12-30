@@ -99,7 +99,7 @@ void PickupWeapon::Update(float) {
 
 void PickupWeapon::OnMotionEvent(MotionEventArgs &event) {
     switch (event.eventId) {
-    case 0x5000:
+    case MOTION_EVENT_ATTRIBUTE:
         m_eventFired = true;
         break;
     }

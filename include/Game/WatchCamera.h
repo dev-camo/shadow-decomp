@@ -154,7 +154,7 @@ class SetWatchCamera : public Gadget {
         /* Set when OnCollision starts the camera and cleared when UpdateBody stops it. */
         FLAG_CAMERA_ACTIVE = 2,
         /* Set once in the constructor after ReadOwner (cleared for good by ResetFromOwner); polls
-         * motion event 0x5001 to play its sound id. */
+         * MOTION_EVENT_SOUND_FRAME to play its sound id. */
         FLAG_PLAY_MOTION_SOUND = 4
     };
 

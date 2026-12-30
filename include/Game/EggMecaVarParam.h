@@ -296,7 +296,7 @@ struct EggMecaVarParam : public BossVarParam {
      * boss is m_params.dashDistance minus its jump reach away from it. Stage 511's request does
      * not store it (see the constructor). */
     /* 0x210 */ Vector3 m_dashStartPosition;
-    /* The payload of motion event 0x5000, stored by EggMecaCtrlUnit_CheckMotionAttribute's
+    /* The payload of MOTION_EVENT_ATTRIBUTE, stored by EggMecaCtrlUnit_CheckMotionAttribute's
      * OnMotionEvent (0x802A5A20, the store at 0x802A5AA8). */
     /* 0x21C */ const EnemyMotionAttribute *m_motionAttribute;
     /* Requested and active EggMecaCtrlUnit_IronBall::State values. */

@@ -25,6 +25,7 @@
 #include "Game/CharaColliManager.h"
 #include "Game/Vehicle.h"
 #include "Game/MotionControl.h"
+#include "Game/MotionEventId.h"
 #include "Game/NearZero.h"
 #include "Game/ResourceRequest.h"
 #include "Game/SoundId.h"
@@ -351,7 +352,7 @@ void GunLift::Update(float dt) {
                     void *payload;
 
                     while (stMtnGetEvent(control, 0, &eventId, &payload, 0)) {
-                        if (eventId == 0x5001) {
+                        if (eventId == MOTION_EVENT_SOUND_FRAME) {
                             u32 *sound = static_cast<u32 *>(payload);
 
                             AudioManager::Instance()->Play(static_cast<u16>(*sound),

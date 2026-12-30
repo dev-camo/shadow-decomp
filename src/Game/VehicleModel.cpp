@@ -47,9 +47,9 @@ CHECK_SIZEOF(EventFeedback, 0x8);
 
 } // namespace
 
-/* The sounds and vibration presets of the motion events 0x5003 and 0xD004, indexed by the int
- * that the event's payload points to (name inferred). Neither event checks the index, so a motion
- * must only pass 0 to 5. */
+/* The sounds and vibration presets of MOTION_EVENT_DISPLAY_FRAME and MOTION_EVENT_DISPLAY_WINDOW,
+ * indexed by the int that the event's payload points to (name inferred). Neither event checks the
+ * index, so a motion must only pass 0 to 5. */
 static const EventFeedback s_eventFeedback[6] = {
     {SE_WV79_JVJUMP, -1},   {SE_WV80_JVLANDING, 1}, {SE_WV76_JVFOOTSTEP, -1},
     {SE_WV81_JVERNIER, -1}, {SE_WV86_AWFLYING, -1}, {SE_WV87_AWIND, -1},
@@ -346,25 +346,27 @@ void VehicleModel::Impl::SendMotionCommand() {
     }
 }
 
-/* Handles the events of control's motion: events 0x5003 and 0xD004 request the sound (0x5003 at
- * the owner's position, 0xD004 without a position) of the table entry that the payload selects,
- * and 0x5003 also requests its vibration preset when the entry has one and the owner's character
- * is still alive; every event is then passed to the callback when it is set. For those two events
- * the payload must point at a readable int from 0 to 5 (the table has six entries; unchecked). The
- * callback gets the event on this function's stack and the payload as the motion data lends it,
- * both valid only during the call. */
+/* Handles the events of control's motion. MOTION_EVENT_DISPLAY_FRAME and
+ * MOTION_EVENT_DISPLAY_WINDOW request the sound of the table entry that the payload selects, the
+ * first one at the owner's position, the second one without a position. The first one also requests
+ * the entry's vibration preset when it has one and the owner's character is still alive. Every
+ * event is then passed to the callback when it is set. For those two events the payload must point
+ * at a readable int from 0 to 5 (the table has six entries; unchecked). The callback gets the event
+ * on this function's stack and the payload as the motion data lends it, both valid only during the
+ * call. */
 void VehicleModel::Impl::HandleEvents(_stMtnPlayWork *control) {
     unsigned short eventId;
     void *payload;
-    // Event 0x5003 uses the vehicle (m_owner) for position. For 0xD004 the sound
-    // manager uses this model as the key to find an existing sound on later requests.
+    // MOTION_EVENT_DISPLAY_FRAME uses the vehicle (m_owner) for position. For
+    // MOTION_EVENT_DISPLAY_WINDOW the sound manager uses this model as the key to find an
+    // existing sound on later requests.
     // Matching workaround: passing this directly changes 21 words in the loop and
     // prologue. Revisit if the original event handler is recovered.
     const void *const soundOwner = this;
     while (stMtnGetEvent(control, 0, &eventId, &payload, 0)) {
         control = 0;
         switch (eventId) {
-        case 0x5003: {
+        case MOTION_EVENT_DISPLAY_FRAME: {
             const int *index = static_cast<const int *>(payload);
             if (s_eventFeedback[*index].soundId >= 0) {
                 AudioManager::Instance()->Play(s_eventFeedback[*index].soundId,
@@ -376,7 +378,7 @@ void VehicleModel::Impl::HandleEvents(_stMtnPlayWork *control) {
             }
             break;
         }
-        case 0xD004: {
+        case MOTION_EVENT_DISPLAY_WINDOW: {
             const int *index = static_cast<const int *>(payload);
             if (s_eventFeedback[*index].soundId >= 0) {
                 AudioManager::Instance()->Play(s_eventFeedback[*index].soundId, 0, soundOwner,

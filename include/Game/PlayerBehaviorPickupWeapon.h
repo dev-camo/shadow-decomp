@@ -64,7 +64,7 @@ class PickupWeapon : public Behavior {
     static Behavior *Create(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* The player's m_motionEventHandler: the motion event 0x5000 sets m_eventFired. */
+    /* The player's m_motionEventHandler: MOTION_EVENT_ATTRIBUTE sets m_eventFired. */
     void OnMotionEvent(MotionEventArgs &event);
 
     /* 0x1C */ int m_mode;        /* Mode */

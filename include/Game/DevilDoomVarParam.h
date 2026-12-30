@@ -407,8 +407,8 @@ struct DevilDoomVarParam : public BossVarParam {
     /* Cooldown timers (seconds) for bit appearance and ATK_FIRE, decremented in GetStatus. */
     /* 0x62C */ float m_bitAppearTimer;
     /* 0x630 */ float m_fireBreathTimer;
-    /* Payload of motion event 0x5000 (DevilDoomCtrlUnit_CheckMotionAttribute::OnMotionEvent); mode
-     * units test and clear it. */
+    /* The payload of MOTION_EVENT_ATTRIBUTE
+     * (DevilDoomCtrlUnit_CheckMotionAttribute::OnMotionEvent); mode units test and clear it. */
     /* 0x634 */ const EnemyMotionAttribute *m_motionAttribute;
 };
 CHECK_SIZEOF(DevilDoomVarParam, 0x638);

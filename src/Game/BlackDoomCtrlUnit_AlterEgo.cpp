@@ -446,9 +446,9 @@ void BlackDoomCtrlUnit_AlterEgo::UpdateMotion(float) {
     void *payload;
     while (stMtnGetEvent(control, 0, &eventId, &payload, 0)) {
         switch (eventId) {
-        case EnemyMotionEventArg::SOUND_FRAME:
+        case MOTION_EVENT_SOUND_FRAME:
             break;
-        case EnemyMotionEventArg::MOTION_ATTRIBUTE:
+        case MOTION_EVENT_ATTRIBUTE:
             m_motionAttribute = static_cast<const EnemyMotionAttribute *>(payload);
             break;
         }

@@ -3,6 +3,7 @@
 
 #include "Game/ExternalMotion.h"
 #include "Game/Geometry.h"
+#include "Game/MotionEventId.h"
 #include "boost/function.hpp"
 #include "boost/scoped_ptr.hpp"
 #include <dolphin/types.h>
@@ -20,7 +21,7 @@ class TVehicleBase;
 struct MotionEventArgs {
     MotionEventArgs(u16 id, void *data) : eventId(id), payload(data) {}
 
-    /* 0x0 */ u16 eventId;
+    /* 0x0 */ u16 eventId; /* MotionEventId */
     /* 0x4 */ void *payload;
 };
 /* Checks the accessed view; the full extent of the type is unknown. */

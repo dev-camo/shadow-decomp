@@ -13,6 +13,7 @@
 #include "Game/CharaColliManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/MotionControl.h"
+#include "Game/MotionEventId.h"
 #include "Game/NearZero.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
@@ -240,9 +241,9 @@ void Monster::UpdateBody(float dt) {
             void *payload;
 
             while (stMtnGetEvent(control, 0, &eventId, &payload, 0)) {
-                if (eventId == 0x5000) {
+                if (eventId == MOTION_EVENT_ATTRIBUTE) {
                     m_particleCtrl->Play(*static_cast<int *>(payload));
-                } else if (eventId == 0x5001) {
+                } else if (eventId == MOTION_EVENT_SOUND_FRAME) {
                     u32 *sound = static_cast<u32 *>(payload);
                     AudioManager::Instance()->Play(static_cast<u16>(*sound),
                                                    &m_charInfo->m_position, 0, SE_OPTION_POSITION);

@@ -98,7 +98,7 @@ class EggShadowAndroid : public EnemyWalkerCommon {
     /* Bit indices of m_damageFlags (name inferred). */
     enum DamageFlag { DAMAGE_NO_HOMING = 0 };
 
-    /* Payload word 1 values of motion event 0x5000 kind 2 (names inferred). */
+    /* The parameters of a MOTION_EVENT_ATTRIBUTE of the kind ATTACK (names inferred). */
     enum AttackEvent { ATTACK_EVENT_LOCKON = 100, ATTACK_EVENT_SHOOT = 101 };
 
     EggShadowAndroid();
@@ -120,8 +120,9 @@ class EggShadowAndroid : public EnemyWalkerCommon {
     virtual void SetupDisplay();
     /* Runs the status handler and clears m_hitByHomingAttack. */
     virtual void EndStatusUpdate(float dt);
-    /* Motion event 0x5000 with kind 2: ATTACK_EVENT_LOCKON prepares a shot (CreateLockonTarget)
-     * and steps m_muzzleIndex through 0-7, ATTACK_EVENT_SHOOT fires it (ShootMissile). */
+    /* A MOTION_EVENT_ATTRIBUTE of the kind ATTACK: ATTACK_EVENT_LOCKON prepares a shot
+     * (CreateLockonTarget) and steps m_muzzleIndex through 0-7, ATTACK_EVENT_SHOOT fires it
+     * (ShootMissile). */
     virtual void OnMotionEvent(EnemyMotionEventArg &event);
     virtual bool OnDisplayEvent(EnemyDisplayEvent *event);
     virtual float GetMaxHp() const;

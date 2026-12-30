@@ -18,6 +18,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
+#include "Game/MotionEventId.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
@@ -131,7 +132,7 @@ void Stick::UpdateBody(float dt) {
                 void *payload;
 
                 while (stMtnGetEvent(control, 0, &eventId, &payload, 0)) {
-                    if (eventId == 0x5001) {
+                    if (eventId == MOTION_EVENT_SOUND_FRAME) {
                         u32 *sound = static_cast<u32 *>(payload);
 
                         AudioManager::Instance()->Play(static_cast<u16>(*sound),

@@ -40,7 +40,7 @@ class TurnOver : public Behavior {
         MODE_TURN_OVER  /* its part of Update never runs, because FLAG_USED is tested first */
     };
     enum Flag {
-        FLAG_GRAB = 0, /* the hands have hold (motion event 0x5000 with the value 1); not used */
+        FLAG_GRAB = 0, /* the hands have hold (MOTION_ATTRIBUTE_ACTION); not used */
         FLAG_USED,     /* the object has got the UseCommand */
         FLAG_CANCEL,   /* never set; the player would let go of the object */
         FLAG_ACTION,   /* the command to turn the object over has come in */

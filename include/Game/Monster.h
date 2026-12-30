@@ -30,10 +30,10 @@ CHECK_SIZEOF(MonsterParams, 0x10);
  * the maximum speed otherwise. Each update that finds that character moves it along the path by a
  * step made from the length of its previous displacement: the step moves towards the target speed
  * multiplied by the current dt, by at most the acceleration (the deceleration when the step
- * shrinks) multiplied by dt squared. It passes its motion's events 0x5000 and 0x5001 to its
- * particle control and the sound player. The Chaos Blast of a player or NPC finishes it (behaviour
- * inferred). Method names marked "(name inferred)" are not original; all member names are
- * inferred. */
+ * shrinks) multiplied by dt squared. It passes its motion's MOTION_EVENT_ATTRIBUTE to its particle
+ * control and MOTION_EVENT_SOUND_FRAME to the sound player. The Chaos Blast of a player or NPC
+ * finishes it (behaviour inferred). Method names marked "(name inferred)" are not original; all
+ * member names are inferred. */
 class Monster : public Gadget {
   public:
     /* The values of m_state (names inferred, the last one from the motion). */

@@ -35,7 +35,7 @@ class Throw : public Behavior {
   public:
     enum Mode { MODE_START = 0, MODE_THROWN };
     enum Flag {
-        FLAG_RELEASE_OBJECT = 0 /* the hands let go (motion event 0x5000 with the value 3) */
+        FLAG_RELEASE_OBJECT = 0 /* the hands let go (MOTION_ATTRIBUTE_RELEASE_OBJECT) */
     };
 
     Throw(const boost::shared_ptr<PlayerBase> &player);

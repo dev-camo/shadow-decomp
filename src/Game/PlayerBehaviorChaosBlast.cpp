@@ -123,7 +123,7 @@ void ChaosBlast::Update(float dt) {
 }
 
 void ChaosBlast::OnMotionEvent(MotionEventArgs &event) {
-    if (event.eventId == 0x5000) {
+    if (event.eventId == MOTION_EVENT_ATTRIBUTE) {
         m_flags.Set(FLAG_CHARGED);
     }
 }

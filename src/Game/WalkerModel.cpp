@@ -109,7 +109,7 @@ class WalkerModelImpl {
     void UpdateLand(float dt);
     /* STATE_HOVER: starts the effects on frames 4 and 5 and plays motion 15. */
     void UpdateHover(float dt);
-    /* Sets FLAG_JUMP_LAUNCH for the motion event 0x5000. */
+    /* Sets FLAG_JUMP_LAUNCH for MOTION_EVENT_ATTRIBUTE. */
     void OnMotionEvent(MotionEventArgs &args);
     /* Builds the model with the descriptor of the owner's kind, replacing any earlier one, and
      * requests effect 0x243 on its frame 0. The effect requests (here and in StartEffects) may
@@ -372,7 +372,7 @@ void WalkerModelImpl::UpdateHover(float dt) {
 
 void WalkerModelImpl::OnMotionEvent(MotionEventArgs &args) {
     switch (args.eventId) {
-    case 0x5000:
+    case MOTION_EVENT_ATTRIBUTE:
         m_flags.Set(WalkerModel::FLAG_JUMP_LAUNCH);
         break;
     }
