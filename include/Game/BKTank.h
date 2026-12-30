@@ -122,7 +122,7 @@ class SetBKTank : public PathObject {
     virtual void Initialize();
     /* Removes the character info from the table of character infos (CharInfoTable::Remove) and
      * clears ELEMENT_ACTIVE of every effect that still exists. */
-    virtual void UnkSlot3();
+    virtual void Finalize();
     /* When there is a model, places it at the character info's matrix; when m_target is not null,
      * moves it to the character info's position. */
     virtual void UpdateModelMatrix();
@@ -131,7 +131,7 @@ class SetBKTank : public PathObject {
     /* A weak pointer to the character info. */
     virtual boost::weak_ptr<CharInfo> GetCharInfo();
     virtual void UnkSlot7();
-    virtual void UnkSlot8();
+    virtual void Resume();
     virtual void OnCommand(CharCommand &command);
 
     /* The damage callback (name inferred). An attack is blocked while m_hitTimer is above 0, when

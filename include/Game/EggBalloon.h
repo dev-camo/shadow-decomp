@@ -105,7 +105,7 @@ class SetEggBalloon : public PathObject {
      * keeps the aim frames' matrices (FindMatrixFrames(0)), places the model, and resets the
      * timers, m_shotInterval (1), the state, the flags and the angles. */
     virtual void Initialize();
-    virtual void UnkSlot3();
+    virtual void Finalize();
     /* When there is a model, passes it the character info's matrix. Turns each frame of m_aimFrames
      * by its angles (y with RotateY, x with RotateX) and applies its kept matrix after them
      * (RwFrameTransform with 2); the frame pointers are not tested. Moves m_missionTarget, when the
@@ -120,7 +120,7 @@ class SetEggBalloon : public PathObject {
     /* When m_damageParticleCtrl is not null, passes it 75, 50 or 25 (PlayRefExternal) when m_health
      * is below 100, 200 or 300, and nothing from 300 up; passes 666 to m_particleCtrl's
      * PlayRefExternal when that pointer is not null. */
-    virtual void UnkSlot8();
+    virtual void Resume();
     /* A GadgetCommand::AttackStartCommand selects the firing of the command's kind (KIND_RIGHT_GUN:
      * FLAG_FIRE_RIGHT_GUN with FLAG_AIM_RIGHT_GUN, KIND_LEFT_GUN: FLAG_FIRE_LEFT_GUN with
      * FLAG_AIM_LEFT_GUN, KIND_BOMB: FLAG_BOMB_ATTACK, KIND_FAN: FLAG_FAN_ATTACK, which sets a

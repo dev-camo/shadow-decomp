@@ -180,7 +180,7 @@ Controller::~Controller() {
     }
 
     if (m_object.get() != 0) {
-        m_object->UnkSlot3();
+        m_object->Finalize();
         m_object.reset();
     }
 }

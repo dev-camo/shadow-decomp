@@ -99,7 +99,7 @@ void SetEscapePlane::Initialize() {
     }
 }
 
-void SetEscapePlane::UnkSlot3() {}
+void SetEscapePlane::Finalize() {}
 
 void SetEscapePlane::Update(float dt) {
     if (m_model.get() != 0) {
@@ -229,7 +229,7 @@ bool SetEscapePlane::IsFinished() {
 
 void SetEscapePlane::UnkSlot7() {}
 
-void SetEscapePlane::UnkSlot8() {
+void SetEscapePlane::Resume() {
     if (m_health < 200.0f) {
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->PlayRefExternal(75);

@@ -100,7 +100,7 @@ class SetEscapePlane : public PathObject {
      * passes it to the model's parts (GadgetUtility::AddPartToParticleCtrl); when m_particleCtrl is
      * not null it passes it -1 (PlayRefExternal). */
     virtual void Initialize();
-    virtual void UnkSlot3();
+    virtual void Finalize();
     /* When there is a hangar model, passes it a matrix built from the identity, translated by the
      * character info's position and by the negated s_hangarOffset (Matrix34::Translate) and turned
      * by the character info's y angle (Matrix34::RotateY); when there is a plane model, passes it
@@ -116,7 +116,7 @@ class SetEscapePlane : public PathObject {
     virtual void UnkSlot7();
     /* When m_particleCtrl is not null, passes it 75, 50 or 25 (PlayRefExternal) when m_health is
      * below 200, 400 or 600, and nothing from 600 up. */
-    virtual void UnkSlot8();
+    virtual void Resume();
 
     /* The damage callback (name inferred). While m_hitTimer is not above 0, a Chaos Blast, a
      * bullet, a stick, a laser or an explosion takes its damage from m_health, sets m_hitTimer to
