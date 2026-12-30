@@ -359,8 +359,8 @@ void Flee::Enter(EggLastMech *mech, std::intptr_t arg) {
         mech->GetMotionControl()->PlayMotion(EggLastMechMotion::EGGLASTBOSS_RUNF, 10.0f,
                                              ST_MTN_BLEND_TYPE_TRANS);
     }
-    mech->StartEffect(EFFECT_MODE_0);
-    mech->StartEffect(EFFECT_MODE_3);
+    mech->StartEffect(EFFECT_MODE_RUN);
+    mech->StartEffect(EFFECT_MODE_JET);
     mech->GetEffectController()->PlaySoundAtMech(SE_ZF047_FOOTSTEP);
 }
 
@@ -422,8 +422,8 @@ void Flee::Execute(EggLastMech *mech) {
 }
 
 void Flee::Exit(EggLastMech *mech) {
-    mech->StopEffect(EFFECT_MODE_0);
-    mech->StopEffect(EFFECT_MODE_3);
+    mech->StopEffect(EFFECT_MODE_RUN);
+    mech->StopEffect(EFFECT_MODE_JET);
 }
 
 Pursuit *Pursuit::Instance() {
@@ -440,7 +440,7 @@ void Pursuit::Enter(EggLastMech *mech, std::intptr_t arg) {
     m_savedSpeed = mech->m_moveSpeed;
     mech->m_moveSpeed = 800.0f;
     m_bombTimer = 0.6f;
-    mech->StartEffect(EFFECT_MODE_0);
+    mech->StartEffect(EFFECT_MODE_RUN);
     mech->GetEffectController()->PlaySoundAtMech(SE_ZF047_FOOTSTEP);
 }
 
@@ -478,8 +478,8 @@ void Pursuit::Execute(EggLastMech *mech) {
 
 void Pursuit::Exit(EggLastMech *mech) {
     mech->m_moveSpeed = m_savedSpeed;
-    mech->StopEffect(EFFECT_MODE_2);
-    mech->StopEffect(EFFECT_MODE_0);
+    mech->StopEffect(EFFECT_MODE_BOOST);
+    mech->StopEffect(EFFECT_MODE_RUN);
 }
 
 Brake *Brake::Instance() {
@@ -496,7 +496,7 @@ void Brake::Enter(EggLastMech *mech, std::intptr_t arg) {
         mech->GetMotionControl()->PlayMotion(EggLastMechMotion::EGGLASTBOSS_STOPF, 10.0f,
                                              ST_MTN_BLEND_TYPE_TRANS);
     }
-    mech->StartEffect(EFFECT_MODE_4);
+    mech->StartEffect(EFFECT_MODE_BRAKE);
     mech->GetEffectController()->PlaySoundAtMech(SE_ZF048_STOP);
 }
 
@@ -507,7 +507,7 @@ void Brake::Execute(EggLastMech *mech) {
 }
 
 void Brake::Exit(EggLastMech *mech) {
-    mech->StopEffect(EFFECT_MODE_4);
+    mech->StopEffect(EFFECT_MODE_BRAKE);
 }
 
 FeverMissile *FeverMissile::Instance() {
@@ -534,10 +534,7 @@ void FeverMissile::Execute(EggLastMech *mech) {
     case 1:
         if (mech->GetMotionControl()->HasReachedMotionEnd()) {
             if (mech->GetSlotManager()->m_result.m_side == SLOT_SIDE_PLAYER) {
-                /* Matching workaround: the original sets this float to 2.5 when it first gets here,
-                 * so its initialiser calls an inline function. MetersToUnits gives that code, but
-                 * a time is no length. Revisit if the function for times is found. */
-                static const float s_idleTime = MetersToUnits(0.25f);
+                static float s_idleTime = 2.5f;
                 mech->ChangeState(Idle::Instance(), reinterpret_cast<std::intptr_t>(&s_idleTime));
             } else {
                 mech->ChangeState(Idle::Instance(), 0);
@@ -600,7 +597,7 @@ void FeverBombFailed::Execute(EggLastMech *mech) {
     case 0:
         if (mech->GetTimer()->IsExpired()) {
             mech->GetEffectController()->PlaySoundAtMech(SE_ZF055_DAMAGE2);
-            mech->StartEffect(EFFECT_MODE_1);
+            mech->StartEffect(EFFECT_MODE_FALL);
             mech->m_phase = 1;
         }
         break;
@@ -615,7 +612,7 @@ void FeverBombFailed::Execute(EggLastMech *mech) {
         break;
     case 2:
         if (mech->GetTimer()->IsExpired()) {
-            mech->StopEffect(EFFECT_MODE_1);
+            mech->StopEffect(EFFECT_MODE_FALL);
             mech->GetMotionControl()->PlayMotion(EggLastMechMotion::EGGLASTBOSS_FEVERBOMBFAILEDC,
                                                  10.0f, ST_MTN_BLEND_TYPE_TRANS);
             mech->m_phase = 3;
@@ -630,7 +627,7 @@ void FeverBombFailed::Execute(EggLastMech *mech) {
 }
 
 void FeverBombFailed::Exit(EggLastMech *mech) {
-    mech->StopEffect(EFFECT_MODE_1);
+    mech->StopEffect(EFFECT_MODE_FALL);
 }
 
 FeverPawn *FeverPawn::Instance() {

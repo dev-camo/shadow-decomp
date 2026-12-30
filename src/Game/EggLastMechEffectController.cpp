@@ -21,7 +21,7 @@ struct EffectSetting {
     EffectLauncherIndex launcher;
 };
 
-/* The effect for each mode (USA (GUPE8P) 0x8050FD68). */
+/* Indexed by EffectMode (USA (GUPE8P) 0x8050FD68). */
 const EffectSetting s_effects[6] = {
     {EGG_LAST_MECH_EFFECT_EGGRUNEFFECT, EFFECT_LAUNCHER_BOSS},
     {EGG_LAST_MECH_EFFECT_EGGFALL, EFFECT_LAUNCHER_BOSS},
@@ -47,28 +47,27 @@ EffectController::~EffectController() {
     }
 }
 
-/* The cases are written in the order of the original's code blocks (0 and 4, 2, 3, 1, 5); the
- * same order in StopEffect. */
+/* StartEffect and StopEffect follow the same order of case blocks in the original. */
 void EffectController::StartEffect(EffectMode mode) {
     switch (mode) {
-    case EFFECT_MODE_0:
-    case EFFECT_MODE_4:
+    case EFFECT_MODE_RUN:
+    case EFFECT_MODE_BRAKE:
         for (int i = 0; i <= 3; i++) {
             StartSlot(i, mode);
         }
         break;
-    case EFFECT_MODE_2:
+    case EFFECT_MODE_BOOST:
         StartSlot(5, mode);
         StartSlot(6, mode);
         break;
-    case EFFECT_MODE_3:
+    case EFFECT_MODE_JET:
         StartSlot(7, mode);
         StartSlot(8, mode);
         break;
-    case EFFECT_MODE_1:
+    case EFFECT_MODE_FALL:
         StartSlot(4, mode);
         break;
-    case EFFECT_MODE_5:
+    case EFFECT_MODE_BOSS_END:
         StartSlot(9, mode);
         break;
     }
@@ -76,42 +75,37 @@ void EffectController::StartEffect(EffectMode mode) {
 
 void EffectController::StopEffect(EffectMode mode) {
     switch (mode) {
-    case EFFECT_MODE_0:
-    case EFFECT_MODE_4:
+    case EFFECT_MODE_RUN:
+    case EFFECT_MODE_BRAKE:
         for (int i = 0; i <= 3; i++) {
             StopSlot(i);
         }
         break;
-    case EFFECT_MODE_2:
+    case EFFECT_MODE_BOOST:
         StopSlot(5);
         StopSlot(6);
         break;
-    case EFFECT_MODE_3:
+    case EFFECT_MODE_JET:
         StopSlot(7);
         StopSlot(8);
         break;
-    case EFFECT_MODE_1:
+    case EFFECT_MODE_FALL:
         StopSlot(4);
         break;
-    case EFFECT_MODE_5:
+    case EFFECT_MODE_BOSS_END:
         StopSlot(9);
         break;
     }
 }
 
 void EffectController::StartSlot(int slot, EffectMode mode) {
-    /* Matching workaround: effect is declared before setting and assigned after it. Declaring
-     * it at its initializer swaps two registers (8 words differ in USA (GUPE8P)); revisit if
-     * a later compiler finding explains the numbering. */
-    boost::weak_ptr<Effect::System::EffectElement> *effect;
     const EffectSetting &setting = s_effects[mode];
-    effect = &m_effects[slot];
-    boost::shared_ptr<Effect::System::EffectElement> element = effect->lock();
+    boost::shared_ptr<Effect::System::EffectElement> element = m_effects[slot].lock();
     if (!element || element->m_definition->id != setting.id) {
         StopSlot(slot);
         const ScaledTime *frameTime = m_mech->GetFrameTime();
         Matrix34 *matrix = m_mech->GetNodeMatrix(s_frames[slot]);
-        *effect =
+        m_effects[slot] =
             LaunchEffectFollowingMatrix(setting.launcher, matrix, setting.id, &frameTime->scale);
     }
 }
