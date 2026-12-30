@@ -10,7 +10,6 @@
  * +0x0C, +0x18, +0x24).
  * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit those records;
  * revisit when the original inline functions or their real callers are recovered. */
-#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/AdjustAngle.h"

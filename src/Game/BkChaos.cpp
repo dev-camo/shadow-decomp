@@ -10,7 +10,6 @@
  * unit's .rodata (USA (GUPE8P) 0x804FD518: CharaColliBase, then TNumEdit). Revisit when the
  * original inline functions or their real callers are recovered. */
 #include "Game/CharaColliBaseCharInfo.h"
-#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/BkChaos.h"
 #include "Game/AdjustAngle.h"

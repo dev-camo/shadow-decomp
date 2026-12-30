@@ -12,7 +12,6 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
-#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/CharCommonCommand.h"

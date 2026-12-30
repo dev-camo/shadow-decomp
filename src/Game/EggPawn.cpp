@@ -10,7 +10,6 @@
  * original inline functions or their real callers are recovered. */
 #include "Game/EffectLauncher.h"
 #include "Game/CharaColliBaseCharInfo.h"
-#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/EggPawn.h"
 #include "Game/EnemyRender.h"

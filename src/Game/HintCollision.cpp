@@ -8,7 +8,6 @@
 /* The RTTI data of TNumEdit.h comes before that of CharaColliBaseCharInfo.h at the start of the
  * unit's .data, .sdata and .rodata, so TNumEdit.h is included before CharaColliBaseCharInfo.h, as
  * in SetCollision.cpp. */
-#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GadgetCallback.h"

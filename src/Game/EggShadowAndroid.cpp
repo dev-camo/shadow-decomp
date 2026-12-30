@@ -10,7 +10,6 @@
 #include "Game/EffectLauncher.h"
 #include "Game/EnemyCharInfo.h"
 #include "Game/Gadget.h"
-#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/LockonTarget.h"
 #include "Game/MetersToUnits.h"

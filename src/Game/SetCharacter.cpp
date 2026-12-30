@@ -5,7 +5,6 @@
 #include "Game/Gadget.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugMissionClearCollision.h"
-#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Npc.h"

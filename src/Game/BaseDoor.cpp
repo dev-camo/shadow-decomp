@@ -8,7 +8,6 @@
 #include "Game/CharInfo.h"
 #include "Game/CharaColliBase.h"
 #include "Game/GadgetCallback.h"
-#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/GadgetUtility.h"
 #include "Game/SwitchManager.h"

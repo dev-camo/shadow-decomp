@@ -8,7 +8,6 @@
 #include "Game/EnemyCharInfo.h"
 #include "Game/EnemyWeapon.h"
 #include "Game/Gadget.h"
-#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/LockonTarget.h"
 #include "Game/MotionUtility.h"

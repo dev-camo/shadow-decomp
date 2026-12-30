@@ -11,7 +11,6 @@
  * the order of the two names they leave at the start of the unit's .rodata: TNumEdit, then
  * CharaColliBase. Revisit when the original inline functions or their real callers are
  * recovered. */
-#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include <cstring>

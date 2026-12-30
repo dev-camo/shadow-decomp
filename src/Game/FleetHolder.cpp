@@ -17,7 +17,6 @@
  * inline functions behind that data are found. */
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GadgetCollision.h"
-#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/FleetHolder.h"
 #include "Game/EggFleet.h"
@@ -891,10 +890,6 @@ void FleetHolder::ReadOwner(SetAdapter *owner) {
     m_params.rangeHeight = 0.5f * MetersToUnits(m_params.rangeHeight);
     m_params.moveLength = MetersToUnits(m_params.moveLength);
     m_params.moveSpeed = MetersToUnits(m_params.moveSpeed);
-}
-
-const char *GetParamName(GadgetParamCursor *cursor) {
-    return cursor->m_params[cursor->m_index].name;
 }
 
 static GadgetParamInfo s_paramInfo[] = {

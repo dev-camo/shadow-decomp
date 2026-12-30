@@ -6,7 +6,6 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetAccelerate.h"
-#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"

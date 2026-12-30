@@ -11,7 +11,6 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/CommonGadgetFile.h"
-#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ItemBox.h"
 #include "Game/MetersToUnits.h"

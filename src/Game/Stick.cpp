@@ -7,7 +7,6 @@
 #include "Game/Stick.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetCrash3D.h"
-#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/GadgetUtility.h"
 #include "Game/MetersToUnits.h"

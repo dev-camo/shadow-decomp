@@ -15,7 +15,6 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CommonGadgetFile.h"
-#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/CharCommonCommand.h"
 #include "Game/PlayerCommand.h"

@@ -12,7 +12,6 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetCallback.h"
-#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/GadgetUtility.h"
 #include "Game/GadgetCharCollision.h"

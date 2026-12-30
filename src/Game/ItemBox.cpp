@@ -18,7 +18,6 @@
 #include "Game/FrameRotationAxes.h"
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
-#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/CharCommonCommand.h"

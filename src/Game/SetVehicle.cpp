@@ -6,7 +6,6 @@
  * emits functions last-defined first). */
 #include <cstring>
 #include "Game/SetVehicle.h"
-#include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SwitchManager.h"
 #include "Game/TaskManager.h"

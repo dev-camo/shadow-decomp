@@ -12,7 +12,6 @@
  * file uses them. TNumEdit.h comes first, in the order their names appear in the unit's .rodata
  * (alphabetical order would reverse them). Revisit when the original inline functions or their
  * real callers are recovered. */
-#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/Balloon.h"

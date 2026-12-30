@@ -13,7 +13,6 @@
  * boost/bind.hpp comes before LightColli.h because the original's copy of bind (USA (GUPE8P)
  * 0x801F00A8) stands before those of the map functions (0x801F0188): this compiler writes such
  * copies at the end of the file in the order of the templates' definitions. */
-#include "Game/GadgetParamCursor.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "boost/bind.hpp"
