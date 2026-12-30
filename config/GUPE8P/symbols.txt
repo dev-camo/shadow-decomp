@@ -10979,7 +10979,7 @@ __ct<Q412SonicteamUSA6System6Camera14CameraModeUser>__Q25boost54shared_ptr<Q412S
 OnCollision__7CoasterFR15ColliDetectArgs = .text:0x80131694; // type:function size:0xCC
 SendCommand__7CoasterFQ25boost21shared_ptr<8CharInfo> = .text:0x80131760; // type:function size:0xA8
 __ct<14GadgetCharInfo>__Q25boost19weak_ptr<8CharInfo>FRCQ25boost28shared_ptr<14GadgetCharInfo> = .text:0x80131808; // type:function size:0x40 scope:local
-OnPathCallback__7CoasterFRQ512SonicteamUSA6System6Camera14CameraModeUser15UpdateEventArgs = .text:0x80131848; // type:function size:0x1CC
+OnCameraUpdate__7CoasterFRQ512SonicteamUSA6System6Camera14CameraModeUser15UpdateEventArgs = .text:0x80131848; // type:function size:0x1CC
 UpdateModelMatrix__7CoasterFv = .text:0x80131A14; // type:function size:0x64
 BuildMatrices__7CoasterFv = .text:0x80131A78; // type:function size:0x1F4
 SetupPath__7CoasterFv = .text:0x80131C6C; // type:function size:0x120
