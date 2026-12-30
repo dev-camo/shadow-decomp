@@ -4,14 +4,6 @@
  * without sending those commands. The settings of the five stages with a coaster (CoasterStage)
  * select the paths and control how each ride ends (behaviour inferred). Definitions are in reverse
  * address order because of deferred inlining. */
-/* TNumEdit.h comes before CharaColliBaseCharInfo.h, in the order their names appear in the unit's
- * .rodata (alphabetical order would reverse them): the unit's .rodata (USA 0x804BECC0) starts with
- * those type names, and its .data (0x80528868) starts with their four RTTI base lists (+0x00,
- * +0x0C, +0x18, +0x24).
- * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit those records;
- * revisit when the original inline functions or their real callers are recovered. */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/AdjustAngle.h"
 #include "Game/CameraModeUser.h"
 #include "Game/CharCommand.h"

@@ -6,12 +6,6 @@
  * boost::bind(&BreakWall::OnDamage, this, _1); their managers, invokers and copy functions come
  * from the boost headers. */
 #include <cstdio>
-/* TNumEdit.h comes before CharaColliBaseCharInfo.h, in the order their names appear in the unit's
- * .rodata (alphabetical order would reverse them).
- * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
- * data; revisit when the original inline functions or their real callers are recovered. */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/BreakWall.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"

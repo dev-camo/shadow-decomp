@@ -12,7 +12,6 @@
 #include "Game/BulletBase.h"
 #include "Game/BulletMark.h"
 #include "Game/BulletUtility.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/EffectElement.h"
 #include "Game/LaserReflectEventArgs.h"

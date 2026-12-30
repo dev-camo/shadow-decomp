@@ -1,15 +1,5 @@
-/* Matching workaround: CharaColliBaseCharInfo.h and TNumEdit.h come first because the original's
- * .rodata starts with the RTTI names of CharaColliBase, CharaColliBaseCharInfo and the TNumEdit
- * classes, which these headers emit (as in BulletCannon and CircusPole). Their RTTI records are
- * unreferenced and the linker drops them, as in the original. The zero bytes in front of those
- * names and behind them (USA (GUPE8P) 0x804C5CD0 and 0x804C5D90) are the templates of ToRwV3d.h,
- * which CharaColliBaseCharInfo.h includes through RangeBase.h, and of EffectLauncher.h. Revisit
- * when the original inline functions or their real callers are recovered.
- *
- * Definitions are in reverse address order (deferred inlining emits functions last-defined
+/* Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/CharaColliBaseCharInfo.h"
-#include "Game/TNumEdit.h"
 #include "Game/StageManager.h"
 #include "Game/PathCtrl.h"
 #include "Game/TBlockManage.h"

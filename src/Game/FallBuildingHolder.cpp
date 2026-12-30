@@ -7,10 +7,6 @@
  * remembered by the owner and tells whether the building has fallen already. File name inferred
  * from the class. Method names marked "(name inferred)" are not original. Definitions are ordered
  * so that deferred inlining emits the functions at their original addresses. */
-/* TNumEdit.h comes before CharaColliBaseCharInfo.h, in the order their names appear in the unit's
- * .rodata (alphabetical order would reverse them). */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharInfo.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"

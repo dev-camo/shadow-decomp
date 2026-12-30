@@ -1,51 +1,57 @@
 #ifndef GAME_TNUMEDIT_H
 #define GAME_TNUMEDIT_H
 
-/* TNumEdit (class name from RTTI, with no bases) and three classes derived from it.
+#include <dolphin/types.h>
+#include "layout_check.h"
+
+/* TNumEdit and its three derived classes (class names from RTTI): the controls that edit a number
+ * in the game's debug menus, one class for each way to show it (meaning inferred). In the releases
+ * only their RTTI records are left, from the casts in GadgetParamCursor::SetEditRange, and no build
+ * at hand has their constructors or vtables.
  *
- * ElecCircuitEntrance.cpp and many gadget and weapon files that are not split yet have three
- * 0xC-byte RTTI base lists in their .data that each name TNumEdit as the only base, at offset 0,
- * with TNumEdit's RTTI record in their .sdata and its name in their .rodata. Nothing in those files
- * uses them. MWCC builds a class's RTTI record, name and base list as soon as it parses a
- * dynamic_cast or typeid naming that class, even inside an inline function that is never called;
- * the linker discards the unreferenced records and names but keeps the base lists.
- *
- * Matching workaround: the three CastToTNumEdit* functions are never called. They stand in for the
- * original's unknown inline functions so that the RTTI base lists and name strings are emitted.
- * Revisit when the original inline functions or a real caller are found.
- *
- * The names of the derived classes come from RTTI name strings that survive in the .rodata of
- * other files: 18 copies, each next to TNumEdit's in the order TNumEditHex, TNumEdit, TNumEditInt,
- * TNumEditFloat, which is the order in which the casts below first use a derived name and then its
- * base's name. Their members and vtables and the original inline functions are unknown: the casts
- * are placeholders that produce the same data.
- *
- * Three copies of TNumEdit's vtable, each pointing to a TNumEdit RTTI record, start with two null
- * slots (pure virtual functions) followed by two defined functions at different addresses in each
- * copy. The rest of the vtable and the class layout are not mapped, so the classes have no size
- * checks. */
+ * What is known of the members comes from the E3 2005 prototype (G9SJ8P). Its casts find the vtable
+ * pointer at 0x4, so one word stands before it. It also keeps SetRange (name inferred) for
+ * TNumEditHex (0x80202B94) and TNumEditInt (0x80202BDC). When min or max differs from the control's
+ * own, the function stores them, marks the control as changed and stores value in the number that
+ * is edited. That of TNumEditFloat is inferred from the other two. */
 class TNumEdit {
   public:
-    virtual void UnkSlot0() = 0;
-    virtual void UnkSlot1() = 0;
-    virtual void UnkSlot2();
-    virtual void UnkSlot3();
+    /* 0x0 */ u32 field_0x0;
+    /* The casts need a virtual function; a virtual destructor is the least one. */
+    virtual ~TNumEdit();
 };
+CHECK_SIZEOF(TNumEdit, 0x8);
 
-class TNumEditHex : public TNumEdit {};
-class TNumEditInt : public TNumEdit {};
-class TNumEditFloat : public TNumEdit {};
+/* The members of TNumEditHex and TNumEditInt are those that SetRange uses (names inferred). The
+ * base class may declare some of them, and more may follow. */
+class TNumEditHex : public TNumEdit {
+  public:
+    void SetRange(int value, int min, int max);
 
-inline TNumEditHex *CastToTNumEditHex(TNumEdit *edit) {
-    return dynamic_cast<TNumEditHex *>(edit);
-}
+    /* 0x08 */ int *m_number;
+    /* 0x0C */ u8 field_0xC[0x4];
+    /* 0x10 */ int m_isChanged;
+    /* 0x14 */ int m_min;
+    /* 0x18 */ int m_max;
+};
+CHECK_SIZEOF(TNumEditHex, 0x1C);
 
-inline TNumEditInt *CastToTNumEditInt(TNumEdit *edit) {
-    return dynamic_cast<TNumEditInt *>(edit);
-}
+class TNumEditInt : public TNumEdit {
+  public:
+    void SetRange(int value, int min, int max);
 
-inline TNumEditFloat *CastToTNumEditFloat(TNumEdit *edit) {
-    return dynamic_cast<TNumEditFloat *>(edit);
-}
+    /* 0x08 */ int *m_number;
+    /* 0x0C */ u8 field_0xC[0x4];
+    /* 0x10 */ int m_isChanged;
+    /* 0x14 */ int m_min;
+    /* 0x18 */ int m_max;
+};
+CHECK_SIZEOF(TNumEditInt, 0x1C);
+
+/* Its members are not known. */
+class TNumEditFloat : public TNumEdit {
+  public:
+    void SetRange(float value, float min, float max);
+};
 
 #endif

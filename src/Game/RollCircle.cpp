@@ -5,12 +5,6 @@
  * The objects live in a std::list of shared pointers and the indices of the objects queued for
  * breaking in a std::vector; the three callbacks of an object's attack object are boost::function
  * objects built with boost::bind(&RollCircleObj::..., this, _1). */
-/* Matching workaround: TNumEdit.h and CharaColliBaseCharInfo.h are included only for the RTTI
- * records that their never-called stand-in functions emit; nothing in this file uses them.
- * TNumEdit.h comes first, in the order their names appear in the unit's .rodata (alphabetical order
- * would reverse them). Revisit when the original include order is known. */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GadgetCollision.h"
 #include "Game/RollCircle.h"
 #include "Game/CharInfo.h"

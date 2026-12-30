@@ -4,7 +4,6 @@
 #include "Game/RangeTriangle.h"
 #include "Game/UnkLock_800379E4.h"
 #include "Game/CollisionManager.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/HandleUser.h"
 #include "Game/Singleton.h"
 #include "Game/TBlockManage.h"

@@ -1,7 +1,6 @@
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerShadowWeapon.h"
 #include "Game/CharInfo.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"

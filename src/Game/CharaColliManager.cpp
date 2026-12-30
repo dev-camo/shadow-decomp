@@ -8,7 +8,6 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBody.h"
 #include "Game/CharaColliGeneral.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharaColliBodyCharInfo.h"
 #include "Game/CharaColliGeneralCharInfo.h"
 #include "Game/RangeBoxShape.h"

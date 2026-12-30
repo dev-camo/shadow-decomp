@@ -1,17 +1,13 @@
 /* BkLarvaGenerator, its base SetEnemyBase, and BkLarva, the BK_LARVA enemy (class names from the
  * names their constructors store); original filename unknown. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-/* The unit's .rodata starts with what these headers produce, in this order: the zero templates of
- * ToRwV3d.h (USA (GUPE8P) 0x804C8380), which CharaColliBaseCharInfo.h includes through
- * RangeBase.h, the type names of CharaColliBaseCharInfo.h and TNumEdit.h, FrameRotationAxes.h's
- * three axes and the zero template of EffectLauncher.h (0x804C8464).
- * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit the type
- * names; revisit when the original inline functions or their real callers are recovered. */
+/* FrameRotationAxes.h comes before EffectLauncher.h: the unit's .rodata starts with the zero
+ * templates of ToRwV3d.h (USA (GUPE8P) 0x804C8380) and the type names of CharaColliBase.h and
+ * TNumEdit.h, which all come with BkLarva.h, the axes and the zero template of EffectLauncher.h
+ * (0x804C8464). */
 #include "Game/AllocateMemory.h"
-#include "Game/CharaColliBaseCharInfo.h"
-#include "Game/TNumEdit.h"
-#include "Game/FrameRotationAxes.h"
 #include "Game/BkLarva.h"
+#include "Game/FrameRotationAxes.h"
 
 #include "Game/AngleConversion.h"
 #include "Game/AttackCallback.h"

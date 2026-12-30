@@ -5,17 +5,14 @@
  * The draw layer's callback and the character info's command handler are boost::function objects
  * built with boost::bind(&SetStretchGrass::method, this, _1); their managers, invokers and copy
  * functions come from the boost headers. */
-/* Matching workaround: the unit's .data holds the base lists of the type records of TNumEdit's and
- * CharaColliBase's derived classes, which TNumEdit.h and CharaColliBaseCharInfo.h emit through
- * their stand-in inline functions (see TNumEdit.h). The three headers come first, in the order of
- * what they put in the unit's .rodata: the TNumEdit names, the axes, then the zero templates of
- * ToRwV3d.h (USA (GUPE8P) 0x804C11C0), which CharaColliBaseCharInfo.h includes through
- * RangeBase.h, and the CharaColliBase names. EffectLauncher.h is included only for its zero
- * template, which follows them (0x804C124C). Revisit when the original inline functions or their
- * real callers are recovered. */
-#include "Game/TNumEdit.h"
+/* GadgetTypeInfo.h and FrameRotationAxes.h come first: the unit's .rodata starts with the type
+ * names of TNumEdit.h, which the first one includes, and the axes, and the zero templates of
+ * ToRwV3d.h (USA (GUPE8P) 0x804C11C0) and the type names of CharaColliBase.h, which come with
+ * StretchGrass.h, follow them.
+ * Matching workaround: EffectLauncher.h is included only for its zero template, the next in .rodata
+ * (0x804C124C). Revisit when the header from which the original has it is found. */
+#include "Game/GadgetTypeInfo.h"
 #include "Game/FrameRotationAxes.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GadgetCallback.h"
 #include "Game/StretchGrass.h"
 #include "Game/AngleConversion.h"
@@ -23,7 +20,6 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/EffectLauncher.h"
-#include "Game/GadgetTypeInfo.h"
 #include "Game/CharCommonCommand.h"
 #include "Game/PlayerCommand.h"
 #include "Game/PlayerBehaviorExternalControl.h"

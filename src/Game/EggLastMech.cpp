@@ -6,17 +6,6 @@
  * The callbacks it hands to its command unit, its model wrapper and its attack object are
  * boost::function objects built with boost::bind(&EggLastMech::method, this, _1); their manager,
  * invoker and copy functions come from the boost headers. */
-/* Matching workaround: CharaColliBaseCharInfo.h and TNumEdit.h are included only for the RTTI
- * records that their never-called stand-in functions emit (see the notes there); no code in this
- * file uses them (CharaColliBase itself comes with CharaColliManager.h). Without them the unit's
- * .data is 0x15C bytes instead of 0x18C, .sdata 0x88 instead of 0xB8 and .rodata 0x549 instead of
- * 0x5ED, and the .data offsets that InitCollision loads move down by 0x30. CharaColliBaseCharInfo.h
- * comes first, in the order their names appear in the unit's .rodata (USA (GUPE8P) 0x8050A970:
- * CharaColliBase, then TNumEdit); with TNumEdit.h first, the names in .rodata and the RTTI records
- * in .sdata change places. Revisit when the original inline functions or their real callers are
- * recovered. */
-#include "Game/CharaColliBaseCharInfo.h"
-#include "Game/TNumEdit.h"
 #include "Game/EggLastMech.h"
 #include "Game/MaterialBlink.h"
 #include "Game/EggLastMechAIState.h"

@@ -8,11 +8,6 @@
 #include "Game/DiablonPartsBody.h"
 #include "Game/DiablonExecuter.h"
 #include "Game/AngleConversion.h"
-/* Matching workaround: included for its never-called CastToCharaColliBaseCharInfo, which stands in
- * for the original's unknown inline function: the unit's .data starts with the 0xC-byte RTTI base
- * list naming CharaColliBase (USA (GUPE8P) 0x805589D8), as in the files listed in that header.
- * Without it, CreateAttack also differs. Revisit with the original inline function. */
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/DiablonBehaviorBase.h"
 #include "Game/DiablonController.h"
 #include "Game/DiablonEffect.h"

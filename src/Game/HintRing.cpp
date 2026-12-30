@@ -5,20 +5,15 @@
  * The model's collision callback and the draw layer's callback are boost::function objects built
  * with boost::bind(&SetHintRing::method, this, _1); their managers, invokers and copy functions
  * come from the boost headers. */
-/* Matching workaround: the unit's .data holds the base lists of the type records of TNumEdit's and
- * CharaColliBase's derived classes, which TNumEdit.h and CharaColliBaseCharInfo.h emit through
- * their stand-in inline functions (see TNumEdit.h). The three headers come first, in the order of
- * what they put in the unit's .rodata: the TNumEdit names, the axes, then the zero templates of
- * ToRwV3d.h (USA (GUPE8P) 0x804BB9B0), which CharaColliBaseCharInfo.h includes through
- * RangeBase.h, and the CharaColliBase names. Revisit when the original inline functions or their
- * real callers are recovered. */
-#include "Game/TNumEdit.h"
+/* GadgetTypeInfo.h and FrameRotationAxes.h come first: the unit's .rodata starts with the type
+ * names of TNumEdit.h, which the first one includes, and the axes, and the zero templates of
+ * ToRwV3d.h (USA (GUPE8P) 0x804BB9B0) and the type names of CharaColliBase.h, which come with
+ * HintRing.h, follow them. */
+#include "Game/GadgetTypeInfo.h"
 #include "Game/FrameRotationAxes.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GadgetCallback.h"
 #include "Game/HintRing.h"
 #include "Game/CharInfo.h"
-#include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/CameraManager.h"

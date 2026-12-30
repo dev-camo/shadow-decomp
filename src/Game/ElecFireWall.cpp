@@ -2,10 +2,6 @@
  * the electric circuit area. File name inferred from the class. Method names marked "(name
  * inferred)" are not original. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-/* CharaColliBaseCharInfo.h comes before TNumEdit.h, in the order their names appear in the unit's
- * .rodata. */
-#include "Game/CharaColliBaseCharInfo.h"
-#include "Game/TNumEdit.h"
 #include "Game/ElecFireWall.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"

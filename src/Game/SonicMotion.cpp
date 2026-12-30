@@ -2,14 +2,6 @@
  * hands (NpcHand). The names of the file, the functions and the tables are inferred. Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/NpcMotion.h"
-/* Matching workaround: CharaColliBaseCharInfo.h is included for the CharaColliBase RTTI data that
- * its never-called stand-in function emits at the start of .rodata, .data and .sdata (0x804AE9B0,
- * 0x8051FAB0, 0x805E3E50 in USA (GUPE8P)), as in TVehicleCamera.cpp and KnucklesMotion.cpp;
- * without it those three are missing. The include also brings CharaColliBaseCharInfo's RTTI string
- * and type record along with the CharaColliBase data it is there for. This file does not use
- * CharaColliBase directly. Revisit when the original inline function behind that RTTI data is
- * found. */
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/NpcHand.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"

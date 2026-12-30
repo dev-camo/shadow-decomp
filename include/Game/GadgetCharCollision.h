@@ -9,6 +9,7 @@
 #include <utility>
 #include <vector>
 #include "Game/Callback.h"
+#include "Game/CharaColliBase.h"
 #include "Game/CharInfo.h"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -18,9 +19,6 @@
 class GadgetModelInfo;
 namespace SonicteamUSA {
 namespace System {
-namespace CharaColli {
-class CharaColliBase;
-} // namespace CharaColli
 namespace Collision {
 class CollisionResultList;
 } // namespace Collision

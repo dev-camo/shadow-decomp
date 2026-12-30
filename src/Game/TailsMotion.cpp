@@ -5,12 +5,6 @@
 #include "Game/TailsMotion.h"
 
 #include "Game/NpcMotion.h"
-/* Matching workaround: CharaColliBaseCharInfo.h is included for the CharaColliBase RTTI data that
- * its never-called stand-in function emits at the start of .rodata, .data and .sdata (0x804EEF88,
- * 0x80544AC0, 0x805E95A8 in USA (GUPE8P)), as in TVehicleCamera.cpp; without it those three are
- * missing. This file does not use CharaColliBase directly. Revisit when the original inline
- * function behind that RTTI data is found. */
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/NpcHand.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"

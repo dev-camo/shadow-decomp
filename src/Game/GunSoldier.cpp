@@ -1,17 +1,14 @@
 /* GunSoldier::GunSoldierBase, the GUN_SOLDIER enemy, and its task GunSoldier::GunSoldier (class
  * names from RTTI); original filename unknown. Definitions are in reverse address order (deferred
- * inlining emits functions last-defined first). TNumEdit.h comes first: the unit's .rodata starts
- * with its type names (USA (GUPE8P) 0x804CA768), followed by the zero templates of ToRwV3d.h and
- * the type names of CharaColliBaseCharInfo.h, which includes it through RangeBase.h. Matching
- * workaround: as in GunRobot.cpp and EggPawn.cpp, nothing else here uses the two headers; their
- * stand-in inline functions emit that data. Revisit with EggPawn's. */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
+ * inlining emits functions last-defined first). GadgetTypeInfo.h comes first: the unit's .rodata
+ * starts with the type names of TNumEdit.h, which it includes (USA (GUPE8P) 0x804CA768), and the
+ * zero templates of ToRwV3d.h and the type names of CharaColliBase.h, which come with GunSoldier.h,
+ * follow them. */
+#include "Game/GadgetTypeInfo.h"
 #include "Game/GunSoldier.h"
 #include "Game/EnemyTarget.h"
 #include "Game/EnemyCtrlFunc.h"
 #include "Game/Gadget.h"
-#include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MotionSequence.h"
 #include <cstdio>

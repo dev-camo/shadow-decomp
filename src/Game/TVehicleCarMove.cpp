@@ -2,12 +2,10 @@
  * shared pointer that Vehicle::TVehicleCar keeps it in; the file name is inferred from it).
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first,
  * as in Game/fn_8026EE9C.cpp). */
-/* Matching workaround: the unit's .rodata starts with the type names that TNumEdit.h and
- * CharaColliBaseCharInfo.h produce through their stand-in inline functions (see TNumEdit.h). The
- * headers come first, in the order of what they put in the unit's .rodata: the TNumEdit names,
- * the axes (USA (GUPE8P) 0x804CE3C4), the zero templates of ToRwV3d.h (0x804CE3E8), then the
- * CharaColliBase names, as in HintRing.cpp. Revisit when the original inline functions, their real
- * callers or the header with the conversion are recovered. */
+/* TVehicleCar.h, FrameRotationAxes.h and ToRwV3d.h come before CharaColliBase.h: the unit's .rodata
+ * starts with the type names of TNumEdit.h, which the first one includes through GadgetTypeInfo.h,
+ * the axes (USA (GUPE8P) 0x804CE3C4) and the zero templates of ToRwV3d.h (0x804CE3E8), and the type
+ * names of CharaColliBase.h follow them. */
 /* Not matching, in the data: the original's .rodata, .data and .sdata end with the type names, type
  * records and tables of Sonicteam::Gindows::Utility::VariableEditor::VariableBasic<float>,
  * Sonicteam::Gindows::Object, Sonicteam::Gindows::Utility::VariableEditor::Variable and
@@ -16,11 +14,10 @@
  * does not produce them. The tables of the shared-pointer counters and exceptions before them hold
  * zeros in the game where this build has the entries, as for other files' copies the linker did not
  * keep. */
-#include "Game/TNumEdit.h"
+#include "Game/TVehicleCarMove.h"
+#include "Game/TVehicleCar.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/ToRwV3d.h"
-#include "Game/CharaColliBaseCharInfo.h"
-#include "Game/TVehicleCarMove.h"
 #include "Game/AdjustAngle.h"
 #include "Game/CharaColliBase.h"
 #include "Game/MetersToUnits.h"
@@ -29,7 +26,6 @@
 #include "Game/PlayerCommand.h"
 #include "Game/SharedConstants.h"
 #include "Game/TVehicleCamera.h"
-#include "Game/TVehicleCar.h"
 #include "Game/GameState.h"
 #include "Game/StageActionManager.h"
 #include "Game/TBlockManage.h"

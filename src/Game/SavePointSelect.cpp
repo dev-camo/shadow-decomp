@@ -2,12 +2,6 @@
  * save points it is set up with (class names from RTTI; the file name is inferred from them).
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-/* The four TNumEdit type names open the original's .rodata, so TNumEdit.h is included first.
- * Matching workaround: the header's stand-in inline functions (see TNumEdit.h) emit those names,
- * but also three base lists (0x24 bytes) at the start of .data and RTTI records in .sdata. The
- * original has neither here, unlike ArkLaser and BAGunShip, so what put the names into this file
- * is unknown. Revisit when the code that emits only the names is found. */
-#include "Game/TNumEdit.h"
 #include "Game/SavePointSelect.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"

@@ -8,7 +8,6 @@
 #include <string>
 
 #include "Game/GadgetModelInfo.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/ClumpUtility.h"
 #include "Game/MotionBinding.h"
 #include "Game/MotionUtility.h"

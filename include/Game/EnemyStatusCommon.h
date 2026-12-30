@@ -3,6 +3,7 @@
 
 #include "Game/AttackLevel.h"
 #include "Game/Callback.h"
+#include "Game/CharaColliBase.h"
 #include "Game/EnemyStatFunc.h"
 #include "Game/EnemyReferer.h"
 #include "Game/FlagHistory.h"
@@ -18,7 +19,6 @@ namespace SonicteamUSA {
 namespace System {
 namespace CharaColli {
 class AttackCallbackParam;
-class CharaColliBase;
 } // namespace CharaColli
 } // namespace System
 } // namespace SonicteamUSA

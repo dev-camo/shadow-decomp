@@ -5,13 +5,7 @@
  * The command handler and the damage callback are boost::function objects built with
  * boost::bind(&CityBombBig::Method, this, _1); their managers, invokers and copy functions come
  * from the boost headers. */
-/* Matching workaround: TNumEdit.h and CharaColliBaseCharInfo.h are included for the RTTI data that
- * their never-called stand-in functions emit (see TNumEdit.h); this file uses neither class.
- * TNumEdit.h comes first, in the order their names appear in the unit's .rodata. Revisit when the
- * original inline functions behind that data are found. */
-#include "Game/TNumEdit.h"
 #include "Game/CharCommand.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CityBombBig.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"

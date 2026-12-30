@@ -5,11 +5,6 @@
  * The callbacks it hands to the probe's attack object are boost::function objects built with
  * boost::bind(&AttackObject::method, this, _1); their manager, invoker and copy functions come
  * from the boost headers. */
-/* Matching workaround: nothing here uses CharaColliBaseCharInfo.h's declarations; its stand-in
- * inline function (see that header) emits the CharaColliBase RTTI record, its name and the unused
- * base list that start this unit's .sdata, .rodata and .data (without the include they are
- * missing). Revisit when the original inline function or a real caller is recovered. */
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/AttackObject.h"
 #include "Game/CharInfo.h"
 #include "Game/GameState.h"

@@ -1,8 +1,8 @@
 #ifndef GAME_ELECSECURITYCODE_H
 #define GAME_ELECSECURITYCODE_H
 
-#include "Game/CharaColliAttack.h"
 #include "Game/GadgetCharInfo.h"
+#include "Game/CharaColliAttack.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
 #include "Game/Geometry.h"

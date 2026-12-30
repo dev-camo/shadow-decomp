@@ -5,11 +5,6 @@
  * The callbacks it hands to the camera mode are boost::function objects built with
  * boost::bind(&LamborghiniImpl::method, this, _1); their manager, invoker and copy functions come
  * from the boost headers. */
-/* The CharaColliBase RTTI data and the base list that name it start the unit's .rodata, .sdata and
- * .data, so CharaColliBaseCharInfo.h is included first.
- * Matching workaround: the header's stand-in inline cast (see CharaColliBaseCharInfo.h) emits that
- * data; revisit when the original inline function or its real caller is recovered. */
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/LamborghiniCamera.h"
 #include "Game/AngleConversion.h"
 #include "Game/CameraModeUser.h"

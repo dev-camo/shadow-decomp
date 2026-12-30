@@ -8,10 +8,6 @@
 #include <cstdio>
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
-/* Matching workaround: TNumEdit.h is included only for the RTTI records at the start of the
- * unit's .rodata/.data/.sdata (emitted by its stand-in inline functions); revisit when the
- * original TNumEdit debug registration is recovered. */
-#include "Game/TNumEdit.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"

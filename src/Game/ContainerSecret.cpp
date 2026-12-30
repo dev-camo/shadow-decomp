@@ -5,14 +5,6 @@
  * The container's two character info handlers and its damage callback are boost::function objects
  * built with boost::bind(&ContainerSecret::method, this, _1); their manager, invoker and copy
  * functions come from the boost headers. */
-/* Matching workaround: the unit's .data starts with the base lists of the type records of
- * TNumEdit's and CharaColliBase's derived classes, which TNumEdit.h and CharaColliBaseCharInfo.h
- * emit through their stand-in inline functions (see TNumEdit.h). The two headers come first, in
- * the order of the two names they leave at the start of the unit's .rodata: TNumEdit, then
- * CharaColliBase. Revisit when the original inline functions or their real callers are
- * recovered. */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include <cstring>
 #include "Game/ContainerSecret.h"
 #include "Game/CharCommandUnit.h"

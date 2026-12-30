@@ -5,15 +5,9 @@
  * and on its distance from the gadget (behaviour inferred). File name inferred from the class.
  * Method and member names are inferred. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
-/* The unit's .rodata starts with what these headers produce, in this order: the type names of
- * TNumEdit.h, the zero templates of ToRwV3d.h (USA (GUPE8P) 0x804BF4C4), which
- * CharaColliBaseCharInfo.h includes through RangeBase.h, the type names of the latter and the zero
- * template of EffectLauncher.h (0x804BF550).
- * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit the type
- * names, and EffectLauncher.h is included only for its zero template. Revisit when the original
- * inline functions or their real callers are recovered. */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
+/* Matching workaround: EffectLauncher.h is included only for its zero template, which follows the
+ * type names of CharaColliBase.h in the unit's .rodata (USA (GUPE8P) 0x804BF550). Revisit when the
+ * header from which the original has it is found. */
 #include "Game/GadgetCallback.h"
 #include "Game/Gong.h"
 #include "Game/Render.h"

@@ -5,6 +5,7 @@
 #include "Game/AttackLevel.h"
 #include "Game/AttackResult.h"
 #include "Game/Callback.h"
+#include "Game/CharaColliBase.h"
 #include "Game/CharInfo.h"
 #include "Game/AttackWeakList.h"
 #include "Game/Geometry.h"
@@ -15,11 +16,6 @@
 
 namespace SonicteamUSA {
 namespace System {
-namespace CharaColli {
-
-class CharaColliBase;
-
-} // namespace CharaColli
 namespace Range {
 class RangeBase;
 } // namespace Range

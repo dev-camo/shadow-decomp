@@ -9,13 +9,10 @@
  *
  * 149.98999f is the original's health threshold constant (0x4315FD70), the float just below
  * 149.99f (0x4315FD71). */
-/* The RTTI data of TNumEdit.h comes before that of CharaColliBaseCharInfo.h at the start of the
- * unit's .data, .sdata and .rodata, so TNumEdit.h is included before CharaColliBaseCharInfo.h.
- * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
- * data; revisit when the original inline functions or their real callers are recovered. */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
+/* GadgetTypeInfo.h comes before CharaColliAttack.h: the RTTI data of TNumEdit.h, which it includes,
+ * stands before that of CharaColliBase.h at the start of the unit's .data. */
 #include "Game/BKTank.h"
+#include "Game/GadgetTypeInfo.h"
 #include "Game/AngleConversion.h"
 #include "Game/BKTankController.h"
 #include "Game/CharInfo.h"
@@ -27,7 +24,6 @@
 #include "Game/GadgetCrash3D.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetStageData.h"
-#include "Game/GadgetTypeInfo.h"
 #include "Game/Target.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/VibrationRequest.h"

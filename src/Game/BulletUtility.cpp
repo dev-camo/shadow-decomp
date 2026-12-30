@@ -8,7 +8,6 @@
 #include "Game/BulletBase.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Singleton.h"
 #include "Game/AttackWeakList.h"

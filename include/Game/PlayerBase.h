@@ -3,6 +3,7 @@
 
 #include "Game/Callback.h"
 #include "Game/CharInfo.h"
+#include "Game/CharaColliAttack.h"
 #include "Game/CharaColliMoveArgs.h"
 #include "Game/EffectKage.h"
 #include "Game/PlayerMotionEventArgs.h"
@@ -30,9 +31,6 @@ namespace SonicteamUSA {
 namespace System {
 namespace Camera {
 class CameraManager;
-}
-namespace CharaColli {
-class CharaColliAttack;
 }
 } // namespace System
 } // namespace SonicteamUSA

@@ -12,11 +12,6 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
-/* Sweep's dynamic_cast to CharaColliBaseCharInfo needs this header. Its never-called stand-in
- * inline function (the Matching workaround described there) also keeps this unit's .rodata in the
- * original order: without it the cast still emits the base list at .data+0, but the
- * CharaColliBaseCharInfo name moves from .rodata+0 to +0x28. */
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CommonBomb.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectLauncher.h"

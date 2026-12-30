@@ -5,12 +5,7 @@
  * The command handler and the two attack callbacks are boost::function objects built with
  * boost::bind(&BAMine::Method, this, _1); their managers, invokers and copy functions come from the
  * boost headers. */
-/* Matching workaround: TNumEdit.h comes before CharaColliBaseCharInfo.h, in the order their names
- * appear in the unit's .rodata; the headers' stand-in inline functions emit that RTTI data (see
- * TNumEdit.h). Revisit when the original inline functions or their real callers are recovered. */
-#include "Game/TNumEdit.h"
 #include "Game/CharCommand.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/BAMine.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharCommandUnit.h"

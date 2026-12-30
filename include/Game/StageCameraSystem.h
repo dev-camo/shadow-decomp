@@ -2,6 +2,7 @@
 #define GAME_STAGECAMERASYSTEM_H
 
 #include "Game/ExternalCameraRequest.h"
+#include "Game/SetCameraDataManager.h"
 #include "Game/Singleton.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -10,7 +11,6 @@
 
 namespace PJSCamera {
 
-class SetCameraDataManager;
 class StageCameraManager;
 
 /* The cameras of the stage: the data of its set cameras and a stage camera manager for each player

@@ -1,6 +1,7 @@
 #ifndef GAME_GADGETTYPEINFO_H
 #define GAME_GADGETTYPEINFO_H
 
+#include "Game/TNumEdit.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -31,7 +32,7 @@ struct GadgetParamInfo {
     /* 0x18 */ float floatMin;
     /* 0x1C */ float floatMax;
     /* 0x20 */ const char *(*getLabel)(GadgetParamCursor *cursor); /* name inferred */
-    /* 0x24 */ u32 field_0x24;                                     /* 0 in every entry */
+    /* 0x24 */ TNumEdit *numEdit; /* the entry's control in a debug menu; null in every table */
 };
 CHECK_SIZEOF(GadgetParamInfo, 0x28);
 
@@ -41,6 +42,53 @@ CHECK_SIZEOF(GadgetParamInfo, 0x28);
  * (behaviour inferred). */
 class GadgetParamCursor {
   public:
+    /* Give the entry's control, when it has one, a new range and with it a new value (names
+     * inferred). No release calls them, but the compiler makes the RTTI records of their casts in
+     * every file that includes this header. The linker keeps the whole .data or .rodata of 147 of
+     * the game's C++ files, and in PAL (GUPP8P) of PalSel.cpp as well: the 78 of them that include
+     * this header have the records, and the others do not. They stand in the order of the includes,
+     * before or after those of CharaColliBase.h.
+     *
+     * The E3 2005 prototype (G9SJ8P) expands the one for integers in four label callbacks: that of
+     * the Sample gadget's "Sint32" (0x801571FC) passes 100, 200 and 300, and those of BK_WINGLARGE,
+     * BK_WINGSMALL and GUN_BEETLE (0x801E89D8, 0x801EA680 and 0x801ED7E4) limit a parameter to 0-3
+     * or 0-8, depending on "AppearType". With this form the first one compiles to the prototype's
+     * instructions; a const member would load m_index twice.
+     *
+     * Matching workaround: the one for floats is inferred. The records of TNumEditFloat follow
+     * those of the other classes in each file, so a function here casts to it, and the prototype's
+     * function does not. Revisit if a build with a call of it turns up. */
+    void SetEditRange(float value, float min, float max) {
+        const GadgetParamInfo &param = m_params[m_index];
+        if (param.numEdit == 0 || param.type != PARAM_SINGLE) {
+            return;
+        }
+        if (TNumEditFloat *edit = dynamic_cast<TNumEditFloat *>(param.numEdit)) {
+            edit->SetRange(value, min, max);
+        }
+    }
+    void SetEditRange(int value, int min, int max) {
+        const GadgetParamInfo &param = m_params[m_index];
+        if (param.numEdit == 0) {
+            return;
+        }
+        switch (param.type) {
+        case PARAM_HEX:
+            if (TNumEditHex *edit = dynamic_cast<TNumEditHex *>(param.numEdit)) {
+                edit->SetRange(value, min, max);
+            }
+            break;
+        case PARAM_SINT32:
+        case PARAM_UINT32:
+            if (TNumEditInt *edit = dynamic_cast<TNumEditInt *>(param.numEdit)) {
+                edit->SetRange(value, min, max);
+            }
+            break;
+        default:
+            break;
+        }
+    }
+
     /* 0x0 */ const GadgetParamInfo *m_params;
     /* 0x4 */ s32 m_index;
     /* 0x8 */ s32 m_value;

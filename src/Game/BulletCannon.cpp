@@ -2,14 +2,10 @@
  * inferred from the class. Member names and non-virtual method names are inferred from the bodies.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-/* Matching workaround: include order and data-only headers are load-bearing for this object.
- * CharaColliBaseCharInfo.h and TNumEdit.h emit the RTTI records for CharaColliBase,
- * CharaColliBaseCharInfo, TNumEdit, TNumEditFloat, TNumEditInt and TNumEditHex;
- * AudioLoopManager.h and EffectManagerPJS.h emit the two Singleton::s_instance records in
- * .sbss. Dropping any of them, moving BulletCannon.h first, or swapping the two singleton headers
- * changes the object. */
-#include "Game/CharaColliBaseCharInfo.h"
-#include "Game/TNumEdit.h"
+/* Matching workaround: nothing here uses AudioLoopManager.h and EffectManagerPJS.h. They are
+ * included, in this order, for the instance pointers of their singletons, which stand in this
+ * file's .sbss, that of the effect manager first. Revisit when the headers from which the original
+ * has them are found. */
 #include "Game/BulletCannon.h"
 #include "Game/BulletCannonBomb.h"
 #include "Game/BulletUtility.h"

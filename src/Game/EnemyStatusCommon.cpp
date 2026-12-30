@@ -3,7 +3,6 @@
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/Enemy.h"
 #include "Game/EnemyMoveFunc.h"
 #include "Game/EnemyParaFunc.h"

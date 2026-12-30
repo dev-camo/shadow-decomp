@@ -8,11 +8,6 @@
 #include "Game/CameraModeUser.h"
 #include "Game/KeyFrameCamera.h"
 #include "Game/DiablonCommand.h"
-/* Matching workaround: included for its never-called CastToCharaColliBaseCharInfo, which stands in
- * for the original's unknown inline function: the unit's .data starts with the 0xC-byte RTTI base
- * list naming CharaColliBase (0x805584C8), as in the files listed in that header. Revisit with the
- * original inline function. */
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CsdOneShot.h"
 #include "Game/StageCameraSystem.h"
 #include "Game/CameraRequest.h"

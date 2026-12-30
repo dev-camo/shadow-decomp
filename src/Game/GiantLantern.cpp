@@ -4,10 +4,6 @@
  * The three callbacks of the probe's attack object are boost::function objects built with
  * boost::bind(&GiantLantern::..., this, _1); their manager, invoker and copy functions come from
  * the boost headers. */
-/* TNumEdit.h comes before CharaColliBaseCharInfo.h, in the order their names appear in the unit's
- * .rodata (alphabetical order would reverse them). */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GadgetCollision.h"
 #include "Game/GadgetStageData.h"
 #include "Game/GiantLantern.h"

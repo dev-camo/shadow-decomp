@@ -1,12 +1,6 @@
 /* The BK_TANK_COLI gadget: a CommandCollision whose callback sends a command to the character info
  * of the BK_TANK gadget's controller. File name inferred from the gadget's name. Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
-/* The RTTI data of TNumEdit.h comes before that of CharaColliBaseCharInfo.h at the start of the
- * unit's .data, .sdata and .rodata, so TNumEdit.h is included before CharaColliBaseCharInfo.h.
- * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
- * data; revisit when the original inline functions or their real callers are recovered. */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharInfo.h"
 #include "Game/CharInfoTable.h"
 #include "Game/CommandCollision.h"

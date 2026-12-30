@@ -4,13 +4,6 @@
  * The bomb's two character info handlers and the attack callbacks of the bomb and the blast are
  * boost::function objects built with boost::bind(&Class::method, this, _1); their managers,
  * invokers and copy functions come from the boost headers. */
-/* Matching workaround: the unit's .data starts with the base lists of the type records of
- * TNumEdit's and CharaColliBase's derived classes, which TNumEdit.h and CharaColliBaseCharInfo.h
- * emit through their stand-in inline functions (see TNumEdit.h). The two headers come first, in
- * the order of what they put in the unit's .rodata: the TNumEdit names, then the CharaColliBase
- * names. Revisit when the original inline functions or their real callers are recovered. */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/Bomb.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"

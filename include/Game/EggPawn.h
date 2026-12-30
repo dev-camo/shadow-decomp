@@ -1,11 +1,10 @@
 #ifndef GAME_EGGPAWN_H
 #define GAME_EGGPAWN_H
 
-// Before EnemyTemplate.h, for the original's function order (see WaitActParam).
-#include "Game/WaitActParam.h"
-
 #include "Game/EnemyWalker.h"
 #include "Game/EggPawnAI.h"
+// Before EnemyTemplate.h, for the original's function order (see WaitActParam).
+#include "Game/WaitActParam.h"
 #include "Game/EnemyTemplate.h"
 #include "Game/EnemySetData.h"
 #include "boost/weak_ptr.hpp"

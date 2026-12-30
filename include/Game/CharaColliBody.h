@@ -1,7 +1,7 @@
 #ifndef GAME_CHARACOLLIBODY_H
 #define GAME_CHARACOLLIBODY_H
 
-#include "Game/CharaColliBaseCharInfo.h"
+#include "Game/CharaColliBase.h"
 #include "Game/RangeBase.h"
 #include "Game/RotateOrder.h"
 #include "Game/Geometry.h"
