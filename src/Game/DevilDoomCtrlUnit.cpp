@@ -180,8 +180,8 @@ DevilDoomCtrlUnit_AttackCallback::DevilDoomCtrlUnit_AttackCallback(DevilDoomVarP
 
     SharedList<CharaColliBase>::Iterator it;
     int i;
-    for (it = m_devilDoomParam->m_charaColli->m_probes.Begin(), i = 0;
-         it != m_devilDoomParam->m_charaColli->m_probes.End(); it++, i++) {
+    for (it = m_devilDoomParam->m_charaColli->m_collis.Begin(), i = 0;
+         it != m_devilDoomParam->m_charaColli->m_collis.End(); it++, i++) {
         if (i == index) {
             boost::weak_ptr<CharaColliAttack> attackWeak =
                 CharaColliManagerSingleton::Instance()->GetAttack(*it);
@@ -545,12 +545,12 @@ DevilDoomCtrlUnit_FireBreath::DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *pa
     }
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    m_probe = manager->CreateCapsule(m_position, 0.0f, 20.0f, g_zeroRotation, ROTATE_ORDER_XYZ, 0,
+    m_colli = manager->CreateCapsule(m_position, 0.0f, 20.0f, g_zeroRotation, ROTATE_ORDER_XYZ, 0,
                                      CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector, g_zeroRotation,
                                      ROTATE_ORDER_XYZ);
-    if (m_probe) {
-        m_probe->SetWantsHitInfo(true);
-        boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
+    if (m_colli) {
+        m_colli->SetWantsHitInfo(true);
+        boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_colli));
         boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
         if (attack) {
             attack->m_damage = 1.0f;
@@ -578,8 +578,8 @@ DevilDoomCtrlUnit_FireBreath::~DevilDoomCtrlUnit_FireBreath() {
             effect->RequestStop();
         }
     }
-    if (m_probe) {
-        m_probe.reset();
+    if (m_colli) {
+        m_colli.reset();
     }
 }
 
@@ -675,11 +675,11 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
     }
     Vector3 center = (m_tipPosition + m_position) * 0.5f;
     /* The original does not test the probe here; the constructor must have created it. */
-    m_probe->SetPosition(center);
+    m_colli->SetPosition(center);
     Angle3 angles;
     GetRotXYZ(&angles, &m_matrix);
-    m_probe->SetRotation(angles);
-    m_probe->SetSize(18.0f, 0.0f, 0.5f * length, -2);
+    m_colli->SetRotation(angles);
+    m_colli->SetSize(18.0f, 0.0f, 0.5f * length, -2);
     return false;
 }
 
@@ -737,12 +737,12 @@ DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *
         CharCommandHandler(boost::bind(&DevilDoomCtrlUnit_WingControl::OnCommand, this, _1));
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    m_probe = manager->CreateSphere(
+    m_colli = manager->CreateSphere(
         m_devilDoomParam->m_charInfo->m_position + Vector3(0.0f, 35.0f, 0.0f),
         m_devilDoomParam->m_params.wingRadius, 0, CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
-    if (m_probe) {
-        m_probe->SetWantsHitInfo(true);
-        boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
+    if (m_colli) {
+        m_colli->SetWantsHitInfo(true);
+        boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_colli));
         boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
         if (attack) {
             attack->m_attackEnabled = false;
@@ -783,16 +783,16 @@ DevilDoomCtrlUnit_WingControl::~DevilDoomCtrlUnit_WingControl() {
             effect->RequestStop();
         }
     }
-    if (m_probe) {
-        m_probe.reset();
+    if (m_colli) {
+        m_colli.reset();
     }
 }
 
 bool DevilDoomCtrlUnit_WingControl::Update(float arg) {
     float angle = CalcWingAngle();
     float frame = 0.1f * (angle - 10.0f);
-    if (m_probe) {
-        m_probe->SetPosition(m_devilDoomParam->m_charInfo->m_position + Vector3(0.0f, 35.0f, 0.0f));
+    if (m_colli) {
+        m_colli->SetPosition(m_devilDoomParam->m_charInfo->m_position + Vector3(0.0f, 35.0f, 0.0f));
     }
 
     for (int i = 0; i < 2; i++) {
@@ -1200,13 +1200,13 @@ bool DevilDoomCtrlUnit_AdjustTarget::Update(float arg) {
         return false;
     }
 
-    SharedList<CharaColliBase>::Iterator probe;
+    SharedList<CharaColliBase>::Iterator colli;
     int index = 0;
-    for (probe = m_devilDoomParam->m_charaColli->m_probes.Begin();
-         probe != m_devilDoomParam->m_charaColli->m_probes.End() && index < 2; probe++, index++) {
-        if (*probe) {
+    for (colli = m_devilDoomParam->m_charaColli->m_collis.Begin();
+         colli != m_devilDoomParam->m_charaColli->m_collis.End() && index < 2; colli++, index++) {
+        if (*colli) {
             boost::weak_ptr<CharaColliAttack> attackWeak =
-                CharaColliManagerSingleton::Instance()->GetAttack(*probe);
+                CharaColliManagerSingleton::Instance()->GetAttack(*colli);
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             if (attack) {
                 if (m_devilDoomParam->m_eyeOpen[index]) {

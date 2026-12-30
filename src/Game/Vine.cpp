@@ -603,11 +603,11 @@ FireBall::FireBall(Task *parent, const FireBallParam &param) : Task(parent) {
     void *collision =
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "JG0000FVINEBALL.CCL");
     {
-        /* The original destroys probe before it clears m_state: it lives in this block. */
-        boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->Create(
+        /* The original destroys colli before it clears m_state: it lives in this block. */
+        boost::shared_ptr<CharaColliBase> colli = CharaColliManagerSingleton::Instance()->Create(
             m_charInfo, collision, CULLING_GROUP_ENEMY_ATTACK, 0);
 
-        m_charCollision = CreateGadgetCharCollision(probe);
+        m_charCollision = CreateGadgetCharCollision(colli);
         m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&FireBall::OnCollision, this, _1));
     }
@@ -700,10 +700,10 @@ FireBallBlast::FireBallBlast(Task *parent, const Vector3 *position) : Task(paren
     m_name = s_name;
     m_position = *position;
 
-    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateSphere(
+    boost::shared_ptr<CharaColliBase> colli = CharaColliManagerSingleton::Instance()->CreateSphere(
         m_position, 1.0f, 0x40000, CULLING_GROUP_ENEMY_ATTACK, 0, g_noOwner, g_zeroVector);
 
-    m_charCollision = CreateGadgetCharCollision(probe);
+    m_charCollision = CreateGadgetCharCollision(colli);
 
     Vector3 direction(0.0f, 1.0f, 0.0f);
 
@@ -730,7 +730,7 @@ void FireBallBlast::Update(float dt) {
             m_timer = 0.0f;
             if (m_charCollision.get() != 0) {
                 boost::weak_ptr<CharaColliAttack> weakAttack =
-                    CharaColliManagerSingleton::Instance()->CreateAttack(m_charCollision->m_probe);
+                    CharaColliManagerSingleton::Instance()->CreateAttack(m_charCollision->m_colli);
 
                 if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
                     attack->m_attackEnabled = true;
@@ -740,7 +740,7 @@ void FireBallBlast::Update(float dt) {
                     attack->m_hitBeforeCallback =
                         AttackCallback(boost::bind(&FireBallBlast::OnHitBefore, this, _1));
                 }
-                m_charCollision->m_probe->SetSize(m_radius, 0.0f, 0.0f, -2);
+                m_charCollision->m_colli->SetSize(m_radius, 0.0f, 0.0f, -2);
             }
         }
         break;
@@ -756,7 +756,7 @@ void FireBallBlast::Update(float dt) {
             m_radius = 15.0f;
         }
         if (m_charCollision.get() != 0) {
-            m_charCollision->m_probe->SetSize(m_radius, 0.0f, 0.0f, -2);
+            m_charCollision->m_colli->SetSize(m_radius, 0.0f, 0.0f, -2);
         }
         break;
     case STATE_FINISHED:

@@ -92,8 +92,8 @@ class GadgetCharCollision {
         FLAG_TOUCHING = 0x4 /* from the start of a collision to its end */
     };
 
-    /* Constructs the members, stores probe and clears the flags and the time (0x8015C228). */
-    GadgetCharCollision(boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe);
+    /* Constructs the members, stores colli and clears the flags and the time (0x8015C228). */
+    GadgetCharCollision(boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> colli);
     /* Clears the ignored types and, when there is a probe, passes it to CharaColliManager::Release
      * before the members are destroyed (0x8015C0CC). */
     ~GadgetCharCollision();
@@ -139,20 +139,20 @@ class GadgetCharCollision {
     /* 0x00 */ CallbackSlot<void, GadgetColliDetectArgs &> m_collisionCallback;
     /* 0x0C */ CallbackSlot<void, GadgetColliDetectArgs &> m_collisionStartCallback;
     /* 0x18 */ CallbackSlot<void, GadgetColliDetectArgs &> m_collisionEndCallback;
-    /* 0x24 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x24 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0x2C */ u32 m_flags;
     /* 0x30 */ float m_noCallbackTime; /* what is left of the time without callbacks */
     /* The category and the id of the character infos whose hits are ignored. */
     /* 0x34 */ std::vector<std::pair<CharInfo::Category, CharInfo::Id> > m_ignoredCharTypes;
 };
 CHECK_OFFSETOF(GadgetCharCollision, m_collisionEndCallback, 0x18);
-CHECK_OFFSETOF(GadgetCharCollision, m_probe, 0x24);
+CHECK_OFFSETOF(GadgetCharCollision, m_colli, 0x24);
 CHECK_OFFSETOF(GadgetCharCollision, m_flags, 0x2C);
 CHECK_OFFSETOF(GadgetCharCollision, m_ignoredCharTypes, 0x34);
 CHECK_SIZEOF(GadgetCharCollision, 0x40);
 
-/* Wraps probe in a new GadgetCharCollision (name inferred). */
+/* Wraps colli in a new GadgetCharCollision (name inferred). */
 boost::shared_ptr<GadgetCharCollision> CreateGadgetCharCollision(
-    boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe);
+    boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> colli);
 
 #endif

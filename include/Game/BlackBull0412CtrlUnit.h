@@ -224,8 +224,8 @@ CHECK_OFFSETOF(BlackBullVarParam, m_targetDistance, 0x15C);
 struct BlackBull0412Params {
     BlackBull0412Params()
         : waveringDropStep(40.0f), waveringStartHeight(95.0f), escapeAccel(1000.0f),
-          escapeHeight(20.0f), chargeProbeOffset0(-6.0f, 2.0f, 0.0f),
-          chargeProbeOffset1(6.0f, 2.0f, 0.0f), chargeProbeRadius(15.0f) {}
+          escapeHeight(20.0f), chargeColliOffset0(-6.0f, 2.0f, 0.0f),
+          chargeColliOffset1(6.0f, 2.0f, 0.0f), chargeColliRadius(15.0f) {}
 
     /* Vertical drop per fire ring over ATK_WAVERING's restart blend, and initial height target over
      * 1.25 seconds at ATK_WAVERING start. */
@@ -235,10 +235,10 @@ struct BlackBull0412Params {
     /* 0x08 */ float escapeAccel;
     /* 0x0C */ float escapeHeight;
     /* Local offsets of ATK_CHARGE's two attack probes in nodes 0x139D and 0x139F. */
-    /* 0x10 */ Vector3 chargeProbeOffset0;
-    /* 0x1C */ Vector3 chargeProbeOffset1;
+    /* 0x10 */ Vector3 chargeColliOffset0;
+    /* 0x1C */ Vector3 chargeColliOffset1;
     /* Sphere radius of ATK_CHARGE's two attack probes. */
-    /* 0x28 */ float chargeProbeRadius;
+    /* 0x28 */ float chargeColliRadius;
 };
 CHECK_SIZEOF(BlackBull0412Params, 0x2C);
 

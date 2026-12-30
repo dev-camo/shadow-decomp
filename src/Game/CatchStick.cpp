@@ -85,11 +85,11 @@ CatchStick::CatchStick(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
         CharCommandHandler(boost::bind(&CatchStick::OnCommand, this, _1));
     ReadOwner(m_owner);
 
-    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateCapsule(
+    boost::shared_ptr<CharaColliBase> colli = CharaColliManagerSingleton::Instance()->CreateCapsule(
         m_charInfo, 0.5f * m_length, 2.0f, 0x40000, CULLING_GROUP_TRIGGER, 0, g_zeroVector,
         g_zeroRotation, ROTATE_ORDER_XYZ);
 
-    m_charCollision = CreateGadgetCharCollision(probe);
+    m_charCollision = CreateGadgetCharCollision(colli);
     m_charCollision->m_collisionCallback =
         GadgetColliDetectCallback(boost::bind(&CatchStick::OnCollision, this, _1));
     m_line = boost::shared_ptr<Line>(new Line);
@@ -106,7 +106,7 @@ void CatchStick::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateLine();
     if (m_charCollision.get() != 0) {
-        m_charCollision->m_probe->SetSize(2.0f, 0.0f, 0.5f * m_length, -2);
+        m_charCollision->m_colli->SetSize(2.0f, 0.0f, 0.5f * m_length, -2);
         m_charCollision->DrawDebug();
         DrawDebugLine(*m_line, g_defaultDebugColor);
     }

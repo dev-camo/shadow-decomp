@@ -58,7 +58,7 @@ class GiantLantern : public Gadget {
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x38 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x38 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* Present while the lantern is unlit. */
     /* 0x40 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
     /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;

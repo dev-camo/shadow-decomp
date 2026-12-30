@@ -133,7 +133,7 @@ class ArkLaser : public Gadget {
     /* 0x3C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x44 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* The probe that the constructor creates with CreateCylinder. */
-    /* 0x4C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x4C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* STAGE_EFFECT_CITY_LASER_PRE: created for STATE_CHARGE and asked to stop when STATE_CHARGE is
      * left (see OnStateChange). */
     /* 0x54 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;

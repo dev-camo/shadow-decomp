@@ -75,7 +75,7 @@ class CommandCollision : public Gadget {
 
     /* Requires owner != 0 (passed directly to SetAdapter::GetParams and ReadOwner). The creation
      * calls CreateGadgetCharInfo (m_charInfo), CreateBox (box probe) and CreateGadgetCharCollision
-     * (m_charCollision, with non-null m_charCollision->m_probe) must all succeed because the
+     * (m_charCollision, with non-null m_charCollision->m_colli) must all succeed because the
      * constructor and ReadOwner dereference them without null checks. The collision callback
      * installed on m_charCollision binds raw this, so it must only run while this CommandCollision
      * instance is alive. group is the culling group of the box probe: the E_P_COLI gadget passes
@@ -85,7 +85,7 @@ class CommandCollision : public Gadget {
     virtual void UpdateBody(float dt);  /* 0x802601EC */
     virtual void UpdateDebug(float dt); /* 0x802601C0 */
     /* Requires owner != 0 (forwarded to ReadOwner). If m_charCollision is non-null, requires
-     * m_charCollision->m_probe != 0 before resizing the box probe and calling m_charCollision's
+     * m_charCollision->m_colli != 0 before resizing the box probe and calling m_charCollision's
      * DrawDebug. */
     virtual void ResetFromOwner(SetAdapter *owner); /* 0x8026015C */
 

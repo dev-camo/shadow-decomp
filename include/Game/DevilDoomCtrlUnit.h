@@ -264,7 +264,7 @@ class DevilDoomCtrlUnit_WingControl : public DevilDoomCtrlUnit,
     /* The boss motion's node 1001. */
     /* 0x34 */ MotionTransform *m_anchor;
     /* 0x38 */ CallbackSlot<void, _stMtnCallbackParam &> m_callback;
-    /* 0x44 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x44 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0x4C */ boost::shared_ptr<GiHPGaugeEnemy> m_gauges[2];
     /* 0x5C */ Matrix34 m_matrices[2];
     /* 0xBC */ boost::weak_ptr<Effect::System::EffectElement> m_effects[2];
@@ -349,7 +349,7 @@ class DevilDoomCtrlUnit_FireBreath : public DevilDoomCtrlUnit, public AttackCall
     /* 0x3A8 */ boost::weak_ptr<Effect::System::EffectElement> m_tipEffect;
     /* 0x3B0 */ boost::weak_ptr<Effect::System::EffectElement> m_baseEffect;
     /* 0x3B8 */ boost::weak_ptr<Effect::System::EffectElement> m_segmentEffects[16];
-    /* 0x438 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x438 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_FireBreath, 0x450);
 
@@ -411,7 +411,7 @@ class DevilDoomCtrlUnit_PsychoObject : public DevilDoomCtrlUnit, public AttackCa
     /* 0xA0 */ float m_alpha;
     /* 0xA4 */ float m_alphaSpeed;
     /* 0xA8 */ MaterialParam *m_materialParam;
-    /* 0xAC */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0xAC */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0xB4 */ boost::shared_ptr<Target> m_target;
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_PsychoObject, 0xCC);
@@ -454,7 +454,7 @@ class DevilDoomCtrlUnit_BitLaser : public DevilDoomCtrlUnit, public AttackCallba
     /* 0x84 */ Matrix34 m_matrix;
     /* 0xB4 */ boost::weak_ptr<Effect::System::EffectElement> m_beamEffect;
     /* 0xBC */ boost::weak_ptr<Effect::System::EffectElement> m_startEffect;
-    /* 0xC4 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0xC4 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_BitLaser, 0xDC);
 
@@ -517,7 +517,7 @@ class DevilDoomCtrlUnit_Bit : public DevilDoomCtrlUnit, public AttackCallbackCon
     /* 0xC0 */ State m_nextState;
     /* 0xC4 */ boost::weak_ptr<Effect::System::EffectElement> m_bodyEffect;
     /* 0xCC */ boost::weak_ptr<Effect::System::EffectElement> m_chargeEffect;
-    /* 0xD4 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0xD4 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0xDC */ boost::shared_ptr<Target> m_target;
     /* The stop flag of the bit's following laser. */
     /* 0xE4 */ u8 m_laserStopped;

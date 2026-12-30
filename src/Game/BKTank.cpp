@@ -89,13 +89,13 @@ void SetBKTank::Initialize() {
                           AttackCallback(boost::bind(&SetBKTank::OnHitAfter, this, _1)));
     }
 
-    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateSphere(
+    boost::shared_ptr<CharaColliBase> colli = CharaColliManagerSingleton::Instance()->CreateSphere(
         m_charInfo, 56.0f, 0x100000, CULLING_GROUP_ENEMY, 0, g_zeroVector);
 
-    m_charCollision = CreateGadgetCharCollision(probe);
+    m_charCollision = CreateGadgetCharCollision(colli);
     m_charCollision->EnableCollisionCallbacks();
 
-    attackRef = CharaColliManagerSingleton::Instance()->CreateAttack(m_charCollision->m_probe);
+    attackRef = CharaColliManagerSingleton::Instance()->CreateAttack(m_charCollision->m_colli);
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
         attack->SetAttack(ATTACK_LEVEL_0, 1.0f, ATTACK_KIND_BODY,

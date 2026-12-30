@@ -77,7 +77,7 @@ CHECK_SIZEOF(HeavyDogCtrlUnit, 0x1C);
 
 class HeavyDogCtrlUnit_AttackCallback : public HeavyDogCtrlUnit, public AttackCallbackContainer {
   public:
-    HeavyDogCtrlUnit_AttackCallback(HeavyDogVarParam *param, int probe);
+    HeavyDogCtrlUnit_AttackCallback(HeavyDogVarParam *param, int colliIndex);
     virtual ~HeavyDogCtrlUnit_AttackCallback() {}
     virtual bool Update(float arg) {
         return false;
@@ -149,7 +149,7 @@ class HeavyDogCtrlUnit_RocketLauncher : public HeavyDogCtrlUnit,
     /* 0x29 */ u8 m_aimed;
     /* Set while the launcher raises its barrel. */
     /* 0x2A */ u8 m_aiming;
-    /* 0x2C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x2C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0x34 */ boost::shared_ptr<Target> m_target;
     /* 0x3C */ CallbackSlot<void, _stMtnCallbackParam &> m_callback;
     /* The explosion effect of a destroyed launcher. */
@@ -289,7 +289,7 @@ class HeavyDogCtrlUnit_Barrier : public HeavyDogCtrlUnit, public AttackCallbackC
     /* 0x20 */ Vector3 m_position;
     /* 0x2C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* The attack probe of the current update, replaced every update. */
-    /* 0x34 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x34 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0x3C */ boost::weak_ptr<Vibration::RequestHandle> m_vibration;
 };
 CHECK_SIZEOF(HeavyDogCtrlUnit_Barrier, 0x54);

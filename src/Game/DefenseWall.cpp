@@ -53,7 +53,7 @@ SetDefenseWall::SetDefenseWall(Task *parent, SetAdapter *owner) : Gadget(parent,
     }
 
     UpdateModelMatrix();
-    SetupProbe();
+    SetupColli();
 }
 
 SetDefenseWall::~SetDefenseWall() {}
@@ -122,9 +122,9 @@ void SetDefenseWall::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
 
     if (m_charCollision.get() != 0) {
-        m_charCollision->m_probe->SetPosition(m_probePosition);
-        m_charCollision->m_probe->SetRotation(m_probeRotation);
-        m_charCollision->m_probe->SetSize(m_params.width, m_params.height, m_params.depth, -2);
+        m_charCollision->m_colli->SetPosition(m_colliPosition);
+        m_charCollision->m_colli->SetRotation(m_colliRotation);
+        m_charCollision->m_colli->SetSize(m_params.width, m_params.height, m_params.depth, -2);
         m_charCollision->DrawDebug();
     }
 }
@@ -142,8 +142,8 @@ void SetDefenseWall::ReadOwner(SetAdapter *owner) {
     m_charInfo->m_position = m_position;
     m_charInfo->m_position.y += m_offset;
 
-    m_probePosition = m_position;
-    m_probeRotation = m_charInfo->m_rotation;
+    m_colliPosition = m_position;
+    m_colliRotation = m_charInfo->m_rotation;
 }
 
 void SetDefenseWall::UpdateModelMatrix() {
@@ -182,13 +182,13 @@ void SetDefenseWall::OnDamage(AttackCallbackParam &param) {
     }
 }
 
-void SetDefenseWall::SetupProbe() {
+void SetDefenseWall::SetupColli() {
     Vector3 sizes(m_params.width, m_params.height, m_params.depth);
 
-    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateBox(
-        m_probePosition, sizes, m_probeRotation, ROTATE_ORDER_ZXY, 0x40100, CULLING_GROUP_TRIGGER,
+    boost::shared_ptr<CharaColliBase> colli = CharaColliManagerSingleton::Instance()->CreateBox(
+        m_colliPosition, sizes, m_colliRotation, ROTATE_ORDER_ZXY, 0x40100, CULLING_GROUP_TRIGGER,
         0, g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
-    m_charCollision = CreateGadgetCharCollision(probe);
+    m_charCollision = CreateGadgetCharCollision(colli);
 
     m_charCollision->m_collisionCallback =
         GadgetColliDetectCallback(boost::bind(&SetDefenseWall::OnCollision, this, _1));

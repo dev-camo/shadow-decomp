@@ -67,12 +67,12 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
     m_data = dynamic_cast<GiantLanternSetState *>(owner->m_adapterState);
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_GIANT_LANTERN, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
-    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
+    m_colli = CharaColliManagerSingleton::Instance()->CreateSphere(
         m_charInfo, 30.0f, 0x40100, CULLING_GROUP_GADGET, 0, g_zeroVector);
 
     {
         boost::shared_ptr<CharaColliAttack> attack(
-            CharaColliManagerSingleton::Instance()->CreateAttack(m_probe).lock());
+            CharaColliManagerSingleton::Instance()->CreateAttack(m_colli).lock());
 
         if (attack.get() != 0) {
             attack->SetDamageCallback(
@@ -89,7 +89,7 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
         m_sound = PlayLoopAt(SE_Z4048_TORCHFIRE, &m_charInfo->m_position, this);
 
         boost::shared_ptr<CharaColliAttack> attack(
-            CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock());
+            CharaColliManagerSingleton::Instance()->GetAttack(m_colli).lock());
 
         if (attack.get() != 0) {
             attack->m_damageEnabled = false;
@@ -106,7 +106,7 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
         m_missionTarget->SetPosition(missionTargetPosition);
 
         boost::shared_ptr<CharaColliAttack> attack(
-            CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock());
+            CharaColliManagerSingleton::Instance()->GetAttack(m_colli).lock());
 
         if (attack.get() != 0) {
             attack->m_attackEnabled = false;
@@ -149,7 +149,7 @@ void GiantLantern::UpdateBody(float dt) {
 
         {
             boost::shared_ptr<CharaColliAttack> attack(
-                CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock());
+                CharaColliManagerSingleton::Instance()->GetAttack(m_colli).lock());
 
             if (attack.get() != 0) {
                 attack->m_damageEnabled = false;
@@ -179,8 +179,8 @@ void GiantLantern::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdatePositions();
 
-    if (m_probe.get() != 0) {
-        m_probe->DrawDebug();
+    if (m_colli.get() != 0) {
+        m_colli->DrawDebug();
     }
 }
 

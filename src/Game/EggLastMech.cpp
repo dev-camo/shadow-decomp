@@ -113,8 +113,8 @@ EggLastMech::~EggLastMech() {
         delete m_stateMachine;
         m_stateMachine = 0;
     }
-    if (m_probe) {
-        CharaColliManagerSingleton::Instance()->Release(&m_probe);
+    if (m_colli) {
+        CharaColliManagerSingleton::Instance()->Release(&m_colli);
     }
     TGiHPGaugeBoss::SetEnabled(false);
 }
@@ -347,12 +347,12 @@ void EggLastMech::InitCollision() {
     const RangeDesc *ranges =
         GetEnemyCollisionData(RESOURCE_BOSS, EggLastMechFile::EGGLASTBOSS_CCL);
     if (m_model && ranges != 0) {
-        m_probe = CharaColliManagerSingleton::Instance()->CreateGeneralBone(
+        m_colli = CharaColliManagerSingleton::Instance()->CreateGeneralBone(
             GetWeakSelf(), ranges, m_model->GetPlayWork(), CULLING_GROUP_ENEMY, 0);
-        m_probe->SetWantsHitInfo(true);
+        m_colli->SetWantsHitInfo(true);
 
         boost::weak_ptr<CharaColliAttack> attackWeak =
-            CharaColliManagerSingleton::Instance()->CreateAttack(m_probe);
+            CharaColliManagerSingleton::Instance()->CreateAttack(m_colli);
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
             attack->SetAttack(ATTACK_LEVEL_1, 1.0f, ATTACK_KIND_BODY,
                               AttackCallback(boost::bind(&EggLastMech::OnHitBefore, this, _1)),

@@ -82,7 +82,7 @@ class SetSeOneShot : public Gadget {
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x38 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x38 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0x40 */ SetSeOneShotParams m_params;
     /* 0x58 */ s32 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* Set by "Type:CallAgain" after its request, whether or not a sound started; the gadget-wide

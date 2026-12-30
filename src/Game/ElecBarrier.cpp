@@ -37,10 +37,10 @@ ElecBarrier::ElecBarrier(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     ReadOwner(m_owner);
     m_model->EnableCollisionSetting(m_modelType, m_charInfo);
 
-    boost::weak_ptr<CharaColliBase> probe = m_model->GetCollision(m_modelType);
+    boost::weak_ptr<CharaColliBase> colli = m_model->GetCollision(m_modelType);
 
-    if (!probe.expired()) {
-        boost::shared_ptr<CharaColliBase> target = probe.lock();
+    if (!colli.expired()) {
+        boost::shared_ptr<CharaColliBase> target = colli.lock();
 
         switch (m_modelType) {
         case 0:

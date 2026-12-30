@@ -187,7 +187,7 @@ class SetWatchCamera : public Gadget {
     /* When m_charCollision is not null, places its probe: the position offset by the gadget's
      * position, the angles converted to radians, and the size (passed with -2, as RainEffect passes
      * its size). */
-    void UpdateProbe();
+    void UpdateColli();
     /* The collision callback of m_charCollision: when a player is in the box, starts the camera
      * unless FLAG_CAMERA_ACTIVE is set (then also hides the model when there is one, sets
      * STATE_SEARCHING, clears FLAG_SHOOTING and sets FLAG_CAMERA_ACTIVE), and sets FLAG_TOUCHED. */

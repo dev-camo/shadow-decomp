@@ -124,9 +124,9 @@ Meteors::Meteors(Task *task, const Vector3 &position, const Angle3 &rotation,
         ColliDetectCallback(boost::bind(&Meteors::OnCollision, this, _1));
 
     {
-        boost::shared_ptr<CharaColliBase> probe(m_model->GetCollision(0).lock());
-        if (probe.get() != 0) {
-            probe->SetRangeFlags(0x100100, -1);
+        boost::shared_ptr<CharaColliBase> colli(m_model->GetCollision(0).lock());
+        if (colli.get() != 0) {
+            colli->SetRangeFlags(0x100100, -1);
         }
     }
     m_model->DisableCollision(0, -1);
@@ -188,15 +188,15 @@ void Meteors::Update(float dt) {
 
     if (m_state != STATE_BROKEN) {
         if (!m_flags.Test(FLAG_REQUEST_COLLISION)) {
-            boost::shared_ptr<CharaColliBase> probe(m_model->GetCollision(0).lock());
-            if (probe.get() != 0) {
+            boost::shared_ptr<CharaColliBase> colli(m_model->GetCollision(0).lock());
+            if (colli.get() != 0) {
                 Sphere sphere(&m_charInfo->m_position, s_sweepRadius);
 
                 Vector3 motion = m_charInfo->m_velocity;
                 boost::shared_ptr<CollisionResultList> hits(
                     CollisionManagerSingleton::Instance()->FindHitsAlongMotion(
                         &sphere, &motion, COLLISION_QUERY_ALL, CULLING_GROUP_EXPLOSION, 0,
-                        IsMeteorObstacle, reinterpret_cast<std::intptr_t>(probe.get()), false));
+                        IsMeteorObstacle, reinterpret_cast<std::intptr_t>(colli.get()), false));
                 if (hits.get() != 0) {
                     m_flags.Set(FLAG_REQUEST_BROKEN);
                 }

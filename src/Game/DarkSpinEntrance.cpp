@@ -17,7 +17,7 @@ const char *DarkSpinEntrance::s_name = "DarkSpinEntrance";
 
 /* The rotation of the probe's cylinder: a quarter turn about x, which stands it upright (name
  * inferred). */
-static Angle3 s_probeRotation(0.5f * g_pi, 0.0f, 0.0f);
+static Angle3 s_colliRotation(0.5f * g_pi, 0.0f, 0.0f);
 
 DarkSpinEntrance::DarkSpinEntrance(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
@@ -31,11 +31,11 @@ DarkSpinEntrance::DarkSpinEntrance(Task *parent, SetAdapter *owner) : Gadget(par
                                       "DarkSpinEntrance");
     m_charInfo->m_rotateOrder = ROTATE_ORDER_ZXY;
 
-    boost::shared_ptr<CharaColliBase> probe =
+    boost::shared_ptr<CharaColliBase> colli =
         CharaColliManagerSingleton::Instance()->CreateCylinder(
             m_charInfo, 2.5f, m_radius, 0x40000, CULLING_GROUP_TRIGGER, 0, g_zeroVector,
-            s_probeRotation, ROTATE_ORDER_XYZ);
-    m_charCollision = CreateGadgetCharCollision(probe);
+            s_colliRotation, ROTATE_ORDER_XYZ);
+    m_charCollision = CreateGadgetCharCollision(colli);
     m_charCollision->EnableCollisionCallbacks();
     ReadOwner(m_owner);
 }
@@ -48,15 +48,15 @@ void DarkSpinEntrance::UpdateBody(float dt) {
 
 void DarkSpinEntrance::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
-    UpdateProbe();
+    UpdateColli();
 }
 
 void DarkSpinEntrance::UpdateDebug(float) {
     DrawDebug();
 }
 
-void DarkSpinEntrance::UpdateProbe() {
-    m_charCollision->m_probe->SetSize(m_radius, 0.0f, 2.5f, -2);
+void DarkSpinEntrance::UpdateColli() {
+    m_charCollision->m_colli->SetSize(m_radius, 0.0f, 2.5f, -2);
 }
 
 void DarkSpinEntrance::DrawDebug() {

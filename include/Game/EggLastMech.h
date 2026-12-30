@@ -215,7 +215,7 @@ class SlotSwitch {
     /* The time left to settle in STATE_SETTLE (0.2 seconds at first). */
     /* 0x14 */ float m_settleTimer;
     /* 0x18 */ boost::shared_ptr<EnemyRender> m_model;
-    /* 0x20 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x20 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0x28 */ boost::shared_ptr<Target> m_target;
     /* 0x30 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* The reel's position, nominally from 0 up to 5/6, one sixth per symbol. Passed to
@@ -592,7 +592,7 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     /* 0xC4 */ BitSet32 field_0xC4;
     /* The model wrapper that EnemyRender::Create builds. */
     /* 0xC8 */ boost::shared_ptr<EnemyRender> m_model;
-    /* 0xD0 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0xD0 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0xD8 */ boost::shared_ptr<Target> m_target;
     /* The character info that PlayerManager::GetPlayer returns for g_player1Id when the boss is
      * built (FireMissile casts it to Player::PlayerBase). */

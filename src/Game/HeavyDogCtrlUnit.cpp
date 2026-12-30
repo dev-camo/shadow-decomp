@@ -154,17 +154,18 @@ bool HeavyDogCtrlUnit_GetStatus::Update(float arg) {
 }
 
 /* Installs OnHitBefore and OnDamage of this unit (GetHitBeforeCallback and GetDamageCallback) on
- * the attack object of the variables' probe of index `probe`. The attack object is not checked for
- * null. */
-HeavyDogCtrlUnit_AttackCallback::HeavyDogCtrlUnit_AttackCallback(HeavyDogVarParam *param, int probe)
+ * the attack object of the variables' probe of index colliIndex. The attack object is not checked
+ * for null. */
+HeavyDogCtrlUnit_AttackCallback::HeavyDogCtrlUnit_AttackCallback(HeavyDogVarParam *param,
+                                                                 int colliIndex)
     : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
     m_phase = PHASE_PRE_MODE;
 
     SharedList<CharaColliBase>::Iterator it;
     int index;
-    for (it = m_heavyDogParam->m_charaColli->m_probes.Begin(), index = 0;
-         it != m_heavyDogParam->m_charaColli->m_probes.End(); it++, index++) {
-        if (index == probe) {
+    for (it = m_heavyDogParam->m_charaColli->m_collis.Begin(), index = 0;
+         it != m_heavyDogParam->m_charaColli->m_collis.End(); it++, index++) {
+        if (index == colliIndex) {
             boost::weak_ptr<CharaColliAttack> attackWeak =
                 CharaColliManagerSingleton::Instance()->GetAttack(*it);
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
@@ -340,11 +341,11 @@ HeavyDogCtrlUnit_RocketLauncher::HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarPara
             RangeSphereShape sphere(Vector3(0.0f, 0.0f, 0.0f), 10.0f);
             /* One range and the terminating entry. */
             RangeDesc ranges[2] = {{{RANGE_SPHERE, &sphere}, 0x100000, m_node}};
-            m_probe = manager->CreateGeneralBone(m_heavyDogParam->m_charInfo, ranges,
+            m_colli = manager->CreateGeneralBone(m_heavyDogParam->m_charInfo, ranges,
                                                  m_heavyDogParam->m_motion, CULLING_GROUP_BOSS, 0);
-            if (m_probe) {
-                m_probe->SetWantsHitInfo(true);
-                boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
+            if (m_colli) {
+                m_colli->SetWantsHitInfo(true);
+                boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_colli));
                 boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
                 if (attack) {
                     attack->m_attackEnabled = false;
@@ -370,7 +371,7 @@ HeavyDogCtrlUnit_RocketLauncher::HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarPara
 }
 
 HeavyDogCtrlUnit_RocketLauncher::~HeavyDogCtrlUnit_RocketLauncher() {
-    m_probe.reset();
+    m_colli.reset();
     m_target.reset();
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
@@ -394,8 +395,8 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
         return true;
     }
     if (!m_heavyDogParam->m_launchers[m_index].active) {
-        if (m_probe) {
-            m_probe.reset();
+        if (m_colli) {
+            m_colli.reset();
         }
         if (m_target) {
             m_target.reset();
@@ -797,8 +798,8 @@ HeavyDogCtrlUnit_Barrier::~HeavyDogCtrlUnit_Barrier() {
         effect->RequestStop();
         effect.reset();
     }
-    if (m_probe) {
-        m_probe.reset();
+    if (m_colli) {
+        m_colli.reset();
     }
     Vibration::Stop(m_vibration);
 }
@@ -828,19 +829,19 @@ bool HeavyDogCtrlUnit_Barrier::Update(float arg) {
         break;
     }
 
-    if (m_probe) {
-        m_probe.reset();
+    if (m_colli) {
+        m_colli.reset();
     }
     Vector3 offset(m_heavyDogParam->m_playerPosition - m_position);
     float height = std::fabs(offset.y);
     offset.y = 0.0f;
     if (offset.Length() < m_radius && height < 0.5f * m_heavyDogParam->m_params.barrierHeight) {
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-        m_probe = manager->CreateSphere(m_heavyDogParam->m_playerPosition, 10.0f, 0,
+        m_colli = manager->CreateSphere(m_heavyDogParam->m_playerPosition, 10.0f, 0,
                                         CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
-        if (m_probe) {
-            m_probe->SetWantsHitInfo(true);
-            boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
+        if (m_colli) {
+            m_colli->SetWantsHitInfo(true);
+            boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_colli));
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             if (attack) {
                 attack->m_damage = 1.0f;

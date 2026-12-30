@@ -22,7 +22,7 @@ using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionResult;
 
 /* The half extents of the box probe that the constructor creates (name inferred from that call). */
-static Vector3 s_probeSize(10.0f, 10.0f, 10.0f);
+static Vector3 s_colliSize(10.0f, 10.0f, 10.0f);
 
 ContainerBehavior::ContainerBehavior(const Vector3 *position,
                                      boost::shared_ptr<GadgetModelInfo> model) {
@@ -35,11 +35,11 @@ ContainerBehavior::ContainerBehavior(const Vector3 *position,
     {
         /* The original copies the static size into a local before the call and releases its pointer
          * to the probe before the stores below. */
-        Vector3 probeSize = s_probeSize;
-        boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateBox(
-            m_state.m_position, probeSize, m_state.m_rotation, ROTATE_ORDER_ZXY, 0x80002,
+        Vector3 colliSize = s_colliSize;
+        boost::shared_ptr<CharaColliBase> colli = CharaColliManagerSingleton::Instance()->CreateBox(
+            m_state.m_position, colliSize, m_state.m_rotation, ROTATE_ORDER_ZXY, 0x80002,
             CULLING_GROUP_TRIGGER, 0, g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
-        m_charCollision = CreateGadgetCharCollision(probe);
+        m_charCollision = CreateGadgetCharCollision(colli);
     }
 
     m_isSearchingGround = true;
@@ -89,17 +89,17 @@ void ContainerBehavior::Update() {
     }
 
     if (m_charCollision.get() != 0) {
-        m_charCollision->m_probe->SetPosition(m_state.m_position);
-        m_charCollision->m_probe->SetRotation(m_state.m_rotation);
+        m_charCollision->m_colli->SetPosition(m_state.m_position);
+        m_charCollision->m_colli->SetRotation(m_state.m_rotation);
 
         /* Half the height above the ground. */
         float halfHeight = 0.5f * (m_state.m_position.y - m_state.m_groundY);
         if (halfHeight > 0.0f) {
-            m_charCollision->m_probe->SetSize(10.0f, halfHeight, 10.0f, -2);
+            m_charCollision->m_colli->SetSize(10.0f, halfHeight, 10.0f, -2);
         }
 
         Vector3 offset(0.0f, -halfHeight, 0.0f);
-        m_charCollision->m_probe->SetRangeCenter(&offset, -2);
+        m_charCollision->m_colli->SetRangeCenter(&offset, -2);
     }
 }
 

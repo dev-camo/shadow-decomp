@@ -127,12 +127,12 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
     m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(CharInfo::ID_HEAVY_DOG));
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    m_probe = manager->CreateSphere(m_position, 0.25f, 0x80, CULLING_GROUP_BOSS, 0, m_charInfo,
+    m_colli = manager->CreateSphere(m_position, 0.25f, 0x80, CULLING_GROUP_BOSS, 0, m_charInfo,
                                     g_zeroVector);
-    if (m_probe) {
-        m_probe->SetWantsHitInfo(true);
+    if (m_colli) {
+        m_colli->SetWantsHitInfo(true);
 
-        boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
+        boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_colli));
         boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
         if (attack) {
             attack->m_attackEnabled = false;
@@ -163,7 +163,7 @@ HeavyDog0410CtrlUnit_Mine::~HeavyDog0410CtrlUnit_Mine() {
     }
 
     m_target.reset();
-    m_probe.reset();
+    m_colli.reset();
     m_charInfo.reset();
 }
 
@@ -224,8 +224,8 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
         if (m_target) {
             m_target.reset();
         }
-        if (m_probe) {
-            m_probe.reset();
+        if (m_colli) {
+            m_colli.reset();
         }
         m_state = STATE_WAIT_REMOVE;
         break;
@@ -268,13 +268,13 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
     if (m_target) {
         m_target->SetPosition(m_position);
     }
-    if (m_probe) {
-        m_probe->SetPosition(m_position);
+    if (m_colli) {
+        m_colli->SetPosition(m_position);
     }
     return false;
 }
 
-/* The damage callback of m_probe's attack object. Every attack gets ATTACK_RESULT_DAMAGED. A homing
+/* The damage callback of m_colli's attack object. Every attack gets ATTACK_RESULT_DAMAGED. A homing
  * attack turns STATE_ACTIVE into STATE_HIT_BLINK and every other state into STATE_EXPLODE; any
  * other attack leads to STATE_EXPLODE unless it is a body blow, a jump or a dash. m_time is cleared
  * in every case (behaviour from the body). The attack object is used without a check that it still

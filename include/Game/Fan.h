@@ -92,7 +92,7 @@ class Fan : public Gadget {
     void UpdateModelMatrix();
     /* Creates the probe of the parameter "form", wraps it in m_charCollision and binds OnCollision
      * (name inferred). */
-    void CreateProbe();
+    void CreateColli();
     /* Follows the switch, starts or ends the effect, spins the motion up or down, and switches
      * between running and stopped when the timer runs out (name inferred). */
     void UpdateRunning(float dt);

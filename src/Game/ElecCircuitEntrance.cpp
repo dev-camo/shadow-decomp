@@ -84,7 +84,7 @@ const char *ElecCircuitEntrance::s_name = "ElecCircuitEntrance";
 
 /* The rotation of the probe's cylinder: a quarter turn about x, which stands it upright (name
  * inferred). */
-static Angle3 s_probeRotation(0.5f * g_pi, 0.0f, 0.0f);
+static Angle3 s_colliRotation(0.5f * g_pi, 0.0f, 0.0f);
 
 /* The touch of a player itself (ID_PLAYER), not of its option or vehicle (name inferred). A player
  * that m_ignoredPlayer holds is ignored, and one that is in an electric circuit is only stored
@@ -135,11 +135,11 @@ ElecCircuitEntrance::ElecCircuitEntrance(Task *parent, SetAdapter *owner) : Gadg
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ELEC_ACCESS_PANEL, CharInfo::CATEGORY_GADGET,
                                       "ElecCircuitEntrance");
 
-    boost::shared_ptr<CharaColliBase> probe =
+    boost::shared_ptr<CharaColliBase> colli =
         CharaColliManagerSingleton::Instance()->CreateCylinder(
             m_charInfo, 7.5f, 20.0f, 0x40000, CULLING_GROUP_TRIGGER, 0, g_zeroVector,
-            s_probeRotation, ROTATE_ORDER_XYZ);
-    m_charCollision = CreateGadgetCharCollision(probe);
+            s_colliRotation, ROTATE_ORDER_XYZ);
+    m_charCollision = CreateGadgetCharCollision(colli);
 
     m_charCollision->m_collisionCallback =
         GadgetColliDetectCallback(boost::bind(&ElecCircuitEntrance::OnCollision, this, _1));

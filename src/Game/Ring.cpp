@@ -63,8 +63,8 @@ void RingElement::UpdateSuspension(float dt) {
                 m_target->SetFlags(Target::Status::Enabled);
             }
 
-            if (m_probe.get() != 0) {
-                m_probe->Enable(-1);
+            if (m_colli.get() != 0) {
+                m_colli->Enable(-1);
             }
 
             m_flags.Reset(FLAG_SUSPENDED);
@@ -80,8 +80,8 @@ void RingElement::Suspend(float time) {
         m_target->ClearFlags(Target::Status::Enabled);
     }
 
-    if (m_probe.get() != 0) {
-        m_probe->Disable(-1);
+    if (m_colli.get() != 0) {
+        m_colli->Disable(-1);
     }
 }
 
@@ -260,7 +260,7 @@ void Ring::CreateRings(const RingParams &params) {
                                                                          Target::Status::Magnet);
                 }
 
-                m_rings[i].m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
+                m_rings[i].m_colli = CharaColliManagerSingleton::Instance()->CreateSphere(
                     m_rings[i].m_position, 5.0f, 0x40000, CULLING_GROUP_TRIGGER, 0, g_noOwner,
                     g_zeroVector);
             }
@@ -280,8 +280,8 @@ void Ring::DestroyRings() {
             Target::Release(m_rings[i].m_target);
         }
 
-        if (m_rings[i].m_probe.get() != 0) {
-            CharaColliManagerSingleton::Instance()->Release(&m_rings[i].m_probe);
+        if (m_rings[i].m_colli.get() != 0) {
+            CharaColliManagerSingleton::Instance()->Release(&m_rings[i].m_colli);
         }
     }
 
@@ -392,12 +392,12 @@ void Ring::CollectTouchedRings() {
     ColliDetectArgs args;
 
     for (int i = 0; i < m_count; i++) {
-        /* Matching workaround: the probe is tested as m_probe != 0, which converts it with operator
+        /* Matching workaround: the probe is tested as m_colli != 0, which converts it with operator
          * bool and keeps the result (addic, subfe and clrlwi. at 0x80112B34-0x80112B3C) as the
-         * original does; if (m_rings[i].m_probe) tests the pointer with one cmplwi (2 words
+         * original does; if (m_rings[i].m_colli) tests the pointer with one cmplwi (2 words
          * shorter). Revisit if the original form of this test is identified. */
-        if (m_rings[i].m_probe != 0) {
-            CollisionResultList *hits = m_rings[i].m_probe->GetHits();
+        if (m_rings[i].m_colli != 0) {
+            CollisionResultList *hits = m_rings[i].m_colli->GetHits();
 
             if (hits != 0 && hits->Size() > 0) {
                 args.m_hits = hits;
@@ -413,7 +413,7 @@ void Ring::CollectTouchedRings() {
                         m_rings[i].Suspend(1.0f);
                         m_rings[i].m_target->SetFlagWord(Target::Status::LightDash);
                     } else {
-                        CharaColliManagerSingleton::Instance()->Release(&m_rings[i].m_probe);
+                        CharaColliManagerSingleton::Instance()->Release(&m_rings[i].m_colli);
                         Target::Release(m_rings[i].m_target);
                         m_rings[i].Take();
                         PlayCommonEffect(&m_rings[i].m_position, COMMON_EFFECT_RING_GET);
@@ -430,16 +430,16 @@ void Ring::UpdatePositions() {
             m_rings[i].m_target->SetPosition(m_rings[i].m_position);
         }
 
-        if (m_rings[i].m_probe.get() != 0) {
-            m_rings[i].m_probe->SetPosition(m_rings[i].m_position);
+        if (m_rings[i].m_colli.get() != 0) {
+            m_rings[i].m_colli->SetPosition(m_rings[i].m_position);
         }
     }
 }
 
 void Ring::DrawDebug() {
     for (int i = 0; i < m_count; i++) {
-        if (m_rings[i].m_probe.get() != 0) {
-            m_rings[i].m_probe->DrawDebug();
+        if (m_rings[i].m_colli.get() != 0) {
+            m_rings[i].m_colli->DrawDebug();
         }
     }
 }
@@ -503,7 +503,7 @@ void Ring::OnCommand(CharCommand &command) {
                     m_rings[i].Suspend(1.0f);
                     m_rings[i].m_target->SetFlagWord(Target::Status::LightDash);
                 } else {
-                    CharaColliManagerSingleton::Instance()->Release(&m_rings[i].m_probe);
+                    CharaColliManagerSingleton::Instance()->Release(&m_rings[i].m_colli);
                     Target::Release(m_rings[i].m_target);
                     m_rings[i].Take();
                 }
@@ -534,7 +534,7 @@ void Ring::OnCommand(CharCommand &command) {
                     m_rings[i].Suspend(1.0f);
                     m_rings[i].m_target->SetFlagWord(Target::Status::LightDash);
                 } else {
-                    CharaColliManagerSingleton::Instance()->Release(&m_rings[i].m_probe);
+                    CharaColliManagerSingleton::Instance()->Release(&m_rings[i].m_colli);
                     Target::Release(m_rings[i].m_target);
                     m_rings[i].Take();
 

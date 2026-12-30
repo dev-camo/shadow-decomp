@@ -77,11 +77,11 @@ SlotSwitch::SlotSwitch(EggLastMech *mech, SlotId index)
     m_target->SetFacingLimit(std::cos(ToRadians(80.0f)));
     m_target->SetFlags(Target::Status::Enabled);
 
-    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
+    m_colli = CharaColliManagerSingleton::Instance()->CreateSphere(
         g_zeroVector, 6.0f, 0, CULLING_GROUP_BOSS, 0, g_noOwner, Vector3(0.0f, 0.0f, 0.0f));
-    if (m_probe) {
+    if (m_colli) {
         boost::weak_ptr<CharaColliAttack> attackWeak =
-            CharaColliManagerSingleton::Instance()->CreateAttack(m_probe);
+            CharaColliManagerSingleton::Instance()->CreateAttack(m_colli);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
             attack->SetDamageCallback(ATTACK_LEVEL_1,
@@ -150,8 +150,8 @@ void SlotSwitch::Update() {
     Vector3 up(matrix->TransformDirection(Vector3(0.0f, 1.0f, 0.0f)));
     Vector3 forward(matrix->TransformDirection(Vector3(0.0f, 0.0f, -1.0f)));
     Angle3 rotation = ForwardUpToRotationZXY(forward, up);
-    m_probe->SetPosition(position);
-    m_probe->SetRotation(rotation);
+    m_colli->SetPosition(position);
+    m_colli->SetRotation(rotation);
     if (m_target->TestFlags(Target::Status::Enabled)) {
         m_target->SetPosition(position);
         m_target->SetDirection(forward);
@@ -162,7 +162,7 @@ void SlotSwitch::StopAt(SlotMark mark) {
     m_hittable = false;
     m_targetMark = mark;
     m_target->ClearFlags(Target::Status::Enabled);
-    m_probe->Disable(-1);
+    m_colli->Disable(-1);
     m_state = STATE_STOP;
 
     if (boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock()) {
@@ -188,7 +188,7 @@ void SlotSwitch::Reset() {
     }
 
     m_target->SetFlags(Target::Status::Enabled);
-    m_probe->Enable(-1);
+    m_colli->Enable(-1);
     m_state = STATE_START;
 }
 

@@ -30,13 +30,13 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 /* The half extents of the box probe, 6 by 6 by 0.5 metres. */
-static Vector3 s_probeHalfExtents(MetersToUnits(6.0f), MetersToUnits(6.0f), MetersToUnits(0.5f));
+static Vector3 s_colliHalfExtents(MetersToUnits(6.0f), MetersToUnits(6.0f), MetersToUnits(0.5f));
 /* The centre of the box probe relative to the monster: 5 metres down and 6 metres along negative z,
  * towards the character (see UpdateBody). */
-static Vector3 s_probeCenter(0.0f, MetersToUnits(-5.0f), MetersToUnits(-6.0f));
-/* The absolute z of s_probeCenter (60), which UpdateBody subtracts from the character's
+static Vector3 s_colliCenter(0.0f, MetersToUnits(-5.0f), MetersToUnits(-6.0f));
+/* The absolute z of s_colliCenter (60), which UpdateBody subtracts from the character's
  * distance. */
-static const float s_probeCenterDepth = std::fabs(s_probeCenter.z);
+static const float s_colliCenterDepth = std::fabs(s_colliCenter.z);
 /* The initial m_leadDistance (15 metres) and the amount that a MISS takes off it (7.5 metres). */
 static const float s_leadDistance = MetersToUnits(15.0f);
 static const float s_missDistance = MetersToUnits(7.5f);
@@ -77,13 +77,13 @@ Monster::Monster(Task *parent, SetAdapter *owner)
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "MONSTER.BIN");
     m_model->CreateModel(0, 0);
 
-    m_probe = CharaColliManagerSingleton::Instance()->CreateBox(
-        m_charInfo, s_probeHalfExtents, 0x10120, CULLING_GROUP_ENEMY_ATTACK, 0, s_probeCenter,
+    m_colli = CharaColliManagerSingleton::Instance()->CreateBox(
+        m_charInfo, s_colliHalfExtents, 0x10120, CULLING_GROUP_ENEMY_ATTACK, 0, s_colliCenter,
         g_zeroRotation, ROTATE_ORDER_XYZ);
 
     {
         boost::shared_ptr<CharaColliAttack> attack =
-            CharaColliManagerSingleton::Instance()->CreateAttack(m_probe).lock();
+            CharaColliManagerSingleton::Instance()->CreateAttack(m_colli).lock();
 
         if (attack.get() != 0) {
             attack->SetDamageCallback(ATTACK_LEVEL_1,
@@ -91,7 +91,7 @@ Monster::Monster(Task *parent, SetAdapter *owner)
             attack->m_damageEnabled = false;
         }
 
-        m_probe->Disable(-1);
+        m_colli->Disable(-1);
     }
 
     ReadOwner(owner);
@@ -133,10 +133,10 @@ void Monster::UpdateBody(float dt) {
              * end of the start motion (inferred). */
             if (stMtnControlWorkFlag(m_model->GetMotionPlayWork(0).lock().get(), 0, 3,
                                      ST_MTN_FLAG_CTRL_READ)) {
-                m_probe->Enable(-1);
+                m_colli->Enable(-1);
 
                 boost::shared_ptr<CharaColliAttack> attack =
-                    CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock();
+                    CharaColliManagerSingleton::Instance()->GetAttack(m_colli).lock();
 
                 if (attack.get() != 0) {
                     attack->m_attackEnabled = true;
@@ -169,9 +169,9 @@ void Monster::UpdateBody(float dt) {
             Vector3 position;
 
             /* The character's distance along the monster's negative z axis, beyond the depth of
-             * s_probeCenter (the position is taken into the model's space by the inverted
+             * s_colliCenter (the position is taken into the model's space by the inverted
              * matrix). */
-            float distance = -local.z - s_probeCenterDepth;
+            float distance = -local.z - s_colliCenterDepth;
             /* The step of the last update (the length of the movement in m_velocity) moves towards
              * the step of the minimum or maximum speed by at most the deceleration or acceleration
              * over dt. */
@@ -259,7 +259,7 @@ void Monster::UpdateBody(float dt) {
 
 void Monster::ResetFromOwner(SetAdapter *owner) {
     m_model->UpdateMotion();
-    m_probe->DrawDebug();
+    m_colli->DrawDebug();
     ReadOwner(owner);
 }
 

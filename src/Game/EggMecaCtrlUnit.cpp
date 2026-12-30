@@ -135,8 +135,8 @@ EggMecaCtrlUnit_AttackCallback::EggMecaCtrlUnit_AttackCallback(EggMecaVarParam *
     boost::shared_ptr<CharaColliAttack> attack;
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     int index;
-    for (it = m_eggMecaParam->m_charaColli->m_probes.Begin(), index = 0;
-         it != m_eggMecaParam->m_charaColli->m_probes.End(); it++, index++) {
+    for (it = m_eggMecaParam->m_charaColli->m_collis.Begin(), index = 0;
+         it != m_eggMecaParam->m_charaColli->m_collis.End(); it++, index++) {
         attackWeak = manager->GetAttack(*it);
         attack = attackWeak.lock();
         switch (index) {
@@ -1362,16 +1362,16 @@ EggMecaCtrlUnit_ShockWave::EggMecaCtrlUnit_ShockWave(EggMecaVarParam *param, int
     CameraManager::Instance()->StartShake(m_eggMecaParam->m_params.shakeDuration,
                                           m_eggMecaParam->m_params.shakeAmplitude,
                                           m_eggMecaParam->m_params.shakeFrequency, 0);
-    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
+    m_colli = CharaColliManagerSingleton::Instance()->CreateSphere(
         position, m_eggMecaParam->m_params.ironBallRadius, 0x40000, CULLING_GROUP_ENEMY_ATTACK, 0,
         g_noOwner, g_zeroVector);
-    m_probe->SetWantsHitInfo(true);
+    m_colli->SetWantsHitInfo(true);
     m_position = position;
     m_half = effectIndex == EGG_MECA_EFFECT_EGGSHOCKWAVE_B;
 
-    if (m_probe) {
+    if (m_colli) {
         boost::weak_ptr<CharaColliAttack> attackWeak(
-            CharaColliManagerSingleton::Instance()->CreateAttack(m_probe));
+            CharaColliManagerSingleton::Instance()->CreateAttack(m_colli));
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
             attack->m_attackEnabled = true;
             attack->m_strength = ATTACK_LEVEL_4;
@@ -1394,7 +1394,7 @@ bool EggMecaCtrlUnit_ShockWave::Update(float arg) {
         m_time = m_eggMecaParam->m_params.shockWaveTime;
         finished = true;
     }
-    if (m_probe) {
+    if (m_colli) {
         float scale = m_half ? 0.5f : 1.0f;
         float endRadius = m_eggMecaParam->m_params.shockWaveRadius * scale;
         float startRadius = m_eggMecaParam->m_params.ironBallRadius;
@@ -1404,8 +1404,8 @@ bool EggMecaCtrlUnit_ShockWave::Update(float arg) {
         Vector3 position(m_position);
         float length = radius / std::cos(0.45f * g_pi);
         position.y -= length * std::sin(0.45f * g_pi);
-        m_probe->SetPosition(position);
-        m_probe->SetSize(length, 0.0f, 0.0f, -2);
+        m_colli->SetPosition(position);
+        m_colli->SetSize(length, 0.0f, 0.0f, -2);
     }
     return finished;
 }

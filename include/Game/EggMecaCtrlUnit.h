@@ -332,7 +332,7 @@ class EggMecaCtrlUnit_ShockWave : public EggMecaCtrlUnit {
     /* The attack's callback before a hit; it does nothing (name inferred). */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
-    /* 0x0C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x0C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0x14 */ float m_time;
     /* 0x18 */ int m_effectIndex;
     /* 0x1C */ Vector3 m_position;

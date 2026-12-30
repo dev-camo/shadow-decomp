@@ -61,16 +61,16 @@ PoisonGas::PoisonGas(Task *parent, SetAdapter *owner)
     m_effect = PlayCommonEffect(&m_charInfo->m_position, COMMON_EFFECT_BKGAS);
 
     {
-        boost::shared_ptr<CharaColliBase> probe =
+        boost::shared_ptr<CharaColliBase> colli =
             CharaColliManagerSingleton::Instance()->CreateSphere(
                 m_charInfo, 10.0f, 0, CULLING_GROUP_TRIGGER, 0, g_zeroVector);
 
-        m_charCollision = CreateGadgetCharCollision(probe);
+        m_charCollision = CreateGadgetCharCollision(colli);
         m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&PoisonGas::OnCollision, this, _1));
 
         boost::weak_ptr<CharaColliAttack> attackWeak =
-            CharaColliManagerSingleton::Instance()->CreateAttack(probe);
+            CharaColliManagerSingleton::Instance()->CreateAttack(colli);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
             attack->m_attackEnabled = false;

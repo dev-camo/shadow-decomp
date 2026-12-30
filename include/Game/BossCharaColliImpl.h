@@ -37,7 +37,7 @@ class BossCharaColli::Impl {
      * detail and scale the sum by the three push ratios before moving the boss. */
     void Update(float dt);
 
-    /* 0x00 */ SharedList<SonicteamUSA::System::CharaColli::CharaColliBase> m_probes;
+    /* 0x00 */ SharedList<SonicteamUSA::System::CharaColli::CharaColliBase> m_collis;
     /* 0x10 */ BossVarParam *m_param;
     /* Starts at 1. Update saves m_param->m_damageDisabled after walking the probes. */
     /* 0x14 */ u8 m_prevDamageDisabled;

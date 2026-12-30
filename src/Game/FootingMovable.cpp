@@ -530,37 +530,37 @@ void FootingMovable::OnCommand(CharCommand &command) {
             if (m_model.get() != 0) {
                 m_model->SetOpacity(transparent.m_alpha);
 
-                boost::shared_ptr<CharaColliBase> probe =
+                boost::shared_ptr<CharaColliBase> colli =
                     m_model->GetCollision(m_modelIndex).lock();
 
-                if (probe.get() != 0) {
-                    int count = probe->GetRangeCount();
+                if (colli.get() != 0) {
+                    int count = colli->GetRangeCount();
 
                     if (count > 16) {
                         count = 16;
                     }
                     for (int i = 0; i < count; i++) {
-                        int flags = probe->GetRangeFlags(i);
+                        int flags = colli->GetRangeFlags(i);
 
-                        m_probeFlags[i] = flags;
+                        m_rangeFlags[i] = flags;
                         flags |= s_transparentFlag;
-                        probe->SetRangeFlags(flags, i);
+                        colli->SetRangeFlags(flags, i);
                     }
                 }
             }
         } else if (m_model.get() != 0) {
             m_model->ResetOpacity();
 
-            boost::shared_ptr<CharaColliBase> probe = m_model->GetCollision(m_modelIndex).lock();
+            boost::shared_ptr<CharaColliBase> colli = m_model->GetCollision(m_modelIndex).lock();
 
-            if (probe.get() != 0) {
-                int count = probe->GetRangeCount();
+            if (colli.get() != 0) {
+                int count = colli->GetRangeCount();
 
                 if (count > 16) {
                     count = 16;
                 }
                 for (int i = 0; i < count; i++) {
-                    probe->SetRangeFlags(m_probeFlags[i], i);
+                    colli->SetRangeFlags(m_rangeFlags[i], i);
                 }
             }
         }

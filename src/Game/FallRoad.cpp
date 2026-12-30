@@ -36,7 +36,7 @@ FallRoad::FallRoad(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     ReadOwner(m_owner);
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    m_probe = manager->CreateBox(m_charInfo->m_position, Vector3(200.0f, 25.0f, 80.0f),
+    m_colli = manager->CreateBox(m_charInfo->m_position, Vector3(200.0f, 25.0f, 80.0f),
                                  Angle3(0.0f, m_charInfo->m_rotation.y, 0.0f), ROTATE_ORDER_XYZ, 1,
                                  CULLING_GROUP_GADGET, 0, m_charInfo, Vector3(0.0f, -25.0f, 0.0f),
                                  g_zeroRotation, ROTATE_ORDER_XYZ);
@@ -131,8 +131,8 @@ void FallRoad::UpdateBody(float dt) {
 
 void FallRoad::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
-    m_probe->SetPosition(m_charInfo->m_position);
-    m_probe->SetRotation(Angle3(0.0f, m_charInfo->m_rotation.y, 0.0f));
+    m_colli->SetPosition(m_charInfo->m_position);
+    m_colli->SetRotation(Angle3(0.0f, m_charInfo->m_rotation.y, 0.0f));
 
     m_position = m_charInfo->m_position;
     m_position.y += m_height;
@@ -141,8 +141,8 @@ void FallRoad::ResetFromOwner(SetAdapter *owner) {
     if (m_model != 0) {
         m_model->UpdateMotion();
     }
-    if (m_probe.get() != 0) {
-        m_probe->DrawDebug();
+    if (m_colli.get() != 0) {
+        m_colli->DrawDebug();
     }
 }
 

@@ -117,11 +117,11 @@ SetWarpHole::SetWarpHole(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     m_effect = PlayCommonEffect(&m_charInfo->m_position, COMMON_EFFECT_WARP);
 
     {
-        boost::shared_ptr<CharaColliBase> probe =
+        boost::shared_ptr<CharaColliBase> colli =
             CharaColliManagerSingleton::Instance()->CreateSphere(
                 m_charInfo, 20.0f, 0, CULLING_GROUP_TRIGGER, 0, g_zeroVector);
 
-        m_charCollision = CreateGadgetCharCollision(probe);
+        m_charCollision = CreateGadgetCharCollision(colli);
     }
 
     UpdateEffect();

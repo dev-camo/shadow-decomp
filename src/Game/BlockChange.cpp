@@ -32,13 +32,13 @@ BlockChange::BlockChange(Task *parent, SetAdapter *owner) : Task(parent) {
         m_owner->AttachTask(this);
     }
     ReadOwner(m_owner);
-    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
+    m_colli = CharaColliManagerSingleton::Instance()->CreateSphere(
         m_position, m_params.radius, 0xC0100, CULLING_GROUP_TRIGGER, 0x35, g_noOwner, g_zeroVector);
 }
 
 BlockChange::~BlockChange() {
-    if (m_probe.get() != 0) {
-        CharaColliManagerSingleton::Instance()->Release(&m_probe);
+    if (m_colli.get() != 0) {
+        CharaColliManagerSingleton::Instance()->Release(&m_colli);
     }
     if (m_owner != 0) {
         m_owner->DetachTask();
@@ -47,7 +47,7 @@ BlockChange::~BlockChange() {
 }
 
 void BlockChange::ProcessHits(float) {
-    CollisionResultList *hits = m_probe->GetHits();
+    CollisionResultList *hits = m_colli->GetHits();
     CollisionResultIterator iterator;
 
     for (iterator = hits->Begin(); iterator != hits->End(); iterator++) {
@@ -95,8 +95,8 @@ void BlockChange::Update(float dt) {
              * 0x800ED4A0). */
             m_owner->GetPosition(&m_position);
             ReadOwner(m_owner);
-            m_probe->SetPosition(m_position);
-            m_probe->SetSize(m_params.radius, 0.0f, 0.0f, -2);
+            m_colli->SetPosition(m_position);
+            m_colli->SetSize(m_params.radius, 0.0f, 0.0f, -2);
             m_owner->ClearChanged();
         }
 

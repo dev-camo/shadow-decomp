@@ -52,10 +52,10 @@ GravityChangeZone::GravityChangeZone(Task *parent, SetAdapter *owner)
         ColliDetectCallback(boost::bind(&GravityChangeZone::OnCollision, this, _1));
 
     {
-        boost::shared_ptr<CharaColliBase> probe(m_zoneModel->GetCollision(0).lock());
+        boost::shared_ptr<CharaColliBase> colli(m_zoneModel->GetCollision(0).lock());
 
-        if (probe.get() != 0) {
-            probe->SetRangeFlags(0x140100, -1);
+        if (colli.get() != 0) {
+            colli->SetRangeFlags(0x140100, -1);
         }
     }
 

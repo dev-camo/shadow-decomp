@@ -66,7 +66,7 @@ class RainEffect : public Gadget {
      * extents (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Gives the probe the gadget's position, rotation and half extents (name inferred). */
-    void UpdateProbe();
+    void UpdateColli();
     /* Places the model in front of the camera (name inferred). */
     void UpdateModelMatrix();
 
@@ -74,7 +74,7 @@ class RainEffect : public Gadget {
 
     /* 0x30 */ Vector3 m_position;
     /* 0x3C */ Angle3 m_rotation;
-    /* 0x48 */ boost::shared_ptr<CharaColliBase> m_probe;
+    /* 0x48 */ boost::shared_ptr<CharaColliBase> m_colli;
     /* 0x50 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* The names of the members below are inferred. */
     /* 0x58 */ State m_state;
@@ -98,7 +98,7 @@ RainEffect::RainEffect(Task *parent, SetAdapter *owner)
 
     Vector3 halfExtents(m_params.width, m_params.height, m_params.depth);
 
-    m_probe = CharaColliManagerSingleton::Instance()->CreateBox(
+    m_colli = CharaColliManagerSingleton::Instance()->CreateBox(
         m_position, halfExtents, m_rotation, ROTATE_ORDER_XYZ, 0, CULLING_GROUP_AREA, 0, g_noOwner,
         g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
 }
@@ -120,7 +120,7 @@ void RainEffect::Create(SetAdapter *owner) {
 void RainEffect::UpdateBody(float dt) {
     Sphere sphere(&CameraManager::Instance()->GetEye(0), 0.0f);
 
-    if (CharaColliManagerSingleton::Instance()->IsHit(&sphere, m_probe, 0)) {
+    if (CharaColliManagerSingleton::Instance()->IsHit(&sphere, m_colli, 0)) {
         if (m_state == STATE_OFF) {
             m_model->Show();
             m_sound = PlayLoop(SE_Z3062_WIND1, this);
@@ -151,9 +151,9 @@ void RainEffect::UpdateBody(float dt) {
 
 void RainEffect::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
-    UpdateProbe();
+    UpdateColli();
     UpdateModelMatrix();
-    m_probe->DrawDebug();
+    m_colli->DrawDebug();
     m_model->UpdateMotion();
 }
 
@@ -166,10 +166,10 @@ void RainEffect::ReadOwner(SetAdapter *owner) {
     m_params.depth = 0.5f * MetersToUnits(m_params.depth);
 }
 
-void RainEffect::UpdateProbe() {
-    m_probe->SetPosition(m_position);
-    m_probe->SetRotation(m_rotation);
-    m_probe->SetSize(m_params.width, m_params.height, m_params.depth, -2);
+void RainEffect::UpdateColli() {
+    m_colli->SetPosition(m_position);
+    m_colli->SetRotation(m_rotation);
+    m_colli->SetSize(m_params.width, m_params.height, m_params.depth, -2);
 }
 
 void RainEffect::UpdateModelMatrix() {

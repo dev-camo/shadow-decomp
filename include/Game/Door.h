@@ -113,7 +113,7 @@ class SetDoor : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x40 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0x48 */ SetDoorParams m_params;
     /* The "model" parameter, stored as read; a reset with another value clamps it to the entry
      * count and passes it to the model lookup. */

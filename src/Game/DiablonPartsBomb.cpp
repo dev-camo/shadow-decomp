@@ -71,7 +71,7 @@ void Bomb::Update(float dt) {
     }
 
     UpdateMatrix();
-    UpdateProbe();
+    UpdateColli();
 }
 
 void Bomb::OnAction(const Action &action) {
@@ -125,12 +125,12 @@ void Bomb::StartGroundEffect() {
 void Bomb::Explode() {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
-    m_probe = manager->CreateSphere(g_zeroVector, 0.0f, 0x40000, CULLING_GROUP_ENEMY_ATTACK, 0,
+    m_colli = manager->CreateSphere(g_zeroVector, 0.0f, 0x40000, CULLING_GROUP_ENEMY_ATTACK, 0,
                                     m_diablon, g_zeroVector);
 
-    if (m_probe.get() != 0) {
-        m_probe->SetWantsHitInfo(true);
-        m_attack = manager->CreateAttack(m_probe);
+    if (m_colli.get() != 0) {
+        m_colli->SetWantsHitInfo(true);
+        m_attack = manager->CreateAttack(m_colli);
 
         boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 
@@ -148,10 +148,10 @@ void Bomb::Explode() {
     Vibration::StartWithPos(7, &m_diablon->m_position, Vibration::PAD_ALL);
 }
 
-void Bomb::UpdateProbe() {
-    if (m_probe.get() != 0) {
-        m_probe->SetPosition(m_position);
-        m_probe->SetSize(m_radius, 0.0f, 0.0f, -2);
+void Bomb::UpdateColli() {
+    if (m_colli.get() != 0) {
+        m_colli->SetPosition(m_position);
+        m_colli->SetSize(m_radius, 0.0f, 0.0f, -2);
     }
 }
 

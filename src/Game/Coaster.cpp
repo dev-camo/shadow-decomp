@@ -84,7 +84,7 @@ struct CoasterStage {
 CHECK_SIZEOF(CoasterStage, 0x2C);
 
 /* The probe radius (name inferred). */
-static const float s_probeRadius = MetersToUnits(1.0f);
+static const float s_colliRadius = MetersToUnits(1.0f);
 
 /* The preload hook must select a row before construction. ReadOwner and the callbacks use
  * this pointer unchecked. All five rows have at least one path. */
@@ -225,12 +225,12 @@ Coaster::Coaster(Task *parent, SetAdapter *owner)
     BuildMatrices();
 
     {
-        boost::shared_ptr<CharaColliBase> probe =
-            CharaColliManagerSingleton::Instance()->CreateSphere(m_hangPosition, s_probeRadius,
+        boost::shared_ptr<CharaColliBase> colli =
+            CharaColliManagerSingleton::Instance()->CreateSphere(m_hangPosition, s_colliRadius,
                                                                  0x100, CULLING_GROUP_TRIGGER, 0,
                                                                  g_noOwner, g_zeroVector);
 
-        m_charCollision = CreateGadgetCharCollision(probe);
+        m_charCollision = CreateGadgetCharCollision(colli);
         m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&Coaster::OnCollision, this, _1));
     }
@@ -459,7 +459,7 @@ void Coaster::UpdateBody(float dt) {
     }
     if (m_charCollision.get() != 0) {
         m_charCollision->Update(dt);
-        m_charCollision->m_probe->SetPosition(m_hangPosition);
+        m_charCollision->m_colli->SetPosition(m_hangPosition);
     }
 }
 
@@ -608,7 +608,7 @@ void Coaster::UpdateModelMatrix() {
     m_model->SetMatrix(&m_matrix);
     m_target->SetPosition(m_charInfo->m_position);
     if (m_charCollision.get() != 0) {
-        m_charCollision->m_probe->SetPosition(m_hangPosition);
+        m_charCollision->m_colli->SetPosition(m_hangPosition);
     }
 }
 

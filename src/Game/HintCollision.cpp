@@ -38,7 +38,7 @@ SetHintCollision::SetHintCollision(Task *parent, SetAdapter *owner) : Gadget(par
 
     if (m_params.appear == APPEAR_ON_SWITCH) {
         if (m_charCollision.get() != 0) {
-            m_charCollision->m_probe->Disable(-1);
+            m_charCollision->m_colli->Disable(-1);
         }
         if (m_target.get() != 0) {
             m_target->ClearFlags(Target::Status::Enabled);
@@ -67,7 +67,7 @@ void SetHintCollision::UpdateBody(float dt) {
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_state = STATE_ACTIVE;
             if (m_charCollision.get() != 0) {
-                m_charCollision->m_probe->Enable(-1);
+                m_charCollision->m_colli->Enable(-1);
             }
             if (m_target.get() != 0) {
                 m_target->SetFlags(Target::Status::Enabled);
@@ -110,7 +110,7 @@ void SetHintCollision::ResetFromOwner(SetAdapter *owner) {
     }
 
     if (m_charCollision.get() != 0) {
-        m_charCollision->m_probe->SetSize(m_params.x, m_params.y, m_params.z, -2);
+        m_charCollision->m_colli->SetSize(m_params.x, m_params.y, m_params.z, -2);
     }
 }
 
@@ -118,20 +118,20 @@ void SetHintCollision::CreateCollision() {
     /* Copied from a temporary through the copy constructor, as the original does. */
     Vector3 halfExtents = Vector3(1.0f, 1.0f, 1.0f);
 
-    boost::shared_ptr<CharaColliBase> probe;
+    boost::shared_ptr<CharaColliBase> colli;
 
     switch (m_params.form) {
     case FORM_SPHERE:
-        probe = CharaColliManagerSingleton::Instance()->CreateSphere(
+        colli = CharaColliManagerSingleton::Instance()->CreateSphere(
             m_charInfo, 1.0f, 0x40100, CULLING_GROUP_TRIGGER, 0, g_zeroVector);
         break;
     case FORM_BOX:
-        probe = CharaColliManagerSingleton::Instance()->CreateBox(
+        colli = CharaColliManagerSingleton::Instance()->CreateBox(
             m_charInfo, halfExtents, 0x40100, CULLING_GROUP_TRIGGER, 0, g_zeroVector,
             g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
     case FORM_CYLINDER:
-        probe = CharaColliManagerSingleton::Instance()->CreateCylinder(
+        colli = CharaColliManagerSingleton::Instance()->CreateCylinder(
             m_charInfo, 1.0f, 1.0f, 0x40100, CULLING_GROUP_TRIGGER, 0, g_zeroVector, g_zeroRotation,
             ROTATE_ORDER_XYZ);
         break;
@@ -141,10 +141,10 @@ void SetHintCollision::CreateCollision() {
         m_charInfo->SetId(CharInfo::ID_NONE);
     }
 
-    m_charCollision = CreateGadgetCharCollision(probe);
+    m_charCollision = CreateGadgetCharCollision(colli);
     m_charCollision->m_collisionCallback =
         GadgetColliDetectCallback(boost::bind(&SetHintCollision::OnCollision, this, _1));
-    m_charCollision->m_probe->SetSize(m_params.x, m_params.y, m_params.z, -2);
+    m_charCollision->m_colli->SetSize(m_params.x, m_params.y, m_params.z, -2);
 }
 
 void SetHintCollision::CopyFromOwner(SetAdapter *owner) {

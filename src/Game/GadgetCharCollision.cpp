@@ -13,8 +13,8 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-GadgetCharCollision::GadgetCharCollision(boost::shared_ptr<CharaColliBase> probe) {
-    m_probe = probe;
+GadgetCharCollision::GadgetCharCollision(boost::shared_ptr<CharaColliBase> colli) {
+    m_colli = colli;
     m_flags = 0;
     m_noCallbackTime = 0.0f;
     m_ignoredCharTypes.clear();
@@ -22,15 +22,15 @@ GadgetCharCollision::GadgetCharCollision(boost::shared_ptr<CharaColliBase> probe
 
 GadgetCharCollision::~GadgetCharCollision() {
     m_ignoredCharTypes.clear();
-    if (m_probe) {
-        CharaColliManagerSingleton::Instance()->Release(&m_probe);
+    if (m_colli) {
+        CharaColliManagerSingleton::Instance()->Release(&m_colli);
     }
 }
 
 void GadgetCharCollision::Update(float dt) {
     if ((m_flags & FLAG_NO_CALLBACKS_FOR_TIME) == 0 && (m_flags & FLAG_NO_CALLBACKS) == 0) {
         GadgetColliDetectArgs args;
-        CollisionResultList *hits = m_probe->GetHits();
+        CollisionResultList *hits = m_colli->GetHits();
         if (hits != 0 && hits->Size() > 0) {
             if (m_ignoredCharTypes.size() == 0 || !AreAllIgnored(hits)) {
                 if ((m_flags & FLAG_TOUCHING) == 0) {
@@ -63,8 +63,8 @@ void GadgetCharCollision::Update(float dt) {
 }
 
 void GadgetCharCollision::DrawDebug() {
-    if (m_probe) {
-        m_probe->DrawDebug();
+    if (m_colli) {
+        m_colli->DrawDebug();
     }
 }
 
@@ -82,8 +82,8 @@ bool GadgetCharCollision::AreAllIgnored(CollisionResultList *hits) {
 
     for (; iterator != hits->End(); ++iterator) {
         collider = (*iterator)->GetTarget();
-        if (boost::shared_ptr<CharaColliBase> probe = collider.lock()) {
-            ownerRef = CharaColliManagerSingleton::Instance()->GetOwner(probe);
+        if (boost::shared_ptr<CharaColliBase> colli = collider.lock()) {
+            ownerRef = CharaColliManagerSingleton::Instance()->GetOwner(colli);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
                 bool ignored = false;
                 std::vector<std::pair<CharInfo::Category, CharInfo::Id> >::iterator it =
@@ -103,8 +103,8 @@ bool GadgetCharCollision::AreAllIgnored(CollisionResultList *hits) {
 }
 
 boost::shared_ptr<GadgetCharCollision>
-CreateGadgetCharCollision(boost::shared_ptr<CharaColliBase> probe) {
+CreateGadgetCharCollision(boost::shared_ptr<CharaColliBase> colli) {
     boost::shared_ptr<GadgetCharCollision> collision =
-        boost::shared_ptr<GadgetCharCollision>(new GadgetCharCollision(probe));
+        boost::shared_ptr<GadgetCharCollision>(new GadgetCharCollision(colli));
     return collision;
 }

@@ -150,7 +150,7 @@ class ScatteringRing : public Task {
     static const char *s_name;
 
     /* 0x28 */ boost::shared_ptr<Render> m_layer;
-    /* 0x30 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x30 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0x38 */ boost::shared_ptr<Target> m_target;
     /* 0x40 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x48 */ ScatteringRingState m_param;

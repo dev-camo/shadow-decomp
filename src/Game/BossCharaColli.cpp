@@ -26,27 +26,27 @@ using SonicteamUSA::System::Collision::CollisionResultList;
  * descriptor hook). */
 BossCharaColli::Impl::Impl(BossVarParam *param) : m_param(param), m_prevDamageDisabled(1) {
     if (m_param->m_charInfo.get() != 0 && m_param->m_motion != 0) {
-        boost::shared_ptr<CharaColliBase> probe;
+        boost::shared_ptr<CharaColliBase> colli;
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
         const BossCollisionDesc *record = m_param->m_paramTable->collisions;
 
         if (record != 0) {
             while (record->ranges != 0 || record->collisionDataIndex != -1) {
                 if (record->ranges != 0) {
-                    probe = manager->CreateGeneralBone(m_param->m_charInfo, record->ranges,
+                    colli = manager->CreateGeneralBone(m_param->m_charInfo, record->ranges,
                                                        m_param->m_motion, record->cullingGroup, 0);
                 }
                 if (record->collisionDataIndex != -1) {
                     void *collision = ResourceManager::Instance()->GetData(
                         RESOURCE_BOSS, record->collisionDataIndex);
-                    probe = manager->CreateGeneralBone(m_param->m_charInfo, collision,
+                    colli = manager->CreateGeneralBone(m_param->m_charInfo, collision,
                                                        m_param->m_motion, record->cullingGroup, 0);
                 }
-                if (probe.get() != 0) {
-                    probe->SetWantsHitInfo(true);
-                    m_probes.PushBack(probe);
+                if (colli.get() != 0) {
+                    colli->SetWantsHitInfo(true);
+                    m_collis.PushBack(colli);
 
-                    boost::weak_ptr<CharaColliAttack> attackWeak = manager->CreateAttack(probe);
+                    boost::weak_ptr<CharaColliAttack> attackWeak = manager->CreateAttack(colli);
                     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
 
                     if (attack.get() != 0) {
@@ -66,8 +66,8 @@ BossCharaColli::Impl::Impl(BossVarParam *param) : m_param(param), m_prevDamageDi
 }
 
 BossCharaColli::Impl::~Impl() {
-    if (m_probes.Size() > 0) {
-        m_probes.Clear();
+    if (m_collis.Size() > 0) {
+        m_collis.Clear();
     }
     m_param->m_charaColli = 0;
 }
@@ -77,7 +77,7 @@ void BossCharaColli::Impl::Update(float dt) {
     const BossCollisionDesc *record = m_param->m_paramTable->collisions;
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
-    for (it = m_probes.Begin(); it != m_probes.End(); it++) {
+    for (it = m_collis.Begin(); it != m_collis.End(); it++) {
         if (*it) {
             if (m_prevDamageDisabled != m_param->m_damageDisabled) {
                 boost::weak_ptr<CharaColliAttack> attackWeak = manager->GetAttack(*it);

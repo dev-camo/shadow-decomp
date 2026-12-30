@@ -58,7 +58,7 @@ class GunBuilding : public Gadget {
     /* 0x44 */ float m_health;
     /* 0x48 */ float m_hitDelay; /* the time left before the next hit counts */
     /* 0x4C */ boost::shared_ptr<Target> m_target;
-    /* 0x54 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x54 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* Not accessed by the functions of this file. */
     /* 0x5C */ u32 field_0x5C;
 };

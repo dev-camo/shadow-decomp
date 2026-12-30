@@ -51,7 +51,7 @@ class BlackBullCtrlUnit_WallFire : public BlackBullCtrlUnit, public AttackCallba
     /* 0x24 */ Vector3 m_start;
     /* 0x30 */ Vector3 m_velocity;
     /* 0x3C */ float m_yaw;
-    /* 0x40 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x40 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
 };
 CHECK_SIZEOF(BlackBullCtrlUnit_WallFire, 0x58);
 
@@ -74,7 +74,7 @@ class BlackBullCtrlUnit_WaveRingFire : public BlackBullCtrlUnit, public AttackCa
     /* 0x54 */ float m_scale;
     /* 0x58 */ float m_growth;
     /* 0x5C */ int m_spawnWalls;
-    /* 0x60 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x60 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
 };
 CHECK_SIZEOF(BlackBullCtrlUnit_WaveRingFire, 0x78);
 
@@ -95,7 +95,7 @@ class BlackBullCtrlUnit_FireExplosion : public BlackBullCtrlUnit, public AttackC
     /* 0x18 */ float m_time;
     /* 0x1C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x24 */ Vector3 m_center;
-    /* 0x30 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x30 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
 };
 CHECK_SIZEOF(BlackBullCtrlUnit_FireExplosion, 0x48);
 
@@ -124,7 +124,7 @@ class BlackBullCtrlUnit_FireBall : public BlackBullCtrlUnit, public AttackCallba
     /* 0x24 */ Vector3 m_velocity;
     /* 0x30 */ Vector3 m_start;
     /* 0x3C */ Vector3 m_position;
-    /* 0x48 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x48 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
 };
 CHECK_SIZEOF(BlackBullCtrlUnit_FireBall, 0x60);
 

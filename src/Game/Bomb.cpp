@@ -328,10 +328,10 @@ BombBlast::BombBlast(Task *parent, const Vector3 *position) : Task(parent) {
     m_name = s_name;
     m_position = *position;
 
-    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateSphere(
+    boost::shared_ptr<CharaColliBase> colli = CharaColliManagerSingleton::Instance()->CreateSphere(
         m_position, 1.0f, 0x40000, CULLING_GROUP_EXPLOSION, 0, g_noOwner, g_zeroVector);
 
-    m_charCollision = CreateGadgetCharCollision(probe);
+    m_charCollision = CreateGadgetCharCollision(colli);
 
     Vector3 direction(0.0f, 1.0f, 0.0f);
 
@@ -358,7 +358,7 @@ void BombBlast::Update(float dt) {
             m_timer = 0.0f;
             if (m_charCollision.get() != 0) {
                 boost::weak_ptr<CharaColliAttack> weakAttack =
-                    CharaColliManagerSingleton::Instance()->CreateAttack(m_charCollision->m_probe);
+                    CharaColliManagerSingleton::Instance()->CreateAttack(m_charCollision->m_colli);
 
                 if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
                     attack->m_attackEnabled = true;
@@ -368,7 +368,7 @@ void BombBlast::Update(float dt) {
                     attack->m_hitBeforeCallback =
                         AttackCallback(boost::bind(&BombBlast::OnHitBefore, this, _1));
                 }
-                m_charCollision->m_probe->SetSize(m_radius, 0.0f, 0.0f, -2);
+                m_charCollision->m_colli->SetSize(m_radius, 0.0f, 0.0f, -2);
             }
         }
         break;
@@ -384,7 +384,7 @@ void BombBlast::Update(float dt) {
             m_radius = 50.0f;
         }
         if (m_charCollision.get() != 0) {
-            m_charCollision->m_probe->SetSize(m_radius, 0.0f, 0.0f, -2);
+            m_charCollision->m_colli->SetSize(m_radius, 0.0f, 0.0f, -2);
         }
         break;
     case STATE_FINISHED:

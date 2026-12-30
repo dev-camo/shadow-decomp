@@ -115,7 +115,7 @@ class CityLaser {
     /* 0x08 */ State m_state;
     /* 0x0C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x14 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x1C */ boost::shared_ptr<CharaColliBase> m_probe;
+    /* 0x1C */ boost::shared_ptr<CharaColliBase> m_colli;
     /* 0x24 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x2C */ std::vector<boost::weak_ptr<CharaColliBase> > m_hits;
     /* 0x38 */ float m_timer;
@@ -160,7 +160,7 @@ static bool IsExpired(boost::weak_ptr<CharaColliBase> target) {
 CityLaser::CityLaser(CityLaserHolder *holder, SetAdapter *owner)
     : m_holder(holder), m_config(&s_configs[m_holder->m_params.mode]), m_state(STATE_WAITING) {
     m_timer = 0.0f;
-    m_probe.reset();
+    m_colli.reset();
     m_hits.clear();
     m_hits.reserve(8);
 
@@ -214,8 +214,8 @@ void CityLaser::Update(float dt) {
         if (motion.get() != 0) {
             if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 SetState(STATE_FINISHED);
-            } else if (m_probe.get() != 0) {
-                CollisionResultList *hits = m_probe->GetHits();
+            } else if (m_colli.get() != 0) {
+                CollisionResultList *hits = m_colli->GetHits();
 
                 if (hits != 0) {
                     /* Drop the targets that are gone from the list of the ones that already got
@@ -311,7 +311,7 @@ void CityLaser::SetState(State state) {
         }
         m_model->ReleaseMotion(1);
         m_model->DeleteAllModels();
-        CharaColliManagerSingleton::Instance()->Release(&m_probe);
+        CharaColliManagerSingleton::Instance()->Release(&m_colli);
         m_hits.clear();
         break;
     }
@@ -347,7 +347,7 @@ void CityLaser::SetState(State state) {
         Vector3 offset(0.0f, halfLength, 0.0f);
         Angle3 rotation(ToRadians(90.0f), 0.0f, 0.0f);
 
-        m_probe = CharaColliManagerSingleton::Instance()->CreateCylinder(
+        m_colli = CharaColliManagerSingleton::Instance()->CreateCylinder(
             m_charInfo, halfLength, s_beamRadius, 0x40000, CULLING_GROUP_EXPLOSION, 0, offset,
             rotation, ROTATE_ORDER_XYZ);
         SwitchManager::Instance()->SetState(m_comId, 1);

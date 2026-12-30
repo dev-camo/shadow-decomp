@@ -61,7 +61,7 @@ void Barrier::Update(float dt) {
     switch (m_state) {
     case STATE_DISABLE:
         m_diablon->m_flags.Reset(Diablon::FLAG_BARRIER_ACTIVE);
-        m_probe->Disable(-1);
+        m_colli->Disable(-1);
         m_scale = 0.0f;
         m_state++;
         break;
@@ -79,7 +79,7 @@ void Barrier::Update(float dt) {
         break;
     case STATE_ENABLE:
         m_diablon->m_flags.Set(Diablon::FLAG_BARRIER_ACTIVE);
-        m_probe->Enable(-1);
+        m_colli->Enable(-1);
         m_scale = 0.01f;
         m_state++;
         break;
@@ -124,16 +124,16 @@ void Barrier::UpdateMatrix() {
 }
 
 void Barrier::UpdateCollision() {
-    if (m_probe.get() != 0) {
-        m_probe->SetPosition(m_position);
-        m_probe->SetSize(m_scale * s_baseRadius, 0.0f, 0.0f, -2);
+    if (m_colli.get() != 0) {
+        m_colli->SetPosition(m_position);
+        m_colli->SetSize(m_scale * s_baseRadius, 0.0f, 0.0f, -2);
     }
 }
 
 void Barrier::CreateCollision() {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
-    if (m_probe.get() != 0) {
+    if (m_colli.get() != 0) {
         DestroyCollision();
     }
 
@@ -143,11 +143,11 @@ void Barrier::CreateCollision() {
 #ifndef SHADOW_MATCHING
     pos.Clear();
 #endif
-    m_probe = manager->CreateSphere(pos, s_baseRadius, 0x202, CULLING_GROUP_BOSS, 0, m_diablon,
+    m_colli = manager->CreateSphere(pos, s_baseRadius, 0x202, CULLING_GROUP_BOSS, 0, m_diablon,
                                     g_zeroVector);
-    m_probe->SetWantsHitInfo(true);
+    m_colli->SetWantsHitInfo(true);
 
-    m_attack = manager->CreateAttack(m_probe);
+    m_attack = manager->CreateAttack(m_colli);
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
     if (attack.get() != 0) {
         attack->SetDamageCallback(ATTACK_LEVEL_1,
@@ -158,8 +158,8 @@ void Barrier::CreateCollision() {
 }
 
 void Barrier::DestroyCollision() {
-    if (m_probe.get() != 0) {
-        m_probe.reset();
+    if (m_colli.get() != 0) {
+        m_colli.reset();
     }
 }
 

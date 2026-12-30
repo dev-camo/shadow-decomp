@@ -46,9 +46,9 @@ GunBuilding::GunBuilding(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     m_target->SetPosition(position);
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    m_probe = manager->CreateSphere(position, 10.0f, 0x200, CULLING_GROUP_TRIGGER, 0, m_charInfo,
+    m_colli = manager->CreateSphere(position, 10.0f, 0x200, CULLING_GROUP_TRIGGER, 0, m_charInfo,
                                     g_zeroVector);
-    boost::weak_ptr<CharaColliAttack> attackWeak = manager->CreateAttack(m_probe);
+    boost::weak_ptr<CharaColliAttack> attackWeak = manager->CreateAttack(m_colli);
     manager->SetDamageCallback(attackWeak, ATTACK_LEVEL_1,
                                AttackCallback(boost::bind(&GunBuilding::OnDamage, this, _1)));
 
@@ -91,8 +91,8 @@ void GunBuilding::UpdateBody(float dt) {
         break;
 
     case STATE_BROKEN:
-        if (m_probe.get() != 0) {
-            m_probe.reset();
+        if (m_colli.get() != 0) {
+            m_colli.reset();
         }
         break;
     }

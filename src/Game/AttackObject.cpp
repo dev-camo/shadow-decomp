@@ -34,13 +34,13 @@ AttackObject::AttackObject(const AttackObjectParams &params) : m_params(params) 
     field_0x74 = 0;
 
     if (m_params.ranges != 0) {
-        m_probe = CharaColliManagerSingleton::Instance()->Create(
+        m_colli = CharaColliManagerSingleton::Instance()->Create(
             m_params.ranges, m_position, m_rotation, m_params.rotateOrder, m_params.cullingGroup, 0,
             g_noOwner);
 
-        if (m_probe) {
+        if (m_colli) {
             boost::weak_ptr<CharaColliAttack> attackWeak =
-                CharaColliManagerSingleton::Instance()->CreateAttack(m_probe);
+                CharaColliManagerSingleton::Instance()->CreateAttack(m_colli);
 
             if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
                 attack->SetAttack(m_params.strength, m_params.damage, m_params.kindFlags,
@@ -62,8 +62,8 @@ AttackObject::~AttackObject() {
 }
 
 void AttackObject::ReleaseCollision() {
-    if (m_probe) {
-        CharaColliManagerSingleton::Instance()->Release(&m_probe);
+    if (m_colli) {
+        CharaColliManagerSingleton::Instance()->Release(&m_colli);
     }
 }
 
@@ -128,8 +128,8 @@ void FlyingObject::Move(float dt) {
     if (m_flight.flags & FlyingObjectParams::CHECK_LAND) {
         CheckLandCollision();
     }
-    if (m_probe) {
-        m_probe->SetPosition(m_position);
-        m_probe->SetRotation(m_rotation);
+    if (m_colli) {
+        m_colli->SetPosition(m_position);
+        m_colli->SetRotation(m_rotation);
     }
 }

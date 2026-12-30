@@ -220,10 +220,10 @@ ElecBarSub::ElecBarSub(ElecBar *parent) : m_parent(parent) {
     m_model->EnableMaterialSetting("mat2");
 
     Angle3 rotation(0.0f, 0.5f * g_pi, 0.0f);
-    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateCapsule(
+    boost::shared_ptr<CharaColliBase> colli = CharaColliManagerSingleton::Instance()->CreateCapsule(
         m_charInfo, 0.5f * (10.0f * m_parent->m_params.scale), 2.0f, 0x40000, CULLING_GROUP_TRIGGER,
         0, g_zeroVector, rotation, ROTATE_ORDER_XYZ);
-    m_charCollision = CreateGadgetCharCollision(probe);
+    m_charCollision = CreateGadgetCharCollision(colli);
     m_charCollision->m_collisionCallback =
         GadgetColliDetectCallback(boost::bind(&ElecBarSub::OnCollision, this, _1));
 
@@ -363,7 +363,7 @@ void ElecBarSub::UpdateModelMatrix() {
         m_model->SetMatrix(&matrix);
     }
 
-    m_charCollision->m_probe->SetRangeCenter(&offset, -2);
+    m_charCollision->m_colli->SetRangeCenter(&offset, -2);
 }
 
 /* The time since the start of the current cycle.

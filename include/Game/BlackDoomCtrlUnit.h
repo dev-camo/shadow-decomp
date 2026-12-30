@@ -85,7 +85,7 @@ class BlackDoomCtrlUnit_Boomerang : public BlackDoomCtrlUnit, public AttackCallb
     /* Update stores the position after each move here, OnHitBefore the hit position. */
     /* 0x40 */ Vector3 m_lastPosition;
     /* 0x4C */ u8 field_0x4C[0x58 - 0x4C]; /* unknown */
-    /* 0x58 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x58 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit_Boomerang, 0x70);
 
@@ -108,7 +108,7 @@ class BlackDoomCtrlUnit_Meteor : public BlackDoomCtrlUnit, public AttackCallback
     /* 0x18 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x20 */ Vector3 m_velocity;
     /* 0x2C */ Vector3 m_position;
-    /* 0x38 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x38 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0x40 */ boost::shared_ptr<Target> m_target;
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit_Meteor, 0x58);
@@ -140,7 +140,7 @@ class BlackDoomCtrlUnit_Disk : public BlackDoomCtrlUnit, public AttackCallbackCo
     /* 0x6C */ Matrix34 m_effectMatrix;
     /* 0x9C */ Vector3 m_previousPosition;
     /* 0xA8 */ Vector3 m_effectOffset;
-    /* 0xB4 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0xB4 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit_Disk, 0xCC);
 

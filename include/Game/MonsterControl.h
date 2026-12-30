@@ -45,7 +45,7 @@ class MonsterControl : public Gadget {
     /* Reads parameters, position and rotation from the owner (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Gives the probe the gadget's position, rotation and lengths (name inferred). */
-    void UpdateProbe();
+    void UpdateColli();
     /* The probe's collision callback (name inferred). */
     void OnCollision(ColliDetectArgs &args);
     /* Disables the callbacks of m_charCollision (name inferred). MonsterCharInfo calls it after

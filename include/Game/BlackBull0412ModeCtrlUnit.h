@@ -257,7 +257,7 @@ CHECK_SIZEOF(BlackBull0412ModeCtrlUnit_ATK_WAVERING, 0x28);
 /* Charges at the player: Update moves the boss from m_start towards the target in the variables'
  * m_targetPosition (following m_playerPosition while m_playerGrinding is set), stopping 95 units
  * short of it, over the motion BKBOSS4C_ATTACKA. When that motion ends it plays BKBOSS4C_ATTACKB
- * with two attack probes of radius m_stageParams.chargeProbeRadius that the motion callback moves
+ * with two attack probes of radius m_stageParams.chargeColliRadius that the motion callback moves
  * to two model frames, then BKBOSS4C_ATTACKC, and requests WAIT. */
 class BlackBull0412ModeCtrlUnit_ATK_CHARGE : public BlackBull0412CtrlUnit,
                                              public AttackCallbackContainer,
@@ -282,7 +282,7 @@ class BlackBull0412ModeCtrlUnit_ATK_CHARGE : public BlackBull0412CtrlUnit,
         stMtnRequestSingleMotion(m_blackBull0412Param->m_motion,
                                  m_blackBull0412Param->m_motionIdBase +
                                      BlackBull0412Motion::BKBOSS4C_ATTACKA);
-        m_probeIndex = 0;
+        m_colliIndex = 0;
     }
     virtual ~BlackBull0412ModeCtrlUnit_ATK_CHARGE();
     virtual bool Update(float arg);
@@ -295,8 +295,8 @@ class BlackBull0412ModeCtrlUnit_ATK_CHARGE : public BlackBull0412CtrlUnit,
     /* 0x1C */ Vector3 m_start;
     /* 0x28 */ u8 field_0x28[0x34 - 0x28]; // not accessed by the decompiled code
     /* The probe that the next motion callback moves: 0 or 1, toggled by every call. */
-    /* 0x34 */ s32 m_probeIndex;
-    /* 0x38 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probes[2];
+    /* 0x34 */ s32 m_colliIndex;
+    /* 0x38 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_collis[2];
     /* 0x48 */ CallbackSlot<void, _stMtnCallbackParam &> m_callback;
 };
 CHECK_SIZEOF(BlackBull0412ModeCtrlUnit_ATK_CHARGE, 0x64);

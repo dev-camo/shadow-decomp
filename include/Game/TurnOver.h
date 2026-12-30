@@ -71,7 +71,7 @@ class TurnOverTask : public Gadget {
 
     /* modelKey goes to ResourceManager::GetData and CreateGadgetModelInfo together with fileName:
      * the common gadget file for "TANK", the stage's for "TURNOVER". After building the probe
-     * (CreateProbe), the constructor passes -1 to the probe's Disable when m_charCollision is not
+     * (CreateColli), the constructor passes -1 to the probe's Disable when m_charCollision is not
      * null; the UseCommand later passes -1 to its Enable. */
     TurnOverTask(Task *parent, SetAdapter *owner, ResourceKey modelKey, const char *fileName);
     virtual ~TurnOverTask();
@@ -159,9 +159,9 @@ class TurnOverTask : public Gadget {
      * callbacks above with the strength 3, the damage 999 and the kinds of bullets, sticks, lasers,
      * explosions and homing bullets (SetAttack); then wraps the probe in m_charCollision (name
      * inferred). */
-    void CreateProbe();
+    void CreateColli();
     /* Releases m_charCollision (name inferred). */
-    void ReleaseProbe();
+    void ReleaseColli();
     /* Plays the sound with the name of the model and the suffix that sound selects behind it, when
      * there is one (name inferred). */
     void PlaySound(Sound sound);

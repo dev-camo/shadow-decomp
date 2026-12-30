@@ -513,8 +513,8 @@ DevilDoomCtrlUnit_PsychoObject::~DevilDoomCtrlUnit_PsychoObject() {
         effect->RequestStop();
         effect.reset();
     }
-    if (m_probe) {
-        m_probe.reset();
+    if (m_colli) {
+        m_colli.reset();
     }
     if (m_target) {
         m_target.reset();
@@ -544,12 +544,12 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
             ResourceManager::Instance()->GetData(RESOURCE_BOSS, s_kinds[m_link.m_kind].m_collision);
         if (collision != 0) {
             CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-            m_probe = manager->Create(collision, m_position, m_rotation, ROTATE_ORDER_XYZ,
+            m_colli = manager->Create(collision, m_position, m_rotation, ROTATE_ORDER_XYZ,
                                       CULLING_GROUP_BOSS, 0, g_noOwner);
-            if (m_probe) {
-                m_probe->SetWantsHitInfo(true);
+            if (m_colli) {
+                m_colli->SetWantsHitInfo(true);
 
-                boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
+                boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_colli));
                 boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
                 if (attack) {
                     attack->m_damage = 1.0f;
@@ -586,7 +586,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
 
         {
             boost::shared_ptr<CharaColliAttack> attack(
-                CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock());
+                CharaColliManagerSingleton::Instance()->GetAttack(m_colli).lock());
             if (attack) {
                 attack->m_attackEnabled = true;
             }
@@ -730,9 +730,9 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
     if (m_materialParam != 0) {
         m_materialParam->SetAlpha(m_alpha);
     }
-    if (m_probe) {
-        m_probe->SetPosition(m_position);
-        m_probe->SetRotation(m_rotation);
+    if (m_colli) {
+        m_colli->SetPosition(m_position);
+        m_colli->SetRotation(m_rotation);
     }
     if (m_target) {
         m_target->SetPosition(m_position);

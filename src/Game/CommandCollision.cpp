@@ -26,14 +26,14 @@ CommandCollision::CommandCollision(Task *parent, SetAdapter *owner, int group)
 
     {
         Vector3 size = s_defaultBoxSize;
-        boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe =
+        boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> colli =
             CharaColliManagerSingleton::Instance()->CreateBox(m_charInfo, size, 0x40000, group, 0,
                                                               g_zeroVector, g_zeroRotation,
                                                               ROTATE_ORDER_XYZ);
-        m_charCollision = CreateGadgetCharCollision(probe);
+        m_charCollision = CreateGadgetCharCollision(colli);
         m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&CommandCollision::OnColliDetect, this, _1));
-        m_charCollision->m_probe->SetSize(m_params.m_x, m_params.m_y, m_params.m_z, -2);
+        m_charCollision->m_colli->SetSize(m_params.m_x, m_params.m_y, m_params.m_z, -2);
     }
 
     ReadOwner(owner);
@@ -75,7 +75,7 @@ void CommandCollision::UpdateDebug(float dt) {
 void CommandCollision::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     if (m_charCollision.get() != 0) {
-        m_charCollision->m_probe->SetSize(m_params.m_x, m_params.m_y, m_params.m_z, -2);
+        m_charCollision->m_colli->SetSize(m_params.m_x, m_params.m_y, m_params.m_z, -2);
         m_charCollision->DrawDebug();
     }
 }

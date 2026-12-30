@@ -92,23 +92,23 @@ Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
         }
     }
     {
-        boost::shared_ptr<CharaColliBase> probeA =
+        boost::shared_ptr<CharaColliBase> colliA =
             CharaColliManagerSingleton::Instance()->CreateCapsule(
                 m_charInfo, s_barHalfLength, 1.0f, 0x10000002, CULLING_GROUP_GADGET, 0,
                 s_barCenterA, g_zeroRotation, ROTATE_ORDER_XYZ);
 
-        probeA->SetWantsHitInfo(true);
-        m_barCollisionA = CreateGadgetCharCollision(probeA);
+        colliA->SetWantsHitInfo(true);
+        m_barCollisionA = CreateGadgetCharCollision(colliA);
         m_barCollisionA->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&Helicopter::OnCollisionBarA, this, _1));
 
-        boost::shared_ptr<CharaColliBase> probeB =
+        boost::shared_ptr<CharaColliBase> colliB =
             CharaColliManagerSingleton::Instance()->CreateCapsule(
                 m_charInfo, s_barHalfLength, 1.0f, 0x10000002, CULLING_GROUP_GADGET, 0,
                 s_barCenterB, g_zeroRotation, ROTATE_ORDER_XYZ);
 
-        probeB->SetWantsHitInfo(true);
-        m_barCollisionB = CreateGadgetCharCollision(probeB);
+        colliB->SetWantsHitInfo(true);
+        m_barCollisionB = CreateGadgetCharCollision(colliB);
         m_barCollisionB->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&Helicopter::OnCollisionBarB, this, _1));
     }

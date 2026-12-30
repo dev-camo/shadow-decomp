@@ -88,10 +88,10 @@ ElecCoreWall::ElecCoreWall(Task *parent, SetAdapter *owner) : Gadget(parent, own
                                 "ElecCoreWall");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ElecCoreWall::OnDraw, this, _1));
 
-    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateBox(
+    boost::shared_ptr<CharaColliBase> colli = CharaColliManagerSingleton::Instance()->CreateBox(
         m_charInfo, Vector3(900.0f, 1000.0f, 750.0f), 0x40000, CULLING_GROUP_TRIGGER, 0,
         g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
-    m_charCollision = CreateGadgetCharCollision(probe);
+    m_charCollision = CreateGadgetCharCollision(colli);
 
     m_charCollision->m_collisionCallback =
         GadgetColliDetectCallback(boost::bind(&ElecCoreWall::OnCollision, this, _1));
@@ -128,8 +128,8 @@ void ElecCoreWall::UpdateBody(float dt) {
 void ElecCoreWall::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     if (m_charCollision.get() != 0) {
-        m_charCollision->m_probe->SetPosition(m_charInfo->m_position);
-        m_charCollision->m_probe->SetRotation(m_charInfo->m_rotation);
+        m_charCollision->m_colli->SetPosition(m_charInfo->m_position);
+        m_charCollision->m_colli->SetRotation(m_charInfo->m_rotation);
         m_charCollision->DrawDebug();
     }
 }
