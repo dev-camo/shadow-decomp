@@ -303,7 +303,7 @@ RwTexDictionary *LandManager::LoadTexDict(const char *path, const char *dictName
     if (dictName != NULL) {
         dict = file->OneFileLoadTextureDictionay(file->CheckFileID(dictName), NULL, NULL);
     } else {
-        for (int i = 2; i < 15; i++) {
+        for (int i = TOneFile::FIRST_FILE; i < 15; i++) {
             OneFileEntry *entry = file->GetEntry(i);
             if (entry == NULL) {
                 break;
@@ -375,7 +375,7 @@ LandALoadMananger::LandALoadMananger(Task *parent, const char *name, int block, 
     m_part->state = BLOCK_PART_CREATED;
     m_file = NULL;
     m_texFile = NULL;
-    m_entry = 2;
+    m_entry = TOneFile::FIRST_FILE;
     m_texIndex = 0;
     m_block = block;
     InitManagerSingleton::Instance()->Register(this, 0, "LandALoadManager");
@@ -419,7 +419,7 @@ void LandALoadMananger::Update(float dt) {
         break;
     case STATE_CHECK_TEXTURES: {
         OneFileHeader *header = m_file->GetHeader();
-        while (m_entry < header->entryCount + 2) {
+        while (m_entry < header->entryCount + TOneFile::FIRST_FILE) {
             m_texIndex = LandManager::Instance()->GetTexIndex(m_file->GetEntry(m_entry)->name);
             m_entry++;
             if (m_texIndex != 0) {
@@ -449,7 +449,7 @@ void LandALoadMananger::Update(float dt) {
     case STATE_READING_TEXTURES:
         if (m_texFile->Exist()) {
             if (LandManager::Instance()->GetTexDict(m_texIndex) == NULL) {
-                m_texFile->OneFileLoadTextureDictionay(2, OnTexDictLoaded, this);
+                m_texFile->OneFileLoadTextureDictionay(TOneFile::FIRST_FILE, OnTexDictLoaded, this);
             }
             m_state = STATE_LOADING_TEXTURES;
         }
@@ -484,7 +484,7 @@ bool LandALoadMananger::LoadModels(BlockPart *part, TOneFile *file, int block) {
     bool started = false;
     memset(m_pending, 0, sizeof(m_pending));
     for (int i = 0; i < WORLD_COUNT; i++) {
-        int index = file->SearchFileID(LandManager::s_worldTable[i].tag, 2);
+        int index = file->SearchFileID(LandManager::s_worldTable[i].tag, TOneFile::FIRST_FILE);
         if (index > 0) {
             BlockModel *model = &part->models[i];
             model->texIndex = LandManager::Instance()->GetTexIndex(file->GetEntry(index)->name);
@@ -512,7 +512,7 @@ bool LandALoadMananger::LoadModels(BlockPart *part, TOneFile *file, int block) {
  * function that uses it, last function of the file first, and of the functions the game kept,
  * LoadModels uses "_TEX" before Update uses "_COLI". */
 bool LandALoadMananger::LoadCollision(TOneFile *file) {
-    int index = file->SearchFileID("_COLI", 2);
+    int index = file->SearchFileID("_COLI", TOneFile::FIRST_FILE);
     if (index > 0) {
         file->OneFileLoadWorld(index, OnCollisionLoaded, this);
         return true;

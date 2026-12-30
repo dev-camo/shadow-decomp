@@ -152,7 +152,7 @@ bool TPjsEventActionScene::LoadTextures() {
     int i;
     bool hasTextures = false;
     int entryCount = m_archive->GetHeader()->entryCount;
-    for (i = 2; i < entryCount + 2; i++) {
+    for (i = TOneFile::FIRST_FILE; i < entryCount + TOneFile::FIRST_FILE; i++) {
         if (IsTxdFile(m_archive->GetEntry(i)->name)) {
             m_archive->OneFileLoadTextureDictionay(i, OnTexturesLoaded, this);
             hasTextures = true;
@@ -194,7 +194,7 @@ bool TPjsEventActionScene::LoadSceneEntries() {
     if (m_txd != 0) {
         RwTexDictionarySetCurrent(m_txd);
     }
-    for (i = 2; i < entryCount + 2; i++) {
+    for (i = TOneFile::FIRST_FILE; i < entryCount + TOneFile::FIRST_FILE; i++) {
         if (IsTxdFile(m_archive->GetEntry(i)->name)) {
             continue;
         }

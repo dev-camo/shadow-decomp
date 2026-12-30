@@ -7,6 +7,7 @@
 #include "Game/ResourceOneFile.h"
 #include "Game/ResourceManager.h"
 #include "Game/TaskManager.h"
+#include "Game/TOneFile.h"
 
 using Effect::PJS::Launcher;
 using Effect::PJS::Loader;
@@ -169,8 +170,9 @@ void Loader::Update(float dt) {
     ResourceManager *manager = ResourceManager::Instance();
 
     if (manager->GetLoadState(m_launcher->m_resourceKey) == Resource::LOAD_FINISHED) {
+        /* The first file of an effect archive is its .EFD file. */
         m_launcher->m_file = static_cast<Effect::System::EffectFileHeader *>(
-            manager->GetData(m_launcher->m_resourceKey, 2));
+            manager->GetData(m_launcher->m_resourceKey, TOneFile::FIRST_FILE));
         Finish();
     }
 }

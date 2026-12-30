@@ -345,7 +345,7 @@ static void ConvertHeader(TOneFile *file) {
 #else
     file->m_header->entryCount = ReadArchiveWord(&file->m_header->entryCount);
 #endif
-    for (int i = 0; i < file->m_header->entryCount + 2; i++) {
+    for (int i = 0; i < file->m_header->entryCount + TOneFile::FIRST_FILE; i++) {
         OneFileEntry *entry = file->GetEntry(i);
         if (entry != NULL) {
             if (version <= 0.59f) {
@@ -466,10 +466,10 @@ OneFileEntry *TOneFile::GetEntry(int index) const {
     if (!Exist()) {
         return NULL;
     }
-    if (index < 2) {
+    if (index < FIRST_FILE) {
         return NULL;
     }
-    if (index >= m_header->entryCount + 2) {
+    if (index >= m_header->entryCount + FIRST_FILE) {
         return NULL;
     }
     return &m_header->entries[index];
@@ -495,7 +495,7 @@ int TOneFile::CheckFileID(const char *name) const {
         }
     }
     OneFileHeader *header = m_header;
-    for (int i = 2; i < header->entryCount + 2; i++) {
+    for (int i = FIRST_FILE; i < header->entryCount + FIRST_FILE; i++) {
         OneFileEntry *entry = GetEntry(i);
         if (entry == NULL) {
             break;
@@ -515,7 +515,7 @@ int TOneFile::SearchFileID(const char *substring, int start) const {
         return -1;
     }
     OneFileHeader *header = m_header;
-    for (int i = start; i < header->entryCount + 2; i++) {
+    for (int i = start; i < header->entryCount + FIRST_FILE; i++) {
         OneFileEntry *entry = GetEntry(i);
         if (entry == NULL) {
             break;

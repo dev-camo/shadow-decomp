@@ -427,7 +427,8 @@ static void StageDataCallback(void *manager) {
 
     printf("ステージデータコールバック\n");
     header = s_stageArchive->GetHeader();
-    for (int index = 2; index < header->entryCount + 2; index++) {
+    for (int index = TOneFile::FIRST_FILE; index < header->entryCount + TOneFile::FIRST_FILE;
+         index++) {
         /* Matching workaround: a pointer to the entries for the next line alone. The original adds
          * the offset of entries last (USA (GUPE8P) 0x801775F4), as for an index into a pointer.
          * For &header->entries[index] and header->entries + index the compiler adds it to the

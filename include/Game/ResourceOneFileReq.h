@@ -39,11 +39,11 @@ CHECK_SIZEOF(ResourceRequest, 0x2C);
 
 typedef std::vector<ResourceRequest> ResourceRequestList;
 
-/* ResourceOneFileReq (class name from RTTI, with Resource as its only base): the requested files
- * of one .one archive. The constructor requires requests != NULL; the lookups by index (GetData,
- * GetBoneId, GetMotionId and GetDataSize) use m_records[index - 2] unchecked when m_records !=
- * NULL (same contract as ResourceOneFile). The names of its records, its own functions and its
- * members are inferred. */
+/* ResourceOneFileReq (class name from RTTI, with Resource as its only base): the requested files of
+ * one .one archive. The constructor requires requests != NULL; the lookups by index (GetData,
+ * GetBoneId, GetMotionId and GetDataSize) use m_records[index - TOneFile::FIRST_FILE] unchecked
+ * when m_records != NULL (same contract as ResourceOneFile). The names of its records, its own
+ * functions and its members are inferred. */
 class ResourceOneFileReq : public Resource {
   public:
     /* One file of the archive (0x3C bytes, the same members as ResourceOneFile::Record with types
