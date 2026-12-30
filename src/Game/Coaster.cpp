@@ -58,23 +58,28 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeUser;
 
-/* One row of the table of stage settings (name inferred). The meaning of most members is not
- * known; the comments say where the code uses them. */
+/* What differs between the stages with a coaster: a row of s_stages (names inferred from the
+ * uses). */
 struct CoasterStage {
-    /* 0x00 */ Stage::Id stage;    /* the stage that the row is for */
-    /* 0x04 */ float field_0x4;    /* the y of the position and of both ends of the follower path */
-    /* 0x08 */ u32 pathCount;      /* the number of paths */
-    /* 0x0C */ const s32 *paths;   /* the path number of each path */
-    /* 0x10 */ u8 field_0x10;      /* when set, the matrix keeps only the y angle of its rotation */
+    /* 0x00 */ Stage::Id stage;
+    /* The height at which the player hangs, measured from the path; negative is below it. */
+    /* 0x04 */ float hangHeight;
+    /* 0x08 */ u32 pathCount;
+    /* 0x0C */ const s32 *paths; /* the number of each path */
+    /* The coaster follows only the y angle of the path's rotation and stays upright. */
+    /* 0x10 */ bool yawOnly;
     /* 0x11 */ bool blendRotation; /* AdvanceAlongPath gets it in STATE_EMPTY */
-    /* 0x12 */ u8 field_0x12;      /* gates calls of the model's functions */
-    /* 0x13 */ u8 field_0x13;      /* gates the roll that an AccelerateInputCommand adds */
-    /* 0x14 */ u8 field_0x14;      /* selects how a ride ends */
-    /* 0x18 */ float field_0x18;   /* the y of an offset of the start of the path callback */
-    /* 0x1C */ float field_0x1C;   /* the z of that offset */
-    /* 0x20 */ float field_0x20;   /* added to the height of the end of the path callback */
-    /* 0x24 */ float field_0x24;   /* the seconds of the camera adjustment */
-    /* 0x28 */ const char *effectFile; /* a file for the effect at the end of a ride, or null */
+    /* 0x12 */ bool hasMotion;     /* the model's motion 0 plays in a loop during a ride */
+    /* 0x13 */ bool canSwing;      /* an AccelerateInputCommand swings the coaster to the side */
+    /* The coaster is gone after a ride; otherwise it waits at the end for the ride back. */
+    /* 0x14 */ bool oneWay;
+    /* Where the camera is during a ride and the point that it looks at, both measured from the
+     * place where the player hangs while the coaster does not swing. */
+    /* 0x18 */ float cameraOffsetY;
+    /* 0x1C */ float cameraOffsetZ; /* positive is behind the player */
+    /* 0x20 */ float lookOffsetY;
+    /* 0x24 */ float cameraAdjustTime; /* the seconds in which the camera moves there */
+    /* 0x28 */ const char *effectFile; /* the model that breaks after a one-way ride, or null */
 };
 CHECK_SIZEOF(CoasterStage, 0x2C);
 
@@ -97,9 +102,9 @@ CHECK_SIZEOF(CoasterParams, 0x14);
 
 class Coaster : public Gadget {
   public:
-    /* The values of m_state (names inferred). When field_0x14 of the stage's settings is zero, a
-     * ride that arrives leads to STATE_AT_END, and one that went backwards to STATE_AT_START;
-     * otherwise the gadget finishes. */
+    /* The values of m_state (names inferred). A ride that arrives leads to STATE_AT_END, and one
+     * that went backwards to STATE_AT_START; in a stage whose settings say oneWay the gadget
+     * finishes instead. */
     enum State {
         STATE_AT_START = 0, /* waits; the next ride goes forwards */
         STATE_RIDDEN = 1,   /* moves along the path and keeps the character hanging on it */
@@ -128,8 +133,8 @@ class Coaster : public Gadget {
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the matrix and the object at the character info (name inferred). */
     void UpdateModelMatrix();
-    /* Builds the two matrices from the rotation and the roll, and the position of the ride
-     * (name inferred). */
+    /* Builds the matrices of the model and of the player from the rotation and the roll, and the
+     * place of the player's hands (name inferred). */
     void BuildMatrices();
     /* Creates the path control for the parameter's path and places the character info at its
      * start (name inferred). */
@@ -137,7 +142,7 @@ class Coaster : public Gadget {
     /* Sends the carried character the command to follow the ride (name inferred). */
     void SendCommand(boost::shared_ptr<CharInfo> hit);
     /* The callbacks (names inferred). */
-    void OnPathCallback(CameraUpdateEventArgs &args);
+    void OnCameraUpdate(CameraUpdateEventArgs &args);
     void OnCommand(CharCommand &command);
     void OnCollision(ColliDetectArgs &args);
 
@@ -154,16 +159,20 @@ class Coaster : public Gadget {
     /* 0x78 */ PathDirection m_direction; /* of the ride */
     /* The rotation angles of the path, set from GetRotation and by the path move. */
     /* 0x7C */ Angle3 m_rotation;
-    /* 0x88 */ Matrix34 m_matrix;
-    /* 0xB8 */ Matrix34 m_matrix2; /* the matrix turned by pi when reversed */
-    /* 0xE8 */ Vector3 m_position;
-    /* 0xF4 */ Angle3 m_angles; /* the angles of m_matrix2 (inferred) */
-    /* 0x100 */ float m_roll;   /* an angle about the z axis that returns to 0 (inferred) */
-    /* 0x104 */ float m_timer;  /* set to 0.4 when a ride starts and counted down (inferred) */
+    /* 0x88 */ Matrix34 m_matrix; /* of the model */
+    /* The same, but turned to face the direction of the ride: half a turn about y when the coaster
+     * goes backwards. */
+    /* 0xB8 */ Matrix34 m_riderMatrix;
+    /* The place of the player's hands, where the collision sphere is as well, and the angles of
+     * m_riderMatrix. The TouchHangCommand points at both. */
+    /* 0xE8 */ Vector3 m_hangPosition;
+    /* 0xF4 */ Angle3 m_hangAngles;
+    /* 0x100 */ float m_roll;  /* an angle about the z axis that returns to 0 (inferred) */
+    /* 0x104 */ float m_timer; /* set to 0.4 when a ride starts and counted down (inferred) */
     /* 0x108 */ AudioLoopHandle m_sound;
     /* 0x124 */ bool m_fading; /* set by an owner flag; fades the model in over 0.6 s (inferred) */
     /* 0x128 */ float m_fadeTime;
-    /* 0x12C */ boost::shared_ptr<CameraModeUser> m_follower;
+    /* 0x12C */ boost::shared_ptr<CameraModeUser> m_camera;
     /* 0x134 */ u32 field_0x134; /* not accessed here; the object is 0x138 bytes */
 };
 CHECK_SIZEOF(Coaster, 0x138);
@@ -175,29 +184,31 @@ static const s32 s_arkRuins2Paths[5] = {1, 2, 3, 4, 5};
 static const s32 s_gunsBasePaths[3] = {0x1E, 0x1F, 0x20};
 static const s32 s_circusPaths[2] = {5, 6};
 
-/* The settings of the stages the coaster is in (name inferred). */
+/* The settings of the stages with a coaster (name inferred). */
 static const CoasterStage s_stages[5] = {
-    {Stage::HorrorCastle, -30.0f, 4, s_horrorCastlePaths, 1, 1, 0, 1, 0, 20.0f, 100.0f, 10.0f, 2.0f,
-     0},
-    {Stage::Circus, -23.0f, 2, s_circusPaths, 0, 1, 1, 1, 0, 10.0f, 110.0f, 20.0f, 2.0f, 0},
-    {Stage::Space, -19.0f, 3, s_spacePaths, 0, 1, 0, 1, 1, 0.0f, 60.0f, -10.0f, 0.5f,
-     "A10503COASTER_BRK.DFF"},
-    {Stage::ARKRuins2, -19.0f, 5, s_arkRuins2Paths, 0, 1, 0, 1, 1, -20.0f, 50.0f, 5.0f, 0.3f,
-     "A10603COASTER_BRK.DFF"},
-    {Stage::GunsBase, -30.0f, 3, s_gunsBasePaths, 0, 1, 1, 1, 1, 10.0f, 80.0f, 10.0f, 2.0f, 0},
+    {Stage::HorrorCastle, -30.0f, 4, s_horrorCastlePaths, true, true, false, true, false, 20.0f,
+     100.0f, 10.0f, 2.0f, 0},
+    {Stage::Circus, -23.0f, 2, s_circusPaths, false, true, true, true, false, 10.0f, 110.0f, 20.0f,
+     2.0f, 0},
+    {Stage::Space, -19.0f, 3, s_spacePaths, false, true, false, true, true, 0.0f, 60.0f, -10.0f,
+     0.5f, "A10503COASTER_BRK.DFF"},
+    {Stage::ARKRuins2, -19.0f, 5, s_arkRuins2Paths, false, true, false, true, true, -20.0f, 50.0f,
+     5.0f, 0.3f, "A10603COASTER_BRK.DFF"},
+    {Stage::GunsBase, -30.0f, 3, s_gunsBasePaths, false, true, true, true, true, 10.0f, 80.0f,
+     10.0f, 2.0f, 0},
 };
 
 const char *Coaster::s_name = "Coaster";
 
-/* Construction assumes a live owner and successful creation of the follower, character info,
- * command unit, model, probe and GadgetCharCollision. The three callbacks must not outlive this
+/* Construction assumes a live owner and successful creation of the camera, character info, command
+ * unit, model, collision object and GadgetCharCollision. The three callbacks must not outlive this
  * object. */
 Coaster::Coaster(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_state(STATE_AT_START), m_direction(PATH_DIRECTION_FORWARD) {
     m_name = s_name;
-    m_follower = CreateCameraModeUser(0, 0);
-    m_follower->m_updateCallback =
-        CameraUpdateCallback(boost::bind(&Coaster::OnPathCallback, this, _1));
+    m_camera = CreateCameraModeUser(0, 0);
+    m_camera->m_updateCallback =
+        CameraUpdateCallback(boost::bind(&Coaster::OnCameraUpdate, this, _1));
 
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_COASTER, CharInfo::CATEGORY_GADGET);
     m_charInfo->m_rotateOrder = ROTATE_ORDER_YXZ;
@@ -214,8 +225,8 @@ Coaster::Coaster(Task *parent, SetAdapter *owner)
 
     {
         boost::shared_ptr<CharaColliBase> probe =
-            CharaColliManagerSingleton::Instance()->CreateSphere(m_position, s_probeRadius, 0x100,
-                                                                 CULLING_GROUP_TRIGGER, 0,
+            CharaColliManagerSingleton::Instance()->CreateSphere(m_hangPosition, s_probeRadius,
+                                                                 0x100, CULLING_GROUP_TRIGGER, 0,
                                                                  g_noOwner, g_zeroVector);
 
         m_charCollision = CreateGadgetCharCollision(probe);
@@ -233,7 +244,7 @@ Coaster::Coaster(Task *parent, SetAdapter *owner)
 }
 
 Coaster::~Coaster() {
-    StageCameraSystem::Instance()->ClearExternalBaseCamera(m_follower);
+    StageCameraSystem::Instance()->ClearExternalBaseCamera(m_camera);
     m_sound.Stop();
 }
 
@@ -308,7 +319,7 @@ void Coaster::UpdateBody(float dt) {
 
         BuildMatrices();
         if (arrived) {
-            StageCameraSystem::Instance()->ClearExternalBaseCamera(m_follower);
+            StageCameraSystem::Instance()->ClearExternalBaseCamera(m_camera);
 
             Vector3 launch;
 
@@ -328,7 +339,7 @@ void Coaster::UpdateBody(float dt) {
             character->ReceiveCommand(new Player::IgnoreInputCommand(
                 Player::IgnoreInputCommand::KIND_INPUT, m_params.noControlTime));
             character->ReceiveCommand(new ClrVelocityCommand(4));
-            character->ReceiveCommand(new SetPositionCommand(m_position, 4));
+            character->ReceiveCommand(new SetPositionCommand(m_hangPosition, 4));
             character->ReceiveCommand(new SetVelocityCommand(launch, 4));
             character->ReceiveCommand(new Player::LaunchCommand(0, 4));
 
@@ -347,7 +358,7 @@ void Coaster::UpdateBody(float dt) {
             }
             m_sound.Stop();
 
-            if (!s_stage->field_0x14) {
+            if (!s_stage->oneWay) {
                 if (m_direction == PATH_DIRECTION_FORWARD) {
                     m_state = STATE_AT_END;
                 } else {
@@ -355,7 +366,7 @@ void Coaster::UpdateBody(float dt) {
                 }
                 m_charCollision->EnableCollisionCallbacks();
                 m_charCollision->DisableCollisionCallbacks(0.4f);
-                if (s_stage->field_0x12) {
+                if (s_stage->hasMotion) {
                     m_model->ReleaseAllMotions();
                 }
             } else {
@@ -407,9 +418,9 @@ void Coaster::UpdateBody(float dt) {
             }
             m_sound.Stop();
 
-            if (!s_stage->field_0x14) {
+            if (!s_stage->oneWay) {
                 m_charCollision->EnableCollisionCallbacks();
-                if (s_stage->field_0x12) {
+                if (s_stage->hasMotion) {
                     m_model->ReleaseAllMotions();
                 }
                 if (m_direction == PATH_DIRECTION_FORWARD) {
@@ -447,7 +458,7 @@ void Coaster::UpdateBody(float dt) {
     }
     if (m_charCollision.get() != 0) {
         m_charCollision->Update(dt);
-        m_charCollision->m_probe->SetPosition(m_position);
+        m_charCollision->m_probe->SetPosition(m_hangPosition);
     }
 }
 
@@ -476,7 +487,7 @@ void Coaster::ResetFromOwner(SetAdapter *owner) {
     direction = RotateX(direction, angles.x);
     direction = RotateY(direction, angles.y);
     direction *= 50.0f;
-    Line segment(m_position, m_position + direction);
+    Line segment(m_hangPosition, m_hangPosition + direction);
 
     DrawDebugLine(segment, g_colorGreen);
 }
@@ -550,7 +561,7 @@ void Coaster::SetupPath() {
         m_charInfo->m_position = m_path->GetPosition();
         m_rotation = m_path.get()->GetRotation(true, PATH_DIRECTION_FORWARD);
     }
-    if (s_stage->field_0x12) {
+    if (s_stage->hasMotion) {
         m_model->ReleaseAllMotions();
     }
 }
@@ -560,16 +571,16 @@ void Coaster::BuildMatrices() {
     m_matrix.RotateZ(m_rotation.z);
     m_matrix.RotateX(m_rotation.x);
     m_matrix.RotateY(m_rotation.y);
-    if (s_stage->field_0x10) {
+    if (s_stage->yawOnly) {
         Angle3 angles;
         GetRotZXY(&angles, &m_matrix);
         m_matrix = g_identityMatrix;
         m_matrix.RotateY(angles.y);
     }
 
-    m_matrix2 = m_matrix;
+    m_riderMatrix = m_matrix;
     if (m_direction == PATH_DIRECTION_BACKWARD) {
-        m_matrix2.RotateY(DegreesToRadians(180.0f));
+        m_riderMatrix.RotateY(DegreesToRadians(180.0f));
     }
 
     if (!IsZero(m_roll)) {
@@ -578,7 +589,7 @@ void Coaster::BuildMatrices() {
         Matrix34 rotation;
         SetAxisAngleMatrix(&rotation, axis, m_roll);
         m_matrix = rotation * m_matrix;
-        m_matrix2 = rotation * m_matrix2;
+        m_riderMatrix = rotation * m_riderMatrix;
     }
 
     GetRotYXZ(&m_charInfo->m_rotation, &m_matrix);
@@ -586,26 +597,26 @@ void Coaster::BuildMatrices() {
     Matrix34 translation = g_identityMatrix;
     translation.Translate(m_charInfo->m_position);
     m_matrix = translation * m_matrix;
-    m_matrix2 = translation * m_matrix2;
+    m_riderMatrix = translation * m_riderMatrix;
 
-    Vector3 origin(0.0f, s_stage->field_0x4, 0.0f);
-    m_position = m_matrix * origin;
+    Vector3 origin(0.0f, s_stage->hangHeight, 0.0f);
+    m_hangPosition = m_matrix * origin;
 }
 
 void Coaster::UpdateModelMatrix() {
     m_model->SetMatrix(&m_matrix);
     m_object->SetPosition(m_charInfo->m_position);
     if (m_charCollision.get() != 0) {
-        m_charCollision->m_probe->SetPosition(m_position);
+        m_charCollision->m_probe->SetPosition(m_hangPosition);
     }
 }
 
-void Coaster::OnPathCallback(CameraUpdateEventArgs &args) {
+void Coaster::OnCameraUpdate(CameraUpdateEventArgs &args) {
     Matrix34 matrix = g_identityMatrix;
     matrix.RotateZ(m_rotation.z);
     matrix.RotateX(m_rotation.x);
     matrix.RotateY(m_rotation.y);
-    if (s_stage->field_0x10) {
+    if (s_stage->yawOnly) {
         Angle3 angles;
         GetRotZXY(&angles, &matrix);
         matrix = g_identityMatrix;
@@ -615,25 +626,25 @@ void Coaster::OnPathCallback(CameraUpdateEventArgs &args) {
         matrix.RotateY(DegreesToRadians(180.0f));
     }
 
-    Vector3 eye(0.0f, s_stage->field_0x4, 0.0f);
-    eye += Vector3(0.0f, s_stage->field_0x18, s_stage->field_0x1C);
+    Vector3 eye(0.0f, s_stage->hangHeight, 0.0f);
+    eye += Vector3(0.0f, s_stage->cameraOffsetY, s_stage->cameraOffsetZ);
 
     eye = matrix * eye + m_charInfo->m_position;
 
-    Vector3 look(0.0f, s_stage->field_0x4, 0.0f);
-    look.y += s_stage->field_0x20;
+    Vector3 look(0.0f, s_stage->hangHeight, 0.0f);
+    look.y += s_stage->lookOffsetY;
     look = matrix * look + m_charInfo->m_position;
-    m_follower.get()->m_view.SetPoints(eye, look);
+    m_camera.get()->m_view.SetPoints(eye, look);
 
     Vector3 up(0.0f, 1.0f, 0.0f);
     up = matrix * up;
-    m_follower.get()->m_view.SetUp(up);
+    m_camera.get()->m_view.SetUp(up);
 }
 
 void Coaster::SendCommand(boost::shared_ptr<CharInfo> hit) {
-    GetRotZXY(&m_angles, &m_matrix2);
+    GetRotZXY(&m_hangAngles, &m_riderMatrix);
     hit->ReceiveCommand(new Player::TouchHangCommand(
-        boost::weak_ptr<CharInfo>(m_charInfo), &m_position, &m_angles,
+        boost::weak_ptr<CharInfo>(m_charInfo), &m_hangPosition, &m_hangAngles,
         Player::TouchHangCommand::HANG_CAN_JUMP | Player::TouchHangCommand::HANG_CAN_USE_WEAPON,
         4));
 }
@@ -656,7 +667,7 @@ void Coaster::OnCommand(CharCommand &command) {
     case CharCommand::TYPE_RIDE:
         if (m_state == STATE_AT_START || m_state == STATE_AT_END) {
             m_charCollision->DisableCollisionCallbacks();
-            if (s_stage->field_0x12) {
+            if (s_stage->hasMotion) {
                 m_model->SetupMotion(0);
                 m_model->EnableMotionLoop(0);
                 m_model->RequestMotion(0);
@@ -676,10 +687,10 @@ void Coaster::OnCommand(CharCommand &command) {
             m_timer = 0.4f;
 
             {
-                CameraAdjustParam params(s_stage->field_0x24);
+                CameraAdjustParam params(s_stage->cameraAdjustTime);
 
                 StageCameraSystem::Instance()->SetExternalBaseCamera(
-                    m_follower, PJSCamera::Adjust::LinerLocal, &params, 0,
+                    m_camera, PJSCamera::Adjust::LinerLocal, &params, 0,
                     PJSCamera::StageBaseCamera::EXTERNAL_FLAG_NO_UTILITY);
             }
 
@@ -702,16 +713,16 @@ void Coaster::OnCommand(CharCommand &command) {
         break;
 
     case CharCommand::TYPE_LEAVE:
-        StageCameraSystem::Instance()->ClearExternalBaseCamera(m_follower);
+        StageCameraSystem::Instance()->ClearExternalBaseCamera(m_camera);
         m_state = STATE_EMPTY;
         break;
 
     case CharCommand::TYPE_ACCELERATE_INPUT: {
         /* The original still checks the pointer for null at USA (GUPE8P) 0x801314F0, after testing
-         * the stage flag and timer. */
+         * canSwing and the timer. */
         AccelerateInputCommand *accelerate = static_cast<AccelerateInputCommand *>(&command);
 
-        if (s_stage->field_0x13 && m_timer <= 0.0f && accelerate != 0) {
+        if (s_stage->canSwing && m_timer <= 0.0f && accelerate != 0) {
             /* Apply the scaled frame time before calling the vector length function. */
             float strength = 540.0f;
 
@@ -722,7 +733,7 @@ void Coaster::OnCommand(CharCommand &command) {
             matrix.RotateZ(m_rotation.z);
             matrix.RotateX(m_rotation.x);
             matrix.RotateY(m_rotation.y);
-            if (s_stage->field_0x10) {
+            if (s_stage->yawOnly) {
                 Angle3 angles;
                 GetRotZXY(&angles, &matrix);
                 matrix = g_identityMatrix;
