@@ -5,6 +5,7 @@
 #include "Game/CharacterFile.h"
 
 #include "Game/NpcMotion.h"
+#include "Game/NpcMotionId.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/ResourceManager.h"
@@ -54,7 +55,7 @@ struct StateFunctions {
 };
 CHECK_SIZEOF(StateFunctions, 0x18);
 
-/* What belongs to a state. The motions are numbered from 1, and -1 stands for none. */
+/* What belongs to a state. The motions are those of DoomsEyeMotionId, and -1 stands for none. */
 struct MotionState {
     /* 0x00 */ PlayerMotion::State state;
     /* 0x04 */ int motion;
@@ -73,9 +74,9 @@ static const int s_nodeIds[PlayerMotion::NODE_MAX] = {
 };
 
 static const MotionState s_motionStates[4] = {
-    {PlayerMotion::STATE_IDLE, 2, -1, 0, &s_defaultFunctions},
-    {PlayerMotion::STATE_RUN, 1, -1, 0, &s_defaultFunctions},
-    {PlayerMotion::STATE_FIRST_MEET, 3, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_IDLE, DOOMSEYE_STAND, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_RUN, DOOMSEYE_FLY, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_FIRST_MEET, DOOMSEYE_MEET, -1, 0, &s_defaultFunctions},
     {PlayerMotion::STATE_MAX, 0, 0, 0, 0},
 };
 

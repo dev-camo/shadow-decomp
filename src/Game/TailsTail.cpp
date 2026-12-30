@@ -4,6 +4,7 @@
 #include "Game/TailsTail.h"
 #include "Game/CharacterFile.h"
 #include "Game/Npc.h"
+#include "Game/NpcMotionId.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerMotion.h"
 #include "Game/WeaponModel.h"
@@ -13,20 +14,35 @@ namespace Player {
 namespace Npc {
 namespace Tails {
 
-/* The tail model's description: one part with 21 motion records (meanings of the words as described
- * in WeaponModel.h). */
-static const WeaponModelMotionDesc s_tailMotions[21] = {
-    {TailsFile::TAILS_MTP, 31, 0},  {TailsFile::TAILS_MTP, 22, 1},  {TailsFile::TAILS_MTP, 23, 2},
-    {TailsFile::TAILS_MTP, 24, 3},  {TailsFile::TAILS_MTP, 25, 4},  {TailsFile::TAILS_MTP, 26, 5},
-    {TailsFile::TAILS_MTP, 27, 6},  {TailsFile::TAILS_MTP, 28, 7},  {TailsFile::TAILS_MTP, 29, 8},
-    {TailsFile::TAILS_MTP, 30, 9},  {TailsFile::TAILS_MTP, 32, 10}, {TailsFile::TAILS_MTP, 33, 11},
-    {TailsFile::TAILS_MTP, 34, 12}, {TailsFile::TAILS_MTP, 35, 13}, {TailsFile::TAILS_MTP, 36, 14},
-    {TailsFile::TAILS_MTP, 37, 15}, {TailsFile::TAILS_MTP, 42, 16}, {TailsFile::TAILS_MTP, 39, 17},
-    {TailsFile::TAILS_MTP, 38, 18}, {TailsFile::TAILS_MTP, 40, 19}, {TailsFile::TAILS_MTP, 41, 20},
+/* The tail model's description: one part with a record for each Tail::Motion (meanings of the words
+ * as described in WeaponModel.h). Each motion goes on with itself. TailsMotionId counts from 1 and
+ * the offsets from 0. */
+static const WeaponModelMotionDesc s_tailMotions[Tail::MOTION_COUNT] = {
+    {TailsFile::TAILS_MTP, TAILSTAIL_IDLE - 1, Tail::MOTION_IDLE},
+    {TailsFile::TAILS_MTP, TAILSTAIL_ATC - 1, Tail::MOTION_ATC},
+    {TailsFile::TAILS_MTP, TAILSTAIL_BREAK_A - 1, Tail::MOTION_BREAK_A},
+    {TailsFile::TAILS_MTP, TAILSTAIL_BREAK_B - 1, Tail::MOTION_BREAK_B},
+    {TailsFile::TAILS_MTP, TAILSTAIL_BREAK_C - 1, Tail::MOTION_BREAK_C},
+    {TailsFile::TAILS_MTP, TAILSTAIL_DAM_M_A - 1, Tail::MOTION_DAM_M_A},
+    {TailsFile::TAILS_MTP, TAILSTAIL_DAM_M_B - 1, Tail::MOTION_DAM_M_B},
+    {TailsFile::TAILS_MTP, TAILSTAIL_DAM_M_C - 1, Tail::MOTION_DAM_M_C},
+    {TailsFile::TAILS_MTP, TAILSTAIL_EDGE_OTTO - 1, Tail::MOTION_EDGE_OTTO},
+    {TailsFile::TAILS_MTP, TAILSTAIL_FW_JUMP - 1, Tail::MOTION_FW_JUMP},
+    {TailsFile::TAILS_MTP, TAILSTAIL_JUMP_A - 1, Tail::MOTION_JUMP_A},
+    {TailsFile::TAILS_MTP, TAILSTAIL_JUMP_B - 1, Tail::MOTION_JUMP_B},
+    {TailsFile::TAILS_MTP, TAILSTAIL_JUMP_C - 1, Tail::MOTION_JUMP_C},
+    {TailsFile::TAILS_MTP, TAILSTAIL_JUMP_D - 1, Tail::MOTION_JUMP_D},
+    {TailsFile::TAILS_MTP, TAILSTAIL_JUMP_E - 1, Tail::MOTION_JUMP_E},
+    {TailsFile::TAILS_MTP, TAILSTAIL_MEET - 1, Tail::MOTION_MEET},
+    {TailsFile::TAILS_MTP, TAILSTAIL_WALK - 1, Tail::MOTION_WALK},
+    {TailsFile::TAILS_MTP, TAILSTAIL_SLOW_RUN - 1, Tail::MOTION_SLOW_RUN},
+    {TailsFile::TAILS_MTP, TAILSTAIL_MID_RUN - 1, Tail::MOTION_MID_RUN},
+    {TailsFile::TAILS_MTP, TAILSTAIL_TOP_RUN - 1, Tail::MOTION_TOP_RUN},
+    {TailsFile::TAILS_MTP, TAILSTAIL_TRAP_JUMP - 1, Tail::MOTION_TRAP_JUMP},
 };
 
 static const WeaponModelPartDesc s_tailParts[1] = {
-    {-1, -1, TailsFile::TAILSTAIL_DFF, TailsFile::TAILSTAIL_BON, s_tailMotions, 21},
+    {-1, -1, TailsFile::TAILSTAIL_DFF, TailsFile::TAILSTAIL_BON, s_tailMotions, Tail::MOTION_COUNT},
 };
 
 static const WeaponModelDesc s_tailModel = {s_tailParts, 1, 0, 0};

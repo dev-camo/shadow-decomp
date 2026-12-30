@@ -5,6 +5,7 @@
 #include "Game/BeeFeather.h"
 #include "Game/CharacterFile.h"
 #include "Game/Npc.h"
+#include "Game/NpcMotionId.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerMotion.h"
 #include "Game/WeaponModel.h"
@@ -15,9 +16,9 @@ namespace Npc {
 namespace Bee {
 
 /* The feather model's description: one part with one motion record (meanings of the words as
- * described in WeaponModel.h). */
+ * described in WeaponModel.h). BeeMotionId counts from 1 and the offset from 0. */
 static const WeaponModelMotionDesc s_featherMotions[1] = {
-    {BeeFile::BEE_MTP, 14, 0},
+    {BeeFile::BEE_MTP, BEEWING_RUN - 1, 0},
 };
 
 static const WeaponModelPartDesc s_featherParts[1] = {
