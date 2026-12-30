@@ -6,6 +6,7 @@
 #include "Game/fn_804110EC_allocator_hooks.h"
 #include "Game/fn_8041116C_matrix_stack.h"
 #include "Game/fn_8042_name_registry.h"
+#include "Game/MotionLib.h"
 
 /* The memory functions for the library (names inferred). */
 static void *AllocateEventMemory(unsigned long size) {

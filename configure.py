@@ -2096,19 +2096,8 @@ config.libs = [
                     "-inline auto,level=1,deferred",
                 ],
             ),
-            # Support code of the same library after the quaternion helpers: the start-up and
-            # shut-down wrappers, name registry, byte reversal, ARAM transfers and allocator.
-            Object(
-                Matching,
-                "Game/fn_80420C30.c",
-                extra_cflags=[
-                    "-Cpp_exceptions on",
-                    "-O4,s",
-                    "-use_lmw_stmw on",
-                    "-str reuse,readonly",
-                    "-inline auto,level=1",
-                ],
-            ),
+            Object(Matching, "Game/MotionLib.cpp", cflags=cflags_library),
+            Object(Matching, "Game/StrIDTable.cpp", cflags=cflags_library),
             # Matching workaround: the 32-bit reversal calls the 16-bit one twice in place.
             # Without deferred inlining both bodies match but are emitted in the opposite
             # order. Defining the 32-bit routine first leaves both calls out of line. Portable
