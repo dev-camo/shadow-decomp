@@ -30,7 +30,20 @@ size_t strlen(const char* str);
 #ifdef __cplusplus
 }
 
-/* C++98 21.4 overloads strchr: there is one function for const char* and one for char*. */
+/* C++98 21.4 has two overloads of each of these functions: one takes a pointer to const, the other
+ * a pointer to data that can be changed. */
+inline void* memchr(void* ptr, int ch, size_t count) {
+    return memchr(static_cast<const void*>(ptr), ch, count);
+}
+
+inline char* strstr(char* str, const char* pat) {
+    return strstr(static_cast<const char*>(str), pat);
+}
+
+inline char* strrchr(char* str, int c) {
+    return strrchr(static_cast<const char*>(str), c);
+}
+
 inline char* strchr(char* str, int c) {
     return strchr(static_cast<const char*>(str), c);
 }

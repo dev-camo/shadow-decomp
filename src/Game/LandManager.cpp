@@ -304,7 +304,7 @@ RwTexDictionary *LandManager::LoadTexDict(const char *path, const char *dictName
         dict = file->OneFileLoadTextureDictionay(file->CheckFileID(dictName), NULL, NULL);
     } else {
         for (int i = TOneFile::FIRST_FILE; i < 15; i++) {
-            OneFileEntry *entry = file->GetEntry(i);
+            const OneFileEntry *entry = file->GetEntry(i);
             if (entry == NULL) {
                 break;
             }

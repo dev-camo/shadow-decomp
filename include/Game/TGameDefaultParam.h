@@ -1,7 +1,6 @@
 #ifndef GAME_TGAMEDEFAULTPARAM_H
 #define GAME_TGAMEDEFAULTPARAM_H
 
-#include <cstring>
 #include <dolphin/types.h>
 #include "rw/rwcore.h"
 #include "Game/Callback.h"
@@ -116,14 +115,6 @@ class TGameDefaultParam : public Sonicteam::System::Singleton<TGameDefaultParam>
     void Reset();
     void RegisterHandler(int index, const char *name, const GameParamHandler &function);
     char *ParseLine();
-    /* Returns the first ':' of the current line, or null. Matching workaround: an inferred inline
-     * member (name inferred). ReadInts stays a call in all 13 functions of its file that use it
-     * (USA (GUPE8P) 0x801DEF74, for example), as the compiler leaves a function of this size only
-     * if it contains a call that could be expanded as well. Revisit when a release with a
-     * copy turns up. */
-    const char *FindColon() const {
-        return strstr(m_line, ":");
-    }
     bool ReadInts(int *values, int count);
     const char *ParseInt(int *value, const char *text);
 
