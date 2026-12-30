@@ -47,18 +47,18 @@ void InitLibraryRW(f32 width, f32 height) {
     SetScreenSize(width, height);
 
     g_csdFileHeaderTag = 'NGIF';
-    lbl_805859E4 = 'NGTL';
-    lbl_805859E8 = 'NGOB';
-    lbl_805859EC = 'NGMO';
-    lbl_805859F0 = 'NGMM';
-    lbl_805859F4 = 'NGMC';
-    lbl_805859F8 = 'NGML';
-    lbl_805859FC = 'NGMA';
-    lbl_80585A00 = 'NGLI';
-    lbl_80585A04 = 'NGCA';
-    lbl_80585A08 = 'NGMT';
-    lbl_80585A0C = 'NGNN';
-    lbl_80585A10 = 'NOF0';
+    g_csdTextureListChunkTag = 'NGTL';
+    g_csdObjectChunkTag = 'NGOB';
+    g_csdMotionChunkTag = 'NGMO';
+    g_csdMorphMotionChunkTag = 'NGMM';
+    g_csdCameraMotionChunkTag = 'NGMC';
+    g_csdLightMotionChunkTag = 'NGML';
+    g_csdMaterialMotionChunkTag = 'NGMA';
+    g_csdLightChunkTag = 'NGLI';
+    g_csdCameraChunkTag = 'NGCA';
+    g_csdMorphTargetChunkTag = 'NGMT';
+    g_csdNodeNameChunkTag = 'NGNN';
+    g_csdOffsetListChunkTag = 'NOF0';
     g_csdEndChunkTag = 'NEND';
 }
 
