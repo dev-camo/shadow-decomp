@@ -29,8 +29,10 @@ class Gadget : public Task {
     /* Shows the gadget for debugging (name inferred): the overrides draw debug shapes, some after
      * placing the gadget's parts. SpringPanel's only sets a colour, and HintController's does
      * nothing. ElecBar's passes dt on to its bars; the others do not use it. Nothing calls this
-     * function, in the release or in the E3 2005 prototype (G9SJ8P). */
-    virtual void UpdateDebug(float dt);
+     * function, in the release or in the E3 2005 prototype (G9SJ8P). It is inline because the kept
+     * copy stands in FleetHolder.cpp's code on the GameCube (USA (GUPE8P) 0x800CBC1C) and with
+     * Gadget's other functions in the PS2 release (SLUS-21261, 0x2DB500). */
+    virtual void UpdateDebug(float dt) {}
     /* Re-reads the owner's settings (name inferred). */
     virtual void ResetFromOwner(SetAdapter *owner) = 0;
     /* Finishes the task and returns true when MustFinish or IsOutOfRange returns true (name
