@@ -109,7 +109,7 @@ class AttackObject {
     /* 0x71 */ u8 field_0x71;
     /* 0x72 */ u8 field_0x72;
     /* 0x74 */ int field_0x74;
-    /* 0x78 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x78 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
 
   private:
     /* Reconstruction safeguard: the probe's attack object keeps callbacks bound to this object's
@@ -127,7 +127,7 @@ CHECK_OFFSETOF(AttackObject, m_finished, 0x70);
 CHECK_OFFSETOF(AttackObject, field_0x71, 0x71);
 CHECK_OFFSETOF(AttackObject, field_0x72, 0x72);
 CHECK_OFFSETOF(AttackObject, field_0x74, 0x74);
-CHECK_OFFSETOF(AttackObject, m_probe, 0x78);
+CHECK_OFFSETOF(AttackObject, m_colli, 0x78);
 CHECK_SIZEOF(AttackObject, 0x80);
 
 struct FlyingObjectParams {

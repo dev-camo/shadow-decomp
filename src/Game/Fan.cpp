@@ -119,7 +119,7 @@ Fan::Fan(Task *parent, SetAdapter *owner, ResourceKey modelKey) : Gadget(parent,
     m_model->RequestMotion(0, 1);
     m_motion = m_model->GetMotionPlayWork(0);
 
-    CreateProbe();
+    CreateColli();
     UpdateModelMatrix();
 
     if (m_params.disp == 0) {
@@ -213,7 +213,7 @@ void Fan::ResetFromOwner(SetAdapter *owner) {
 
     if (form != m_params.form) {
         m_charCollision.reset();
-        CreateProbe();
+        CreateColli();
     }
 
     if (disp != m_params.disp) {
@@ -229,17 +229,17 @@ void Fan::ResetFromOwner(SetAdapter *owner) {
     }
 
     if (m_charCollision.get() != 0) {
-        m_charCollision->m_probe->SetSize(m_params.x, m_params.y, m_params.z, -2);
+        m_charCollision->m_colli->SetSize(m_params.x, m_params.y, m_params.z, -2);
 
         switch (m_params.form) {
         case FanParams::FORM_BOX: {
             Vector3 offset(0.0f, m_params.y, 0.0f);
-            m_charCollision->m_probe->SetRangeCenter(&offset, -2);
+            m_charCollision->m_colli->SetRangeCenter(&offset, -2);
             break;
         }
         case FanParams::FORM_CYLINDER: {
             Vector3 offset(0.0f, m_params.z, 0.0f);
-            m_charCollision->m_probe->SetRangeCenter(&offset, -2);
+            m_charCollision->m_colli->SetRangeCenter(&offset, -2);
             break;
         }
         }
@@ -329,14 +329,14 @@ void Fan::OnCollision(ColliDetectArgs &args) {
     }
 }
 
-void Fan::CreateProbe() {
+void Fan::CreateColli() {
     Vector3 halfExtents = Vector3(1.0f, 1.0f, 1.0f);
 
-    boost::shared_ptr<CharaColliBase> probe;
+    boost::shared_ptr<CharaColliBase> colli;
 
     switch (m_params.form) {
     case FanParams::FORM_BOX:
-        probe = CharaColliManagerSingleton::Instance()->CreateBox(
+        colli = CharaColliManagerSingleton::Instance()->CreateBox(
             m_charInfo, halfExtents, 0x40100, CULLING_GROUP_TRIGGER, 0, g_zeroVector,
             g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
@@ -346,28 +346,28 @@ void Fan::CreateProbe() {
         Angle3 rotation;
 
         rotation.Set(90.0f * (g_pi / 180.0f), 0.0f, 0.0f);
-        probe = CharaColliManagerSingleton::Instance()->CreateCylinder(
+        colli = CharaColliManagerSingleton::Instance()->CreateCylinder(
             m_charInfo, 1.0f, 1.0f, 0x40100, CULLING_GROUP_TRIGGER, 0, g_zeroVector, rotation,
             ROTATE_ORDER_XYZ);
         break;
     }
     }
 
-    m_charCollision = CreateGadgetCharCollision(probe);
+    m_charCollision = CreateGadgetCharCollision(colli);
     m_charCollision->m_collisionCallback =
         GadgetColliDetectCallback(boost::bind(&Fan::OnCollision, this, _1));
 
-    m_charCollision->m_probe->SetSize(m_params.x, m_params.y, m_params.z, -2);
+    m_charCollision->m_colli->SetSize(m_params.x, m_params.y, m_params.z, -2);
 
     switch (m_params.form) {
     case FanParams::FORM_BOX: {
         Vector3 offset(0.0f, m_params.y, 0.0f);
-        m_charCollision->m_probe->SetRangeCenter(&offset, -2);
+        m_charCollision->m_colli->SetRangeCenter(&offset, -2);
         break;
     }
     case FanParams::FORM_CYLINDER: {
         Vector3 offset(0.0f, m_params.z, 0.0f);
-        m_charCollision->m_probe->SetRangeCenter(&offset, -2);
+        m_charCollision->m_colli->SetRangeCenter(&offset, -2);
         break;
     }
     }

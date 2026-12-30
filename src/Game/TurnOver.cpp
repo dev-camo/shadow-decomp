@@ -55,10 +55,10 @@ TurnOverTask::TurnOverTask(Task *parent, SetAdapter *owner, ResourceKey modelKey
     m_model->EnableMotionYMove();
     m_model->EnableCollisionSetting(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo),
                                     m_modelIndex);
-    CreateProbe();
+    CreateColli();
 
     if (m_charCollision.get() != 0) {
-        m_charCollision->m_probe->Disable(-1);
+        m_charCollision->m_colli->Disable(-1);
     }
 
     m_lineTarget =
@@ -87,7 +87,7 @@ TurnOverTask::TurnOverTask(Task *parent, SetAdapter *owner, ResourceKey modelKey
 }
 
 TurnOverTask::~TurnOverTask() {
-    ReleaseProbe();
+    ReleaseColli();
 }
 
 void TurnOverTask::UpdateBody(float dt) {
@@ -143,7 +143,7 @@ void TurnOverTask::UpdateBody(float dt) {
             m_state = STATE_WAITING;
 
             if (m_charCollision.get() != 0) {
-                m_charCollision->m_probe->Disable(-1);
+                m_charCollision->m_colli->Disable(-1);
             }
 
             GadgetUtility::StartTimedVibrationWithPos(8, 2.0f, &m_charInfo->m_position);
@@ -154,7 +154,7 @@ void TurnOverTask::UpdateBody(float dt) {
                 m_state = STATE_WAITING;
 
                 if (m_charCollision.get() != 0) {
-                    m_charCollision->m_probe->Disable(-1);
+                    m_charCollision->m_colli->Disable(-1);
                 }
             }
 
@@ -205,7 +205,7 @@ void TurnOverTask::ResetFromOwner(SetAdapter *owner) {
 
     if (previousModel != m_params.model) {
         m_particleCtrl.reset();
-        ReleaseProbe();
+        ReleaseColli();
         m_model->DisableAllCollisionSettings();
         m_model->ReleaseAllMotions();
         m_model->DeleteAllModels();
@@ -330,7 +330,7 @@ void TurnOverTask::OnCommand(CharCommand &command) {
             }
 
             if (m_charCollision.get() != 0) {
-                m_charCollision->m_probe->Enable(-1);
+                m_charCollision->m_colli->Enable(-1);
             }
         }
         break;
@@ -369,17 +369,17 @@ void TurnOverTask::OnHitBefore(AttackCallbackParam &param) {
 
 void TurnOverTask::OnHitAfter(AttackCallbackParam &param) {}
 
-void TurnOverTask::CreateProbe() {
+void TurnOverTask::CreateColli() {
     void *collision = m_model->GetCollisionData(m_modelIndex);
     boost::weak_ptr<_stMtnPlayWork> motionWeak = m_model->GetMotionPlayWork(m_modelIndex);
 
     if (collision != 0) {
         if (boost::shared_ptr<_stMtnPlayWork> motion = motionWeak.lock()) {
-            boost::shared_ptr<CharaColliBase> probe =
+            boost::shared_ptr<CharaColliBase> colli =
                 CharaColliManagerSingleton::Instance()->CreateGeneralBone(
                     m_charInfo, collision, motion.get(), CULLING_GROUP_PLAYER_ATTACK, 0);
             boost::weak_ptr<CharaColliAttack> attackWeak =
-                CharaColliManagerSingleton::Instance()->CreateAttack(probe);
+                CharaColliManagerSingleton::Instance()->CreateAttack(colli);
 
             if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
                 attack->SetAttack(ATTACK_LEVEL_3, 999.0f,
@@ -389,12 +389,12 @@ void TurnOverTask::CreateProbe() {
                                   AttackCallback(boost::bind(&TurnOverTask::OnHitAfter, this, _1)));
             }
 
-            m_charCollision = CreateGadgetCharCollision(probe);
+            m_charCollision = CreateGadgetCharCollision(colli);
         }
     }
 }
 
-void TurnOverTask::ReleaseProbe() {
+void TurnOverTask::ReleaseColli() {
     m_charCollision.reset();
 }
 

@@ -54,9 +54,9 @@ Arms::Arms(const boost::shared_ptr<Weapon::Item> &item, u32 flag) {
     if (m_item.get() != 0) {
         Vector2 size = Weapon::GetCollisionSize(m_item->GetKind());
         Vector3 offset(0.0f, 5.0f, 0.0f);
-        boost::weak_ptr<CharaColliBase> probe = m_model->GetCollision(0);
+        boost::weak_ptr<CharaColliBase> colli = m_model->GetCollision(0);
 
-        if (boost::shared_ptr<CharaColliBase> collision = probe.lock()) {
+        if (boost::shared_ptr<CharaColliBase> collision = colli.lock()) {
             collision->SetSize(size.x, 0.0f, size.y, -2);
             collision->SetRangeCenter(&offset, -2);
         }

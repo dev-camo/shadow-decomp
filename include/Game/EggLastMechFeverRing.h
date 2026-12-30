@@ -96,7 +96,7 @@ class EggLastMechFeverRing : public Task {
     static const char *s_name;
 
     /* 0x28 */ boost::shared_ptr<Render> m_layer;
-    /* 0x30 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x30 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0x38 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x40 */ FeverRingState m_param;
     /* 0x74 */ BitSet32 m_flags; /* Flag bits (hides Task::m_flags) */

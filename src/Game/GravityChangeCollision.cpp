@@ -64,7 +64,7 @@ class GravityChangeCollision : public Gadget {
 
     /* 0x30 */ GravityChangeCollisionParams m_params;
     /* 0x40 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x48 */ boost::shared_ptr<CharaColliBase> m_probe;
+    /* 0x48 */ boost::shared_ptr<CharaColliBase> m_colli;
     /* 0x50 */ BitSet32 m_hitFlags; /* Flag bits */
     /* 0x54 */ u32 field_0x54;
 };
@@ -81,7 +81,7 @@ GravityChangeCollision::GravityChangeCollision(Task *parent, SetAdapter *owner)
 
     Vector3 halfExtents(m_params.sizeX, m_params.sizeY, m_params.sizeZ);
 
-    m_probe = CharaColliManagerSingleton::Instance()->CreateBox(
+    m_colli = CharaColliManagerSingleton::Instance()->CreateBox(
         m_charInfo, halfExtents, 0x140100, CULLING_GROUP_GADGET, 0, g_zeroVector, g_zeroRotation,
         ROTATE_ORDER_XYZ);
 }
@@ -101,7 +101,7 @@ void GravityChangeCollision::Create(SetAdapter *owner) {
 }
 
 void GravityChangeCollision::UpdateBody(float dt) {
-    if (IsTouchedByPlayerCharacter(m_probe->GetHits())) {
+    if (IsTouchedByPlayerCharacter(m_colli->GetHits())) {
         m_hitFlags.Set(FLAG_TOUCHED);
     }
     if (m_hitFlags.Test(FLAG_TOUCHED)) {
@@ -116,9 +116,9 @@ void GravityChangeCollision::UpdateBody(float dt) {
 
 void GravityChangeCollision::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
-    if (m_probe.get() != 0) {
-        m_probe->SetSize(m_params.sizeX, m_params.sizeY, m_params.sizeZ, -2);
-        m_probe->DrawDebug();
+    if (m_colli.get() != 0) {
+        m_colli->SetSize(m_params.sizeX, m_params.sizeY, m_params.sizeZ, -2);
+        m_colli->DrawDebug();
     }
 
     /* Draws a debug line from the character info's position to the point 50 times the gravity

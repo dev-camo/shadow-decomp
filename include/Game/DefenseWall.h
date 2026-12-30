@@ -65,7 +65,7 @@ class SetDefenseWall : public Gadget {
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Creates the box probe from the probe position, rotation and sizes, and wraps it in
      * m_charCollision with OnCollision as its collision callback (name inferred). */
-    void SetupProbe();
+    void SetupColli();
     /* Starts the crash effect (SetEffectCrash3D_R) with the clump of the crash part, at the wall's
      * position plus the part's (name inferred). */
     void StartCrashEffect();
@@ -89,8 +89,8 @@ class SetDefenseWall : public Gadget {
     /* 0x60 */ float m_recoveryTime; /* attacks are ignored while it is above 0 */
     /* 0x64 */ Vector3 m_position;
     /* 0x70 */ float m_offset; /* the height of the character info above m_position */
-    /* 0x74 */ Vector3 m_probePosition;
-    /* 0x80 */ Angle3 m_probeRotation;
+    /* 0x74 */ Vector3 m_colliPosition;
+    /* 0x80 */ Angle3 m_colliRotation;
 };
 CHECK_SIZEOF(SetDefenseWall, 0x90);
 

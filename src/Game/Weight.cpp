@@ -108,10 +108,10 @@ Weight::Weight(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
      * its callback is set, before it creates the trigger probe. */
     {
         Vector3 pressSize = s_pressSize;
-        boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateBox(
+        boost::shared_ptr<CharaColliBase> colli = CharaColliManagerSingleton::Instance()->CreateBox(
             m_charInfo, pressSize, 4, CULLING_GROUP_GADGET, 0, g_zeroVector, g_zeroRotation,
             ROTATE_ORDER_XYZ);
-        m_pressCollision = CreateGadgetCharCollision(probe);
+        m_pressCollision = CreateGadgetCharCollision(colli);
 
         m_pressCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&Weight::OnPressCollision, this, _1));
@@ -119,10 +119,10 @@ Weight::Weight(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     {
         Vector3 triggerSize = s_triggerSize;
-        boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateBox(
+        boost::shared_ptr<CharaColliBase> colli = CharaColliManagerSingleton::Instance()->CreateBox(
             m_charInfo->m_position, triggerSize, m_charInfo->m_rotation, ROTATE_ORDER_ZXY, 0x40000,
             CULLING_GROUP_GADGET, 0, g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
-        m_triggerCollision = CreateGadgetCharCollision(probe);
+        m_triggerCollision = CreateGadgetCharCollision(colli);
 
         m_triggerCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&Weight::OnTriggerCollision, this, _1));
@@ -174,7 +174,7 @@ void Weight::UpdateBody(float dt) {
         if (m_timer <= 0.0f) {
             m_state = STATE_RISE;
             if (m_pressCollision.get() != 0) {
-                m_pressCollision->m_probe->Disable(-1);
+                m_pressCollision->m_colli->Disable(-1);
             }
         }
         break;
@@ -199,7 +199,7 @@ void Weight::UpdateBody(float dt) {
             }
 
             if (m_pressCollision.get() != 0) {
-                m_pressCollision->m_probe->Enable(-1);
+                m_pressCollision->m_colli->Enable(-1);
             }
         }
         break;
@@ -304,8 +304,8 @@ void Weight::UpdateModelMatrix() {
             m_owner->GetRotation(&rotation);
         }
 
-        m_triggerCollision->m_probe->SetPosition(position);
-        m_triggerCollision->m_probe->SetRotation(rotation);
+        m_triggerCollision->m_colli->SetPosition(position);
+        m_triggerCollision->m_colli->SetRotation(rotation);
     }
 }
 
@@ -326,7 +326,7 @@ void Weight::ApplyScale() {
         Vector3 size = s_pressSize;
         size.x *= m_params.scaleX;
         size.z *= m_params.scaleZ;
-        m_pressCollision->m_probe->SetSize(size.x, size.y, size.z, -2);
+        m_pressCollision->m_colli->SetSize(size.x, size.y, size.z, -2);
     }
 
     if (m_triggerCollision.get() != 0) {
@@ -334,11 +334,11 @@ void Weight::ApplyScale() {
         size.x *= m_params.scaleX;
         size.y = 0.5f * m_params.height;
         size.z *= m_params.scaleZ;
-        m_triggerCollision->m_probe->SetSize(size.x, size.y, size.z, -2);
+        m_triggerCollision->m_colli->SetSize(size.x, size.y, size.z, -2);
 
         Vector3 offset(0.0f, size.y, 0.0f);
 
-        m_triggerCollision->m_probe->SetRangeCenter(&offset, -2);
+        m_triggerCollision->m_colli->SetRangeCenter(&offset, -2);
     }
 }
 

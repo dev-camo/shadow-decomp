@@ -26,10 +26,10 @@ MonsterControl::MonsterControl(Task *parent, SetAdapter *owner) : Gadget(parent,
      * so whether X_LENGTH, Y_LENGTH and Z_LENGTH are full or half lengths is not known. */
     Vector3 lengths(m_params.xLength, m_params.yLength, m_params.zLength);
 
-    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateBox(
+    boost::shared_ptr<CharaColliBase> colli = CharaColliManagerSingleton::Instance()->CreateBox(
         m_position, lengths, m_rotation, ROTATE_ORDER_XYZ, 0x100, CULLING_GROUP_TRIGGER, 0,
         g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
-    m_charCollision = CreateGadgetCharCollision(probe);
+    m_charCollision = CreateGadgetCharCollision(colli);
 
     m_charCollision->m_collisionCallback =
         GadgetColliDetectCallback(boost::bind(&MonsterControl::OnCollision, this, _1));
@@ -54,7 +54,7 @@ void MonsterControl::UpdateBody(float dt) {
 
 void MonsterControl::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
-    UpdateProbe();
+    UpdateColli();
 
     if (m_charCollision.get() != 0) {
         m_charCollision->DrawDebug();
@@ -70,11 +70,11 @@ void MonsterControl::ReadOwner(SetAdapter *owner) {
     owner->GetRotation(&m_rotation);
 }
 
-void MonsterControl::UpdateProbe() {
+void MonsterControl::UpdateColli() {
     if (m_charCollision.get() != 0) {
-        m_charCollision->m_probe->SetPosition(m_position);
-        m_charCollision->m_probe->SetRotation(m_rotation);
-        m_charCollision->m_probe->SetSize(m_params.xLength, m_params.yLength, m_params.zLength, -2);
+        m_charCollision->m_colli->SetPosition(m_position);
+        m_charCollision->m_colli->SetRotation(m_rotation);
+        m_charCollision->m_colli->SetSize(m_params.xLength, m_params.yLength, m_params.zLength, -2);
     }
 }
 

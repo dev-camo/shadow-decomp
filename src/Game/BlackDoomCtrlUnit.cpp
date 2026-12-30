@@ -135,8 +135,8 @@ BlackDoomCtrlUnit_AttackCallback::BlackDoomCtrlUnit_AttackCallback(BlackDoomVarP
 
     SharedList<CharaColliBase>::Iterator it;
     int index;
-    for (it = m_blackDoomParam->m_charaColli->m_probes.Begin(), index = 0;
-         it != m_blackDoomParam->m_charaColli->m_probes.End(); it++, index++) {
+    for (it = m_blackDoomParam->m_charaColli->m_collis.Begin(), index = 0;
+         it != m_blackDoomParam->m_charaColli->m_collis.End(); it++, index++) {
         if (index == 0) {
             boost::weak_ptr<CharaColliAttack> attackWeak =
                 CharaColliManagerSingleton::Instance()->GetAttack(*it);
@@ -439,8 +439,8 @@ BlackDoomCtrlUnit_Disk::~BlackDoomCtrlUnit_Disk() {
         effect->RequestStop();
         effect.reset();
     }
-    if (m_probe) {
-        m_probe.reset();
+    if (m_colli) {
+        m_colli.reset();
     }
 }
 
@@ -449,8 +449,8 @@ BlackDoomCtrlUnit_Disk::~BlackDoomCtrlUnit_Disk() {
  * origin. Otherwise it moves the disk and, when the path hits the ground, plays the landing effect
  * and sound (behaviour from the body). */
 bool BlackDoomCtrlUnit_Disk::Update(float arg) {
-    if (m_probe) {
-        m_probe.reset();
+    if (m_colli) {
+        m_colli.reset();
         return true;
     }
     if (m_landed) {
@@ -499,11 +499,11 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
     if (player.Length() < m_radius && std::fabs(player.x) < 10.0f) {
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
         AudioManager::Instance()->Play(SE_ZG052_FIREBALL3, &m_position, 0, SE_OPTION_POSITION);
-        m_probe = manager->CreateSphere(m_blackDoomParam->m_playerPosition, 10.0f, 0,
+        m_colli = manager->CreateSphere(m_blackDoomParam->m_playerPosition, 10.0f, 0,
                                         CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
-        if (m_probe) {
-            m_probe->SetWantsHitInfo(true);
-            boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
+        if (m_colli) {
+            m_colli->SetWantsHitInfo(true);
+            boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_colli));
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             if (attack) {
                 attack->m_damage = 1.0f;
@@ -563,12 +563,12 @@ BlackDoomCtrlUnit_Meteor::BlackDoomCtrlUnit_Meteor(BlackDoomVarParam *param,
     }
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    m_probe =
+    m_colli =
         manager->CreateSphere(m_position, 8.0f, 0, CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
-    if (m_probe) {
-        m_probe->SetWantsHitInfo(true);
-        m_probe->SetPosition(m_position);
-        boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
+    if (m_colli) {
+        m_colli->SetWantsHitInfo(true);
+        m_colli->SetPosition(m_position);
+        boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_colli));
         boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
         if (attack) {
             attack->m_damage = 1.0f;
@@ -606,8 +606,8 @@ BlackDoomCtrlUnit_Meteor::~BlackDoomCtrlUnit_Meteor() {
         effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
     }
     AudioManager::Instance()->Play(SE_ZG054_AEROLITE2, &m_position, 0, SE_OPTION_POSITION);
-    if (m_probe) {
-        m_probe.reset();
+    if (m_colli) {
+        m_colli.reset();
     }
     if (m_target) {
         m_target.reset();
@@ -638,8 +638,8 @@ bool BlackDoomCtrlUnit_Meteor::Update(float arg) {
     }
     AudioManager::Instance()->Play(SE_ZG053_AEROLITE1_LP, &m_position, this,
                                    SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
-    if (m_probe) {
-        m_probe->SetPosition(m_position);
+    if (m_colli) {
+        m_colli->SetPosition(m_position);
     }
     if (m_target) {
         m_target->SetPosition(m_position);
@@ -702,8 +702,8 @@ BlackDoomCtrlUnit_Boomerang::~BlackDoomCtrlUnit_Boomerang() {
         effect->SetBasePosition(m_lastPosition);
         effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
     }
-    if (m_probe) {
-        m_probe.reset();
+    if (m_colli) {
+        m_colli.reset();
     }
 }
 
@@ -718,8 +718,8 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
         AudioManager::Instance()->Play(SE_ZG058_BOOMERANG4, &m_position, 0, SE_OPTION_POSITION);
         return true;
     }
-    if (m_probe) {
-        m_probe.reset();
+    if (m_colli) {
+        m_colli.reset();
         return true;
     }
 
@@ -760,11 +760,11 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
     if (offset.Length() < m_radius && std::fabs(offset.y) < 10.0f) {
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
         AudioManager::Instance()->Play(SE_ZG058_BOOMERANG4, &m_position, 0, SE_OPTION_POSITION);
-        m_probe = manager->CreateSphere(m_blackDoomParam->m_playerPosition, 10.0f, 0,
+        m_colli = manager->CreateSphere(m_blackDoomParam->m_playerPosition, 10.0f, 0,
                                         CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
-        if (m_probe) {
-            m_probe->SetWantsHitInfo(true);
-            boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
+        if (m_colli) {
+            m_colli->SetWantsHitInfo(true);
+            boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_colli));
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             if (attack) {
                 attack->m_damage = 1.0f;

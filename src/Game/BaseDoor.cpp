@@ -44,11 +44,11 @@ SetBaseDoor::SetBaseDoor(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     {
         Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
         Vector3 size(m_params.width, m_params.height, m_params.depth);
-        boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateBox(
+        boost::shared_ptr<CharaColliBase> colli = CharaColliManagerSingleton::Instance()->CreateBox(
             m_charInfo, size, 0x40000, CULLING_GROUP_TRIGGER, 0, center, g_zeroRotation,
             ROTATE_ORDER_XYZ);
 
-        m_charCollision = CreateGadgetCharCollision(probe);
+        m_charCollision = CreateGadgetCharCollision(colli);
         m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&SetBaseDoor::OnCollision, this, _1));
     }
@@ -207,8 +207,8 @@ void SetBaseDoor::ResetFromOwner(SetAdapter *owner) {
     if (m_charCollision.get() != 0) {
         Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
 
-        m_charCollision->m_probe->SetRangeCenter(&center, -2);
-        m_charCollision->m_probe->SetSize(m_params.width, m_params.height, m_params.depth, -2);
+        m_charCollision->m_colli->SetRangeCenter(&center, -2);
+        m_charCollision->m_colli->SetSize(m_params.width, m_params.height, m_params.depth, -2);
         m_charCollision->DrawDebug();
     }
 }

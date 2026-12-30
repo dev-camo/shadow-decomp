@@ -71,9 +71,9 @@ StoneStatue::StoneStatue(Task *parent, SetAdapter *owner)
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
     {
-        boost::weak_ptr<CharaColliBase> probe(m_model->GetCollision(0));
+        boost::weak_ptr<CharaColliBase> colli(m_model->GetCollision(0));
 
-        m_attack = CharaColliManagerSingleton::Instance()->CreateAttack(probe.lock());
+        m_attack = CharaColliManagerSingleton::Instance()->CreateAttack(colli.lock());
 
         boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 

@@ -64,19 +64,19 @@ ArkLaser::ArkLaser(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_s
 
     Angle3 rotation(ToRadians(90.0f), 0.0f, 0.0f);
 
-    m_probe = CharaColliManagerSingleton::Instance()->CreateCylinder(
+    m_colli = CharaColliManagerSingleton::Instance()->CreateCylinder(
         m_charInfo, 0.5f * m_params.length, s_radius, 0x140000, CULLING_GROUP_GADGET, 0,
         g_zeroVector, rotation, ROTATE_ORDER_XYZ);
 
     {
         boost::shared_ptr<CharaColliAttack> attack =
-            CharaColliManagerSingleton::Instance()->CreateAttack(m_probe).lock();
+            CharaColliManagerSingleton::Instance()->CreateAttack(m_colli).lock();
 
         attack->SetAttack(ATTACK_LEVEL_4, 1.0f, ATTACK_KIND_LASER,
                           AttackCallback(boost::bind(&ArkLaser::OnHitBefore, this, _1)),
                           AttackCallback(boost::bind(&ArkLaser::OnHitAfter, this, _1)));
         attack->m_attackEnabled = false;
-        m_probe->Disable(-1);
+        m_colli->Disable(-1);
     }
 
     SetState(STATE_CHARGE);
@@ -150,9 +150,9 @@ void ArkLaser::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     SetState(STATE_RESET);
     UpdateModelMatrix();
-    m_probe->SetSize(s_radius, 0.0f, 0.5f * m_params.length, -2);
+    m_colli->SetSize(s_radius, 0.0f, 0.5f * m_params.length, -2);
     m_model->UpdateMotion();
-    m_probe->DrawDebug();
+    m_colli->DrawDebug();
 }
 
 void ArkLaser::CopyFromOwner(SetAdapter *owner) {
@@ -172,10 +172,10 @@ void ArkLaser::SetState(State state) {
     switch (m_state) {
     case STATE_SHOT: {
         boost::shared_ptr<CharaColliAttack> attack =
-            CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock();
+            CharaColliManagerSingleton::Instance()->GetAttack(m_colli).lock();
 
         attack->m_attackEnabled = false;
-        m_probe->Disable(-1);
+        m_colli->Disable(-1);
         m_sound.Stop();
         break;
     }
@@ -192,10 +192,10 @@ void ArkLaser::SetState(State state) {
         break;
     case STATE_SHOT: {
         boost::shared_ptr<CharaColliAttack> attack =
-            CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock();
+            CharaColliManagerSingleton::Instance()->GetAttack(m_colli).lock();
 
         attack->m_attackEnabled = true;
-        m_probe->Enable(-1);
+        m_colli->Enable(-1);
         m_sound = PlayLoopAt(SE_Z7056_ENERGYBEAM2_LP, &m_charInfo->m_position, this);
         break;
     }

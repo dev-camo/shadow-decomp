@@ -117,11 +117,11 @@ class HeavyDog0410CtrlUnit_Mine : public HeavyDog0410CtrlUnit, public AttackCall
     /* 0x2C */ Vector3 m_position;
     /* 0x38 */ Vector3 m_velocity;
     /* 0x44 */ Vector3 m_destination;
-    /* A character info of the mine's own, the owner of m_probe and m_target (names inferred
+    /* A character info of the mine's own, the owner of m_colli and m_target (names inferred
      * from the factories' parameters). */
     /* 0x50 */ boost::shared_ptr<BossCharInfo> m_charInfo;
     /* 0x58 */ boost::shared_ptr<Target> m_target;
-    /* 0x60 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x60 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
 
   private:
     /* Copying is disabled in this reconstructed interface because the copy contract is

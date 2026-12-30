@@ -26,7 +26,7 @@ using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* The radius of the probe sphere (name inferred). */
-static const float s_probeRadius = MetersToUnits(2.0f);
+static const float s_colliRadius = MetersToUnits(2.0f);
 
 const char *BombServer::s_name = "BombServer";
 
@@ -59,7 +59,7 @@ void BombServer::UpdateBody(float dt) {
     case STATE_WAIT_CLEAR: {
         /* Set to false when a character info in the probe sphere blocks the round (inferred). */
         bool clear = true;
-        CollisionResultList *hits = m_probe->GetHits();
+        CollisionResultList *hits = m_colli->GetHits();
 
         if (hits != 0) {
             for (CollisionResultIterator iterator(hits->Begin()); iterator != hits->End();
@@ -88,7 +88,7 @@ void BombServer::UpdateBody(float dt) {
         if (clear) {
             m_timer -= dt;
             if (m_timer < 0.0f) {
-                m_probe->SetRangeFlags(0x10302, -1);
+                m_colli->SetRangeFlags(0x10302, -1);
                 m_particleCtrl->Play(1);
                 AudioManager::Instance()->Play(SE_Z6079_WARPUNIT, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
@@ -102,7 +102,7 @@ void BombServer::UpdateBody(float dt) {
     case STATE_WAIT_SPAWN:
         m_timer -= dt;
         if (m_timer < 0.0f) {
-            m_probe->Disable(-1);
+            m_colli->Disable(-1);
             if (m_params.type == TYPE_BOMB) {
                 Bomb::Bomb::Create(&m_charInfo->m_position, &m_charInfo->m_rotation,
                                    m_owner->GetRangeWithMargin(),
@@ -177,10 +177,10 @@ void BombServer::SetupModel() {
 
     m_particleCtrl->PlayExternal(2);
 
-    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
-        m_charInfo, s_probeRadius, 0x50100, CULLING_GROUP_8, 0, g_zeroVector);
+    m_colli = CharaColliManagerSingleton::Instance()->CreateSphere(
+        m_charInfo, s_colliRadius, 0x50100, CULLING_GROUP_8, 0, g_zeroVector);
     if (m_state != STATE_WAIT_CLEAR) {
-        m_probe->Disable(-1);
+        m_colli->Disable(-1);
     }
 }
 
@@ -198,8 +198,8 @@ void BombServer::OnCommand(CharCommand &command) {
     case CharCommand::TYPE_USE:
         if (m_state == STATE_IDLE || m_state == STATE_COOLDOWN) {
             m_state = STATE_WAIT_CLEAR;
-            m_probe->Enable(-1);
-            m_probe->SetRangeFlags(0x50100, -1);
+            m_colli->Enable(-1);
+            m_colli->SetRangeFlags(0x50100, -1);
             m_timer = 4.0f;
         }
         break;

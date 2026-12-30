@@ -19,7 +19,7 @@ namespace Parts {
 /* Boss::Diablon::Parts::Barrier (class name from RTTI, with PartsBase as its only base): a part
  * that CreateBarrier creates around the matrix source it is given. Each Update tracks the
  * translation of *m_matrixSrc shifted up by s_yOffset, drives the barrier state machine from
- * m_diablon->m_flags FLAG_BARRIER_REQUESTED (enabling/disabling m_probe and FLAG_BARRIER_ACTIVE,
+ * m_diablon->m_flags FLAG_BARRIER_REQUESTED (enabling/disabling m_colli and FLAG_BARRIER_ACTIVE,
  * and growing m_scale from 0.01f to 1.0f over 0.5 seconds), updates the sphere probe while
  * FLAG_BARRIER_ACTIVE is set, and updates the hit effect timer. Behaviour inferred; method and
  * member names are inferred unless they are placeholders, and so are the parameters' pointer,
@@ -41,7 +41,7 @@ class Barrier : public PartsBase {
      * m_effectTimer, m_state (STATE_DISABLE) and m_scale. In matching builds CreateCollision runs
      * before the constructor sets m_scale and before the first Update populates m_position, so
      * UpdateCollision passes uninitialised m_position and m_scale; the first Update disables
-     * m_probe in STATE_DISABLE without calling UpdateCollision, leaving those probe values in
+     * m_colli in STATE_DISABLE without calling UpdateCollision, leaving those probe values in
      * place until activation (STATE_ENABLE sets FLAG_BARRIER_ACTIVE and Update then calls
      * UpdateCollision with the live m_position and m_scale). Portable builds zero m_position and
      * m_scale before CreateCollision. Precondition: matrix must remain live for the lifetime of
@@ -52,20 +52,20 @@ class Barrier : public PartsBase {
      * read m_matrix after this Barrier's storage is destroyed). */
     virtual ~Barrier();
     /* Updates m_position from *m_matrixSrc plus s_yOffset on Y, advances m_state:
-     * - STATE_DISABLE: clears FLAG_BARRIER_ACTIVE, disables m_probe (Disable(-1)), sets m_scale to
+     * - STATE_DISABLE: clears FLAG_BARRIER_ACTIVE, disables m_colli (Disable(-1)), sets m_scale to
      *   0.0f and increments m_state to STATE_IDLE.
      * - STATE_IDLE: when FLAG_BARRIER_REQUESTED is set, enters STATE_DELAY and loads m_delayTimer
      *   from m_diablon->m_params->barrierDelay.
      * - STATE_DELAY: counts m_delayTimer down by dt and increments m_state to STATE_ENABLE when
      *   m_delayTimer <= 0.0f.
-     * - STATE_ENABLE: sets FLAG_BARRIER_ACTIVE, enables m_probe (Enable(-1)), sets m_scale to 0.01f
+     * - STATE_ENABLE: sets FLAG_BARRIER_ACTIVE, enables m_colli (Enable(-1)), sets m_scale to 0.01f
      *   and increments m_state to STATE_GROWING.
      * - STATE_GROWING: adds dt / 0.5f to m_scale; when m_scale >= 1.0f, clamps it to 1.0f and
      *   increments m_state to STATE_ACTIVE; falls through to STATE_ACTIVE.
      * - STATE_ACTIVE: when FLAG_BARRIER_REQUESTED is clear, resets m_state to STATE_DISABLE.
      * Then calls UpdateCollision when FLAG_BARRIER_ACTIVE is set, and finally UpdateEffect(dt).
      * Preconditions: m_matrixSrc, m_diablon, m_diablon->m_params (in STATE_IDLE when
-     * FLAG_BARRIER_REQUESTED is set) and m_probe (in STATE_DISABLE and STATE_ENABLE) must be
+     * FLAG_BARRIER_REQUESTED is set) and m_colli (in STATE_DISABLE and STATE_ENABLE) must be
      * non-null. */
     virtual void Update(float dt);
 
@@ -81,21 +81,21 @@ class Barrier : public PartsBase {
      * clears the matrix source when m_effectTimer expires; ~Barrier only deactivates the
      * effect). */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Resets m_probe when it is not null. */
+    /* Resets m_colli when it is not null. */
     void DestroyCollision();
-    /* Replaces any existing m_probe via DestroyCollision, creates a sphere probe with radius
+    /* Replaces any existing m_colli via DestroyCollision, creates a sphere probe with radius
      * s_baseRadius for m_diablon (CreateSphere with 0x202, CULLING_GROUP_BOSS and 0; passes an
      * uninitialised local Vector3 in matching builds and a zeroed Vector3 in portable builds), sets
-     * the probe's byte at 0x2C (m_probe is dereferenced without a null test, so CreateSphere must
+     * the probe's byte at 0x2C (m_colli is dereferenced without a null test, so CreateSphere must
      * succeed), registers an attack object via CreateAttack in m_attack, binds a raw `this` Barrier
      * pointer into OnDamage at defense level 1 when m_attack locks (so the callback may only run
      * while this Barrier is alive), and calls UpdateCollision. On the constructor path in matching
      * builds, UpdateCollision runs before m_scale is set and before the first Update populates
-     * m_position; the first Update disables m_probe in STATE_DISABLE without updating its
+     * m_position; the first Update disables m_colli in STATE_DISABLE without updating its
      * transform, so the probe gets its first valid transform on activation (STATE_ENABLE sets
      * FLAG_BARRIER_ACTIVE and Update then calls UpdateCollision). */
     void CreateCollision();
-    /* When m_probe is not null, moves it to m_position and sets its size to m_scale * s_baseRadius
+    /* When m_colli is not null, moves it to m_position and sets its size to m_scale * s_baseRadius
      * (with 0.0f, 0.0f and -2). */
     void UpdateCollision();
     /* Sets m_matrix to translation m_position, rotates it by the pitch and yaw from
@@ -111,7 +111,7 @@ class Barrier : public PartsBase {
     /* 0x34 */ Matrix34 m_matrix;
     /* 0x64 */ Vector3 m_hitDir;
     /* 0x70 */ float m_effectTimer;
-    /* 0x74 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x74 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0x7C */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
     /* 0x84 */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect;
     /* 0x8C */ float m_scale;

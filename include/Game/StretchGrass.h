@@ -108,7 +108,7 @@ class SetStretchGrass : public Gadget {
     /* 0x80 */ RpDMorphAnimation *m_animation; /* JG0404STRETCH.DMA, handed to m_clump's atomics */
     /* 0x84 */ float m_drawStretch; /* the stretch the draw callback uses as morph weight */
     /* 0x88 */ StretchGrassState *m_drawState; /* &m_state */
-    /* 0x8C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x8C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0x94 */ boost::shared_ptr<Target> m_target;
     /* 0x9C */ boost::shared_ptr<Render> m_layer;
     /* The point and the angles the character is carried at: 5 beyond the tip, facing back. */

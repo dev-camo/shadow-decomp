@@ -75,7 +75,7 @@ class Monster : public Gadget {
     /* 0x30 */ boost::shared_ptr<MonsterCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ MonsterParams m_params;
-    /* 0x50 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x50 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0x58 */ boost::shared_ptr<SonicteamUSA::System::PathCtrl> m_path;
     /* 0x60 */ State m_state;
     /* UpdateBody compares the character's distance along the monster's negative z axis, less the

@@ -299,11 +299,11 @@ HealingBlast::HealingBlast(Task *parent, const boost::weak_ptr<CharInfo> &owner,
         break;
     }
 
-    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateSphere(
+    boost::shared_ptr<CharaColliBase> colli = CharaColliManagerSingleton::Instance()->CreateSphere(
         m_charInfo->m_position, radius, 0x40000, CULLING_GROUP_PLAYER_ATTACK, 0, g_noOwner,
         g_zeroVector);
 
-    m_charCollision = CreateGadgetCharCollision(probe);
+    m_charCollision = CreateGadgetCharCollision(colli);
     m_charCollision->m_collisionCallback =
         GadgetColliDetectCallback(boost::bind(&HealingBlast::OnCollision, this, _1));
 

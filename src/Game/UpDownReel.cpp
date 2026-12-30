@@ -77,10 +77,10 @@ UpDownReel::UpDownReel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     m_models[1]->CreateModel(1, 0);
     m_state = STATE_WAITING;
 
-    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateSphere(
+    boost::shared_ptr<CharaColliBase> colli = CharaColliManagerSingleton::Instance()->CreateSphere(
         m_charInfo->m_position, 12.0f, 0x40000, CULLING_GROUP_TRIGGER, 0, g_noOwner, g_zeroVector);
 
-    m_charCollision = CreateGadgetCharCollision(probe);
+    m_charCollision = CreateGadgetCharCollision(colli);
     m_charCollision->m_collisionCallback =
         GadgetColliDetectCallback(boost::bind(&UpDownReel::OnCollision, this, _1));
     m_line = boost::shared_ptr<Line>(new Line);
@@ -293,9 +293,9 @@ void UpDownReel::UpdateModelMatrix() {
         m_models[1]->SetMatrix(&matrix);
 
         if (m_charCollision.get() != 0) {
-            Vector3 probePosition(0.0f, -8.0f, 0.0f);
-            probePosition = matrix * probePosition;
-            m_charCollision->m_probe->SetPosition(probePosition);
+            Vector3 colliPosition(0.0f, -8.0f, 0.0f);
+            colliPosition = matrix * colliPosition;
+            m_charCollision->m_colli->SetPosition(colliPosition);
         }
 
         Vector3 right(10.0f, -14.0f, 0.0f);

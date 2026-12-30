@@ -38,7 +38,7 @@ void SetSeOneShot::UpdateBody(float dt) {
     }
 
     if (active) {
-        CollisionResultList *hits = m_probe->GetHits();
+        CollisionResultList *hits = m_colli->GetHits();
 
         if (hits != 0) {
             for (CollisionResultIterator iterator(hits->Begin()); iterator != hits->End();
@@ -77,9 +77,9 @@ void SetSeOneShot::ResetFromOwner(SetAdapter *owner) {
     if (m_params.rangeType != previous.rangeType) {
         CreateCollision();
     } else {
-        m_probe->SetSize(m_params.colliParam0, m_params.colliParam1, m_params.colliParam2, -2);
+        m_colli->SetSize(m_params.colliParam0, m_params.colliParam1, m_params.colliParam2, -2);
     }
-    m_probe->DrawDebug();
+    m_colli->DrawDebug();
 }
 
 void SetSeOneShot::ReadOwner(SetAdapter *owner) {
@@ -91,34 +91,34 @@ void SetSeOneShot::ReadOwner(SetAdapter *owner) {
 }
 
 void SetSeOneShot::CreateCollision() {
-    m_probe.reset();
+    m_colli.reset();
 
     switch (m_params.rangeType) {
     case RANGE_SPHERE:
-        m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
+        m_colli = CharaColliManagerSingleton::Instance()->CreateSphere(
             m_charInfo, m_params.colliParam0, 0x50100, CULLING_GROUP_SOUND, 0, g_zeroVector);
         break;
     case RANGE_BOX: {
         /* Named: the original builds the half extents before the weak pointer argument. */
         Vector3 halfExtents(m_params.colliParam0, m_params.colliParam1, m_params.colliParam2);
 
-        m_probe = CharaColliManagerSingleton::Instance()->CreateBox(
+        m_colli = CharaColliManagerSingleton::Instance()->CreateBox(
             m_charInfo, halfExtents, 0x50100, CULLING_GROUP_SOUND, 0, g_zeroVector, g_zeroRotation,
             ROTATE_ORDER_XYZ);
         break;
     }
     case RANGE_CAPSULE:
-        m_probe = CharaColliManagerSingleton::Instance()->CreateCapsule(
+        m_colli = CharaColliManagerSingleton::Instance()->CreateCapsule(
             m_charInfo, m_params.colliParam2, m_params.colliParam0, 0x50100, CULLING_GROUP_SOUND, 0,
             g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
     case RANGE_CYLINDER:
-        m_probe = CharaColliManagerSingleton::Instance()->CreateCylinder(
+        m_colli = CharaColliManagerSingleton::Instance()->CreateCylinder(
             m_charInfo, m_params.colliParam2, m_params.colliParam0, 0x50100, CULLING_GROUP_SOUND, 0,
             g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
     default:
-        m_probe.reset();
+        m_colli.reset();
         break;
     }
 }

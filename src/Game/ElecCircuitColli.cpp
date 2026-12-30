@@ -43,7 +43,7 @@ static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     if (hit.get() != 0 && context != 0) {
         if (!IsPlayerInElectricCircuit(hit)) {
-            context->m_owner->m_charCollision->m_probe->SetRangeFlags(0x202, -1);
+            context->m_owner->m_charCollision->m_colli->SetRangeFlags(0x202, -1);
         }
     }
 }
@@ -53,10 +53,10 @@ ElecCircuitColli::ElecCircuitColli(Task *parent, SetAdapter *owner) : Gadget(par
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ELEC_CIRCUIT_COLLI, CharInfo::CATEGORY_GADGET,
                                       "ElecCircuitColli");
 
-    boost::shared_ptr<CharaColliBase> probe = CharaColliManagerSingleton::Instance()->CreateBox(
+    boost::shared_ptr<CharaColliBase> colli = CharaColliManagerSingleton::Instance()->CreateBox(
         m_charInfo, s_boxHalfExtents, 0x40000, CULLING_GROUP_TRIGGER, 0, g_zeroVector,
         g_zeroRotation, ROTATE_ORDER_XYZ);
-    m_charCollision = CreateGadgetCharCollision(probe);
+    m_charCollision = CreateGadgetCharCollision(colli);
 
     m_charCollision->m_collisionCallback =
         GadgetColliDetectCallback(boost::bind(&ElecCircuitColli::OnCollision, this, _1));
@@ -101,7 +101,7 @@ void ElecCircuitColli::OnCollision(ColliDetectArgs &args) {
 }
 
 void ElecCircuitColli::OnCollisionEnd(ColliDetectArgs &args) {
-    m_charCollision->m_probe->SetRangeFlags(0x40000, -1);
+    m_charCollision->m_colli->SetRangeFlags(0x40000, -1);
 }
 
 void ElecCircuitColli::Initialize() {}

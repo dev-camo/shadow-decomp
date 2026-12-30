@@ -427,8 +427,8 @@ DevilDoomCtrlUnit_Bit::~DevilDoomCtrlUnit_Bit() {
         effect->RequestStop();
     }
     m_laserStopped = 1;
-    if (m_probe) {
-        m_probe.reset();
+    if (m_colli) {
+        m_colli.reset();
     }
     if (m_target) {
         m_target.reset();
@@ -659,8 +659,8 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
     m_matrix = m_matrix * rotation;
     place->m_blend = blend;
     m_laserStart = GetTranslation(&m_matrix);
-    if (m_probe) {
-        m_probe->SetPosition(GetTranslation(&m_matrix));
+    if (m_colli) {
+        m_colli->SetPosition(GetTranslation(&m_matrix));
     }
     if (m_target) {
         m_target->SetPosition(GetTranslation(&m_matrix));
@@ -696,12 +696,12 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
     }
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    m_probe = manager->CreateSphere(GetTranslation(&m_matrix), 15.0f, 0x80, CULLING_GROUP_BOSS, 0,
+    m_colli = manager->CreateSphere(GetTranslation(&m_matrix), 15.0f, 0x80, CULLING_GROUP_BOSS, 0,
                                     g_noOwner, g_zeroVector);
-    if (m_probe) {
-        m_probe->SetWantsHitInfo(true);
+    if (m_colli) {
+        m_colli->SetWantsHitInfo(true);
 
-        boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
+        boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_colli));
         boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
         if (attack) {
             attack->m_attackEnabled = false;
@@ -793,8 +793,8 @@ void DevilDoomCtrlUnit_Bit::Break() {
         effect->Deactivate();
     }
     m_laserStopped = 1;
-    if (m_probe) {
-        m_probe.reset();
+    if (m_colli) {
+        m_colli.reset();
     }
     if (m_target) {
         m_target.reset();
@@ -822,8 +822,8 @@ void DevilDoomCtrlUnit_Bit::Remove() {
         effect->RequestStop();
     }
     m_laserStopped = 1;
-    if (m_probe) {
-        m_probe.reset();
+    if (m_colli) {
+        m_colli.reset();
     }
     if (m_target) {
         m_target.reset();
@@ -869,8 +869,8 @@ DevilDoomCtrlUnit_BitLaser::~DevilDoomCtrlUnit_BitLaser() {
     if (effect) {
         effect->RequestStop();
     }
-    if (m_probe) {
-        m_probe.reset();
+    if (m_colli) {
+        m_colli.reset();
     }
 }
 
@@ -900,13 +900,13 @@ void DevilDoomCtrlUnit_BitLaser::Init() {
     }
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    m_probe = manager->CreateCapsule(m_start, 0.5f * m_length, m_width, g_zeroRotation,
+    m_colli = manager->CreateCapsule(m_start, 0.5f * m_length, m_width, g_zeroRotation,
                                      ROTATE_ORDER_XYZ, 0, CULLING_GROUP_BOSS, 0, g_noOwner,
                                      g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
-    if (m_probe) {
-        m_probe->SetWantsHitInfo(true);
+    if (m_colli) {
+        m_colli->SetWantsHitInfo(true);
 
-        boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
+        boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_colli));
         boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
         if (attack) {
             attack->m_damage = 1.0f;
@@ -1004,9 +1004,9 @@ bool DevilDoomCtrlUnit_BitLaser::Update(float arg) {
     Angle3 angles;
     GetRotXYZ(&angles, &m_matrix);
     /* The original does not test the probe here; Init must have created it. */
-    m_probe->SetPosition(position);
-    m_probe->SetRotation(angles);
-    m_probe->SetSize(m_width, 0.0f, 0.5f * length, -2);
+    m_colli->SetPosition(position);
+    m_colli->SetRotation(angles);
+    m_colli->SetSize(m_width, 0.0f, 0.5f * length, -2);
     if (m_startSource != 0) {
         m_soundPosition = position;
         m_soundPosition.y = 0.0f;

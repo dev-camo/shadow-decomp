@@ -69,7 +69,7 @@ LightColli::~LightColli() {
  * - SWITCH_ON: takes the character out of every SWITCH_ON gadget, then does the same as AREA;
  * - SWITCH_OFF: takes the character out of every SWITCH_ON gadget. */
 void LightColli::UpdateBody(float) {
-    CollisionResultList *hits = m_charCollision->m_probe->GetHits();
+    CollisionResultList *hits = m_charCollision->m_colli->GetHits();
     CollisionResultIterator iterator;
     boost::weak_ptr<CharaColliBase> target;
     boost::weak_ptr<CharInfo> ownerRef;
@@ -119,13 +119,13 @@ void LightColli::ResetFromOwner(SetAdapter *owner) {
             CreateCollision();
         }
 
-        m_charCollision->m_probe->SetSize(m_params.scaleX, m_params.scaleY, m_params.scaleZ, -2);
+        m_charCollision->m_colli->SetSize(m_params.scaleX, m_params.scaleY, m_params.scaleZ, -2);
     }
 }
 
 void LightColli::UpdateDebug(float) {
     if (m_charCollision.get() != 0) {
-        m_charCollision->m_probe->SetDebugColor(s_debugColor);
+        m_charCollision->m_colli->SetDebugColor(s_debugColor);
         m_charCollision->DrawDebug();
     }
 }
@@ -189,26 +189,26 @@ void LightColli::CreateCollision() {
     switch (m_params.shape) {
     case SHAPE_BOX: {
         Vector3 halfExtents(m_params.scaleX, m_params.scaleY, m_params.scaleZ);
-        boost::shared_ptr<CharaColliBase> probe =
+        boost::shared_ptr<CharaColliBase> colli =
             manager->CreateBox(m_charInfo, halfExtents, 0x40000, CULLING_GROUP_TRIGGER, 0,
                                g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
 
-        m_charCollision = CreateGadgetCharCollision(probe);
+        m_charCollision = CreateGadgetCharCollision(colli);
         break;
     }
     case SHAPE_SPHERE: {
-        boost::shared_ptr<CharaColliBase> probe = manager->CreateSphere(
+        boost::shared_ptr<CharaColliBase> colli = manager->CreateSphere(
             m_charInfo, m_params.scaleX, 0x40000, CULLING_GROUP_TRIGGER, 0, g_zeroVector);
 
-        m_charCollision = CreateGadgetCharCollision(probe);
+        m_charCollision = CreateGadgetCharCollision(colli);
         break;
     }
     case SHAPE_CYLINDER: {
-        boost::shared_ptr<CharaColliBase> probe = manager->CreateCylinder(
+        boost::shared_ptr<CharaColliBase> colli = manager->CreateCylinder(
             m_charInfo, m_params.scaleZ, m_params.scaleX, 0x40000, CULLING_GROUP_TRIGGER, 0,
             g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
 
-        m_charCollision = CreateGadgetCharCollision(probe);
+        m_charCollision = CreateGadgetCharCollision(colli);
         break;
     }
     }

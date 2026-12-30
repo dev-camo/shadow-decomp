@@ -71,20 +71,20 @@ EggLastMechFeverRing::EggLastMechFeverRing(Task *parent, const FeverRingState &p
                                 "EggLastMechFeverRing");
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&EggLastMechFeverRing::OnDraw, this, _1));
-    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
+    m_colli = CharaColliManagerSingleton::Instance()->CreateSphere(
         m_param.position, g_ringRadius, 0x40000, CULLING_GROUP_TRIGGER, 0, g_noOwner, g_zeroVector);
     m_flags.Set(FLAG_COLLECTABLE);
 }
 
 EggLastMechFeverRing::~EggLastMechFeverRing() {
-    if (m_probe.get() != 0) {
-        CharaColliManagerSingleton::Instance()->Release(&m_probe);
+    if (m_colli.get() != 0) {
+        CharaColliManagerSingleton::Instance()->Release(&m_colli);
     }
 }
 
 void EggLastMechFeverRing::Update(float dt) {
-    if (m_flags.Test(FLAG_COLLECTABLE) && m_probe.get() != 0) {
-        SonicteamUSA::System::Collision::CollisionResultList *hits = m_probe->GetHits();
+    if (m_flags.Test(FLAG_COLLECTABLE) && m_colli.get() != 0) {
+        SonicteamUSA::System::Collision::CollisionResultList *hits = m_colli->GetHits();
 
         if (hits != 0 && hits->Size() > 0) {
             ColliDetectArgs args;
@@ -144,8 +144,8 @@ void EggLastMechFeverRing::Update(float dt) {
 
     m_param.rotation.y += DegreesToRadians(dt * (g_ringTurnPerFrame * g_framesPerSecond));
 
-    if (m_probe.get() != 0) {
-        m_probe->SetPosition(m_param.position);
+    if (m_colli.get() != 0) {
+        m_colli->SetPosition(m_param.position);
     }
 }
 

@@ -166,7 +166,7 @@ class FootingMovable : public Gadget {
     void SetupParticleCtrl();
     /* The character info's command handler: a SetTransparentCommand with m_enable set passes
      * m_alpha to the model's SetOpacity and, for up to 16 ranges of the selected model entry's
-     * probe (when it still exists), keeps each GetRangeFlags word in m_probeFlags and stores it
+     * probe (when it still exists), keeps each GetRangeFlags word in m_rangeFlags and stores it
      * back with bit 0x100 set; with m_enable clear it calls the model's ResetOpacity and stores the
      * kept words back. Both need a model. Every command is marked as received. */
     void OnCommand(CharCommand &command);
@@ -227,7 +227,7 @@ class FootingMovable : public Gadget {
     /* 0xDC */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0xE4 */ Vector3 m_start;      /* the position ReadOwner read */
     /* 0xF0 */ s32 m_comId;          /* the owner's com id (SetAdapter::GetComId) */
-    /* 0xF4 */ int m_probeFlags[16]; /* the probe words that OnCommand keeps */
+    /* 0xF4 */ int m_rangeFlags[16]; /* the probe words that OnCommand keeps */
     /* 0x134 */ u16 m_moveSound;     /* the sound id that UpdateSound requests */
     /* 0x138 */ AudioLoopHandle m_sound;
     /* 0x154 */ Vector3 m_lastPosition; /* the position at the last sound update */

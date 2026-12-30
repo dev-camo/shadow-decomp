@@ -55,7 +55,7 @@ class Bomb : public PartsBase {
      *   less (Min; a NaN radius is replaced too). The state does not change.
      * - STATE_STOP: StopEffect, then enters STATE_FINISHED.
      * - STATE_FINISHED: stores 1 in m_finished and returns, in every update in this state.
-     * Then, in every state but STATE_FINISHED, UpdateMatrix and UpdateProbe. */
+     * Then, in every state but STATE_FINISHED, UpdateMatrix and UpdateColli. */
     virtual void Update(float dt);
     /* TYPE_BOMB_EXPLODE enters STATE_EXPLODE when m_state is less than STATE_EXPLODE; TYPE_BOMB_END
      * enters STATE_STOP when m_state is less than STATE_STOP. Other kinds are ignored. The next
@@ -70,9 +70,9 @@ class Bomb : public PartsBase {
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* When the probe pointer is not null, moves the probe to m_position and passes m_radius to its
      * SetSize (with 0, 0 and -2). */
-    void UpdateProbe();
+    void UpdateColli();
     /* Creates a probe sphere at the zero vector with a radius of 0 for the diablon (CreateSphere
-     * with 0x40000, CULLING_GROUP_ENEMY_ATTACK and 0) and stores it in m_probe; UpdateProbe moves
+     * with 0x40000, CULLING_GROUP_ENEMY_ATTACK and 0) and stores it in m_colli; UpdateColli moves
      * and sizes it later. When the probe pointer is not null, sets the probe's byte at 0x2C, asks
      * CreateAttack for its attack object and keeps it in m_attack; when that locks, makes it a
      * laser with the strength 4, the damage 1 and the callbacks OnHitBefore and OnHitAfter
@@ -98,7 +98,7 @@ class Bomb : public PartsBase {
     void StartEffect();
 
     /* 0x24 */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect;
-    /* 0x2C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x2C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0x34 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
     /* 0x3C */ AudioLoopHandle m_sound;
     /* 0x58 */ Matrix34 m_matrix;

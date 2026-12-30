@@ -86,7 +86,7 @@ struct RingElement {
     /* 0x30 */ RpClump *m_clump;      /* drawn while FLAG_GHOST is clear */
     /* 0x34 */ RpClump *m_ghostClump; /* drawn while FLAG_GHOST is set */
     /* 0x38 */ boost::shared_ptr<Target> m_target;
-    /* 0x40 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x40 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0x48 */ float m_suspendTime; /* the time left of the suspension */
     /* 0x4C */ BitSet32 m_flags;    /* Flag bits */
 };

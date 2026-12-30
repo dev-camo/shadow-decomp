@@ -181,7 +181,7 @@ SetStretchGrass::SetStretchGrass(Task *parent, SetAdapter *owner)
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&SetStretchGrass::OnCommand, this, _1));
 
-    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
+    m_colli = CharaColliManagerSingleton::Instance()->CreateSphere(
         m_charInfo, 10.0f, 0x40000, CULLING_GROUP_TRIGGER, 0, g_zeroVector);
 
     m_layer =
@@ -208,8 +208,8 @@ SetStretchGrass::SetStretchGrass(Task *parent, SetAdapter *owner)
 
 SetStretchGrass::~SetStretchGrass() {
     Target::Release(m_target);
-    if (m_probe.get() != 0) {
-        CharaColliManagerSingleton::Instance()->Release(&m_probe);
+    if (m_colli.get() != 0) {
+        CharaColliManagerSingleton::Instance()->Release(&m_colli);
     }
 }
 
@@ -290,8 +290,8 @@ void SetStretchGrass::UpdateBody(float dt) {
         m_launchAngles.y += s_halfTurn;
     }
 
-    if (m_probe.get() != 0) {
-        CollisionResultList *hits = m_probe->GetHits();
+    if (m_colli.get() != 0) {
+        CollisionResultList *hits = m_colli->GetHits();
 
         if (hits != 0 && hits->Size() > 0) {
             ColliDetectArgs args;
@@ -333,8 +333,8 @@ void SetStretchGrass::ResetFromOwner(SetAdapter *owner) {
     end = matrix * end;
     DrawDebugLine(Line(start, end), g_defaultDebugColor);
 
-    if (m_probe.get() != 0) {
-        m_probe->DrawDebug();
+    if (m_colli.get() != 0) {
+        m_colli->DrawDebug();
     }
 }
 

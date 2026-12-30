@@ -133,10 +133,10 @@ EggCannonBullet::EggCannonBullet(Task *parent, const Vector3 &start, const Vecto
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&EggCannonBullet::OnCollision, this, _1));
     {
-        boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe =
+        boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> colli =
             m_model->GetCollision("CannonBulletColli").lock();
-        if (probe) {
-            probe->SetRangeFlags(0x100100, -1);
+        if (colli) {
+            colli->SetRangeFlags(0x100100, -1);
         }
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
             m_model->CreateAttack("CannonBulletColli").lock();
@@ -211,14 +211,14 @@ void EggCannonBullet::Update(float dt) {
         return;
     }
 
-    boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe =
+    boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> colli =
         m_model->GetCollision("CannonBulletColli").lock();
-    if (probe) {
+    if (colli) {
         Sphere sphere(&m_charInfo->m_position, s_bulletRadius);
         Vector3 motion(m_charInfo->m_velocity);
         boost::shared_ptr<SonicteamUSA::System::Collision::CollisionResultList> hits(
             CollisionManagerSingleton::Instance()->FindHitsAlongMotion(
-                &sphere, &motion, COLLISION_QUERY_ALL, probe->GetGroup(), 0, 0, 0, false));
+                &sphere, &motion, COLLISION_QUERY_ALL, colli->GetGroup(), 0, 0, 0, false));
         if (hits) {
             for (CollisionResultIterator iterator = hits->Begin(); iterator != hits->End();
                  iterator++) {
@@ -227,7 +227,7 @@ void EggCannonBullet::Update(float dt) {
                 }
                 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> target =
                     (*iterator)->GetTarget().lock();
-                if (target && target == probe) {
+                if (target && target == colli) {
                     continue;
                 }
                 m_state = STATE_HIT;

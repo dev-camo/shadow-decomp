@@ -48,8 +48,8 @@ SetDoor::SetDoor(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 }
 
 SetDoor::~SetDoor() {
-    if (m_probe.get() != 0) {
-        CharaColliManagerSingleton::Instance()->Release(&m_probe);
+    if (m_colli.get() != 0) {
+        CharaColliManagerSingleton::Instance()->Release(&m_colli);
     }
 }
 
@@ -72,7 +72,7 @@ void SetDoor::Init() {
     Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
     Vector3 size(m_params.width, m_params.height, m_params.depth);
 
-    m_probe = CharaColliManagerSingleton::Instance()->CreateBox(m_charInfo, size, 0x40000,
+    m_colli = CharaColliManagerSingleton::Instance()->CreateBox(m_charInfo, size, 0x40000,
                                                                 CULLING_GROUP_TRIGGER, 0, center,
                                                                 g_zeroRotation, ROTATE_ORDER_XYZ);
     ReadOwner(m_owner);
@@ -181,12 +181,12 @@ void SetDoor::ResetFromOwner(SetAdapter *owner) {
         m_model->DrawDebug();
     }
 
-    if (m_probe.get() != 0) {
+    if (m_colli.get() != 0) {
         Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
 
-        m_probe->SetRangeCenter(&center, -2);
-        m_probe->SetSize(m_params.width, m_params.height, m_params.depth, -2);
-        m_probe->DrawDebug();
+        m_colli->SetRangeCenter(&center, -2);
+        m_colli->SetSize(m_params.width, m_params.height, m_params.depth, -2);
+        m_colli->DrawDebug();
     }
 }
 
@@ -210,8 +210,8 @@ void SetDoor::UpdateModelMatrix() {
 }
 
 bool SetDoor::IsTouched() {
-    if (m_probe.get() != 0) {
-        CollisionResultList *hits = m_probe->GetHits();
+    if (m_colli.get() != 0) {
+        CollisionResultList *hits = m_colli->GetHits();
 
         if (hits != 0 && hits->Size() > 0) {
             ColliDetectArgs args;
@@ -232,25 +232,25 @@ void SetDoor::OnCommand(CharCommand &command) {
             if (m_model.get() != 0) {
                 m_model->SetOpacity(transparent.m_alpha);
 
-                boost::shared_ptr<CharaColliBase> probe =
+                boost::shared_ptr<CharaColliBase> colli =
                     m_model->GetCollision(m_modelIndex).lock();
 
-                if (probe.get() != 0) {
-                    int flags = probe->GetRangeFlags(0);
+                if (colli.get() != 0) {
+                    int flags = colli->GetRangeFlags(0);
 
                     flags |= s_transparentFlag;
-                    probe->SetRangeFlags(flags, -1);
+                    colli->SetRangeFlags(flags, -1);
                 }
             }
         } else if (m_model.get() != 0) {
             m_model->ResetOpacity();
 
-            boost::shared_ptr<CharaColliBase> probe = m_model->GetCollision(m_modelIndex).lock();
+            boost::shared_ptr<CharaColliBase> colli = m_model->GetCollision(m_modelIndex).lock();
 
-            if (probe.get() != 0) {
-                int flags = probe->GetRangeFlags(0);
+            if (colli.get() != 0) {
+                int flags = colli->GetRangeFlags(0);
 
-                probe->SetRangeFlags(flags & ~s_transparentFlag, -1);
+                colli->SetRangeFlags(flags & ~s_transparentFlag, -1);
             }
         }
         break;
@@ -451,7 +451,7 @@ void SetMorphDoor::Init() {
     Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
     Vector3 size(m_params.width, m_params.height, m_params.depth);
 
-    m_probe = CharaColliManagerSingleton::Instance()->CreateBox(m_charInfo, size, 0x40000,
+    m_colli = CharaColliManagerSingleton::Instance()->CreateBox(m_charInfo, size, 0x40000,
                                                                 CULLING_GROUP_TRIGGER, 0, center,
                                                                 g_zeroRotation, ROTATE_ORDER_XYZ);
     ReadOwner(m_owner);

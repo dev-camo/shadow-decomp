@@ -56,22 +56,22 @@ bool BlackBull0412ModeCtrlUnit_START::Update(float arg) {
     return false;
 }
 
-/* Moves the probe of m_probeIndex to the boss-model point of that probe (the variables'
- * m_stageParams.chargeProbeOffset0 for probe 0, chargeProbeOffset1 for probe 1) in the frame of the
+/* Moves the probe of m_colliIndex to the boss-model point of that probe (the variables'
+ * m_stageParams.chargeColliOffset0 for probe 0, chargeColliOffset1 for probe 1) in the frame of the
  * callback's matrix, then switches to the other probe. */
 void BlackBull0412ModeCtrlUnit_ATK_CHARGE::OnMotionCallback(_stMtnCallbackParam &param) {
     Matrix34 matrix;
     MotionMatrixToMatrix34(&matrix, param.matrix);
-    if (m_probeIndex == 0) {
-        matrix.Translate(m_blackBull0412Param->m_stageParams.chargeProbeOffset0);
+    if (m_colliIndex == 0) {
+        matrix.Translate(m_blackBull0412Param->m_stageParams.chargeColliOffset0);
     } else {
-        matrix.Translate(m_blackBull0412Param->m_stageParams.chargeProbeOffset1);
+        matrix.Translate(m_blackBull0412Param->m_stageParams.chargeColliOffset1);
     }
     Vector3 position(GetTranslation(&matrix));
-    if (m_probes[m_probeIndex]) {
-        m_probes[m_probeIndex]->SetPosition(position);
+    if (m_collis[m_colliIndex]) {
+        m_collis[m_colliIndex]->SetPosition(position);
     }
-    m_probeIndex = 1 - m_probeIndex;
+    m_colliIndex = 1 - m_colliIndex;
 }
 
 /* Hit callback of the probes: stores the offset of the hit from the boss and the attack's m_damage
@@ -89,8 +89,8 @@ void BlackBull0412ModeCtrlUnit_ATK_CHARGE::OnHitBefore(AttackCallbackParam &para
 BlackBull0412ModeCtrlUnit_ATK_CHARGE::~BlackBull0412ModeCtrlUnit_ATK_CHARGE() {
     m_blackBull0412Param->m_targetLocked = 0;
     for (int i = 0; i < 2; i++) {
-        if (m_probes[i]) {
-            m_probes[i].reset();
+        if (m_collis[i]) {
+            m_collis[i].reset();
         }
     }
     stMtnSetNodeCallback(m_blackBull0412Param->m_motion, 0x139D, 0, 0);
@@ -128,14 +128,14 @@ bool BlackBull0412ModeCtrlUnit_ATK_CHARGE::Update(float arg) {
             m_state = STATE_ATTACK;
             CharaColliManager *manager = CharaColliManagerSingleton::Instance();
             for (int i = 0; i < 2; i++) {
-                m_probes[i] =
+                m_collis[i] =
                     manager->CreateSphere(m_blackBull0412Param->m_charInfo->m_position,
-                                          m_blackBull0412Param->m_stageParams.chargeProbeRadius, 0,
+                                          m_blackBull0412Param->m_stageParams.chargeColliRadius, 0,
                                           CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
-                if (m_probes[i]) {
-                    m_probes[i]->SetWantsHitInfo(true);
+                if (m_collis[i]) {
+                    m_collis[i]->SetWantsHitInfo(true);
                     boost::weak_ptr<CharaColliAttack> attackWeak(
-                        manager->CreateAttack(m_probes[i]));
+                        manager->CreateAttack(m_collis[i]));
                     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
                     if (attack) {
                         attack->m_damage = 1.0f;

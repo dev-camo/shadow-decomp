@@ -67,12 +67,12 @@ BAGunShip::BAGunShip(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     {
         Vector3 offset(0.0f, 0.0f, 0.0f);
         Angle3 rotation(ToRadians(90.0f), 0.0f, 0.0f);
-        boost::shared_ptr<CharaColliBase> probe =
+        boost::shared_ptr<CharaColliBase> colli =
             CharaColliManagerSingleton::Instance()->CreateCylinder(
                 m_charInfo, m_params.height, m_params.radius, 0x40100, CULLING_GROUP_TRIGGER, 0,
                 offset, rotation, ROTATE_ORDER_XYZ);
 
-        m_charCollision = CreateGadgetCharCollision(probe);
+        m_charCollision = CreateGadgetCharCollision(colli);
         m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&BAGunShip::OnHit, this, _1));
     }
@@ -287,7 +287,7 @@ void BAGunShip::ResetFromOwner(SetAdapter *owner) {
     }
 
     if (m_charCollision.get() != 0) {
-        m_charCollision->m_probe->SetSize(m_params.radius, 0.0f, m_params.height, -2);
+        m_charCollision->m_colli->SetSize(m_params.radius, 0.0f, m_params.height, -2);
         m_charCollision->DrawDebug();
     }
 }

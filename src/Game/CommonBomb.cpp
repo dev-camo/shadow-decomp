@@ -42,7 +42,7 @@ CHECK_SIZEOF(BombTypeData, 0xC);
 
 /* The blast types, by CommonBombType. The task's m_type indexes the table without a range check
  * (USA (GUPE8P) loads it at 0x801DDC5C in the constructor, 0x801DDB04 in Update and 0x801DD3A8 in
- * UpdateProbeSize). */
+ * UpdateColliSize). */
 BombTypeData s_types[COMMON_BOMB_TYPE_COUNT] = {
     {MetersToUnits(2.5f), 0.5f, COMMON_EFFECT_BOMB_SMALL},
     {MetersToUnits(5.0f), 0.5f, COMMON_EFFECT_BOMB},
@@ -59,40 +59,40 @@ class Bomb : public Task {
     /* Builds the task under parent with the name "CommonBomb", copies *position into m_position,
      * stores type and hitFlags, clears m_time, starts the type's effect at m_position with the zero
      * vector as its direction (LaunchEffectAtDirection; the effect is not kept), then calls
-     * CreateProbe with m_position, damage and a copy of owner. */
+     * CreateColli with m_position, damage and a copy of owner. */
     Bomb(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Vector3 *position,
          CommonBombType type, int hitFlags, float damage);
-    /* Calls ReleaseProbe before the members are destroyed. */
+    /* Calls ReleaseColli before the members are destroyed. */
     virtual ~Bomb();
     /* Adds dt to m_time and finishes the task when m_time is then greater than or equal to the
-     * type's duration; then, in either case, calls UpdateProbeSize. */
+     * type's duration; then, in either case, calls UpdateColliSize. */
     virtual void Update(float dt);
 
-    /* Releases the probe when m_probe is not null (through ReleaseProbe), creates a probe sphere at
+    /* Releases the probe when m_colli is not null (through ReleaseColli), creates a probe sphere at
      * the zero vector with a radius of 0 for owner (CreateSphere with 0x100000,
-     * CULLING_GROUP_EXPLOSION and 0; its center is the zero vector too) and stores it in m_probe,
+     * CULLING_GROUP_EXPLOSION and 0; its center is the zero vector too) and stores it in m_colli,
      * asks CreateAttack for its attack object and keeps it in m_attack. When that locks, makes it
      * an explosion with the strength 4, damage and the callbacks OnHitBefore and OnHitAfter
-     * (SetAttack). Then, in either case, moves the probe to *position and calls UpdateProbeSize.
+     * (SetAttack). Then, in either case, moves the probe to *position and calls UpdateColliSize.
      * The probe pointer is not tested for null before that move (USA (GUPE8P) 0x801DD93C): this
      * relies on CreateSphere returning a probe. */
-    void CreateProbe(const Vector3 *position, float damage, boost::weak_ptr<CharInfo> owner);
-    /* Resets m_probe when it is not null. */
-    void ReleaseProbe();
-    /* When m_probe is not null, passes m_time * radius / duration of the type to the probe's
+    void CreateColli(const Vector3 *position, float damage, boost::weak_ptr<CharInfo> owner);
+    /* Resets m_colli when it is not null. */
+    void ReleaseColli();
+    /* When m_colli is not null, passes m_time * radius / duration of the type to the probe's
      * SetSize (with 0, 0 and -2). The duration is not tested for zero (the division at USA (GUPE8P)
      * 0x801DD3E0); every entry of s_types has 0.5. */
-    void UpdateProbeSize();
-    /* The attack's callback before a hit (see CreateProbe). When param.m_defender and that attack's
+    void UpdateColliSize();
+    /* The attack's callback before a hit (see CreateColli). When param.m_defender and that attack's
      * m_owner still exist, stores the owner's position minus m_position in m_direction and 100 in
      * m_speed. Then it cancels the hit (m_isCancelled) unless m_hitFlags has the flag for the
      * owner's category. */
     void OnHitBefore(AttackCallbackParam &param);
-    /* The attack's callback after a hit (see CreateProbe): when the result is ATTACK_RESULT_DAMAGED
+    /* The attack's callback after a hit (see CreateColli): when the result is ATTACK_RESULT_DAMAGED
      * and m_attack locks, passes param.m_defender to the attack object's AddHit. */
     void OnHitAfter(AttackCallbackParam &param);
 
-    /* 0x28 */ boost::shared_ptr<CharaColliBase> m_probe;
+    /* 0x28 */ boost::shared_ptr<CharaColliBase> m_colli;
     /* 0x30 */ boost::weak_ptr<CharaColliAttack> m_attack;
     /* 0x38 */ Vector3 m_position;
     /* 0x44 */ float m_time; /* the sum of the dt values of the updates */
@@ -117,11 +117,11 @@ Bomb::Bomb(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Vector3 *
     Vector3 vector(0.0f, 0.0f, 0.0f);
 
     LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, m_position, &vector, s_types[m_type].effect, 0);
-    CreateProbe(&m_position, damage, owner);
+    CreateColli(&m_position, damage, owner);
 }
 
 Bomb::~Bomb() {
-    ReleaseProbe();
+    ReleaseColli();
 }
 
 void Bomb::Update(float dt) {
@@ -129,19 +129,19 @@ void Bomb::Update(float dt) {
     if (m_time >= s_types[m_type].duration) {
         Finish();
     }
-    UpdateProbeSize();
+    UpdateColliSize();
 }
 
-void Bomb::CreateProbe(const Vector3 *position, float damage, boost::weak_ptr<CharInfo> owner) {
+void Bomb::CreateColli(const Vector3 *position, float damage, boost::weak_ptr<CharInfo> owner) {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
-    if (m_probe.get() != 0) {
-        ReleaseProbe();
+    if (m_colli.get() != 0) {
+        ReleaseColli();
     }
 
-    m_probe = manager->CreateSphere(g_zeroVector, 0.0f, 0x100000, CULLING_GROUP_EXPLOSION, 0, owner,
+    m_colli = manager->CreateSphere(g_zeroVector, 0.0f, 0x100000, CULLING_GROUP_EXPLOSION, 0, owner,
                                     g_zeroVector);
-    m_attack = manager->CreateAttack(m_probe);
+    m_attack = manager->CreateAttack(m_colli);
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 
@@ -151,19 +151,19 @@ void Bomb::CreateProbe(const Vector3 *position, float damage, boost::weak_ptr<Ch
                           AttackCallback(boost::bind(&Bomb::OnHitAfter, this, _1)));
     }
 
-    m_probe->SetPosition(*position);
-    UpdateProbeSize();
+    m_colli->SetPosition(*position);
+    UpdateColliSize();
 }
 
-void Bomb::ReleaseProbe() {
-    if (m_probe.get() != 0) {
-        m_probe.reset();
+void Bomb::ReleaseColli() {
+    if (m_colli.get() != 0) {
+        m_colli.reset();
     }
 }
 
-void Bomb::UpdateProbeSize() {
-    if (m_probe.get() != 0) {
-        m_probe->SetSize(m_time * s_types[m_type].radius / s_types[m_type].duration, 0.0f, 0.0f,
+void Bomb::UpdateColliSize() {
+    if (m_colli.get() != 0) {
+        m_colli->SetSize(m_time * s_types[m_type].radius / s_types[m_type].duration, 0.0f, 0.0f,
                          -2);
     }
 }

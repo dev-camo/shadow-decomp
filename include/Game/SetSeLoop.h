@@ -92,7 +92,7 @@ class SetSeLoop : public Gadget {
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x38 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
+    /* 0x38 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0x40 */ SetSeLoopParams m_params;
     /* 0x5C */ Sonicteam::System::Geometry::Line m_segment;
     /* 0x74 */ u8 field_0x74[4]; /* not used by this file */

@@ -44,7 +44,7 @@ class Cream;
  * probe around the character info, the height of the mission target above the character info and
  * the distance beyond which that target is not drawn (names inferred from their uses). */
 static const float s_charInfoHeight = MetersToUnits(0.4f);
-static const float s_probeRadius = MetersToUnits(0.4f);
+static const float s_colliRadius = MetersToUnits(0.4f);
 static const float s_missionTargetHeight = MetersToUnits(0.8f);
 static const float s_missionTargetFarDistance = MetersToUnits(8.0f);
 
@@ -116,7 +116,7 @@ class Cream : public Gadget {
     /* 0x3C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x44 */ boost::shared_ptr<Target> m_target;
     /* 0x4C */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
-    /* 0x54 */ boost::shared_ptr<CharaColliBase> m_probe;
+    /* 0x54 */ boost::shared_ptr<CharaColliBase> m_colli;
     /* 0x5C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x64 */ CreamSetState *m_data;
     /* 0x68 */ State m_state;
@@ -139,11 +139,11 @@ Cream::Cream(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_touched
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "CREAM.BIN");
     m_model->CreateModel(0, 0);
 
-    m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
-        m_charInfo, s_probeRadius, 2, CULLING_GROUP_GADGET, 0, g_zeroVector);
+    m_colli = CharaColliManagerSingleton::Instance()->CreateSphere(
+        m_charInfo, s_colliRadius, 2, CULLING_GROUP_GADGET, 0, g_zeroVector);
 
     boost::weak_ptr<CharaColliAttack> attackWeak =
-        CharaColliManagerSingleton::Instance()->CreateAttack(m_probe);
+        CharaColliManagerSingleton::Instance()->CreateAttack(m_colli);
     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
 
     attack->SetDamageCallback(ATTACK_LEVEL_1,
@@ -182,7 +182,7 @@ void Cream::Create(SetAdapter *owner) {
 }
 
 void Cream::UpdateBody(float dt) {
-    if (IsTouchedByPlayerCharacter(m_probe->GetHits())) {
+    if (IsTouchedByPlayerCharacter(m_colli->GetHits())) {
         if (!m_touched) {
             if (m_state == STATE_CROUCHING || m_state == STATE_CRYING) {
                 if (m_data->m_flags.Test(CreamSetState::FLAG_TOUCHED)) {
@@ -263,7 +263,7 @@ void Cream::UpdateModelMatrix() {
     matrix.Translate(m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
     m_model->SetMatrix(&matrix);
-    m_probe->SetPosition(m_charInfo->m_position);
+    m_colli->SetPosition(m_charInfo->m_position);
     m_target->SetPosition(m_charInfo->m_position);
 
     if (m_missionTarget.get() != 0) {
