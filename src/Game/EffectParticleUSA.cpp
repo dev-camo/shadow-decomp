@@ -8,9 +8,9 @@
 #include "Game/EffectFileData.h"
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
-#include "libc/uppercase.h"
 #include "rw/rpworld.h"
 #include <cstring>
+#include <extras.h>
 
 namespace SonicteamUSA {
 namespace System {
@@ -61,7 +61,7 @@ EffectParticleUSA::EffectParticleUSA(::Effect::System::EffectElementDefinition *
             char fileName[0x24];
             std::strcpy(fileName, data->texture->dictionary);
             std::strcat(fileName, ".txd");
-            fn_803B1F68(fileName);
+            strupr(fileName);
             RwTexDictionary *dictionary =
                 static_cast<RwTexDictionary *>(infoUSA->m_resource->GetData(fileName));
             if (dictionary != 0) {
@@ -146,7 +146,7 @@ EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::EffectElementDefiniti
             char fileName[0x24];
             std::strcpy(fileName, data->texture->dictionary);
             std::strcat(fileName, ".txd");
-            fn_803B1F68(fileName);
+            strupr(fileName);
             RwTexDictionary *dictionary =
                 static_cast<RwTexDictionary *>(infoUSA->m_resource->GetData(fileName));
             if (dictionary != 0) {
@@ -160,7 +160,7 @@ EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::EffectElementDefiniti
             char fileName[0x24];
             std::strcpy(fileName, data->modelName);
             std::strcat(fileName, ".dff");
-            fn_803B1F68(fileName);
+            strupr(fileName);
             m_clump = static_cast<RpClump *>(infoUSA->m_resource->GetData(fileName));
         }
     }
