@@ -11,6 +11,7 @@
 #include "Game/gcn.h"
 #include "Game/TaskManager.h"
 #include "rw/rwcore.h"
+#include <cstdint>
 
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
@@ -168,10 +169,14 @@ bool CNowLoadingThread::Draw() {
             RwRenderStateGet(rwRENDERSTATEZTESTENABLE, &zTest);
             RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &zWrite);
             RwRenderStateGet(rwRENDERSTATECULLMODE, &cullMode);
-            RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
-            RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-            RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-            RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+            RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                             reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+            RwRenderStateSet(rwRENDERSTATEZTESTENABLE,
+                             reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+            RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
+                             reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+            RwRenderStateSet(rwRENDERSTATECULLMODE,
+                             reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLNONE)));
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
             if (m_stageNumber < 0) {
                 Singleton<LoadingCsdProject, CreateStatic<LoadingCsdProject> >::Instance()

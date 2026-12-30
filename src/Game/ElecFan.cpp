@@ -30,6 +30,7 @@
 #include "Game/TaskManager.h"
 #include "rw/rpworld.h"
 #include "boost/bind.hpp"
+#include <cstdint>
 
 using Sonicteam::System::Geometry::Line;
 
@@ -258,8 +259,10 @@ void ElecFanDraw::OnDraw(RednerDrawArgs &args) {
 
         RotateY(frame, rwCOMBINEREPLACE, m_angle);
         RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+        RwRenderStateSet(rwRENDERSTATECULLMODE,
+                         reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLNONE)));
         RpClumpRender(m_clump);
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
+        RwRenderStateSet(rwRENDERSTATECULLMODE,
+                         reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLBACK)));
     }
 }

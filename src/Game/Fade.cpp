@@ -6,6 +6,7 @@
 #include "Game/RsFramework.h"
 #include "Game/NowLoading.h"
 #include "rw/rtfsyst.h"
+#include <cstdint>
 
 /* The logo: a 109x135 quad at (456, 274), drawn as a triangle strip. */
 static const RwV2d s_logoPositions[4] = {
@@ -115,10 +116,12 @@ void FadeManager::Draw() {
     RwRenderStateGet(rwRENDERSTATEZTESTENABLE, &zTest);
     RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &zWrite);
     RwRenderStateGet(rwRENDERSTATECULLMODE, &cullMode);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                     reinterpret_cast<void *>(std::uintptr_t(TRUE)));
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+    RwRenderStateSet(rwRENDERSTATECULLMODE,
+                     reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLNONE)));
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
 
     for (int i = 0; i < 10; i++) {
@@ -139,10 +142,11 @@ void FadeManager::Draw() {
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_logoVertices, 4);
     }
 
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)vertexAlpha);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)zTest);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)zWrite);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)cullMode);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                     reinterpret_cast<void *>(std::uintptr_t(vertexAlpha)));
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, reinterpret_cast<void *>(std::uintptr_t(zTest)));
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, reinterpret_cast<void *>(std::uintptr_t(zWrite)));
+    RwRenderStateSet(rwRENDERSTATECULLMODE, reinterpret_cast<void *>(std::uintptr_t(cullMode)));
 }
 
 void FadeManager::FadeIn(BOOL fromCurrent, float target) {
