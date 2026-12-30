@@ -203,7 +203,7 @@ struct HeavyDogVarParam : public BossVarParam {
     /* 0x13C */ s32 m_launcherCount;
     /* Count of intact launchers remaining (watched by CheckLauncherNum). */
     /* 0x140 */ s32 m_remainingLaunchers;
-    /* Launcher slot array (both bosses register 7 launchers, limit lbl_805F7558). */
+    /* Launcher slot array (both bosses register 7 launchers, limit g_heavyDogMaxLaunchers). */
     /* 0x144 */ HeavyDogLauncherSlot m_launchers[7];
     /* Rate-limited player position (chasing m_playerPosition at m_params.targetFollowSpeed).
      * GetStatus's constructor seeds m_targetPosition, m_previousTargetPosition and m_playerPosition

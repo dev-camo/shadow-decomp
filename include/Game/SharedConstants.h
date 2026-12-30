@@ -14,8 +14,8 @@ extern const float g_pi;
  * to an integer. */
 extern const float g_gaugeMax;
 
-/* 7, the number of launcher entries that the constructor of HeavyDogCtrlUnit.cpp's RocketLauncher
- * allows (it matches the size of HeavyDogVarParam::m_launchers). */
-extern const s32 lbl_805F7558;
+/* 7, the maximum number of launcher entries that the constructor of HeavyDogCtrlUnit.cpp's
+ * RocketLauncher allows (name inferred; it matches the size of HeavyDogVarParam::m_launchers). */
+extern const s32 g_heavyDogMaxLaunchers;
 
 #endif
