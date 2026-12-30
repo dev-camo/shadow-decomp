@@ -4,6 +4,7 @@
  * functions last-defined first). */
 #include "Game/BossCtrlUnit.h"
 #include "Game/BossEffectId.h"
+#include "Game/BossFile.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CommonBomb.h"
 #include "Game/EffectManagerPJS.h"
@@ -66,14 +67,14 @@ bool HeavyDog0410CtrlUnit_Move::Update(float arg) {
     return false;
 }
 
-/* Clones the mine's two models (resources 8 and 9 of resource key RESOURCE_BOSS; a model whose
- * resource is missing is not cloned), puts each clone in the world of the land manager that its
- * model asks for (GetClumpWorldParm), and moves the clone's frame to position when the clone has
- * one. It then creates the mine's own character info and a probe sphere of radius 0.25 at position
- * with that character info as its owner. When there is a probe, it sets the probe's byte at 0x2C
- * and asks for the probe's attack object; when that object still exists, OnDamage becomes its
- * damage callback. Last it creates the Target (behaviour from the body; the meanings of the numbers
- * passed to the factories are unknown). */
+/* Clones the mine's two models (BOMB.DFF and BOMBLIGHT.DFF; a model whose file is missing is not
+ * cloned), puts each clone in the world of the land manager that its model asks for
+ * (GetClumpWorldParm), and moves the clone's frame to position when the clone has one. It then
+ * creates the mine's own character info and a probe sphere of radius 0.25 at position with that
+ * character info as its owner. When there is a probe, it sets the probe's byte at 0x2C and asks for
+ * the probe's attack object; when that object still exists, OnDamage becomes its damage callback.
+ * Last it creates the Target (behaviour from the body; the meanings of the numbers passed to the
+ * factories are unknown). */
 HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param,
                                                      const Vector3 *position,
                                                      const Vector3 *velocity,
@@ -85,7 +86,7 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
     m_state = STATE_ACTIVE;
     m_time = 0.0f;
 
-    //! @bug Matching builds leave m_clumps[i] uninitialised when resource 8 or 9 is missing (read
+    //! @bug Matching builds leave m_clumps[i] uninitialised when its model is missing (read
     //! by the loop below, Update, and the destructor), and leave m_frames[i] uninitialised when
     //! m_clumps[i] is null (read by Update). Initialise both arrays in portable builds.
 #ifndef SHADOW_MATCHING
@@ -95,12 +96,13 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
     m_frames[1] = 0;
 #endif
 
-    RpClump *source =
-        static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, 8));
+    RpClump *source = static_cast<RpClump *>(
+        ResourceManager::Instance()->GetData(RESOURCE_BOSS, HeavyDog0410File::BOMB_DFF));
     if (source != 0) {
         m_clumps[0] = RpClumpClone(source);
     }
-    source = static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, 9));
+    source = static_cast<RpClump *>(
+        ResourceManager::Instance()->GetData(RESOURCE_BOSS, HeavyDog0410File::BOMBLIGHT_DFF));
     if (source != 0) {
         m_clumps[1] = RpClumpClone(source);
     }

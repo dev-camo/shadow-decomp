@@ -2,6 +2,7 @@
 #define GAME_DEVILDOOMMODECTRLUNIT_H
 
 #include "Game/BossCtrlUnit.h"
+#include "Game/BossFile.h"
 #include "Game/CsdOneShot.h"
 #include "Game/DevilDoomCtrlUnit.h"
 #include "Game/DevilDoomVarParam.h"
@@ -80,8 +81,8 @@ class DevilDoomModeCtrlUnit_GET_ATK : public DevilDoomCtrlUnit {
         m_devilDoomParam->m_eyeTrackEnabled = 0;
         m_devilDoomParam->m_neckTrackEnabled = 0;
         if (!m_devilDoomParam->m_firstHitCameraPlayed) {
-            m_devilDoomParam->AddCtrlUnit(
-                new BossCtrlUnit_PlayCameraMotion(m_devilDoomParam, 16, 0.0f, 0.0f));
+            m_devilDoomParam->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
+                m_devilDoomParam, DevilDoomFile::CAM_DEVILDOOM_HIT_CAMERA1_SNB, 0.0f, 0.0f));
             m_devilDoomParam->m_battleActive = 0;
             m_devilDoomParam->m_firstHitCameraPlayed = 1;
         }
@@ -329,8 +330,8 @@ class DevilDoomModeCtrlUnit_START : public DevilDoomCtrlUnit {
         }
         m_devilDoomParam->m_damageDisabled = 1;
         m_devilDoomParam->m_turnStopped = 1;
-        m_devilDoomParam->AddCtrlUnit(
-            new BossCtrlUnit_PlayCameraMotion(m_devilDoomParam, 17, 0.0f, 0.0f));
+        m_devilDoomParam->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
+            m_devilDoomParam, DevilDoomFile::CAM_DEVILDOOM_START_CAMERA1_SNB, 0.0f, 0.0f));
         m_devilDoomParam->m_battleActive = 0;
         m_devilDoomParam->m_attackPhase = DevilDoomVarParam::ATTACK_PHASE_NONE;
         m_devilDoomParam->m_wingsEnabled = 0;
@@ -373,10 +374,11 @@ class DevilDoomModeCtrlUnit_BELOW_HALF : public DevilDoomCtrlUnit {
             Angle3 rotation(m_devilDoomParam->m_charInfo->m_rotation);
             rotation.y += g_pi;
             m_devilDoomParam->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
-                m_devilDoomParam, 16, 0.0f, 0.0f, &position, &rotation));
+                m_devilDoomParam, DevilDoomFile::CAM_DEVILDOOM_HIT_CAMERA1_SNB, 0.0f, 0.0f,
+                &position, &rotation));
         } else {
-            m_devilDoomParam->AddCtrlUnit(
-                new BossCtrlUnit_PlayCameraMotion(m_devilDoomParam, 16, 0.0f, 0.0f));
+            m_devilDoomParam->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
+                m_devilDoomParam, DevilDoomFile::CAM_DEVILDOOM_HIT_CAMERA1_SNB, 0.0f, 0.0f));
         }
         m_devilDoomParam->m_battleActive = 0;
         if (m_devilDoomParam->m_eyeOpen[0]) {
@@ -422,10 +424,11 @@ class DevilDoomModeCtrlUnit_DEATH : public DevilDoomCtrlUnit {
             Angle3 rotation(m_devilDoomParam->m_charInfo->m_rotation);
             rotation.y += g_pi;
             m_devilDoomParam->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
-                m_devilDoomParam, 15, 0.0f, 0.0f, &position, &rotation));
+                m_devilDoomParam, DevilDoomFile::CAM_DEVILDOOM_END_CAMERA1_SNB, 0.0f, 0.0f,
+                &position, &rotation));
         } else {
-            m_devilDoomParam->AddCtrlUnit(
-                new BossCtrlUnit_PlayCameraMotion(m_devilDoomParam, 15, 0.0f, 0.0f));
+            m_devilDoomParam->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
+                m_devilDoomParam, DevilDoomFile::CAM_DEVILDOOM_END_CAMERA1_SNB, 0.0f, 0.0f));
         }
         m_devilDoomParam->m_battleActive = 0;
         m_devilDoomParam->m_attackPhase = DevilDoomVarParam::ATTACK_PHASE_NONE;

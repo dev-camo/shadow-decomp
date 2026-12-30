@@ -7,6 +7,7 @@
 #include "Game/AttackKind.h"
 #include "Game/BossCtrl.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/BossFile.h"
 #include "Game/EffectLauncher.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PJSLauncher.h"
@@ -85,7 +86,14 @@ static BossTargetDesc s_record2[] = {
 
 static BossPushSphereDesc s_record3 = {&s_vector1, 50.0f};
 
-static BossParamTable s_paramTable = {3, 4, 5, 1, 2, s_records, s_record2, &s_record3};
+static BossParamTable s_paramTable = {BlackBull0210File::BKBOSS2C_DFF,
+                                      BlackBull0210File::BKBOSS2C_BON,
+                                      BlackBull0210File::BLACKBULL0210MTN_MTP,
+                                      1,
+                                      2,
+                                      s_records,
+                                      s_record2,
+                                      &s_record3};
 
 static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},

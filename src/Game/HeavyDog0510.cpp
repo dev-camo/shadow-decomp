@@ -10,6 +10,7 @@
 #include "Game/BossCtrl.h"
 #include "Game/AttackKind.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/BossFile.h"
 #include "Game/EffectLauncher.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/HeavyDog0510.h"
@@ -78,7 +79,14 @@ static BossTargetDesc s_record2[] = {
     {0, 0, 0},
 };
 
-static BossParamTable s_paramTable = {3, 4, 5, 1, 1, s_records, s_record2, 0};
+static BossParamTable s_paramTable = {HeavyDog0510File::BOSSHEAVYDOG0510_DFF,
+                                      HeavyDog0510File::BOSSHEAVYDOG0510_BON,
+                                      HeavyDog0510File::HEAVYDOG0510MTN_MTP,
+                                      1,
+                                      1,
+                                      s_records,
+                                      s_record2,
+                                      0};
 
 static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
@@ -128,8 +136,10 @@ void HeavyDog0510::Init() {
     m_varParam.AddCtrlUnit(new BossCtrlUnit_CheckFirstDamage(&m_varParam, 237, 0));
     m_varParam.AddCtrlUnit(new HeavyDogCtrlUnit_CheckLauncherNum(&m_varParam, 3064));
     m_varParam.AddCtrlUnit(new HeavyDogCtrlUnit_CheckMotionAttribute(&m_varParam));
-    m_varParam.AddCtrlUnit(new HeavyDogCtrlUnit_DispCanopy(&m_varParam, 6));
-    m_varParam.AddCtrlUnit(new HeavyDogCtrlUnit_DispEnergy(&m_varParam, 7));
+    m_varParam.AddCtrlUnit(
+        new HeavyDogCtrlUnit_DispCanopy(&m_varParam, HeavyDog0510File::HEAVYDOG0510CANOPY_DFF));
+    m_varParam.AddCtrlUnit(
+        new HeavyDogCtrlUnit_DispEnergy(&m_varParam, HeavyDog0510File::HEAVYDOG0510LIGHT_DFF));
     m_varParam.AddCtrlUnit(new BossCtrlUnit_Shadow(&m_varParam, m_varParam.m_params.shadowSize));
 
     if (m_startInWait) {

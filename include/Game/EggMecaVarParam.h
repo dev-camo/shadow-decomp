@@ -2,6 +2,7 @@
 #define GAME_EGGMECAVARPARAM_H
 
 #include "Game/BossCharInfo.h"
+#include "Game/BossFile.h"
 #include "Game/BossVarParam.h"
 #include "Game/MetersToUnits.h"
 #include "Game/SharedConstants.h"
@@ -95,7 +96,7 @@ struct EggMecaParams {
         field_0x108 = MetersToUnits(2.25f);
         field_0x10C = 0;
         field_0x10D = 0;
-        belowHalfCameraMotion = 23;
+        belowHalfCameraMotion = EggMecaFile::CAM_EGGBOSS_DAMAGE_CAMERA1_SNB;
         belowHalfMotion = 5;
         outOfReachHeight = MetersToUnits(14.0f);
         outOfReachRadius = MetersToUnits(37.0f);
@@ -204,7 +205,7 @@ struct EggMecaParams {
     /* 0x108 */ float field_0x108;
     /* 0x10C */ u8 field_0x10C;
     /* 0x10D */ u8 field_0x10D;
-    /* Camera motion id played in BELOW_HALF. */
+    /* The file of the camera motion that is played in BELOW_HALF. */
     /* 0x110 */ s32 belowHalfCameraMotion;
     /* Boss-relative motion index played in BELOW_HALF. Defaults to MOTION_DAMAGE (5), which
      * stages 310 and 411 keep; stage 511 sets MOTION_BELOW_HALF (20). */

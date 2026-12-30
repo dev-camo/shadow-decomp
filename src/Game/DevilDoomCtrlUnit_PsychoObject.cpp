@@ -5,6 +5,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/BossCtrlUnit.h"
 #include "Game/BossEffectId.h"
+#include "Game/BossFile.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CommonEffectId.h"
@@ -45,9 +46,9 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
 
-/* A kind of psycho object (struct and member names inferred from their uses). The category
- * selects the size in s_categoryAngles and how the object breaks; the resource numbers are those
- * of resource key RESOURCE_BOSS, and -1 means none. */
+/* A kind of psycho object (struct and member names inferred from their uses). The category selects
+ * the size in s_categoryAngles and how the object breaks. The files are those of DevilDoomFile, and
+ * -1 means none. */
 struct DevilDoomPsychoObjectKind {
     /* 0x00 */ s32 m_category;
     /* The models, cloned and drawn together; the first -1 ends the list. */
@@ -56,7 +57,8 @@ struct DevilDoomPsychoObjectKind {
     /* 0x0C */ s32 m_crashModel;
     /* The collision data of the probe. */
     /* 0x10 */ s32 m_collision;
-    /* 0x14 */ s32 field_0x14;
+    /* The UV animation of the second model, which only the balloon has. Nothing reads it. */
+    /* 0x14 */ s32 m_uvAnimation;
     /* 0x18 */ float m_health;
     /* Added to the dark gauge when the object breaks. */
     /* 0x1C */ s32 m_darkGauge;
@@ -84,33 +86,52 @@ static int s_objectCounts[4][4] = {
 /* The angle that an object of each category takes on its list, in degrees (name inferred). */
 static float s_categoryAngles[4] = {5.0f, 5.0f, 10.0f, 40.0f};
 
-/* The kinds (name inferred). Laid out by hand to keep the values of a kind together. */
+/* The kinds (name inferred). Laid out by hand: the models, the files of the crash and of the probe,
+ * then the other values of a kind. */
 // clang-format off
 static DevilDoomPsychoObjectKind s_kinds[14] = {
-    {0, {0x16, 0x18}, -1, 0x15, 0x17, 1.0f, 0, 0x14, -1, -1, -1},
-    {1, {0x32, -1}, 0x33, 0x31, -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710RUBBLESM, -1},
-    {1, {0x35, -1}, 0x36, 0x34, -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710RUBBLESM, -1},
-    {1, {0x38, -1}, 0x39, 0x37, -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710RUBBLESM, -1},
-    {1, {0x1A, -1}, 0x1B, 0x19, -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710ADTOWER,
-     SE_ZH058_BRKOBJECT3},
-    {1, {0x23, -1}, 0x24, 0x22, -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710BLOCK,
-     SE_ZH059_BRKOBJECT4},
-    {1, {0x29, -1}, 0x2A, 0x28, -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710CONCPILLARLG,
-     SE_ZH056_BRKOBJECT1},
-    {1, {0x3B, -1}, 0x3C, 0x3A, -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710SIGNPARK,
-     SE_ZH060_BRKOBJECT5},
-    {1, {0x3E, -1}, 0x3F, 0x3D, -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710TRAFFICSIGNAL,
-     SE_ZH059_BRKOBJECT4},
-    {2, {0x20, -1}, 0x21, 0x1F, -1, 6.0f, 1000, 0, -1, DEVIL_DOOM_EFFECT_CT0710BLDGSML,
-     SE_ZH056_BRKOBJECT1},
-    {2, {0x26, -1}, 0x27, 0x25, -1, 6.0f, 1000, 0, -1, DEVIL_DOOM_EFFECT_CT0710CAR,
-     SE_ZH057_BRKOBJECT2},
-    {2, {0x2C, -1}, 0x2D, 0x2B, -1, 6.0f, 1000, 0, -1, DEVIL_DOOM_EFFECT_CT0710CONCWALLLG,
-     SE_ZH056_BRKOBJECT1},
-    {3, {0x1D, -1}, 0x1E, 0x1C, -1, 12.0f, 2000, 0, -1, DEVIL_DOOM_EFFECT_CT0710BLDGLRG,
-     SE_ZH056_BRKOBJECT1},
-    {3, {0x2F, -1}, 0x30, 0x2E, -1, 12.0f, 2000, 0, -1, DEVIL_DOOM_EFFECT_CT0710ROADBLOCK,
-     SE_ZH056_BRKOBJECT1},
+    {0, {DevilDoomFile::BALLOON00_DFF, DevilDoomFile::BALLOON01_DFF},
+     -1, DevilDoomFile::BALLOON_CCL,
+     DevilDoomFile::BALLOON01_UVA, 1.0f, 0, 0x14, -1, -1, -1},
+    {1, {DevilDoomFile::CT0710RUBBLESMA_DFF, -1},
+     DevilDoomFile::CT0710RUBBLESMA_BRK_DFF, DevilDoomFile::CT0710RUBBLESMA_CCL,
+     -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710RUBBLESM, -1},
+    {1, {DevilDoomFile::CT0710RUBBLESMB_DFF, -1},
+     DevilDoomFile::CT0710RUBBLESMB_BRK_DFF, DevilDoomFile::CT0710RUBBLESMB_CCL,
+     -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710RUBBLESM, -1},
+    {1, {DevilDoomFile::CT0710RUBBLESMC_DFF, -1},
+     DevilDoomFile::CT0710RUBBLESMC_BRK_DFF, DevilDoomFile::CT0710RUBBLESMC_CCL,
+     -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710RUBBLESM, -1},
+    {1, {DevilDoomFile::CT0710ADTOWER_DFF, -1},
+     DevilDoomFile::CT0710ADTOWER_BRK_DFF, DevilDoomFile::CT0710ADTOWER_CCL,
+     -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710ADTOWER, SE_ZH058_BRKOBJECT3},
+    {1, {DevilDoomFile::CT0710BLOCK_DFF, -1},
+     DevilDoomFile::CT0710BLOCK_BRK_DFF, DevilDoomFile::CT0710BLOCK_CCL,
+     -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710BLOCK, SE_ZH059_BRKOBJECT4},
+    {1, {DevilDoomFile::CT0710CONCPILLARLG_DFF, -1},
+     DevilDoomFile::CT0710CONCPILLARLG_BRK_DFF, DevilDoomFile::CT0710CONCPILLARLG_CCL,
+     -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710CONCPILLARLG, SE_ZH056_BRKOBJECT1},
+    {1, {DevilDoomFile::CT0710SIGNPARK_DFF, -1},
+     DevilDoomFile::CT0710SIGNPARK_BRK_DFF, DevilDoomFile::CT0710SIGNPARK_CCL,
+     -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710SIGNPARK, SE_ZH060_BRKOBJECT5},
+    {1, {DevilDoomFile::CT0710TRAFFICSIGNAL_DFF, -1},
+     DevilDoomFile::CT0710TRAFFICSIGNAL_BRK_DFF, DevilDoomFile::CT0710TRAFFICSIGNAL_CCL,
+     -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710TRAFFICSIGNAL, SE_ZH059_BRKOBJECT4},
+    {2, {DevilDoomFile::CT0710BLDGSML_DFF, -1},
+     DevilDoomFile::CT0710BLDGSML_BRK_DFF, DevilDoomFile::CT0710BLDGSML_CCL,
+     -1, 6.0f, 1000, 0, -1, DEVIL_DOOM_EFFECT_CT0710BLDGSML, SE_ZH056_BRKOBJECT1},
+    {2, {DevilDoomFile::CT0710CAR_DFF, -1},
+     DevilDoomFile::CT0710CAR_BRK_DFF, DevilDoomFile::CT0710CAR_CCL,
+     -1, 6.0f, 1000, 0, -1, DEVIL_DOOM_EFFECT_CT0710CAR, SE_ZH057_BRKOBJECT2},
+    {2, {DevilDoomFile::CT0710CONCWALLLG_DFF, -1},
+     DevilDoomFile::CT0710CONCWALLLG_BRK_DFF, DevilDoomFile::CT0710CONCWALLLG_CCL,
+     -1, 6.0f, 1000, 0, -1, DEVIL_DOOM_EFFECT_CT0710CONCWALLLG, SE_ZH056_BRKOBJECT1},
+    {3, {DevilDoomFile::CT0710BLDGLRG_DFF, -1},
+     DevilDoomFile::CT0710BLDGLRG_BRK_DFF, DevilDoomFile::CT0710BLDGLRG_CCL,
+     -1, 12.0f, 2000, 0, -1, DEVIL_DOOM_EFFECT_CT0710BLDGLRG, SE_ZH056_BRKOBJECT1},
+    {3, {DevilDoomFile::CT0710ROADBLOCK_DFF, -1},
+     DevilDoomFile::CT0710ROADBLOCK_BRK_DFF, DevilDoomFile::CT0710ROADBLOCK_CCL,
+     -1, 12.0f, 2000, 0, -1, DEVIL_DOOM_EFFECT_CT0710ROADBLOCK, SE_ZH056_BRKOBJECT1},
 };
 // clang-format on
 

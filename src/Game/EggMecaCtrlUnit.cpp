@@ -5,6 +5,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/BossCtrlUnit.h"
 #include "Game/BossEffectId.h"
+#include "Game/BossFile.h"
 #include "Game/CameraModeFixLookChar.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
@@ -507,7 +508,7 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
     m_materialParam = 0;
     //! @bug The original leaves m_clump and m_frame unset; when the resource is missing it tests
     //! the unset m_clump here, and Update and the destructor test it as well. In stage 411 the
-    //! same holds for m_auraClump when resource 15 is missing, and Update tests m_auraFrame,
+    //! same holds for m_auraClump when TOGABALLGLARE.DFF is missing, and Update tests m_auraFrame,
     //! which stays unset whenever the aura clone is missing or fails.
 #ifndef SHADOW_MATCHING
     m_clump = 0;
@@ -521,8 +522,8 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
     m_eggMecaParam->m_ironBallPosition = Vector3(0.0f, 0.0f, 0.0f);
 #endif
 
-    RpClump *source =
-        static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, 9));
+    RpClump *source = static_cast<RpClump *>(
+        ResourceManager::Instance()->GetData(RESOURCE_BOSS, EggMecaFile::EGBOSSTOGEBALL_DFF));
     if (source != 0) {
         m_clump = RpClumpClone(source);
     }
@@ -539,7 +540,8 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
     }
 
     if (g_gameState.currentStage.stageNumber == 411) {
-        source = static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, 15));
+        source = static_cast<RpClump *>(
+            ResourceManager::Instance()->GetData(RESOURCE_BOSS, EggMecaFile::TOGABALLGLARE_DFF));
         TextureUVAnimManager::Instance()->Register("IronBall", source);
         if (source != 0) {
             m_auraClump = RpClumpClone(source);
@@ -1414,8 +1416,8 @@ EggMecaCtrlUnit_DispAura::EggMecaCtrlUnit_DispAura(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param), m_clump(0), m_motionBinding(0),
       m_materialParam(0) {
     m_phase = PHASE_AFTER_CTRL;
-    RpClump *source =
-        static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, 7));
+    RpClump *source = static_cast<RpClump *>(
+        ResourceManager::Instance()->GetData(RESOURCE_BOSS, EggMecaFile::EGGBOSSGLARE_DFF));
     TextureUVAnimManager::Instance()->Register("Aura", source);
     if (source != 0) {
         m_clump = RpClumpClone(source);

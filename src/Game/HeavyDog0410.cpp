@@ -10,6 +10,7 @@
 #include "Game/BossCtrl.h"
 #include "Game/AttackKind.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/BossFile.h"
 #include "Game/EffectLauncher.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/HeavyDog0410.h"
@@ -79,7 +80,14 @@ static BossTargetDesc s_record2[] = {
 
 static BossPushSphereDesc s_record3 = {&s_vector1, 36.0f};
 
-static BossParamTable s_paramTable = {3, 4, 5, 1, 1, s_records, s_record2, &s_record3};
+static BossParamTable s_paramTable = {HeavyDog0410File::BOSSHEAVYDOG0410_DFF,
+                                      HeavyDog0410File::BOSSHEAVYDOG0410_BON,
+                                      HeavyDog0410File::HEAVYDOG0410MTN_MTP,
+                                      1,
+                                      1,
+                                      s_records,
+                                      s_record2,
+                                      &s_record3};
 
 static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
@@ -121,8 +129,10 @@ void HeavyDog0410::Init() {
     m_varParam.AddCtrlUnit(new BossCtrlUnit_CheckFirstDamage(&m_varParam, 224, 0));
     m_varParam.AddCtrlUnit(new HeavyDogCtrlUnit_CheckLauncherNum(&m_varParam, 3042));
     m_varParam.AddCtrlUnit(new HeavyDogCtrlUnit_CheckMotionAttribute(&m_varParam));
-    m_varParam.AddCtrlUnit(new HeavyDogCtrlUnit_DispCanopy(&m_varParam, 6));
-    m_varParam.AddCtrlUnit(new HeavyDogCtrlUnit_DispEnergy(&m_varParam, 7));
+    m_varParam.AddCtrlUnit(
+        new HeavyDogCtrlUnit_DispCanopy(&m_varParam, HeavyDog0410File::HEAVYDOG0410CANOPY_DFF));
+    m_varParam.AddCtrlUnit(
+        new HeavyDogCtrlUnit_DispEnergy(&m_varParam, HeavyDog0410File::HEAVYDOG0410LIGHT_DFF));
     m_varParam.AddCtrlUnit(new HeavyDog0410CtrlUnit_Dust(&m_varParam));
 
     Vector3 positions[4] = {
@@ -132,8 +142,9 @@ void HeavyDog0410::Init() {
         Vector3(150.0f, 0.0f, -150.0f),
     };
     for (int i = 0; i < 4; i++) {
-        m_varParam.AddCtrlUnit(new BossCtrlUnit_StageObject(&m_varParam, &positions[i],
-                                                            &g_zeroVector, 82.0f, 10, 11, 0));
+        m_varParam.AddCtrlUnit(new BossCtrlUnit_StageObject(
+            &m_varParam, &positions[i], &g_zeroVector, 82.0f, HeavyDog0410File::STG0410_01_STEP_DFF,
+            HeavyDog0410File::STG0410_STEP_G_DFF, 0));
     }
     m_varParam.AddCtrlUnit(new BossCtrlUnit_Shadow(&m_varParam, m_varParam.m_params.shadowSize));
 

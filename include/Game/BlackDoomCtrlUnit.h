@@ -204,9 +204,9 @@ class BlackDoomCtrlUnit_CheckMotionAttribute : public BlackDoomCtrlUnit,
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit_CheckMotionAttribute, 0x24);
 
-/* Constructor at 0x8027F3C4. It keeps a clone of resource 7 of resource key RESOURCE_BOSS at 0xC
- * and, when the clone exists, its motion binding at 0x10 (only when the variables' word at 0x3C is
- * set) and its render parameters at 0x14 (behaviour and member names inferred). */
+/* Constructor at 0x8027F3C4. It keeps a clone of BLACKDOOMGLARE.DFF at 0xC and, when the clone
+ * exists, its motion binding at 0x10 (only when the variables' word at 0x3C is set) and its render
+ * parameters at 0x14 (behaviour and member names inferred). */
 class BlackDoomCtrlUnit_DispAura : public BlackDoomCtrlUnit {
   public:
     BlackDoomCtrlUnit_DispAura(BlackDoomVarParam *param);
@@ -219,9 +219,9 @@ class BlackDoomCtrlUnit_DispAura : public BlackDoomCtrlUnit {
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit_DispAura, 0x28);
 
-/* Constructor at 0x8027F770. It keeps a clone of resource 6 of resource key RESOURCE_BOSS at 0xC
- * and, when the clone exists, the clone's frame (its word at 0x4) at 0x10 and its render parameters
- * at 0x14 (behaviour and member names inferred). */
+/* Constructor at 0x8027F770. It keeps a clone of BLACKDOOMEYE.DFF at 0xC and, when the clone
+ * exists, the clone's frame (its word at 0x4) at 0x10 and its render parameters at 0x14 (behaviour
+ * and member names inferred). */
 class BlackDoomCtrlUnit_DispEye : public BlackDoomCtrlUnit {
   public:
     BlackDoomCtrlUnit_DispEye(BlackDoomVarParam *param);
@@ -236,9 +236,9 @@ CHECK_SIZEOF(BlackDoomCtrlUnit_DispEye, 0x28);
 
 /* An alter ego of the boss (constructor 0x802C0B2C, in a separate file). The constructor takes the
  * next slot of BlackDoomVarParam::m_alterEgos and stores its index at 0xC. At the limit it stores
- * -1 and returns. Otherwise it clones the resource of key RESOURCE_BOSS whose index is the first
- * word of the boss's parameter table. It creates the clone's render parameters, the motion named by
- * the second word and a motion binding (behaviour and member names inferred). */
+ * -1 and returns. Otherwise it clones the boss's own model (BossParamTable::modelIndex). It creates
+ * the clone's render parameters, a motion for the boss's bones (BossParamTable::boneIndex) and a
+ * motion binding (behaviour and member names inferred). */
 class BlackDoomCtrlUnit_AlterEgo : public BlackDoomCtrlUnit {
   public:
     BlackDoomCtrlUnit_AlterEgo(BlackDoomVarParam *param);

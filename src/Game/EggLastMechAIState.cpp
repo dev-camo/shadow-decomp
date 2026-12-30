@@ -1,5 +1,6 @@
 #include "Game/EggLastMechAIState.h"
 #include "Game/AngleConversion.h"
+#include "Game/BossFile.h"
 #include "Game/CsdOneShot.h"
 #include "Game/EggLastMechCamera.h"
 #include "Game/EggLastMechTask.h"
@@ -37,17 +38,29 @@ struct EventInfo {
 };
 CHECK_SIZEOF(EventInfo, 0x14);
 
-/* The events by number, which BeginEvent stores in the boss's m_currentEvent. The number must be 0
- * to 7: BeginEvent and the Event state index the table without a check. */
+/* The events by EventId, which BeginEvent stores in the boss's m_currentEvent. It must be 0 to 7:
+ * BeginEvent and the Event state index the table without a check. */
 static const EventInfo s_events[] = {
-    /* 0 */ {24, -1, 13, 0xFFFF, MESSAGE_START, false},
-    /* 1 */ {18, -1, 1, SE_ZF055_DAMAGE2, MESSAGE_HALF_HEALTH, true},
-    /* 2 */ {19, -1, 2, SE_ZF056_THEEND, MESSAGE_END, false},
-    /* 3 */ {23, 22, 7, 0xFFFF, MESSAGE_NONE, true},
-    /* 4 */ {20, -1, 3, 0xFFFF, MESSAGE_NONE, true},
-    /* 5 */ {23, 22, 7, 0xFFFF, MESSAGE_NONE, true},
-    /* 6 */ {21, -1, 5, 0xFFFF, MESSAGE_NONE, true},
-    /* 7 */ {23, 22, 7, 0xFFFF, MESSAGE_NONE, true},
+    /* EVENT_START */
+    {EggLastMechFile::CAM_EGGLAST_START_CAMERA1_SNB, -1, 13, 0xFFFF, MESSAGE_START, false},
+    /* EVENT_HALF_HEALTH */
+    {EggLastMechFile::CAM_EGGLAST_DAMAGE_CAMERA1_SNB, -1, 1, SE_ZF055_DAMAGE2, MESSAGE_HALF_HEALTH,
+     true},
+    /* EVENT_END */
+    {EggLastMechFile::CAM_EGGLAST_END_CAMERA1_SNB, -1, 2, SE_ZF056_THEEND, MESSAGE_END, false},
+    /* EVENT_FEVER_PAWN */
+    {EggLastMechFile::CAM_EGGLAST_FEVER_OTHER_CAMERA1_SNB,
+     EggLastMechFile::CAM_EGGLAST_FEVER_OTHER2_CAMERA1_SNB, 7, 0xFFFF, MESSAGE_NONE, true},
+    /* EVENT_FEVER_BOMB */
+    {EggLastMechFile::CAM_EGGLAST_FEVER_BOMB_CAMERA1_SNB, -1, 3, 0xFFFF, MESSAGE_NONE, true},
+    /* EVENT_FEVER_SHADOW */
+    {EggLastMechFile::CAM_EGGLAST_FEVER_OTHER_CAMERA1_SNB,
+     EggLastMechFile::CAM_EGGLAST_FEVER_OTHER2_CAMERA1_SNB, 7, 0xFFFF, MESSAGE_NONE, true},
+    /* EVENT_FEVER_MISSILE */
+    {EggLastMechFile::CAM_EGGLAST_FEVER_MISSILE_CAMERA1_SNB, -1, 5, 0xFFFF, MESSAGE_NONE, true},
+    /* EVENT_FEVER_RING */
+    {EggLastMechFile::CAM_EGGLAST_FEVER_OTHER_CAMERA1_SNB,
+     EggLastMechFile::CAM_EGGLAST_FEVER_OTHER2_CAMERA1_SNB, 7, 0xFFFF, MESSAGE_NONE, true},
 };
 
 /* The boss's position and rotation before an event that moves it (names inferred). */

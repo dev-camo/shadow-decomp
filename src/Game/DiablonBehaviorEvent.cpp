@@ -2,6 +2,7 @@
  * boss and the characters for one of three scripted events and plays the event's camera motion.
  * File name, method names and member names are inferred. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
+#include "Game/BossFile.h"
 #include "Game/DiablonBehaviorBase.h"
 #include "Game/DiablonExecuter.h"
 #include "Game/AngleConversion.h"
@@ -130,21 +131,21 @@ const EventDesc s_events[3] = {
      {MetersToUnits(0.0f), MetersToUnits(0.5f), MetersToUnits(6.0f)},
      {MetersToUnits(0.0f), MetersToUnits(0.5f), MetersToUnits(26.0f)},
      Parts::Action::TYPE_EVENT_INTRO,
-     15,
+     DiablonFile::CAM_GUNLASTBOSS_START_CAMERA1_SNB,
      Type::Idle},
     {0.5f,
      {MetersToUnits(0.0f), MetersToUnits(0.0f), MetersToUnits(0.0f)},
      {MetersToUnits(-5.0f), MetersToUnits(0.5f), MetersToUnits(0.0f)},
      {MetersToUnits(0.0f), MetersToUnits(0.5f), MetersToUnits(26.0f)},
      Parts::Action::TYPE_EVENT_TO_UNDER,
-     13,
+     DiablonFile::CAM_GUNLASTBOSS_DAMAGE_CAMERA1_SNB,
      Type::Idle},
     {1.0f,
      {MetersToUnits(0.0f), MetersToUnits(0.0f), MetersToUnits(0.0f)},
      {MetersToUnits(5.0f), MetersToUnits(0.5f), MetersToUnits(0.0f)},
      {MetersToUnits(0.0f), MetersToUnits(0.5f), MetersToUnits(26.0f)},
      Parts::Action::TYPE_EVENT_DEFEAT,
-     14,
+     DiablonFile::CAM_GUNLASTBOSS_END_CAMERA1_SNB,
      Type::None},
 };
 

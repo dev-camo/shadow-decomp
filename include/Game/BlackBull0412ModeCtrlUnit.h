@@ -5,6 +5,7 @@
 #include "Game/BlackBull0412CtrlUnit.h"
 #include "Game/BlackBullCtrlUnit.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/BossFile.h"
 #include "Game/Callback.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CsdOneShot.h"
@@ -153,8 +154,8 @@ class BlackBull0412ModeCtrlUnit_BELOW_HALF : public BlackBull0412CtrlUnit {
         m_blackBull0412Param->m_neckTrackEnabled = 0;
         m_blackBull0412Param->m_moveStopped = 1;
         m_blackBull0412Param->m_turnStopped = 1;
-        m_blackBull0412Param->AddCtrlUnit(
-            new BossCtrlUnit_PlayCameraMotion(m_blackBull0412Param, 7, 0.0f, 0.0f));
+        m_blackBull0412Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
+            m_blackBull0412Param, BlackBull0412File::CAM_BKBOSS_DAMAGE_CAMERA1_SNB, 0.0f, 0.0f));
         m_blackBull0412Param->m_battleActive = 0;
         Vibration::Start(12, Vibration::PAD_ALL);
     }
@@ -175,8 +176,8 @@ class BlackBull0412ModeCtrlUnit_DEATH : public BlackBull0412CtrlUnit {
         m_blackBull0412Param->m_neckTrackEnabled = 0;
         m_blackBull0412Param->m_moveStopped = 1;
         m_blackBull0412Param->m_turnStopped = 1;
-        m_blackBull0412Param->AddCtrlUnit(
-            new BossCtrlUnit_PlayCameraMotion(m_blackBull0412Param, 9, 0.0f, 0.0f));
+        m_blackBull0412Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
+            m_blackBull0412Param, BlackBull0412File::CAM_BKBOSS_DEAD_CAMERA1_SNB, 0.0f, 0.0f));
         m_blackBull0412Param->m_battleActive = 0;
         m_blackBull0412Param->m_motionAttribute = 0;
         MessageManager::Instance()->EntryMessage(179, 2, 0, 0);
@@ -322,7 +323,8 @@ class BlackBull0412ModeCtrlUnit_START : public BlackBull0412CtrlUnit {
         m_blackBull0412Param->m_moveStopped = 1;
         m_blackBull0412Param->m_turnStopped = 1;
         m_blackBull0412Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
-            m_blackBull0412Param, 8, 0.0f, 0.0f, &g_zeroVector, &g_zeroRotation));
+            m_blackBull0412Param, BlackBull0412File::CAM_BKBOSS0412_START_CAMERA1_SNB, 0.0f, 0.0f,
+            &g_zeroVector, &g_zeroRotation));
         m_blackBull0412Param->m_battleActive = 0;
         MessageManager::Instance()->EntryMessage(176, 0, 0, 0);
         CreateCsdOneShot("CsdFiles/BChara_BBull", "bchara", "open");

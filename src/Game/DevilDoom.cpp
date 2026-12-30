@@ -12,6 +12,7 @@
 #include "Game/AttackKind.h"
 #include "Game/BossCtrlUnit.h"
 #include "Game/DevilDoom.h"
+#include "Game/BossFile.h"
 #include "Game/DevilDoomCtrlUnit.h"
 #include "Game/DevilDoomVarParam.h"
 #include "Game/EffectLauncher.h"
@@ -87,7 +88,14 @@ static BossTargetDesc s_record2[] = {
     {0, 0, 0},
 };
 
-static BossParamTable s_paramTable = {3, 5, 13, 1, 2, s_records, s_record2, 0};
+static BossParamTable s_paramTable = {DevilDoomFile::DEVILDOOM_DFF,
+                                      DevilDoomFile::DEVILDOOM_BON,
+                                      DevilDoomFile::DEVILDOOMMTN_MTP,
+                                      1,
+                                      2,
+                                      s_records,
+                                      s_record2,
+                                      0};
 
 static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},

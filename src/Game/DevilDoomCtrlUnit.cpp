@@ -3,6 +3,7 @@
  * last-defined first). */
 #include "Game/DevilDoomCtrlUnit.h"
 #include "Game/BossEffectId.h"
+#include "Game/BossFile.h"
 #include "Game/CommonEffectId.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MotionUtility.h"
@@ -695,8 +696,12 @@ DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     m_phase = PHASE_POST_MODE;
 
-    m_motions[0] = stMtnCreatePlayWork(ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, 7), 2);
-    m_motions[1] = stMtnCreatePlayWork(ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, 8), 2);
+    m_motions[0] = stMtnCreatePlayWork(
+        ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, DevilDoomFile::DEVILDOOMWINGR_BON),
+        2);
+    m_motions[1] = stMtnCreatePlayWork(
+        ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, DevilDoomFile::DEVILDOOMWINGL_BON),
+        2);
     Vector3 position;
     Vector3 rotation;
     rotation.x = rotation.y = rotation.z = position.x = position.y = position.z = 0.0f;
@@ -1059,7 +1064,8 @@ DevilDoomCtrlUnit_BallControl::DevilDoomCtrlUnit_BallControl(DevilDoomVarParam *
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     m_phase = PHASE_POST_MODE;
 
-    m_motion = stMtnCreatePlayWork(ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, 6), 1);
+    m_motion = stMtnCreatePlayWork(
+        ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, DevilDoomFile::DEVILDOOMBALL_BON), 1);
     Vector3 position;
     Vector3 rotation;
     rotation.x = rotation.y = rotation.z = position.x = position.y = position.z = 0.0f;
@@ -1103,7 +1109,8 @@ DevilDoomCtrlUnit_Cloud::DevilDoomCtrlUnit_Cloud(DevilDoomVarParam *param)
         m_motions[i] = 0;
         m_motionBindings[i] = 0;
 
-        RpClump *source = (RpClump *)ResourceManager::Instance()->GetData(RESOURCE_BOSS, 0x12 + i);
+        RpClump *source = (RpClump *)ResourceManager::Instance()->GetData(
+            RESOURCE_BOSS, DevilDoomFile::CT0710CLOUDHIGH_DFF + i);
         if (source == 0) {
             continue;
         }
@@ -1113,7 +1120,9 @@ DevilDoomCtrlUnit_Cloud::DevilDoomCtrlUnit_Cloud(DevilDoomVarParam *param)
         SetClumpWorld(world, m_clumps[i]);
 
         m_motions[i] =
-            stMtnCreatePlayWork(ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, 0xA + i), 1);
+            stMtnCreatePlayWork(ResourceManager::Instance()->GetBoneId(
+                                    RESOURCE_BOSS, DevilDoomFile::CT0710CLOUDHIGH_BON + i),
+                                1);
         if (m_motions[i] != 0) {
             m_motionBindings[i] = new MotionBinding(m_clumps[i], m_motions[i]);
             stMtnRequestSingleMotion(m_motions[i], 30 + i + m_devilDoomParam->m_motionIdBase);
@@ -1219,14 +1228,16 @@ DevilDoomCtrlUnit_DoomsEye::DevilDoomCtrlUnit_DoomsEye(DevilDoomVarParam *param,
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     m_phase = PHASE_AFTER_CTRL;
 
-    RpClump *source = (RpClump *)ResourceManager::Instance()->GetData(RESOURCE_BOSS, 4);
+    RpClump *source = (RpClump *)ResourceManager::Instance()->GetData(
+        RESOURCE_BOSS, DevilDoomFile::DOOMSEYE0710_DFF);
     m_clump = 0;
     if (source != 0) {
         m_clump = RpClumpClone(source);
     }
     m_motion = 0;
     if (m_clump != 0) {
-        m_motion = stMtnCreatePlayWork(ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, 9), 1);
+        m_motion = stMtnCreatePlayWork(
+            ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, DevilDoomFile::DOOMSEYE_BON), 1);
     }
     m_motionBinding = 0;
     if (m_motion != 0) {
