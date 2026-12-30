@@ -53,7 +53,7 @@ class ChaosBlast : public Behavior {
     /* The player's m_motionEventHandler: MOTION_EVENT_ATTRIBUTE sets FLAG_CHARGED. */
     void OnMotionEvent(MotionEventArgs &event);
 
-    /* 0x1C */ int m_mode;       /* Mode */
+    /* 0x1C */ Mode m_mode;
     /* 0x20 */ BitSet32 m_flags; /* Flag */
     /* 0x24 */ float m_radius;   /* of the attack */
     /* 0x28 */ float m_timer;    /* seconds of MODE_BLAST, at most 1.5 */

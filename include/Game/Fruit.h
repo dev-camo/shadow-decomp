@@ -70,7 +70,7 @@ class FruitTask : public Gadget {
     /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* STATE_RESET after construction or a reset, STATE_WAITING until an attack, STATE_HIT
      * after it and STATE_PART_2000 once part 2000 has been set up. */
-    /* 0x48 */ s32 m_state;
+    /* 0x48 */ State m_state;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(FruitTask, 0x50);

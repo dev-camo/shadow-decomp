@@ -150,7 +150,7 @@ class ContainerHard : public GadgetPickup::PickupBase {
     /* Only the constructor and the destructor touch it; nothing in this file assigns it. */
     /* 0x88 */ boost::shared_ptr<Target> field_0x88;
     /* 0x90 */ s32 m_modelIndex; /* the m_params.model last passed to LoadModel */
-    /* 0x94 */ s32 m_state;      /* a State */
+    /* 0x94 */ State m_state;
     /* 0x98 */ ContainerParams m_params;
     /* 0xA4 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
     /* 0xAC */ boost::weak_ptr<CharInfo> m_breaker; /* from OnDamage or a ThrowCommand */

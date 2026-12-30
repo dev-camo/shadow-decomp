@@ -57,7 +57,7 @@ class LockonMarkImpl {
     /* 0x24 */ float m_scale;
     /* 0x28 */ RwTexture *m_texture0;
     /* 0x2C */ RwTexture *m_texture1;
-    /* 0x30 */ int m_state;
+    /* 0x30 */ State m_state;
     /* 0x34 */ boost::shared_ptr<Render> m_layer;
 };
 CHECK_SIZEOF(Weapon::LockonMarkImpl, 0x3C);

@@ -121,7 +121,7 @@ class Balloon : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<Target> m_target;
     /* 0x48 */ BalloonParams m_params;
-    /* 0x64 */ s32 m_state; /* a State */
+    /* 0x64 */ State m_state;
     /* For "straight", set by the first update in STATE_START: the unit vector of X, Y, Z (the zero
      * vector when its length is below 1e-6) times the length of X, Y, Z divided by "sec", or times
      * that length itself when "sec" is 0. */

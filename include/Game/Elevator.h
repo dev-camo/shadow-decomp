@@ -134,7 +134,7 @@ class Elevator : public Gadget {
     /* The "model" parameter at construction or at the last accepted reload (never read here). */
     /* 0x54 */ s32 m_loadedModelIndex;
     /* 0x58 */ ElevatorParams m_params;
-    /* 0x68 */ s32 m_state;         /* a State */
+    /* 0x68 */ State m_state;
     /* 0x6C */ Vector3 m_start;     /* the position ReadOwner read */
     /* 0x78 */ s32 m_comId;         /* the owner's com id (SetAdapter::GetComId) */
     /* 0x7C */ u16 m_endSound;      /* passed to AudioManager::Play on arrival */

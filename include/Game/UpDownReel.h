@@ -120,7 +120,7 @@ class UpDownReel : public Gadget {
      * matrix when there is no part 0 model, scaled along y by m_ropeLength). */
     /* 0x38 */ GadgetModelInfo *m_models[3];
     /* 0x44 */ UpDownReelParams m_params;
-    /* 0x54 */ s32 m_state;
+    /* 0x54 */ State m_state;
     /* 0x58 */ float m_ropeLength;
     /* 0x5C */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* The line across the handle, from (10, -14, 0) to (-10, -14, 0) in the handle's space. */

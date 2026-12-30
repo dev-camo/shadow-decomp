@@ -93,13 +93,13 @@ class WallHang : public Behavior {
     /* Moves the player away from the wall with 50 units a second and requests Fall. */
     void LetGo();
 
-    /* 0x1C */ int m_mode; /* Mode */
+    /* 0x1C */ Mode m_mode;
     /* 0x20 */ Vector3 m_wallNormal;
     /* 0x2C */ Vector3 m_inputDir;
     /* 0x38 */ float m_lockTimer;  /* seconds until input and commands count */
     /* 0x3C */ float m_restTime;   /* seconds until the player lets go */
     /* 0x40 */ int m_wallHitCount; /* contacts with the wall in the last update of the run */
-    /* 0x44 */ int m_hangSide;     /* Side */
+    /* 0x44 */ Side m_hangSide;
     /* 0x48 */ boost::weak_ptr<CharInfo> m_wallInfo; /* to which the wall belongs */
 };
 CHECK_SIZEOF(WallHang, 0x50);

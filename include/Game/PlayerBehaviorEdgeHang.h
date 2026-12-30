@@ -76,9 +76,9 @@ class EdgeHang : public Behavior {
     /* Returns whether there is a wall right in front of the player. */
     bool IsWallInFront();
 
-    /* 0x1C */ int m_mode;           /* Mode */
-    /* 0x20 */ int m_step;           /* of the mode */
-    /* 0x24 */ int m_action;         /* Action */
+    /* 0x1C */ Mode m_mode;
+    /* 0x20 */ int m_step; /* of the mode */
+    /* 0x24 */ Action m_action;
     /* 0x28 */ float m_restTime;     /* seconds until the input counts */
     /* 0x2C */ float m_passedUpTime; /* seconds since the start of the climb */
     /* 0x30 */ Vector3 m_edgePos;

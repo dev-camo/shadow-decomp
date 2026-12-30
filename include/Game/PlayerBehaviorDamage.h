@@ -47,7 +47,7 @@ class Damage : public Behavior {
      * (0x6CB10). */
     void UpdateRecovery(float dt);
 
-    /* 0x1C */ int m_mode;    /* Mode */
+    /* 0x1C */ Mode m_mode;
     /* 0x20 */ int m_step;    /* of UpdateRecovery: 0 jumps, 1 waits, 2 has requested Fall */
     /* 0x24 */ float m_timer; /* seconds since Initialize */
 };

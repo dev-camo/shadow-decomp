@@ -126,7 +126,7 @@ class Grind : public Behavior {
     /* 0x60 */ float m_switchTimer; /* seconds since the leap to the new rail began */
     /* 0x64 */ float m_speed;       /* units a second */
     /* 0x68 */ BitSet32 m_flags;    /* Flag */
-    /* 0x6C */ int m_mode;          /* Mode */
+    /* 0x6C */ Mode m_mode;
 };
 CHECK_SIZEOF(Grind, 0x70);
 CHECK_OFFSETOF(Grind, m_jumpPos, 0x1C);

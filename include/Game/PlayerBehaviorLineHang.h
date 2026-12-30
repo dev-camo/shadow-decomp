@@ -90,8 +90,8 @@ class LineHang : public Behavior {
     /* Sets the status bits Stream and KeepUpVector. */
     void EnterStream();
     void LeaveStream();
-    /* Returns the Mode for the line; MODE_HORIZONTAL when it no longer exists. */
-    int GetHangMode(const boost::weak_ptr<Sonicteam::System::Geometry::Line> &line);
+    /* Returns the mode for the line; MODE_HORIZONTAL when it no longer exists. */
+    Mode GetHangMode(const boost::weak_ptr<Sonicteam::System::Geometry::Line> &line);
     /* Finds the point of the line that is closest to the hands and the direction in which the
      * player looks: across a horizontal line, and unchanged on a vertical one. */
     void UpdateAnchor();
@@ -101,7 +101,7 @@ class LineHang : public Behavior {
      * seconds, and turns it towards m_facing. */
     void MoveToHangPosition(float dt);
 
-    /* 0x1C */ int m_mode;          /* Mode */
+    /* 0x1C */ Mode m_mode;
     /* 0x20 */ Vector3 m_anchorPos; /* the point of the line that the player holds */
     /* 0x2C */ Vector3 m_facing;
     /* 0x38 */ Vector3 m_streamUp;                   /* the player's up vector in a stream */
