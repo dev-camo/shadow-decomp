@@ -100,8 +100,8 @@ class Result2PAction : public IAction {
     /* Draws m_project when non-null (name inferred). */
     void OnDraw(RednerDrawArgs &args); /* 0x803508C0 */
 
-    /* Async file-load completion callbacks for m_texListData (fn_80350898) and m_projectData
-     * (fn_80350870); require request and request->userData non-null. */
+    /* Async file-load completion callbacks for m_texListData and m_projectData; require request and
+     * request->userData non-null. */
     static void OnTexListLoaded(FileRequest *request); /* 0x80350898 */
     static void OnProjectLoaded(FileRequest *request); /* 0x80350870 */
 
