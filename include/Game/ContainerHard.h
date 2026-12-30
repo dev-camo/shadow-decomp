@@ -154,8 +154,10 @@ class ContainerHard : public GadgetPickup::PickupBase {
     /* 0x98 */ ContainerParams m_params;
     /* 0xA4 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
     /* 0xAC */ boost::weak_ptr<CharInfo> m_breaker; /* from OnDamage or a ThrowCommand */
-    /* 0xB4 */ float field_0xB4;   /* -320 after a throw or cast; scales field_0xB8 */
-    /* 0xB8 */ Vector3 field_0xB8; /* the up direction of the last of those commands */
+    /* The gravity after a throw or cast: -320 units per second squared along the command's up
+     * direction (names inferred, as in Game/ThrowBomb.cpp). */
+    /* 0xB4 */ float m_gravity;
+    /* 0xB8 */ Vector3 m_gravityDirection;
     /* 0xC4 */ Vector3 m_previousPosition;
     /* 0xD0 */ Matrix34 m_grabMatrix;  /* the last matrix of the grab position handler */
     /* 0x100 */ BitSet32 m_flags;      /* Flag bits */

@@ -205,8 +205,8 @@ void ContainerSecret::OnCommand(CharCommand &command) {
             ThrowCommand &thrown = static_cast<ThrowCommand &>(command);
 
             m_breaker = thrown.m_thrower;
-            field_0xAC = thrown.m_up;
-            field_0xA8 = MetersToUnits(-32.0f);
+            m_gravityDirection = thrown.m_up;
+            m_gravity = MetersToUnits(-32.0f);
             m_charInfo->m_acceleration.Clear();
             m_charInfo->m_position.y += MetersToUnits(1.0f);
             m_charInfo->m_velocity = m_grabMatrix.TransformDirection(
@@ -215,7 +215,7 @@ void ContainerSecret::OnCommand(CharCommand &command) {
             Angle3 angles;
             GetRotZXY(&angles, &m_grabMatrix);
 
-            Vector3 acceleration = field_0xAC * field_0xA8;
+            Vector3 acceleration = m_gravityDirection * m_gravity;
             CreateThrowContainer(thrown.m_thrower, m_model, MODEL_INDEX, SELECT_SECRET, m_weapon,
                                  0.0f, 1.0f, &m_charInfo->m_position, &angles,
                                  &m_charInfo->m_velocity, acceleration, MetersToUnits(60.0f),
@@ -229,8 +229,8 @@ void ContainerSecret::OnCommand(CharCommand &command) {
         if (m_state == STATE_HELD) {
             CastCommand &cast = static_cast<CastCommand &>(command);
 
-            field_0xAC = cast.m_up;
-            field_0xA8 = MetersToUnits(-32.0f);
+            m_gravityDirection = cast.m_up;
+            m_gravity = MetersToUnits(-32.0f);
             m_charInfo->m_acceleration.Clear();
             m_charInfo->m_position.y += MetersToUnits(1.0f);
             m_charInfo->m_velocity = m_grabMatrix.TransformDirection(
@@ -314,7 +314,7 @@ void ContainerSecret::OnDamage(AttackCallbackParam &param) {
 
 void ContainerSecret::UpdateMotion(float dt) {
     if (m_flags.Test(FLAG_ACCELERATE)) {
-        m_charInfo->m_acceleration += field_0xAC * field_0xA8;
+        m_charInfo->m_acceleration += m_gravityDirection * m_gravity;
     }
     IntegrateMotion(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration,
                     1.0f, dt);

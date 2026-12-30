@@ -139,14 +139,13 @@ class ContainerSecret : public GadgetPickup::PickupBase {
      * - PickupCommand, in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker, clears
      *   Status::Enabled of m_charInfo's target, calls the model's DisableCollision(0, -1) and
      *   releases m_behavior; enters STATE_PICKED and sets FLAG_MOVING and FLAG_PICKED.
-     * - ThrowCommand, in STATE_HELD: keeps the command's thrower as the breaker and copies its up
-     *   direction to field_0xAC, sets field_0xA8 to -320 units, resets m_charInfo's acceleration
-     *   with Vector3::Clear, raises its position by 10 units and sets its velocity to the grab
-     *   matrix's rotation applied to (0, 100, -150); takes the grab matrix's angles (GetRotZXY) and
-     *   passes the thrower, the model, MODEL_INDEX, SELECT_SECRET, m_weapon, 0, 1, m_charInfo's
-     *   position, the angles, m_charInfo's velocity, field_0xAC * field_0xA8, 600 units and
-     *   SCORE_CONTAINER_WEAPON_SPECIAL to CreateThrowContainer; then releases the model and enters
-     *   STATE_THROWN.
+     * - ThrowCommand, in STATE_HELD: keeps the command's thrower as the breaker, sets the gravity
+     *   (see m_gravity), resets m_charInfo's acceleration with Vector3::Clear, raises its position
+     *   by 10 units and sets its velocity to the grab matrix's rotation applied to (0, 100, -150);
+     *   takes the grab matrix's angles (GetRotZXY) and passes the thrower, the model, MODEL_INDEX,
+     *   SELECT_SECRET, m_weapon, 0, 1, m_charInfo's position, the angles, m_charInfo's velocity,
+     *   the vector of the gravity, 600 units and SCORE_CONTAINER_WEAPON_SPECIAL to
+     *   CreateThrowContainer; then releases the model and enters STATE_THROWN.
      * - VacuumCommand, in STATE_WAITING: calls the model's DisableAllCollisionSettings, passes the
      *   command, the model, MODEL_INDEX, SELECT_SECRET, m_weapon, the container's own position and
      *   rotation and SCORE_CONTAINER_WEAPON_SPECIAL to CreateVacuumContainer, releases the model
@@ -165,8 +164,10 @@ class ContainerSecret : public GadgetPickup::PickupBase {
     /* 0x94 */ Weapon::Kind::Id m_weapon;
     /* 0x98 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
     /* 0xA0 */ boost::weak_ptr<CharInfo> m_breaker; /* from OnDamage or a ThrowCommand */
-    /* 0xA8 */ float field_0xA8;   /* -320 after a throw or cast; scales field_0xAC */
-    /* 0xAC */ Vector3 field_0xAC; /* the up direction of the last of those commands */
+    /* The gravity after a throw or cast: -320 units per second squared along the command's up
+     * direction (names inferred, as in Game/ThrowBomb.cpp). */
+    /* 0xA8 */ float m_gravity;
+    /* 0xAC */ Vector3 m_gravityDirection;
     /* 0xB8 */ Vector3 m_previousPosition;
     /* 0xC4 */ Matrix34 m_grabMatrix; /* the last matrix of the grab position handler */
     /* 0xF4 */ BitSet32 m_flags;      /* Flag bits */
