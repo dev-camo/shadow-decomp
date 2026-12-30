@@ -1,8 +1,8 @@
 #ifndef GAME_ROLLCIRCLE_H
 #define GAME_ROLLCIRCLE_H
 
-#include "Game/CharaColliAttack.h"
 #include "Game/Gadget.h"
+#include "Game/CharaColliAttack.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"

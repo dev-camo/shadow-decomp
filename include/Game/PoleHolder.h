@@ -1,9 +1,9 @@
 #ifndef GAME_POLEHOLDER_H
 #define GAME_POLEHOLDER_H
 
+#include "Game/Gadget.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
-#include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"

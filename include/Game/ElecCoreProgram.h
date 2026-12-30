@@ -1,9 +1,9 @@
 #ifndef GAME_ELECCOREPROGRAM_H
 #define GAME_ELECCOREPROGRAM_H
 
+#include "Game/Gadget.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharCommand.h"
-#include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"

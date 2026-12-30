@@ -1,8 +1,8 @@
 #ifndef GAME_FRUIT_H
 #define GAME_FRUIT_H
 
-#include "Game/CharaColliAttack.h"
 #include "Game/Gadget.h"
+#include "Game/CharaColliAttack.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetParticleCtrl.h"

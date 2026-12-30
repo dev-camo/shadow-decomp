@@ -1,10 +1,10 @@
 #ifndef GAME_FIRE_H
 #define GAME_FIRE_H
 
+#include "Game/Gadget.h"
 #include "Game/CharCommand.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/EffectElement.h"
-#include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/Target.h"
 #include "Game/GadgetCharCollision.h"

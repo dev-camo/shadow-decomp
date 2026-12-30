@@ -1,8 +1,8 @@
 #ifndef GAME_SETSEONESHOT_H
 #define GAME_SETSEONESHOT_H
 
-#include "Game/CharaColliBase.h"
 #include "Game/Gadget.h"
+#include "Game/CharaColliBase.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/RangeType.h"
 #include "boost/shared_ptr.hpp"

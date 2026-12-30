@@ -1,9 +1,9 @@
 #ifndef GAME_WEIGHT_H
 #define GAME_WEIGHT_H
 
+#include "Game/Gadget.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharInfo.h"
-#include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/BitSet.h"

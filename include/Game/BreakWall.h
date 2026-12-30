@@ -1,10 +1,10 @@
 #ifndef GAME_BREAKWALL_H
 #define GAME_BREAKWALL_H
 
+#include "Game/Gadget.h"
 #include "Game/CharCommand.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CrashInfoCtrl.h"
-#include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetParticleCtrl.h"

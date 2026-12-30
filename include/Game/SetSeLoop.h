@@ -1,8 +1,8 @@
 #ifndef GAME_SETSELOOP_H
 #define GAME_SETSELOOP_H
 
-#include "Game/CharaColliBase.h"
 #include "Game/Gadget.h"
+#include "Game/CharaColliBase.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/Geometry.h"
 #include "Game/RangeType.h"
