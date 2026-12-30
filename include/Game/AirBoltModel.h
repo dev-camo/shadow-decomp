@@ -14,7 +14,8 @@ class AirBoltModel : public BirdBase::BirdModelBase {
     explicit AirBoltModel(BirdBase::BirdBase *owner);
     virtual ~AirBoltModel();
 
-    /* Registers AirBolt model resources 0x5B, 0x4 and 0x5D (name inferred). */
+    /* Requests WINGBKTHUNDERBOLT.DFF and the AirWing's bones and motions, AW.BON and AIRWING.MTP
+     * (name inferred). */
     static void LoadResources();
 };
 CHECK_SIZEOF(Vehicle::AirBoltModel, 0x8);

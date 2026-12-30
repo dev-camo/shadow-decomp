@@ -7,6 +7,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/CharCommonCommand.h"
+#include "Game/VehicleFile.h"
 #include "Game/VibrationRequest.h"
 #include "Game/ResourceManager.h"
 #include "Game/VehicleEffect.h"
@@ -77,10 +78,10 @@ void AirBolt::OnStart() {
     m_forwardAccel = 0.0f;
 
     ResourceManager *resources = ResourceManager::Instance();
-    void *collision = resources->GetData(RESOURCE_VEHICLE, 0x53);
+    void *collision = resources->GetData(RESOURCE_VEHICLE, VehicleFile::VH_COL_AIRWING1_CCL);
 
     CreateRideColli(collision);
-    CreateHitColli(resources->GetData(RESOURCE_VEHICLE, 0x54));
+    CreateHitColli(resources->GetData(RESOURCE_VEHICLE, VehicleFile::VH_COL_AIRWING2_CCL));
 }
 
 void AirBolt::OnCommand(CharCommand *command) {
@@ -208,8 +209,8 @@ void AirBolt::Initialize() {
     printf("%s::Initialize\n", s_name);
     SetAvailable(Kind::AirBolt);
     AirBoltModel::LoadResources();
-    RequestResourceByIndex(0x53, REQUEST_FILE);
-    RequestResourceByIndex(0x54, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::VH_COL_AIRWING1_CCL, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::VH_COL_AIRWING2_CCL, REQUEST_FILE);
 }
 
 void AirBolt::Finalize() {

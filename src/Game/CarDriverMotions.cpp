@@ -6,14 +6,9 @@
 
 #include "Game/ResourceManager.h"
 #include "Game/ResourceRequest.h"
+#include "Game/VehicleFile.h"
 
 namespace Vehicle {
-
-/* The resource indices of the two files. */
-enum {
-    MOTION_DATA_BIKE = 0x5E, /* BIKE.MTP */
-    MOTION_DATA_CAR = 0x64   /* VHICLEMOTION.MTP */
-};
 
 CarDriverMotions::CarDriverMotions() {
     m_isRequested = false;
@@ -24,8 +19,8 @@ bool CarDriverMotions::Request() {
         return false;
     }
 
-    RequestResourceByIndex(MOTION_DATA_CAR, REQUEST_FILE);
-    RequestResourceByIndex(MOTION_DATA_BIKE, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::VHICLEMOTION_MTP, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::BIKE_MTP, REQUEST_FILE);
     m_isRequested = true;
     return true;
 }
@@ -48,9 +43,10 @@ const ExternalMotion *CarDriverMotions::Get(CarType type, CarDriverMotion motion
 
     u32 base;
     if (type == CAR_TYPE_BIKE) {
-        base = ResourceManager::Instance()->GetMotionId(RESOURCE_VEHICLE, MOTION_DATA_BIKE);
+        base = ResourceManager::Instance()->GetMotionId(RESOURCE_VEHICLE, VehicleFile::BIKE_MTP);
     } else {
-        base = ResourceManager::Instance()->GetMotionId(RESOURCE_VEHICLE, MOTION_DATA_CAR);
+        base = ResourceManager::Instance()->GetMotionId(RESOURCE_VEHICLE,
+                                                        VehicleFile::VHICLEMOTION_MTP);
     }
 
     s_motions.body += base;

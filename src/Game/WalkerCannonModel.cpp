@@ -11,6 +11,7 @@
 #include "Game/Task.h"
 #include "Game/BitSet.h"
 #include "Game/GameState.h"
+#include "Game/VehicleFile.h"
 #include "Game/VibrationRequest.h"
 #include "Game/Bullet.h"
 #include "Game/ResourceManager.h"
@@ -35,10 +36,9 @@ static float s_turnRate = DegreesToRadians(300.0f);
 namespace Vehicle {
 
 /* The cannon itself (0x1C4 bytes; constructor at USA (GUPE8P) 0x8034808C; class and nested struct
- * names inferred): a clone of the clump in file 0x18 of resource 3, driven by a motion with the
- * bones of file 5 of that resource, with callbacks on the motion's bones for the turret, the four
- * barrels and the two recoiling barrel pairs. Member names are inferred from what the code does
- * with them.
+ * names inferred): a clone of the clump in CANNON.DFF, driven by a motion with the bones of
+ * CANNON.BON, with callbacks on the motion's bones for the turret, the four barrels and the two
+ * recoiling barrel pairs. Member names are inferred from what the code does with them.
  *
  * Load sets m_motion before checking the clump. It sets m_motionBinding and connects each barrel to
  * its recoil only if both resources exist. Each muzzle callback must fill its barrel's matrix,
@@ -351,8 +351,10 @@ void WalkerCannonModel::Impl::Show() {
 void WalkerCannonModel::Impl::Load() {
     ResourceManager *manager = ResourceManager::Instance();
     LandManager *worlds = LandManager::Instance();
-    m_motion = stMtnCreatePlayWork(manager->GetBoneId(RESOURCE_VEHICLE, 5), 1);
-    RpClump *clump = static_cast<RpClump *>(manager->GetData(RESOURCE_VEHICLE, 0x18));
+    m_motion =
+        stMtnCreatePlayWork(manager->GetBoneId(RESOURCE_VEHICLE, VehicleFile::CANNON_BON), 1);
+    RpClump *clump =
+        static_cast<RpClump *>(manager->GetData(RESOURCE_VEHICLE, VehicleFile::CANNON_DFF));
     if (m_motion != 0 && clump != 0) {
         clump = RpClumpClone(clump);
         objClumpHierarchyAttach(clump);

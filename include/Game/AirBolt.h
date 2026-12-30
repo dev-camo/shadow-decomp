@@ -34,7 +34,8 @@ class AirBolt : public BirdBase {
      * return a valid matrix pointer. */
     virtual void GetSeatTransform(Vector3 *position, Angle3 *rotation);
     /* Resets health/max-health to 20.0f, creates the model, runs BirdBase::SetupAttack, clears
-     * m_flags and m_forwardAccel, and registers collision resources 0x53 and 0x54. */
+     * m_flags and m_forwardAccel, and creates the collision from VH_COL_AIRWING1.CCL and
+     * VH_COL_AIRWING2.CCL. */
     virtual void OnStart();
     /* A ControlVehicleCommand sets FLAG_FIRE in m_weaponFlags (CONTROL_ATTACK_PRESSED) or resets it
      * (CONTROL_ATTACK_RELEASED) and is marked as received. Then delegates to
@@ -85,7 +86,7 @@ class AirBolt : public BirdBase {
     void ReleaseWeapon();
 
     /* Prints "%s::Initialize\n", makes Kind::AirBolt available and requests the model resources
-     * (AirBoltModel::LoadResources) and collision files 0x53 and 0x54. */
+     * (AirBoltModel::LoadResources) and collision files, the same as those of the AirWing. */
     static void Initialize();
     /* Prints "%s::Finalize\n". */
     static void Finalize();

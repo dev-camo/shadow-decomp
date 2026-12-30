@@ -8,6 +8,7 @@
 #include "Game/VehicleEffect.h"
 #include "Game/Vehicle.h"
 #include "Game/ResourceRequest.h"
+#include "Game/VehicleFile.h"
 
 /* AirWing parameters for the BirdBase constructor (name inferred). */
 static Vehicle::BirdBase::BirdBaseParams s_params = {
@@ -71,10 +72,10 @@ void AirWing::OnStart() {
     m_forwardAccel = 0.0f;
 
     ResourceManager *resources = ResourceManager::Instance();
-    void *collision = resources->GetData(RESOURCE_VEHICLE, 0x53);
+    void *collision = resources->GetData(RESOURCE_VEHICLE, VehicleFile::VH_COL_AIRWING1_CCL);
 
     CreateRideColli(collision);
-    CreateHitColli(resources->GetData(RESOURCE_VEHICLE, 0x54));
+    CreateHitColli(resources->GetData(RESOURCE_VEHICLE, VehicleFile::VH_COL_AIRWING2_CCL));
 }
 
 void AirWing::OnCommand(CharCommand *command) {
@@ -96,8 +97,8 @@ void AirWing::Initialize() {
     printf("%s::Initialize\n", s_name);
     SetAvailable(Kind::AirWing);
     AirWingModel::LoadResources();
-    RequestResourceByIndex(0x53, REQUEST_FILE);
-    RequestResourceByIndex(0x54, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::VH_COL_AIRWING1_CCL, REQUEST_FILE);
+    RequestResourceByIndex(VehicleFile::VH_COL_AIRWING2_CCL, REQUEST_FILE);
 }
 
 void AirWing::Finalize() {
