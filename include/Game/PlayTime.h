@@ -5,7 +5,7 @@
 #include "layout_check.h"
 
 /* A time in seconds together with its minutes, seconds and centiseconds: the time of a stage in the
- * display, the result and the save data. The names of the class, its members and its function are
+ * display, the result and the save data. The names of the class, its members and its functions are
  * inferred; the layout and signedness come from the bodies. Addresses in this header are USA
  * (GUPE8P) ones. */
 class PlayTime {
@@ -19,6 +19,8 @@ class PlayTime {
     /* Stores minutes, seconds and centiseconds and computes m_totalSeconds (0x801E460C). */
     PlayTime(s8 minutes, s8 seconds, s8 centiseconds);
 
+    /* Zeroes every member. */
+    void Clear();
     /* Splits seconds into minutes, seconds and centiseconds without updating m_totalSeconds (same
      * requirements as PlayTime(float)). */
     void Split(float seconds);

@@ -13,10 +13,6 @@
  * shifts the guards there. Revisit if the original file boundary becomes known. */
 template class Sonicteam::System::Singleton<BuildDate, Sonicteam::System::CreateStatic<BuildDate> >;
 
-namespace {
-extern const float kInitialSeconds;
-}
-
 BuildDate::BuildDate() {
 #if defined(VERSION_GUPE8P)
     sprintf(m_text, "%s %s", "Oct 10 2005", "23:48:24");
@@ -27,23 +23,16 @@ BuildDate::BuildDate() {
 #endif
 }
 
-/* Zeroes all members. */
 PlayTime::PlayTime() {
-    m_totalSeconds = kInitialSeconds;
-    m_minutes = 0;
-    m_seconds = 0;
-    m_centiseconds = 0;
+    Clear();
 }
 
 /* Stores seconds in m_totalSeconds and splits it into minutes, seconds and centiseconds
  * (requires finite seconds whose truncated value fits in s32; native fctiwz
  * conversion without a range check). */
 PlayTime::PlayTime(float seconds) {
-    s32 total = (s32)seconds;
     m_totalSeconds = seconds;
-    m_centiseconds = (s8)(100.0f * (seconds - (float)total));
-    m_minutes = total / 60;
-    m_seconds = (s8)(total % 60);
+    Split(seconds);
 }
 
 /* Stores minutes, seconds and centiseconds and computes m_totalSeconds. */
@@ -64,9 +53,15 @@ void PlayTime::Split(float seconds) {
     m_seconds = (s8)(total % 60);
 }
 
-namespace {
-/* Matching workaround: the default constructor loads the first float in .sdata2. Defining
- * this inferred constant before use folds it into the constructor and puts it after the
- * conversion double. Revisit if the original time constants are recovered. */
-const float kInitialSeconds = 0.0f;
-} // namespace
+/* Matching workaround: this function is inferred. The linked image has no copy of it, only its code
+ * in the default constructor, and the same holds for the PS2 release (SLUS-21261) and the North
+ * American Xbox release. Its zero is the first constant in .sdata2, before those of Split. The
+ * compiler creates constants function by function, beginning with the last one of the file, so the
+ * zero belongs to a function defined after Split. With the statements in the constructor it comes
+ * after them. Revisit if a build with a copy turns up. */
+void PlayTime::Clear() {
+    m_totalSeconds = 0.0f;
+    m_minutes = 0;
+    m_seconds = 0;
+    m_centiseconds = 0;
+}
