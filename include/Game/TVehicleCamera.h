@@ -18,12 +18,13 @@ namespace Vehicle {
 
 /* Vehicle::TVehicleCamera (class name from the type names of the boost::bind objects its
  * constructor makes, USA (GUPE8P) 0x804CD924 and 0x804CDA00): the camera that follows a vehicle.
- * The car code creates it (0x801BEEF8) with pointers to the words at 0x2A8 and 0x14 of the object
- * it is working on and a vector from its vehicle kind's table (meanings inferred from this file: a
- * position, three rotation angles and an offset). Lifecycle: the constructor creates a camera mode
- * user (CreateCameraModeUser, whose result must not be null: it is dereferenced unchecked),
- * installs the enter, update and leave callbacks with the raw this pointer, and makes an external
- * camera request for the mode (PJSCamera::CreateExternalCameraRequest). m_request stays empty when
+ * TVehicleCarMove::ChangeState creates it at 0x801BEEF8 when a driver takes control. The camera
+ * borrows m_info.m_cameraPosition and m_bodies[0].m_rotation and copies the car's cameraOffset.
+ * TVehicleCarMove::UpdateModels adds cameraHeight to the body position along the world Y axis.
+ *
+ * The constructor creates a camera mode user, installs the enter, update and leave callbacks
+ * with the raw this pointer and requests the mode (PJSCamera::CreateExternalCameraRequest).
+ * It dereferences the result of CreateCameraModeUser unchecked. m_request stays empty when
  * the mode's unit has no stage camera manager. The destructor releases the request when it still
  * exists, and then this object's reference to the mode. It does not remove the callbacks: whatever
  * still holds the mode must not call them after the destructor. The callbacks are installed before
@@ -49,15 +50,14 @@ class TVehicleCamera {
     void OnSwitchOff(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
     void OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventArgs &args);
 
-    /* The values of the constructor's three arguments (placeholder name after the out-of-line
-     * copy of its implicit constructor, 0x801B85BC, which the constructor calls on this member).
-     * Matching workaround (inferred layout): the copy shows that a member with an inline
-     * constructor starts at 0x18 and contains the vector at 0x20 (its implicit constructor calls
-     * the vector's inline constructor, so at this game's inline depth of one it is not expanded
-     * and is emitted empty). Its end is inferred: ending it at 0x2C, 0x34 or 0x40 gives the same
-     * code (measured), and this sub-object stops after the three values the constructor receives.
-     * Revisit when another file shows this type, or the camera's original layout is found. */
-    struct UnkTarget_801B85BC {
+    /* The car supplies the point to follow, the angles and the camera offset (name inferred).
+     * Matching workaround: TVehicleCamera's constructor calls an empty function at 0x801B85BC
+     * with this + 0x18 (0x801B8004). A member here that contains the vector at 0x20 produces
+     * this call to its implicit constructor at the game's inline depth of one. Keeping the
+     * three fields directly in TVehicleCamera loses the call and its argument setup.
+     * The three inputs end at 0x2C. Extending the member to 0x30, 0x34 or 0x40 gives the same
+     * code. Revisit the inferred boundary if another file shows the layout of this type. */
+    struct Target {
         /* Read on every update without a check (see the constructor). */
         /* 0x0 */ const Vector3 *m_position;
         /* 0x4 */ const Angle3 *m_rotation;
@@ -67,7 +67,7 @@ class TVehicleCamera {
     /* 0x00 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_request;
     /* 0x08 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> m_camera;
     /* 0x10 */ boost::shared_ptr<PJSCamera::Collision::ProcessBase> m_collision;
-    /* 0x18 */ UnkTarget_801B85BC m_target;
+    /* 0x18 */ Target m_target;
     /* The length of m_target.m_offset (name inferred). */
     /* 0x2C */ float m_distance;
     /* Set by the constructor; the first update places the camera without moving it there
@@ -75,7 +75,7 @@ class TVehicleCamera {
     /* 0x30 */ bool m_first;
     /* 0x34 */ Vector3 m_cameraPosition;
 };
-CHECK_SIZEOF(Vehicle::TVehicleCamera::UnkTarget_801B85BC, 0x14);
+CHECK_SIZEOF(Vehicle::TVehicleCamera::Target, 0x14);
 CHECK_SIZEOF(Vehicle::TVehicleCamera, 0x40);
 
 } // namespace Vehicle
