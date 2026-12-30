@@ -1262,7 +1262,7 @@ bool GadgetModelInfo::IsMotionEnd(int id) {
     if (!playWork.expired()) {
         boost::shared_ptr<_stMtnPlayWork> locked = playWork.lock();
         if (locked.get() != 0) {
-            /* Flag 3: the motion has reached its end (MOTION_PLAYER_FLAG_400000). */
+            /* Flag 3: the motion has reached its end (MOTION_PLAYER_ENDED). */
             return stMtnControlWorkFlag(locked.get(), 0, 3, ST_MTN_FLAG_CTRL_READ);
         }
     }

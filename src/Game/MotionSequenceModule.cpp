@@ -27,8 +27,8 @@ bool MotionSequenceModule::SetSequence(const MotionSequence *sequence) {
 
 void MotionSequenceModule::CheckMotionEnd(_stMtnPlayWork *motion) {
     if (motion != 0) {
-        /* Flag 3: the motion has reached its end (MOTION_PLAYER_FLAG_400000). Flag 5: a blend is
-         * under way (MOTION_BLEND_FLAG_1). */
+        /* Flag 3: the motion has reached its end (MOTION_PLAYER_ENDED). Flag 5: a blend is under
+         * way (MOTION_BLEND_ACTIVE). */
         m_motionEnded = stMtnControlWorkFlag(motion, 0, 3, ST_MTN_FLAG_CTRL_READ) &&
                         !stMtnControlWorkFlag(motion, 0, 5, ST_MTN_FLAG_CTRL_READ);
         if (m_motionEnded) {
