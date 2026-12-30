@@ -57,7 +57,7 @@ bool Phase::phaseImpl::Draw() {
             m_state = STATE_PLAYING;
             SaveData::Instance()->SetAudioFlag("Op.sfd");
             ResumeMovie();
-        } else if (PlayMovie("Op.sfd", 0, 0, 0)) {
+        } else if (PlayMovie("Op.sfd", MOVIE_SIZE_640X480, 0, 0)) {
             m_state = STATE_PLAYING;
             SaveData::Instance()->SetAudioFlag("Op.sfd");
         } else {

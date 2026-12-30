@@ -7,6 +7,7 @@
 #include "Game/AttackLevel.h"
 #include "Game/CharInfo.h"
 #include "Game/BitSet.h"
+#include "Game/EnemyCountFlag.h"
 
 namespace SonicteamUSA {
 namespace System {
@@ -149,7 +150,7 @@ class EnemyStatFunc {
     virtual void SetDefense(AttackLevel) {}                               // 0x88
     virtual void SetCollisionEnabled(bool) {}                             // 0x8C
     virtual void SetTargetsEnabled(bool) {}                               // 0x90
-    virtual void UpdateEnemyCounts(int) {}                                // 0x94
+    virtual void UpdateEnemyCounts(EnemyCountFlag) {}                     // 0x94
     virtual void AddKillScore(boost::shared_ptr<CharInfo> &) {}           // 0x98
     virtual void AddRecoveryScore(const boost::shared_ptr<CharInfo> &) {} // 0x9C
     // BeginStatusUpdate calls these when the dead flag changes. Vacuum capture also

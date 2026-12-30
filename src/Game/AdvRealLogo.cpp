@@ -79,7 +79,8 @@ bool Phase::phaseImpl::Update() {
         if (!m_busy) {
             m_state = STATE_END;
         }
-        if (++m_frame > 60 && g_movieManager == NULL && PlayMovie(s_movieName, 0, 0, 0)) {
+        if (++m_frame > 60 && g_movieManager == NULL &&
+            PlayMovie(s_movieName, MOVIE_SIZE_640X480, 0, 0)) {
             PauseMovie();
         }
         if (!g_gameState.isFirstLogo && IsMenuButtonPressed(MENU_BUTTON_START, 4)) {

@@ -7,7 +7,6 @@
 #include "Game/EffectElement.h"
 #include "Game/EnemyDispCommon.h"
 #include "Game/EnemyEffect.h"
-#include "Game/EnemyManager.h"
 #include "Game/EnemyRender.h"
 #include "Game/Task.h"
 #include "Game/AudioManager.h"
@@ -294,7 +293,7 @@ BkWingLarge::BkWingLarge(Task *parent, SetAdapter *owner)
 
 BkWingLarge::~BkWingLarge() {
     if (IsDead() && ShouldDeferDeathCount()) {
-        UpdateEnemyCounts(EnemyManager::COUNT_DEAD);
+        UpdateEnemyCounts(ENEMY_COUNT_DEAD);
     }
 }
 

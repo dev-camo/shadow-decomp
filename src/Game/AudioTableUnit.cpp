@@ -70,8 +70,8 @@ AudioTableUnit::AudioTableUnit() {}
 
 AudioTableUnit::~AudioTableUnit() {}
 
-bool AudioTableUnit::LoadTable(const char *path, int index) {
-    if (index < 0 || index >= 8) {
+bool AudioTableUnit::LoadTable(const char *path, Group index) {
+    if (index < 0 || index >= GROUP_COUNT) {
         return false;
     }
 
@@ -94,23 +94,23 @@ bool AudioTableUnit::LoadTable(const char *path, int index) {
     return true;
 }
 
-bool AudioTableUnit::LoadGroup(Stage::Id stage, int index) {
+bool AudioTableUnit::LoadGroup(Stage::Id stage, Group index) {
     switch (index) {
-    case 0:
+    case GROUP_SYSTEM:
         return LoadTable("sound/AudioDataSystem.bin", index);
-    case 1:
+    case GROUP_GADGET:
         return LoadTable("sound/AudioDataGadget.bin", index);
-    case 2:
+    case GROUP_WEAPON:
         return LoadTable("sound/AudioDataWeapon.bin", index);
-    case 3:
+    case GROUP_PLAYER:
         return LoadTable("sound/AudioDataPlayer.bin", index);
-    case 4:
+    case GROUP_PLAYER_HERO:
         return LoadTable("sound/AudioDataPlayerHero.bin", index);
-    case 5:
+    case GROUP_PLAYER_DARK:
         return LoadTable("sound/AudioDataPlayerDark.bin", index);
-    case 6:
+    case GROUP_ENEMY:
         return LoadTable("sound/AudioDataEnemy.bin", index);
-    case 7:
+    case GROUP_STAGE:
         for (int i = 0; s_stageSoundFiles[i].stage != Stage::None; i++) {
             if (s_stageSoundFiles[i].stage == stage) {
                 return LoadTable(s_stageSoundFiles[i].path, index);
@@ -121,8 +121,8 @@ bool AudioTableUnit::LoadGroup(Stage::Id stage, int index) {
     return false;
 }
 
-bool AudioTableUnit::ReleaseTable(int index) {
-    if (index < 0 || index >= 8) {
+bool AudioTableUnit::ReleaseTable(Group index) {
+    if (index < 0 || index >= GROUP_COUNT) {
         return false;
     }
 
@@ -185,31 +185,31 @@ int AudioTableUnit::GetTblNumFromID(u16 id) {
     u8 category = (id & 0xF000) >> 12;
     switch (category) {
     case 0xE:
-        return 0;
+        return GROUP_SYSTEM;
     case 1:
-        return 1;
+        return GROUP_GADGET;
     case 2:
-        return 2;
+        return GROUP_WEAPON;
     case 3:
-        return 3;
+        return GROUP_PLAYER;
     case 4:
-        return 4;
+        return GROUP_PLAYER_HERO;
     case 5:
-        return 5;
+        return GROUP_PLAYER_DARK;
     case 6:
-        return 6;
+        return GROUP_ENEMY;
     case 7:
-        return 7;
+        return GROUP_STAGE;
     case 8:
-        return 7;
+        return GROUP_STAGE;
     case 9:
-        return 7;
+        return GROUP_STAGE;
     }
     return -1;
 }
 
 void AudioTableUnit::ClearUseCounts() {
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < GROUP_COUNT; i++) {
         for (int j = 0; j < m_groups[i].m_count; j++) {
             m_groups[i].m_entries[j].useCount = 0;
         }

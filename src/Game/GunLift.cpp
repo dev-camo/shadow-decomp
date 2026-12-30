@@ -46,7 +46,7 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 static const char *s_expressName = "GunLiftExpress";
 static const char *s_localName = "GunLiftLocal";
 
-/* The speeds of the two kinds (names inferred, see GunLiftSpeeds). */
+/* The speeds of the two types (names inferred, see GunLiftSpeeds). */
 static const float s_expressMaxSpeed = 400.0f;
 static const float s_expressAcceleration = 200.0f;
 static const float s_expressCruiseSpeed = 100.0f;
@@ -56,7 +56,7 @@ static const float s_localAcceleration = 100.0f;
 static const float s_localCruiseSpeed = 50.0f;
 static const float s_localCruiseAcceleration = 50.0f;
 
-/* Indexed by GunLift::m_kind. */
+/* Indexed by GunLift::Type. */
 static const Vehicle::GunLiftSpeeds s_speeds[2] = {
     {&s_expressMaxSpeed, &s_expressAcceleration, &s_expressCruiseSpeed,
      &s_expressCruiseAcceleration},
@@ -71,8 +71,8 @@ static Vector3 s_cameraOffset(0.0f, 13.039f, 0.3f);
 
 namespace Vehicle {
 
-GunLift::GunLift(int kind, Kind::Id vehicleKind)
-    : TVehicleBase(vehicleKind), m_kind(kind), m_speeds(&s_speeds[kind]) {
+GunLift::GunLift(Type type, Kind::Id vehicleKind)
+    : TVehicleBase(vehicleKind), m_type(type), m_speeds(&s_speeds[type]) {
     /* The base constructor has set the same category, and m_rotateOrder to 2; the original sets the
      * category again and replaces the 2 with 1. */
     m_category = CATEGORY_VEHICLE;
@@ -575,11 +575,11 @@ void GunLift::Initialize() {
 void GunLift::Finalize() {}
 
 TVehicleBase *GunLift::CreateExpress(Kind::Id vehicleKind) {
-    return new GunLift(0, vehicleKind);
+    return new GunLift(TYPE_EXPRESS, vehicleKind);
 }
 
 TVehicleBase *GunLift::CreateLocal(Kind::Id vehicleKind) {
-    return new GunLift(1, vehicleKind);
+    return new GunLift(TYPE_LOCAL, vehicleKind);
 }
 
 bool GunLift::UsesInputWithoutCamera() {

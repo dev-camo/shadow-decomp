@@ -55,8 +55,9 @@ struct AudioTableGroup {
 CHECK_SIZEOF(AudioTableGroup, 0x10);
 
 /* The records of the sound effects in eight groups, one loaded file each: seven fixed files and the
- * stage's file. The audio manager creates it with new, loads groups 0 to 6 at once and group 7 for
- * each stage (AudioManager::SetStageSE), and unloads the groups before it deletes it.
+ * stage's file. The audio manager creates it with new, loads the fixed files at once and the
+ * stage's file for each stage (AudioManager::SetStageSE), and unloads the groups before it deletes
+ * it.
  *
  * The class has no RTTI. Its name is from messages of the North American Xbox release, whose
  * LoadTable (0x25D800) prints "AudioTableUnit : load %s" and "AudioTableUnit : not found %s". In
@@ -65,6 +66,20 @@ CHECK_SIZEOF(AudioTableGroup, 0x10);
  * The other names are inferred. */
 class AudioTableUnit {
   public:
+    /* The groups, named after their files, AudioDataSystem.bin to AudioDataEnemy.bin. The stage's
+     * file is one of those in the table in Game/AudioTableUnit.cpp. */
+    enum Group {
+        GROUP_SYSTEM,
+        GROUP_GADGET,
+        GROUP_WEAPON,
+        GROUP_PLAYER,
+        GROUP_PLAYER_HERO,
+        GROUP_PLAYER_DARK,
+        GROUP_ENEMY,
+        GROUP_STAGE,
+        GROUP_COUNT
+    };
+
     AudioTableUnit();
     ~AudioTableUnit();
     /* Clears the use count of every loaded record (name inferred). The audio manager calls it each
@@ -72,34 +87,33 @@ class AudioTableUnit {
     void ClearUseCounts();
     /* Returns the group of a sound id, or null when GetTblNumFromID finds none. */
     AudioTableGroup *GetTblFromID(u16 id);
-    /* Returns the index of the group that bits 12 to 15 of a sound id select (0xE: group 0, 1 to
-     * 6: that group, 7 to 9: group 7), or -1 for the other values. The PS2 release (SLUS-21261) has
-     * this function at 0x306200 and calls it where it expands GetTblFromID in GetDataFromID. This
-     * DOL has no copy left: the only caller, GetTblFromID, expands it. */
+    /* Returns the index of the group that bits 12 to 15 of a sound id select (0xE: GROUP_SYSTEM, 1
+     * to 6: that group, 7 to 9: GROUP_STAGE), or -1 for the other values. The PS2 release
+     * (SLUS-21261) has this function at 0x306200 and calls it where it expands GetTblFromID in
+     * GetDataFromID. This DOL has no copy left: the only caller, GetTblFromID, expands it. */
     int GetTblNumFromID(u16 id);
     /* Returns the record of sound id from its group, or null when there is none, when its number is
      * negative or when its use limit is reached. A record with a limit counts its uses here. */
     SE_TABLE *GetDataFromID(u16 id);
-    /* Unloads group index (deletes the RelocatableFile and frees the file) when it is loaded.
-     * Returns false only for an index outside 0 to 7. A group must stay loaded while sound slots
-     * use its records (IsndCallSE::m_entry): they are in the file, which it frees (FreeMemory at
-     * USA (GUPE8P) 0x801D8654). */
-    bool ReleaseTable(int index);
-    /* Loads the file of group index: groups 0 to 6 are AudioDataSystem, Gadget, Weapon, Player,
-     * PlayerHero, PlayerDark and Enemy, and group 7 is the stage's file from the table in
-     * Game/AudioTableUnit.cpp. Returns LoadTable's result, or false for another index or a stage
-     * that is not in the table (name inferred). */
-    bool LoadGroup(Stage::Id stage, int index);
-    /* Unloads group index, then loads path into it with the file manager's Load, makes a
-     * RelocatableFile of it and takes its record list. Returns false for an index outside 0 to 7 or
-     * when the file is not found. The unload frees the old file (FreeMemory at USA 0x801D87CC),
-     * with the same requirement as ReleaseTable. The file must be a valid sound file: the
-     * RelocatableFile that new returns is stored (0x801D8820) and read without a null test, and the
-     * record pointer and count at the start of its data are read without checks (0x801D882C to
+    /* Unloads the group (deletes the RelocatableFile and frees the file) when it is loaded. Returns
+     * false only for a value that is not a group. A group must stay loaded while sound slots use
+     * its records (IsndCallSE::m_entry): they are in the file, which it frees (FreeMemory at USA
+     * (GUPE8P) 0x801D8654). */
+    bool ReleaseTable(Group index);
+    /* Loads the file of the group; stage selects the file of GROUP_STAGE. Returns LoadTable's
+     * result, or false for a value that is not a group or a stage that is not in the table (name
+     * inferred). */
+    bool LoadGroup(Stage::Id stage, Group index);
+    /* Unloads the group, then loads path into it with the file manager's Load, makes a
+     * RelocatableFile of it and takes its record list. Returns false for a value that is not a
+     * group or when the file is not found. The unload frees the old file (FreeMemory at USA
+     * 0x801D87CC), with the same requirement as ReleaseTable. The file must be a valid sound file:
+     * the RelocatableFile that new returns is stored (0x801D8820) and read without a null test, and
+     * the record pointer and count at the start of its data are read without checks (0x801D882C to
      * 0x801D8838). */
-    bool LoadTable(const char *path, int index);
+    bool LoadTable(const char *path, Group index);
 
-    /* 0x00 */ AudioTableGroup m_groups[8]; /* name inferred: indexed by group number */
+    /* 0x00 */ AudioTableGroup m_groups[GROUP_COUNT]; /* name inferred */
 };
 CHECK_SIZEOF(AudioTableUnit, 0x80);
 

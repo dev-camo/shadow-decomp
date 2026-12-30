@@ -97,8 +97,8 @@ BkWormBase::~BkWormBase() {
         effect->SetMatrixSource(0);
         effect->RequestStop();
     }
-    for (int i = 0; i < 2; i++) {
-        StopHoleEffect(i);
+    for (int i = 0; i < HOLE_COUNT; i++) {
+        StopHoleEffect(static_cast<Hole>(i));
     }
     for (int i = 0; i < 6; i++) {
         m_lockonTargets[i].reset();
@@ -226,7 +226,7 @@ bool BkWormBase::OnDisplayEvent(EnemyDisplayEvent *event) {
         CameraManager::Instance()->StartShake(0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK,
                                               0);
         Vibration::StartWithPos(8, &GetPosition(), Vibration::PAD_ALL);
-        StopHoleEffect(1);
+        StopHoleEffect(HOLE_APPEAR);
         AudioManager::Instance()->Play(SE_EN035_BKWORMAPPEAR, &m_enemy->GetDestination(), 0,
                                        SE_OPTION_POSITION);
         if (g_gameState.currentStage.stageNumber == 601) {
@@ -239,13 +239,13 @@ bool BkWormBase::OnDisplayEvent(EnemyDisplayEvent *event) {
     return true;
 }
 
-void BkWormBase::PlayHoleEffect(const Vector3 &position, int index) {
-    StopHoleEffect(index);
-    m_holeEffects[index] = LaunchEnemyEffectAtDirection(position, &s_holeDirection, 0x83);
+void BkWormBase::PlayHoleEffect(const Vector3 &position, Hole hole) {
+    StopHoleEffect(hole);
+    m_holeEffects[hole] = LaunchEnemyEffectAtDirection(position, &s_holeDirection, 0x83);
 }
 
-void BkWormBase::StopHoleEffect(int index) {
-    boost::shared_ptr<EffectElement> effect = m_holeEffects[index].lock();
+void BkWormBase::StopHoleEffect(Hole hole) {
+    boost::shared_ptr<EffectElement> effect = m_holeEffects[hole].lock();
     if (effect) {
         effect->RequestStop();
     }

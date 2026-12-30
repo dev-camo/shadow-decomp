@@ -21,7 +21,7 @@
 
 namespace Vehicle {
 
-/* The speeds of a gun lift kind, as pointers to four float constants (names inferred from
+/* The speeds of a type of gun lift, as pointers to four float constants (names inferred from
  * GunLift::Update). Update changes the speed only while the lift has a driver (FLAG_DRIVEN) and
  * m_path.IsValid() returns true. Then, while GunLift::FLAG_ACCELERATING is set in m_liftFlags, the
  * speed rises by acceleration per second up to maxSpeed; otherwise a speed above cruiseSpeed falls
@@ -36,8 +36,8 @@ struct GunLiftSpeeds {
 CHECK_SIZEOF(Vehicle::GunLiftSpeeds, 0x10);
 
 /* Vehicle::GunLift (class name from RTTI, with CharInfo and Vehicle::TVehicleBase as its bases):
- * the vehicle of the kinds "GunLiftExpress" (0 in m_kind) and "GunLiftLocal" (1), which differ only
- * in their speeds. While it is driven (FLAG_DRIVEN), Update moves it along the path that SetUpPath
+ * the vehicle of the kinds "GunLiftExpress" and "GunLiftLocal" (see m_type), which differ only in
+ * their speeds. While it is driven (FLAG_DRIVEN), Update moves it along the path that SetUpPath
  * found and handles the gun. It is built from the parts 0, 1 and 2 of the GUNLIFT.BIN model:
  * UpdateMatrices places part 1 at frame 1 of part 0, turned about y by m_turretYaw, and part 2 at
  * frame 2 of part 1, tilted about x by m_gunPitch; the names lift, turret and gun are inferred from
@@ -58,7 +58,10 @@ class GunLift : public TVehicleBase {
         FLAG_GUN_MOTION_ACTIVE = 4
     };
 
-    GunLift(int kind, Kind::Id vehicleKind);
+    /* Named after the names in the lifts' descriptions, "GunLiftExpress" and "GunLiftLocal". */
+    enum Type { TYPE_EXPRESS = 0, TYPE_LOCAL = 1 };
+
+    GunLift(Type type, Kind::Id vehicleKind);
     virtual ~GunLift();
 
     /* Sets up m_path at position (rotation is not used) and places the parts with
@@ -99,8 +102,8 @@ class GunLift : public TVehicleBase {
     virtual bool HasWeapon();
     virtual bool UsesInputWithoutCamera();
 
-    /* Allocate a gun lift of kind 0 or 1 for the vehicle kind and construct it when the
-     * allocation succeeds (names inferred). */
+    /* Allocate a gun lift of the type for the vehicle kind and construct it when the allocation
+     * succeeds (names inferred). */
     static TVehicleBase *CreateExpress(Kind::Id vehicleKind);
     static TVehicleBase *CreateLocal(Kind::Id vehicleKind);
     /* The hooks of the descriptor named "GunLift". The North American Xbox release prints both
@@ -124,7 +127,7 @@ class GunLift : public TVehicleBase {
      * fails; name inferred). */
     void SendStartJump();
 
-    /* 0x09C */ int m_kind;
+    /* 0x09C */ Type m_type;
     /* 0x0A0 */ const GunLiftSpeeds *m_speeds;
     /* 0x0A4 */ SonicteamUSA::System::PathCtrl m_path;
     /* 0x0FC */ boost::shared_ptr<GadgetCharInfo> m_liftInfo;

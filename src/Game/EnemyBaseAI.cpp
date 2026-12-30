@@ -12,7 +12,6 @@
 #include "Game/EnemyCharInfo.h"
 #include "Game/EnemyEffect.h"
 #include "Game/EnemyDispFunc.h"
-#include "Game/EnemyManager.h"
 #include "Game/EnemyMoveFunc.h"
 #include "Game/EnemyParamCommon.h"
 #include "Game/EnemyParaFunc.h"
@@ -479,7 +478,7 @@ void EnemyBaseAI::OnCommand(CharCommand &command) {
                     m_enemy->m_status->GetStatusFlags()->Set(EnemyStatFunc::BIT_COUNT_BY_PLAYER);
                 }
             }
-            m_enemy->m_status->UpdateEnemyCounts(EnemyManager::COUNT_DEAD);
+            m_enemy->m_status->UpdateEnemyCounts(ENEMY_COUNT_DEAD);
             m_enemy->m_status->OnDeath();
             if (m_enemy->GetKind() == ENEMY_GUN_SOLDIER) {
                 m_enemy->m_set->DeactivateUntilOutOfRange();

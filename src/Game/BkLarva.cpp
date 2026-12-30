@@ -397,8 +397,8 @@ static const EnemyModelPartDesc s_vacuumModelParts[1] = {
 };
 
 /* A VacuumCommand passes the model to CreateEnemyVacuumObject when creation succeeds. It reports
- * the death for the generator's owner, adding COUNT_BY_PLAYER when IsPlayerOrOption holds for the
- * attacker, lowers the remaining count and finishes the larva. Every command is then marked
+ * the death for the generator's owner, adding ENEMY_COUNT_BY_PLAYER when IsPlayerOrOption holds for
+ * the attacker, lowers the remaining count and finishes the larva. Every command is then marked
  * received, so the original's fallback never runs. */
 void BkLarva::OnCommand(CharCommand &command) {
     switch (command.m_type) {
@@ -414,11 +414,11 @@ void BkLarva::OnCommand(CharCommand &command) {
             CreateEnemyVacuumObject(&vacuum, model, &m_charInfo->m_position,
                                     &m_charInfo->m_rotation, true);
         }
-        unsigned int flags = EnemyManager::COUNT_DEAD;
+        unsigned int flags = ENEMY_COUNT_DEAD;
         if (boost::shared_ptr<CharInfo> attacker = vacuum.GetOwner().lock()) {
             AddScore(attacker, SCORE_BK_LARVA);
             if (IsPlayerOrOption(attacker)) {
-                flags |= EnemyManager::COUNT_BY_PLAYER;
+                flags |= ENEMY_COUNT_BY_PLAYER;
             }
         }
         EnemyManager::Instance()->UpdateCounts(m_generator->m_owner, ENEMY_GROUP_BK, flags);
@@ -470,7 +470,7 @@ void BkLarva::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &pa
                                        SE_OPTION_POSITION);
     }
     LaunchEnemyEffectAtDirection(param.m_point, &param.m_normal, 0x6C);
-    unsigned int flags = EnemyManager::COUNT_DEAD;
+    unsigned int flags = ENEMY_COUNT_DEAD;
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
         param.m_attacker.lock();
     if (attack.get() != 0) {
@@ -478,7 +478,7 @@ void BkLarva::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &pa
         if (attacker.get() != 0) {
             AddScore(attacker, SCORE_BK_LARVA);
             if (IsPlayerOrOption(attacker)) {
-                flags |= EnemyManager::COUNT_BY_PLAYER;
+                flags |= ENEMY_COUNT_BY_PLAYER;
             }
         }
     }

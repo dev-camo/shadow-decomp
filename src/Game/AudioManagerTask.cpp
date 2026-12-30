@@ -46,13 +46,13 @@ void AudioManager::LoadCommonSE() {
     if (m_audio != 0) {
         m_audio->LoadBank(IAudio::BANK_SYSTEM, 0);
         m_table = new AudioTableUnit;
-        m_table->LoadGroup(Stage::None, 0);
-        m_table->LoadGroup(Stage::None, 2);
-        m_table->LoadGroup(Stage::None, 3);
-        m_table->LoadGroup(Stage::None, 1);
-        m_table->LoadGroup(Stage::None, 6);
-        m_table->LoadGroup(Stage::None, 4);
-        m_table->LoadGroup(Stage::None, 5);
+        m_table->LoadGroup(Stage::None, AudioTableUnit::GROUP_SYSTEM);
+        m_table->LoadGroup(Stage::None, AudioTableUnit::GROUP_WEAPON);
+        m_table->LoadGroup(Stage::None, AudioTableUnit::GROUP_PLAYER);
+        m_table->LoadGroup(Stage::None, AudioTableUnit::GROUP_GADGET);
+        m_table->LoadGroup(Stage::None, AudioTableUnit::GROUP_ENEMY);
+        m_table->LoadGroup(Stage::None, AudioTableUnit::GROUP_PLAYER_HERO);
+        m_table->LoadGroup(Stage::None, AudioTableUnit::GROUP_PLAYER_DARK);
     }
     ResetSE();
 }
@@ -62,13 +62,13 @@ void AudioManager::ReleaseCommonSE() {
         m_audio->ReleaseBank(IAudio::BANK_SYSTEM);
     }
     if (m_table != 0) {
-        m_table->ReleaseTable(5);
-        m_table->ReleaseTable(4);
-        m_table->ReleaseTable(6);
-        m_table->ReleaseTable(1);
-        m_table->ReleaseTable(3);
-        m_table->ReleaseTable(2);
-        m_table->ReleaseTable(0);
+        m_table->ReleaseTable(AudioTableUnit::GROUP_PLAYER_DARK);
+        m_table->ReleaseTable(AudioTableUnit::GROUP_PLAYER_HERO);
+        m_table->ReleaseTable(AudioTableUnit::GROUP_ENEMY);
+        m_table->ReleaseTable(AudioTableUnit::GROUP_GADGET);
+        m_table->ReleaseTable(AudioTableUnit::GROUP_PLAYER);
+        m_table->ReleaseTable(AudioTableUnit::GROUP_WEAPON);
+        m_table->ReleaseTable(AudioTableUnit::GROUP_SYSTEM);
         delete m_table;
         m_table = 0;
     }
@@ -96,7 +96,7 @@ void AudioManager::SetStageSE(Stage::Id stage, int stageNumber, bool keepBgm) {
         m_audio->LoadBank(IAudio::BANK_WEAPONS, stageNumber);
         m_audio->LoadBank(IAudio::BANK_COMMON, stageNumber);
         m_audio->LoadBank(IAudio::BANK_STAGE, stageNumber);
-        m_table->LoadGroup(stage, 7);
+        m_table->LoadGroup(stage, AudioTableUnit::GROUP_STAGE);
     }
     m_flags.Clear();
     m_pauseMode = PAUSE_NONE;
@@ -122,7 +122,7 @@ void AudioManager::EndStageSE(bool keepBgm) {
         m_audio->ReleaseBank(IAudio::BANK_SHADOW);
     }
     if (m_table != 0) {
-        m_table->ReleaseTable(7);
+        m_table->ReleaseTable(AudioTableUnit::GROUP_STAGE);
     }
 }
 

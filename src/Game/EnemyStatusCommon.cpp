@@ -304,7 +304,7 @@ void EnemyStatusCommon::BeginStatusUpdate(float dt) {
 
     if (IsDead() && !WasDead()) {
         if (!ShouldDeferDeathCount()) {
-            UpdateEnemyCounts(EnemyManager::COUNT_DEAD);
+            UpdateEnemyCounts(ENEMY_COUNT_DEAD);
         }
         OnDeath();
         if (m_enemy->GetKind() == ENEMY_GUN_SOLDIER) {
@@ -322,7 +322,7 @@ void EnemyStatusCommon::BeginStatusUpdate(float dt) {
         }
 #endif
     } else if (!IsDead() && WasDead()) {
-        UpdateEnemyCounts(EnemyManager::COUNT_REVIVED);
+        UpdateEnemyCounts(ENEMY_COUNT_REVIVED);
         m_lethalDamage = false;
         m_statusFlags.Reset(BIT_COUNT_BY_PLAYER);
         OnRevive();
@@ -337,10 +337,10 @@ void EnemyStatusCommon::BeginStatusUpdate(float dt) {
     }
 }
 
-void EnemyStatusCommon::UpdateEnemyCounts(int change) {
+void EnemyStatusCommon::UpdateEnemyCounts(EnemyCountFlag change) {
     unsigned int flags = change;
-    if (flags == EnemyManager::COUNT_DEAD && m_statusFlags.Test(BIT_COUNT_BY_PLAYER)) {
-        flags |= EnemyManager::COUNT_BY_PLAYER;
+    if (flags == ENEMY_COUNT_DEAD && m_statusFlags.Test(BIT_COUNT_BY_PLAYER)) {
+        flags |= ENEMY_COUNT_BY_PLAYER;
     }
     SetAdapter *owner = m_enemy->m_set->GetSetAdapter();
     EnemyGroup group = m_enemy->m_parameter->GetGroup();

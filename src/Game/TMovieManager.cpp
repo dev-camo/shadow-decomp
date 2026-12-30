@@ -44,7 +44,7 @@ struct MovieWork {
 };
 CHECK_SIZEOF(MovieWork, 0x120);
 
-/* What each size mode asks of the player (names inferred). The first seven words are copied into
+/* What each MovieSize asks of the player (names inferred). The first seven words are copied into
  * the player's creation parameters. */
 struct MovieSizeMode {
     /* 0x00 */ Sint32 compoMode;
@@ -58,7 +58,7 @@ struct MovieSizeMode {
 };
 CHECK_SIZEOF(MovieSizeMode, 0x20);
 
-static const MovieSizeMode s_sizeModes[3] = {
+static const MovieSizeMode s_sizeModes[MOVIE_SIZE_COUNT] = {
     {MWSFD_COMPO_OPAQ, MWSFD_FTYPE_SFD, 3500000, 640, 480, 2, 2, 1},
     {MWSFD_COMPO_OPAQ, MWSFD_FTYPE_SFD, 3000000, 256, 256, 2, 1, 1},
     {MWSFD_COMPO_OPAQ, MWSFD_FTYPE_SFD, 2000000, 128, 128, 2, 1, 1},
@@ -69,7 +69,7 @@ static const char *s_name = "TMovieManager";
 static RwRaster *s_currentRaster; /* the texture with the newest frame, null before the first */
 static Task *s_parentTask;
 TMovieManager *g_movieManager;
-static int s_sizeMode;
+static MovieSize s_sizeMode;
 static bool s_initialized;
 static int s_refreshMode;
 static float s_savedVolume; /* the volume PauseMovie saved, -1.0f if the movie had ended */
@@ -129,7 +129,8 @@ void FinalizeMovieSystem(void) {
     s_initialized = false;
 }
 
-bool PlayMovie(const char *path, int sizeMode, TMovieManagerCallback callback, void *callbackArg) {
+bool PlayMovie(const char *path, MovieSize size, TMovieManagerCallback callback,
+               void *callbackArg) {
     FileManager *fileManager = FileManager::Instance();
     if (!fileManager->m_exists(path)) {
         return false;
@@ -153,7 +154,7 @@ bool PlayMovie(const char *path, int sizeMode, TMovieManagerCallback callback, v
         s_usesDolbyDigital = false;
     }
 
-    s_sizeMode = sizeMode;
+    s_sizeMode = size;
     MwsfdCrePrm *createParam = &s_work.createParam;
     memset(createParam, 0, sizeof(*createParam));
     createParam->compo_mode = s_sizeModes[s_sizeMode].compoMode;

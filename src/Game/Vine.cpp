@@ -522,13 +522,13 @@ void Vine::UpdateSequences(float dt) {
     }
 }
 
-void Vine::SelectSequence(int model, int sequence) {
+void Vine::SelectSequence(Model model, int sequence) {
     if (m_sequences[model] != 0) {
         m_sequences[model]->SelectSequence(sequence);
     }
 }
 
-bool Vine::IsSequenceFinished(int model) {
+bool Vine::IsSequenceFinished(Model model) {
     if (m_sequences[model] != 0) {
         return m_sequences[model]->IsFinished();
     }

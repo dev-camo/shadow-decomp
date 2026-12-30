@@ -38,7 +38,7 @@ StaffRollMovies::StaffRollMovies(const StaffRollState *roll) {
     } else {
         BuildRoute4List(roll);
     }
-    PlayMovie(s_movieFiles[m_current->movie], 0, NULL, NULL);
+    PlayMovie(s_movieFiles[m_current->movie], MOVIE_SIZE_640X480, NULL, NULL);
     m_volume = SetMovieVolume(0.0f);
 }
 
@@ -88,7 +88,7 @@ void StaffRollMovies::UpdatePlayback(const StaffRollState *roll) {
                 if (next == NULL) {
                     next = m_head;
                 }
-                if (PlayMovie(s_movieFiles[next->movie], 0, NULL, NULL)) {
+                if (PlayMovie(s_movieFiles[next->movie], MOVIE_SIZE_640X480, NULL, NULL)) {
                     m_current = next;
                     m_volume = -1.0f;
                 }

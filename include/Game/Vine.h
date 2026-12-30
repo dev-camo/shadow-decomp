@@ -146,9 +146,9 @@ class Vine : public Gadget {
     /* Advances both motion sequence modules by dt. */
     void UpdateSequences(float dt);
     /* Starts sequence, a VineSequence or a SeedSequence, on model. */
-    void SelectSequence(int model, int sequence);
+    void SelectSequence(Model model, int sequence);
     /* Whether model has played its sequence to the end. */
-    bool IsSequenceFinished(int model);
+    bool IsSequenceFinished(Model model);
 
     static const char *s_name;
 
