@@ -3,7 +3,7 @@
 #include <cstring>
 
 #include "Game/Bone.h"
-#include "Game/fn_8042_byte_order.h"
+#include "Game/MotionByteOrder.h"
 #include "Game/fn_804110EC_allocator_hooks.h"
 #include "Game/StrIDTable.h"
 
