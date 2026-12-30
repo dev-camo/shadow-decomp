@@ -320,9 +320,9 @@ cflags_library = [
 # units, the boss control units, DiablonPartsBarrier, the gadget model info, the box range, Tails'
 # motion, CharaColliManager, CharInfo, Enemy, EnemyAttack, EnemyBaseAI, EnemyStatusCommon,
 # EnemyWalkerAI, EnemyWeapon, IsndADX, TVehicleCar, TVehicleCarMove, StageSequencePlayStory,
-# StageRouteDisplay, TGiCommandWindow, PlayerEffect and the units that include BulletHit.h use
-# defined alternatives in portable builds. Revisit if a common form reproduces the original
-# behaviour and bytes.
+# StageRouteDisplay, TGiCommandWindow, PlayerEffect, EggShadowAndroid and the units that include
+# BulletHit.h use defined alternatives in portable builds. Revisit if a common form reproduces the
+# original behaviour and bytes.
 cflags_guarded = (
     cflags_game_cpp if config.non_matching else [*cflags_game_cpp, "-DSHADOW_MATCHING"]
 )
@@ -764,7 +764,7 @@ config.libs = [
             # (86 functions: the gadget hooks, the gadget task, the enemy, its belt task, the static
             # initialiser and 34 adjustment thunks) with its .ctors, .rodata, .data, .sdata, .sbss
             # and .sdata2.
-            Object(Matching, "Game/EggShadowAndroid.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/EggShadowAndroid.cpp", cflags=cflags_guarded),
             # The split covers the whole original file: USA (GUPE8P) .text 0x8029DBAC-0x8029F4D0 (43
             # functions) with its .rodata, .data, .bss, .sdata, .sbss and .sdata2.
             Object(Matching, "Game/EggShadowAndroidAI.cpp", cflags=cflags_game_cpp),
