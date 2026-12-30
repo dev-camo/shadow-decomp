@@ -82,12 +82,12 @@ void MotionBlendMatrix(Matrix34 *result, Matrix34 *a, Matrix34 *b, float t) {
     *result = blended;
 }
 
-/* MotionEvalScaledVectorTrack, MotionEvalReflectedVectorTrack, MotionEvalVectorTrack and
- * MotionEvalReciprocalVectorTrack evaluate the three curves of a track into its vector. They read
- * the curves through a pointer of their own: the original computes the address of the first curve
- * once, on the PS2 as well. */
-void MotionEvalScaledVectorTrack(void *data) {
-    MotionScaledVectorTrack *track = (MotionScaledVectorTrack *)data;
+/* MotionEvalTranslationTrack, MotionEvalRotationTrack, MotionEvalScaleTrack and
+ * MotionEvalInverseScaleTrack evaluate the three curves of a track into its vector. They read the
+ * curves through a pointer of their own: the original computes the address of the first curve once,
+ * on the PS2 as well. */
+void MotionEvalTranslationTrack(void *data) {
+    MotionTranslationTrack *track = (MotionTranslationTrack *)data;
     MotionKeyCursor *curves = track->curves;
 
     if (curves[0].position != 0) {
@@ -106,8 +106,8 @@ void MotionEvalScaledVectorTrack(void *data) {
     }
 }
 
-void MotionEvalReflectedVectorTrack(void *data) {
-    MotionReflectedVectorTrack *track = (MotionReflectedVectorTrack *)data;
+void MotionEvalRotationTrack(void *data) {
+    MotionRotationTrack *track = (MotionRotationTrack *)data;
     MotionKeyCursor *curves = track->curves;
 
     if (curves[0].position != 0) {
@@ -123,8 +123,8 @@ void MotionEvalReflectedVectorTrack(void *data) {
 
 void MotionEvalEmptyTrack(void *data) {}
 
-void MotionEvalVectorTrack(void *data) {
-    MotionVectorTrack *track = (MotionVectorTrack *)data;
+void MotionEvalScaleTrack(void *data) {
+    MotionScaleTrack *track = (MotionScaleTrack *)data;
     MotionKeyCursor *curves = track->curves;
 
     if (curves[0].position != 0) {
@@ -138,9 +138,10 @@ void MotionEvalVectorTrack(void *data) {
     }
 }
 
-/* Stores the reciprocals of the values. */
-void MotionEvalReciprocalVectorTrack(void *data) {
-    MotionVectorTrack *track = (MotionVectorTrack *)data;
+/* Stores the reciprocals of the values: the first step of a node takes the scale of its parent back
+ * with them. */
+void MotionEvalInverseScaleTrack(void *data) {
+    MotionScaleTrack *track = (MotionScaleTrack *)data;
     MotionKeyCursor *curves = track->curves;
 
     if (curves[0].position != 0) {
@@ -154,52 +155,52 @@ void MotionEvalReciprocalVectorTrack(void *data) {
     }
 }
 
-/* Negates the components of the vector as the options say. */
-void MotionMirrorScaledVectorTrack(void *data) {
-    MotionScaledVectorTrack *track = static_cast<MotionScaledVectorTrack *>(data);
-    BoneNode *options = track->options;
+/* Negates the components of the translation as the node's mirrorFlags say. */
+void MotionMirrorTranslationTrack(void *data) {
+    MotionTranslationTrack *track = static_cast<MotionTranslationTrack *>(data);
+    BoneNode *definition = track->definition;
 
-    if (options->mirrorFlags & MOTION_AXIS_NEGATE_X) {
+    if (definition->mirrorFlags & BONE_MIRROR_TRANSLATION_X) {
         track->value.x = -track->value.x;
     }
-    if (options->mirrorFlags & MOTION_AXIS_NEGATE_Y) {
+    if (definition->mirrorFlags & BONE_MIRROR_TRANSLATION_Y) {
         track->value.y = -track->value.y;
     }
-    if (options->mirrorFlags & MOTION_AXIS_NEGATE_Z) {
+    if (definition->mirrorFlags & BONE_MIRROR_TRANSLATION_Z) {
         track->value.z = -track->value.z;
     }
 }
 
-/* The mirror callback of a scaled track whose node has a mirror: negates the vector of the track as
- * MotionMirrorScaledVectorTrack does, and when the mirror node has a track of the same kind,
- * negates the mirror's vector as its options say and exchanges the two vectors. */
-void MotionSwapMirrorScaledVectorTrack(void *data) {
-    MotionScaledVectorTrack *track = (MotionScaledVectorTrack *)data;
+/* The mirror callback of the translation track of a node that has a mirror: negates the vector as
+ * MotionMirrorTranslationTrack does, and when the mirror node has a translation track, too, negates
+ * the mirror's vector as its own mirrorFlags say and exchanges the two. */
+void MotionSwapMirrorTranslationTrack(void *data) {
+    MotionTranslationTrack *track = (MotionTranslationTrack *)data;
 
-    BoneNode *options = track->options;
-    BoneNode *mirrorOptions = track->mirrorOptions;
+    BoneNode *definition = track->definition;
+    BoneNode *mirrorDefinition = track->mirrorDefinition;
     MotionTrackNode *mirrorTrackNode = track->mirrorTrackNode;
 
-    if (options->mirrorFlags & MOTION_AXIS_NEGATE_X) {
+    if (definition->mirrorFlags & BONE_MIRROR_TRANSLATION_X) {
         track->value.x = -track->value.x;
     }
-    if (options->mirrorFlags & MOTION_AXIS_NEGATE_Y) {
+    if (definition->mirrorFlags & BONE_MIRROR_TRANSLATION_Y) {
         track->value.y = -track->value.y;
     }
-    if (options->mirrorFlags & MOTION_AXIS_NEGATE_Z) {
+    if (definition->mirrorFlags & BONE_MIRROR_TRANSLATION_Z) {
         track->value.z = -track->value.z;
     }
-    if (mirrorOptions->curveFlags & MOTION_NODE_SCALED_TRACK) {
-        MotionScaledVectorTrack *mirrorTrack = (MotionScaledVectorTrack *)(mirrorTrackNode + 1);
+    if (mirrorDefinition->curveFlags & BONE_CURVES_TRANSLATION) {
+        MotionTranslationTrack *mirrorTrack = (MotionTranslationTrack *)(mirrorTrackNode + 1);
         Vector3 saved;
 
-        if (mirrorOptions->mirrorFlags & MOTION_AXIS_NEGATE_X) {
+        if (mirrorDefinition->mirrorFlags & BONE_MIRROR_TRANSLATION_X) {
             mirrorTrack->value.x = -mirrorTrack->value.x;
         }
-        if (mirrorOptions->mirrorFlags & MOTION_AXIS_NEGATE_Y) {
+        if (mirrorDefinition->mirrorFlags & BONE_MIRROR_TRANSLATION_Y) {
             mirrorTrack->value.y = -mirrorTrack->value.y;
         }
-        if (mirrorOptions->mirrorFlags & MOTION_AXIS_NEGATE_Z) {
+        if (mirrorDefinition->mirrorFlags & BONE_MIRROR_TRANSLATION_Z) {
             mirrorTrack->value.z = -mirrorTrack->value.z;
         }
         saved = track->value;
@@ -208,85 +209,91 @@ void MotionSwapMirrorScaledVectorTrack(void *data) {
     }
 }
 
-/* Reflects the components of the vector about the values that the options hold for them. */
-void MotionMirrorReflectedVectorTrack(void *data) {
-    MotionReflectedVectorTrack *track = (MotionReflectedVectorTrack *)data;
-    BoneNode *options = track->options;
+/* Reverses the angles that the node's mirrorFlags name, measured from the node's own rotation. */
+void MotionMirrorRotationTrack(void *data) {
+    MotionRotationTrack *track = (MotionRotationTrack *)data;
+    BoneNode *definition = track->definition;
 
-    if (options->mirrorFlags & MOTION_AXIS_REFLECT_X) {
-        track->value.x = 2.0f * options->rotation[0] - track->value.x;
+    if (definition->mirrorFlags & BONE_MIRROR_ROTATION_X) {
+        track->value.x = 2.0f * definition->rotation[0] - track->value.x;
     }
-    if (options->mirrorFlags & MOTION_AXIS_REFLECT_Y) {
-        track->value.y = 2.0f * options->rotation[1] - track->value.y;
+    if (definition->mirrorFlags & BONE_MIRROR_ROTATION_Y) {
+        track->value.y = 2.0f * definition->rotation[1] - track->value.y;
     }
-    if (options->mirrorFlags & MOTION_AXIS_REFLECT_Z) {
-        track->value.z = 2.0f * options->rotation[2] - track->value.z;
+    if (definition->mirrorFlags & BONE_MIRROR_ROTATION_Z) {
+        track->value.z = 2.0f * definition->rotation[2] - track->value.z;
     }
 }
 
-/* The mirror callback of a reflected track whose node has a mirror: when the mirror node has a
- * track of the same kind, moves each of the two vectors to the other node and exchanges them;
- * otherwise reflects the vector of the track as MotionMirrorReflectedVectorTrack does. */
-void MotionSwapMirrorReflectedVectorTrack(void *data) {
-    MotionReflectedVectorTrack *track = (MotionReflectedVectorTrack *)data;
+/* The mirror callback of the rotation track of a node that has a mirror: when the mirror node has a
+ * rotation track, too, exchanges the two rotations, each measured from its node's own rotation and
+ * reversed as that node's mirrorFlags say; otherwise reverses the angles as
+ * MotionMirrorRotationTrack does. */
+void MotionSwapMirrorRotationTrack(void *data) {
+    MotionRotationTrack *track = (MotionRotationTrack *)data;
 
-    BoneNode *options = track->options;
-    BoneNode *mirrorOptions = track->mirrorOptions;
+    BoneNode *definition = track->definition;
+    BoneNode *mirrorDefinition = track->mirrorDefinition;
     MotionTrackNode *mirrorTrackNode = track->mirrorTrackNode;
 
-    if (mirrorOptions->curveFlags & MOTION_NODE_REFLECTED_TRACK) {
-        MotionReflectedVectorTrack *mirrorTrack =
-            (MotionReflectedVectorTrack *)(mirrorTrackNode + 1);
+    if (mirrorDefinition->curveFlags & BONE_CURVES_ROTATION) {
+        MotionRotationTrack *mirrorTrack = (MotionRotationTrack *)(mirrorTrackNode + 1);
         Vector3 saved;
 
-        if (options->mirrorFlags & MOTION_AXIS_REFLECT_X) {
-            track->value.x = mirrorOptions->rotation[0] - (track->value.x - options->rotation[0]);
+        if (definition->mirrorFlags & BONE_MIRROR_ROTATION_X) {
+            track->value.x =
+                mirrorDefinition->rotation[0] - (track->value.x - definition->rotation[0]);
         } else {
-            track->value.x = mirrorOptions->rotation[0] + (track->value.x - options->rotation[0]);
+            track->value.x =
+                mirrorDefinition->rotation[0] + (track->value.x - definition->rotation[0]);
         }
-        if (options->mirrorFlags & MOTION_AXIS_REFLECT_Y) {
-            track->value.y = mirrorOptions->rotation[1] - (track->value.y - options->rotation[1]);
+        if (definition->mirrorFlags & BONE_MIRROR_ROTATION_Y) {
+            track->value.y =
+                mirrorDefinition->rotation[1] - (track->value.y - definition->rotation[1]);
         } else {
-            track->value.y = mirrorOptions->rotation[1] + (track->value.y - options->rotation[1]);
+            track->value.y =
+                mirrorDefinition->rotation[1] + (track->value.y - definition->rotation[1]);
         }
-        if (options->mirrorFlags & MOTION_AXIS_REFLECT_Z) {
-            track->value.z = mirrorOptions->rotation[2] - (track->value.z - options->rotation[2]);
+        if (definition->mirrorFlags & BONE_MIRROR_ROTATION_Z) {
+            track->value.z =
+                mirrorDefinition->rotation[2] - (track->value.z - definition->rotation[2]);
         } else {
-            track->value.z = mirrorOptions->rotation[2] + (track->value.z - options->rotation[2]);
+            track->value.z =
+                mirrorDefinition->rotation[2] + (track->value.z - definition->rotation[2]);
         }
-        if (mirrorOptions->mirrorFlags & MOTION_AXIS_REFLECT_X) {
+        if (mirrorDefinition->mirrorFlags & BONE_MIRROR_ROTATION_X) {
             mirrorTrack->value.x =
-                options->rotation[0] - (mirrorTrack->value.x - mirrorOptions->rotation[0]);
+                definition->rotation[0] - (mirrorTrack->value.x - mirrorDefinition->rotation[0]);
         } else {
             mirrorTrack->value.x =
-                options->rotation[0] + (mirrorTrack->value.x - mirrorOptions->rotation[0]);
+                definition->rotation[0] + (mirrorTrack->value.x - mirrorDefinition->rotation[0]);
         }
-        if (mirrorOptions->mirrorFlags & MOTION_AXIS_REFLECT_Y) {
+        if (mirrorDefinition->mirrorFlags & BONE_MIRROR_ROTATION_Y) {
             mirrorTrack->value.y =
-                options->rotation[1] - (mirrorTrack->value.y - mirrorOptions->rotation[1]);
+                definition->rotation[1] - (mirrorTrack->value.y - mirrorDefinition->rotation[1]);
         } else {
             mirrorTrack->value.y =
-                options->rotation[1] + (mirrorTrack->value.y - mirrorOptions->rotation[1]);
+                definition->rotation[1] + (mirrorTrack->value.y - mirrorDefinition->rotation[1]);
         }
-        if (mirrorOptions->mirrorFlags & MOTION_AXIS_REFLECT_Z) {
+        if (mirrorDefinition->mirrorFlags & BONE_MIRROR_ROTATION_Z) {
             mirrorTrack->value.z =
-                options->rotation[2] - (mirrorTrack->value.z - mirrorOptions->rotation[2]);
+                definition->rotation[2] - (mirrorTrack->value.z - mirrorDefinition->rotation[2]);
         } else {
             mirrorTrack->value.z =
-                options->rotation[2] + (mirrorTrack->value.z - mirrorOptions->rotation[2]);
+                definition->rotation[2] + (mirrorTrack->value.z - mirrorDefinition->rotation[2]);
         }
         saved = track->value;
         track->value = mirrorTrack->value;
         mirrorTrack->value = saved;
     } else {
-        if (options->mirrorFlags & MOTION_AXIS_REFLECT_X) {
-            track->value.x = 2.0f * options->rotation[0] - track->value.x;
+        if (definition->mirrorFlags & BONE_MIRROR_ROTATION_X) {
+            track->value.x = 2.0f * definition->rotation[0] - track->value.x;
         }
-        if (options->mirrorFlags & MOTION_AXIS_REFLECT_Y) {
-            track->value.y = 2.0f * options->rotation[1] - track->value.y;
+        if (definition->mirrorFlags & BONE_MIRROR_ROTATION_Y) {
+            track->value.y = 2.0f * definition->rotation[1] - track->value.y;
         }
-        if (options->mirrorFlags & MOTION_AXIS_REFLECT_Z) {
-            track->value.z = 2.0f * options->rotation[2] - track->value.z;
+        if (definition->mirrorFlags & BONE_MIRROR_ROTATION_Z) {
+            track->value.z = 2.0f * definition->rotation[2] - track->value.z;
         }
     }
 }
@@ -450,12 +457,12 @@ void MotionStepBlendMatrixStaticScale(void *data) {
  * for steps with tracks, combine the values that the listed players have for the step and apply the
  * result to the matrix on the stack (behaviour inferred). MotionStepBlendDynamicPreScale and
  * MotionStepBlendDynamicScale do so with a scale, MotionStepBlendDynamicRotate with a rotation and
- * MotionStepBlendDynamicTranslate with a translation. A node of the type 1 with a bit of
- * MOTION_NODE_SCALED_TRACK in its curveFlags gets the other four:
- * MotionStepBlendMatrixDynamicPreScale and MotionStepBlendMatrixDynamicScale also scale the
- * matrices of the players in s_matrices; MotionStepBlendMatrixDynamicTranslate and
- * MotionStepBlendMatrixDynamicRotate first move or turn those matrices, combine their translations
- * or rotations, and put the result in place of that part of the matrix on the stack.
+ * MotionStepBlendDynamicTranslate with a translation. A root with a bit of BONE_CURVES_TRANSLATION
+ * in its curveFlags gets the other four: MotionStepBlendMatrixDynamicPreScale and
+ * MotionStepBlendMatrixDynamicScale also scale the matrices of the players in s_matrices;
+ * MotionStepBlendMatrixDynamicTranslate and MotionStepBlendMatrixDynamicRotate first move or turn
+ * those matrices, combine their translations or rotations, and put the result in place of that part
+ * of the matrix on the stack.
  *
  * The value of a player goes into the value of its blend target (MotionPlayerList.blendTargets), or
  * into the result when it has none. With MOTION_BLEND_ACTIVE it is blended with what is there, by
@@ -1548,22 +1555,22 @@ void MotionResetNodeBlendRatios(const MotionNode *node, int playerIndex) {
  * nodes with their data, the bytes of the nodes with their steps, and the number of nodes that get
  * a transform. In MotionInitNodes a node takes 0x34 bytes and each step an 8-byte header (callback
  * and link) and its data: two words and an 8-byte track for each player for a step with tracks
- * (three more words for the scaled step of a node of the type 4), one word for a step without. The
- * first 0x3C bytes are the node and the header of the step of MOTION_NODE_TRACK_400, counted even
- * without that step. Nodes of the types 3 and 4 always get a transform. */
+ * (three more words for the translation step of a node of the type 4), one word for a step without.
+ * The first 0x3C bytes are the node and the header of the step of BONE_CURVES_PARENT_SCALE, which
+ * are counted even without that step. Nodes of the types 3 and 4 always get a transform. */
 void MotionCalcTreeSizes(int *trackBytes, int *nodeBytes, int *transformCount, int playerCount,
                          BoneNode *node) {
     int bytes;
     int tracks = 0;
 
     bytes = 0x3C;
-    if (node->curveFlags & MOTION_NODE_TRACK_400) {
+    if (node->curveFlags & BONE_CURVES_PARENT_SCALE) {
         bytes += (playerCount * 2 + 2) * 4;
-        tracks = sizeof(MotionTrackNode) + sizeof(MotionVectorTrack);
+        tracks = sizeof(MotionTrackNode) + sizeof(MotionScaleTrack);
     }
     bytes += 8;
-    if (node->curveFlags & MOTION_NODE_SCALED_TRACK) {
-        tracks += sizeof(MotionTrackNode) + sizeof(MotionScaledVectorTrack);
+    if (node->curveFlags & BONE_CURVES_TRANSLATION) {
+        tracks += sizeof(MotionTrackNode) + sizeof(MotionTranslationTrack);
         if (node->type == 4) {
             bytes += (playerCount * 2 + 5) * 4;
         } else {
@@ -1573,16 +1580,15 @@ void MotionCalcTreeSizes(int *trackBytes, int *nodeBytes, int *transformCount, i
         bytes += 4;
     }
     bytes += 8;
-    if ((node->curveFlags & MOTION_NODE_TRACK_40) ||
-        (node->curveFlags & MOTION_NODE_REFLECTED_TRACK)) {
-        tracks += sizeof(MotionTrackNode) + sizeof(MotionReflectedVectorTrack);
+    if ((node->curveFlags & BONE_CURVES_QUATERNION) || (node->curveFlags & BONE_CURVES_ROTATION)) {
+        tracks += sizeof(MotionTrackNode) + sizeof(MotionRotationTrack);
         bytes += (playerCount * 2 + 2) * 4;
     } else {
         bytes += 4;
     }
     bytes += 8;
-    if (node->curveFlags & MOTION_NODE_TRACK_380) {
-        tracks += sizeof(MotionTrackNode) + sizeof(MotionVectorTrack);
+    if (node->curveFlags & BONE_CURVES_SCALE) {
+        tracks += sizeof(MotionTrackNode) + sizeof(MotionScaleTrack);
         bytes += (playerCount * 2 + 2) * 4;
     } else {
         bytes += 4;
@@ -1611,9 +1617,9 @@ void MotionCalcTreeSizes(int *trackBytes, int *nodeBytes, int *transformCount, i
 }
 
 void MotionInitTracks(MotionTrackNode **next, MotionTrackNode **last, BoneNode *node) {
-    if (node->curveFlags & MOTION_NODE_TRACK_400) {
-        (*next)->evaluate = MotionEvalReciprocalVectorTrack;
-        MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionVectorTrackStorage *)*next + 1);
+    if (node->curveFlags & BONE_CURVES_PARENT_SCALE) {
+        (*next)->evaluate = MotionEvalInverseScaleTrack;
+        MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionScaleTrackStorage *)*next + 1);
         (*next)->next = 0;
         if (*last != 0) {
             (*last)->next = *next;
@@ -1621,45 +1627,46 @@ void MotionInitTracks(MotionTrackNode **next, MotionTrackNode **last, BoneNode *
         *last = *next;
         *next = nextTrack;
     }
-    if (node->curveFlags & MOTION_NODE_SCALED_TRACK) {
-        (*next)->evaluate = MotionEvalScaledVectorTrack;
-        (*next)->mirror = MotionMirrorScaledVectorTrack;
+    if (node->curveFlags & BONE_CURVES_TRANSLATION) {
+        (*next)->evaluate = MotionEvalTranslationTrack;
+        (*next)->mirror = MotionMirrorTranslationTrack;
         (*next)->next = 0;
-        MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionScaledTrackStorage *)*next + 1);
-        ((MotionScaledTrackStorage *)*next)->data.options = node;
+        MotionTrackNode *nextTrack =
+            (MotionTrackNode *)((MotionTranslationTrackStorage *)*next + 1);
+        ((MotionTranslationTrackStorage *)*next)->data.definition = node;
         if (*last != 0) {
             (*last)->next = *next;
         }
         *last = *next;
         *next = nextTrack;
     }
-    if (node->curveFlags & MOTION_NODE_TRACK_40) {
+    if (node->curveFlags & BONE_CURVES_QUATERNION) {
         (*next)->evaluate = MotionEvalEmptyTrack;
         (*next)->mirror = MotionMirrorEmptyTrack;
         (*next)->next = 0;
-        MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionReflectedTrackStorage *)*next + 1);
-        ((MotionReflectedTrackStorage *)*next)->data.options = node;
+        MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionRotationTrackStorage *)*next + 1);
+        ((MotionRotationTrackStorage *)*next)->data.definition = node;
         if (*last != 0) {
             (*last)->next = *next;
         }
         *last = *next;
         *next = nextTrack;
-    } else if (node->curveFlags & MOTION_NODE_REFLECTED_TRACK) {
-        (*next)->evaluate = MotionEvalReflectedVectorTrack;
-        (*next)->mirror = MotionMirrorReflectedVectorTrack;
+    } else if (node->curveFlags & BONE_CURVES_ROTATION) {
+        (*next)->evaluate = MotionEvalRotationTrack;
+        (*next)->mirror = MotionMirrorRotationTrack;
         (*next)->next = 0;
-        MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionReflectedTrackStorage *)*next + 1);
-        ((MotionReflectedTrackStorage *)*next)->data.options = node;
+        MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionRotationTrackStorage *)*next + 1);
+        ((MotionRotationTrackStorage *)*next)->data.definition = node;
         if (*last != 0) {
             (*last)->next = *next;
         }
         *last = *next;
         *next = nextTrack;
     }
-    if (node->curveFlags & MOTION_NODE_TRACK_380) {
-        (*next)->evaluate = MotionEvalVectorTrack;
+    if (node->curveFlags & BONE_CURVES_SCALE) {
+        (*next)->evaluate = MotionEvalScaleTrack;
         (*next)->next = 0;
-        MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionVectorTrackStorage *)*next + 1);
+        MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionScaleTrackStorage *)*next + 1);
         if (*last != 0) {
             (*last)->next = *next;
         }
@@ -1678,18 +1685,18 @@ BoneNode *MotionFindBoneNodeAndTrack(BoneNode *node, MotionTrackNode **track, un
     if (id == node->id) {
         return node;
     }
-    if (node->curveFlags & MOTION_NODE_TRACK_400) {
+    if (node->curveFlags & BONE_CURVES_PARENT_SCALE) {
         *track = (*track)->next;
     }
-    if (node->curveFlags & MOTION_NODE_SCALED_TRACK) {
+    if (node->curveFlags & BONE_CURVES_TRANSLATION) {
         *track = (*track)->next;
     }
-    if (node->curveFlags & MOTION_NODE_TRACK_40) {
+    if (node->curveFlags & BONE_CURVES_QUATERNION) {
         *track = (*track)->next;
-    } else if (node->curveFlags & MOTION_NODE_REFLECTED_TRACK) {
+    } else if (node->curveFlags & BONE_CURVES_ROTATION) {
         *track = (*track)->next;
     }
-    if (node->curveFlags & MOTION_NODE_TRACK_380) {
+    if (node->curveFlags & BONE_CURVES_SCALE) {
         *track = (*track)->next;
     }
     if (node->child.node != 0) {
@@ -1709,7 +1716,7 @@ BoneNode *MotionFindBoneNodeAndTrack(BoneNode *node, MotionTrackNode **track, un
 
 void MotionLinkMirrorTracks(BoneNode *node, BoneNode *root, MotionTrackNode **track,
                             MotionTrackNode *firstTrack) {
-    if (node->mirrorFlags & 0x8000) {
+    if (node->mirrorFlags & BONE_MIRROR_PAIR) {
         char name[sizeof(node->name)];
         strcpy(name, node->name);
         /* Flagged names must be terminated and contain "_l". Replace only the first marker
@@ -1720,67 +1727,67 @@ void MotionLinkMirrorTracks(BoneNode *node, BoneNode *root, MotionTrackNode **tr
         MotionTrackNode *mirrorTrack = firstTrack;
         BoneNode *mirror = MotionFindBoneNodeAndTrack(root, &mirrorTrack, id);
         if (mirror != 0) {
-            if (node->curveFlags & MOTION_NODE_TRACK_400) {
+            if (node->curveFlags & BONE_CURVES_PARENT_SCALE) {
                 *track = (*track)->next;
             }
-            if (mirror->curveFlags & MOTION_NODE_TRACK_400) {
+            if (mirror->curveFlags & BONE_CURVES_PARENT_SCALE) {
                 mirrorTrack = mirrorTrack->next;
             }
-            if (node->curveFlags & MOTION_NODE_SCALED_TRACK) {
-                MotionScaledTrackStorage *storage = (MotionScaledTrackStorage *)(*track);
-                storage->data.mirrorOptions = mirror;
+            if (node->curveFlags & BONE_CURVES_TRANSLATION) {
+                MotionTranslationTrackStorage *storage = (MotionTranslationTrackStorage *)(*track);
+                storage->data.mirrorDefinition = mirror;
                 storage->data.mirrorTrackNode = mirrorTrack;
-                (*track)->mirror = MotionSwapMirrorScaledVectorTrack;
+                (*track)->mirror = MotionSwapMirrorTranslationTrack;
                 mirrorTrack->mirror = 0;
-                if (mirror->curveFlags & MOTION_NODE_SCALED_TRACK) {
+                if (mirror->curveFlags & BONE_CURVES_TRANSLATION) {
                     mirrorTrack = mirrorTrack->next;
                 }
                 *track = (*track)->next;
-            } else if (mirror->curveFlags & MOTION_NODE_SCALED_TRACK) {
+            } else if (mirror->curveFlags & BONE_CURVES_TRANSLATION) {
                 mirrorTrack = mirrorTrack->next;
             }
-            if ((node->curveFlags & MOTION_NODE_TRACK_40) ||
-                (mirror->curveFlags & MOTION_NODE_TRACK_40)) {
-                if (node->curveFlags & MOTION_NODE_TRACK_40) {
+            if ((node->curveFlags & BONE_CURVES_QUATERNION) ||
+                (mirror->curveFlags & BONE_CURVES_QUATERNION)) {
+                if (node->curveFlags & BONE_CURVES_QUATERNION) {
                     *track = (*track)->next;
                 }
-                if (mirror->curveFlags & MOTION_NODE_TRACK_40) {
+                if (mirror->curveFlags & BONE_CURVES_QUATERNION) {
                     mirrorTrack = mirrorTrack->next;
                 }
-            } else if (node->curveFlags & MOTION_NODE_REFLECTED_TRACK) {
-                MotionReflectedTrackStorage *storage = (MotionReflectedTrackStorage *)(*track);
-                storage->data.mirrorOptions = mirror;
+            } else if (node->curveFlags & BONE_CURVES_ROTATION) {
+                MotionRotationTrackStorage *storage = (MotionRotationTrackStorage *)(*track);
+                storage->data.mirrorDefinition = mirror;
                 storage->data.mirrorTrackNode = mirrorTrack;
-                (*track)->mirror = MotionSwapMirrorReflectedVectorTrack;
+                (*track)->mirror = MotionSwapMirrorRotationTrack;
                 mirrorTrack->mirror = 0;
-                if (mirror->curveFlags & MOTION_NODE_REFLECTED_TRACK) {
+                if (mirror->curveFlags & BONE_CURVES_ROTATION) {
                     mirrorTrack = mirrorTrack->next;
                 }
                 *track = (*track)->next;
-            } else if (mirror->curveFlags & MOTION_NODE_REFLECTED_TRACK) {
+            } else if (mirror->curveFlags & BONE_CURVES_ROTATION) {
                 mirrorTrack = mirrorTrack->next;
             }
-            if (node->curveFlags & MOTION_NODE_TRACK_380) {
+            if (node->curveFlags & BONE_CURVES_SCALE) {
                 *track = (*track)->next;
             }
-            if (mirror->curveFlags & MOTION_NODE_TRACK_380) {
+            if (mirror->curveFlags & BONE_CURVES_SCALE) {
                 mirrorTrack = mirrorTrack->next;
             }
         }
         /* Failed lookup leaves *track unchanged, including before recursion. */
     } else {
-        if (node->curveFlags & MOTION_NODE_TRACK_400) {
+        if (node->curveFlags & BONE_CURVES_PARENT_SCALE) {
             *track = (*track)->next;
         }
-        if (node->curveFlags & MOTION_NODE_SCALED_TRACK) {
+        if (node->curveFlags & BONE_CURVES_TRANSLATION) {
             *track = (*track)->next;
         }
-        if (node->curveFlags & MOTION_NODE_TRACK_40) {
+        if (node->curveFlags & BONE_CURVES_QUATERNION) {
             *track = (*track)->next;
-        } else if (node->curveFlags & MOTION_NODE_REFLECTED_TRACK) {
+        } else if (node->curveFlags & BONE_CURVES_ROTATION) {
             *track = (*track)->next;
         }
-        if (node->curveFlags & MOTION_NODE_TRACK_380) {
+        if (node->curveFlags & BONE_CURVES_SCALE) {
             *track = (*track)->next;
         }
     }
@@ -1813,7 +1820,7 @@ void MotionInitNodes(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend
     int i;
 
     node->definition = definition;
-    node->flags = 0;
+    node->curveFlags = 0;
     node->blends = blends;
     node->entries = *nextEntries;
     /* The steps follow the node; work moves past everything that is stored for them. */
@@ -1842,16 +1849,16 @@ void MotionInitNodes(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend
     }
 
     MotionNodeStep *step = node->steps;
-    if (definition->curveFlags & MOTION_NODE_TRACK_400) {
-        node->flags |= MOTION_NODE_TRACK_400;
+    if (definition->curveFlags & BONE_CURVES_PARENT_SCALE) {
+        node->curveFlags |= BONE_CURVES_PARENT_SCALE;
         step->data.playerList = &control->playerList;
         step->data.state = state;
         work = step->data.tracks;
         for (i = 0; i < playerCount; i++) {
             MotionStepTrack *stepTrack = (MotionStepTrack *)work;
-            MotionVectorTrack *track = &((MotionVectorTrackStorage *)tracks[i])->data;
+            MotionScaleTrack *track = &((MotionScaleTrackStorage *)tracks[i])->data;
             tracks[i] = tracks[i]->next;
-            stepTrack->data.vector = track;
+            stepTrack->data.scale = track;
             track->value.x = 1.0f;
             track->value.y = 1.0f;
             track->value.z = 1.0f;
@@ -1863,16 +1870,16 @@ void MotionInitNodes(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend
         step = step->next;
     }
 
-    if (definition->curveFlags & MOTION_NODE_SCALED_TRACK) {
-        node->flags |= MOTION_NODE_SCALED_TRACK;
+    if (definition->curveFlags & BONE_CURVES_TRANSLATION) {
+        node->curveFlags |= BONE_CURVES_TRANSLATION;
         step->data.playerList = &control->playerList;
         step->data.state = state;
         work = step->data.tracks;
         for (i = 0; i < playerCount; i++) {
             MotionStepTrack *stepTrack = (MotionStepTrack *)work;
-            MotionScaledVectorTrack *track = &((MotionScaledTrackStorage *)tracks[i])->data;
+            MotionTranslationTrack *track = &((MotionTranslationTrackStorage *)tracks[i])->data;
             tracks[i] = tracks[i]->next;
-            stepTrack->data.scaled = track;
+            stepTrack->data.translation = track;
             memcpy(&track->value, definition->translation, sizeof(Vector3));
             stepTrack->state = &blends[i];
             work = stepTrack + 1;
@@ -1905,22 +1912,22 @@ void MotionInitNodes(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend
     step->next = (MotionNodeStep *)work;
     step = step->next;
 
-    if ((definition->curveFlags & MOTION_NODE_TRACK_40) ||
-        (definition->curveFlags & MOTION_NODE_REFLECTED_TRACK)) {
-        if (definition->curveFlags & MOTION_NODE_TRACK_40) {
-            node->flags |= MOTION_NODE_TRACK_40;
+    if ((definition->curveFlags & BONE_CURVES_QUATERNION) ||
+        (definition->curveFlags & BONE_CURVES_ROTATION)) {
+        if (definition->curveFlags & BONE_CURVES_QUATERNION) {
+            node->curveFlags |= BONE_CURVES_QUATERNION;
         }
-        if (definition->curveFlags & MOTION_NODE_REFLECTED_TRACK) {
-            node->flags |= MOTION_NODE_REFLECTED_TRACK;
+        if (definition->curveFlags & BONE_CURVES_ROTATION) {
+            node->curveFlags |= BONE_CURVES_ROTATION;
         }
         step->data.playerList = &control->playerList;
         step->data.state = state;
         work = step->data.tracks;
         for (i = 0; i < playerCount; i++) {
             MotionStepTrack *stepTrack = (MotionStepTrack *)work;
-            MotionReflectedVectorTrack *track = &((MotionReflectedTrackStorage *)tracks[i])->data;
+            MotionRotationTrack *track = &((MotionRotationTrackStorage *)tracks[i])->data;
             tracks[i] = tracks[i]->next;
-            stepTrack->data.reflected = track;
+            stepTrack->data.rotation = track;
             memcpy(track, definition->rotation, sizeof(definition->rotation));
             stepTrack->state = &blends[i];
             work = stepTrack + 1;
@@ -1943,16 +1950,16 @@ void MotionInitNodes(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend
     step->next = (MotionNodeStep *)work;
     step = step->next;
 
-    if (definition->curveFlags & MOTION_NODE_TRACK_380) {
-        node->flags |= MOTION_NODE_TRACK_380;
+    if (definition->curveFlags & BONE_CURVES_SCALE) {
+        node->curveFlags |= BONE_CURVES_SCALE;
         step->data.playerList = &control->playerList;
         step->data.state = state;
         work = step->data.tracks;
         for (i = 0; i < playerCount; i++) {
             MotionStepTrack *stepTrack = (MotionStepTrack *)work;
-            MotionVectorTrack *track = &((MotionVectorTrackStorage *)tracks[i])->data;
+            MotionScaleTrack *track = &((MotionScaleTrackStorage *)tracks[i])->data;
             tracks[i] = tracks[i]->next;
-            stepTrack->data.vector = track;
+            stepTrack->data.scale = track;
             memcpy(&track->value, definition->scale, sizeof(Vector3));
             stepTrack->state = &blends[i];
             work = stepTrack + 1;
@@ -2131,55 +2138,55 @@ void stMtnDestroyPlayWork(_stMtnPlayWork *control) {
 }
 
 /* For the tracks of a player in the steps of every node of the tree below (and including) a node:
- * sets the vector of the track of MOTION_NODE_TRACK_400 to 1 and the vectors of the other tracks to
- * the translation, the rotation and the scale of the node's definition (all four values of the
+ * sets the vector of the track of BONE_CURVES_PARENT_SCALE to 1 and the vectors of the other tracks
+ * to the translation, the rotation and the scale of the node's definition (all four values of the
  * rotation, the fourth into field_0x0C), and runs MotionKeyCursorClear on all their curves. */
 void MotionResetPlayerTracks(MotionNode *node, int playerIndex) {
     MotionNodeStep *step = node->steps;
-    MotionVectorTrack *vector;
-    MotionScaledVectorTrack *scaled;
-    MotionReflectedVectorTrack *reflected;
+    MotionScaleTrack *scaleTrack;
+    MotionTranslationTrack *translationTrack;
+    MotionRotationTrack *rotationTrack;
     MotionStepTrack *track;
 
-    if (node->flags & MOTION_NODE_TRACK_400) {
+    if (node->curveFlags & BONE_CURVES_PARENT_SCALE) {
         track = step->data.tracks;
         track += playerIndex;
-        vector = track->data.vector;
-        vector->value.x = vector->value.y = vector->value.z = 1.0f;
-        MotionKeyCursor *curves = vector->curves;
+        scaleTrack = track->data.scale;
+        scaleTrack->value.x = scaleTrack->value.y = scaleTrack->value.z = 1.0f;
+        MotionKeyCursor *curves = scaleTrack->curves;
         MotionKeyCursorClear(&curves[0]);
         MotionKeyCursorClear(&curves[1]);
         MotionKeyCursorClear(&curves[2]);
         step = step->next;
     }
-    if (node->flags & MOTION_NODE_SCALED_TRACK) {
+    if (node->curveFlags & BONE_CURVES_TRANSLATION) {
         track = step->data.tracks;
         track += playerIndex;
-        scaled = track->data.scaled;
-        memcpy(&scaled->value, node->definition->translation, sizeof(Vector3));
-        MotionKeyCursor *curves = scaled->curves;
+        translationTrack = track->data.translation;
+        memcpy(&translationTrack->value, node->definition->translation, sizeof(Vector3));
+        MotionKeyCursor *curves = translationTrack->curves;
         MotionKeyCursorClear(&curves[0]);
         MotionKeyCursorClear(&curves[1]);
         MotionKeyCursorClear(&curves[2]);
     }
     step = step->next;
-    if (!(node->flags & MOTION_NODE_TRACK_40) && (node->flags & MOTION_NODE_REFLECTED_TRACK)) {
+    if (!(node->curveFlags & BONE_CURVES_QUATERNION) && (node->curveFlags & BONE_CURVES_ROTATION)) {
         track = step->data.tracks;
         track += playerIndex;
-        reflected = track->data.reflected;
-        memcpy(reflected, node->definition->rotation, sizeof(node->definition->rotation));
-        MotionKeyCursor *curves = reflected->curves;
+        rotationTrack = track->data.rotation;
+        memcpy(rotationTrack, node->definition->rotation, sizeof(node->definition->rotation));
+        MotionKeyCursor *curves = rotationTrack->curves;
         MotionKeyCursorClear(&curves[0]);
         MotionKeyCursorClear(&curves[1]);
         MotionKeyCursorClear(&curves[2]);
     }
     step = step->next;
-    if (node->flags & MOTION_NODE_TRACK_380) {
+    if (node->curveFlags & BONE_CURVES_SCALE) {
         track = step->data.tracks;
         track += playerIndex;
-        vector = track->data.vector;
-        memcpy(&vector->value, node->definition->scale, sizeof(Vector3));
-        MotionKeyCursor *curves = vector->curves;
+        scaleTrack = track->data.scale;
+        memcpy(&scaleTrack->value, node->definition->scale, sizeof(Vector3));
+        MotionKeyCursor *curves = scaleTrack->curves;
         MotionKeyCursorClear(&curves[0]);
         MotionKeyCursorClear(&curves[1]);
         MotionKeyCursorClear(&curves[2]);
@@ -2196,21 +2203,21 @@ void MotionBindMotionCurves(_stMtnPlayWork *control, BoneNode *definition, int p
                             unsigned short motionId, float scale) {
     MotionNode *node = MotionFindNode(control->rootNode, definition->id);
     MotionNodeStep *step = 0;
-    MotionVectorTrack *vector;
-    MotionScaledVectorTrack *scaled;
-    MotionReflectedVectorTrack *reflected;
+    MotionScaleTrack *scaleTrack;
+    MotionTranslationTrack *translationTrack;
+    MotionRotationTrack *rotationTrack;
     MotionStepTrack *track;
     MotionKeyCursor *curves;
     if (node != 0) {
         step = node->steps;
     }
-    if (definition->curveFlags & MOTION_NODE_TRACK_400) {
-        if (node != 0 && (node->flags & MOTION_NODE_TRACK_400)) {
+    if (definition->curveFlags & BONE_CURVES_PARENT_SCALE) {
+        if (node != 0 && (node->curveFlags & BONE_CURVES_PARENT_SCALE)) {
             track = step->data.tracks;
             track += playerIndex;
-            vector = track->data.vector;
-            curves = vector->curves;
-            memcpy(&vector->value, node->definition->scale, sizeof(Vector3));
+            scaleTrack = track->data.scale;
+            curves = scaleTrack->curves;
+            memcpy(&scaleTrack->value, node->definition->scale, sizeof(Vector3));
             MotionKeyCursorInit(&curves[0], MotionResourceNextBlock(motionId));
             motionId = 0;
             MotionKeyCursorInit(&curves[1], MotionResourceNextBlock(motionId));
@@ -2227,36 +2234,36 @@ void MotionBindMotionCurves(_stMtnPlayWork *control, BoneNode *definition, int p
             motionId = 0;
         }
     }
-    if (definition->curveFlags & MOTION_NODE_SCALED_TRACK) {
-        if (node != 0 && (node->flags & MOTION_NODE_SCALED_TRACK)) {
+    if (definition->curveFlags & BONE_CURVES_TRANSLATION) {
+        if (node != 0 && (node->curveFlags & BONE_CURVES_TRANSLATION)) {
             track = step->data.tracks;
             track += playerIndex;
-            scaled = track->data.scaled;
-            scaled->scale = scale;
-            curves = scaled->curves;
-            memcpy(&scaled->value, node->definition->translation, sizeof(Vector3));
-            if (definition->curveFlags & 0x1) {
+            translationTrack = track->data.translation;
+            translationTrack->scale = scale;
+            curves = translationTrack->curves;
+            memcpy(&translationTrack->value, node->definition->translation, sizeof(Vector3));
+            if (definition->curveFlags & BONE_CURVE_TRANSLATION_X) {
                 MotionKeyCursorInit(&curves[0], MotionResourceNextBlock(motionId));
                 motionId = 0;
             }
-            if (definition->curveFlags & 0x2) {
+            if (definition->curveFlags & BONE_CURVE_TRANSLATION_Y) {
                 MotionKeyCursorInit(&curves[1], MotionResourceNextBlock(motionId));
                 motionId = 0;
             }
-            if (definition->curveFlags & 0x4) {
+            if (definition->curveFlags & BONE_CURVE_TRANSLATION_Z) {
                 MotionKeyCursorInit(&curves[2], MotionResourceNextBlock(motionId));
                 motionId = 0;
             }
         } else {
-            if (definition->curveFlags & 0x1) {
+            if (definition->curveFlags & BONE_CURVE_TRANSLATION_X) {
                 MotionResourceNextBlock(motionId);
                 motionId = 0;
             }
-            if (definition->curveFlags & 0x2) {
+            if (definition->curveFlags & BONE_CURVE_TRANSLATION_Y) {
                 MotionResourceNextBlock(motionId);
                 motionId = 0;
             }
-            if (definition->curveFlags & 0x4) {
+            if (definition->curveFlags & BONE_CURVE_TRANSLATION_Z) {
                 MotionResourceNextBlock(motionId);
                 motionId = 0;
             }
@@ -2265,36 +2272,36 @@ void MotionBindMotionCurves(_stMtnPlayWork *control, BoneNode *definition, int p
     if (step != 0) {
         step = step->next;
     }
-    if (!(definition->curveFlags & MOTION_NODE_TRACK_40) &&
-        (definition->curveFlags & MOTION_NODE_REFLECTED_TRACK)) {
-        if (node != 0 && (node->flags & MOTION_NODE_REFLECTED_TRACK)) {
+    if (!(definition->curveFlags & BONE_CURVES_QUATERNION) &&
+        (definition->curveFlags & BONE_CURVES_ROTATION)) {
+        if (node != 0 && (node->curveFlags & BONE_CURVES_ROTATION)) {
             track = step->data.tracks;
             track += playerIndex;
-            reflected = track->data.reflected;
-            curves = reflected->curves;
-            memcpy(reflected, node->definition->rotation, sizeof(node->definition->rotation));
-            if (definition->curveFlags & 0x8) {
+            rotationTrack = track->data.rotation;
+            curves = rotationTrack->curves;
+            memcpy(rotationTrack, node->definition->rotation, sizeof(node->definition->rotation));
+            if (definition->curveFlags & BONE_CURVE_ROTATION_X) {
                 MotionKeyCursorInit(&curves[0], MotionResourceNextBlock(motionId));
                 motionId = 0;
             }
-            if (definition->curveFlags & 0x10) {
+            if (definition->curveFlags & BONE_CURVE_ROTATION_Y) {
                 MotionKeyCursorInit(&curves[1], MotionResourceNextBlock(motionId));
                 motionId = 0;
             }
-            if (definition->curveFlags & 0x20) {
+            if (definition->curveFlags & BONE_CURVE_ROTATION_Z) {
                 MotionKeyCursorInit(&curves[2], MotionResourceNextBlock(motionId));
                 motionId = 0;
             }
         } else {
-            if (definition->curveFlags & 0x8) {
+            if (definition->curveFlags & BONE_CURVE_ROTATION_X) {
                 MotionResourceNextBlock(motionId);
                 motionId = 0;
             }
-            if (definition->curveFlags & 0x10) {
+            if (definition->curveFlags & BONE_CURVE_ROTATION_Y) {
                 MotionResourceNextBlock(motionId);
                 motionId = 0;
             }
-            if (definition->curveFlags & 0x20) {
+            if (definition->curveFlags & BONE_CURVE_ROTATION_Z) {
                 MotionResourceNextBlock(motionId);
                 motionId = 0;
             }
@@ -2303,35 +2310,35 @@ void MotionBindMotionCurves(_stMtnPlayWork *control, BoneNode *definition, int p
     if (step != 0) {
         step = step->next;
     }
-    if (definition->curveFlags & MOTION_NODE_TRACK_380) {
-        if (node != 0 && (node->flags & MOTION_NODE_TRACK_380)) {
+    if (definition->curveFlags & BONE_CURVES_SCALE) {
+        if (node != 0 && (node->curveFlags & BONE_CURVES_SCALE)) {
             track = step->data.tracks;
             track += playerIndex;
-            vector = track->data.vector;
-            curves = vector->curves;
-            memcpy(&vector->value, node->definition->scale, sizeof(Vector3));
-            if (definition->curveFlags & 0x80) {
+            scaleTrack = track->data.scale;
+            curves = scaleTrack->curves;
+            memcpy(&scaleTrack->value, node->definition->scale, sizeof(Vector3));
+            if (definition->curveFlags & BONE_CURVE_SCALE_X) {
                 MotionKeyCursorInit(&curves[0], MotionResourceNextBlock(motionId));
                 motionId = 0;
             }
-            if (definition->curveFlags & 0x100) {
+            if (definition->curveFlags & BONE_CURVE_SCALE_Y) {
                 MotionKeyCursorInit(&curves[1], MotionResourceNextBlock(motionId));
                 motionId = 0;
             }
-            if (definition->curveFlags & 0x200) {
+            if (definition->curveFlags & BONE_CURVE_SCALE_Z) {
                 MotionKeyCursorInit(&curves[2], MotionResourceNextBlock(motionId));
                 motionId = 0;
             }
         } else {
-            if (definition->curveFlags & 0x80) {
+            if (definition->curveFlags & BONE_CURVE_SCALE_X) {
                 MotionResourceNextBlock(motionId);
                 motionId = 0;
             }
-            if (definition->curveFlags & 0x100) {
+            if (definition->curveFlags & BONE_CURVE_SCALE_Y) {
                 MotionResourceNextBlock(motionId);
                 motionId = 0;
             }
-            if (definition->curveFlags & 0x200) {
+            if (definition->curveFlags & BONE_CURVE_SCALE_Z) {
                 MotionResourceNextBlock(motionId);
                 motionId = 0;
             }
@@ -2382,10 +2389,10 @@ void MotionResetNodeCurves(MotionNode *node, int playerIndex) {
     MotionStepTrack *track;
     MotionKeyCursor *curves;
 
-    if (node->flags & MOTION_NODE_TRACK_400) {
+    if (node->curveFlags & BONE_CURVES_PARENT_SCALE) {
         track = step->data.tracks;
         track += playerIndex;
-        curves = track->data.vector->curves;
+        curves = track->data.scale->curves;
         if (curves[0].position != 0) {
             MotionKeyCursorRewind(&curves[0]);
         }
@@ -2397,10 +2404,10 @@ void MotionResetNodeCurves(MotionNode *node, int playerIndex) {
         }
         step = step->next;
     }
-    if (node->flags & MOTION_NODE_SCALED_TRACK) {
+    if (node->curveFlags & BONE_CURVES_TRANSLATION) {
         track = step->data.tracks;
         track += playerIndex;
-        curves = track->data.scaled->curves;
+        curves = track->data.translation->curves;
         if (curves[0].position != 0) {
             MotionKeyCursorRewind(&curves[0]);
         }
@@ -2412,10 +2419,10 @@ void MotionResetNodeCurves(MotionNode *node, int playerIndex) {
         }
     }
     step = step->next;
-    if (!(node->flags & MOTION_NODE_TRACK_40) && (node->flags & MOTION_NODE_REFLECTED_TRACK)) {
+    if (!(node->curveFlags & BONE_CURVES_QUATERNION) && (node->curveFlags & BONE_CURVES_ROTATION)) {
         track = step->data.tracks;
         track += playerIndex;
-        curves = track->data.reflected->curves;
+        curves = track->data.rotation->curves;
         if (curves[0].position != 0) {
             MotionKeyCursorRewind(&curves[0]);
         }
@@ -2427,10 +2434,10 @@ void MotionResetNodeCurves(MotionNode *node, int playerIndex) {
         }
     }
     step = step->next;
-    if (node->flags & MOTION_NODE_TRACK_380) {
+    if (node->curveFlags & BONE_CURVES_SCALE) {
         track = step->data.tracks;
         track += playerIndex;
-        curves = track->data.vector->curves;
+        curves = track->data.scale->curves;
         if (curves[0].position != 0) {
             MotionKeyCursorRewind(&curves[0]);
         }
@@ -2644,7 +2651,8 @@ void MotionCaptureNodeStates(_stMtnPlayWork *control, MotionNode *node) {
     memcpy(ratios, s_ratios, sizeof(ratios));
 #endif
 
-    if (node->definition->type == 1 && (node->definition->curveFlags & MOTION_NODE_SCALED_TRACK)) {
+    if (node->definition->type == BONE_NODE_ROOT &&
+        (node->definition->curveFlags & BONE_CURVES_TRANSLATION)) {
         useInverse = 1;
         g_motionMatrixStack->Push();
         g_motionMatrixStack->GetTop()->Invert();
@@ -2667,7 +2675,7 @@ void MotionCaptureNodeStates(_stMtnPlayWork *control, MotionNode *node) {
         if (!useInverse) {
             g_motionMatrixStack->GetTop()->SetIdentity();
         }
-        if (node->flags & MOTION_NODE_TRACK_400) {
+        if (node->curveFlags & BONE_CURVES_PARENT_SCALE) {
             Vector3 *scale = &step->data.state->scale.value;
             g_motionMatrixStack->Push();
             g_motionMatrixStack->GetTop()->SetIdentity();
@@ -3098,7 +3106,7 @@ static void ApplyRequestedRange(MotionPlayer *player) {
 }
 
 void MotionEvalRootTrack(Vector3 *result, MotionPlayer *player, MotionRange *range, int reset) {
-    MotionScaledVectorTrack *track = (MotionScaledVectorTrack *)(player->tracks + 1);
+    MotionTranslationTrack *track = (MotionTranslationTrack *)(player->tracks + 1);
     MotionKeyCursor *curves = track->curves;
 
     if (range->speed >= 0.0f) {
@@ -3208,25 +3216,25 @@ void MotionSyncBlendRootOffset(_stMtnPlayWork *control, int playerIndex) {
 
 void MotionInstallSingleSteps(MotionNode *node) {
     MotionNodeStep *step = node->steps;
-    if (node->flags & MOTION_NODE_TRACK_400) {
+    if (node->curveFlags & BONE_CURVES_PARENT_SCALE) {
         step->apply = MotionStepSingleDynamicScale;
         step = step->next;
     }
-    if (node->flags & MOTION_NODE_SCALED_TRACK) {
+    if (node->curveFlags & BONE_CURVES_TRANSLATION) {
         step->apply = MotionStepSingleDynamicTranslate;
     } else {
         step->apply = MotionStepSingleStaticTranslate;
     }
     step = step->next;
-    if (!(node->flags & MOTION_NODE_TRACK_40)) {
-        if (node->flags & MOTION_NODE_REFLECTED_TRACK) {
+    if (!(node->curveFlags & BONE_CURVES_QUATERNION)) {
+        if (node->curveFlags & BONE_CURVES_ROTATION) {
             step->apply = MotionStepSingleDynamicRotate;
         } else {
             step->apply = MotionStepSingleStaticRotate;
         }
     }
     step = step->next;
-    if (node->flags & MOTION_NODE_TRACK_380) {
+    if (node->curveFlags & BONE_CURVES_SCALE) {
         step->apply = MotionStepSingleDynamicScale;
     } else {
         step->apply = MotionStepSingleStaticScale;
@@ -3241,50 +3249,51 @@ void MotionInstallSingleSteps(MotionNode *node) {
 
 void MotionInstallBlendSteps(MotionNode *node) {
     MotionNodeStep *step = node->steps;
-    if (node->definition->type == 1 && (node->definition->curveFlags & MOTION_NODE_SCALED_TRACK)) {
-        if (node->flags & MOTION_NODE_TRACK_400) {
+    if (node->definition->type == BONE_NODE_ROOT &&
+        (node->definition->curveFlags & BONE_CURVES_TRANSLATION)) {
+        if (node->curveFlags & BONE_CURVES_PARENT_SCALE) {
             step->apply = MotionStepBlendMatrixDynamicPreScale;
             step = step->next;
         }
-        if (node->flags & MOTION_NODE_SCALED_TRACK) {
+        if (node->curveFlags & BONE_CURVES_TRANSLATION) {
             step->apply = MotionStepBlendMatrixDynamicTranslate;
         } else {
             step->apply = MotionStepBlendMatrixStaticTranslate;
         }
         step = step->next;
-        if (!(node->flags & MOTION_NODE_TRACK_40)) {
-            if (node->flags & MOTION_NODE_REFLECTED_TRACK) {
+        if (!(node->curveFlags & BONE_CURVES_QUATERNION)) {
+            if (node->curveFlags & BONE_CURVES_ROTATION) {
                 step->apply = MotionStepBlendMatrixDynamicRotate;
             } else {
                 step->apply = MotionStepBlendMatrixStaticRotate;
             }
         }
         step = step->next;
-        if (node->flags & MOTION_NODE_TRACK_380) {
+        if (node->curveFlags & BONE_CURVES_SCALE) {
             step->apply = MotionStepBlendMatrixDynamicScale;
         } else {
             step->apply = MotionStepBlendMatrixStaticScale;
         }
     } else {
-        if (node->flags & MOTION_NODE_TRACK_400) {
+        if (node->curveFlags & BONE_CURVES_PARENT_SCALE) {
             step->apply = MotionStepBlendDynamicPreScale;
             step = step->next;
         }
-        if (node->flags & MOTION_NODE_SCALED_TRACK) {
+        if (node->curveFlags & BONE_CURVES_TRANSLATION) {
             step->apply = MotionStepBlendDynamicTranslate;
         } else {
             step->apply = MotionStepBlendStaticTranslate;
         }
         step = step->next;
-        if (!(node->flags & MOTION_NODE_TRACK_40)) {
-            if (node->flags & MOTION_NODE_REFLECTED_TRACK) {
+        if (!(node->curveFlags & BONE_CURVES_QUATERNION)) {
+            if (node->curveFlags & BONE_CURVES_ROTATION) {
                 step->apply = MotionStepBlendDynamicRotate;
             } else {
                 step->apply = MotionStepBlendStaticRotate;
             }
         }
         step = step->next;
-        if (node->flags & MOTION_NODE_TRACK_380) {
+        if (node->curveFlags & BONE_CURVES_SCALE) {
             step->apply = MotionStepBlendDynamicScale;
         } else {
             step->apply = MotionStepBlendStaticScale;
@@ -3501,9 +3510,8 @@ void MotionAdvancePlayers(_stMtnPlayWork *control) {
                     range->currentFrame = range->endFrame;
                 } else if (range->speed > 0.0f) {
                     if (range->currentFrame >= range->endFrame) {
-                        if (control->rootNode->definition->type == 1 &&
-                            (control->rootNode->definition->curveFlags &
-                             MOTION_NODE_SCALED_TRACK)) {
+                        if (control->rootNode->definition->type == BONE_NODE_ROOT &&
+                            (control->rootNode->definition->curveFlags & BONE_CURVES_TRANSLATION)) {
                             copy = *range;
                             copy.currentFrame = copy.endFrame;
                             MotionEvalRootTrack(&end, player, &copy, resetCurves);
@@ -3533,9 +3541,8 @@ void MotionAdvancePlayers(_stMtnPlayWork *control) {
                     }
                 } else if (range->speed < 0.0f) {
                     if (range->currentFrame <= range->startFrame) {
-                        if (control->rootNode->definition->type == 1 &&
-                            (control->rootNode->definition->curveFlags &
-                             MOTION_NODE_SCALED_TRACK)) {
+                        if (control->rootNode->definition->type == BONE_NODE_ROOT &&
+                            (control->rootNode->definition->curveFlags & BONE_CURVES_TRANSLATION)) {
                             copy = *range;
                             copy.currentFrame = copy.startFrame;
                             MotionEvalRootTrack(&start, player, &copy, resetCurves);
@@ -3701,8 +3708,8 @@ void MotionEvaluateNodes(_stMtnPlayWork *control, MotionNode *node) {
 void MotionUpdateTransforms(_stMtnPlayWork *control) {
     g_motionMatrixStack->GetTop()->Translate(control->position.value);
     g_motionMatrixStack->GetTop()->Multiply(control->matrix);
-    if (control->rootNode->definition->type == 1 &&
-        (control->rootNode->definition->curveFlags & MOTION_NODE_SCALED_TRACK)) {
+    if (control->rootNode->definition->type == BONE_NODE_ROOT &&
+        (control->rootNode->definition->curveFlags & BONE_CURVES_TRANSLATION)) {
         int changedPosition = 0;
         int changedRotation = 0;
         Vector3 offset;
@@ -3722,7 +3729,7 @@ void MotionUpdateTransforms(_stMtnPlayWork *control) {
                 if (player->flags & MOTION_PLAYER_ROTATION_GIVEN) {
                     changedRotation = 1;
                 }
-                MotionScaledVectorTrack *track = (MotionScaledVectorTrack *)(player->tracks + 1);
+                MotionTranslationTrack *track = (MotionTranslationTrack *)(player->tracks + 1);
                 player->rootPosition.value = track->value;
                 if ((player->flags & MOTION_PLAYER_NOTMOVE) ||
                     (player->stateFlags & MOTION_PLAYER_PLACE)) {
@@ -3852,8 +3859,8 @@ void MotionFinalizeStep(_stMtnPlayWork *control) {
     int listedIndex;
     MotionPlayer *player;
 
-    if (control->rootNode->definition->type == 1 &&
-        (control->rootNode->definition->curveFlags & MOTION_NODE_SCALED_TRACK)) {
+    if (control->rootNode->definition->type == BONE_NODE_ROOT &&
+        (control->rootNode->definition->curveFlags & BONE_CURVES_TRANSLATION)) {
         control->rootPosition.value.x = control->transforms->matrix.values[0][3];
         control->rootPosition.value.y = control->transforms->matrix.values[1][3];
         control->rootPosition.value.z = control->transforms->matrix.values[2][3];
@@ -3896,8 +3903,8 @@ void MotionFinalizeStep(_stMtnPlayWork *control) {
         } else {
             MotionMatrixCopyUpper3x3(&player->matrix, &player->savedMatrix);
         }
-        if (control->rootNode->definition->type == 1 &&
-            (control->rootNode->definition->curveFlags & MOTION_NODE_SCALED_TRACK)) {
+        if (control->rootNode->definition->type == BONE_NODE_ROOT &&
+            (control->rootNode->definition->curveFlags & BONE_CURVES_TRANSLATION)) {
             if (control->flags & MOTION_CONTROL_Y_MOVE) {
                 player->rootMovement.value.x =
                     player->rootPosition.value.x - player->lastRootPosition.value.x;
@@ -3936,8 +3943,8 @@ void MotionFinalizeStep(_stMtnPlayWork *control) {
                 break;
             case ST_MTN_BLEND_TYPE_TRANS:
                 if ((control->flags & MOTION_CONTROL_REFLECT_LASTMOVED) &&
-                    control->rootNode->definition->type == 1 &&
-                    (control->rootNode->definition->curveFlags & MOTION_NODE_SCALED_TRACK)) {
+                    control->rootNode->definition->type == BONE_NODE_ROOT &&
+                    (control->rootNode->definition->curveFlags & BONE_CURVES_TRANSLATION)) {
                     combineOffsets = 1;
                 }
                 break;
@@ -5063,8 +5070,7 @@ unsigned short stMtnGetMotionId(_stMtnPlayWork *control, int id) {
 
 /* Moves a control by offset: adds it to the translation of every transform, to the position and to
  * the translation since the last step, and to the last position and the root's position only when
- * the definition of its root node has the type 1 and a bit of MOTION_NODE_SCALED_TRACK in its
- * curveFlags. */
+ * its root node is the root of the bones (BONE_NODE_ROOT) and has curves for its translation. */
 void stMtnTranslate(_stMtnPlayWork *control, const Vector3 *offset) {
     int i;
     MotionTransform *transform;
@@ -5084,7 +5090,7 @@ void stMtnTranslate(_stMtnPlayWork *control, const Vector3 *offset) {
 
     MotionVectorAdd(&control->translation.value, &control->translation.value, offset);
     definition = control->rootNode->definition;
-    if (definition->type == 1 && (definition->curveFlags & MOTION_NODE_SCALED_TRACK)) {
+    if (definition->type == BONE_NODE_ROOT && (definition->curveFlags & BONE_CURVES_TRANSLATION)) {
         MotionVectorAdd(&control->rootPosition.value, &control->rootPosition.value, offset);
         MotionVectorAdd(&control->position.value, &control->position.value, offset);
         MotionVectorAdd(&control->lastPosition.value, &control->lastPosition.value, offset);
