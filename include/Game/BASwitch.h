@@ -83,6 +83,12 @@ class BASwitch : public Gadget {
         FLAG_PENDING_ON_SOUND /* SE_Z9058_BASWITCH2 is pending until the base motion ends */
     };
 
+    /* Visual state selected by ShowState (enum and enumerator names inferred; single-byte
+     * enumeration in the PS2 release (SLUS-21261) at 0x5F5954 (andi 0xff)): DISPLAY_OFF shows the
+     * blue part (m_models[1]) and hides red, DISPLAY_ON shows the red part (m_models[2]) and hides
+     * blue. */
+    enum DisplayState { DISPLAY_OFF = 1, DISPLAY_ON = 2 };
+
     BASwitch(Task *parent, SetAdapter *owner);
     virtual ~BASwitch();
     virtual void UpdateBody(float dt);
@@ -107,22 +113,24 @@ class BASwitch : public Gadget {
      * blocked. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Turns the switch of the com id over (name inferred). A switch whose state in the manager is 1
-     * is set to 0: the base model gets motion 1 (GadgetModelInfo::RequestMotion), ShowState(1)
-     * runs, the dark mission's count goes down by one and the switch is marked off in the table of
-     * switch records. Any other state is set to 1: motion 2, ShowState(2), the count goes up by
-     * one, FLAG_PENDING_ON_SOUND is set and the switch is marked on. The count changes only when
-     * the stage has a dark mission, and the table is written only when the id has a record or a
-     * free record is left (SetSwitchRecordOff, SetSwitchRecordOn). Both play SE_Z9057_BASWITCH1. */
+     * is set to 0: the base model gets motion 1 (GadgetModelInfo::RequestMotion),
+     * ShowState(DISPLAY_OFF) runs, the dark mission's count goes down by one and the switch is
+     * marked off in the table of switch records. Any other state is set to 1: motion 2,
+     * ShowState(DISPLAY_ON), the count goes up by one, FLAG_PENDING_ON_SOUND is set and the switch
+     * is marked on. The count changes only when the stage has a dark mission, and the table is
+     * written only when the id has a record or a free record is left (SetSwitchRecordOff,
+     * SetSwitchRecordOn). Both play SE_Z9057_BASWITCH1. */
     void Toggle();
     /* Loads the three models, gives the base model's attack object the callback OnDamage when its
      * weak pointer can be locked, creates a particle control for each model that exists and calls
      * PlayRefExternal(-1) on each control that exists (name inferred). */
     void SetupModels();
-    /* With 1 (switched off) shows the blue part and hides the red one, with 2 (switched on) the
-     * other way round, and passes the change to the particle controls of those parts (Show for the
-     * shown part, Hide for the hidden one); each call is made only when its model or particle
-     * control exists, and other values do nothing (name inferred). */
-    void ShowState(int state);
+    /* With DISPLAY_OFF (1, switched off) shows the blue part and hides the red one, with
+     * DISPLAY_ON (2, switched on) the other way round, and passes the change to the particle
+     * controls of those parts (Show for the shown part, Hide for the hidden one); each call is
+     * made only when its model or particle control exists, and other values do nothing (name
+     * inferred). */
+    void ShowState(DisplayState state);
     /* The character info's command handler: a VacuumCommand turns the switch over (Toggle) and
      * starts the recovery time and sets FLAG_RECOVERING, unless FLAG_RECOVERING is already set;
      * unlike OnDamage it tests neither the recovery time nor the state. Every command is marked as

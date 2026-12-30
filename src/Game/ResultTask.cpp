@@ -514,14 +514,14 @@ static FileRequest s_request;
  * - Update does nothing in STATE_LOADING. It draws the project only while
  *   g_gameState.displayFlags.isShown[1] is set, and uses the number display created by Init without
  *   a check.
- * - The lines come from the table for m_type, which must be TYPE_HERO to TYPE_BOSS; the table must
- *   end with a line of ResultItem::TYPE_END before RevealNext passes its end. The layout index
- *   g_resultLayoutIndex must be 0 or 1 (it is not checked).
+ * - The lines come from the table for m_type, which must be RESULT_TYPE_HERO to RESULT_TYPE_BOSS;
+ *   the table must end with a line of ResultItem::TYPE_END before RevealNext passes its end. The
+ *   layout index g_resultLayoutIndex must be 0 or 1 (it is not checked).
  * - ShowRank reads the current stage's record of the static TGameDefaultParam object
- *   (g_gameState.currentStage.stage is not checked); TYPE_BOSS must reach ShowRank with
+ *   (g_gameState.currentStage.stage is not checked); RESULT_TYPE_BOSS must reach ShowRank with
  *   g_gameState.currentStage.isBoss set. The stage time g_gameState.clock.stageTime must be finite
  *   with a truncated value that fits in s32 (PlayTime's conversion). */
-ResultTask::ResultTask(Task *parent, int type) : Task(parent), m_type(static_cast<Type>(type)) {
+ResultTask::ResultTask(Task *parent, ResultType type) : Task(parent), m_type(type) {
     m_name = "ResultTask";
     Init();
     m_rankSoundTimer = 1.0833334f;
@@ -745,10 +745,10 @@ bool ResultTask::RevealNext(float dt) {
  * g_gameState.currentStage.stage, which is not checked) that the total reaches, or 4 when it
  * reaches none. It sets the "rank_alphabet" node's pattern, plays "RankOpen" and stores the rank in
  * g_gameState.currentStage.rank. While currentStage.isBoss is set (GoalAction then creates
- * TYPE_BOSS, whose only line is the time), the total must be at most Mission::Type::Normal's
+ * RESULT_TYPE_BOSS, whose only line is the time), the total must be at most Mission::Type::Normal's
  * threshold; otherwise it must be at least the threshold of the type's mission. It sets
  * STATE_FAILED and returns when the "Rank" scene has no "rank_alphabet" node. kind is left unset
- * for TYPE_BOSS while isBoss is clear, so TYPE_BOSS must reach it with isBoss set. */
+ * for RESULT_TYPE_BOSS while isBoss is clear, so RESULT_TYPE_BOSS must reach it with isBoss set. */
 void ResultTask::ShowRank() {
     RCPtr<CNode> node = m_rank.GetScene()->GetNode("rank_alphabet");
     if (node == RCPtr<CNode>(0)) {
@@ -769,13 +769,13 @@ void ResultTask::ShowRank() {
             }
         } else {
             switch (m_type) {
-            case TYPE_DARK:
+            case RESULT_TYPE_DARK:
                 kind = Mission::Type::Dark;
                 break;
-            case TYPE_HERO:
+            case RESULT_TYPE_HERO:
                 kind = Mission::Type::Hero;
                 break;
-            case TYPE_NORMAL:
+            case RESULT_TYPE_NORMAL:
                 kind = Mission::Type::Normal;
                 break;
             }
@@ -797,7 +797,7 @@ void ResultTask::ShowRank() {
  * 50000 - 80 * seconds, not below 0 (so it drops to 42800 at 90 seconds). A hero result adds the
  * hero score and subtracts the dark score, a dark one the reverse, and both then add the normal
  * score and the bonus; a normal result adds the normal score and the bonus; a boss result
- * (TYPE_BOSS) is the whole seconds, with the bonus set to 0. The total, not below 0, goes to
+ * (RESULT_TYPE_BOSS) is the whole seconds, with the bonus set to 0. The total, not below 0, goes to
  * g_gameState.currentStage.score. */
 void ResultTask::ComputeTotal() {
     StageStatus *stageStatus = StageStatus::Instance();
@@ -816,23 +816,23 @@ void ResultTask::ComputeTotal() {
     }
 
     switch (m_type) {
-    case TYPE_HERO:
+    case RESULT_TYPE_HERO:
         g_gameState.currentStage.score += stageStatus->GetPlayer(0)->m_scores.m_heroScore;
         g_gameState.currentStage.score -= stageStatus->GetPlayer(0)->m_scores.m_darkScore;
         g_gameState.currentStage.score += stageStatus->GetPlayer(0)->m_scores.m_normalScore;
         g_gameState.currentStage.score += m_timeBonus;
         break;
-    case TYPE_DARK:
+    case RESULT_TYPE_DARK:
         g_gameState.currentStage.score -= stageStatus->GetPlayer(0)->m_scores.m_heroScore;
         g_gameState.currentStage.score += stageStatus->GetPlayer(0)->m_scores.m_darkScore;
         g_gameState.currentStage.score += stageStatus->GetPlayer(0)->m_scores.m_normalScore;
         g_gameState.currentStage.score += m_timeBonus;
         break;
-    case TYPE_NORMAL:
+    case RESULT_TYPE_NORMAL:
         g_gameState.currentStage.score += stageStatus->GetPlayer(0)->m_scores.m_normalScore;
         g_gameState.currentStage.score += m_timeBonus;
         break;
-    case TYPE_BOSS:
+    case RESULT_TYPE_BOSS:
         m_timeBonus = 0;
         g_gameState.currentStage.score = seconds;
         break;
@@ -842,7 +842,7 @@ void ResultTask::ComputeTotal() {
     }
 }
 
-bool ResultManager::Open(int type) {
+bool ResultManager::Open(ResultType type) {
     Close();
     m_task = new ResultTask(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite), type);
     return true;

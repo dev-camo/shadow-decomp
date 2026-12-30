@@ -55,7 +55,7 @@ inline Matrix34 *SlotSwitch::GetNodeMatrix() {
     return m_mech->GetMotionControl()->GetNodeMatrix(m_nodeId);
 }
 
-SlotSwitch::SlotSwitch(EggLastMech *mech, int index)
+SlotSwitch::SlotSwitch(EggLastMech *mech, SlotId index)
     : m_mech(mech), m_index(index), m_nodeId(0x13DA - m_index) {
     m_reelPos = RandomRange(0.0f, 5.0f / 6.0f);
     m_hittable = true;

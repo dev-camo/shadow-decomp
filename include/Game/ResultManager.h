@@ -4,6 +4,16 @@
 #include "Game/Task.h"
 #include "layout_check.h"
 
+/* Result screen kinds (enum and enumerator names inferred from s_openMotions and the score tables
+ * in Game/ResultTask.cpp; four-byte enumeration in the GameCube builds, single-byte enumeration in
+ * the PS2 release (SLUS-21261) at 0x4BF424 and 0x4C0880). */
+enum ResultType {
+    RESULT_TYPE_HERO = 0,
+    RESULT_TYPE_DARK = 1,
+    RESULT_TYPE_NORMAL = 2,
+    RESULT_TYPE_BOSS = 3
+};
+
 /* Opens and closes the result screen (names inferred). The accessor of its singleton is at USA
  * (GUPE8P) 0x80117578, in Game/SavePoint.cpp. Open, IsFinished and Close are confirmed as member
  * functions (receiving this in ecx) in the North American Xbox release (0x286FF0, 0x286210 and
@@ -26,8 +36,9 @@ class ResultManager {
     bool IsFinished();
     /* Closes the manager's task (Close) and stores a new ResultTask of the given type, under
      * RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite), in m_task; returns true (USA
-     * 0x80202688; the result type is inferred from the constant). */
-    bool Open(int type);
+     * 0x80202688; the result type is inferred from the constant; forwards type directly to
+     * ResultTask::ResultTask in the PS2 release (SLUS-21261) at 0x4BEFE0). */
+    bool Open(ResultType type);
 
     /* 0x0 */ Task *m_task;
 };

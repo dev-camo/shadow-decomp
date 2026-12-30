@@ -25,7 +25,7 @@
  * it (behaviour and member/method names inferred from the functions below). */
 class VacuumObjectImpl {
   public:
-    VacuumObjectImpl(int kind);
+    VacuumObjectImpl(VacuumObject::Kind kind);
     ~VacuumObjectImpl();
     /* Sets m_offset to position in m_matrix space (through its inverse), clears m_velocity,
      * records m_initialDistance and restarts the spin. */
@@ -42,7 +42,7 @@ class VacuumObjectImpl {
     /* Returns m_charInfo while live, otherwise m_weapon's owner while live, otherwise empty. */
     boost::weak_ptr<CharInfo> GetOwner();
 
-    /* 0x00 */ int m_kind;
+    /* 0x00 */ VacuumObject::Kind m_kind;
     /* 0x04 */ boost::weak_ptr<Weapon::WeaponVacuumBase> m_weapon; /* VacuumCommand::m_weapon */
     /* 0x0C */ boost::weak_ptr<CharInfo> m_charInfo;               /* VacuumCommand::m_charInfo */
     /* 0x14 */ int m_ammo; /* VacuumCommand::m_ammo, passed on to the weapon */
@@ -67,7 +67,7 @@ const float g_vacuumSpinRate = DegreesToRadians(-1080.0f);
 static const float s_pullAccelWithCharInfo = MetersToUnits(150.0f);
 static const float s_pullAccelWithoutCharInfo = MetersToUnits(600.0f);
 
-VacuumObjectImpl::VacuumObjectImpl(int kind) : m_kind(kind) {
+VacuumObjectImpl::VacuumObjectImpl(VacuumObject::Kind kind) : m_kind(kind) {
     //! @bug The direction of the spin is chosen from m_offset.x before anything has written
     //! m_offset; SetPosition sets the offset and chooses again before the spin is used.
 #ifndef SHADOW_MATCHING
@@ -150,7 +150,7 @@ boost::weak_ptr<CharInfo> VacuumObjectImpl::GetOwner() {
     return boost::weak_ptr<CharInfo>();
 }
 
-VacuumObject::VacuumObject(int kind, VacuumCommand *command) : m_impl(new VacuumObjectImpl(kind)) {
+VacuumObject::VacuumObject(Kind kind, VacuumCommand *command) : m_impl(new VacuumObjectImpl(kind)) {
     m_impl->m_weapon = command->m_weapon;
     m_impl->m_charInfo = command->m_charInfo;
     m_impl->m_ammo = command->m_ammo;
@@ -203,7 +203,7 @@ BitSet32 *VacuumObject::GetFlags() {
     return &m_impl->m_flags;
 }
 
-int VacuumObject::GetKind() {
+VacuumObject::Kind VacuumObject::GetKind() {
     return m_impl->m_kind;
 }
 
@@ -246,11 +246,11 @@ Matrix34 VacuumObject::GetTargetMatrix() {
     return GetDefaultTargetMatrix();
 }
 
-int SelectAbsorbVacuumKind(VacuumCommand *command) {
+VacuumObject::Kind SelectAbsorbVacuumKind(VacuumCommand *command) {
     return VacuumObject::KIND_ABSORB;
 }
 
-int SelectHoldableVacuumKind(VacuumCommand *command) {
+VacuumObject::Kind SelectHoldableVacuumKind(VacuumCommand *command) {
     if (!command->m_weapon.expired()) {
         boost::shared_ptr<Weapon::WeaponVacuumBase> weapon = command->m_weapon.lock();
         switch (weapon->GetKind()) {

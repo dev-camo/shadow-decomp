@@ -38,7 +38,7 @@ SetBaseDoor::SetBaseDoor(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_DOOR, CharInfo::CATEGORY_GADGET);
     m_modelIndex = m_params.model;
     LoadModels(m_modelIndex);
-    ShowModels(0);
+    ShowModels(MODEL_CLOSED);
 
     /* The probe's local reference ends before ReadOwner, as in the original (0x8025773C). */
     {
@@ -110,7 +110,7 @@ void SetBaseDoor::UpdateBody(float dt) {
     case STATE_LOCKED:
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_state = STATE_UNLOCKED;
-            ShowModels(1);
+            ShowModels(MODEL_OPEN);
             if (m_motionModel.get() != 0) {
                 m_motionModel->RequestMotion(m_modelIndex + MOTION_MODEL_OFFSET, MOTION_OPEN);
             }
@@ -127,7 +127,7 @@ void SetBaseDoor::UpdateBody(float dt) {
 
     case STATE_CLOSED:
         if (m_flags.Test(FLAG_TOUCHED)) {
-            ShowModels(1);
+            ShowModels(MODEL_OPEN);
             if (m_motionModel.get() != 0) {
                 m_motionModel->RequestMotion(m_modelIndex + MOTION_MODEL_OFFSET, MOTION_OPEN);
             }
@@ -164,7 +164,7 @@ void SetBaseDoor::UpdateBody(float dt) {
     case STATE_CLOSING:
         if (m_motionModel->IsMotionEnd(m_modelIndex + MOTION_MODEL_OFFSET)) {
             m_state = STATE_CLOSED;
-            ShowModels(0);
+            ShowModels(MODEL_CLOSED);
 
             boost::weak_ptr<_stMtnPlayWork> motion = m_model->GetMotionPlayWork(m_modelIndex);
 
@@ -195,7 +195,7 @@ void SetBaseDoor::ResetFromOwner(SetAdapter *owner) {
         m_particleCtrl.reset();
         ReleaseModels();
         LoadModels(m_modelIndex);
-        ShowModels(0);
+        ShowModels(MODEL_CLOSED);
         UpdateModelMatrix();
     }
 
@@ -270,9 +270,9 @@ void SetBaseDoor::ReleaseModels() {
     m_motion.reset();
 }
 
-void SetBaseDoor::ShowModels(int open) {
-    switch (open) {
-    case 0:
+void SetBaseDoor::ShowModels(ModelState state) {
+    switch (state) {
+    case MODEL_CLOSED:
         if (m_model.get() != 0) {
             m_model->Show();
             m_model->EnableCollision(m_modelIndex, -1);
@@ -282,7 +282,7 @@ void SetBaseDoor::ShowModels(int open) {
             m_motionModel->DisableCollision(m_modelIndex + MOTION_MODEL_OFFSET, -1);
         }
         break;
-    case 1:
+    case MODEL_OPEN:
         if (m_model.get() != 0) {
             m_model->Hide();
             m_model->DisableCollision(m_modelIndex, -1);

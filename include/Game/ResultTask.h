@@ -8,6 +8,7 @@
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
+#include "Game/ResultManager.h"
 
 struct FileRequest;
 
@@ -42,11 +43,6 @@ CHECK_SIZEOF(ResultItem, 0xC4);
  * rings, the time bonus and the total), then the rank. Member names are inferred. */
 class ResultTask : public Task {
   public:
-    /* Result screen kinds (names inferred from s_openMotions and the score tables; four-byte
-     * enumeration in the GameCube builds, single-byte enumeration in the PS2 release SLUS-21261 at
-     * 0x4BF424 and 0x4C0880). */
-    enum Type { TYPE_HERO = 0, TYPE_DARK = 1, TYPE_NORMAL = 2, TYPE_BOSS = 3 };
-
     /* Screen states (names inferred from Update, OnLoaded, Init, and ShowRank; four-byte
      * enumeration in the GameCube builds, single-byte enumeration in the PS2 release SLUS-21261 at
      * 0x4BF540, 0x4C02EC, and 0x4C0478). STATE_UNUSED_6 is never stored and shares the STATE_DONE
@@ -62,9 +58,9 @@ class ResultTask : public Task {
         STATE_FAILED = 7
     };
 
-    /* type: TYPE_HERO, TYPE_DARK, TYPE_NORMAL, or TYPE_BOSS (from the tables' first lines and the
-     * motions "HeroOpen", "DarkOpen", "NormalOpen" and "BossOpen"). */
-    ResultTask(Task *parent, int type);
+    /* type: RESULT_TYPE_HERO, RESULT_TYPE_DARK, RESULT_TYPE_NORMAL, or RESULT_TYPE_BOSS (from the
+     * tables' first lines and the motions "HeroOpen", "DarkOpen", "NormalOpen" and "BossOpen"). */
+    ResultTask(Task *parent, ResultType type);
     virtual ~ResultTask();
     virtual void Update(float dt);
 
@@ -78,7 +74,7 @@ class ResultTask : public Task {
     /* 0x28 */ Chao::CSD::CProject m_project;
     /* 0x74 */ TPjsSceneTour m_main;
     /* 0x88 */ TPjsSceneTour m_rank;
-    /* 0x9C */ Type m_type;
+    /* 0x9C */ ResultType m_type;
     /* STATE_LOADING while the project loads (and for good when the request was not queued),
      * STATE_OPEN once loaded, STATE_REVEAL while the lines appear, STATE_RANK after the rank,
      * STATE_WAIT while it waits, STATE_DONE when done, STATE_FAILED when the request had no data or

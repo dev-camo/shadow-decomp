@@ -7,6 +7,12 @@
 
 namespace EggLastMech {
 
+/* Which of the three slot switches / 2D icon reels (enum and enumerator names inferred;
+ * single-byte enumeration in the PS2 release (SLUS-21261): SlotManager::SelectSlot 0x610FC0,
+ * GetFirstSpinningSlot 0x610E98, Update 0x610DDC, SlotManager ctor 0x6113D8,
+ * EggLastMechSlotDisp2D::Impl::SetReelPosition 0x637FE4, SlotSwitch ctor 0x639BB8/0x639BBC, and
+ * SlotSwitch::OnDamage 0x6390A0). */
+enum SlotId { SLOT_0 = 0, SLOT_1 = 1, SLOT_2 = 2 };
 enum SlotSide { SLOT_SIDE_PLAYER = 0, SLOT_SIDE_BOSS = 1 };
 enum SlotMark {
     SLOT_MARK_NONE = -1,
@@ -40,7 +46,7 @@ class EggLastMechSlotDisp2D {
 
     void Hide();
     void Open();
-    void SetReelPosition(int slot, float value);
+    void SetReelPosition(SlotId slot, float value);
     void ShowResult(SlotMark mark, SlotSide side);
 
     /* 0x00 */ boost::scoped_ptr<Impl> m_impl;

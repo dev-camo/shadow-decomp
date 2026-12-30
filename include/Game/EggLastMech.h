@@ -49,7 +49,8 @@ class EggLastMech;
 static const int kTargetFrame = 0x36;
 
 /* Boss enumerations (type and enumerator names inferred from the state classes, tables and
- * callers). The PS2 release (SLUS-21261) stores and passes these as single bytes: SlotMark and
+ * callers). The PS2 release (SLUS-21261) stores and passes these as single bytes: SlotId
+ * (0x610FC0, 0x610E98, 0x610DDC, 0x6113D8, 0x637FE4, 0x639BB8/0x639BBC, 0x6390A0), SlotMark and
  * StopAt's argument (0x610F64, 0x639278), SlotSide and the arguments of SelectSlot, FireMissile
  * and SpawnBomb (0x610FF8, 0x610FC8, 0x6026A0, 0x60252C), SlotManager::m_reaction (0x610C5C),
  * SlotManager::m_state and SlotSwitch::m_state (0x610C1C, 0x639454), EggLastMech::m_currentEvent
@@ -179,7 +180,7 @@ class SlotSwitch {
      * without a check. The probe (CreateSphere) is tested before the callback is installed, but
      * Update, Reset and StopAt use it unconditionally, so it must be created too. The callback
      * holds a raw this, so its calls must end before the switch is destroyed. */
-    SlotSwitch(EggLastMech *mech, int index);
+    SlotSwitch(EggLastMech *mech, SlotId index);
     ~SlotSwitch();
     /* The probe's damage callback: a homing attack gets ATTACK_RESULT_DAMAGED and passes the hit to
      * the boss, which then stops this switch for the player's side (SlotManager::StopSlotByPlayer).
@@ -203,7 +204,7 @@ class SlotSwitch {
      * reel reaches m_targetMark, STATE_SETTLE while it settles and STATE_DONE once stopped. */
     /* 0x00 */ State m_state;
     /* 0x04 */ EggLastMech *m_mech;
-    /* 0x08 */ int m_index;
+    /* 0x08 */ SlotId m_index;
     /* The switch's node on the boss model (0x13DA minus the index). */
     /* 0x0C */ unsigned int m_nodeId;
     /* The symbol to stop at, from StopAt. */
@@ -282,19 +283,19 @@ class SlotManager {
     ~SlotManager();
     void HideDisplay();
     void OpenDisplay();
-    /* slot is a switch index, 0 to 2 (not checked). */
-    void SetDisplayReelPosition(int slot, float value);
+    /* slot is a switch index, SLOT_0 to SLOT_2 (not checked). */
+    void SetDisplayReelPosition(SlotId slot, float value);
     void StartNewRound();
-    /* slot is a switch index, 0 to 2 (not checked). */
-    void StopSlotByPlayer(int slot);
+    /* slot is a switch index, SLOT_0 to SLOT_2 (not checked). */
+    void StopSlotByPlayer(SlotId slot);
     /* Runs the sequence's state (m_state), then updates the three SlotSwitch objects. */
     void Update();
-    /* The index of the first switch whose bit in m_spinningMask is set, or 0. */
-    int GetFirstSpinningSlot();
+    /* The index of the first switch whose bit in m_spinningMask is set, or SLOT_0. */
+    SlotId GetFirstSpinningSlot();
     void ResetSlots();
-    /* Stores mark (unless it is SLOT_MARK_NONE) for side and gives side's mark to slot. slot is 0
-     * to 2 and side is SLOT_SIDE_PLAYER or SLOT_SIDE_BOSS; neither is checked. */
-    void SelectSlot(int slot, SlotSide side, SlotMark mark);
+    /* Stores mark (unless it is SLOT_MARK_NONE) for side and gives side's mark to slot. slot is
+     * SLOT_0 to SLOT_2 and side is SLOT_SIDE_PLAYER or SLOT_SIDE_BOSS; neither is checked. */
+    void SelectSlot(SlotId slot, SlotSide side, SlotMark mark);
     /* Stores a random mark for each side in m_selectedMark: one of its marks that is still unused,
      * or any of them when all were used. */
     void ChooseMarks();
