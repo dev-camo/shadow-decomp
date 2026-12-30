@@ -44,6 +44,14 @@ CHECK_SIZEOF(ElecBarParams, 0x20);
  * member names are inferred. */
 class ElecBarSub {
   public:
+    /* The values of m_state (names inferred). */
+    enum State {
+        STATE_APPEARING = 0, /* fading in */
+        STATE_LIT = 1,
+        STATE_HIDDEN = 2,
+        STATE_NONE = 3 /* until the first update */
+    };
+
     ElecBarSub(ElecBar *parent);
     ~ElecBarSub();
 
@@ -68,8 +76,7 @@ class ElecBarSub {
     /* The line between the bar's ends. */
     /* 0x18 */ boost::shared_ptr<Sonicteam::System::Geometry::Line> m_line;
     /* 0x20 */ boost::weak_ptr<CharInfo> m_rider; /* from the last RideCommand */
-    /* 0 fading in, 1 lit, 2 hidden, 3 after construction (inferred). */
-    /* 0x28 */ s32 m_state;
+    /* 0x28 */ State m_state;
     /* 0x2C */ float m_offset; /* the distance the bar has moved */
     /* 0x30 */ float m_time;   /* the time in the gadget's cycle */
     /* 0x34 */ float m_phase;  /* the bar's share of the cycle: its index / "number of bars" */

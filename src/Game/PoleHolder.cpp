@@ -50,21 +50,21 @@ FallingStone::FallingStone(SetAdapter *owner, StonePole *pole, u32 index)
 
 FallingStone::~FallingStone() {}
 
-void FallingStone::Update(s32 poleState, float dt) {
+void FallingStone::Update(StonePole::State poleState, float dt) {
     UpdatePosition(poleState, dt);
     UpdateModelMatrix();
     m_model->Update(dt);
 }
 
 void FallingStone::ResetFromOwner() {
-    UpdatePosition(0, 0.0f);
+    UpdatePosition(StonePole::STATE_STANDING, 0.0f);
     UpdateModelMatrix();
     m_model->UpdateMotion();
     m_model->DrawDebug();
 }
 
-void FallingStone::UpdatePosition(s32 poleState, float dt) {
-    if (poleState != 3) {
+void FallingStone::UpdatePosition(StonePole::State poleState, float dt) {
+    if (poleState != StonePole::STATE_FALLEN) {
         boost::shared_ptr<_stMtnPlayWork> motion = m_pole->m_motion.lock();
 
         if (motion.get() != 0) {
@@ -229,7 +229,7 @@ void FallingStoneHard::OnHitAfter(AttackCallbackParam &param) {
 void FallingStoneHard::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
 
-    if (m_pole->m_state == 0 && !IsZero(param.m_damage)) {
+    if (m_pole->m_state == StonePole::STATE_STANDING && !IsZero(param.m_damage)) {
         m_pole->Fall();
     }
 
@@ -288,7 +288,7 @@ void FallingStoneSoft::Break() {
 void FallingStoneSoft::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
 
-    if (m_pole->m_state == 0 && !IsZero(param.m_damage)) {
+    if (m_pole->m_state == StonePole::STATE_STANDING && !IsZero(param.m_damage)) {
         m_pole->Fall();
     }
 }
@@ -302,8 +302,8 @@ boost::shared_ptr<FallingStone> FallingStone::Create(SetAdapter *owner, StonePol
 }
 
 StonePole::StonePole(PoleHolder *holder, SetAdapter *owner)
-    : m_soundPlayed(false), m_holder(holder), m_owner(owner), m_state(0), m_softStonesBroken(false),
-      m_motionPaused(false) {
+    : m_soundPlayed(false), m_holder(holder), m_owner(owner), m_state(STATE_STANDING),
+      m_softStonesBroken(false), m_motionPaused(false) {
     m_stones.clear();
     m_removalQueue.clear();
     m_removalQueue.reserve(5);
@@ -331,7 +331,7 @@ StonePole::StonePole(PoleHolder *holder, SetAdapter *owner)
 }
 
 StonePole::~StonePole() {
-    if (m_state > 0) {
+    if (m_state > STATE_STANDING) {
         m_owner->Deactivate();
     }
 }
@@ -370,7 +370,7 @@ void StonePole::Update(float dt) {
         m_particleCtrl->Update(dt);
     }
 
-    if (m_state == 0) {
+    if (m_state == STATE_STANDING) {
         if (!m_motionPaused) {
             m_model->PauseMotion(m_holder->GetParams()->type);
             m_motionPaused = true;
@@ -409,9 +409,9 @@ void StonePole::Update(float dt) {
             }
         }
 
-        if (m_state == 1) {
+        if (m_state == STATE_FALLING) {
             if (stMtnControlWorkFlag(m_motion.lock().get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
-                m_state = 3;
+                m_state = STATE_FALLEN;
                 m_model->PauseMotion(m_holder->GetParams()->type);
                 m_motionPaused = true;
                 OnFallEnd();
@@ -438,7 +438,7 @@ void StonePole::ResetFromOwner(SetAdapter *owner) {
         m_motionPaused = false;
     }
 
-    if (m_state > 0) {
+    if (m_state > STATE_STANDING) {
         Reset();
         CreateStones();
     }
@@ -475,7 +475,7 @@ void StonePole::Reset() {
     stMtnRequestCurrentFrame(motion.get(), 0, 0.0f);
     CreateCollision();
     UnkSlot6();
-    m_state = 0;
+    m_state = STATE_STANDING;
     m_softStonesBroken = false;
     m_soundPlayed = false;
 }
@@ -550,7 +550,7 @@ void StonePole::Fall() {
         m_particleCtrl->Play(-1);
     }
 
-    m_state = 1;
+    m_state = STATE_FALLING;
 }
 
 void StonePole::CreateCollision() {
@@ -576,7 +576,7 @@ void StonePole::CreateCollision() {
 void StonePole::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
 
-    if (m_state == 0 && !IsZero(param.m_damage)) {
+    if (m_state == STATE_STANDING && !IsZero(param.m_damage)) {
         Fall();
     }
 }

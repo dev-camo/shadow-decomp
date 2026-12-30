@@ -28,13 +28,15 @@ static Vector3 s_size(10.0f, 12.5f, 10.0f);
  * "bk_open" for entry 0 and "gun_open" for entry 1 (name inferred). */
 static Vector3 s_openSizes[2] = {Vector3(10.0f, 4.0f, 10.0f), Vector3(10.0f, 3.0f, 10.0f)};
 
-/* What BindOrRelease needs (name inferred): the cage's character info and which command to send, 0
- * for a BindCommand and 1 for a ReleaseCommand. */
+/* What BindOrRelease needs (name inferred): the cage's character info and which command to send. */
 struct CageHitContext {
-    CageHitContext() : m_command(0) {}
+    /* The values of m_command (names inferred): a BindCommand or a ReleaseCommand. */
+    enum Command { COMMAND_BIND = 0, COMMAND_RELEASE = 1 };
+
+    CageHitContext() : m_command(COMMAND_BIND) {}
 
     /* 0x0 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x8 */ s32 m_command;
+    /* 0x8 */ s32 m_command; /* Command */
 };
 CHECK_SIZEOF(CageHitContext, 0xC);
 
@@ -47,9 +49,9 @@ static void BindOrRelease(boost::shared_ptr<CharInfo> hit, void *arg) {
         return;
     }
 
-    if (context->m_command == 0) {
+    if (context->m_command == CageHitContext::COMMAND_BIND) {
         hit->ReceiveCommand(new BindCommand(boost::weak_ptr<CharInfo>(context->m_charInfo)));
-    } else if (context->m_command == 1) {
+    } else if (context->m_command == CageHitContext::COMMAND_RELEASE) {
         hit->ReceiveCommand(new ReleaseCommand(boost::weak_ptr<CharInfo>(context->m_charInfo)));
     }
 }
@@ -221,7 +223,7 @@ void Cage::OnCollision(ColliDetectArgs &args) {
         CageHitContext context;
 
         context.m_charInfo = m_charInfo;
-        context.m_command = 1;
+        context.m_command = CageHitContext::COMMAND_RELEASE;
         ForEachHitOfCategory(args, BindOrRelease, &context, CharInfo::CATEGORY_GADGET);
     }
 }

@@ -231,7 +231,7 @@ ElecBarSub::ElecBarSub(ElecBar *parent) : m_parent(parent) {
     m_line = boost::shared_ptr<Line>(new Line);
 
     m_offset = 0.0f;
-    m_state = 3;
+    m_state = STATE_NONE;
     UpdateModelMatrix();
 }
 
@@ -257,11 +257,11 @@ void ElecBarSub::Update(float dt) {
     m_time = TimeInCycle(time, period);
 
     if (m_time < m_parent->m_fadeTime) {
-        if (m_state == 2) {
+        if (m_state == STATE_HIDDEN) {
             AudioManager::Instance()->Play(SE_Z2057_ELECBAR, &m_charInfo->m_position, 0,
                                            SE_OPTION_POSITION);
         }
-        m_state = 0;
+        m_state = STATE_APPEARING;
 
         MaterialState *material1 = m_model->GetMaterialState("mat1");
         MaterialState *material2 = m_model->GetMaterialState("mat2");
@@ -274,7 +274,7 @@ void ElecBarSub::Update(float dt) {
         material1->SetColor(value, value, value, value);
         material2->SetColor(value, value, value, value);
     } else if (m_time < m_parent->m_params.movingSecond) {
-        if (m_state != 1) {
+        if (m_state != STATE_LIT) {
             m_charCollision->EnableCollisionCallbacks();
             m_charCollision->m_collisionCallback =
                 GadgetColliDetectCallback(boost::bind(&ElecBarSub::OnCollision, this, _1));
@@ -285,7 +285,7 @@ void ElecBarSub::Update(float dt) {
             material1->SetColor(0xFF, 0xFF, 0xFF, 0xFF);
             material2->SetColor(0xFF, 0xFF, 0xFF, 0xFF);
         }
-        m_state = 1;
+        m_state = STATE_LIT;
 
         m_offset = m_parent->m_speed * m_time;
 
@@ -302,7 +302,7 @@ void ElecBarSub::Update(float dt) {
             material2->SetColor(value, value, value, value);
         }
     } else {
-        if (m_state != 2) {
+        if (m_state != STATE_HIDDEN) {
             m_charCollision->DisableCollisionCallbacks();
 
             boost::shared_ptr<CharInfo> rider = m_rider.lock();
@@ -317,7 +317,7 @@ void ElecBarSub::Update(float dt) {
             material1->SetColor(0, 0, 0, 0);
             material2->SetColor(0, 0, 0, 0);
         }
-        m_state = 2;
+        m_state = STATE_HIDDEN;
     }
 
     UpdateModelMatrix();
