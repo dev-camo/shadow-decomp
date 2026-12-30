@@ -54,7 +54,10 @@ static const float s_beamRadius = MetersToUnits(1.0f);
 
 /* The gadget parameters in the order of the descriptor's table below. */
 struct CityLaserParams {
-    /* 0x0 */ s32 mode;          /* 0 NORMAL or 1 RENDITION */
+    /* The values of mode, named after the table's label "0:NORMAL 1:RENDITION". */
+    enum Mode { MODE_NORMAL = 0, MODE_RENDITION = 1 };
+
+    /* 0x0 */ s32 mode;          /* Mode */
     /* 0x4 */ float rangeLength; /* RANGE_LENGTH (m); converted to the game's units */
     /* 0x8 */ float timer;       /* TIMER (sec) */
 };
@@ -79,7 +82,7 @@ class CityLaser {
     enum State {
         STATE_WAITING = 0,    /* until the first player comes into range */
         STATE_COUNTDOWN = 1,  /* until m_timer has run out */
-        STATE_PREDICTING = 2, /* shows where the beam will be; only in mode 0 */
+        STATE_PREDICTING = 2, /* shows where the beam will be; only with MODE_NORMAL */
         STATE_FIRING = 3,
         STATE_FINISHED = 4 /* the holder finishes */
     };
@@ -189,7 +192,7 @@ void CityLaser::Update(float dt) {
     case STATE_COUNTDOWN:
         m_timer -= dt;
         if (m_timer < 0.0f) {
-            if (m_holder->m_params.mode == 0) {
+            if (m_holder->m_params.mode == CityLaserParams::MODE_NORMAL) {
                 SetState(STATE_PREDICTING);
             } else {
                 SetState(STATE_FIRING);
@@ -243,11 +246,11 @@ void CityLaser::Update(float dt) {
                                 m_hits.push_back(boost::weak_ptr<CharaColliBase>(target));
 
                                 /* Set when the target's owner is a player or an NPC (both have
-                                 * ID_PLAYER; the bomb tests the category instead); only mode 1
-                                 * checks it. */
+                                 * ID_PLAYER; the bomb tests the category instead); only
+                                 * MODE_RENDITION checks it. */
                                 bool skip = false;
 
-                                if (m_holder->m_params.mode == 1) {
+                                if (m_holder->m_params.mode == CityLaserParams::MODE_RENDITION) {
                                     boost::shared_ptr<CharInfo> owner =
                                         CharaColliManagerSingleton::Instance()
                                             ->GetOwner(target)

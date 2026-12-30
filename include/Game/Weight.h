@@ -17,16 +17,21 @@ namespace Weight {
 /* The gadget parameters in the order of the WEIGHT descriptor's table, whose entry names give the
  * member names. The constructor stores the table's default values. */
 struct WeightParams {
-    WeightParams()
-        : type(0), height(0.0f), intervalUpper(0.0f), intervalLower(0.0f), intervalDamage(0.0f),
-          sw(0), scaleX(1.0f), scaleY(1.0f), scaleZ(1.0f) {}
+    /* The values of type and sw, named after the table's labels "type : Piston", "type : Fall",
+     * "switch : disable" and "switch : enable". */
+    enum Type { TYPE_PISTON = 0, TYPE_FALL = 1 };
+    enum SwitchMode { SWITCH_DISABLE = 0, SWITCH_ENABLE = 1 };
 
-    /* 0x00 */ s32 type;             /* 0 "type : Piston" or 1 "type : Fall" (the value labels) */
+    WeightParams()
+        : type(TYPE_PISTON), height(0.0f), intervalUpper(0.0f), intervalLower(0.0f),
+          intervalDamage(0.0f), sw(SWITCH_DISABLE), scaleX(1.0f), scaleY(1.0f), scaleZ(1.0f) {}
+
+    /* 0x00 */ s32 type;             /* Type */
     /* 0x04 */ float height;         /* how far above the owner's position the weight rests */
     /* 0x08 */ float intervalUpper;  /* "intv upper(sec)": the wait at the top */
     /* 0x0C */ float intervalLower;  /* "intv lower(sec)": the wait at the bottom */
     /* 0x10 */ float intervalDamage; /* "intv damage(sec)": the pause after the health runs out */
-    /* 0x14 */ s32 sw;               /* 0 "switch : disable" or 1 "switch : enable" */
+    /* 0x14 */ s32 sw;               /* SwitchMode */
     /* 0x18 */ float scaleX;
     /* 0x1C */ float scaleY;
     /* 0x20 */ float scaleZ;
@@ -38,30 +43,30 @@ CHECK_SIZEOF(WeightParams, 0x24);
  * inferred). It falls 2.5 units and rises 1 unit per update, until its height is <= the bottom or
  * >= the top. Its timed waits subtract dt from their timer each update and end only when the result
  * is <= 0 (a NaN timer never ends). At the bottom it tries to play SE_CN25_WEIGHT, waits "intv
- * lower(sec)" and then rises. Back at the top it loads "intv upper(sec)" into the timer: a "Piston"
- * weight (type 0) counts that wait down and drops when it ends, and a "Fall" weight (type 1), whose
- * wait at the top is not counted down, drops when a player touches its trigger probe while it waits
- * there. ReadOwner sets the timer to 0 and the state to STATE_START, or to STATE_INACTIVE (an empty
- * case of the update) when "height" <= 0. From STATE_START with "sw" 0, the first update starts the
- * wait at the top with that timer of 0 (when no pause has started before it), so a Piston weight
- * switches to falling at the second update when that update's dt is >= 0 (a negative or NaN dt
- * keeps it waiting) and no pause starts in between. From STATE_START with "sw" not 0, the first
- * update puts the weight at the bottom, where it waits until the switch of its com id is on
- * (SwitchManager); its bottom wait then starts with a timer of 0 and ends under the same
- * conditions. With "sw" 1, a weight that is back at the top while the switch is off waits for that
- * instead, and its wait at the top then starts with a timer of 0. While it falls, each player that
- * touches the press probe is sent commands that place it at its own x and z one unit above the
- * owner's height, a DamageCommand of 1.0, a command that starts external control and one that
- * clears its velocity (CatchChar). Only the last one caught is kept. When the weight is back at the
- * top with the caught flag set, it tries to send that character a Player::EndExternalControlCommand
- * if the character still exists (a failed allocation passes a null command), and clears the caught
- * flag either way. Outside the pause, a jump is blocked and leaves the health unchanged. Any other
- * attack gets ATTACK_RESULT_DAMAGED and subtracts its damage from the health, which ReadOwner sets
- * to 10. When the health is then <= 0 (a NaN is not), the callback saves the current state,
- * switches to STATE_PAUSED with the timer at "intv damage(sec)" and refills the health. The
- * following updates count the pause down. When its timer runs out the saved state comes back, with
- * its wait restarted only if it is the top or bottom wait. During the pause every attack is
- * blocked. Method and member names are inferred from the code. */
+ * lower(sec)" and then rises. Back at the top it loads "intv upper(sec)" into the timer: a weight
+ * of TYPE_PISTON counts that wait down and drops when it ends, and one of TYPE_FALL, whose wait at
+ * the top is not counted down, drops when a player touches its trigger probe while it waits there.
+ * ReadOwner sets the timer to 0 and the state to STATE_START, or to STATE_INACTIVE (an empty case
+ * of the update) when "height" <= 0. From STATE_START with SWITCH_DISABLE, the first update starts
+ * the wait at the top with that timer of 0 (when no pause has started before it), so a weight of
+ * TYPE_PISTON switches to falling at the second update when that update's dt is >= 0 (a negative or
+ * NaN dt keeps it waiting) and no pause starts in between. From STATE_START with any other value of
+ * "sw", the first update puts the weight at the bottom, where it waits until the switch of its com
+ * id is on (SwitchManager); its bottom wait then starts with a timer of 0 and ends under the same
+ * conditions. With SWITCH_ENABLE, a weight that is back at the top while the switch is off waits
+ * for that instead, and its wait at the top then starts with a timer of 0. While it falls, each
+ * player that touches the press probe is sent commands that place it at its own x and z one unit
+ * above the owner's height, a DamageCommand of 1.0, a command that starts external control and one
+ * that clears its velocity (CatchChar). Only the last one caught is kept. When the weight is back
+ * at the top with the caught flag set, it tries to send that character a
+ * Player::EndExternalControlCommand if the character still exists (a failed allocation passes a
+ * null command), and clears the caught flag either way. Outside the pause, a jump is blocked and
+ * leaves the health unchanged. Any other attack gets ATTACK_RESULT_DAMAGED and subtracts its damage
+ * from the health, which ReadOwner sets to 10. When the health is then <= 0 (a NaN is not), the
+ * callback saves the current state, switches to STATE_PAUSED with the timer at "intv damage(sec)"
+ * and refills the health. The following updates count the pause down. When its timer runs out the
+ * saved state comes back, with its wait restarted only if it is the top or bottom wait. During the
+ * pause every attack is blocked. Method and member names are inferred from the code. */
 class Weight : public Gadget {
   public:
     /* m_state values (names inferred from what each state does). STATE_TOP_WAIT_SWITCH and
@@ -114,7 +119,7 @@ class Weight : public Gadget {
      * the catching callback with the owner's height; when that callback caught a character, sets
      * bit 0 of m_holdFlags and keeps the last character caught in m_target. */
     void OnPressCollision(ColliDetectArgs &args);
-    /* The trigger probe's collision callback: a "Fall" weight (type 1) waiting at the top
+    /* The trigger probe's collision callback: a weight of TYPE_FALL waiting at the top
      * (STATE_TOP_WAIT) starts to fall when a player touches the probe. */
     void OnTriggerCollision(ColliDetectArgs &args);
 

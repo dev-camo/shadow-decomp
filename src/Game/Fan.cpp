@@ -79,7 +79,7 @@ static void BlowChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     acceleration = matrix * acceleration;
     acceleration *= context->m_params->power;
 
-    if (context->m_params->type == 0) {
+    if (context->m_params->type == FanParams::TYPE_UPPER_WAY) {
         float above = hit->m_position.y - charInfo->m_position.y;
         if (above < 0.0f) {
             above = 0.0f;
@@ -164,7 +164,7 @@ void Fan::UpdateBody(float dt) {
         if (target.get() != 0 && IsPlayerInStream(target)) {
             bool release = true;
 
-            if (m_params.type == 0) {
+            if (m_params.type == FanParams::TYPE_UPPER_WAY) {
                 if (IsInRange(&target->m_position, &m_charInfo->m_position)) {
                     release = false;
 
@@ -182,7 +182,7 @@ void Fan::UpdateBody(float dt) {
                 if (!m_flags.Test(FLAG_BLOWING) && IsPlayerOnGround(target)) {
                     release = true;
                 }
-            } else if (m_params.type == 1) {
+            } else if (m_params.type == FanParams::TYPE_SIDE_WAY) {
                 if (m_flags.Test(FLAG_BLOWING)) {
                     release = false;
                 }
@@ -231,12 +231,12 @@ void Fan::ResetFromOwner(SetAdapter *owner) {
         m_charCollision->m_probe->SetSize(m_params.x, m_params.y, m_params.z, -2);
 
         switch (m_params.form) {
-        case 1: {
+        case FanParams::FORM_BOX: {
             Vector3 offset(0.0f, m_params.y, 0.0f);
             m_charCollision->m_probe->SetRangeCenter(&offset, -2);
             break;
         }
-        case 0: {
+        case FanParams::FORM_CYLINDER: {
             Vector3 offset(0.0f, m_params.z, 0.0f);
             m_charCollision->m_probe->SetRangeCenter(&offset, -2);
             break;
@@ -268,13 +268,13 @@ void Fan::CopyFromOwner(SetAdapter *owner) {
         m_timer = m_params.secActive;
     }
 
-    if (m_params.type == 0) {
+    if (m_params.type == FanParams::TYPE_UPPER_WAY) {
         m_charInfo->m_rotation.x = 0.0f;
     } else {
         m_charInfo->m_rotation.x = 90.0f * (g_pi / 180.0f);
     }
 
-    if (m_params.type == 1 && g_gameState.currentStage.stageNumber == 501) {
+    if (m_params.type == FanParams::TYPE_SIDE_WAY && g_gameState.currentStage.stageNumber == 501) {
         m_flags.Set(FLAG_SOUND_WITHOUT_POSITION);
     }
 }
@@ -334,12 +334,12 @@ void Fan::CreateProbe() {
     boost::shared_ptr<CharaColliBase> probe;
 
     switch (m_params.form) {
-    case 1:
+    case FanParams::FORM_BOX:
         probe = CharaColliManagerSingleton::Instance()->CreateBox(
             m_charInfo, halfExtents, 0x40100, CULLING_GROUP_TRIGGER, 0, g_zeroVector,
             g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
-    case 0: {
+    case FanParams::FORM_CYLINDER: {
         /* The original stores all three components twice: the constructor's zeros, then the
          * angles. */
         Angle3 rotation;
@@ -359,12 +359,12 @@ void Fan::CreateProbe() {
     m_charCollision->m_probe->SetSize(m_params.x, m_params.y, m_params.z, -2);
 
     switch (m_params.form) {
-    case 1: {
+    case FanParams::FORM_BOX: {
         Vector3 offset(0.0f, m_params.y, 0.0f);
         m_charCollision->m_probe->SetRangeCenter(&offset, -2);
         break;
     }
-    case 0: {
+    case FanParams::FORM_CYLINDER: {
         Vector3 offset(0.0f, m_params.z, 0.0f);
         m_charCollision->m_probe->SetRangeCenter(&offset, -2);
         break;
@@ -451,7 +451,7 @@ bool Fan::IsInRange(Vector3 *position, Vector3 *center) {
     bool inRange = false;
 
     switch (m_params.form) {
-    case 1: {
+    case FanParams::FORM_BOX: {
         Vector3 offset(position->x, 0.0f, position->z);
         Vector3 flatCenter(center->x, 0.0f, center->z);
         Matrix34 matrix;
@@ -472,7 +472,7 @@ bool Fan::IsInRange(Vector3 *position, Vector3 *center) {
         }
         break;
     }
-    case 0: {
+    case FanParams::FORM_CYLINDER: {
         Vector3 flatPosition(position->x, 0.0f, position->z);
         Vector3 flatCenter(center->x, 0.0f, center->z);
 
@@ -500,7 +500,7 @@ static const char *s_idLabels[2] = {"Id -> Not Available", "Id -> Available"};
 /* The label callback of the descriptor's "type", "form", "X", "Y", "Z" and "Id" entries (name
  * inferred): the labels of "X", "Y" and "Z" follow the form last shown. */
 static const char *GetParamLabel(GadgetParamCursor *cursor) {
-    static s32 s_form = 0;
+    static s32 s_form = FanParams::FORM_CYLINDER;
 
     if (cursor->m_index == 0) {
         return s_typeLabels[cursor->m_value];

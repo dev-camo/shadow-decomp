@@ -76,7 +76,7 @@ void FallingStone::UpdatePosition(s32 poleState, float dt) {
             GetMatrixTranslation(&m_charInfo->m_position, &matrix);
             GetRotYXZ(&m_charInfo->m_rotation, &matrix);
         }
-    } else if (m_pole->m_holder->GetParams()->type != 0) {
+    } else if (m_pole->m_holder->GetParams()->type != PoleHolderParams::TYPE_FLAT) {
         Vector3 move = *(m_pole->GetRollVelocity());
         move *= dt;
         move = RotateY(move, m_pole->m_charInfo->m_rotation.y);
@@ -86,10 +86,10 @@ void FallingStone::UpdatePosition(s32 poleState, float dt) {
 
         m_rolledDistance += distance;
 
-        if (m_pole->m_holder->GetParams()->type == 1) {
+        if (m_pole->m_holder->GetParams()->type == PoleHolderParams::TYPE_SLOPE) {
             float angle = 2.0f * (distance / s_rollRadius);
 
-            if (m_pole->m_holder->GetParams()->fall != 0) {
+            if (m_pole->m_holder->GetParams()->fall != PoleHolderParams::FALL_LEFT) {
                 m_charInfo->m_rotation.y += angle;
             } else {
                 m_charInfo->m_rotation.y -= angle;
@@ -97,7 +97,7 @@ void FallingStone::UpdatePosition(s32 poleState, float dt) {
         }
 
         if (m_rolledDistance > m_pole->m_holder->GetParams()->rollingDistance) {
-            if (m_pole->m_holder->GetParams()->type == 1) {
+            if (m_pole->m_holder->GetParams()->type == PoleHolderParams::TYPE_SLOPE) {
                 Break();
             }
             m_pole->QueueStoneRemoval(m_index);
@@ -157,7 +157,8 @@ void FallingStoneHard::UpdateAttachments() {
         m_target->SetPosition(m_charInfo->m_position);
     }
 
-    if (m_pole->m_holder->GetParams()->type == 1 && m_sound.m_owner != 0) {
+    if (m_pole->m_holder->GetParams()->type == PoleHolderParams::TYPE_SLOPE &&
+        m_sound.m_owner != 0) {
         m_sound.SetPosition(&m_charInfo->m_position);
     }
 }
@@ -170,7 +171,7 @@ void FallingStoneHard::Break() {
     breakEffect.speed = 1.0f;
     breakEffect.playsEffects = 1;
 
-    if (m_pole->m_holder->GetParams()->type == 0) {
+    if (m_pole->m_holder->GetParams()->type == PoleHolderParams::TYPE_FLAT) {
         breakEffect.bounce = 1;
         breakEffect.groundY = m_pole->m_charInfo->m_position.y;
     } else {
@@ -195,7 +196,7 @@ void FallingStoneHard::OnFallStart() {
 }
 
 void FallingStoneHard::OnFallEnd() {
-    if (m_pole->m_holder->GetParams()->type == 1) {
+    if (m_pole->m_holder->GetParams()->type == PoleHolderParams::TYPE_SLOPE) {
         m_sound = PlayLoopFollowing(SE_Z3052_PIECEROLLING, &m_charInfo->m_position, this);
     }
 }
@@ -294,7 +295,7 @@ void FallingStoneSoft::OnDamage(AttackCallbackParam &param) {
 
 boost::shared_ptr<FallingStone> FallingStone::Create(SetAdapter *owner, StonePole *pole, u32 index,
                                                      int kind) {
-    if (kind == 1) {
+    if (kind == PoleHolderParams::STEP_HARD) {
         return boost::shared_ptr<FallingStone>(new FallingStoneHard(owner, pole, index));
     }
     return boost::shared_ptr<FallingStone>(new FallingStoneSoft(owner, pole, index));
@@ -319,7 +320,7 @@ StonePole::StonePole(PoleHolder *holder, SetAdapter *owner)
 
     boost::shared_ptr<_stMtnPlayWork> motion = m_motion.lock();
 
-    if (m_holder->GetParams()->fall != 0) {
+    if (m_holder->GetParams()->fall != PoleHolderParams::FALL_LEFT) {
         stMtnControlWorkFlag(motion.get(), 0, ST_MTN_FLG_MIRROR, ST_MTN_FLAG_CTRL_SET);
     }
     stMtnRequestFrameSpeed(motion.get(), 0, 0.0f);
@@ -392,7 +393,7 @@ void StonePole::Update(float dt) {
                 for (int i = 0;
                      i < sizeof(m_holder->m_params.steps) / sizeof(m_holder->m_params.steps[0]);
                      i++) {
-                    if (m_holder->GetParams()->steps[i] == 0) {
+                    if (m_holder->GetParams()->steps[i] == PoleHolderParams::STEP_SOFT) {
                         FallingStone *stone = FindStone(i);
 
                         if (stone != 0) {
@@ -753,9 +754,9 @@ void PoleHolder::ReadParams(SetAdapter *owner) {
 }
 
 void PoleHolder::CreatePole(SetAdapter *owner) {
-    if (m_params.type == 0) {
+    if (m_params.type == PoleHolderParams::TYPE_FLAT) {
         m_pole = boost::shared_ptr<StonePole>(new StonePoleFlat(this, owner));
-    } else if (m_params.type == 1) {
+    } else if (m_params.type == PoleHolderParams::TYPE_SLOPE) {
         m_pole = boost::shared_ptr<StonePole>(new StonePoleSlope(this, owner));
     } else {
         m_pole = boost::shared_ptr<StonePole>(new StonePoleAir(this, owner));

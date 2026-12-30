@@ -14,7 +14,7 @@ class ElecSecurityCode;
 /* The gadget parameters in the order of the ELEC_SECURITY descriptor's table, whose entry names
  * give the member names. SetAdapter::GetParams reads them from the owner. */
 struct ElecSecurityCodeGeneratorParams {
-    /* 0x00 */ s32 type; /* 0 to 2; the model entry id and the first code's type */
+    /* 0x00 */ s32 type; /* ElecSecurityCode::Type of the first code */
     /* 0x04 */ float range;
 };
 CHECK_SIZEOF(ElecSecurityCodeGeneratorParams, 0x8);

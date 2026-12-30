@@ -21,13 +21,27 @@ namespace HintRing {
  * each table entry (word 0x8 of the integer entries, float 0x14 of the float ones; inferred to be
  * the defaults). */
 struct SetHintRingParams {
-    SetHintRingParams() : messageId(0), branchId(-1), range(10.0f), sec(0.0f), navi(7) {}
+    /* The values of navi, named after the table's labels "navi H", "navi D", "navi E", "navi H+D",
+     * "navi H+E", "navi D+E", "navi H+D+E" and "navi None". SetHintRing::CreateTarget takes H for
+     * the hero and D for the dark mission; what E stands for is unknown. */
+    enum Navi {
+        NAVI_H = 0,
+        NAVI_D = 1,
+        NAVI_E = 2,
+        NAVI_H_D = 3,
+        NAVI_H_E = 4,
+        NAVI_D_E = 5,
+        NAVI_H_D_E = 6,
+        NAVI_NONE = 7
+    };
+
+    SetHintRingParams() : messageId(0), branchId(-1), range(10.0f), sec(0.0f), navi(NAVI_NONE) {}
 
     /* 0x00 */ s32 messageId; /* "Message Id" */
     /* 0x04 */ s32 branchId;  /* "Brunch"; negative: the type of the selected mission */
     /* 0x08 */ float range;   /* "range", in metres: converted for the Target's m_range */
     /* 0x0C */ float sec;     /* "sec": not read in this file */
-    /* 0x10 */ s32 navi;      /* "navi": selects the Target kind, 0 to 7 (labels in the .cpp) */
+    /* 0x10 */ s32 navi;      /* Navi: selects the kind of the Target */
 };
 CHECK_SIZEOF(SetHintRingParams, 0x14);
 
@@ -55,7 +69,7 @@ class SetHintRing : public Gadget {
         /* A touch works. STATE_WAITING clears it while the switch of the com id is on
          * (SwitchManager); the end of a message sets it. */
         FLAG_ENABLED = 0,
-        FLAG_FOR_NPCS = 1,    /* the touch of an NPC works too: for the "navi" values 0 to 6 */
+        FLAG_FOR_NPCS = 1,    /* the touch of an NPC works too: from NAVI_H to NAVI_H_D_E */
         FLAG_HIDDEN = 2,      /* STATE_WAITING has hidden the ring because it is not enabled */
         FLAG_TOUCHED = 3,     /* touched since the last update */
         FLAG_WAS_TOUCHED = 4, /* FLAG_TOUCHED before the last update */
@@ -83,9 +97,10 @@ class SetHintRing : public Gadget {
      * Target to that position (name inferred). */
     void UpdateModelMatrix();
     /* Releases the Target and sets FLAG_FOR_NPCS; then, by the "navi" value, creates a Target with
-     * HeroMission (values 0 and 4), DarkMission (1 and 5) or both (3 and 6). The value 2 creates
-     * none and keeps the flag; any other value creates none and clears it. When a Target exists
-     * afterwards, its m_range is set to "range", converted from metres (name inferred). */
+     * HeroMission (NAVI_H and NAVI_H_E), DarkMission (NAVI_D and NAVI_D_E) or both (NAVI_H_D and
+     * NAVI_H_D_E). NAVI_E creates none and keeps the flag; any other value creates none and clears
+     * it. When a Target exists afterwards, its m_range is set to "range", converted from metres
+     * (name inferred). */
     void CreateTarget();
     /* The model's collision callback (name inferred). Only while FLAG_ENABLED is set: the touch of
      * a player, or of an NPC while FLAG_FOR_NPCS is set, sets FLAG_TOUCHED; when FLAG_MESSAGE and

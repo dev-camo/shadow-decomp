@@ -83,7 +83,7 @@ void ElecBar::UpdateDebug(float dt) {
     Vector3 halfSize;
 
     halfSize.x = 0.5f * (10.0f * m_params.scale);
-    if (m_params.type == 0) {
+    if (m_params.type == ElecBarParams::TYPE_VERTICAL) {
         center.y += 0.5f * m_params.offset;
         halfSize.y = 0.5f * m_params.offset;
         halfSize.z = 2.0f;
@@ -334,7 +334,7 @@ void ElecBarSub::UpdateModelMatrix() {
     Vector3 left(-5.0f, 0.0f, 0.0f);
     Vector3 offset;
 
-    if (m_parent->m_params.type == 0) {
+    if (m_parent->m_params.type == ElecBarParams::TYPE_VERTICAL) {
         Vector3 up(0.0f, m_offset, 0.0f);
 
         offset = up;

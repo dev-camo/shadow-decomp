@@ -167,11 +167,11 @@ bool ElecSecurityCode::Update(float dt) {
         AudioManager::Instance()->Play(SE_Z2065_CWALL_BREAK, &m_charInfo->m_position, 0,
                                        SE_OPTION_POSITION);
 
-        if (m_type == 0 || m_type == 1) {
-            /* Creates two codes of the next type, 5 units from the code on either side along a
-             * direction made from the one away from the nearest character info: (z, 0, x),
-             * normalised and turned by pi / 8 about the x axis; (1, 0, 0.5) normalised
-             * when that direction has no x or z, and (1, 0, 0) without a character info. */
+        if (m_type == TYPE_LARGE || m_type == TYPE_MEDIUM) {
+            /* Creates two codes of the next smaller type, 5 units from the code on either side
+             * along a direction made from the one away from the nearest character info: (z, 0, x),
+             * normalised and turned by pi / 8 about the x axis; (1, 0, 0.5) normalised when that
+             * direction has no x or z, and (1, 0, 0) without a character info. */
             boost::shared_ptr<CharInfo> nearest =
                 PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock();
             Vector3 direction;
@@ -198,7 +198,7 @@ bool ElecSecurityCode::Update(float dt) {
 
             m_generator->m_breaker = nearest;
             return false;
-        } else if (m_type == 2) {
+        } else if (m_type == TYPE_SMALL) {
             ShowBreakEffect();
             return false;
         }
@@ -306,13 +306,13 @@ void ElecSecurityCode::Move(float dt) {
     float radius = 0.0f;
 
     switch (m_type) {
-    case 0:
+    case TYPE_LARGE:
         radius = 15.0f;
         break;
-    case 1:
+    case TYPE_MEDIUM:
         radius = 10.0f;
         break;
-    case 2:
+    case TYPE_SMALL:
         radius = 7.5f;
         break;
     }

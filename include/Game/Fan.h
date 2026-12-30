@@ -18,12 +18,17 @@ namespace Fan {
 /* The gadget parameters in the order of the descriptor's table (names from the table's strings and
  * value labels). The constructor stores the defaults the gadget starts with. */
 struct FanParams {
-    FanParams()
-        : type(0), form(0), x(10.0f), y(10.0f), z(10.0f), power(10.0f), secActive(-1.0f),
-          secNegative(-1.0f), disp(1), id(-1) {}
+    /* The values of type and form, named after the table's labels "type : UpperWay" and
+     * "type : SideWay", "form : Cylinder" and "form : Box". */
+    enum Type { TYPE_UPPER_WAY = 0, TYPE_SIDE_WAY = 1 };
+    enum Form { FORM_CYLINDER = 0, FORM_BOX = 1 };
 
-    /* 0x00 */ s32 type; /* 0: "UpperWay", 1: "SideWay" */
-    /* 0x04 */ s32 form; /* 0: "Cylinder", 1: "Box" */
+    FanParams()
+        : type(TYPE_UPPER_WAY), form(FORM_CYLINDER), x(10.0f), y(10.0f), z(10.0f), power(10.0f),
+          secActive(-1.0f), secNegative(-1.0f), disp(1), id(-1) {}
+
+    /* 0x00 */ s32 type; /* Type */
+    /* 0x04 */ s32 form; /* Form */
     /* 0x08 */ float x;  /* labelled "radius" for a cylinder and "width" for a box */
     /* 0x0C */ float y;  /* labelled "Not in use" for a cylinder and "height" for a box */
     /* 0x10 */ float z;  /* labelled "height" for a cylinder and "depth" for a box */

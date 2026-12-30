@@ -11,9 +11,12 @@
 /* The gadget parameters in the order of the CAGE descriptor's table, whose entry names give the
  * member names. The constructor stores the defaults the gadget starts with. */
 struct CageParams {
-    CageParams() : model(0), scaleX(1.0f), scaleY(1.0f), scaleZ(1.0f) {}
+    /* The values of model, named after the model entries "bk" and "gun" of CASE.BIN. */
+    enum Model { MODEL_BK = 0, MODEL_GUN = 1 };
 
-    /* 0x00 */ s32 model; /* the model entry id (the table's limit is 1) */
+    CageParams() : model(MODEL_BK), scaleX(1.0f), scaleY(1.0f), scaleZ(1.0f) {}
+
+    /* 0x00 */ s32 model; /* Model */
     /* 0x04 */ float scaleX;
     /* 0x08 */ float scaleY;
     /* 0x0C */ float scaleZ;
@@ -37,10 +40,10 @@ namespace Cage {
  * info (EnableCollisionSetting, whose result is ignored), and passes its id with s_openSizes'
  * factors for the loaded entry times the scale parameters to the model's SetCollisionSize and with
  * the y product as an offset to its SetCollisionOffset (both do nothing when there is no such
- * collision); then requests SE_CN02_BKCAGE for "model" 0 or SE_CN01_GUNCAGE for "model" 1 (any
- * other value requests none; AudioManager::Play plays nothing when its sound setup returns null),
- * whether or not there is a model. Every update ends by placing the model when there is one.
- * CopyFromOwner sets STATE_CLOSED; nothing else stores a state, so STATE_OPEN lasts until the next
+ * collision); then requests SE_CN02_BKCAGE for MODEL_BK or SE_CN01_GUNCAGE for MODEL_GUN (any other
+ * value requests none; AudioManager::Play plays nothing when its sound setup returns null), whether
+ * or not there is a model. Every update ends by placing the model when there is one. CopyFromOwner
+ * sets STATE_CLOSED; nothing else stores a state, so STATE_OPEN lasts until the next
  * ResetFromOwner. */
 class Cage : public Gadget {
   public:

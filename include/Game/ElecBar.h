@@ -14,11 +14,14 @@
 
 class ElecBar;
 
-/* The gadget parameters in the order of the descriptor's table (names from the table's strings;
- * the first entry has an empty name and labels its values "type< Vertical   >" and
- * "type< Horizontal >"). */
+/* The gadget parameters in the order of the descriptor's table (names from the table's strings; the
+ * name of the first entry is empty, and its values have labels that begin with "type"). */
 struct ElecBarParams {
-    /* 0x00 */ s32 type; /* 0 vertical: the bars move up by "offset"; 1 horizontal: along -z */
+    /* The values of type, named after the labels "type< Vertical   >" and "type< Horizontal >": the
+     * bars move by "offset", up or along -z. */
+    enum Type { TYPE_VERTICAL = 0, TYPE_HORIZONTAL = 1 };
+
+    /* 0x00 */ s32 type; /* Type */
     /* 0x04 */ float scale;
     /* 0x08 */ float offset;
     /* 0x0C */ float movingSecond;
