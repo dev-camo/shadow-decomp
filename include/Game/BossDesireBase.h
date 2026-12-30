@@ -33,14 +33,13 @@ class DesireBase {
     }
     virtual void OnSelect();
 
-    /* Adds delta to m_value (name inferred). Three native Diablon desire updates (USA (GUPE8P)
-     * fn_802E7C7C at 0x802E7CEC, fn_802E8774 at 0x802E87C8, and Boss::Diablon::Desire::Move::Update
-     * at 0x8031C440) all call boost::shared_ptr<Diablon>::operator->() out of line before loading
-     * m_value and m_params' fill time, dividing dt by fill time, adding, and storing to m_value;
-     * at the game's inline depth of 1 that out-of-line operator-> call occurs when the argument is
-     * passed to an inline statement-level helper rather than a direct += expression. Matching
-     * workaround: the helper exists for that call (revisit if a Diablon desire shows the real
-     * accessor). */
+    /* Adds delta to m_value (name inferred). Three native Diablon desire updates (those of Bomb,
+     * Wipe and Move, at 0x802E7CEC, 0x802E87C8 and 0x8031C440 in USA (GUPE8P)) all call
+     * boost::shared_ptr<Diablon>::operator->() out of line before loading m_value and m_params'
+     * fill time, dividing dt by fill time, adding, and storing to m_value; at the game's inline
+     * depth of 1 that out-of-line operator-> call occurs when the argument is passed to an inline
+     * statement-level helper rather than a direct += expression. Matching workaround: the helper
+     * exists for that call (revisit if a Diablon desire shows the real accessor). */
     void AddValue(float delta) {
         m_value += delta;
     }

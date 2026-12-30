@@ -22,7 +22,7 @@
 namespace Vehicle {
 
 /* The speeds of a gun lift kind, as pointers to four float constants (names inferred from
- * GunLift::Update). Update changes the speed only while bit 0 of field_0x70 is set and
+ * GunLift::Update). Update changes the speed only while the lift has a driver (FLAG_DRIVEN) and
  * m_path.IsValid() returns true. Then, while GunLift::FLAG_ACCELERATING is set in m_liftFlags, the
  * speed rises by acceleration per second up to maxSpeed; otherwise a speed above cruiseSpeed falls
  * by acceleration per second down to cruiseSpeed, and any other speed rises by cruiseAcceleration

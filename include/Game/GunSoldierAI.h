@@ -25,9 +25,10 @@ class GunSoldierAI : public SoldierCommonAI {
 
   protected:
     /* Requires the enemy to be bound already: constructed as the most-derived class it zeroes the
-     * virtual EnemyReferer's pointer (0x8018835C) and then loads and dereferences it without a
-     * null test (0x80188388-0x80188390). Its only caller, fn_80196DB0, constructs the enemy part
-     * first (0x80196E0C) and then this part in base mode (0x80196E18). */
+     * virtual EnemyReferer's pointer (0x8018835C) and then loads and dereferences it without a null
+     * test (0x80188388-0x80188390). Its only caller, EnemyTemplate's constructor for GunSoldier
+     * (0x80196DB0), constructs the enemy part first (0x80196E0C) and then this part in base mode
+     * (0x80196E18). */
     GunSoldierAI();
 
   public:

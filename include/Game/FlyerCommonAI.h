@@ -18,8 +18,9 @@ class FlyerCommonAI : public EnemyBaseAI {
   protected:
     /* Requires the enemy to be bound already: constructed as the most-derived class it zeroes the
      * virtual EnemyReferer's pointer (USA 0x80183FEC) and then loads and dereferences it without a
-     * null test (0x8018401C-0x80184020). Its callers, fn_801816EC and the BkWingSmallAI and
-     * GunBeetleAI constructors, call it in base mode (0x80181720, 0x80182390 and 0x80184668). */
+     * null test (0x8018401C-0x80184020). Its callers, the constructors of BkWingLargeAI,
+     * BkWingSmallAI and GunBeetleAI, call it in base mode (0x80181720, 0x80182390 and
+     * 0x80184668). */
     FlyerCommonAI();
 
   public:

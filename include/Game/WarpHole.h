@@ -74,9 +74,10 @@ class ManagerTask : public Task {
      * FLAG_HAS_COM_ID only here (behaviour inferred). */
     virtual void Update(float dt);
 
-    /* Create a ManagerTask under the Gadget root (names inferred). fn_80117668 calls the first,
-     * which passes -1 as the com id, so that the task uses no entry of the table. The position and
-     * the user are taken by reference (inferred: the bytes pass addresses). */
+    /* Create a ManagerTask under the Gadget root (names inferred). The save point's OnSelect
+     * (0x80117668) calls the first, which passes -1 as the com id, so that the task uses no entry
+     * of the table. The position and the user are taken by reference (inferred: the bytes pass
+     * addresses). */
     static void Create(const Vector3 &position, const boost::shared_ptr<Player::Player> &user);
     static void Create(const Vector3 &position, const boost::shared_ptr<Player::Player> &user,
                        int comId);

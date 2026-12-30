@@ -73,8 +73,8 @@ class Target {
      * GetClosestPoint returns the point of the target that is closest to the given one (name
      * inferred). A Target is a point, so its body returns a copy of the position and does not use
      * the argument; LineTarget's override (0x801E2C4C) passes it on to GetClosestPointOnSegment.
-     * The callers pass their own position, as fn_8005751C does with the bullet's (0x800575A0). The
-     * pointer form and the const are inferred. */
+     * The callers pass their own position, as Weapon::Bullet::Homing::AdvanceMotion does with the
+     * bullet's (0x800575A0). The pointer form and the const are inferred. */
     virtual Vector3 GetClosestPoint(const Vector3 *point);
     virtual ~Target();
 

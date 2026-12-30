@@ -9,8 +9,8 @@
 #include <cstring>
 #include <string>
 
-/* 0x34 bytes that fn_801DDE9C clears and whose first two words it sets to -1 (placeholder; nothing
- * else in the game reads or writes them, so their layout is not known). */
+/* 0x34 bytes that UnkObject_801DDE9C's constructor clears and whose first two words it sets to -1
+ * (placeholder; nothing else in the game reads or writes them, so their layout is not known). */
 static s32 lbl_80583860[13];
 
 DeltaMorphAnimManager::DeltaMorphAnimManager() {

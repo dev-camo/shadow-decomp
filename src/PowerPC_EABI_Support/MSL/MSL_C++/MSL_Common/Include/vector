@@ -605,9 +605,9 @@ template <class T, class Allocator> class __vector_obj_imp {
     T *data_;
 };
 
-/* Matching workaround: declare swap before its inline definition. Marking the first
- * declaration inline gives the copy local linkage. fn_8025D818 calls it from another file.
- * Without inline on the definition the copy follows the other reserve helpers.
+/* Matching workaround: declare swap before its inline definition. Marking the first declaration
+ * inline gives the copy local linkage. The insert of a vector of EventMovieEntry calls it from
+ * another file. Without inline on the definition the copy follows the other reserve helpers.
  * Revisit if the original library declarations are recovered. */
 template <class T, class Allocator>
 void swap(__vector_obj_imp<T, Allocator> &x, __vector_obj_imp<T, Allocator> &y);
