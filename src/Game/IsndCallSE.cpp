@@ -8,6 +8,7 @@
 #include "Game/AudioTableUnit.h"
 #include "Game/AudioManager.h"
 #include "Game/IsndCallSE.h"
+#include "Game/SoundEffectRange.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
