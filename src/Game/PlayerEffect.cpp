@@ -5,6 +5,7 @@
  * task classes come from RTTI and StopElectric's from a text of the North American Xbox release
  * (see the header). The other names are inferred from their use. */
 #include "Game/PlayerEffect.h"
+#include "Game/CharacterFile.h"
 #include "Game/CommonEffectId.h"
 #include "Game/GroundRecord.h"
 #include "Game/PlayerJingle.h"
@@ -70,8 +71,9 @@ using SonicteamUSA::System::Camera::DiagonalToViewAngles;
 
 namespace {
 
-/* The camera motion of CameraDemo, by its type. */
-const int s_cameraDemoMotions[3] = {0x1C, 0x1D, 0x1D};
+/* The camera motion of CameraDemo, by its CameraDemoType. No type selects the third. */
+const int s_cameraDemoMotions[3] = {ShadowFile::CAM_CB_CAMERA1_SNB, ShadowFile::CAM_CC_CAMERA1_SNB,
+                                    ShadowFile::CAM_CC_CAMERA1_SNB};
 /* The nodes at which Jet's models stand. The last one is not used, because Jet creates only three
  * models. */
 const PlayerMotion::Node s_jetNodes[4] = {

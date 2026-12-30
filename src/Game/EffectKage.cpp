@@ -5,6 +5,7 @@
  * above the ground point, turns it to the ground's normal and flattens it (y scale 0).
  * Definitions are in reverse address order (the compiler emits functions last-defined first). */
 #include "Game/EffectKage.h"
+#include "Game/CharacterFile.h"
 #include "Game/GroundRecord.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerBase.h"
@@ -25,7 +26,7 @@
 
 namespace {
 
-/* The CharacterResourceManager entry whose resource 8 is the shadow model (placeholder name). */
+/* The character whose archive has the model of the shadows (name inferred). */
 static const CharacterResourceManager::Kind kModelEntry = CharacterResourceManager::KIND_SHADOW;
 
 /* One queued shadow (placeholder name): the model's transform. The wrapper is inferred from two
@@ -85,7 +86,7 @@ void KageTask::Update(float) {
         if (CharacterResourceManagerSingleton::Instance()->IsLoaded(kModelEntry)) {
             ResourceManager *resources = ResourceManager::Instance();
             int key = CharacterResourceManagerSingleton::Instance()->GetResourceKey(kModelEntry);
-            m_clump = static_cast<RpClump *>(resources->GetData(key, 8));
+            m_clump = static_cast<RpClump *>(resources->GetData(key, ShadowFile::SDW_ALL_DFF));
             if (m_clump) {
                 m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Trans));
                 m_layer->m_drawCallback =

@@ -2,6 +2,7 @@
  * Definitions are in reverse address order (deferred inlining emits a file's functions last-defined
  * first). Super::Impl and its member names are inferred from their bodies. */
 #include "Game/PlayerShadowSuper.h"
+#include "Game/CharacterFile.h"
 #include "Game/EffectLauncher.h"
 #include "Game/MinMax.h"
 #include "Game/WeaponGunBase.h"
@@ -44,8 +45,12 @@ namespace Shadow {
 
 /* The resource indices of the four animated models and of the five models that the player's
  * motion switches between (-1: none). */
-static const int s_motionModelIds[4] = {3, 4, 5, 6};
-static const int s_switchModelIds[5] = {-1, 9, 10, 11, 12};
+static const int s_motionModelIds[4] = {
+    SuperShadowFile::EFFSUPERSHADOW_DFF, SuperShadowFile::SUPERSHADOW_DFF,
+    SuperShadowFile::SUPERSHADOWLTE_DFF, SuperShadowFile::SUPERSHADOWRTE_DFF};
+static const int s_switchModelIds[5] = {
+    -1, SuperShadowFile::SUPERSHADOW_MABUTA01_DFF, SuperShadowFile::SUPERSHADOW_MABUTA02_DFF,
+    SuperShadowFile::SUPERSHADOW_MABUTA03_DFF, SuperShadowFile::SUPERSHADOW_MABUTA04_DFF};
 
 /* Takes clump out of its world, if it is in one. */
 inline void RemoveClumpFromWorld(RpClump *clump) {
@@ -173,7 +178,8 @@ void Super::Impl::WaitForResources() {
             ResourceManager *manager = ResourceManager::Instance();
             int key = CharacterResourceManagerSingleton::Instance()->GetResourceKey(
                 CharacterResourceManager::KIND_SUPER_SHADOW);
-            m_player->m_motion->m_firstSuperMotionId = manager->GetMotionId(key, 0xE);
+            m_player->m_motion->m_firstSuperMotionId =
+                manager->GetMotionId(key, SuperShadowFile::SUPERSHADOW_MTP);
         }
     }
 }
@@ -214,8 +220,10 @@ void Super::Impl::Load() {
             }
         }
         m_headNode = m_player->m_motion->GetNode(PlayerMotion::NODE_HEAD);
-        m_models[0] = static_cast<RpClump *>(manager->GetData(key, 7));
-        m_models[1] = static_cast<RpClump *>(manager->GetData(key, 8));
+        m_models[0] =
+            static_cast<RpClump *>(manager->GetData(key, SuperShadowFile::SUPERSHADOW_EYE_L_DFF));
+        m_models[1] =
+            static_cast<RpClump *>(manager->GetData(key, SuperShadowFile::SUPERSHADOW_EYE_R_DFF));
         for (int i = 0; i < 2; i++) {
             if (m_models[i] != 0) {
                 m_models[i] = RpClumpClone(m_models[i]);

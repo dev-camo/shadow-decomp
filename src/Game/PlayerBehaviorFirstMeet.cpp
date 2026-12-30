@@ -3,6 +3,7 @@
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/PlayerBehaviorFirstMeet.h"
 #include "Game/CameraRequest.h"
+#include "Game/CharacterFile.h"
 #include "Game/PJSCameraIds.h"
 #include "Game/KeyFrameCamera.h"
 #include "Game/KeyFrameMotion.h"
@@ -27,10 +28,28 @@ namespace Behavior {
 
 namespace {
 
-/* The camera motion of the demo by the NPC's character (name inferred). A negative entry means that
- * the character has none. The characters of the 2-player mode have motion 0. */
-const int s_firstMeetMotions[20] = {-1,  0xA, 0xC, 0x8, 0xA, 0x6, 0x6, 0xA,
-                                    0xC, 0xA, 0xC, 0xD, 0x6, -1,  -1};
+/* The camera motion of the demo by the NPC's character, a file of the character's archive (name
+ * inferred). A negative entry means that the character has none. The five entries of the 2-player
+ * mode's characters are left at zero. */
+// clang-format off
+const int s_firstMeetMotions[20] = {
+    -1, /* CHARACTER_NONE */
+    SonicFile::CAM_SN_MEET_CAMERA1_SNB,
+    TailsFile::CAM_TAILS_MEET_CAMERA1_SNB,
+    KnucklesFile::CAM_KNUCKLES_MEET_CAMERA1_SNB,
+    AmyFile::CAM_AMY_MEET_CAMERA1_SNB,
+    RougeFile::CAM_ROUGE_MEET_CAMERA1_SNB,
+    OmegaFile::CAM_OMEGA_MEET_CAMERA1_SNB,
+    VectorFile::CAM_VECTOR_MEET_CAMERA1_SNB,
+    EspioFile::CAM_ESPIO_MEET_CAMERA1_SNB,
+    MariaFile::CAM_MARIA_MEET_CAMERA1_SNB,
+    BeeFile::CAM_BEE_MEET_CAMERA1_SNB,
+    EggMonitorFile::CAM_EGGMONITOR_MEET_CAMERA1_SNB,
+    DoomsEyeFile::CAM_DOOMSEYE_MEET_CAMERA1_SNB,
+    -1, /* CHARACTER_BOSS_SONIC */
+    -1, /* CHARACTER_SHADOW */
+};
+// clang-format on
 
 } // namespace
 

@@ -3,6 +3,7 @@
  * Game/TailsTail.cpp without the model parameters. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/BeeFeather.h"
+#include "Game/CharacterFile.h"
 #include "Game/Npc.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerMotion.h"
@@ -16,11 +17,11 @@ namespace Bee {
 /* The feather model's description: one part with one motion record (meanings of the words as
  * described in WeaponModel.h). */
 static const WeaponModelMotionDesc s_featherMotions[1] = {
-    {11, 14, 0},
+    {BeeFile::BEE_MTP, 14, 0},
 };
 
 static const WeaponModelPartDesc s_featherParts[1] = {
-    {-1, -1, 3, 10, s_featherMotions, 1},
+    {-1, -1, BeeFile::BEEWING_DFF, BeeFile::BEEWING_BON, s_featherMotions, 1},
 };
 
 static const WeaponModelDesc s_featherModel = {s_featherParts, 1, 0, 0};
