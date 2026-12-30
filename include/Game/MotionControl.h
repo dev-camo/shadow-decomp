@@ -543,15 +543,6 @@ int MotionSetNodeCallback(MotionNode *node, unsigned int nodeId, MotionNodeCallb
                           void *argument);
 MotionTransform *MotionFindNodeTransform(const MotionNode *node, unsigned int nodeId);
 
-/* The functions that MotionBlendMatrixRotation calls, defined in Game/fn_80420724.cpp (names and
- * behaviour inferred): the rotation of a matrix as a quaternion, spherical linear interpolation
- * from the rotation of b (t = 0) to the rotation of a (t = 1, yielding -a when their dot product
- * is negative to take the shorter arc; it always returns 1, which the caller ignores), and the
- * rotation matrix of a quaternion. */
-void MotionMatrixToQuat(Quat *quaternion, const Matrix34 *matrix);
-int MotionQuatSlerp(Quat *result, const Quat *a, const Quat *b, float t);
-void MotionQuatToMatrix(Matrix34 *matrix, const Quat *quaternion);
-
 int stMtnControlWorkFlag(_stMtnPlayWork *control, int id, int flag, int action);
 int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendType type, int target,
                                 int last);

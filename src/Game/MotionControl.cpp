@@ -12,6 +12,7 @@
 #include "Game/MotionMemory.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionEventId.h"
+#include "Game/MotionQuat.h"
 #include <cmath>
 
 /* The names of the variables of this file are inferred. */

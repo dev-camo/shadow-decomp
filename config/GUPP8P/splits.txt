@@ -8782,7 +8782,7 @@ Game/MotionControl.cpp:
 	.sbss       start:0x805F2478 end:0x805F2490
 	.sdata2     start:0x805FBE78 end:0x805FBEA8
 
-Game/fn_80420724.cpp:
+Game/MotionQuat.cpp:
 	extab       start:0x80005FF4 end:0x8000600C
 	extabindex  start:0x800081A4 end:0x800081C8
 	.text       start:0x80421774 end:0x80421C80
