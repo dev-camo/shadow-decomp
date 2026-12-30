@@ -4,8 +4,6 @@
 #include "Game/BASwitch.h"
 #include "Game/GameState.h"
 #include "Game/StageInfoTable.h"
-#include "Game/fn_80254E90.h"
-#include "Game/fn_8031E960.h"
 
 /* The records, laid out by hand to keep each stage together: stageNumber, name, flags; the stage's
  * own functions (initialize, resume, startOver, finish); {nextStage, missionId, goalMessage} of the
@@ -47,8 +45,8 @@ const StageInfo StageInfoTable::s_records[Stage::Count] = {
       {Stage::Circus, 5, 571}},
      0, 2044, 569, ChaosEmerald::Yellow},
     {202, "Highway", 0,
-     BKTank::OnStageInitialize, BKTank::OnStageResume,
-     BKTank::OnStageStartOver, BKTank::OnStageFinish,
+     OnHighwayStageInitialize, OnHighwayStageResume,
+     OnHighwayStageStartOver, OnHighwayStageFinish,
      {{Stage::BossBK1, 0, 559},
       {Stage::BossBK1, -1, -1},
       {Stage::BossBK1, 6, 558}},
@@ -103,8 +101,8 @@ const StageInfo StageInfoTable::s_records[Stage::Count] = {
       {Stage::BossGUN2, -1, -1}},
      0, 2054, 637, ChaosEmerald::None},
     {501, "Sky", 0,
-     EscapePlane::OnStageInitialize, EscapePlane::OnStageResume,
-     EscapePlane::OnStageStartOver, EscapePlane::OnStageFinish,
+     OnSkyStageInitialize, OnSkyStageResume,
+     OnSkyStageStartOver, OnSkyStageFinish,
      {{Stage::GunsBase, 23, 665},
       {Stage::DoomsBase1, 0, 663},
       {Stage::EggmansBase, 24, 664}},

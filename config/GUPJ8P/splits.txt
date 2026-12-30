@@ -4604,7 +4604,7 @@ Game/VacuumContainer.cpp:
 	.sbss       start:0x805F05B8 end:0x805F05C8
 	.sdata2     start:0x805F7CB8 end:0x805F7CD8
 
-Game/fn_80254E90.cpp:
+Game/Stg0501.cpp:
 	.text       start:0x80255220 end:0x802552B0
 
 Game/EscapePlane.cpp:
@@ -6352,7 +6352,7 @@ Game/DiablonPartsBomb.cpp:
 	.sbss       start:0x805F1100 end:0x805F1118
 	.sdata2     start:0x805FA150 end:0x805FA168
 
-Game/fn_8031E960.cpp:
+Game/Stg0202.cpp:
 	.text       start:0x8031EF10 end:0x8031EFA0
 
 Game/BKTank.cpp:

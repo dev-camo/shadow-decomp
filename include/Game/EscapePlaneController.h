@@ -47,7 +47,7 @@ class Controller : public Task {
     virtual void Update(float dt);
 
     /* Calls the object's UnkSlot8 when the object pointer is not null, then sets the state to
-     * moving (behaviour from its body; name inferred from EscapePlane::OnStageResume). */
+     * moving (behaviour from its body; name inferred from OnSkyStageResume). */
     void Resume();
 
     /* The command handler of m_charInfo, by command id: 0x301 (MoveStartCommand) clears the wait
