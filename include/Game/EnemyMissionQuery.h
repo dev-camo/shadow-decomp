@@ -1,11 +1,11 @@
-#ifndef GAME_FN_8020D1E8_H
-#define GAME_FN_8020D1E8_H
+#ifndef GAME_ENEMYMISSIONQUERY_H
+#define GAME_ENEMYMISSIONQUERY_H
 
 #include "Game/MissionType.h"
 
-/* Two queries on the missions of MissionManager (Game/fn_8020D1E8.cpp; names inferred; both are
- * confirmed free functions in the North American Xbox release, at 0x230930 and 0x230850). Only
- * missions whose GetKind returns Mission::Kind::Enemy count, which are EnemyMissions. */
+/* These queries identify enemy missions by testing GetKind against Mission::Kind::Enemy. Both
+ * are free functions in the North American Xbox release (GetEnemyMissionMask at 0x230930 and
+ * GetRemainingEnemyCount at 0x230850). The names are inferred. */
 
 /* Returns a mask with the bit 1 << type for each Mission::Type whose mission is an EnemyMission. */
 int GetEnemyMissionMask();
