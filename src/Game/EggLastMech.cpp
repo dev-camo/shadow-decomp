@@ -561,9 +561,10 @@ void EggLastMech::FireMissile(SlotSide side, int index) {
     }
 }
 
-/* Spawns a ThrowBomb (kind 2) via SpawnThrowBomb under the Enemy root at model frame kTargetFrame,
- * with initial velocity (0, 100, 0) plus half of the boss's velocity when side is SLOT_SIDE_BOSS, a
- * 10-second fuse and explosion radius 20, and plays SE_EN055_KUMIBOMB at that position. */
+/* Spawns a ThrowBomb (ThrowBomb::KIND_EGG_LAST_MECH) via SpawnThrowBomb under the Enemy root at
+ * model frame kTargetFrame, with initial velocity (0, 100, 0) plus half of the boss's velocity when
+ * side is SLOT_SIDE_BOSS, a 10-second fuse and damage 20, and plays SE_EN055_KUMIBOMB at that
+ * position. */
 void EggLastMech::SpawnBomb(SlotSide side) {
     Vector3 velocity(0.0f, 100.0f, 0.0f);
     if (side == SLOT_SIDE_BOSS) {
@@ -572,7 +573,8 @@ void EggLastMech::SpawnBomb(SlotSide side) {
     Vector3 position = m_model->GetNodePosition(kTargetFrame);
     ThrowBombParam params(position, velocity, 10.0f, true);
     params.damage = 20.0f;
-    SpawnThrowBomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), 2, &params);
+    SpawnThrowBomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy),
+                   ThrowBomb::KIND_EGG_LAST_MECH, &params);
     AudioManager::Instance()->Play(SE_EN055_KUMIBOMB, &position, 0, SE_OPTION_POSITION);
 }
 

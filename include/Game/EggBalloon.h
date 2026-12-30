@@ -146,8 +146,9 @@ class SetEggBalloon : public PathObject {
      * shoots nothing and returns 1. */
     float FireShots();
     /* When m_dropFrames[0] is not null, passes its position, the velocity (0, -1, 0), the fuse time
-     * 5 and a clear flag to SpawnThrowBomb (kind 0, the Gadget root). Returns 2 when m_shotInterval
-     * is 0 or less (<= 0) and m_shotInterval otherwise, so a NaN interval is returned unchanged. */
+     * 5 and a clear flag to SpawnThrowBomb (ThrowBomb::KIND_STANDARD, the Gadget root). Returns 2
+     * when m_shotInterval is 0 or less (<= 0) and m_shotInterval otherwise, so a NaN interval is
+     * returned unchanged. */
     float Drop();
     /* Unless m_shotTimer is above 0 (a NaN timer is not), stores in it what FireShots returns for
      * FLAG_FIRE_RIGHT_GUN or FLAG_FIRE_LEFT_GUN, or what Drop returns for FLAG_BOMB_ATTACK, testing

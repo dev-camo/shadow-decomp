@@ -33,6 +33,21 @@ CHECK_SIZEOF(ThrowBombParam, 0x24);
  * the destructor included. The method names are inferred from ThrowBombImpl's implementations. */
 class ThrowBomb {
   public:
+    /* Which model, attached effect and explosion type ThrowBombImpl uses (type and enumerator
+     * names inferred; one byte in the PS2 release (SLUS-21261) at 0x4CD3B0 and 0x4CB654). */
+    enum Kind {
+        /* Uses RESOURCE_GUN_BEETLE parts 7 and 8 (BOMB.DFF and BOMBLIGHT.DFF) and
+         * COMMON_BOMB_SMALL. */
+        KIND_STANDARD = 0,
+        /* Uses RESOURCE_EGG_PIERROT index 3 (HORRORFIREBALL.DFF, BUSOUBOMB.DFF or PIERROPIN.DFF),
+         * the stage group's effect from EFFECT_LAUNCHER_COMMON (when present) and
+         * COMMON_BOMB_SMALL. */
+        KIND_EGG_PIERROT = 1,
+        /* Uses no model, the stage group's effect from EFFECT_LAUNCHER_BOSS
+         * (EGG_LAST_MECH_EFFECT_EGGBOMB in stages 612, 614 and 615) and COMMON_BOMB_SUPER. */
+        KIND_EGG_LAST_MECH = 2
+    };
+
     /* ThrowBombImpl's Launch calls it with a matrix that it builds with Matrix34::SetIdentity
      * and Matrix34::Translate, and the implementation reads the twelve floats of a Matrix34 from
      * its argument (pointee type inferred from both; const inferred). */
@@ -75,7 +90,7 @@ CHECK_SIZEOF(ThrowBomb, 0x4);
  * The pointee type of the result is inferred: the code is the same for ThrowBomb and
  * ThrowBombImpl. The interface is chosen because HeavyDog0510CtrlUnit_Bomb and EggPierrot call
  * only virtual functions through it. */
-boost::weak_ptr<ThrowBomb> CreateThrowBomb(Task *parent, int kind);
+boost::weak_ptr<ThrowBomb> CreateThrowBomb(Task *parent, ThrowBomb::Kind kind);
 
 /* Creates a 0xD4-byte ThrowBombImpl with kind (constructor 0x8020CAAC), passes params to Launch,
  * and creates a 0x30-byte ThrowBombTask under parent for it (0x80209CA8) when that allocation
@@ -84,6 +99,6 @@ boost::weak_ptr<ThrowBomb> CreateThrowBomb(Task *parent, int kind);
  * Unchecked: Launch is called through the new pointer before the task is allocated, so a failed
  * object allocation calls through null; if only the task's allocation fails, the object is
  * destroyed when the function returns. */
-void SpawnThrowBomb(Task *parent, int kind, const ThrowBombParam *params);
+void SpawnThrowBomb(Task *parent, ThrowBomb::Kind kind, const ThrowBombParam *params);
 
 #endif

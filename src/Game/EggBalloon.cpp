@@ -658,7 +658,8 @@ float SetEggBalloon::Drop() {
         params.velocity = velocity;
         params.fuseTime = 5.0f;
         params.explodeOnTouch = false;
-        SpawnThrowBomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), 0, &params);
+        SpawnThrowBomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget),
+                       ThrowBomb::KIND_STANDARD, &params);
     }
 
     return m_shotInterval <= 0.0f ? 2.0f : m_shotInterval;
