@@ -20,10 +20,51 @@ typedef union BoneNodeLink {
 } BoneNodeLink;
 CHECK_SIZEOF(BoneNodeLink, 0x4);
 
-/* A node. The root of a tree has the type 1, and all other nodes of the files on the discs the type
- * 0. The bits of curveFlags say which curves a motion for these bones has for the node, and those
- * of mirrorFlags what a mirrored motion does with it (see MotionControl.h). The three vectors are
- * its values without a motion, relative to its parent; their fourth values are 0 in the files. */
+/* BoneNode.type (name inferred): the root of a tree. All other nodes of the files on the discs have
+ * the type 0. The motion control also has code for the types 3 and 4, which no file has. */
+#define BONE_NODE_ROOT 1
+
+/* The bits of BoneNode.curveFlags (names inferred): the curves that a motion for these bones has
+ * for the node. A motion stores those of the parent's scale first and then the others in the order
+ * of their bits. On the discs every node has all of them but the quaternion, and the roots, which
+ * have no parent, not those of the parent's scale either. */
+#define BONE_CURVE_TRANSLATION_X 0x1
+#define BONE_CURVE_TRANSLATION_Y 0x2
+#define BONE_CURVE_TRANSLATION_Z 0x4
+#define BONE_CURVES_TRANSLATION                                                                    \
+    (BONE_CURVE_TRANSLATION_X | BONE_CURVE_TRANSLATION_Y | BONE_CURVE_TRANSLATION_Z)
+#define BONE_CURVE_ROTATION_X 0x8
+#define BONE_CURVE_ROTATION_Y 0x10
+#define BONE_CURVE_ROTATION_Z 0x20
+#define BONE_CURVES_ROTATION (BONE_CURVE_ROTATION_X | BONE_CURVE_ROTATION_Y | BONE_CURVE_ROTATION_Z)
+/* A quaternion instead of the three angles: the motion control has only empty functions for it and
+ * reads no curves. The meaning is inferred from its place, as SEGA's NN format has the same order
+ * in the types of its motions, and from the fourth value of BoneNode.rotation. */
+#define BONE_CURVES_QUATERNION 0x40
+#define BONE_CURVE_SCALE_X 0x80
+#define BONE_CURVE_SCALE_Y 0x100
+#define BONE_CURVE_SCALE_Z 0x200
+#define BONE_CURVES_SCALE (BONE_CURVE_SCALE_X | BONE_CURVE_SCALE_Y | BONE_CURVE_SCALE_Z)
+/* Three curves with the scale of the parent, which the first step of the node takes back, so that a
+ * scaled node does not scale its children. In the .MTP files on the discs they have the values of
+ * the parent's own scale with few exceptions. */
+#define BONE_CURVES_PARENT_SCALE 0x400
+
+/* The bits of BoneNode.mirrorFlags (names inferred): what a mirrored motion does with the node. The
+ * first three negate a component of its translation. The next three reverse an angle, measured from
+ * the node's own rotation. */
+#define BONE_MIRROR_TRANSLATION_X 0x1
+#define BONE_MIRROR_TRANSLATION_Y 0x2
+#define BONE_MIRROR_TRANSLATION_Z 0x4
+#define BONE_MIRROR_ROTATION_X 0x8
+#define BONE_MIRROR_ROTATION_Y 0x10
+#define BONE_MIRROR_ROTATION_Z 0x20
+/* A node of the left side ("_l" in its name), which exchanges its values with the node of the right
+ * side ("_r"). That one has the bit 0x4000 in the files, which the code does not read. */
+#define BONE_MIRROR_PAIR 0x8000
+
+/* A node. The three vectors are its values without a motion, relative to its parent; their fourth
+ * values are 0 in the files. */
 typedef struct BoneNode {
     /* 0x00 */ unsigned int id;
     /* 0x04 */ unsigned short type;

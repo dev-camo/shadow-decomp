@@ -146,8 +146,8 @@ CHECK_SIZEOF(MotionWorkVector, 0x10);
 
 /* A node in the snapshot that a blend can start from (see MotionCaptureBlendSnapshot; name
  * inferred): its matrix relative to its parent, without the scale of the step for
- * MOTION_NODE_TRACK_400, and that scale, which is 1 for a node without the step. The step callbacks
- * receive it. */
+ * BONE_CURVES_PARENT_SCALE, and that scale, which is 1 for a node without the step. The step
+ * callbacks receive it. */
 typedef struct MotionTransformState {
     /* 0x00 */ Matrix34 matrix;
     /* 0x30 */ MotionWorkVector scale;
@@ -195,11 +195,11 @@ typedef void (*MotionNodeCallback)(_stMtnCallbackParam *data);
 /* A node of the tree of a control: the functions that search or walk the tree go to the first child
  * of a node, which stands on the matrix of the node, and then to its next sibling, which stands on
  * the matrix of the same parent. Its definition is the node of the bones that the tree is built
- * from (MotionCreatePlayWorkFromBones starts at the root and MotionInitNodes follows the links).
- * The flags of the node select its steps (see MotionNodeStep), with the bits of BoneNode.curveFlags
- * that select the tracks. */
+ * from (MotionCreatePlayWorkFromBones starts at the root and MotionInitNodes follows the links). Of
+ * BoneNode.curveFlags it keeps the groups (BONE_CURVES_...) of which the definition has a bit; they
+ * select the steps of the node (see MotionNodeStep). */
 typedef struct MotionNode {
-    /* 0x00 */ unsigned int flags;
+    /* 0x00 */ unsigned int curveFlags;
     /* 0x04 */ unsigned char field_0x04[4];
     /* 0x08 */ struct MotionNodeStep *steps;
     /* 0x0C */ BoneNode *definition;
@@ -260,7 +260,7 @@ CHECK_SIZEOF(MotionBlend, 0x2C);
  * of the track, which follows the node. MotionEvaluateTracks walks the chain once to call evaluate,
  * which reads the curves of the track, and, when the player has MOTION_PLAYER_MIRROR, a second time
  * to call mirror, which turns the result into that of the mirrored motion. A callback may be null:
- * mirror is for a MotionVectorTrack and where MotionLinkMirrorTracks clears it. */
+ * mirror is for a MotionScaleTrack and where MotionLinkMirrorTracks clears it. */
 typedef struct MotionTrackNode {
     /* 0x00 */ void (*evaluate)(void *data);
     /* 0x04 */ void (*mirror)(void *data);
@@ -372,88 +372,60 @@ CHECK_SIZEOF(MotionAngles, 0xC);
 typedef float (*MotionCurveEvaluator)(MotionKeyCursor *cursor);
 typedef void (*MotionCurveBothEvaluator)(float *value, float *slope, MotionKeyCursor *cursor);
 
-/* Three curves, one for each component of a vector, and the vector that they are evaluated
- * into. */
-typedef struct MotionVectorTrack {
+/* The tracks of a node (names inferred): three curves, one for each component of a vector, and the
+ * vector that they are evaluated into. This one is for a scale: that of the node
+ * (BONE_CURVES_SCALE), or the reciprocals of its parent's (BONE_CURVES_PARENT_SCALE). */
+typedef struct MotionScaleTrack {
     /* 0x00 */ Vector3 value;
     /* 0x0C */ float field_0x0C;
     /* 0x10 */ MotionKeyCursor curves[3];
-} MotionVectorTrack;
-CHECK_SIZEOF(MotionVectorTrack, 0xD0);
+} MotionScaleTrack;
+CHECK_SIZEOF(MotionScaleTrack, 0xD0);
 
-/* The options of a vector track are a node of the bones (see MotionNode). Bits 0x1, 0x2 and 0x4 of
- * its mirrorFlags negate the x, y and z of the vector; bits 0x8, 0x10 and 0x20 reflect them about
- * the values of its rotation. */
-#define MOTION_AXIS_NEGATE_X 0x1
-#define MOTION_AXIS_NEGATE_Y 0x2
-#define MOTION_AXIS_NEGATE_Z 0x4
-#define MOTION_AXIS_REFLECT_X 0x8
-#define MOTION_AXIS_REFLECT_Y 0x10
-#define MOTION_AXIS_REFLECT_Z 0x20
+/* The mirror of a node (names inferred): for a node with BONE_MIRROR_PAIR, MotionLinkMirrorTracks
+ * copies the name of the node, replaces the "l" of its first "_l" with "r" and looks up the node of
+ * that name. In the node's translation track, and in its rotation track unless either node has
+ * BONE_CURVES_QUATERNION, it stores the mirror node (mirrorDefinition) and the mirror's
+ * corresponding track node (mirrorTrackNode, whose data follows it), installs
+ * MotionSwapMirrorTranslationTrack or MotionSwapMirrorRotationTrack as the mirror callback of the
+ * track and clears that of the mirror's track node. Those callbacks use the mirror's track only
+ * when the mirror node has a track of the same kind. */
 
-/* Three tracks keep the options, at 0x10 or 0x14; two of them have curves that use them. The track
- * creator MotionInitTracks stores there the bone node whose curveFlags select the tracks it
- * creates, and steps 0xF0 bytes past either curve track node (the node and 0xE0 bytes of data). */
-
-/* The bits of BoneNode.curveFlags for which MotionInitTracks creates the track of
- * MotionEvalScaledVectorTrack and MotionMirrorScaledVectorTrack (MotionScaledVectorTrack) and the
- * track of MotionEvalReflectedVectorTrack and MotionMirrorReflectedVectorTrack
- * (MotionReflectedVectorTrack). Bit 0x40 (MOTION_NODE_TRACK_40) takes precedence over the
- * reflected-track bits: it selects the track of the empty MotionEvalEmptyTrack and
- * MotionMirrorEmptyTrack instead. The groups 0x400 and 0x380 select further steps of a node (see
- * MotionNodeStep; meaning unknown). */
-#define MOTION_NODE_SCALED_TRACK 0x7
-#define MOTION_NODE_REFLECTED_TRACK 0x38
-#define MOTION_NODE_TRACK_40 0x40
-#define MOTION_NODE_TRACK_380 0x380
-#define MOTION_NODE_TRACK_400 0x400
-
-/* The mirror of a node (names inferred): for a node with bit 0x8000 of mirrorFlags,
- * MotionLinkMirrorTracks copies the name of the node, replaces the "l" of its first "_l" with "r"
- * and looks up the node of that name. In the node's scaled track, and in its reflected track unless
- * either node has bit 0x40 of curveFlags, it stores the mirror node (mirrorOptions) and the
- * mirror's corresponding track node (mirrorTrackNode, whose data follows it), installs
- * MotionSwapMirrorScaledVectorTrack (scaled) or MotionSwapMirrorReflectedVectorTrack (reflected) as
- * the mirror callback of the track and clears that of the mirror's track node. Those callbacks use
- * the mirror's track only when the mirror node has a track of the same kind. */
-
-/* The track of MotionEvalScaledVectorTrack and MotionMirrorScaledVectorTrack (name inferred): a
- * factor at 0x10 that scales the vector when it is positive, and the options that
- * MotionMirrorScaledVectorTrack negates the vector by at 0x14. */
-typedef struct MotionScaledVectorTrack {
+/* The track of a translation (BONE_CURVES_TRANSLATION). For a motion that was made for other bones,
+ * scale is the ratio of the reference lengths (BoneInfo) by which the vector is multiplied;
+ * otherwise it is -1 (MotionBindMotion). */
+typedef struct MotionTranslationTrack {
     /* 0x00 */ Vector3 value;
     /* 0x0C */ float field_0x0C;
     /* 0x10 */ float scale;
-    /* 0x14 */ BoneNode *options;
-    /* 0x18 */ BoneNode *mirrorOptions;
+    /* 0x14 */ BoneNode *definition;
+    /* 0x18 */ BoneNode *mirrorDefinition;
     /* 0x1C */ MotionTrackNode *mirrorTrackNode;
     /* 0x20 */ MotionKeyCursor curves[3];
-} MotionScaledVectorTrack;
-CHECK_OFFSETOF(MotionScaledVectorTrack, options, 0x14);
-CHECK_SIZEOF(MotionScaledVectorTrack, 0xE0);
+} MotionTranslationTrack;
+CHECK_OFFSETOF(MotionTranslationTrack, definition, 0x14);
+CHECK_SIZEOF(MotionTranslationTrack, 0xE0);
 
-/* The track of MotionEvalReflectedVectorTrack and MotionMirrorReflectedVectorTrack (name
- * inferred): the options that MotionMirrorReflectedVectorTrack reflects the vector by at 0x10.
- * MotionInitTracks also stores the options at 0x10 for the track of the empty MotionEvalEmptyTrack
- * and MotionMirrorEmptyTrack. */
-typedef struct MotionReflectedVectorTrack {
+/* The track of a rotation: three angles in radians (BONE_CURVES_ROTATION), or
+ * BONE_CURVES_QUATERNION, whose callbacks are empty. */
+typedef struct MotionRotationTrack {
     /* 0x00 */ Vector3 value;
-    /* 0x0C */ float field_0x0C;
-    /* 0x10 */ BoneNode *options;
-    /* 0x14 */ BoneNode *mirrorOptions;
+    /* 0x0C */ float field_0x0C; /* the fourth value of BoneNode.rotation */
+    /* 0x10 */ BoneNode *definition;
+    /* 0x14 */ BoneNode *mirrorDefinition;
     /* 0x18 */ MotionTrackNode *mirrorTrackNode;
     /* 0x1C */ unsigned char field_0x1C[4];
     /* 0x20 */ MotionKeyCursor curves[3];
-} MotionReflectedVectorTrack;
-CHECK_OFFSETOF(MotionReflectedVectorTrack, options, 0x10);
-CHECK_SIZEOF(MotionReflectedVectorTrack, 0xE0);
+} MotionRotationTrack;
+CHECK_OFFSETOF(MotionRotationTrack, definition, 0x10);
+CHECK_SIZEOF(MotionRotationTrack, 0xE0);
 
 /* An access view (names inferred) of the data of a track in a step: which member applies depends
  * on the step (see MotionNodeStep). */
 typedef union MotionStepTrackData {
-    MotionVectorTrack *vector;
-    MotionScaledVectorTrack *scaled;
-    MotionReflectedVectorTrack *reflected;
+    MotionTranslationTrack *translation;
+    MotionRotationTrack *rotation;
+    MotionScaleTrack *scale;
 } MotionStepTrackData;
 CHECK_SIZEOF(MotionStepTrackData, 0x4);
 
@@ -480,15 +452,13 @@ typedef struct MotionDynamicStepData {
 CHECK_SIZEOF(MotionDynamicStepData, 0x10);
 
 /* A step of a node (partial layout, names inferred): MotionEvaluateNodes walks a node's steps and
- * calls each non-null apply callback on the data that follows the header of the step, at 0x08
- * (null apply slots are skipped, such as an unassigned type-4 translation step). The flags of the
- * node say which steps the node has, in this order: a step for MOTION_NODE_TRACK_400, then always
- * three steps for the bits MOTION_NODE_SCALED_TRACK, MOTION_NODE_TRACK_40 or
- * MOTION_NODE_REFLECTED_TRACK, and MOTION_NODE_TRACK_380. A step selected by its bits has one
- * track for each player at 0x10: a MotionScaledVectorTrack for MOTION_NODE_SCALED_TRACK, a
- * MotionReflectedVectorTrack for MOTION_NODE_TRACK_40 or MOTION_NODE_REFLECTED_TRACK and a
- * MotionVectorTrack for MOTION_NODE_TRACK_400 and MOTION_NODE_TRACK_380. MotionResetNodeCurves and
- * MotionResetPlayerTracks skip the step of MOTION_NODE_TRACK_40. */
+ * calls each non-null apply callback on the data that follows the header of the step, at 0x08 (null
+ * apply slots are skipped, such as an unassigned type-4 translation step). A node with
+ * BONE_CURVES_PARENT_SCALE has a step for that; every node has three more, for its translation, its
+ * rotation and its scale. A step with curves (MotionNode.curveFlags) has one track for each player
+ * at 0x10: a MotionTranslationTrack, a MotionRotationTrack or a MotionScaleTrack. A step without
+ * has the vector of the bone node (MotionStaticStep). MotionResetNodeCurves and
+ * MotionResetPlayerTracks skip the step of BONE_CURVES_QUATERNION. */
 typedef struct MotionNodeStep {
     /* 0x00 */ void (*apply)(void *data);
     /* 0x04 */ struct MotionNodeStep *next;
@@ -518,23 +488,23 @@ typedef struct MotionStepExtra {
 } MotionStepExtra;
 CHECK_SIZEOF(MotionStepExtra, 0xC);
 
-typedef struct MotionVectorTrackStorage {
+typedef struct MotionScaleTrackStorage {
     /* 0x00 */ MotionTrackNode node;
-    /* 0x10 */ MotionVectorTrack data;
-} MotionVectorTrackStorage;
-CHECK_SIZEOF(MotionVectorTrackStorage, 0xE0);
+    /* 0x10 */ MotionScaleTrack data;
+} MotionScaleTrackStorage;
+CHECK_SIZEOF(MotionScaleTrackStorage, 0xE0);
 
-typedef struct MotionScaledTrackStorage {
+typedef struct MotionTranslationTrackStorage {
     /* 0x00 */ MotionTrackNode node;
-    /* 0x10 */ MotionScaledVectorTrack data;
-} MotionScaledTrackStorage;
-CHECK_SIZEOF(MotionScaledTrackStorage, 0xF0);
+    /* 0x10 */ MotionTranslationTrack data;
+} MotionTranslationTrackStorage;
+CHECK_SIZEOF(MotionTranslationTrackStorage, 0xF0);
 
-typedef struct MotionReflectedTrackStorage {
+typedef struct MotionRotationTrackStorage {
     /* 0x00 */ MotionTrackNode node;
-    /* 0x10 */ MotionReflectedVectorTrack data;
-} MotionReflectedTrackStorage;
-CHECK_SIZEOF(MotionReflectedTrackStorage, 0xF0);
+    /* 0x10 */ MotionRotationTrack data;
+} MotionRotationTrackStorage;
+CHECK_SIZEOF(MotionRotationTrackStorage, 0xF0);
 
 extern "C" {
 
@@ -664,15 +634,15 @@ void MotionStepSingleStaticTranslate(void *data);
  * rotationType is 6); MotionMirrorEmptyTrack and MotionEvalEmptyTrack sit in track slots. */
 void MotionStepEmpty(void *data);
 void MotionMirrorEmptyTrack(void *data);
-void MotionSwapMirrorReflectedVectorTrack(void *data);
-void MotionMirrorReflectedVectorTrack(void *data);
-void MotionSwapMirrorScaledVectorTrack(void *data);
-void MotionMirrorScaledVectorTrack(void *data);
-void MotionEvalReciprocalVectorTrack(void *data);
-void MotionEvalVectorTrack(void *data);
+void MotionSwapMirrorRotationTrack(void *data);
+void MotionMirrorRotationTrack(void *data);
+void MotionSwapMirrorTranslationTrack(void *data);
+void MotionMirrorTranslationTrack(void *data);
+void MotionEvalInverseScaleTrack(void *data);
+void MotionEvalScaleTrack(void *data);
 void MotionEvalEmptyTrack(void *data);
-void MotionEvalReflectedVectorTrack(void *data);
-void MotionEvalScaledVectorTrack(void *data);
+void MotionEvalRotationTrack(void *data);
+void MotionEvalTranslationTrack(void *data);
 /* Blends two matrices (behaviour inferred): t = 0 gives b and t = 1 gives a. */
 void MotionBlendMatrix(Matrix34 *result, Matrix34 *a, Matrix34 *b, float t);
 void MotionBlendMatrixRotation(Matrix34 *result, const Matrix34 *a, const Matrix34 *b, float t);
