@@ -90,7 +90,8 @@ EffCmdVector2Exec::EffCmdVector2Exec(const EffectCommandData *command, unsigned 
         if (data->relative == 0) {
             m_rate -= *m_target;
         }
-        m_rate /= m_duration;
+        float inverseDuration = 1.0f / m_duration;
+        m_rate *= inverseDuration;
         m_duration += 0.0001f;
     }
 }
@@ -146,7 +147,8 @@ EffCmdVector3Exec::EffCmdVector3Exec(const EffectCommandData *command, unsigned 
         if (data->relative == 0) {
             m_rate -= *m_target;
         }
-        m_rate /= m_duration;
+        float inverseDuration = 1.0f / m_duration;
+        m_rate *= inverseDuration;
         m_duration += 0.0001f;
     }
 }
@@ -313,7 +315,8 @@ EffCmd3DSclExec::EffCmd3DSclExec(const EffectCommandData *command, unsigned int 
             m_rate.z *= m_target->z;
         }
         m_rate -= *target;
-        m_rate /= m_duration;
+        float inverseDuration = 1.0f / m_duration;
+        m_rate *= inverseDuration;
         m_duration += 0.0001f;
     }
 }
@@ -371,7 +374,8 @@ EffCmd2DSclExec::EffCmd2DSclExec(const EffectCommandData *command, unsigned int 
             m_rate.y *= m_target->y;
         }
         m_rate -= *m_target;
-        m_rate /= m_duration;
+        float inverseDuration = 1.0f / m_duration;
+        m_rate *= inverseDuration;
         m_duration += 0.0001f;
     }
 }
@@ -731,40 +735,39 @@ EffCmdLaunchExec::EffCmdLaunchExec(const EffectCommandData *command, unsigned in
     }
     m_child = manager->Create(info, data->id);
     boost::shared_ptr<EffectElement> child = m_child.lock();
-    if (child.get() != 0) {
+    if (child) {
         child->SetTimeScale(m_parent->GetTimeScale());
     }
 }
 
 EffCmdLaunchExec::~EffCmdLaunchExec() {
     boost::shared_ptr<EffectElement> child = m_child.lock();
-    if (child.get() != 0) {
-        child->ClearFlags(ELEMENT_ACTIVE);
+    if (child) {
+        child->Deactivate();
     }
 }
 
 bool EffCmdLaunchExec::Update(float deltaTime) {
     boost::shared_ptr<EffectElement> child = m_child.lock();
-    if (child.get() == 0 || !child->HasFlags(ELEMENT_ACTIVE)) {
+    if (!child || !child->IsActive()) {
         if (m_command->stop != 0) {
             *m_flags |= COMMAND_STOP_REQUESTED;
         }
         return false;
     }
     EffectArranger *parent = m_parent;
-    if ((parent->m_flags & ELEMENT_STOP_REQUESTED) != 0 &&
-        !child->HasFlags(ELEMENT_STOP_REQUESTED)) {
+    if (parent->IsStopRequested() && !child->IsStopRequested()) {
         child->RequestStop();
     }
-    if ((parent->m_flags & ELEMENT_HIDDEN) != 0 && !child->HasFlags(ELEMENT_HIDDEN)) {
-        child->SetFlags(ELEMENT_HIDDEN);
-    } else if ((parent->m_flags & ELEMENT_HIDDEN) == 0 && child->HasFlags(ELEMENT_HIDDEN)) {
-        child->ClearFlags(ELEMENT_HIDDEN);
+    if (parent->IsHidden() && !child->IsHidden()) {
+        child->Hide();
+    } else if (!parent->IsHidden() && child->IsHidden()) {
+        child->Show();
     }
-    if ((parent->m_flags & ELEMENT_PAUSED) != 0 && !child->HasFlags(ELEMENT_PAUSED)) {
-        child->SetFlags(ELEMENT_PAUSED);
-    } else if ((parent->m_flags & ELEMENT_PAUSED) == 0 && child->HasFlags(ELEMENT_PAUSED)) {
-        child->ClearFlags(ELEMENT_PAUSED);
+    if (parent->IsPaused() && !child->IsPaused()) {
+        child->Pause();
+    } else if (!parent->IsPaused() && child->IsPaused()) {
+        child->Resume();
     }
     child->SetTimeScale(m_parent->GetTimeScale());
     if (!m_started) {
@@ -782,17 +785,17 @@ bool EffCmdLaunchExec::Update(float deltaTime) {
         }
         return true;
     }
-    if (child->HasFlags(ELEMENT_PAUSED)) {
+    if (child->IsPaused()) {
         return true;
     }
     m_elapsed += deltaTime;
     if (m_duration > 0.0001f && m_elapsed > m_duration) {
         if (m_command->type == COMMAND_TIMED_LAUNCH &&
             static_cast<const EffectTimedLaunchData *>(m_command)->stopAtDuration != 0 &&
-            !child->HasFlags(ELEMENT_STOP_REQUESTED)) {
+            !child->IsStopRequested()) {
             child->RequestStop();
         }
-        if (!child->HasFlags(ELEMENT_STOP_REQUESTED)) {
+        if (!child->IsStopRequested()) {
             if (m_command->stop != 0) {
                 *m_flags |= COMMAND_STOP_REQUESTED;
             }

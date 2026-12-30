@@ -86,9 +86,8 @@ void EffectSystem::FreeToPool(void *block) {
 
 EffectPool::EffectPool(unsigned int payloadSize, int count) {
     m_blockStride = payloadSize + sizeof(EffectPoolEntry);
-    unsigned int remainder = m_blockStride & 0xF;
-    if (remainder != 0) {
-        m_blockStride += 0x10 - remainder;
+    if (m_blockStride % 0x10 != 0) {
+        m_blockStride += 0x10 - (m_blockStride % 0x10);
     }
 
     if (count != 0) {

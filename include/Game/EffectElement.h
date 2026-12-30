@@ -61,17 +61,42 @@ class EffectElement {
         EffectSystem::GetInstance()->Free(block);
     }
 
-    /* Matching workaround: inline accessors keep shared_ptr::operator-> out of line, as
-     * in the original. Direct field access expands it in place and removes those calls.
-     * Accessor names are inferred; revisit when the original interface is identified. */
-    bool HasFlags(u32 mask) const {
-        return (m_flags & mask) != 0;
+    /* Inline flag and state accessors present in the North American Xbox release:
+     * IsActive (0x4A0E0), Deactivate (0x4AB90), IsPaused (0x4A260), Pause (0x317A40),
+     * Resume (0x52660), IsHidden (0x314D40), Hide (0x69000), Show (0x69010),
+     * IsStopRequested (0x3132A0), RequestStop (0x52670), GetTimeScale (0x317500),
+     * SetTimeScale (0x52680) and SetMatrixSource (0xBF7C0); names are inferred, and the three
+     * remaining source setters below are inferred from callers. Calling these through
+     * boost::shared_ptr<EffectElement> also keeps shared_ptr::operator-> out of line, as in the
+     * GameCube releases. The four flag queries are non-const: with const, GC/2.7 reloads m_flags
+     * in Deactivate after IsActive/IsPaused in EffectObjectRW3::Update (0x31E470 in that
+     * release). */
+    bool IsActive() {
+        return (m_flags & ELEMENT_ACTIVE) != 0;
     }
-    void SetFlags(u32 mask) {
-        m_flags |= mask;
+    void Deactivate() {
+        m_flags &= ~ELEMENT_ACTIVE;
     }
-    void ClearFlags(u32 mask) {
-        m_flags &= ~mask;
+    bool IsPaused() {
+        return (m_flags & ELEMENT_PAUSED) != 0;
+    }
+    void Pause() {
+        m_flags |= ELEMENT_PAUSED;
+    }
+    void Resume() {
+        m_flags &= ~ELEMENT_PAUSED;
+    }
+    bool IsHidden() {
+        return (m_flags & ELEMENT_HIDDEN) != 0;
+    }
+    void Hide() {
+        m_flags |= ELEMENT_HIDDEN;
+    }
+    void Show() {
+        m_flags &= ~ELEMENT_HIDDEN;
+    }
+    bool IsStopRequested() {
+        return (m_flags & ELEMENT_STOP_REQUESTED) != 0;
     }
     void RequestStop() {
         m_flags |= ELEMENT_STOP_REQUESTED;
@@ -82,8 +107,10 @@ class EffectElement {
     float GetTimeScale() const {
         return m_timeScale;
     }
-    void SetTimeScale(float scale) {
+    float SetTimeScale(float scale) {
+        float previous = m_timeScale;
         m_timeScale = scale;
+        return previous;
     }
     void SetMatrixSource(const Matrix34 *matrix) {
         m_matrixSource = matrix;
@@ -96,6 +123,18 @@ class EffectElement {
     }
     void SetTimeScaleSource(const float *source) {
         m_timeScaleSource = source;
+    }
+
+    /* Bitmask shims retained for callers outside Effect::System until they migrate to the
+     * zero-argument accessors above. */
+    bool HasFlags(u32 mask) const {
+        return (m_flags & mask) != 0;
+    }
+    void SetFlags(u32 mask) {
+        m_flags |= mask;
+    }
+    void ClearFlags(u32 mask) {
+        m_flags &= ~mask;
     }
 
     /* Member functions (each takes this in ecx in the North American Xbox release); names inferred.

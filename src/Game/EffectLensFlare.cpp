@@ -10,7 +10,7 @@ EffectLensFlare::EffectLensFlare(EffectLensFlareDefinition *definition, EffectLa
     : EffectElement(definition, info, manager), m_definitionFlags(0) {
     m_size -= sizeof(EffectElement);
     m_size += sizeof(EffectLensFlare);
-    if ((m_flags & ELEMENT_ACTIVE) == 0) {
+    if (!IsActive()) {
         return;
     }
     m_definitionFlags = definition->flags;
@@ -20,17 +20,17 @@ EffectLensFlare::EffectLensFlare(EffectLensFlareDefinition *definition, EffectLa
 EffectLensFlare::~EffectLensFlare() {}
 
 void EffectLensFlare::Update(float deltaTime) {
-    if ((m_flags & ELEMENT_ACTIVE) == 0) {
+    if (!IsActive()) {
         return;
     }
-    if ((m_flags & ELEMENT_PAUSED) != 0) {
+    if (IsPaused()) {
         return;
     }
     if ((m_flags & ELEMENT_UPDATED) != 0) {
         m_elapsed += deltaTime;
     }
     if (m_elapsed > 0.0001f + m_duration) {
-        m_flags &= ~ELEMENT_ACTIVE;
+        Deactivate();
         return;
     }
     if (m_duration > 0.0001f) {
