@@ -1326,6 +1326,7 @@ config.libs = [
             Object(Matching, "Game/DiablonEffect.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecFootingRotate.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TestEffBelt.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TestEffect.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TestEffLocusMultiVtx.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Sample.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonBehaviorEvent.cpp", cflags=cflags_game_cpp),

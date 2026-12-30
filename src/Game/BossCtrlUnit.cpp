@@ -20,7 +20,7 @@
 #include "Game/PlayerManage.h"
 #include "Game/PlayerUtility.h"
 #include "Game/SetClumpWorld.h"
-#include "Game/TestEffBelt.h"
+#include "Game/TestEffect.h"
 #include "Game/TGiHPGaugeBoss.h"
 #include "Game/KeyFrameFile.h"
 #include "Game/CameraManager.h"
@@ -539,6 +539,6 @@ bool BossCtrlUnit_Shadow::Update(float arg) {
         m_groundRecord.normal = detail->GetNormal();
         delete hits;
     }
-    fn_802DE99C(&m_groundRecord, m_size);
+    AddGroundShadow(&m_groundRecord, m_size);
     return false;
 }
