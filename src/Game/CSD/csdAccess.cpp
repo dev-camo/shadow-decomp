@@ -8,8 +8,10 @@
 /* Matching workaround: nothing here uses <cmath>, which the original probably included through one
  * of its own headers. GC/2.7 shares one base address for a section's data only when the section's
  * first object is not weak. The header's inline sqrtf has two weak constants, which come first in
- * .rodata, so ResetEntry addresses each of its five floats separately. Revisit if the original
- * header is known. */
+ * .rodata, so ResetEntry addresses each of its five floats separately. Every source file of the
+ * library keeps its code with <cmath>, but ten files of the game that include the library's headers
+ * do not when a header brings it in. So the original header was probably one that only the library
+ * itself used. Revisit if it is known. */
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
