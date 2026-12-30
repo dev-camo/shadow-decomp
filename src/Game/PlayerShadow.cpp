@@ -30,7 +30,7 @@
 #include "Game/VehicleArrow.h"
 #include "Game/WeaponCannonBase.h"
 #include "Game/WeaponGunBase.h"
-#include "Game/fn_802285A0.h"
+#include "Game/CharacterTable.h"
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"

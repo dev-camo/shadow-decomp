@@ -14,7 +14,7 @@
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
-#include "Game/fn_802285A0.h"
+#include "Game/CharacterTable.h"
 
 namespace Player {
 namespace Behavior {

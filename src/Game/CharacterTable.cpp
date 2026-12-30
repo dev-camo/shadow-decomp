@@ -1,7 +1,13 @@
-/* The character tables and their lookups (placeholder file name; see Game/fn_802285A0.h).
- * Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
-#include "Game/fn_802285A0.h"
+/* The character tables and their lookups (file name inferred from g_characterTable and
+ * s_characterNames; see Game/CharacterTable.h). Standalone translation unit: in the North American
+ * Xbox release, GetCharacterName (0x91B30) and GetCharacterMission (0x91B60) sit at
+ * 0x91B30-0x91B85 with .rdata (0x449D60-0x44A1AF) bracketed by 0.0001f constants at 0x449D58 and
+ * 0x44A1B0 and s_characterNames in .data (0x4EE608-0x4EE657), separate from GrindGadget and
+ * EffectLocusUSA; in the PS2 release (SLUS-21261), the character strings (0x83D020-0x83D107) and
+ * table (0x83D110-0x83D47F) are followed by eight zero bytes and the "SetCloseWall" literal at
+ * 0x83D488 (pointed to by 0x7CB4E0) while "EffectLocusUSA" is at 0x80782E. Definitions are in
+ * reverse address order (deferred inlining emits functions last-defined first). */
+#include "Game/CharacterTable.h"
 #include "Game/GameState.h"
 
 /* The character names, indexed like g_characterTable (name inferred from the strings and from the

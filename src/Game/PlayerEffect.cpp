@@ -41,7 +41,7 @@
 #include "Game/ClumpUtility.h"
 #include "Game/Random.h"
 #include "Game/UpdateClumpUVAnim.h"
-#include "Game/fn_802285A0.h"
+#include "Game/CharacterTable.h"
 #include "Game/Geometry.h"
 #include "Game/LandManager.h"
 #include "Game/ClumpAttribute.h"

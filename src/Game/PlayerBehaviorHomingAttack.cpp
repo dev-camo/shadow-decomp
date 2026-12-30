@@ -15,7 +15,7 @@
 #include "Game/SoundBase.h"
 #include "Game/Target.h"
 #include "Game/CharaColliManager.h"
-#include "Game/fn_802285A0.h"
+#include "Game/CharacterTable.h"
 #include "boost/bind.hpp"
 #include <cmath>
 

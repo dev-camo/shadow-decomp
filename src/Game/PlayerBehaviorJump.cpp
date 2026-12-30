@@ -16,7 +16,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerUtility.h"
 #include "Game/SoundBase.h"
-#include "Game/fn_802285A0.h"
+#include "Game/CharacterTable.h"
 #include "Game/Geometry.h"
 #include <cmath>
 
