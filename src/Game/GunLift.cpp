@@ -32,6 +32,7 @@
 #include "Game/NearZero.h"
 #include "Game/ResourceRequest.h"
 #include "Game/SoundId.h"
+#include "Game/StageCameraSystem.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 

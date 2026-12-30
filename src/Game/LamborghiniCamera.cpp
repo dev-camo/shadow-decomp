@@ -14,7 +14,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/CameraModeUser.h"
 #include "Game/CharInfo.h"
-#include "Game/ExternalCameraRequest.h"
+#include "Game/StageCameraSystem.h"
 #include "Game/PJSCameraIds.h"
 #include "Game/MetersToUnits.h"
 #include "Game/NearZero.h"

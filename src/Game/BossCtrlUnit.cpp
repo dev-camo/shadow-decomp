@@ -6,7 +6,7 @@
 #include "Game/CameraModeUser.h"
 #include "Game/KeyFrameCamera.h"
 #include "Game/CharInfo.h"
-#include "Game/ExternalCameraRequest.h"
+#include "Game/StageCameraSystem.h"
 #include "Game/CameraRequest.h"
 #include "Game/PJSCameraIds.h"
 #include "Game/KeyFrameMotion.h"

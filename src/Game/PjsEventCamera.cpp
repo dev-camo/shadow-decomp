@@ -19,6 +19,7 @@
 #include "Game/EffectElement.h"
 #include "Game/AllocateMemory.h"
 #include "Game/StageStatus.h"
+#include "Game/StageCameraSystem.h"
 #include <cstring>
 
 using PJSCamera::CreateExternalCameraRequest;

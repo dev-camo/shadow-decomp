@@ -7,7 +7,7 @@
 #include "Game/TVehicleCamera.h"
 
 #include "Game/CameraModeUser.h"
-#include "Game/ExternalCameraRequest.h"
+#include "Game/StageCameraSystem.h"
 #include "Game/PJSCameraIds.h"
 #include "Game/PJSCameraCollision.h"
 #include "Game/Geometry.h"

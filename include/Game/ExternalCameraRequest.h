@@ -76,20 +76,6 @@ CHECK_OFFSETOF(ExternalCameraRequest, m_adjustParams, 0x10);
 CHECK_OFFSETOF(ExternalCameraRequest, m_returnAdjustParams, 0x40);
 CHECK_SIZEOF(ExternalCameraRequest, 0x70);
 
-/* 0x801CED24: makes a request and gives it to the stage camera manager of the mode's unit. mode
- * must not be empty; the other arguments are those of ExternalCameraRequest's constructor. The
- * result is empty when the unit has no stage camera manager.
- * (Names inferred. The North American Xbox release passes no object to this function (0x165180) and
- * the next one (0x165310), so they are free functions here. They are defined in
- * Game/StageCameraSystem.cpp.) */
-boost::weak_ptr<ExternalCameraRequest> CreateExternalCameraRequest(
-    boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int flags, int adjustId,
-    const SonicteamUSA::System::Camera::CameraAdjustParam *adjustParams, int returnAdjustId,
-    const SonicteamUSA::System::Camera::CameraAdjustParam *returnAdjustParams, int returnFlags);
-/* 0x801CEAD4: takes the request away from the stage camera manager when it still exists, and
- * empties the pointer. */
-void ReleaseExternalCameraRequest(boost::weak_ptr<ExternalCameraRequest> &request);
-
 } // namespace PJSCamera
 
 #endif
