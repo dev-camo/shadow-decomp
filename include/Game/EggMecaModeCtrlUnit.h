@@ -12,7 +12,7 @@
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
 #include "Game/SharedList.h"
-#include "Game/CharaColliManager.h"
+#include "Game/ToRwV3d.h"
 #include "Game/CollisionManager.h"
 #include "Game/MotionUtility.h"
 #include "Game/VibrationRequest.h"

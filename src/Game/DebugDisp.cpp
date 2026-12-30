@@ -1,10 +1,10 @@
 /* SonicteamUSA::System::DebugDisp (class name from RTTI; see Game/DebugDisp.h) and the functions
  * that create and queue the debug shapes. File name inferred from the class. Definitions are in
- * reverse address order (deferred inlining emits functions last-defined first). The axes of
- * FrameRotationAxes.h are in the original .rodata (0x805058FC, USA (GUPE8P)), so the file includes
- * it although nothing here rotates a frame. It comes behind CharaColliManager.h, which includes
- * ToRwV3d.h through RangeBase.h: that header's zero templates (0x805058E0) stand in front of the
- * axes. */
+ * reverse address order (deferred inlining emits functions last-defined first). */
+/* Matching workaround: nothing here uses ToRwV3d.h and FrameRotationAxes.h. They are included, in
+ * this order, for the zero templates of the one (USA (GUPE8P) 0x805058E0) and the axes of the other
+ * (0x805058FC), which the original has in .rodata. Revisit when the headers from which the original
+ * has them are found. */
 #include "Game/DebugDisp.h"
 #include "Game/DebugDispBase.h"
 #include "Game/DebugDispBox.h"
@@ -15,7 +15,7 @@
 #include "Game/TOneFile.h"
 #include "Game/Render.h"
 #include "Game/TaskManager.h"
-#include "Game/CharaColliManager.h"
+#include "Game/ToRwV3d.h"
 #include "Game/FrameRotationAxes.h"
 #include <list>
 #include <rw/rpworld.h>

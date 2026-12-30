@@ -8,7 +8,7 @@
 
 #include "Game/RangeSphere.h"
 #include "Game/AllocateMemory.h"
-#include "Game/CharaColliManager.h"
+#include "Game/ToRwV3d.h"
 #include "rw/rpcollis.h"
 
 using Sonicteam::System::Geometry::Line;
