@@ -84,16 +84,11 @@ class EnemyCharInfo : public CharInfo {
     /* The constructor copies the position here; EggLastMech's update copies it here before it
      * moves (meaning inferred). */
     /* 0x6C */ Vector3 m_previousPosition; // Before this frame's movement (inferred).
-    /* The constructor stores 0, 0, -1, 0, 1, 0, 1, 1 and 1 in the nine floats from 0x78. */
-    /* 0x78 */ float field_0x78;
-    /* 0x7C */ float field_0x7C;
-    /* 0x80 */ float field_0x80;
-    /* 0x84 */ float field_0x84;
-    /* 0x88 */ float field_0x88;
-    /* 0x8C */ float field_0x8C;
-    /* 0x90 */ float field_0x90;
-    /* 0x94 */ float field_0x94;
-    /* 0x98 */ float field_0x98;
+    /* The PS2 constructor (SLUS-21261, 0x48D18C to 0x48D1D0) sets these three vectors to
+     * (0, 0, -1), (0, 1, 0) and (1, 1, 1), with 1 in each fourth component. No reader is known. */
+    /* 0x78 */ Vector3 field_0x78;
+    /* 0x84 */ Vector3 field_0x84;
+    /* 0x90 */ Vector3 field_0x90;
     /* 0x9C */ Vector3 m_movementDelta; // Displacement accumulated this frame (inferred).
     /* 0xA8 */ float field_0xA8;        /* the constructor stores 10 */
     /* 0xAC */ float m_moveSpeed;       /* Target speed in EggLastMech, in units per second. */
@@ -103,6 +98,8 @@ class EnemyCharInfo : public CharInfo {
 };
 CHECK_OFFSETOF(EnemyCharInfo, m_commandUnit, 0x64);
 CHECK_OFFSETOF(EnemyCharInfo, field_0x78, 0x78);
+CHECK_OFFSETOF(EnemyCharInfo, field_0x84, 0x84);
+CHECK_OFFSETOF(EnemyCharInfo, field_0x90, 0x90);
 CHECK_OFFSETOF(EnemyCharInfo, m_movementDelta, 0x9C);
 CHECK_OFFSETOF(EnemyCharInfo, field_0xA8, 0xA8);
 CHECK_OFFSETOF(EnemyCharInfo, m_moveSpeed, 0xAC);
