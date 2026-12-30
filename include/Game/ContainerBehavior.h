@@ -11,48 +11,44 @@
 class GadgetModelInfo;
 class GadgetCharCollision;
 
-/* The 0x20-byte block at 0x1C of ContainerBehavior (placeholder name; the original type name is
- * unknown). The ContainerBehavior constructor initialises the block with one call on this+0x1C
- * (USA (GUPE8P) 0x800F9398) to an out-of-line function (0x800F9570) that stores 0.0f to all eight
- * words, which sits among the constructor's out-of-line template and inline copies. That shows a
- * contiguous block initialised together, not its original C++ type: grouping it as one member
- * type is inferred, and so are the member names and that the copy is a default constructor.
- * At the game's inline depth of 1, this default constructor stays out of line because its body
- * makes inline calls to the constructors of m_position and m_rotation, whereas eight plain float
- * members, or these members declared directly in ContainerBehavior, are stored inline in the
- * constructor. */
-struct UnkState_800F9570 {
-    UnkState_800F9570() : m_position(0.0f, 0.0f, 0.0f), field_0x18(0.0f), field_0x1C(0.0f) {}
-
-    /* 0x00 */ Vector3 m_position;
-    /* 0x0C */ Angle3 m_rotation;
-    /* Added to m_position.y on each update that does not return early; the ContainerBehavior
-     * constructor stores -1.2. */
-    /* 0x18 */ float field_0x18;
-    /* Zeroed by the constructor; ProbeGround stores the y of the hit it finds here (it leaves the
-     * value unchanged when it returns 0). ContainerBehavior::Update raises m_position.y to it in
-     * the cases its comment lists. */
-    /* 0x1C */ float field_0x1C;
-};
-CHECK_SIZEOF(UnkState_800F9570, 0x20);
-
-/* ContainerBehavior (class name from RTTI, with no base class): a 0x44-byte object with a position
- * and a rotation. Unless Update returns early, it steps the position's y, may raise y to a stored
- * hit height and, when it has a probe, moves the probe to the position (conditions at Update). The
- * BOMB gadget and the CONTAINER, HRD_CONTAINER, UNBRK_CONTAINER, WEAPON_CONTAINER and SECRET
- * CONTAINER gadgets each keep one in a shared pointer; copies of that shared pointer's functions
- * and its control block's constructor are in the BOMB gadget's file (the first at USA (GUPE8P)
- * 0x800EED84), and the five container gadgets' files each have their own local copies of the two
- * constructors that take the raw pointer (the first at 0x800F7BE0, 0x800FAC64, 0x800FC148,
- * 0x800FDEC4 and 0x80278F04). Its out-of-line functions (0x800F8D2C-0x800F95C0), vtable
- * (0x80525560) and RTTI follow the CONTAINER gadget's file in a file of their own
- * (Game/ContainerBehavior.cpp).
+/* ContainerBehavior (class name from RTTI, with no base class): lets a container sink to the ground
+ * below it, and closes the gap between the two with a collision box (see Update). The BOMB gadget
+ * and the CONTAINER, HRD_CONTAINER, UNBRK_CONTAINER, WEAPON_CONTAINER and SECRET CONTAINER gadgets
+ * each keep one in a shared pointer; copies of that shared pointer's functions and its control
+ * block's constructor are in the BOMB gadget's file (the first at USA (GUPE8P) 0x800EED84), and the
+ * five container gadgets' files each have their own local copies of the two constructors that take
+ * the raw pointer (the first at 0x800F7BE0, 0x800FAC64, 0x800FC148, 0x800FDEC4 and 0x80278F04). Its
+ * out-of-line functions (0x800F8D2C-0x800F95C0), vtable (0x80525560) and RTTI follow the CONTAINER
+ * gadget's file in a file of their own (Game/ContainerBehavior.cpp).
  *
- * The layout comes from the constructor (0x800F9354) and the virtual destructor (0x800F9290).
- * Method names are inferred from what the bodies do, and so are the parameters' pointer and const
- * spellings. */
+ * The layout comes from the constructor (0x800F9354) and the virtual destructor (0x800F9290). The
+ * names of the methods and members are inferred from what the bodies do, and so are the parameters'
+ * pointer and const spellings. */
 class ContainerBehavior {
   public:
+    /* The place of the container and what its fall needs (name inferred). The constructor of
+     * ContainerBehavior calls an out-of-line function (USA (GUPE8P) 0x800F9570) that clears all
+     * eight words, so they belong together; that they are one type and that the function is its
+     * default constructor is inferred. At the game's inline depth of 1 it stays out of line because
+     * it calls the constructors of m_position and m_rotation: eight plain floats, or these members
+     * declared in ContainerBehavior itself, are cleared in place. */
+    struct FallState {
+        FallState() : m_position(0.0f, 0.0f, 0.0f), m_fallSpeed(0.0f), m_groundY(0.0f) {}
+
+        /* 0x00 */ Vector3 m_position;
+        /* 0x0C */ Angle3 m_rotation;
+        /* Added to m_position.y by each update. ContainerBehavior sets it to -1.2. */
+        /* 0x18 */ float m_fallSpeed;
+        /* The height of what ProbeGround has found below the container, 0 until then. */
+        /* 0x1C */ float m_groundY;
+    };
+
+    /* The bits of m_flags (name inferred). */
+    enum Flag {
+        /* The container has reached the ground: the next touch makes no sound. */
+        FLAG_LANDED = 0x1
+    };
+
     /* Copies *position to the state's position, keeps model in m_model, builds m_blockCheck for the
      * position and wraps a new box probe at the state's position and rotation in m_charCollision
      * (0x800F9354; the parameter types are inferred: the BOMB gadget and the five container gadgets
@@ -74,28 +70,29 @@ class ContainerBehavior {
     void GetPosition(Vector3 *position) {
         *position = m_state.m_position;
     }
-    /* SetTransform with position and rotation, then sets field_0x40 and clears m_flags
-     * (0x800F8FC4, behaviour from its body). */
+    /* Moves the container to position and rotation and lets it fall from there: sets
+     * m_isSearchingGround and clears m_flags (0x800F8FC4). */
     void Reset(const Vector3 *position, const Angle3 *rotation);
     /* Does nothing when m_blockCheck is set and TBlockManage::IsCheckLoading is true for it.
-     * Otherwise adds field_0x18 to the state's position.y. While field_0x40 is set, it then calls
-     * ProbeGround for the segment from 5 above to 100 below the new position (ProbeGround makes the
-     * query only while m_model locks, and returns 0 otherwise); for a result of 1 or 2 it raises y
-     * to field_0x1C when y is below it, and for 2 it first sets bit 0 of m_flags when y -
-     * field_0x1C < 5 (which also holds when y is below field_0x1C, before that raise) and
-     * afterwards clears field_0x40. While field_0x40 is clear, it raises y to field_0x1C when y is
-     * below it and, if bit 0 of m_flags is clear, sets it and requests SE_CN03_CONTAINER at the
-     * position. Then, when m_charCollision is set, it moves that probe to the position and
-     * rotation, passes it half the height above field_0x1C as its y size when that is greater than
-     * 0, and passes (0, -half that height, 0) to its SetRangeCenter. Each of these comparisons is
-     * false for a NaN (0x800F9000; it takes no dt). */
+     * Otherwise adds m_fallSpeed to the y of the position and does not let it sink below the ground
+     * (0x800F9000; it takes no dt):
+     * - While m_isSearchingGround is set, calls ProbeGround for the segment from 5 above to 100
+     *   below the new position. When that finds something, raises the position to the hit's height
+     *   if it is below it. The land (result 2) also ends the search, and sets FLAG_LANDED when the
+     *   position, before it is raised, is less than 5 above it.
+     * - Later, when the position is below m_groundY, raises it to that height and, while
+     *   FLAG_LANDED is clear, sets the flag and requests SE_CN03_CONTAINER at the position.
+     * Then, when m_charCollision is set, moves its collision object to the position and rotation
+     * and makes it reach down to the ground: SetSize gets half the height above m_groundY as the y
+     * size when that is greater than 0, and SetRangeCenter gets (0, -half that height, 0). Each of
+     * these comparisons is false for a NaN. */
     void Update();
     /* Asks FindNearestHit (with COLLISION_QUERY_ALL and CULLING_GROUP_8) for the hit along the
      * segment from start to end, skipping the collision object that the model's GetCollision(0)
-     * returns (name inferred; the int return and the parameter spellings are inferred too). Returns
-     * 0 when the model has expired, when nothing is hit, or when the result has no detail (that
-     * result is not deleted). Otherwise it stores the hit point's y in *groundY, deletes the result
-     * and returns 2 when the land was hit (IsLandHit), else 1. */
+     * returns (the int return and the parameter spellings are inferred). Returns 0 when the model
+     * has expired, when nothing is hit, or when the result has no detail (that result is not
+     * deleted). Otherwise it stores the hit point's y in *groundY, deletes the result and returns 2
+     * when the land was hit (IsLandHit), else 1. */
     int ProbeGround(const Vector3 &start, const Vector3 &end, float *groundY);
 
     /* 0x04 */ boost::weak_ptr<GadgetModelInfo> m_model;
@@ -103,13 +100,12 @@ class ContainerBehavior {
      * nothing while it is set and IsCheckLoading is true for it. */
     /* 0x0C */ boost::shared_ptr<TBlockManage::forBlockCheck> m_blockCheck;
     /* 0x14 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
-    /* 0x1C */ UnkState_800F9570 m_state;
-    /* 0x3C */ u32 m_flags; /* cleared by the constructor and Reset; Update sets bit 0 */
-    /* While set (by the constructor and Reset), each Update that does not return early calls
-     * ProbeGround for the segment from 5 above to 100 below the stepped position (no query is made
-     * while m_model does not lock); Update clears it when ProbeGround returns 2. */
-    /* 0x40 */ u8 field_0x40;
+    /* 0x1C */ FallState m_state;
+    /* 0x3C */ u32 m_flags; /* Flag bits; the constructor and Reset clear them */
+    /* The constructor and Reset set it; Update clears it when ProbeGround has found the land. */
+    /* 0x40 */ bool m_isSearchingGround;
 };
+CHECK_SIZEOF(ContainerBehavior::FallState, 0x20);
 CHECK_SIZEOF(ContainerBehavior, 0x44);
 
 #endif

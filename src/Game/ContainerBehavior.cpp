@@ -27,8 +27,8 @@ static Vector3 s_probeSize(10.0f, 10.0f, 10.0f);
 ContainerBehavior::ContainerBehavior(const Vector3 *position,
                                      boost::shared_ptr<GadgetModelInfo> model) {
     m_state.m_position = *position;
-    m_state.field_0x18 = -1.2f;
-    m_state.field_0x1C = 0.0f;
+    m_state.m_fallSpeed = -1.2f;
+    m_state.m_groundY = 0.0f;
     m_model = model;
     m_blockCheck = TBlockManage::CreateBlockCheck(&m_state.m_position);
 
@@ -42,7 +42,7 @@ ContainerBehavior::ContainerBehavior(const Vector3 *position,
         m_charCollision = CreateGadgetCharCollision(probe);
     }
 
-    field_0x40 = 1;
+    m_isSearchingGround = true;
     m_flags = 0;
 }
 
@@ -53,8 +53,8 @@ void ContainerBehavior::Update() {
         return;
     }
 
-    if (field_0x40 != 0) {
-        m_state.m_position.y += m_state.field_0x18;
+    if (m_isSearchingGround) {
+        m_state.m_position.y += m_state.m_fallSpeed;
 
         /* The segment runs from 5 above the new position to 100 below it. */
         Vector3 start(m_state.m_position);
@@ -62,26 +62,26 @@ void ContainerBehavior::Update() {
         start.y += 5.0f;
         end.y -= 100.0f;
 
-        int result = ProbeGround(start, end, &m_state.field_0x1C);
+        int result = ProbeGround(start, end, &m_state.m_groundY);
         if (result == 1) {
-            if (m_state.m_position.y < m_state.field_0x1C) {
-                m_state.m_position.y = m_state.field_0x1C;
+            if (m_state.m_position.y < m_state.m_groundY) {
+                m_state.m_position.y = m_state.m_groundY;
             }
         } else if (result == 2) {
-            if (m_state.m_position.y - m_state.field_0x1C < 5.0f) {
-                m_flags |= 1;
+            if (m_state.m_position.y - m_state.m_groundY < 5.0f) {
+                m_flags |= FLAG_LANDED;
             }
-            if (m_state.m_position.y < m_state.field_0x1C) {
-                m_state.m_position.y = m_state.field_0x1C;
+            if (m_state.m_position.y < m_state.m_groundY) {
+                m_state.m_position.y = m_state.m_groundY;
             }
-            field_0x40 = 0;
+            m_isSearchingGround = false;
         }
     } else {
-        m_state.m_position.y += m_state.field_0x18;
-        if (m_state.m_position.y < m_state.field_0x1C) {
-            m_state.m_position.y = m_state.field_0x1C;
-            if ((m_flags & 1) == 0) {
-                m_flags |= 1;
+        m_state.m_position.y += m_state.m_fallSpeed;
+        if (m_state.m_position.y < m_state.m_groundY) {
+            m_state.m_position.y = m_state.m_groundY;
+            if ((m_flags & FLAG_LANDED) == 0) {
+                m_flags |= FLAG_LANDED;
                 AudioManager::Instance()->Play(SE_CN03_CONTAINER, &m_state.m_position, 0,
                                                SE_OPTION_POSITION);
             }
@@ -93,7 +93,7 @@ void ContainerBehavior::Update() {
         m_charCollision->m_probe->SetRotation(m_state.m_rotation);
 
         /* Half the height above the ground. */
-        float halfHeight = 0.5f * (m_state.m_position.y - m_state.field_0x1C);
+        float halfHeight = 0.5f * (m_state.m_position.y - m_state.m_groundY);
         if (halfHeight > 0.0f) {
             m_charCollision->m_probe->SetSize(10.0f, halfHeight, 10.0f, -2);
         }
@@ -105,7 +105,7 @@ void ContainerBehavior::Update() {
 
 void ContainerBehavior::Reset(const Vector3 *position, const Angle3 *rotation) {
     SetTransform(position, rotation);
-    field_0x40 = 1;
+    m_isSearchingGround = true;
     m_flags = 0;
 }
 
