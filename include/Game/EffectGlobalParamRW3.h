@@ -10,7 +10,7 @@ namespace RW3 {
 /* Class and base names are recorded in RTTI; member names and parameter qualifiers are inferred. */
 class EffectGlobalParamRW3 : public System::EffectGlobalParam {
   public:
-    EffectGlobalParamRW3(System::EffectGlobalParamDefinition *definition,
+    EffectGlobalParamRW3(System::EffectElementDefinition *definition,
                          System::EffectLaunchInfo *info, System::EffectManager *manager);
     virtual ~EffectGlobalParamRW3();
     virtual void Update(float deltaTime);

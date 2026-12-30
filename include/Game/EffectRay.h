@@ -11,13 +11,12 @@ class EffectRayExecUnit;
 class EffectCommandExec;
 struct EffectCommandData;
 struct EffectPool;
-struct EffectRayDefinition;
 
 /* Class and base names come from RTTI; method/member names, signature types and qualifiers
  * are inferred from the native callers and field operations. */
 class EffectRay : public EffectElement {
   public:
-    EffectRay(EffectRayDefinition *definition, EffectLaunchInfo *info, EffectManager *manager);
+    EffectRay(EffectElementDefinition *definition, EffectLaunchInfo *info, EffectManager *manager);
     virtual ~EffectRay();
     virtual void Update(float deltaTime);
 

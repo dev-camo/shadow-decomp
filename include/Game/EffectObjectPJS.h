@@ -12,7 +12,7 @@ namespace PJS {
  * 0x160, subtracts the base contribution of 0x160 from m_size and adds 0x16C. */
 class EffectObjectPJS : public SonicteamUSA::System::Effect::EffectObjectUSA {
   public:
-    EffectObjectPJS(System::EffectObjectDefinition *definition, System::EffectLaunchInfo *info,
+    EffectObjectPJS(System::EffectElementDefinition *definition, System::EffectLaunchInfo *info,
                     System::EffectManager *manager);
     virtual ~EffectObjectPJS();
 

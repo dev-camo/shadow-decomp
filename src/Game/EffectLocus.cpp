@@ -18,7 +18,7 @@ EffectLocusExecUnit::EffectLocusExecUnit() {
 
 EffectLocusExecUnit::~EffectLocusExecUnit() {}
 
-EffectLocus::EffectLocus(EffectLocusDefinition *definition, EffectLaunchInfo *info,
+EffectLocus::EffectLocus(EffectElementDefinition *definition, EffectLaunchInfo *info,
                          EffectManager *manager)
     : EffectElement(definition, info, manager), m_head(0), m_tail(0), m_previousUnit(0),
       m_commandFlags(0), m_definitionFlags(0), m_unitCount(0), m_accumulatedTime(0.0f),
@@ -28,31 +28,32 @@ EffectLocus::EffectLocus(EffectLocusDefinition *definition, EffectLaunchInfo *in
     if (!IsActive()) {
         return;
     }
-    if (definition->subdivision < 0) {
-        m_capacity = definition->frameCount / (1 - definition->subdivision) + 1;
-        m_interval = static_cast<float>(1 - definition->subdivision);
+    const EffectLocusDefinition *data = static_cast<const EffectLocusDefinition *>(definition);
+    if (data->subdivision < 0) {
+        m_capacity = data->frameCount / (1 - data->subdivision) + 1;
+        m_interval = static_cast<float>(1 - data->subdivision);
     } else {
-        m_capacity = definition->frameCount * (definition->subdivision + 1) + 1;
-        m_interval = 1.0f / (definition->subdivision + 1);
+        m_capacity = data->frameCount * (data->subdivision + 1) + 1;
+        m_interval = 1.0f / (data->subdivision + 1);
     }
-    m_definitionFlags |= definition->emitterFlags;
-    m_definitionFlags |= definition->flags;
-    m_definitionFlags |= definition->renderFlags;
+    m_definitionFlags |= data->emitterFlags;
+    m_definitionFlags |= data->flags;
+    m_definitionFlags |= data->renderFlags;
     m_nodePool = new EffectPool(sizeof(EffectLocusExecUnit), m_capacity);
     if (m_nodePool == 0 || (m_capacity != 0 && m_nodePool->GetBufferSize() == 0)) {
         Deactivate();
         return;
     }
     m_size += m_nodePool->GetTotalSize();
-    int commandCount = definition->commandCount;
+    int commandCount = data->commandCount;
     m_commandPool = new EffectPool(0x30, commandCount);
     if (m_commandPool == 0 || (commandCount != 0 && m_commandPool->GetBufferSize() == 0)) {
         Deactivate();
         return;
     }
     m_size += m_commandPool->GetTotalSize();
-    m_command = definition->command;
-    const EffectCommandData *point = definition->points;
+    m_command = data->command;
+    const EffectCommandData *point = data->points;
     unsigned int stride = 0;
     m_pointCount = 0;
     while (point != 0) {
@@ -76,10 +77,10 @@ EffectLocus::EffectLocus(EffectLocusDefinition *definition, EffectLaunchInfo *in
         Deactivate();
         return;
     }
-    m_color[0] = (definition->color[1] & 0xFF) << MATERIAL_FRACTION_BITS;
-    m_color[1] = (definition->color[2] & 0xFF) << MATERIAL_FRACTION_BITS;
-    m_color[2] = (definition->color[3] & 0xFF) << MATERIAL_FRACTION_BITS;
-    m_alpha = (definition->color[0] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_color[0] = (data->color[1] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_color[1] = (data->color[2] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_color[2] = (data->color[3] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_alpha = (data->color[0] & 0xFF) << MATERIAL_FRACTION_BITS;
     m_topColor[0] = m_topColor[1] = m_topColor[2] = m_topAlpha = MATERIAL_CHANNEL_MAX;
     m_lastColor[0] = m_lastColor[1] = m_lastColor[2] = m_lastAlpha = MATERIAL_CHANNEL_MAX;
 }

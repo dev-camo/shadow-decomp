@@ -14,9 +14,9 @@ namespace Effect {
  * GetVolumeShadowParam returns as m_initialVolumeShadow and builds m_targetVolumeShadow from the
  * parameter record. Requires m_paramData to be non-null when ELEMENT_ACTIVE is set after base
  * construction and m_manager is an EffectManagerUSA. */
-EffectGlobalParamUSA::EffectGlobalParamUSA(
-    ::Effect::System::EffectGlobalParamDefinition *definition,
-    ::Effect::System::EffectLaunchInfo *info, ::Effect::System::EffectManager *manager)
+EffectGlobalParamUSA::EffectGlobalParamUSA(::Effect::System::EffectElementDefinition *definition,
+                                           ::Effect::System::EffectLaunchInfo *info,
+                                           ::Effect::System::EffectManager *manager)
     : ::Effect::RW3::EffectGlobalParamRW3(definition, info, manager) {
     m_size -= sizeof(::Effect::RW3::EffectGlobalParamRW3);
     m_size += sizeof(EffectGlobalParamUSA);

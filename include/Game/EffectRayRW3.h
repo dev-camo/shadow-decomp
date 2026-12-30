@@ -12,7 +12,7 @@ namespace RW3 {
  * are inferred from native callers and field operations. */
 class EffectRayRW3 : public System::EffectRay {
   public:
-    EffectRayRW3(System::EffectRayDefinition *definition, System::EffectLaunchInfo *info,
+    EffectRayRW3(System::EffectElementDefinition *definition, System::EffectLaunchInfo *info,
                  System::EffectManager *manager);
     virtual ~EffectRayRW3();
     virtual void Update(float deltaTime);

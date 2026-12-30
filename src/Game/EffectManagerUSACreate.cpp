@@ -31,35 +31,21 @@ EffectManagerUSA::CreateElement(::Effect::System::EffectElementDefinition *defin
     if (usaInfo != 0) {
         switch (definition->type) {
         case ::Effect::System::EFFECT_ELEMENT_PARTICLE:
-            return new EffectParticleUSA(
-                static_cast< ::Effect::System::EffectParticleDefinition *>(definition), usaInfo,
-                this);
+            return new EffectParticleUSA(definition, usaInfo, this);
         case ::Effect::System::EFFECT_ELEMENT_ARRANGER:
-            return new EffectArrangerUSA(
-                static_cast< ::Effect::System::EffectArrangerDefinition *>(definition), usaInfo,
-                this);
+            return new EffectArrangerUSA(definition, usaInfo, this);
         case ::Effect::System::EFFECT_ELEMENT_OBJECT:
-            return new EffectObjectUSA(
-                static_cast< ::Effect::System::EffectObjectDefinition *>(definition), usaInfo,
-                this);
+            return new EffectObjectUSA(definition, usaInfo, this);
         case ::Effect::System::EFFECT_ELEMENT_PARTICLE_3D:
-            return new EffectParticle3DUSA(
-                static_cast< ::Effect::System::EffectParticle3DDefinition *>(definition), usaInfo,
-                this);
+            return new EffectParticle3DUSA(definition, usaInfo, this);
         case ::Effect::System::EFFECT_ELEMENT_RAY:
-            return new EffectRayUSA(
-                static_cast< ::Effect::System::EffectRayDefinition *>(definition), usaInfo, this);
+            return new EffectRayUSA(definition, usaInfo, this);
         case ::Effect::System::EFFECT_ELEMENT_LOCUS:
-            return new EffectLocusUSA(
-                static_cast< ::Effect::System::EffectLocusDefinition *>(definition), usaInfo, this);
+            return new EffectLocusUSA(definition, usaInfo, this);
         case ::Effect::System::EFFECT_ELEMENT_GLOBAL_PARAM:
-            return new EffectGlobalParamUSA(
-                static_cast< ::Effect::System::EffectGlobalParamDefinition *>(definition), usaInfo,
-                this);
+            return new EffectGlobalParamUSA(definition, usaInfo, this);
         case ::Effect::System::EFFECT_ELEMENT_SHIMMER:
-            return new EffectShimmerUSA(
-                static_cast< ::Effect::System::EffectShimmerDefinition *>(definition), usaInfo,
-                this);
+            return new EffectShimmerUSA(definition, usaInfo, this);
         }
     }
     return ::Effect::RW3::EffectManagerRW3::CreateElement(definition, info);

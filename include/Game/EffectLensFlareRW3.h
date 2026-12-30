@@ -10,8 +10,8 @@ namespace RW3 {
 /* Class and base names come from RTTI; member names and parameter qualifiers are inferred. */
 class EffectLensFlareRW3 : public System::EffectLensFlare {
   public:
-    EffectLensFlareRW3(System::EffectLensFlareDefinition *definition,
-                       System::EffectLaunchInfo *info, System::EffectManager *manager);
+    EffectLensFlareRW3(System::EffectElementDefinition *definition, System::EffectLaunchInfo *info,
+                       System::EffectManager *manager);
     virtual ~EffectLensFlareRW3();
     virtual void Update(float deltaTime);
     virtual void Render() {}

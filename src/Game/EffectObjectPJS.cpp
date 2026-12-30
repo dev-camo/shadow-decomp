@@ -20,7 +20,7 @@
 namespace Effect {
 namespace PJS {
 
-EffectObjectPJS::EffectObjectPJS(System::EffectObjectDefinition *definition,
+EffectObjectPJS::EffectObjectPJS(System::EffectElementDefinition *definition,
                                  System::EffectLaunchInfo *info, System::EffectManager *manager)
     : EffectObjectUSA(definition, info, manager), m_key() {
     m_size -= sizeof(EffectObjectUSA);
@@ -28,6 +28,8 @@ EffectObjectPJS::EffectObjectPJS(System::EffectObjectDefinition *definition,
     if ((m_flags & System::ELEMENT_ACTIVE) == 0) {
         return;
     }
+    const System::EffectObjectDefinition *data =
+        static_cast<const System::EffectObjectDefinition *>(definition);
 
     WorldParm parm = GetClumpWorldParm(m_clump);
     if (parm != WORLD_PARM_NONE) {
@@ -41,12 +43,12 @@ EffectObjectPJS::EffectObjectPJS(System::EffectObjectDefinition *definition,
 
     SonicteamUSA::System::Effect::EffectLaunchInfoUSA *infoUSA =
         dynamic_cast<SonicteamUSA::System::Effect::EffectLaunchInfoUSA *>(info);
-    /* Original preconditions: once infoUSA and infoUSA->m_resource are non-null, definition->model
-     * is dereferenced without a null check; when hasUvAnim is set, model->name must be
-     * NUL-terminated so copying it and appending ".uva" fits in the 0x30-byte stack buffer. */
-    if (infoUSA != 0 && infoUSA->m_resource != 0 && definition->model->hasUvAnim != 0) {
+    /* Original preconditions: once infoUSA and infoUSA->m_resource are non-null, data->model is
+     * dereferenced without a null check; when hasUvAnim is set, model->name must be NUL-terminated
+     * so copying it and appending ".uva" fits in the 0x30-byte stack buffer. */
+    if (infoUSA != 0 && infoUSA->m_resource != 0 && data->model->hasUvAnim != 0) {
         char buf[0x30]; /* size inferred from the 0x28..0x5C stack frame */
-        std::strcpy(buf, definition->model->name);
+        std::strcpy(buf, data->model->name);
         std::strcat(buf, ".uva");
         fn_803B1F68(buf);
         m_uvAnimFile = infoUSA->m_resource->GetData(buf);

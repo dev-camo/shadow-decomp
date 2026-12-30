@@ -409,7 +409,7 @@ void FullScreenShimmer::Draw() {
     }
 }
 
-EffectShimmerRW3::EffectShimmerRW3(System::EffectShimmerDefinition *definition,
+EffectShimmerRW3::EffectShimmerRW3(System::EffectElementDefinition *definition,
                                    System::EffectLaunchInfo *info, System::EffectManager *manager)
     : System::EffectShimmer(definition, info, manager), m_vertices(0), m_grid(0), m_offsetsX(0),
       m_offsetsY(0) {

@@ -10,7 +10,7 @@ namespace PJS {
 
 EffectParticle3DPJS::~EffectParticle3DPJS() {}
 
-EffectParticle3DPJS::EffectParticle3DPJS(System::EffectParticle3DDefinition *definition,
+EffectParticle3DPJS::EffectParticle3DPJS(System::EffectElementDefinition *definition,
                                          System::EffectLaunchInfo *info,
                                          System::EffectManager *manager)
     : EffectParticle3DUSA(definition, info, manager) {

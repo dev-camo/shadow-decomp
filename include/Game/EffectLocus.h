@@ -10,13 +10,13 @@ namespace System {
 class EffectCommandExec;
 class EffectLocusExecUnit;
 struct EffectCommandData;
-struct EffectLocusDefinition;
 struct EffectPool;
 
 /* Class and base names come from RTTI; member and non-placeholder method names are inferred. */
 class EffectLocus : public EffectElement {
   public:
-    EffectLocus(EffectLocusDefinition *definition, EffectLaunchInfo *info, EffectManager *manager);
+    EffectLocus(EffectElementDefinition *definition, EffectLaunchInfo *info,
+                EffectManager *manager);
     virtual ~EffectLocus();
     virtual void Update(float deltaTime);
 

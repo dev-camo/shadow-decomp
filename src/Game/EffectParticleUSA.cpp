@@ -22,7 +22,7 @@ namespace Effect {
  * name and ".txd", and sets it on the particle tank's first material. Requires a non-null
  * definition when ELEMENT_ACTIVE is set in m_flags after base construction, and a dictionary name
  * of at most 31 characters. */
-EffectParticleUSA::EffectParticleUSA(::Effect::System::EffectParticleDefinition *definition,
+EffectParticleUSA::EffectParticleUSA(::Effect::System::EffectElementDefinition *definition,
                                      ::Effect::System::EffectLaunchInfo *info,
                                      ::Effect::System::EffectManager *manager)
     : ::Effect::RW3::EffectParticleRW3(definition, info, manager) {
@@ -31,7 +31,9 @@ EffectParticleUSA::EffectParticleUSA(::Effect::System::EffectParticleDefinition 
     if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) == 0) {
         return;
     }
-    switch (definition->blendMode) {
+    const ::Effect::System::EffectParticleDefinition *data =
+        static_cast<const ::Effect::System::EffectParticleDefinition *>(definition);
+    switch (data->blendMode) {
     case ::Effect::System::EFFECT_BLEND_NORMAL:
         if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_ALPHA_BLEND) != 0) {
             if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_PUNCH_THROUGH) != 0) {
@@ -53,19 +55,18 @@ EffectParticleUSA::EffectParticleUSA(::Effect::System::EffectParticleDefinition 
         m_renderGroup = ::Effect::System::RENDER_GROUP_ADD;
         break;
     }
-    if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_USE_TEXTURE) != 0 &&
-        definition->texture != 0) {
+    if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_USE_TEXTURE) != 0 && data->texture != 0) {
         EffectLaunchInfoUSA *infoUSA = dynamic_cast<EffectLaunchInfoUSA *>(info);
         if (infoUSA != 0 && infoUSA->m_resource != 0) {
             char fileName[0x24];
-            std::strcpy(fileName, definition->texture->dictionary);
+            std::strcpy(fileName, data->texture->dictionary);
             std::strcat(fileName, ".txd");
             fn_803B1F68(fileName);
             RwTexDictionary *dictionary =
                 static_cast<RwTexDictionary *>(infoUSA->m_resource->GetData(fileName));
             if (dictionary != 0) {
                 RwTexture *texture =
-                    RwTexDictionaryFindNamedTexture(dictionary, definition->texture->name);
+                    RwTexDictionaryFindNamedTexture(dictionary, data->texture->name);
                 if (texture != 0) {
                     RpMaterialSetTexture(m_atomic->geometry->matList.materials[0], texture);
                 }
@@ -105,7 +106,7 @@ void EffectParticleUSA::Update(float dt) {
  * name and ".dff". Then allocates one material parameter record and one "applied" flag per
  * particle; neither allocation is checked before Update uses them, except that the flags are
  * cleared only when allocated. */
-EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::EffectParticle3DDefinition *definition,
+EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::EffectElementDefinition *definition,
                                          ::Effect::System::EffectLaunchInfo *info,
                                          ::Effect::System::EffectManager *manager)
     : ::Effect::RW3::EffectParticle3DRW3(definition, info, manager), m_materialParams(0),
@@ -115,7 +116,9 @@ EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::EffectParticle3DDefin
     if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) == 0) {
         return;
     }
-    switch (definition->blendMode) {
+    const ::Effect::System::EffectParticle3DDefinition *data =
+        static_cast<const ::Effect::System::EffectParticle3DDefinition *>(definition);
+    switch (data->blendMode) {
     case ::Effect::System::EFFECT_BLEND_NORMAL:
         if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_ALPHA_BLEND) != 0) {
             if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_PUNCH_THROUGH) != 0) {
@@ -137,27 +140,25 @@ EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::EffectParticle3DDefin
         m_renderGroup = ::Effect::System::RENDER_GROUP_ADD;
         break;
     }
-    if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_USE_TEXTURE) != 0 &&
-        definition->texture != 0) {
+    if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_USE_TEXTURE) != 0 && data->texture != 0) {
         EffectLaunchInfoUSA *infoUSA = dynamic_cast<EffectLaunchInfoUSA *>(info);
         if (infoUSA != 0 && infoUSA->m_resource != 0) {
             char fileName[0x24];
-            std::strcpy(fileName, definition->texture->dictionary);
+            std::strcpy(fileName, data->texture->dictionary);
             std::strcat(fileName, ".txd");
             fn_803B1F68(fileName);
             RwTexDictionary *dictionary =
                 static_cast<RwTexDictionary *>(infoUSA->m_resource->GetData(fileName));
             if (dictionary != 0) {
-                m_texture = RwTexDictionaryFindNamedTexture(dictionary, definition->texture->name);
+                m_texture = RwTexDictionaryFindNamedTexture(dictionary, data->texture->name);
             }
         }
     }
-    if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_USE_MODEL) != 0 &&
-        definition->modelName != 0) {
+    if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_USE_MODEL) != 0 && data->modelName != 0) {
         EffectLaunchInfoUSA *infoUSA = dynamic_cast<EffectLaunchInfoUSA *>(info);
         if (infoUSA != 0 && infoUSA->m_resource != 0) {
             char fileName[0x24];
-            std::strcpy(fileName, definition->modelName);
+            std::strcpy(fileName, data->modelName);
             std::strcat(fileName, ".dff");
             fn_803B1F68(fileName);
             m_clump = static_cast<RpClump *>(infoUSA->m_resource->GetData(fileName));

@@ -14,8 +14,8 @@ class EffectParticle3DPJS : public SonicteamUSA::System::Effect::EffectParticle3
   public:
     /* When ELEMENT_ACTIVE is set and m_clump is non-null and its model says in which world it is
      * drawn (GetClumpWorldParm), replaces m_world with that world. */
-    EffectParticle3DPJS(System::EffectParticle3DDefinition *definition,
-                        System::EffectLaunchInfo *info, System::EffectManager *manager);
+    EffectParticle3DPJS(System::EffectElementDefinition *definition, System::EffectLaunchInfo *info,
+                        System::EffectManager *manager);
     virtual ~EffectParticle3DPJS();
 };
 CHECK_SIZEOF(EffectParticle3DPJS, 0x188);

@@ -5,7 +5,7 @@
 namespace Effect {
 namespace System {
 
-EffectLensFlare::EffectLensFlare(EffectLensFlareDefinition *definition, EffectLaunchInfo *info,
+EffectLensFlare::EffectLensFlare(EffectElementDefinition *definition, EffectLaunchInfo *info,
                                  EffectManager *manager)
     : EffectElement(definition, info, manager), m_definitionFlags(0) {
     m_size -= sizeof(EffectElement);
@@ -13,8 +13,10 @@ EffectLensFlare::EffectLensFlare(EffectLensFlareDefinition *definition, EffectLa
     if (!IsActive()) {
         return;
     }
-    m_definitionFlags = definition->flags;
-    m_duration = definition->duration;
+    const EffectLensFlareDefinition *data =
+        static_cast<const EffectLensFlareDefinition *>(definition);
+    m_definitionFlags = data->flags;
+    m_duration = data->duration;
 }
 
 EffectLensFlare::~EffectLensFlare() {}

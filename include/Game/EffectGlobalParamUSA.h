@@ -15,7 +15,7 @@ namespace Effect {
  * does for EFFECT_GLOBAL_PARAM_GLARE through EFFECT_GLOBAL_PARAM_FULL_SCREEN_SHIMMER. */
 class EffectGlobalParamUSA : public ::Effect::RW3::EffectGlobalParamRW3 {
   public:
-    EffectGlobalParamUSA(::Effect::System::EffectGlobalParamDefinition *definition,
+    EffectGlobalParamUSA(::Effect::System::EffectElementDefinition *definition,
                          ::Effect::System::EffectLaunchInfo *info,
                          ::Effect::System::EffectManager *manager);
     virtual ~EffectGlobalParamUSA();

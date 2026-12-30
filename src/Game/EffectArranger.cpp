@@ -7,7 +7,7 @@
 namespace Effect {
 namespace System {
 
-EffectArranger::EffectArranger(EffectArrangerDefinition *definition, EffectLaunchInfo *info,
+EffectArranger::EffectArranger(EffectElementDefinition *definition, EffectLaunchInfo *info,
                                EffectManager *manager)
     : EffectElement(definition, info, manager), m_commandFlags(0), m_definitionFlags(0),
       m_launchInfo(0), m_command(0), m_commandHead(0), m_commandTail(0), m_commandPool(0),
@@ -17,22 +17,23 @@ EffectArranger::EffectArranger(EffectArrangerDefinition *definition, EffectLaunc
     if (!IsActive()) {
         return;
     }
-    m_definitionFlags = definition->flags;
-    m_commandPool = new EffectPool(0x30, definition->commandCount);
-    if (m_commandPool == 0 ||
-        (definition->commandCount != 0 && m_commandPool->GetBufferSize() == 0)) {
+    const EffectArrangerDefinition *data =
+        static_cast<const EffectArrangerDefinition *>(definition);
+    m_definitionFlags = data->flags;
+    m_commandPool = new EffectPool(0x30, data->commandCount);
+    if (m_commandPool == 0 || (data->commandCount != 0 && m_commandPool->GetBufferSize() == 0)) {
         Deactivate();
         return;
     }
     m_size += m_commandPool->GetTotalSize();
-    m_launchPool = new EffectPool(0x80, definition->launchCount);
-    if (m_launchPool == 0 || (definition->launchCount != 0 && m_launchPool->GetBufferSize() == 0)) {
+    m_launchPool = new EffectPool(0x80, data->launchCount);
+    if (m_launchPool == 0 || (data->launchCount != 0 && m_launchPool->GetBufferSize() == 0)) {
         Deactivate();
         return;
     }
     /* The original accounts for the command pool again here. */
     m_size += m_commandPool->GetTotalSize();
-    m_command = definition->command;
+    m_command = data->command;
 }
 
 EffectArranger::~EffectArranger() {

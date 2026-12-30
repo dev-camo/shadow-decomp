@@ -11,7 +11,7 @@ namespace Effect {
 
 /* Initializes EffectLocusUSA and adjusts m_size for this subclass (requires non-null definition
  * when ELEMENT_ACTIVE is set in m_flags). */
-EffectLocusUSA::EffectLocusUSA(::Effect::System::EffectLocusDefinition *definition,
+EffectLocusUSA::EffectLocusUSA(::Effect::System::EffectElementDefinition *definition,
                                ::Effect::System::EffectLaunchInfo *info,
                                ::Effect::System::EffectManager *manager)
     : ::Effect::RW3::EffectLocusRW3(definition, info, manager) {
@@ -20,7 +20,9 @@ EffectLocusUSA::EffectLocusUSA(::Effect::System::EffectLocusDefinition *definiti
     if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) == 0) {
         return;
     }
-    switch (definition->blendMode) {
+    const ::Effect::System::EffectLocusDefinition *data =
+        static_cast<const ::Effect::System::EffectLocusDefinition *>(definition);
+    switch (data->blendMode) {
     case ::Effect::System::EFFECT_BLEND_NORMAL:
         m_renderGroup = ::Effect::System::RENDER_GROUP_TRANS;
         break;

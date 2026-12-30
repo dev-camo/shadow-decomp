@@ -7,7 +7,7 @@
 namespace Effect {
 namespace System {
 
-EffectObject::EffectObject(EffectObjectDefinition *definition, EffectLaunchInfo *info,
+EffectObject::EffectObject(EffectElementDefinition *definition, EffectLaunchInfo *info,
                            EffectManager *manager)
     : EffectElement(definition, info, manager), m_commandFlags(0), m_definitionFlags(0),
       m_command(0), m_commandHead(0), m_commandTail(0), m_pool(0) {
@@ -16,18 +16,19 @@ EffectObject::EffectObject(EffectObjectDefinition *definition, EffectLaunchInfo 
     if (!IsActive()) {
         return;
     }
-    m_definitionFlags = definition->flags;
-    m_pool = new EffectPool(sizeof(EffCmdVector3Exec), definition->commandCount);
-    if (m_pool == 0 || (definition->commandCount != 0 && m_pool->GetBufferSize() == 0)) {
+    const EffectObjectDefinition *data = static_cast<const EffectObjectDefinition *>(definition);
+    m_definitionFlags = data->flags;
+    m_pool = new EffectPool(sizeof(EffCmdVector3Exec), data->commandCount);
+    if (m_pool == 0 || (data->commandCount != 0 && m_pool->GetBufferSize() == 0)) {
         Deactivate();
         return;
     }
     m_size += m_pool->GetTotalSize();
-    m_color[0] = (definition->color[0] & 0xFF) << MATERIAL_FRACTION_BITS;
-    m_color[1] = (definition->color[1] & 0xFF) << MATERIAL_FRACTION_BITS;
-    m_color[2] = (definition->color[2] & 0xFF) << MATERIAL_FRACTION_BITS;
-    m_alpha = (definition->alpha & 0xFF) << MATERIAL_FRACTION_BITS;
-    m_command = definition->command;
+    m_color[0] = (data->color[0] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_color[1] = (data->color[1] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_color[2] = (data->color[2] & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_alpha = (data->alpha & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_command = data->command;
 }
 
 EffectObject::~EffectObject() {
