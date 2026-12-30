@@ -1,23 +1,18 @@
 #ifndef GAME_ENEMYBASEAI_H
 #define GAME_ENEMYBASEAI_H
 
-/* Matching workaround: nothing in this header uses CharaColliAttack.h or GameState.h. They are here
- * for the destructor records that they bring into .bss, as Enemy.h does (Singleton.h describes the
- * records).
+/* Matching workaround: this header uses no declarations from CharaColliAttack.h. The include puts
+ * the destructor record of the attack list's node pool before the AI states in .bss, alongside the
+ * records of the enemy and sound managers from Enemy.h (see Singleton.h). In GunRobotAI.cpp six
+ * states precede Caution. Its record at 0x6C leaves room for three records before the states.
  *
- * The linker keeps all of .bss for three of the enemies' files, those whose code addresses the
- * section through its start: EggPawnAI.cpp and GunRobotAI.cpp (OnStart) and BkWingLarge.cpp (its
- * static initializer). GunRobotAI.cpp has the record of Caution's accessor, the seventh state
- * below, at 0x6C, so three records stand in front of the states'. With the objects of three
- * accessors the sections of all three files get their original sizes: the enemy manager's (0x64
- * bytes), which Enemy's destructor calls, that of the attack list's node pool (0x10) and the sound
- * manager's (0x1C, see LanguageSettings.h). The resource manager's (0x18) would fit in place of the
- * last one, but the files of five bosses have the records of the node pool and the sound manager in
- * front of their own statics, too. That this header includes the three is inferred. Revisit if
- * another header of the enemies turns out to need them. */
+ * OnStart in EggPawnAI.cpp and GunRobotAI.cpp and the static initializer in BkWingLarge.cpp use
+ * addresses relative to the start of .bss, so the linker keeps the whole section in each file.
+ * Without this include the first two files lose the pool's record and object (0xC and 0x10 bytes).
+ * In BkWingLarge.cpp the record moves behind the states. Revisit when the original source of the
+ * pool's record is known. */
 #include "Game/Enemy.h"
 #include "Game/CharaColliAttack.h"
-#include "Game/GameState.h"
 #include "Game/CountdownTimer.h"
 #include "Game/EnemyCtrlFunc.h"
 #include "Game/EnemyReferer.h"

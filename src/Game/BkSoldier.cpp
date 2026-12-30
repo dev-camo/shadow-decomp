@@ -21,9 +21,7 @@
 #include "Game/EnemyCharInfo.h"
 #include "Game/CharCommonCommand.h"
 #include "Game/ResourceOneFile.h"
-#include "Game/GameState.h"
 #include "Game/Geometry.h"
-#include "Game/EnemyManager.h"
 #include "Game/TVehicleBase.h"
 #include "Game/Vehicle.h"
 #include "Game/VehicleTask.h"
@@ -155,30 +153,6 @@ const Weapon::Kind::Id s_weaponKinds[9] = {
     Weapon::Kind::None,      Weapon::Kind::BlackSword,  Weapon::Kind::LightShot,
     Weapon::Kind::FlashShot, Weapon::Kind::BlackBarrel, Weapon::Kind::Splitter,
     Weapon::Kind::VacuumPod, Weapon::Kind::HeavyShot,   Weapon::Kind::RingShot};
-
-inline Enemy::Enemy(EnemyKind kind)
-    : EnemyParamObjBase(&lbl_805EF6E8), EnemyStatusObjBase(&lbl_805EF6EC),
-      EnemyDispObjBase(&lbl_80580F78), EnemyMoveObjBase(&lbl_805EF6F0),
-      EnemyCtrlObjBase(&lbl_80580F88), EnemySetObjBase(&lbl_805EF6F4),
-      m_charInfoId(static_cast<CharInfo::Id>(CharInfo::ID_GUN_SOLDIER + kind)), m_kind(kind),
-      m_resourceKey(static_cast<ResourceKey>(RESOURCE_GUN_SOLDIER + kind)),
-      m_creationFrame(g_gameState.clock.stageFrameCount), field_0x9C(0.0f, 0.0f, 0.0f) {
-    m_registrationId = EnemyManager::Instance()->Register(this);
-    m_charInfo = CreateEnemyCharInfo(m_charInfoId);
-    m_charInfo->SetName(GetEnemyKindName(kind));
-    m_weakCharInfo = m_charInfo;
-    m_homePosition.Clear();
-    m_homeRotation.Clear();
-    field_0x54.Clear();
-    m_destination.Clear();
-    m_desiredRotation.Clear();
-    m_rotatedForward.Clear();
-    m_alpha = 0.0f;
-    m_cameraTransparency = 1.0f;
-    m_cameraTransparencyMask = 0;
-    m_appearanceFrame = 0;
-    m_lastVoiceFrame = 0;
-}
 
 /* Node 21 is armRu, the right upper arm in SOLDIERBK.BON (callback name inferred).
  * The search cylinder tests the nearest player's position, or the soldier's own
