@@ -10,6 +10,7 @@
 #include "Game/BatteryBlackKiller.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/CommonGadgetFile.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/GadgetCommand.h"
@@ -305,7 +306,7 @@ void BatteryBlackKiller::StartDriving(const boost::weak_ptr<CharInfo> &character
     m_cameraRequest = CreateExternalCameraRequest(m_camera, 0, PJSCamera::Adjust::None, 0,
                                                   PJSCamera::Adjust::None, 0, 0);
 
-    m_effect = PlayCommonEffect(&m_position, 0x17B);
+    m_effect = PlayCommonEffect(&m_position, COMMON_EFFECT_CURSOR_BK);
 }
 
 void BatteryBlackKiller::StopDriving() {
@@ -399,7 +400,7 @@ void BatteryBlackKiller::StartCrashEffect() {
         effect.playsEffects = 1;
         effect.time = 150;
         SetEffectCrash3D_R(&effect);
-        PlayCommonEffect(&effect.position, 0xB9);
+        PlayCommonEffect(&effect.position, COMMON_EFFECT_BKBROBJ);
     }
 }
 

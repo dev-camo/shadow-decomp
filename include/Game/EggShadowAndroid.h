@@ -150,8 +150,9 @@ class EggShadowAndroid : public EnemyWalkerCommon {
     void UpdatePosition();
     /* Returns whether a homing attack hit the android this frame (name inferred). */
     bool IsHitByHomingAttack();
-    /* Start and stop effect 0x24 on m_flightEffectMatrix and effect 0x23 on m_jumpEffectMatrix,
-     * each testing whether its weak pointer has expired first (names inferred). */
+    /* Start and stop COMMON_EFFECT_JUMP_BALL_B on m_flightEffectMatrix and
+     * COMMON_EFFECT_JUMP_BALL_A on m_jumpEffectMatrix, each testing whether its weak pointer has
+     * expired first (names inferred). */
     void StopFlightEffect();
     void StartFlightEffect();
     void StopJumpEffect();
@@ -185,9 +186,9 @@ class EggShadowAndroid : public EnemyWalkerCommon {
     /* DAMAGE_NO_HOMING is set by the Falling, HomingJump, RejectHoming and Jump states' Enter and
      * cleared by their Exit. */
     /* 0x2B0 */ BitSet32 m_damageFlags;
-    /* Effect 0x23 on m_jumpEffectMatrix (StartJumpEffect, StopJumpEffect). */
+    /* COMMON_EFFECT_JUMP_BALL_A on m_jumpEffectMatrix (StartJumpEffect, StopJumpEffect). */
     /* 0x2B4 */ boost::weak_ptr<Effect::System::EffectElement> m_jumpEffect;
-    /* Effect 0x24 on m_flightEffectMatrix (StartFlightEffect, StopFlightEffect). */
+    /* COMMON_EFFECT_JUMP_BALL_B on m_flightEffectMatrix (StartFlightEffect, StopFlightEffect). */
     /* 0x2BC */ boost::weak_ptr<Effect::System::EffectElement> m_flightEffect;
     /* 0x2C4 */ Matrix34 m_jumpEffectMatrix;
     /* 0x2F4 */ Matrix34 m_flightEffectMatrix;

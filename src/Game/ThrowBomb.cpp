@@ -13,6 +13,7 @@
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CommonBomb.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectLauncher.h"
 #include "Game/MetersToUnits.h"
@@ -70,7 +71,8 @@ struct ThrowBombEffect {
     /* 0x0 */ int id;
     /* 0x4 */ int node;
 };
-static const ThrowBombEffect s_effects[3] = {{0x20D, 2000}, {0x20A, 3000}, {4, -1}};
+static const ThrowBombEffect s_effects[3] = {
+    {COMMON_EFFECT_EGG_FIRE, 2000}, {COMMON_EFFECT_EGG_BOMB, 3000}, {4, -1}};
 
 /* The parts of kind 0's model (resource 8; names inferred). */
 static const EnemyModelPartDesc s_parts[2] = {{7, -1}, {8, 2000}};

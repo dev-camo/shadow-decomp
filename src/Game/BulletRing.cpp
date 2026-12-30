@@ -6,6 +6,7 @@
 #include "Game/BulletUtility.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/MetersToUnits.h"
 #include "Game/CharaColliManager.h"
@@ -63,7 +64,8 @@ void Ring::Update(float dt) {
 }
 
 void Ring::PlayHitEffect() {
-    PlayEffect(m_motion.position, -m_motion.velocity.Normalized(), 0x126, m_owner);
+    PlayEffect(m_motion.position, -m_motion.velocity.Normalized(), COMMON_EFFECT_HIT_BKRING,
+               m_owner);
 }
 
 void Ring::StartEffect(int effectId) {
@@ -138,7 +140,7 @@ static void InitializeRingShotBullet() {}
 static void FinalizeRingShotBullet() {}
 
 static void CreateRingShotBullet(const BulletParam &params) {
-    new Ring(params, 0x123, 4.0f, MetersToUnits(40.0f));
+    new Ring(params, COMMON_EFFECT_BK_RINGSHOT, 4.0f, MetersToUnits(40.0f));
 }
 
 } // namespace Bullet

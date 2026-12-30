@@ -8,13 +8,29 @@
 
 #include "Game/CharInfo.h"
 #include "Game/BulletHit.h"
+#include "Game/CommonEffectId.h"
 #include "Game/WeaponEffect.h"
 #include "boost/weak_ptr.hpp"
 
 /* The marks of MarkKind::Gun by the kind of the surface (m_surfaceKind of the hit): only 1, 5 and 9
  * have one. */
 static const int s_gunMarks[16] = {
-    -1, 0x197, -1, -1, -1, 0x198, -1, -1, -1, 0x199, -1, -1, -1, -1, -1, -1,
+    -1,                             /* 0 */
+    COMMON_EFFECT_BULLETMARK_GUN_M, /* 1 */
+    -1,                             /* 2 */
+    -1,                             /* 3 */
+    -1,                             /* 4 */
+    COMMON_EFFECT_BULLETMARK_GUN_G, /* 5 */
+    -1,                             /* 6 */
+    -1,                             /* 7 */
+    -1,                             /* 8 */
+    COMMON_EFFECT_BULLETMARK_BK,    /* 9 */
+    -1,                             /* 10 */
+    -1,                             /* 11 */
+    -1,                             /* 12 */
+    -1,                             /* 13 */
+    -1,                             /* 14 */
+    -1,                             /* 15 */
 };
 
 namespace Weapon {
@@ -28,16 +44,16 @@ void PlayMark(MarkKind::Id kind, const BulletHit &hit) {
             effect = s_gunMarks[hit.m_surfaceKind];
             break;
         case MarkKind::Bk:
-            effect = 0x199;
+            effect = COMMON_EFFECT_BULLETMARK_BK;
             break;
         case MarkKind::GunLaser:
-            effect = 0x257;
+            effect = COMMON_EFFECT_BULLETMARK_GUNLASER;
             break;
         case MarkKind::BkSplit:
-            effect = 0x25B;
+            effect = COMMON_EFFECT_BULLETMARK_BKSPLIT;
             break;
         case MarkKind::BkRefract:
-            effect = 0x25C;
+            effect = COMMON_EFFECT_BULLETMARK_BKREFRACT;
             break;
         }
 

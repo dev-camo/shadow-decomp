@@ -4,6 +4,7 @@
 #include "Game/PlayerBehaviorLaunch.h"
 #include <cmath>
 #include "Game/AngleConversion.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
@@ -51,7 +52,8 @@ void Launch::Initialize(Type::Id, const InitializeArgs &args) {
         m_player->m_abilities.Set(PlayerAbility::UseWeapon);
         m_player->m_motion->SetMotion(PlayerMotion::STATE_LAUNCH, 0.0f);
         if (m_player->GetUserID() != -1 && !g_gameState.currentStage.isTwoPlayer) {
-            m_player->m_effect->LaunchEffectFollowingNode(PlayerMotion::NODE_PLAYER, 0x5C);
+            m_player->m_effect->LaunchEffectFollowingNode(PlayerMotion::NODE_PLAYER,
+                                                          COMMON_EFFECT_BLUR);
         }
     }
 }

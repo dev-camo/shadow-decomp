@@ -54,9 +54,12 @@ class GoalRing : public Gadget {
      * the model entry (inferred). */
     /* 0x30 */ s32 m_shownColor;
     /* 0x34 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x3C */ boost::shared_ptr<GadgetModelInfo> m_model;              /* GOALRING.BIN */
-    /* 0x44 */ s32 m_color;                                             /* the parameter "color" */
-    /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect; /* the common effect 0x8E */
+    /* The model of GOALRING.BIN. */
+    /* 0x3C */ boost::shared_ptr<GadgetModelInfo> m_model;
+    /* The parameter "color". */
+    /* 0x44 */ s32 m_color;
+    /* COMMON_EFFECT_TWINKLE_B */
+    /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x50 */ boost::weak_ptr<Effect::System::EffectElement> m_colorEffect;
     /* 0x58 */ AudioLoopHandle m_sound; /* SE_SY13_GOALRING */
 };

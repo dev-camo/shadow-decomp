@@ -74,8 +74,8 @@ class BatteryBlackKiller : public TVehicleBase {
      * one), runs the update of m_state and calls UpdateModel. */
     virtual void Update(float dt);
     /* After TVehicleBase's: creates m_camera with OnCameraUpdate as its callback, requests the
-     * camera (PJSCamera::CreateExternalCameraRequest) and creates m_effect (effect 0x17B at
-     * m_position). */
+     * camera (PJSCamera::CreateExternalCameraRequest) and creates m_effect (COMMON_EFFECT_CURSOR_BK
+     * at m_position). */
     virtual void StartDriving(const boost::weak_ptr<CharInfo> &character);
     /* After TVehicleBase's: clears ELEMENT_ACTIVE of m_effect and releases it when it has not
      * expired, releases the camera request and releases m_camera. The destructor runs the same
@@ -124,8 +124,8 @@ class BatteryBlackKiller : public TVehicleBase {
     /* The update of STATE_EXPLODING (name inferred; dt is not used). */
     void Explode(float dt);
     /* When BATTERYBK_CRSH.DFF is loaded (not null), starts the crash effect with it
-     * (SetEffectCrash3D_R), raised by 10, and creates effect 0xB9 at the effect's position (name
-     * inferred). */
+     * (SetEffectCrash3D_R), raised by 10, and creates COMMON_EFFECT_BKBROBJ at the effect's
+     * position (name inferred). */
     void StartCrashEffect();
     /* Passes a new Player::StartJumpCommand (null when the allocation fails) to the ReceiveCommand
      * of the character info at 0x80 when that still exists. Its direction is the vector (0, 1, 1)
@@ -157,7 +157,7 @@ class BatteryBlackKiller : public TVehicleBase {
     /* 0x1D0 */ RwFrame *m_cameraFrame;
     /* 0x1D4 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> m_camera;
     /* 0x1DC */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_cameraRequest;
-    /* The effect 0x17B that StartDriving creates; UpdateAimEffect moves it. */
+    /* The COMMON_EFFECT_CURSOR_BK that StartDriving creates; UpdateAimEffect moves it. */
     /* 0x1E4 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
 
     static const char *s_name;

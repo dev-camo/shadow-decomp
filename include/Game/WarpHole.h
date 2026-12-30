@@ -111,7 +111,7 @@ struct PartnerSearch {
 CHECK_SIZEOF(WarpHole::PartnerSearch, 0x24);
 
 /* WarpHole::SetWarpHole (class name from RTTI; the gadget's descriptor is "WARP_HOLE"): a warp hole
- * with effect 0xE1 and a sphere probe of radius 20 (in a GadgetCharCollision) at the owner's
+ * with COMMON_EFFECT_WARP and a sphere probe of radius 20 (in a GadgetCharCollision) at the owner's
  * position. On a UseCommand in STATE_ACTIVE, when its user still exists, it looks for another owner
  * of kind 0x1F with the same com id and, when it finds one and the user's character info casts
  * (dynamic_cast) to Player::Player, creates a ManagerTask that moves the user to that owner's
@@ -154,7 +154,7 @@ class SetWarpHole : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;  /* of the sphere probe */
-    /* 0x40 */ boost::weak_ptr<Effect::System::EffectElement> m_effect; /* effect 0xE1 */
+    /* 0x40 */ boost::weak_ptr<Effect::System::EffectElement> m_effect; /* COMMON_EFFECT_WARP */
     /* 0x48 */ State m_state;
     /* 0x4C */ Vector3 field_0x4C; /* ReadOwner passes it to Vector3::Clear; not read here */
     /* 0x58 */ boost::weak_ptr<CharInfo> field_0x58; /* constructed and destroyed only */

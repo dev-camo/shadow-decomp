@@ -3,6 +3,7 @@
  * first). */
 #include "Game/PlayerBehaviorDead.h"
 #include "Game/CharCommand.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/Player.h"
 #include "Game/PlayerCharaColli.h"
@@ -55,10 +56,10 @@ void Dead::Initialize(Type::Id, const InitializeArgs &) {
         int effectId = -1;
         switch (g_gameState.currentStage.stageNumber) {
         case 500:
-            effectId = 0x272;
+            effectId = COMMON_EFFECT_USER_MAT1_0500;
             break;
         case 603:
-            effectId = 0x276;
+            effectId = COMMON_EFFECT_USER_MAT1_0603;
             break;
         }
         if (effectId > 0) {

@@ -100,9 +100,9 @@ class AirSaucer : public TVehicleBase {
     /* Ramming damage is speed / 100 capped at 2, scaled by the approach angle when the
      * hit normal is available, then rounded down. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Damage of at least 1 triggers effect 0x17 even during the two-second cooldown. Outside it,
-     * deduct the integer part and play the crash sound. The driver gets a lighter vibration for
-     * hits above 0.3 and below 1. */
+    /* Damage of at least 1 triggers COMMON_EFFECT_VEHICLE_HIT even during the two-second cooldown.
+     * Outside it, deduct the integer part and play the crash sound. The driver gets a lighter
+     * vibration for hits above 0.3 and below 1. */
     void ApplyDamage(float damage, const Vector3 *position, const Vector3 *direction);
     /* Create the attack object of the vehicle's sweep with OnHitBefore and OnHitAfter. */
     void CreateSweepAttack();

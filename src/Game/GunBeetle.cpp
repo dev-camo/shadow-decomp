@@ -2,6 +2,7 @@
  * filename unknown. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/GunBeetle.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EnemyRender.h"
 #include "Game/EnemyEffect.h"
 #include "Game/EnemyWeapon.h"
@@ -246,8 +247,8 @@ void GunBeetleBase::SetupDisplay() {
 }
 
 /* Aims and runs the weapon, keeps the flying sound playing and, for ACTION_SPARK, alternates
- * between waiting SparkWait seconds and discharging (effect 0x7E at frame 1000, SE_EN058_KUMISPARK)
- * for SparkDischarge seconds. */
+ * between waiting SparkWait seconds and discharging (COMMON_EFFECT_GUN_THUNDER at frame 1000,
+ * SE_EN058_KUMISPARK) for SparkDischarge seconds. */
 void GunBeetleBase::UpdateDisplay(float dt) {
     EnemyDispCommon::UpdateDisplay(dt);
     if (m_weapon != 0) {
@@ -272,7 +273,7 @@ void GunBeetleBase::UpdateDisplay(float dt) {
             m_sparkTimer = m_setData.sparkDischarge;
             m_enemy->m_status->SetAttackStrength(ATTACK_LEVEL_4);
             Matrix34 *frame = GetNodeMatrix(1000);
-            m_effect = LaunchEnemyEffectFollowingMatrix(frame, 0x7E);
+            m_effect = LaunchEnemyEffectFollowingMatrix(frame, COMMON_EFFECT_GUN_THUNDER);
             if (boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock()) {
                 effect->ClearFlags(Effect::System::ELEMENT_PAUSED);
             }

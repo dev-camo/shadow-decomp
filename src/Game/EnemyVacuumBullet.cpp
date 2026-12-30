@@ -4,6 +4,7 @@
  * method and member names are inferred. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
 #include "Game/EnemyVacuumBullet.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectLauncher.h"
 #include "Game/EnemyVacuumObject.h"
 #include "Game/MetersToUnits.h"
@@ -32,7 +33,7 @@ class TEnemyVacuumBullet : public ThrowObject {
      * dt * g_vacuumSpinRate to m_rotation.z, each wrapped by NormalizeAngle, and places and
      * updates the model. The model is not tested for null. */
     virtual void Update(float dt);
-    /* Starts effect 0x2D4 at the position. */
+    /* Starts COMMON_EFFECT_ENE_BULLET_C at the position. */
     virtual void OnHit();
 
   private:
@@ -51,7 +52,7 @@ TEnemyVacuumBullet::TEnemyVacuumBullet(const boost::weak_ptr<CharInfo> &owner,
       m_model(model) {
     m_name = "EnemyVacuumBullet";
     m_rotation = *angles;
-    StartEffect(0x254);
+    StartEffect(COMMON_EFFECT_ENE_BULLET_B);
 }
 
 TEnemyVacuumBullet::~TEnemyVacuumBullet() {}
@@ -77,7 +78,8 @@ void TEnemyVacuumBullet::Update(float dt) {
 }
 
 void TEnemyVacuumBullet::OnHit() {
-    LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, GetPosition(), &g_zeroVector, 0x2D4, 0);
+    LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, GetPosition(), &g_zeroVector,
+                            COMMON_EFFECT_ENE_BULLET_C, 0);
 }
 
 void CreateEnemyVacuumBullet(const boost::weak_ptr<CharInfo> &owner,

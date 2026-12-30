@@ -13,6 +13,7 @@
 #include "Game/BulletMark.h"
 #include "Game/BulletUtility.h"
 #include "Game/CharaColliAttack.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/LaserReflectEventArgs.h"
 #include "Game/MetersToUnits.h"
@@ -125,16 +126,16 @@ const float s_reflectorSpeed = MetersToUnits(100.0f);
 const float s_omochaoGunSpeed = MetersToUnits(30.0f);
 
 const LaserParams s_laserParams[LaserKind::Count] = {
-    {3.0f, s_laserRifleSpeed, MetersToUnits(30.0f), 0, 0x19F, 0x1A3,
-     Weapon::Bullet::MarkKind::GunLaser},
-    {4.0f, s_splitterSpeed, MetersToUnits(40.0f), 0, 0x1AB, 0x1AC,
-     Weapon::Bullet::MarkKind::BkSplit},
-    {5.0f, s_reflectorSpeed, MetersToUnits(80.0f), 2, 0x1A1, 0x1A4,
-     Weapon::Bullet::MarkKind::BkRefract},
-    {6.0f, s_omochaoGunSpeed, MetersToUnits(80.0f), 10, 0x1F4, 0x201,
-     Weapon::Bullet::MarkKind::None},
-    {10.0f, s_omochaoGunSpeed, MetersToUnits(80.0f), 10, 0x1F4, 0x301,
-     Weapon::Bullet::MarkKind::None},
+    {3.0f, s_laserRifleSpeed, MetersToUnits(30.0f), 0, COMMON_EFFECT_GUN_BULLET_LASER,
+     COMMON_EFFECT_GUN_HIT_LASER, Weapon::Bullet::MarkKind::GunLaser},
+    {4.0f, s_splitterSpeed, MetersToUnits(40.0f), 0, COMMON_EFFECT_BK_BL_SPLITTER,
+     COMMON_EFFECT_BK_HIT_SPLITTER, Weapon::Bullet::MarkKind::BkSplit},
+    {5.0f, s_reflectorSpeed, MetersToUnits(80.0f), 2, COMMON_EFFECT_BK_BL_REFRACTOR,
+     COMMON_EFFECT_BK_HIT_REFRACTOR, Weapon::Bullet::MarkKind::BkRefract},
+    {6.0f, s_omochaoGunSpeed, MetersToUnits(80.0f), 10, COMMON_EFFECT_SPCL_BL_CHAO,
+     COMMON_EFFECT_SPCL_HIT_CHAO, Weapon::Bullet::MarkKind::None},
+    {10.0f, s_omochaoGunSpeed, MetersToUnits(80.0f), 10, COMMON_EFFECT_SPCL_BL_CHAO,
+     COMMON_EFFECT_SPCL_HIT_CHAO_LV2, Weapon::Bullet::MarkKind::None},
 };
 
 } // namespace

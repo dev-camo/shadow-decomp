@@ -7,6 +7,7 @@
  * boost::function objects built with boost::bind(&EggLastMech::method, this, _1); their manager,
  * invoker and copy functions come from the boost headers. */
 #include "Game/EggLastMech.h"
+#include "Game/CommonEffectId.h"
 #include "Game/MaterialBlink.h"
 #include "Game/EggLastMechAIState.h"
 #include "Game/EggLastMechCamera.h"
@@ -377,9 +378,9 @@ void EggLastMech::OnHitAfter(AttackCallbackParam &param) {}
  * when param.m_defenderRange is not null and its id is kTargetFrame, sets it to
  * ATTACK_RESULT_DAMAGED too and passes SE_ZF054_DAMAGE1. Then, when that is the result (also when
  * it is only left from the mech's own attack on the same object, see
- * AttackCallbackParam::m_result), it takes the damage (ApplyDamage) and passes 0x225, param.m_point
- * and the angles of param.field_0x40 (GetAngleXY) to LaunchEffectAtDirection; every other attack is
- * blocked. m_effectController is used without a test. */
+ * AttackCallbackParam::m_result), it takes the damage (ApplyDamage) and passes COMMON_EFFECT_HIT_C,
+ * param.m_point and the angles of param.field_0x40 (GetAngleXY) to LaunchEffectAtDirection; every
+ * other attack is blocked. m_effectController is used without a test. */
 void EggLastMech::OnDamage(AttackCallbackParam &param) {
     /* Read before the call: the original loads param.m_defenderRange before Vector3::Scale. */
     SonicteamUSA::System::Range::RangeBase *part = param.m_defenderRange;
@@ -402,7 +403,7 @@ void EggLastMech::OnDamage(AttackCallbackParam &param) {
         ApplyDamage(param);
         Vector3 angles(g_zeroVector);
         GetAngleXY(param.field_0x40, &angles.x, &angles.y);
-        LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, param.m_point, &angles, 0x225,
+        LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, param.m_point, &angles, COMMON_EFFECT_HIT_C,
                                 &GetFrameTime()->scale);
     } else {
         param.m_result = ATTACK_RESULT_BLOCKED;

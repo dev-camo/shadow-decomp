@@ -6,6 +6,7 @@
 #include "Game/BossCtrlUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
+#include "Game/CommonEffectId.h"
 #include "Game/DevilDoomCtrlUnit.h"
 #include "Game/DevilDoomVarParam.h"
 #include "Game/EffectElement.h"
@@ -638,8 +639,8 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
         }
 
         if (s_kinds[m_link.m_kind].m_category == 0) {
-            LaunchEffectAtRotation(EFFECT_LAUNCHER_COMMON, &m_position, &m_rotation, 0xA9,
-                                   &g_gameState.frameTime.character.scale);
+            LaunchEffectAtRotation(EFFECT_LAUNCHER_COMMON, &m_position, &m_rotation,
+                                   COMMON_EFFECT_OBJ_CRASH, &g_gameState.frameTime.character.scale);
             AudioManager::Instance()->Play(SE_ZH061_BALLOON, &m_position, 0, SE_OPTION_POSITION);
         } else if (s_kinds[m_link.m_kind].m_breakEffect != -1) {
             boost::weak_ptr<EffectElement> effectWeak(

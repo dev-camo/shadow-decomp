@@ -4,6 +4,7 @@
  * (deferred inlining emits functions last-defined first). */
 #include <cstdio>
 #include "Game/GadgetTypeInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
@@ -113,8 +114,8 @@ void SubMachineGun::PlayShotEffects() {
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(SE_WV09_MACHINEGUN, &position, 0, SE_OPTION_POSITION, 0, 0);
-    PlayEffect(m_model->GetFrameMatrix(0), 0x14C, m_owner);
-    PlayEffect(m_model->GetFrameMatrix(1), 0xD1, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(0), COMMON_EFFECT_GUN_GUN01, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(1), COMMON_EFFECT_GUN_CARTRIDGE_A, m_owner);
 }
 
 WeaponBase *SubMachineGun::Create(const boost::weak_ptr<CharInfo> &owner) {

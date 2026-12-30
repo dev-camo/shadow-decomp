@@ -4,6 +4,7 @@
  * (deferred inlining emits functions last-defined first). */
 #include <cstdio>
 #include "Game/GadgetTypeInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
@@ -67,8 +68,8 @@ void EggBazooka::PlayShotEffects() {
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(SE_WV21_BAZOOKA, &position, 0, SE_OPTION_POSITION, 0, 0);
-    PlayEffect(m_model->GetFrameMatrix(0), 0xF7, m_owner);
-    PlayEffect(m_model->GetFrameMatrix(1), 0xFD, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(0), COMMON_EFFECT_GUN_BAZOOKA, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(1), COMMON_EFFECT_GUN_BAZOOKA_E, m_owner);
 }
 
 void EggBazooka::Initialize() {

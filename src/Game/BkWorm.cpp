@@ -1,6 +1,7 @@
 /* BkWorm, the BK_WORM enemy (class names from RTTI); original filename unknown. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/BkWorm.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EnemyRender.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharaColliAttack.h"
@@ -80,8 +81,8 @@ const EnemyModelPartDesc s_wormModels[3] = {
 const int s_wormBoneIndices[3] = {6, 7, 8};
 
 /* All three hole effects pass this upward vector to LaunchAtDirection. The angle conversion sets
- * its length. Events 5 and 10 use "WormHole_0601" (0x293) on stage 601 and "WormHole" (0x85)
- * elsewhere. */
+ * its length. Events 5 and 10 use COMMON_EFFECT_WORM_HOLE_0601 on stage 601 and
+ * COMMON_EFFECT_WORM_HOLE elsewhere. */
 static Vector3 s_holeDirection(0.0f, ToRadians(90.0f), 0.0f);
 
 BkWormBase::BkWormBase() : EnemyWalkerCommon(ENEMY_BK_WORM) {
@@ -173,7 +174,7 @@ void BkWormBase::UpdateDisplay(float dt) {
         }
     } else if (m_breathEffect.expired()) {
         Matrix34 *frame = GetNodeMatrix(0xBBF);
-        m_breathEffect = LaunchEnemyEffectFollowingMatrix(frame, 0x6D);
+        m_breathEffect = LaunchEnemyEffectFollowingMatrix(frame, COMMON_EFFECT_WORM_BREATH);
     }
 }
 
@@ -192,7 +193,7 @@ void BkWormBase::PlayDeathEffect() {
                                        SE_OPTION_POSITION);
         AudioManager::Instance()->Play(SE_EN043_BKWORMVOICE3, &m_enemy->GetPosition(), 0,
                                        SE_OPTION_POSITION);
-        LaunchEnemyEffectAtMatrix(frame, 0x6E); // Worm_Dead
+        LaunchEnemyEffectAtMatrix(frame, COMMON_EFFECT_WORM_DEAD);
     }
 }
 
@@ -207,9 +208,11 @@ bool BkWormBase::OnDisplayEvent(EnemyDisplayEvent *event) {
         Vibration::StartWithPos(8, &GetPosition(), Vibration::PAD_ALL);
         PlaySound(SE_EN035_BKWORMAPPEAR);
         if (g_gameState.currentStage.stageNumber == 601) {
-            LaunchEnemyEffectAtDirection(m_enemy->GetPosition(), &s_holeDirection, 0x293);
+            LaunchEnemyEffectAtDirection(m_enemy->GetPosition(), &s_holeDirection,
+                                         COMMON_EFFECT_WORM_HOLE_0601);
         } else {
-            LaunchEnemyEffectAtDirection(m_enemy->GetPosition(), &s_holeDirection, 0x85);
+            LaunchEnemyEffectAtDirection(m_enemy->GetPosition(), &s_holeDirection,
+                                         COMMON_EFFECT_WORM_HOLE);
         }
         break;
     case EnemyDisplayEvent::BK_WORM_CHARGE:
@@ -230,9 +233,11 @@ bool BkWormBase::OnDisplayEvent(EnemyDisplayEvent *event) {
         AudioManager::Instance()->Play(SE_EN035_BKWORMAPPEAR, &m_enemy->GetDestination(), 0,
                                        SE_OPTION_POSITION);
         if (g_gameState.currentStage.stageNumber == 601) {
-            LaunchEnemyEffectAtDirection(m_enemy->GetDestination(), &s_holeDirection, 0x293);
+            LaunchEnemyEffectAtDirection(m_enemy->GetDestination(), &s_holeDirection,
+                                         COMMON_EFFECT_WORM_HOLE_0601);
         } else {
-            LaunchEnemyEffectAtDirection(m_enemy->GetDestination(), &s_holeDirection, 0x85);
+            LaunchEnemyEffectAtDirection(m_enemy->GetDestination(), &s_holeDirection,
+                                         COMMON_EFFECT_WORM_HOLE);
         }
         break;
     }
@@ -241,7 +246,8 @@ bool BkWormBase::OnDisplayEvent(EnemyDisplayEvent *event) {
 
 void BkWormBase::PlayHoleEffect(const Vector3 &position, Hole hole) {
     StopHoleEffect(hole);
-    m_holeEffects[hole] = LaunchEnemyEffectAtDirection(position, &s_holeDirection, 0x83);
+    m_holeEffects[hole] =
+        LaunchEnemyEffectAtDirection(position, &s_holeDirection, COMMON_EFFECT_WORMHOLE);
 }
 
 void BkWormBase::StopHoleEffect(Hole hole) {

@@ -98,7 +98,7 @@ class ScatteringRing : public Task {
     /* In order, within one update:
      * - Once FLAG_COLLECTABLE is set: when the probe exists and has hits (a list whose count at 0x4
      *   is > 0) and IsTouched returns true, tries to play SE_SY11_GETRING (AudioManager::PlayRing),
-     *   plays the common effect 0x8A at the position (PlayCommonEffect; the returned weak pointer
+     *   plays COMMON_EFFECT_RING_GET at the position (PlayCommonEffect; the returned weak pointer
      *   is discarded), finishes the task and returns.
      * - Toggles FLAG_HIDDEN when FLAG_BLINKING is set; otherwise sets FLAG_BLINKING when
      *   m_param.time, before this update's subtraction, is <= 1.5 (a NaN time is not).

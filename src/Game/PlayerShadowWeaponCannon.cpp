@@ -1,5 +1,6 @@
 #include "Game/PlayerShadowWeapon.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
@@ -112,18 +113,17 @@ void ControlCannon::Update(float dt) {
     }
 }
 
-/* Creates the aiming effect (0x17B for the black and the big barrel, 0x177 otherwise) without an
- * owner and hides it. */
+/* Creates the aiming effect of the weapon without an owner and hides it. */
 void ControlCannon::CreateAimEffect() {
     if (m_aimEffect.expired()) {
         int id;
         switch (m_weapon->GetKind()) {
         case Weapon::Kind::BlackBarrel:
         case Weapon::Kind::BigBarrel:
-            id = 0x17B;
+            id = COMMON_EFFECT_CURSOR_BK;
             break;
         default:
-            id = 0x177;
+            id = COMMON_EFFECT_CURSOR_GUN_2;
             break;
         }
         m_aimEffect = Weapon::CreateEffect(id, boost::weak_ptr<CharInfo>(g_noCharInfo));

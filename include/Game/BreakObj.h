@@ -83,7 +83,7 @@ class BreakObj : public Gadget {
      * returns for the file the entry names (not checked) into pieces at the character info's place,
      * with a speed of 1.3 (SetEffectCrash3D_R). When that file name is BRKOBJGUNCRSH.DFF it then
      * passes SE_CN28_BREAKGUN and the character info's position to AudioManager::Play; for any
-     * other name SE_CN29_BREAKBK, and then it plays the common effect 0xB9 at the character info's
+     * other name SE_CN29_BREAKBK, and then it plays COMMON_EFFECT_BKBROBJ at the character info's
      * position raised by 10 on the y axis (PlayCommonEffect; the returned weak pointer is
      * discarded) (name inferred). */
     void StartBreakEffect();

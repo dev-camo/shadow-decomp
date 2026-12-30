@@ -6,6 +6,7 @@
  * boost::bind(&Body::member, this, _1); their manager, invoker and copy functions come from the
  * boost headers. */
 #include "Game/DiablonPartsBody.h"
+#include "Game/CommonEffectId.h"
 #include "Game/DiablonExecuter.h"
 #include "Game/AngleConversion.h"
 #include "Game/DiablonBehaviorBase.h"
@@ -140,11 +141,11 @@ void Body::Update(float dt) {
     }
 }
 
-/* Plays the motion of most action kinds; TYPE_DEFEAT_START requests effect 0x228 and
- * SE_ZE066_DAMAGE3 instead. The casts trust m_type: TYPE_MOVE must be an ActionMove and
- * TYPE_DAMAGE an ActionDamage (unchecked). m_diablon, its m_params and m_controller must be live,
- * and TYPE_DAMAGE and TYPE_DEFEAT_START read the scale of the diablon's m_frameTime, which must
- * point at live storage. */
+/* Plays the motion of most action kinds; TYPE_DEFEAT_START requests COMMON_EFFECT_BOSS_END and
+ * SE_ZE066_DAMAGE3 instead. The casts trust m_type: TYPE_MOVE must be an ActionMove and TYPE_DAMAGE
+ * an ActionDamage (unchecked). m_diablon, its m_params and m_controller must be live, and
+ * TYPE_DAMAGE and TYPE_DEFEAT_START read the scale of the diablon's m_frameTime, which must point
+ * at live storage. */
 void Body::OnAction(const Action &action) {
     /* 0 while Diablon::FLAG_TO_UNDER is set and 1 while it is clear: selects one motion of each
      * pair below. */
@@ -221,8 +222,9 @@ void Body::OnAction(const Action &action) {
                             1.0f);
         break;
     case Action::TYPE_DEFEAT_START:
-        m_defeatEffect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, GetFrameMatrix(8),
-                                                     0x228, &m_diablon->GetFrameTime()->scale);
+        m_defeatEffect =
+            LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, GetFrameMatrix(8),
+                                        COMMON_EFFECT_BOSS_END, &m_diablon->GetFrameTime()->scale);
         AudioManager::Instance()->Play(SE_ZE066_DAMAGE3, &m_diablon->m_position, 0,
                                        SE_OPTION_POSITION);
         break;
@@ -402,8 +404,8 @@ void Body::OnDamage(AttackCallbackParam &param) {
         m_diablon->m_executer->SendAction(ActionDamage(static_cast<s32>(param.m_damage)));
     }
     param.m_result = ATTACK_RESULT_DAMAGED;
-    LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, param.m_point, &param.m_normal, 0x225,
-                            &m_diablon->GetFrameTime()->scale);
+    LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, param.m_point, &param.m_normal,
+                            COMMON_EFFECT_HIT_C, &m_diablon->GetFrameTime()->scale);
     if (!param.m_attacker.expired()) {
         boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
         boost::shared_ptr<CharInfo> owner = attack->m_owner.lock();

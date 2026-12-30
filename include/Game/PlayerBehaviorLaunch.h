@@ -42,8 +42,8 @@ class Launch : public Behavior {
     /* Always true. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Plays STATE_SPIN and starts the attack KIND_JUMP, or plays STATE_LAUNCH when the player does
-     * not attack (both with blend 0.0f). In the second case the player of a user gets effect 0x5C,
-     * except in a stage for two. */
+     * not attack (both with blend 0.0f). In the second case the player of a user gets
+     * COMMON_EFFECT_BLUR, except in a stage for two. */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* After an attack the ability Attack stays set, and HomingAttack as well when Fall is next. */
     virtual void Finalize(Type::Id nextId);

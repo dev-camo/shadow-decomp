@@ -7,6 +7,7 @@
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/ColorARGB.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/LockonTarget.h"
 #include "Game/MetersToUnits.h"
@@ -55,13 +56,20 @@ struct HomingParams {
 CHECK_SIZEOF(HomingParams, 0x1C);
 
 static const HomingParams s_homingParams[Weapon::Bullet::HomingKind::Count] = {
-    {RESOURCE_WEAPON, 0x2E, EFFECT_LAUNCHER_COMMON, 0x1F0, 8.0f, SE_WV31_EXPLOSION05, 1},
-    {RESOURCE_WEAPON, 0x2F, EFFECT_LAUNCHER_COMMON, 0x1F0, 8.0f, SE_WV31_EXPLOSION05, 1},
-    {RESOURCE_WEAPON, -1, EFFECT_LAUNCHER_COMMON, 0x1C8, 8.0f, SE_WV34_EXPLOSION05, 0},
-    {RESOURCE_WEAPON, -1, EFFECT_LAUNCHER_COMMON, 0x1CC, 16.0f, SE_WV35_EXPLOSION06, 0},
-    {RESOURCE_WEAPON, -1, EFFECT_LAUNCHER_COMMON, 0x1C8, 4.0f, SE_WV34_EXPLOSION05, 0},
-    {RESOURCE_EGG_SHADOW_ANDROID, 0x4, EFFECT_LAUNCHER_COMMON, 0x10D, 4.0f, SE_WV31_EXPLOSION05, 1},
-    {RESOURCE_GUN_BIGFOOT, 0x6, EFFECT_LAUNCHER_COMMON, 0x1F0, 4.0f, SE_WV34_EXPLOSION05, 1},
+    {RESOURCE_WEAPON, 0x2E, EFFECT_LAUNCHER_COMMON, COMMON_EFFECT_GUN_ROCKET_FIRE, 8.0f,
+     SE_WV31_EXPLOSION05, 1},
+    {RESOURCE_WEAPON, 0x2F, EFFECT_LAUNCHER_COMMON, COMMON_EFFECT_GUN_ROCKET_FIRE, 8.0f,
+     SE_WV31_EXPLOSION05, 1},
+    {RESOURCE_WEAPON, -1, EFFECT_LAUNCHER_COMMON, COMMON_EFFECT_BK_BL_WSHOOTER_S, 8.0f,
+     SE_WV34_EXPLOSION05, 0},
+    {RESOURCE_WEAPON, -1, EFFECT_LAUNCHER_COMMON, COMMON_EFFECT_BK_BL_WSHOOTER_L, 16.0f,
+     SE_WV35_EXPLOSION06, 0},
+    {RESOURCE_WEAPON, -1, EFFECT_LAUNCHER_COMMON, COMMON_EFFECT_BK_BL_WSHOOTER_S, 4.0f,
+     SE_WV34_EXPLOSION05, 0},
+    {RESOURCE_EGG_SHADOW_ANDROID, 0x4, EFFECT_LAUNCHER_COMMON, COMMON_EFFECT_GUN_BAZOOKA_SMOKE,
+     4.0f, SE_WV31_EXPLOSION05, 1},
+    {RESOURCE_GUN_BIGFOOT, 0x6, EFFECT_LAUNCHER_COMMON, COMMON_EFFECT_GUN_ROCKET_FIRE, 4.0f,
+     SE_WV34_EXPLOSION05, 1},
     {-1, -1, EFFECT_LAUNCHER_BOSS, 0, 4.0f, SE_WV31_EXPLOSION05, 1},
 };
 
@@ -285,7 +293,7 @@ void Homing::Update(float dt) {
 }
 
 void Homing::OnHit(const BulletHit &hit) {
-    PlayEffect(hit.m_position, hit.m_normal, 0xED, m_owner);
+    PlayEffect(hit.m_position, hit.m_normal, COMMON_EFFECT_HIT_MISSILE, m_owner);
     int soundId = s_homingParams[m_kind].hitSoundId;
     if (soundId >= 0) {
         AudioManager::Instance()->Play(static_cast<u16>(soundId), &hit.m_position, 0,

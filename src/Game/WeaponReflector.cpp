@@ -2,6 +2,7 @@
  * and unnamed namespace come from the RTTI name "@unnamed@WeaponReflector_cpp@::Reflector".
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/GadgetTypeInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
@@ -113,7 +114,7 @@ void Reflector::PlayShotEffects() {
     Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
     AudioManager::Instance()->Play(SE_WV42_LASEREFLACTER, &position, 0, SE_OPTION_POSITION, 0, 0);
-    Weapon::PlayEffect(m_model->GetFrameMatrix(0), 0x1A2, m_owner);
+    Weapon::PlayEffect(m_model->GetFrameMatrix(0), COMMON_EFFECT_BK_SHOT_REFRACTOR, m_owner);
 }
 
 void Reflector::Initialize() {

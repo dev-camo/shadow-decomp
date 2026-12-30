@@ -1,6 +1,7 @@
 /* Player::Shadow::Electric: the task that keeps Shadow's electric effect on the player while
  * Player::Effect requests it (file name from the class name; the original file name is unknown). */
 #include "Game/PlayerShadowElectric.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/MinMax.h"
 #include "Game/PlayerBase.h"
@@ -35,8 +36,8 @@ class Electric::Impl {
     /* Lowers the intensity and returns false once the effect has expired and the intensity is at
      * or below 0. */
     bool FadeOut(float dt);
-    /* Clears the old effect's ELEMENT_ACTIVE flag and creates effect 0x1D6 through the player's
-     * effect task (0x23C). */
+    /* Clears the old effect's ELEMENT_ACTIVE flag and creates COMMON_EFFECT_ECHARABALL through the
+     * player's effect task. */
     void StartEffect();
     /* Requests the effect to stop when it still exists. */
     void StopEffect();
@@ -101,7 +102,7 @@ void Electric::Impl::StartEffect() {
     if (!m_effect.expired()) {
         m_effect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
     }
-    m_effect = m_player->m_effect->LaunchEffect(0x1D6);
+    m_effect = m_player->m_effect->LaunchEffect(COMMON_EFFECT_ECHARABALL);
 }
 
 void Electric::Impl::StopEffect() {

@@ -16,19 +16,19 @@
 namespace PoisonGas {
 
 /* PoisonGas::PoisonGas (class name from RTTI; the gadget's descriptor is "POISON_GAS"): a gas cloud
- * without a model. It starts effect 0x8B at the owner's position and keeps a sphere probe of radius
- * 10 there with a GadgetCharCollision, and a Target. The constructor also asks CreateAttack for an
- * attack object on the probe; only when the returned weak pointer locks does it switch its attack
- * off (m_attackEnabled), open it to attacks (m_damageEnabled) and install OnDamage as its damage
- * callback. Each update first updates m_charCollision, whose collision callback (OnCollision) can
- * move the gadget to STATE_OFF, and then acts on the state: STATE_START becomes STATE_WAITING; in
- * STATE_OFF it starts effect 0x29F at its position and finishes. A waiting gadget also moves to
- * STATE_OFF on a VacuumCommand (OnCommand) or a Chaos Blast (OnDamage). Behaviour inferred; method
- * names marked "(name inferred)" are not original. */
+ * without a model. It starts COMMON_EFFECT_BKGAS at the owner's position and keeps a sphere probe
+ * of radius 10 there with a GadgetCharCollision, and a Target. The constructor also asks
+ * CreateAttack for an attack object on the probe; only when the returned weak pointer locks does it
+ * switch its attack off (m_attackEnabled), open it to attacks (m_damageEnabled) and install
+ * OnDamage as its damage callback. Each update first updates m_charCollision, whose collision
+ * callback (OnCollision) can move the gadget to STATE_OFF, and then acts on the state: STATE_START
+ * becomes STATE_WAITING; in STATE_OFF it starts COMMON_EFFECT_BKGAS_OFF at its position and
+ * finishes. A waiting gadget also moves to STATE_OFF on a VacuumCommand (OnCommand) or a Chaos
+ * Blast (OnDamage). Behaviour inferred; method names marked "(name inferred)" are not original. */
 class PoisonGas : public Gadget {
   public:
-    /* The values of m_state (names inferred: effect 0x8B is called "BKGas" in COMMONEFFECT.EFD and
-     * effect 0x29F "BKGas_off"). */
+    /* The values of m_state (names inferred from the effects COMMON_EFFECT_BKGAS and
+     * COMMON_EFFECT_BKGAS_OFF). */
     enum State {
         STATE_START = 0, /* after construction or a reset, until the next update */
         STATE_WAITING = 1,
@@ -72,7 +72,7 @@ class PoisonGas : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the sphere probe */
     /* 0x40 */ boost::shared_ptr<Target> m_target;
-    /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect; /* effect 0x8B */
+    /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect; /* COMMON_EFFECT_BKGAS */
     /* 0x50 */ State m_state;
     /* The parameters "scale X", "scale Y" and "scale Z"; nothing in this file reads them. */
     /* 0x54 */ Vector3 m_scale;

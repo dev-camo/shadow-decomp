@@ -39,8 +39,8 @@ enum Id {
     LightShot,
     GunBattery,
     BKBattery,
-    /* Nothing passes it. Its effect is called BK_HitB in the game's data (COMMONEFFECT.EFD), and
-     * the HeavyShot's effect in flight BK_bulletB. */
+    /* Nothing passes it. Its effect is COMMON_EFFECT_BK_HIT_B, and the HeavyShot in flight has
+     * COMMON_EFFECT_BK_BULLET_B. */
     HeavyShot,
     Katana01,
     Katana02,

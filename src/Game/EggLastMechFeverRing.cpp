@@ -10,6 +10,7 @@
 #include "Game/EggLastMechFeverRing.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/CommonGadgetFile.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/GadgetCallback.h"
@@ -93,7 +94,7 @@ void EggLastMechFeverRing::Update(float dt) {
 
             if (IsTouched(args)) {
                 AudioManager::Instance()->PlayRing();
-                PlayCommonEffect(&m_param.position, 0x8A);
+                PlayCommonEffect(&m_param.position, COMMON_EFFECT_RING_GET);
                 Finish();
                 return;
             }

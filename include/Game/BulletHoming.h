@@ -80,7 +80,7 @@ class Homing : public BulletBase {
      * updates rotation from velocity (name inferred). */
     Weapon::Bullet::BulletPosition AdvanceMotion(const Weapon::Bullet::BulletPosition &motion,
                                                  float dt);
-    /* Plays the hit effect (0xED) and, when the kind's sound id is non-negative, the hit sound
+    /* Plays COMMON_EFFECT_HIT_MISSILE and, when the kind's sound id is non-negative, the hit sound
      * (name inferred). */
     void OnHit(const BulletHit &hit);
     /* Plays the trail effect effectId of launcher (name inferred). */

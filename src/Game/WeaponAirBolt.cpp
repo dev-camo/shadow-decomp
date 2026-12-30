@@ -4,6 +4,7 @@
 #include "Game/WeaponAirBolt.h"
 #include "Game/AngleConversion.h"
 #include "Game/ColorARGB.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectLauncher.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
@@ -36,8 +37,8 @@ void AirBolt::Update(float dt) {
     if (IsLockingOn()) {
         m_effectMatrix = m_muzzleMatrices[6] * Matrix34::RotationY(ToRadians(180.0f));
         if (m_lockonEffect.expired()) {
-            m_lockonEffect =
-                LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, &m_effectMatrix, 0x21B, 0);
+            m_lockonEffect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, &m_effectMatrix,
+                                                         COMMON_EFFECT_AIRBOLT_CURSOL, 0);
         }
     } else if (!m_lockonEffect.expired()) {
         m_lockonEffect.lock()->SetFlags(Effect::System::ELEMENT_STOP_REQUESTED);

@@ -6,6 +6,7 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectLauncher.h"
 #include "Game/EffectManagerPJS.h"
@@ -418,7 +419,7 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
         SpawnScatteringWeapon(position, rotation, away, Weapon::Kind::RocketLauncher4,
                               m_heavyDogParam->m_params.launcherDropAmmo);
         Vector3 effectVector(g_zeroVector);
-        LaunchEnemyEffectAtDirection(position, &effectVector, 0x72);
+        LaunchEnemyEffectAtDirection(position, &effectVector, COMMON_EFFECT_ROBO_DEAD);
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
             boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo), 0xB);
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
@@ -1067,7 +1068,8 @@ HeavyDogCtrlUnit_DestroyEffect::HeavyDogCtrlUnit_DestroyEffect(HeavyDogVarParam 
     m_position = g_zeroVector;
     m_rotation = g_zeroVector;
     m_effect = LaunchEffectFollowingTransform(EFFECT_LAUNCHER_COMMON, &m_position, &m_rotation,
-                                              0x228, &g_gameState.frameTime.character.scale);
+                                              COMMON_EFFECT_BOSS_END,
+                                              &g_gameState.frameTime.character.scale);
 }
 
 HeavyDogCtrlUnit_DestroyEffect::~HeavyDogCtrlUnit_DestroyEffect() {

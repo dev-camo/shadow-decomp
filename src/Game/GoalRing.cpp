@@ -6,6 +6,7 @@
  * the boost headers. */
 #include "Game/GoalRing.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectLauncher.h"
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
@@ -20,7 +21,10 @@
 #include "boost/function.hpp"
 
 /* The colour effect id of each colour, -1 for none (name inferred). */
-static const s32 s_colorEffectIds[] = {0x2BB, 0x2B5, 0x2BE, 0x2C1, 0x2B8, 0x2B2, 0x2AF, -1};
+static const s32 s_colorEffectIds[] = {COMMON_EFFECT_EMERALD_BLUE,   COMMON_EFFECT_EMERALD_GREEN,
+                                       COMMON_EFFECT_EMERALD_PURPLE, COMMON_EFFECT_EMERALD_RED,
+                                       COMMON_EFFECT_EMERALD_AQUA,   COMMON_EFFECT_EMERALD_YELLOW,
+                                       COMMON_EFFECT_EMERALD_WHITE,  -1};
 
 /* The touch of a player completes the goal mission (name inferred). context is the address of
  * OnCollision's flag, which it sets. */
@@ -51,7 +55,7 @@ GoalRing::GoalRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_c
     m_model->EnableMotionLoop("ring");
     m_model->RequestMotion("ring");
     m_model->EnableMotionYMove();
-    m_effect = PlayCommonEffect(&m_charInfo->m_position, 0x8E);
+    m_effect = PlayCommonEffect(&m_charInfo->m_position, COMMON_EFFECT_TWINKLE_B);
 
     if (s_colorEffectIds[m_shownColor] != -1) {
         m_colorEffect =

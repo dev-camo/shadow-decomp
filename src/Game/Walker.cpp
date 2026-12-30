@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstdio>
 #include "Game/GadgetTypeInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/Walker.h"
 #include "Game/AngleConversion.h"
 #include "Game/BirdBase.h"
@@ -433,7 +434,8 @@ void Walker::ApplyDamage(float damage, const Vector3 *position, const Vector3 *d
     if (damage >= 1.0f) {
         /* position must be non-null (unchecked, inferred precondition): LaunchEffectAtDirection
          * takes it by reference. */
-        LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, *position, direction, 0x17, 0);
+        LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, *position, direction,
+                                COMMON_EFFECT_VEHICLE_HIT, 0);
         if (m_damageTimer <= 0.0f) {
             ChangeState(STATE_DAMAGE);
             AddHealth(-damage);

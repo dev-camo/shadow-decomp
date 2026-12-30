@@ -4,6 +4,7 @@
  * (deferred inlining emits functions last-defined first). */
 #include <cstdio>
 #include "Game/GadgetTypeInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
@@ -74,7 +75,7 @@ void BigBarrel::PlayShotEffects() {
     Vector3 position = GetTranslation(matrix);
 
     AudioManager::Instance()->Play(SE_WV27_BIGBARREL, &position, 0, SE_OPTION_POSITION, 0, 0);
-    PlayEffect(m_model->GetFrameMatrix(0), 0x129, m_owner);
+    PlayEffect(m_model->GetFrameMatrix(0), COMMON_EFFECT_BK_SHOT_CANNON, m_owner);
 }
 
 void BigBarrel::Initialize() {

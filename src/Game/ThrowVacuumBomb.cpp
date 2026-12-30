@@ -6,6 +6,7 @@
 #include "Game/ThrowVacuumBomb.h"
 #include "Game/Bomb.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/HealingUnit.h"
 #include "Game/MetersToUnits.h"
@@ -123,5 +124,5 @@ void CreateThrowVacuumBomb(const boost::weak_ptr<CharInfo> &owner,
     ThrowVacuumBomb::Bomb *bomb =
         new ThrowVacuumBomb::Bomb(owner, model, kind, spin, scale, position, angles, velocity,
                                   s_noAcceleration, s_vacuumedRange);
-    bomb->StartEffect(0x254);
+    bomb->StartEffect(COMMON_EFFECT_ENE_BULLET_B);
 }

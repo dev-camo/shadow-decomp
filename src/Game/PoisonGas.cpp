@@ -5,6 +5,7 @@
  * are boost::function objects built with boost::bind(&PoisonGas::method, this, _1); their managers,
  * invokers and copy functions come from the boost headers. */
 #include "Game/GadgetCallback.h"
+#include "Game/CommonEffectId.h"
 #include "Game/GadgetCommand.h"
 #include "Game/PoisonGas.h"
 #include "Game/CharCommandUnit.h"
@@ -57,7 +58,7 @@ PoisonGas::PoisonGas(Task *parent, SetAdapter *owner)
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&PoisonGas::OnCommand, this, _1));
     ReadOwner(owner);
-    m_effect = PlayCommonEffect(&m_charInfo->m_position, 0x8B);
+    m_effect = PlayCommonEffect(&m_charInfo->m_position, COMMON_EFFECT_BKGAS);
 
     {
         boost::shared_ptr<CharaColliBase> probe =
@@ -98,7 +99,7 @@ void PoisonGas::UpdateBody(float dt) {
     case STATE_WAITING:
         break;
     case STATE_OFF:
-        PlayCommonEffect(&m_charInfo->m_position, 0x29F);
+        PlayCommonEffect(&m_charInfo->m_position, COMMON_EFFECT_BKGAS_OFF);
         Deactivate();
         Finish();
         break;

@@ -5,6 +5,7 @@
 #include "Game/BulletCannonBomb.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
+#include "Game/CommonEffectId.h"
 #include "Game/MetersToUnits.h"
 #include "Game/AttackWeakList.h"
 #include "Game/AudioManager.h"
@@ -30,15 +31,15 @@ struct CannonBombParams {
 CHECK_SIZEOF(CannonBombParams, 0x14);
 
 static const CannonBombParams s_cannonBombParams[Weapon::Bullet::CannonKind::Count] = {
-    {4.0f, MetersToUnits(3.0f), SE_WV20_EXPLOSION02, 0x100, 0.5f},
-    {8.0f, MetersToUnits(5.0f), SE_WV22_EXPLOSION03, 0x106, 0.5f},
-    {14.0f, MetersToUnits(10.0f), SE_WV24_EXPLOSION04, 0x135, 0.5f},
-    {4.0f, MetersToUnits(4.0f), SE_WV26_EXPLOSION02, 0x106, 0.5f},
-    {8.0f, MetersToUnits(7.0f), SE_WV28_EXPLOSION03, 0x106, 0.5f},
-    {8.0f, MetersToUnits(5.0f), SE_WV22_EXPLOSION03, 0x106, 0.5f},
-    {4.0f, MetersToUnits(4.0f), SE_WV26_EXPLOSION02, 0x106, 0.5f},
-    {0.0f, MetersToUnits(0.0f), SE_WV26_EXPLOSION02, 0x106, 0.5f},
-    {0.0f, MetersToUnits(0.0f), SE_WV26_EXPLOSION02, 0x106, 0.5f},
+    {4.0f, MetersToUnits(3.0f), SE_WV20_EXPLOSION02, COMMON_EFFECT_GUN_HIT_G, 0.5f},
+    {8.0f, MetersToUnits(5.0f), SE_WV22_EXPLOSION03, COMMON_EFFECT_GUN_HIT_Z, 0.5f},
+    {14.0f, MetersToUnits(10.0f), SE_WV24_EXPLOSION04, COMMON_EFFECT_GUN_HIT_T, 0.5f},
+    {4.0f, MetersToUnits(4.0f), SE_WV26_EXPLOSION02, COMMON_EFFECT_GUN_HIT_Z, 0.5f},
+    {8.0f, MetersToUnits(7.0f), SE_WV28_EXPLOSION03, COMMON_EFFECT_GUN_HIT_Z, 0.5f},
+    {8.0f, MetersToUnits(5.0f), SE_WV22_EXPLOSION03, COMMON_EFFECT_GUN_HIT_Z, 0.5f},
+    {4.0f, MetersToUnits(4.0f), SE_WV26_EXPLOSION02, COMMON_EFFECT_GUN_HIT_Z, 0.5f},
+    {0.0f, MetersToUnits(0.0f), SE_WV26_EXPLOSION02, COMMON_EFFECT_GUN_HIT_Z, 0.5f},
+    {0.0f, MetersToUnits(0.0f), SE_WV26_EXPLOSION02, COMMON_EFFECT_GUN_HIT_Z, 0.5f},
 };
 
 namespace Weapon {

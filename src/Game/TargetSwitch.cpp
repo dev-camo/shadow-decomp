@@ -7,6 +7,7 @@
 #include "Game/TargetSwitch.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
@@ -108,7 +109,7 @@ void TargetSwitch::UpdateBody(float dt) {
             SwitchManager::Instance()->SetState(comId, 1);
             m_owner->Deactivate();
         }
-        PlayCommonEffect(&m_charInfo->m_position, 0xA9);
+        PlayCommonEffect(&m_charInfo->m_position, COMMON_EFFECT_OBJ_CRASH);
         Finish();
         break;
     }

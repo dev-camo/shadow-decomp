@@ -140,8 +140,8 @@ class GunLift : public TVehicleBase {
     /* 0x134 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_turretParticleCtrl;
     /* Created by StartDriving for the gun and reset by StopDriving. */
     /* 0x13C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_gunParticleCtrl;
-    /* The effect 0xCC that StartDriving creates at m_position. While the lift is driven and the
-     * effect locks, Update shows it where a bullet of the gun would hit something
+    /* The COMMON_EFFECT_CURSOR_GUN that StartDriving creates at m_position. While the lift is
+     * driven and the effect locks, Update shows it where a bullet of the gun would hit something
      * (Weapon::Bullet::EstimateHit), or hides it when the bullet would hit nothing. */
     /* 0x144 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x14C */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_cameraRequest;

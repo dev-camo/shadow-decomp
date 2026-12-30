@@ -1,6 +1,7 @@
 /* GunRobot, the GUN_ROBOT enemy, and its task GunRobotTask (class names from RTTI); original
  * filename unknown. */
 #include "Game/GunRobot.h"
+#include "Game/CommonEffectId.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceOneFile.h"
@@ -267,7 +268,8 @@ void GunRobot::UpdateDisplay(float dt) {
             m_dashEffect.lock()->RequestStop();
         }
     } else if (m_dashEffect.expired()) {
-        m_dashEffect = LaunchEnemyEffectFollowingTransform(&GetPosition(), &g_zeroVector, 0x88);
+        m_dashEffect = LaunchEnemyEffectFollowingTransform(&GetPosition(), &g_zeroVector,
+                                                           COMMON_EFFECT_ROBO_SMOKE);
         PlaySound(SE_EN030_GRBODASH);
     }
     m_dashEffectRequested = false;

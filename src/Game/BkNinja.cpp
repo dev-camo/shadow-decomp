@@ -3,6 +3,7 @@
 #include "Game/BkNinja.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/EnemyCharInfo.h"
 #include "Game/EnemyEffect.h"
@@ -519,7 +520,7 @@ void BkNinja::PlayAppearEffect() {
             raised *= *matrix;
             matrix = &raised;
         }
-        LaunchEnemyEffectAtMatrix(matrix, 0x1DA);
+        LaunchEnemyEffectAtMatrix(matrix, COMMON_EFFECT_BKWARP);
     }
     PlaySound(SE_EN103_NJWARP);
 }

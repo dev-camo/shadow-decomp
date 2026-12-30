@@ -2,7 +2,7 @@
  * inferred): looks up up to three debris clumps from model (modelIndex + 1000, +2000, +3000) via
  * GadgetModelInfo::GetPartInfo and ResourceManager::GetData, throws clones of them with
  * SetEffectCrash3D when at least one is found, plays the sound with the id modelIndex in the
- * model's data when there is one, and plays the common effect 0xB6 (PlayCommonEffect).
+ * model's data when there is one, and plays COMMON_EFFECT_SMOKE (PlayCommonEffect).
  *
  * Preconditions (unchecked in the bytes): position and rotation must be non-null; model must be
  * non-null before the sound lookup (model->m_gadgetData is read without a null check even though
@@ -10,6 +10,7 @@
  * there is a debris part; AudioManager::Instance() must return a live sound manager when there is a
  * sound. */
 #include "Game/ContainerSpawn.h"
+#include "Game/CommonEffectId.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetCrash3D.h"
 #include "Game/GadgetModelInfo.h"
@@ -81,5 +82,5 @@ void SpawnContainerDebris(boost::shared_ptr<GadgetModelInfo> model, int modelInd
         }
     }
 
-    PlayCommonEffect(position, 0xB6);
+    PlayCommonEffect(position, COMMON_EFFECT_SMOKE);
 }

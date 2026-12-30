@@ -3,6 +3,7 @@
  * "@unnamed@WeaponSpecialOmochaoGun_cpp@::OmochaoGun". Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include "Game/EffectElement.h"
+#include "Game/CommonEffectId.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
@@ -144,7 +145,8 @@ void OmochaoGun::RefreshEffect() {
     if (!m_effect.expired()) {
         m_effect.lock()->ClearFlags(Effect::System::ELEMENT_ACTIVE);
     }
-    m_effect = Weapon::PlayEffectFollowing(m_model->GetFrameMatrix(0), 0x1DF, m_owner);
+    m_effect = Weapon::PlayEffectFollowing(m_model->GetFrameMatrix(0), COMMON_EFFECT_SPCL_BL_CHAO2,
+                                           m_owner);
 }
 
 float OmochaoGun::Fire(const Weapon::Bullet::BulletParam &params) {

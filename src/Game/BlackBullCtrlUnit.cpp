@@ -4,6 +4,7 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/EnemyEffect.h"
@@ -165,7 +166,7 @@ void BlackBullCtrlUnit_AttackCallbackBody::OnDamage(AttackCallbackParam &param) 
     }
     m_blackBullParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_blackBullParam));
     Vector3 effectVector(g_zeroVector);
-    LaunchEnemyEffectAtDirection(param.m_point, &effectVector, 0x225);
+    LaunchEnemyEffectAtDirection(param.m_point, &effectVector, COMMON_EFFECT_HIT_C);
     param.m_result = ATTACK_RESULT_DAMAGED;
 }
 
@@ -184,7 +185,7 @@ void BlackBullCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
 
     m_blackBullParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_blackBullParam));
     Vector3 effectVector(g_zeroVector);
-    LaunchEnemyEffectAtDirection(param.m_point, &effectVector, 0x69);
+    LaunchEnemyEffectAtDirection(param.m_point, &effectVector, COMMON_EFFECT_HIT_A);
 
     float previousHealth = m_blackBullParam->m_hp;
     m_blackBullParam->m_hp = previousHealth - param.m_damage;
@@ -242,7 +243,7 @@ void BlackBullCtrlUnit_AttackCallbackOther::OnDamage(AttackCallbackParam &param)
 
     m_blackBullParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_blackBullParam));
     Vector3 effectVector(g_zeroVector);
-    LaunchEnemyEffectAtDirection(param.m_point, &effectVector, 0x225);
+    LaunchEnemyEffectAtDirection(param.m_point, &effectVector, COMMON_EFFECT_HIT_C);
 }
 
 BlackBullCtrlUnit_Move::BlackBullCtrlUnit_Move(BlackBullVarParam *param)

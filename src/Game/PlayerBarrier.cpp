@@ -5,6 +5,7 @@
  * Member, enum and method names are inferred. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
 #include "Game/PlayerBarrier.h"
+#include "Game/CommonEffectId.h"
 #include "Game/PlayerJingle.h"
 #include "Game/EffectElement.h"
 #include "Game/Player.h"
@@ -35,9 +36,9 @@ struct BarrierEffectEntry {
  * inferred. */
 static const BarrierEffectEntry s_barrierEntries[4] = {
     {-1, 0},
-    {0x22E, 0},
-    {0x238, CreateBarrierHeatEffect},
-    {0x231, CreateBarrierMagnetEffect},
+    {COMMON_EFFECT_BARRIER_NORMAL, 0},
+    {COMMON_EFFECT_BARRIER_FIRE, CreateBarrierHeatEffect},
+    {COMMON_EFFECT_BARRIER_THUNDER, CreateBarrierMagnetEffect},
 };
 
 } // namespace
@@ -224,7 +225,8 @@ void BarrierImpl::StartInvincibility() {
                 ::Effect::System::ELEMENT_ACTIVE);
         }
         m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_INVINCIBLE] =
-            m_player->m_effect->LaunchEffectFollowingNode(PlayerMotion::NODE_PLAYER, 0x26D);
+            m_player->m_effect->LaunchEffectFollowingNode(PlayerMotion::NODE_PLAYER,
+                                                          COMMON_EFFECT_INVINCIBLE);
 
         if (!m_player->m_status.Test(PlayerStatus::HeroAwake) &&
             !m_player->m_status.Test(PlayerStatus::DarkAwake)) {

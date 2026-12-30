@@ -17,6 +17,7 @@
 #include "Game/Fan.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliBase.h"
+#include "Game/CommonEffectId.h"
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
@@ -387,7 +388,8 @@ void Fan::UpdateRunning(float dt) {
         if (m_effect.expired()) {
             Vector3 direction(0.0f, 0.0f, -1.0f);
 
-            m_effect = PlayCommonEffect(&m_charInfo->m_position, &direction, 0xD9);
+            m_effect =
+                PlayCommonEffect(&m_charInfo->m_position, &direction, COMMON_EFFECT_PROPWIND);
         }
 
         if (!m_motion.expired()) {

@@ -7,6 +7,7 @@
 #include "Game/BreakObj.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
+#include "Game/CommonEffectId.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetCrash3D.h"
@@ -177,7 +178,7 @@ void BreakObj::StartBreakEffect() {
                 Vector3 position = m_charInfo->m_position;
 
                 position.y += 10.0f;
-                PlayCommonEffect(&position, 0xB9);
+                PlayCommonEffect(&position, COMMON_EFFECT_BKBROBJ);
             }
         }
     }

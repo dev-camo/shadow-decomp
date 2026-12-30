@@ -5,6 +5,7 @@
  * boost::bind(&Ring::method, this, _1); their manager, invoker and copy functions come from the
  * boost headers. */
 #include "Game/GadgetCallback.h"
+#include "Game/CommonEffectId.h"
 #include "Game/GadgetCommand.h"
 #include "Game/Ring.h"
 #include <cmath>
@@ -415,7 +416,7 @@ void Ring::CollectTouchedRings() {
                         CharaColliManagerSingleton::Instance()->Release(&m_rings[i].m_probe);
                         Target::Release(m_rings[i].m_target);
                         m_rings[i].Take();
-                        PlayCommonEffect(&m_rings[i].m_position, 0x8A);
+                        PlayCommonEffect(&m_rings[i].m_position, COMMON_EFFECT_RING_GET);
                     }
                 }
             }

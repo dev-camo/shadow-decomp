@@ -2,6 +2,7 @@
  * classes. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/DevilDoomCtrlUnit.h"
+#include "Game/CommonEffectId.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MotionUtility.h"
 #include "Game/EffectManagerPJS.h"
@@ -199,7 +200,7 @@ void DevilDoomCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
 
     m_devilDoomParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_devilDoomParam));
     Vector3 effectVector(g_zeroVector);
-    LaunchEnemyEffectAtDirection(param.m_point, &effectVector, 0x69);
+    LaunchEnemyEffectAtDirection(param.m_point, &effectVector, COMMON_EFFECT_HIT_A);
     AudioManager::Instance()->Play(SE_ZH066_DAMAGE, &param.m_point, 0, SE_OPTION_POSITION);
 
     float previousHealth = m_devilDoomParam->m_hp;

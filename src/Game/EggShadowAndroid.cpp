@@ -2,6 +2,7 @@
  * (class names from RTTI); original filename unknown. Functions are defined in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/EggShadowAndroid.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EnemyRender.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharInfo.h"
@@ -443,14 +444,15 @@ void EggShadowAndroid::StopBelt() {
     }
 }
 
-/* StartJumpEffect and StartFlightEffect start effects 0x23 and 0x24 on m_jumpEffectMatrix and
- * m_flightEffectMatrix unless they are already running. They dereference the locked character info
- * without testing it, assuming the enemy's own character info is alive while the enemy is. */
+/* StartJumpEffect and StartFlightEffect start COMMON_EFFECT_JUMP_BALL_A and
+ * COMMON_EFFECT_JUMP_BALL_B on m_jumpEffectMatrix and m_flightEffectMatrix unless they are already
+ * running. They dereference the locked character info without testing it, assuming the enemy's own
+ * character info is alive while the enemy is. */
 void EggShadowAndroid::StartJumpEffect() {
     if (m_jumpEffect.expired()) {
-        m_jumpEffect =
-            LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, &m_jumpEffectMatrix, 0x23,
-                                        &GetCharInfo().lock()->GetFrameTime()->scale);
+        m_jumpEffect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, &m_jumpEffectMatrix,
+                                                   COMMON_EFFECT_JUMP_BALL_A,
+                                                   &GetCharInfo().lock()->GetFrameTime()->scale);
     }
 }
 
@@ -463,9 +465,9 @@ void EggShadowAndroid::StopJumpEffect() {
 
 void EggShadowAndroid::StartFlightEffect() {
     if (m_flightEffect.expired()) {
-        m_flightEffect =
-            LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, &m_flightEffectMatrix, 0x24,
-                                        &GetCharInfo().lock()->GetFrameTime()->scale);
+        m_flightEffect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, &m_flightEffectMatrix,
+                                                     COMMON_EFFECT_JUMP_BALL_B,
+                                                     &GetCharInfo().lock()->GetFrameTime()->scale);
     }
 }
 

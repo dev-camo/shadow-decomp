@@ -10,6 +10,7 @@
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectLauncher.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Task.h"
@@ -43,10 +44,10 @@ CHECK_SIZEOF(BombTypeData, 0xC);
  * (USA (GUPE8P) loads it at 0x801DDC5C in the constructor, 0x801DDB04 in Update and 0x801DD3A8 in
  * UpdateProbeSize). */
 BombTypeData s_types[COMMON_BOMB_TYPE_COUNT] = {
-    {MetersToUnits(2.5f), 0.5f, 15},   /* Bomb_SMALL */
-    {MetersToUnits(5.0f), 0.5f, 25},   /* Bomb */
-    {MetersToUnits(10.0f), 0.5f, 0},   /* Bomb_BIG */
-    {MetersToUnits(20.0f), 0.5f, 789}, /* Bomb_SUPER */
+    {MetersToUnits(2.5f), 0.5f, COMMON_EFFECT_BOMB_SMALL},
+    {MetersToUnits(5.0f), 0.5f, COMMON_EFFECT_BOMB},
+    {MetersToUnits(10.0f), 0.5f, COMMON_EFFECT_BOMB_BIG},
+    {MetersToUnits(20.0f), 0.5f, COMMON_EFFECT_BOMB_SUPER},
 };
 
 /* @unnamed@CommonBomb_cpp@::Bomb (class name from RTTI, with Task as its only base): a probe sphere

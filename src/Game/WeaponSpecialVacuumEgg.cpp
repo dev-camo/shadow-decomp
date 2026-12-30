@@ -4,6 +4,7 @@
  * where not placeholders. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/CharInfo.h"
+#include "Game/CommonEffectId.h"
 #include "Game/EffectElement.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
@@ -255,7 +256,7 @@ void VacuumEgg::OnEndVacuumObject(int ammo) {
                 owner->ReceiveCommand(new Player::GetItemCommand(ITEM_1UP, 1, true, 4));
             }
             AudioManager::Instance()->Play(SE_SY44_VACUM3, &m_muzzlePos, 0, SE_OPTION_POSITION);
-            Weapon::PlayEffect(m_model->GetFrameMatrix(1), 0xB6, owner);
+            Weapon::PlayEffect(m_model->GetFrameMatrix(1), COMMON_EFFECT_SMOKE, owner);
         }
     }
 
@@ -282,7 +283,8 @@ void VacuumEgg::UpdateScale() {
 }
 
 void VacuumEgg::StartEffect() {
-    m_effect = Weapon::PlayEffectFollowing(m_model->GetFrameMatrix(0), 0x13E, m_owner);
+    m_effect =
+        Weapon::PlayEffectFollowing(m_model->GetFrameMatrix(0), COMMON_EFFECT_BK_VACUUM_A, m_owner);
     if (m_hidden && !m_effect.expired()) {
         m_effect.lock()->SetFlags(Effect::System::ELEMENT_HIDDEN);
     }

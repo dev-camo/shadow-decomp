@@ -5,13 +5,14 @@
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/PlayerEffect.h"
 #include "Game/CharacterResourceManager.h"
+#include "Game/CommonEffectId.h"
 #include "Game/StageInfoTable.h"
 #include "Game/SoundId.h"
 
 /* Precondition: CharacterResourceManagerSingleton::Instance() must return a non-null manager. */
 bool OnCircuitStageInitialize() {
     CharacterResourceManagerSingleton::Instance()->AddRef(CharacterResourceManager::KIND_ESHADOW);
-    SetPlayerGroundEffect(0, -1, 0x1A6, -1, SE_Z0016_FOOTSTEP_M);
+    SetPlayerGroundEffect(0, -1, COMMON_EFFECT_JET_TRON, -1, SE_Z0016_FOOTSTEP_M);
     return true;
 }
 

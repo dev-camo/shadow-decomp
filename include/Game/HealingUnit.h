@@ -28,11 +28,10 @@ namespace HealingUnit {
  * reference and const spellings. */
 class HealingBlast : public Task {
   public:
-    /* The two sizes of the blast (names inferred: the effect of the smaller one is called
-     * "healsphere" in COMMONEFFECT.EFD, that of the larger one "healspherelv2"). An enumeration in
-     * the original too: the constructor compares a word in the GameCube releases (USA (GUPE8P)
-     * 0x80107B18) and a single byte in the PS2 release (SLUS-21261, 0x4446C0), as the enumerations
-     * of the two compilers are. */
+    /* The two sizes of the blast (names inferred from their effects, COMMON_EFFECT_HEALSPHERE and
+     * COMMON_EFFECT_HEALSPHERELV2). An enumeration in the original too: the constructor compares a
+     * word in the GameCube releases (USA (GUPE8P) 0x80107B18) and a single byte in the PS2 release
+     * (SLUS-21261, 0x4446C0), as the enumerations of the two compilers are. */
     enum Type { TYPE_LEVEL1 = 0, TYPE_LEVEL2 = 1 };
 
     /* The values of m_state (names inferred). Nothing stores STATE_UNUSED_1. */
@@ -40,12 +39,13 @@ class HealingBlast : public Task {
 
     /* Builds the Task under parent, sets the task name to s_name, builds the character info
      * (CreateGadgetCharInfo with ID_HEALING_UNIT and "HealingBlast") and copies *position to its
-     * position. TYPE_LEVEL1 gives a probe radius of 20 and effect 0xC5, TYPE_LEVEL2 a radius of 40
-     * and effect 0x2DA, and any other value a radius of 0 and effect 0. Creates the sphere probe at
-     * the character info's position (CreateSphere with 0x40000, CULLING_GROUP_PLAYER_ATTACK, 0, an
-     * empty owner and g_zeroVector), wraps it in m_charCollision with OnCollision as its collision
-     * callback, starts the effect at the position with the direction (0, 1, 0), stores amount,
-     * enters STATE_START with the timer at 1 and copies owner. */
+     * position. TYPE_LEVEL1 gives a probe radius of 20 and COMMON_EFFECT_HEALSPHERE, TYPE_LEVEL2 a
+     * radius of 40 and COMMON_EFFECT_HEALSPHERELV2, and any other value a radius of 0 and effect 0.
+     * Creates the sphere probe at the character info's position (CreateSphere with 0x40000,
+     * CULLING_GROUP_PLAYER_ATTACK, 0, an empty owner and g_zeroVector), wraps it in m_charCollision
+     * with OnCollision as its collision callback, starts the effect at the position with the
+     * direction (0, 1, 0), stores amount, enters STATE_START with the timer at 1 and copies
+     * owner. */
     HealingBlast(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Vector3 *position,
                  float amount, Type type);
     /* Clears the effect's active flag while the effect exists, before the members are

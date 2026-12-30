@@ -87,15 +87,16 @@ CHECK_SIZEOF(Container, 0x48);
 /* Builds a VacuumContainer::Container from command, model, modelIndex, select, value and scoreId
  * and keeps it in a shared_ptr<VacuumObject> (when the allocation fails, the pointer is empty and
  * the calls below are still made through it); passes position and rotation to its virtual
- * SetPosition and SetRotation, passes 0x252 to its SetEffect, calls its ChooseAxes and creates a
- * VacuumObjectTask for it, which is constructed only when the task's own allocation succeeds
- * (behaviour and name inferred from the body; confirmed cdecl, free or static member function, in
- * the North American Xbox release at 0x1BF390). The CONTAINER gadget's container calls it for a
- * VacuumCommand, with its "model", "select" and "value" parameters, its own position and rotation
- * and an id, and so does the HRD_CONTAINER gadget's container (Game/ContainerHard.h); the SECRET
- * CONTAINER gadget's container (Game/ContainerSecret.h) passes 0, SELECT_SECRET and its "weapon"
- * parameter in place of the three parameters, and the WEAPON_CONTAINER gadget's container
- * (Game/ContainerWeapon.h) its "kind" parameter, SELECT_WEAPON and its "weapon" parameter.
+ * SetPosition and SetRotation, passes COMMON_EFFECT_ENE_BULLET_A to its SetEffect, calls its
+ * ChooseAxes and creates a VacuumObjectTask for it, which is constructed only when the task's own
+ * allocation succeeds (behaviour and name inferred from the body; confirmed cdecl, free or static
+ * member function, in the North American Xbox release at 0x1BF390). The CONTAINER gadget's
+ * container calls it for a VacuumCommand, with its "model", "select" and "value" parameters, its
+ * own position and rotation and an id, and so does the HRD_CONTAINER gadget's container
+ * (Game/ContainerHard.h); the SECRET CONTAINER gadget's container (Game/ContainerSecret.h) passes
+ * 0, SELECT_SECRET and its "weapon" parameter in place of the three parameters, and the
+ * WEAPON_CONTAINER gadget's container (Game/ContainerWeapon.h) its "kind" parameter, SELECT_WEAPON
+ * and its "weapon" parameter.
  *
  * The signature is inferred: the bytes give the eight integer register arguments, but not the
  * parameter types, the pointer or reference spellings or the const qualifiers. */
