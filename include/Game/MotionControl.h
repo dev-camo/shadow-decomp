@@ -38,27 +38,26 @@ enum {
     ST_MTN_FLAG_CTRL_CLR = 2
 };
 
-/* Bits of MotionPlayer.stateFlags. The stMtnRequest frame and speed setters and the motion
- * requests set a bit for the value they store in the player (MOTION_PLAYER_REQUESTED first, then
- * the bit of the value). */
+/* Bits of MotionPlayer.stateFlags: what is requested of the player for the next step.
+ * MotionFinalizeStep clears all of them at the end of the step (all names inferred). */
+/* A motion, a frame, a speed or ratios of nodes are requested. The functions that store one of
+ * these set this bit and the bit of the value; the step applies the values only when it is set. */
 #define MOTION_PLAYER_REQUESTED 0x1
+/* The motion starts at MotionPlayer.startPosition, or with the rotation in startMatrix, and not
+ * where the control stands. Nothing in the game sets these two bits. */
+#define MOTION_PLAYER_REQUEST_POSITION 0x2
+#define MOTION_PLAYER_REQUEST_ROTATION 0x4
 #define MOTION_PLAYER_REQUEST_START_FRAME 0x8
 #define MOTION_PLAYER_REQUEST_END_FRAME 0x10
 #define MOTION_PLAYER_REQUEST_CURRENT_FRAME 0x20
 #define MOTION_PLAYER_REQUEST_SPEED 0x40
 /* Set by stMtnRequestMotion and stMtnRequestSingleMotion, which store the motion id in
- * MotionPlayer.requestedMotionId (name inferred), and by stMtnPrepareBlendWithTarget;
- * stMtnRequestMotion also sets MOTION_PLAYER_STATE_8000 (meaning unknown). */
+ * MotionPlayer.requestedMotionId, and by stMtnPrepareBlendWithTarget. */
 #define MOTION_PLAYER_REQUEST_MOTION 0x100
-/* Makes stMtnRequestBlendRatio try the ratio of the requested blend (it falls back to the present
- * one when the requested type is neither ST_MTN_BLEND_TYPE_SYNC nor ST_MTN_BLEND_TYPE_PARA). */
-#define MOTION_PLAYER_BLEND_FIRST 0x200
-/* Additional state bits used by the request handlers (original names unknown). */
-#define MOTION_PLAYER_STATE_2 0x2
-#define MOTION_PLAYER_STATE_4 0x4
+/* The motion is blended in: set by stMtnPrepareBlendWithTarget with MotionBlend.requestedType. */
+#define MOTION_PLAYER_REQUEST_BLEND 0x200
 
-/* The bits that stMtnControlWorkFlag sets for the flags PLACE, MIRROR, LOOP and NOTMOVE. They last
- * until MotionFinalizeStep clears the state at the end of the step. */
+/* The bits that stMtnControlWorkFlag sets for the flags PLACE, MIRROR, LOOP and NOTMOVE. */
 /* The same as MOTION_PLAYER_NOTMOVE (MotionUpdateTransforms). */
 #define MOTION_PLAYER_PLACE 0x400
 /* A motion that starts is mirrored unless it is a mirrored one by itself
@@ -67,43 +66,53 @@ enum {
 /* The player keeps its MOTION_PLAYER_LOOP or MOTION_PLAYER_NOTMOVE when its motion changes. */
 #define MOTION_PLAYER_LOOP_CHANGED 0x1000
 #define MOTION_PLAYER_NOTMOVE_CHANGED 0x4000
-/* Set by stMtnRequestNodeBlendRatio together with MOTION_PLAYER_REQUESTED after
- * MotionRequestNodeBlendRatio (meaning unknown). */
-#define MOTION_PLAYER_STATE_2000 0x2000
-/* Set by stMtnRequestMotion (see MOTION_PLAYER_REQUEST_MOTION). */
-#define MOTION_PLAYER_STATE_8000 0x8000
+/* The factors and offsets that stMtnRequestNodeBlendRatio stored in MotionNodeEntry. */
+#define MOTION_PLAYER_REQUEST_NODE_RATIOS 0x2000
+/* A motion that starts without a blend ends the players that are listed before its own, unless this
+ * bit is set (MotionProcessBlendTransitions). stMtnRequestMotion sets it. */
+#define MOTION_PLAYER_KEEP_OTHERS 0x8000
 
-/* Bits of MotionPlayer.flags (stMtnGetEvent and stMtnGetEventData read them to prepare a range). */
+/* Bits of MotionPlayer.flags (names inferred). UpdatePlayers clears those from 0x10000 on at the
+ * start of each step. */
 /* The movement of the motion's root is taken out again (MotionUpdateTransforms). */
 #define MOTION_PLAYER_NOTMOVE 0x1
 /* The motion starts again when it reaches its end (MotionAdvancePlayers). */
 #define MOTION_PLAYER_LOOP 0x2
-/* stMtnGetEvent, stMtnGetEventData, stMtnGetMotionId and stMtnGetRange use a player only when this
- * bit is set, and UpdatePlayers copies the current frame of the range to MotionPlayer.previousFrame
- * only when it is still set after MotionSyncBlendRequest (meaning inferred). stMtnDestroyPlayWork
- * gives the motion of every listed player that has it back to the resource functions. */
+/* The player plays a motion: set by MotionStartRequestedMotion and cleared where the player is
+ * taken out of the list. */
 #define MOTION_PLAYER_ACTIVE 0x4
 /* The motion is mirrored: MotionEvaluateTracks calls the mirror callbacks of the player's tracks
  * after their evaluate callbacks. */
 #define MOTION_PLAYER_MIRROR 0x8
-/* Additional player flag bits (original names unknown). */
-#define MOTION_PLAYER_FLAG_10 0x10
-#define MOTION_PLAYER_FLAG_10000 0x10000
-#define MOTION_PLAYER_FLAG_40000 0x40000
-#define MOTION_PLAYER_FLAG_80000 0x80000
-#define MOTION_PLAYER_FLAG_100000 0x100000
-#define MOTION_PLAYER_FLAG_200000 0x200000
-#define MOTION_PLAYER_FLAG_800000 0x800000
-#define MOTION_PLAYER_FLAG_1000000 0x1000000
-/* The speed of the range is replaced by 0. */
+/* Some nodes change the ratio of the player's blend (MotionNodeEntry). */
+#define MOTION_PLAYER_NODE_RATIOS 0x10
+/* The motion has started in this step. */
+#define MOTION_PLAYER_STARTED 0x10000
+/* The current frame was set for this step, by the start of the motion, by a request or by a limit:
+ * the speed of the range counts as 0 (MotionAdvancePlayers, stMtnGetEvent). */
 #define MOTION_PLAYER_ZERO_SPEED 0x20000
+/* The current frame has moved against the direction of the playback, or the direction has changed:
+ * MotionAdvancePlayers makes the curves search their keys anew (MotionResetPlayerCurves). */
+#define MOTION_PLAYER_RESET_CURVES 0x40000
+/* The player stands where its motion starts, at startPosition with startMatrix, so its matrix is
+ * calculated from these. */
+#define MOTION_PLAYER_AT_START 0x80000
+/* The motion has started with MOTION_PLAYER_REQUEST_POSITION or MOTION_PLAYER_REQUEST_ROTATION. The
+ * players that go on then keep the position or the rotation that the control had after the last
+ * step (MotionUpdateTransforms). */
+#define MOTION_PLAYER_POSITION_GIVEN 0x100000
+#define MOTION_PLAYER_ROTATION_GIVEN 0x200000
 /* The current frame reached the limit that the speed moves towards (endFrame for a non-negative
  * speed, startFrame otherwise), also when a looping motion starts again there
- * (MotionAdvancePlayers). Unless MOTION_PLAYER_ZERO_SPEED is set, the speed of the range then
- * becomes currentFrame - previousFrame; with MOTION_PLAYER_LOOP it grows by MOTION_LIMIT_EPSILON in
- * its own direction instead, when MotionPlayer.previousFrame is within that distance of the
- * limit. */
-#define MOTION_PLAYER_FLAG_400000 0x400000
+ * (MotionAdvancePlayers). Unless MOTION_PLAYER_ZERO_SPEED is set, the speed of the range that
+ * stMtnGetEvent and stMtnGetEventData use then becomes currentFrame - previousFrame; with
+ * MOTION_PLAYER_LOOP it grows by MOTION_LIMIT_EPSILON in its own direction instead, when
+ * MotionPlayer.previousFrame is within that distance of the limit. */
+#define MOTION_PLAYER_ENDED 0x400000
+/* The blend of the type TRANS has ended (MotionAdvancePlayers). */
+#define MOTION_PLAYER_BLEND_ENDED 0x800000
+/* MotionFinalizeStep stores the matrix of the player in savedMatrix. */
+#define MOTION_PLAYER_SAVE_MATRIX 0x1000000
 
 /* Bits of _stMtnPlayWork.flags. */
 /* The root of the motion moves in y as well (MotionAdvancePlayers, MotionUpdateTransforms,
@@ -116,6 +125,8 @@ enum {
 /* Makes MotionEvaluateTracks truncate the current frame of the range it hands to
  * MotionPlaybackSetRange to a whole number. */
 #define MOTION_CONTROL_WHOLE_FRAMES 0x8
+/* MotionFinalizeStep stores snapshotMatrix in savedSnapshotMatrix. */
+#define MOTION_CONTROL_SAVE_SNAPSHOT 0x10000
 /* Changes the player that stMtnPrepareBlendWithTarget takes (described there). */
 #define MOTION_CONTROL_PUSH_ALL 0x1000000
 
@@ -206,8 +217,13 @@ typedef struct MotionNode {
 CHECK_OFFSETOF(MotionNode, sibling, 0x28);
 CHECK_SIZEOF(MotionNode, 0x34);
 
-#define MOTION_BLEND_FLAG_1 0x1
-#define MOTION_BLEND_FLAG_2 0x2
+/* Bits of MotionBlend.flags (names inferred). */
+/* The motion of the player is being blended with what is there without it. */
+#define MOTION_BLEND_ACTIVE 0x1
+/* The player has to make room for a motion that is blended in (stMtnPrepareBlendWithTarget): with
+ * the next step the result of its group goes into the snapshot (MotionCaptureBlendSnapshot), and
+ * the group leaves the list. The original calls this pushing (ST_MTN_FLG_PUSH_ALL). */
+#define MOTION_BLEND_PUSHED 0x2
 
 /* How the ratio of a blend changes. The motion viewer of the E3 2005 prototype prints the first
  * three enumerators (0x800FBA84 to 0x800FBAFC there); the name of the type is inferred. The PS2
@@ -259,8 +275,8 @@ CHECK_SIZEOF(MotionTrackNode, 0x10);
  * tree stands on when the player plays its motion alone. MotionUpdateTransforms makes it one of the
  * world, and MotionFinalizeStep turns it back into one relative to the position and the rotation of
  * the control. There the rotation of savedMatrix also replaces its own, except in a step with
- * MOTION_PLAYER_FLAG_1000000, which saves the matrix (probably so that the errors of the
- * calculation do not add up). */
+ * MOTION_PLAYER_SAVE_MATRIX, which saves the matrix (probably so that the errors of the calculation
+ * do not add up). */
 typedef struct MotionPlayer {
     /* 0x00 */ Matrix34 matrix;
     /* 0x30 */ Matrix34 savedMatrix;

@@ -129,8 +129,8 @@ void Monster::UpdateBody(float dt) {
     switch (m_state) {
     case STATE_STARTING:
         if (m_started) {
-            /* Flag 3 of the motion's player 0 (MOTION_PLAYER_FLAG_400000, read only); taken
-             * here as the end of the start motion (inferred). */
+            /* Flag 3 of the motion's player 0 (MOTION_PLAYER_ENDED, read only); taken here as the
+             * end of the start motion (inferred). */
             if (stMtnControlWorkFlag(m_model->GetMotionPlayWork(0).lock().get(), 0, 3,
                                      ST_MTN_FLAG_CTRL_READ)) {
                 m_probe->Enable(-1);
