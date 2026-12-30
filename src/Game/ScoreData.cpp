@@ -7,7 +7,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"
-#include "Game/UnkTable_8040E61C.h"
+#include "Game/RelocatableFile.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -47,9 +47,9 @@ CHECK_SIZEOF(ScoreTable, 0x8);
 
 /* USA 0x805EFC28; g_gaugeMax as an integer (name inferred). Nothing in this file uses it. */
 static const s32 s_gaugeMax = g_gaugeMax;
-static void *s_scoreDataBuf;            /* USA 0x805EFC2C */
-static UnkTable_8040E61C *s_scoreTable; /* USA 0x805EFC30 */
-static ScoreRow *s_scoreRows;           /* USA 0x805EFC34 */
+static void *s_scoreDataBuf;         /* USA 0x805EFC2C */
+static RelocatableFile *s_scoreFile; /* USA 0x805EFC30 */
+static ScoreRow *s_scoreRows;        /* USA 0x805EFC34 */
 
 /* Sends the character a ScoreCommand with the five numbers. Always returns true. When the
  * allocation fails, the character gets a null pointer. (Name inferred.) */
@@ -59,15 +59,15 @@ void LoadScoreData() {
     u32 size = 0;
     s_scoreDataBuf = FileManager::Instance()->Load("common/ScoreData.bin", &size);
     if (s_scoreDataBuf != 0) {
-        s_scoreTable = new UnkTable_8040E61C(s_scoreDataBuf);
-        s_scoreRows = static_cast<ScoreTable *>(s_scoreTable->field_0x14)->rows;
+        s_scoreFile = new RelocatableFile(s_scoreDataBuf);
+        s_scoreRows = static_cast<ScoreTable *>(s_scoreFile->m_data)->rows;
     }
 }
 
 void UnloadScoreData() {
-    if (s_scoreTable != 0) {
-        delete s_scoreTable;
-        s_scoreTable = 0;
+    if (s_scoreFile != 0) {
+        delete s_scoreFile;
+        s_scoreFile = 0;
     }
     if (s_scoreDataBuf != 0) {
         FreeMemory(s_scoreDataBuf);

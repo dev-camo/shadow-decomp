@@ -1987,7 +1987,7 @@ config.libs = [
                 extra_cflags=["-Cpp_exceptions on"],
             ),
             # File boundary inferred from the table operations and their unwind records.
-            Object(Matching, "Game/UnkTable_8040E61C.cpp", cflags=cflags_library),
+            Object(Matching, "Game/RelocatableFile.cpp", cflags=cflags_library),
             # Matching workaround: -sdata 0 keeps the two-angle zero vector in .bss and
             # -sdata2 0 keeps both literals in .rodata. The defaults use .sbss and .sdata2
             # and shorten the code by 48 bytes. Revisit when the original file flags are known.

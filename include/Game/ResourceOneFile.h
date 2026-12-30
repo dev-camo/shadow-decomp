@@ -8,7 +8,7 @@
 #include "layout_check.h"
 
 class TOneFile;
-class UnkTable_8040E61C;
+class RelocatableFile;
 struct TextureChangeNode;
 
 /* ResourceOneFile (class name from RTTI, with Resource as its only base): all files of one .one
@@ -25,7 +25,7 @@ class ResourceOneFile : public Resource {
             TYPE_DFF = 3,     /* data is an RpClump */
             TYPE_TXD = 4,     /* data is an RwTexDictionary */
             TYPE_UVA = 5,     /* data is an RtDict of UV animations */
-            TYPE_PTB_CCL = 6, /* data and table */
+            TYPE_PTB_CCL = 6, /* data and relocatableFile */
             TYPE_SNB = 7,
             TYPE_ADB = 8, /* data and node */
             TYPE_EFD = 9
@@ -37,7 +37,7 @@ class ResourceOneFile : public Resource {
             strcpy(name, "");
             data = NULL;
             node = NULL;
-            table = NULL;
+            relocatableFile = NULL;
             type = TYPE_NONE;
             boneId = 0;
             motionId = 0;
@@ -47,7 +47,7 @@ class ResourceOneFile : public Resource {
         /* 0x00 */ char name[0x20];
         /* 0x20 */ void *data; /* the file's loaded data; its type follows from type */
         /* 0x24 */ TextureChangeNode *node;
-        /* 0x28 */ UnkTable_8040E61C *table;
+        /* 0x28 */ RelocatableFile *relocatableFile;
         /* 0x2C */ u32 type;
         /* 0x30 */ unsigned int boneId; /* BoneId in the message of GetBoneId */
         /* 0x34 */ unsigned int motionId;

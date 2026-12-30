@@ -8,8 +8,8 @@
 #include "layout_check.h"
 
 /* A 0xC-byte entry of the stage's hint file (struct and member names inferred): the descriptor's
- * first hook loads stg<stage>/stg<stage>_hint.bin and keeps the first array of the file's table,
- * and HintController steps through its entries until one whose message id is -1. */
+ * first hook loads stg<stage>/stg<stage>_hint.bin, whose data is an array of these entries, and
+ * HintController steps through them until one whose message id is -1. */
 struct HintEntry {
     /* 0x0 */ s32 messageId;
     /* A negative value takes the type of the selected mission (MissionManager::m_selected). */
@@ -45,9 +45,9 @@ class HintController : public Gadget {
     /* Empty. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Loads stg<stage>/stg<stage>_hint.bin and builds its entry table (name inferred). */
+    /* Loads stg<stage>/stg<stage>_hint.bin and keeps its entries (name inferred). */
     static void Initialize();
-    /* Deletes the hint table, frees the loaded file and clears the entries (name inferred). */
+    /* Frees the loaded file and clears the entries (name inferred). */
     static void Finalize();
     /* Creates the gadget under the Gadget root. */
     static void Create(SetAdapter *owner);

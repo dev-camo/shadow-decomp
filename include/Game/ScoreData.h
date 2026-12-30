@@ -129,12 +129,12 @@ enum ScoreId {
 };
 
 /* Loads common/ScoreData.bin, which a stage does when it starts (name inferred). When the file
- * cannot be loaded, the table of an earlier call stays in use. A second call without
- * UnloadScoreData leaks the first table and its file. */
+ * cannot be loaded, the rows of an earlier call stay in use. A second call without UnloadScoreData
+ * leaks the first file. */
 void LoadScoreData();
 
-/* Frees the table and the file (name inferred). The pointer to the rows is not cleared, so AddScore
- * must not be called with a row until the file has been loaded again. */
+/* Frees the file (name inferred). The pointer to the rows is not cleared, so AddScore must not be
+ * called with a row until the file has been loaded again. */
 void UnloadScoreData();
 
 /* Gives a character the points and the gauge energy of a row: sends it a ScoreCommand with the

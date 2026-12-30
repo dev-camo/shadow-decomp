@@ -8,14 +8,14 @@
 #include "Game/FileManager.h"
 #include "Game/GameState.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkTable_8040E61C.h"
+#include "Game/RelocatableFile.h"
 #include "Game/MessageManager.h"
 #include "Game/TaskManager.h"
 #include <cstdio>
 
-/* The hint file's entries, the table built from it and the loaded file (names inferred). */
+/* The loaded hint file, the object that converts it and its entries (names inferred). */
 static void *s_data;
-static UnkTable_8040E61C *s_table;
+static RelocatableFile *s_file;
 static const HintEntry *s_entries;
 
 namespace HintController {
@@ -89,8 +89,8 @@ void HintController::ReadOwner(SetAdapter *owner) {
 } // namespace HintController
 
 /* The descriptor's first hook: loads stg<stage>/stg<stage>_hint.bin (the stage number is
- * g_gameState.currentStage.stageNumber) and, when the file is found, builds the table from it and
- * keeps its first array as the entries. Its signature is inferred from the descriptor's hook type
+ * g_gameState.currentStage.stageNumber) and, when the file is found, makes a RelocatableFile of it
+ * and keeps its data as the entries. Its signature is inferred from the descriptor's hook type
  * (GadgetTypeInfo::initialize). */
 void HintController::HintController::Initialize() {
     /* A function-local static: the original has s_format$132 and its guard init$133 in .sbss. */
@@ -101,23 +101,23 @@ void HintController::HintController::Initialize() {
     sprintf(path, s_format, g_gameState.currentStage.stageNumber,
             g_gameState.currentStage.stageNumber);
     s_data = 0;
-    s_table = 0;
+    s_file = 0;
     s_entries = 0;
 
     s_data = FileManager::Instance()->Load(path, &size);
     if (s_data != 0) {
-        s_table = new UnkTable_8040E61C(s_data);
-        s_entries = static_cast<const HintEntry *>(s_table->field_0x14);
+        s_file = new RelocatableFile(s_data);
+        s_entries = static_cast<const HintEntry *>(s_file->m_data);
     }
 }
 
-/* The descriptor's second hook: deletes the table and frees the file when they exist, and clears
- * the entries. Its signature is inferred from the descriptor's hook type
+/* The descriptor's second hook: deletes the RelocatableFile and frees the file when they exist, and
+ * clears the entries. Its signature is inferred from the descriptor's hook type
  * (GadgetTypeInfo::finalize). */
 void HintController::HintController::Finalize() {
-    if (s_table != 0) {
-        delete s_table;
-        s_table = 0;
+    if (s_file != 0) {
+        delete s_file;
+        s_file = 0;
     }
 
     if (s_data != 0) {

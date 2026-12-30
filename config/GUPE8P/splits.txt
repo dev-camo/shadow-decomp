@@ -8709,7 +8709,7 @@ Game/Pad2KeyboardImplementor.cpp:
 	.data       start:0x80569EE8 end:0x80569F08
 	.sdata      start:0x805EDD50 end:0x805EDD60
 
-Game/UnkTable_8040E61C.cpp:
+Game/RelocatableFile.cpp:
 	extab       start:0x80005A9C end:0x80005ABC
 	extabindex  start:0x800079A0 end:0x800079D0
 	.text       start:0x8040E4BC end:0x8040E970
