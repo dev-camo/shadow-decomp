@@ -1,8 +1,7 @@
 /* The texture list of RenderWare texture dictionaries that already exist (CTexListRW2, which
- * csdInitRW.cpp installs). The original file name is unknown. Class and function names are
- * inferred. Definitions are in reverse address order (deferred inlining emits the last definition
- * first). */
-#include "Game/CSD/CTexListRW.h"
+ * csdInitRW.cpp installs). File, class and function names are inferred. Definitions are in reverse
+ * address order (deferred inlining emits the last definition first). */
+#include "Game/CSD/csdTexListRW.h"
 
 namespace Chao {
 namespace CSD {

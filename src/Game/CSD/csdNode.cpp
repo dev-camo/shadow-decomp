@@ -1,7 +1,6 @@
-/* Reads the fields of an element's packed word (MotionPalette.h). The original file name is
- * unknown. Definitions are in reverse address order (deferred inlining emits the last definition
- * first). */
-#include "Game/CSD/MotionPalette.h"
+/* Reads the fields of an element's packed word (csdMotionPalette.h). The file name is inferred.
+ * Definitions are in reverse address order (deferred inlining emits the last definition first). */
+#include "Game/CSD/csdMotionPalette.h"
 
 namespace Chao {
 namespace CSD {

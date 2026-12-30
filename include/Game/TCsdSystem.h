@@ -1,7 +1,7 @@
 #ifndef GAME_TCSDSYSTEM_H
 #define GAME_TCSDSYSTEM_H
 
-#include "Game/CSD/CMemoryAlloc.h"
+#include "Game/CSD/csdMemoryAlloc.h"
 #include "Game/Singleton.h"
 #include "layout_check.h"
 

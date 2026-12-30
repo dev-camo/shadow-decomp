@@ -1,6 +1,6 @@
 /* csdTexListRW.cpp (file name from the texture array allocation, which passes the original's line
  * number, see csdBase.h). */
-#include "Game/CSD/CTexListRW.h"
+#include "Game/CSD/csdTexListRW.h"
 #include <cstdint>
 #include "Game/CSD/csdBase.h"
 #include "rw/rwcore.h"

@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 #include <list>
-#include "Game/CSD/MotionPalette.h"
+#include "Game/CSD/csdMotionPalette.h"
 #include "Game/CSD/csdBase.h"
 #include "Game/CSD/csdRCObject.h"
 #include "Game/CSD/csdmResourceBase.h"
@@ -15,16 +15,17 @@
  * CObserverBase's before the tree's. */
 #include <map>
 
-/* The classes of the csdm* files, the library's object layer over the records of MotionPalette.h.
- * The original headers' names are unknown except csdmProject.h; this header stands in for them.
+/* The classes of the csdm* files, the library's object layer over the records of
+ * csdMotionPalette.h. The original headers' names are unknown except csdmProject.h; this header
+ * stands in for them.
  *
  * This game's RTTI names CBase, CProject, CResourceBase<Project> and RCPtr, and CNode, CScene,
  * CSceneList and CTexList as what an RCPtr counts. The names SubjectBase, CObserverBase,
  * CSceneObserver, CNodeObserver, CSceneMotionRepeat, CMotionPattern, CMotionPalette and
  * CFontCollection, and those of the data types Scene, Node and MotionPattern, are the ones the
- * library has in later games (see docs/PROVENANCE.md), where a scene, a node and a project
- * have the same bases. The members and their layout come from this game's code, and their names
- * are inferred. Members without a supported meaning keep their offset. */
+ * library has in later games (see docs/PROVENANCE.md), where a scene, a node and a project have the
+ * same bases. The members and their layout come from this game's code, and their names are
+ * inferred. Members without a supported meaning keep their offset. */
 namespace Chao {
 namespace CSD {
 

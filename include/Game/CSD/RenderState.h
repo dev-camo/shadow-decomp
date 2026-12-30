@@ -3,7 +3,7 @@
 
 #include <cstdint>
 #include <dolphin/types.h>
-#include "Game/CSD/CTexList.h"
+#include "Game/CSD/csdTexList.h"
 #include "Game/CSD/csdRCObject.h"
 #include "layout_check.h"
 

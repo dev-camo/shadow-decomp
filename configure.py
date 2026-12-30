@@ -650,18 +650,18 @@ config.libs = [
             ),
             Object(Matching, "Game/CSD/csdTexListRW.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/csdInitRW.cpp", cflags=cflags_csd),
-            Object(Matching, "Game/CSD/fn_80364058.cpp", cflags=cflags_csd),
+            Object(Matching, "Game/CSD/csdTexListRW2.cpp", cflags=cflags_csd),
             # The code between csdAccess and csdMatrix (USA (GUPE8P) 0x8035C5CC-0x8035F81C) is six
             # files. Only the name of the last one, csdLoader.cpp, is known, from its allocations.
             # Two other builds show the boundaries. The E3 2005 prototype (G9SJ8P) expands calls of
             # any depth within a file, but still calls TransformPoint, SwapBytes and the setters of
             # RenderState from the neighbouring groups. The Xbox version has the same groups of
             # functions in another link order.
-            Object(Matching, "Game/CSD/fn_8035C5CC.cpp", cflags=cflags_csd),
-            Object(Matching, "Game/CSD/fn_8035E528.cpp", cflags=cflags_csd),
-            Object(Matching, "Game/CSD/fn_8035E564.cpp", cflags=cflags_csd),
+            Object(Matching, "Game/CSD/csdAnimation.cpp", cflags=cflags_csd),
+            Object(Matching, "Game/CSD/csdByteOrder.cpp", cflags=cflags_csd),
+            Object(Matching, "Game/CSD/csdDraw.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/fn_8035EB70.cpp", cflags=cflags_csd),
-            Object(Matching, "Game/CSD/fn_8035F394.cpp", cflags=cflags_csd),
+            Object(Matching, "Game/CSD/csdInit.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/csdLoader.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/csdMatrix.cpp", cflags=cflags_csd),
             Object(Matching, "Game/ResourceManagerTask.cpp", cflags=cflags_game_cpp),
@@ -731,7 +731,7 @@ config.libs = [
             # The accessors of an element's packed word. They follow csdMotionPalette's functions in
             # the Xbox version, too. As one file they could not: Visual C++ emits functions in
             # source order, and this compiler's deferred inlining emits them in reverse.
-            Object(Matching, "Game/CSD/fn_803616E4.cpp", cflags=cflags_csd),
+            Object(Matching, "Game/CSD/csdNode.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/csdmScene.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/csdmNode.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/csdmProject.cpp", cflags=cflags_csd),
@@ -1936,11 +1936,11 @@ config.libs = [
                 "Game/CSD/csdAccess.cpp",
                 cflags=cflags_csd if config.non_matching else [*cflags_csd, "-DSHADOW_MATCHING"],
             ),
-            Object(Matching, "Game/CSD/fn_80360528.cpp", cflags=cflags_csd),
+            Object(Matching, "Game/CSD/csdMemoryAlloc.cpp", cflags=cflags_csd),
             # Current file system and its directory (original file name unknown).
-            Object(Matching, "Game/CSD/fn_80361738.cpp", cflags=cflags_csd),
+            Object(Matching, "Game/CSD/csdFileSystem.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/fn_80361A24.cpp", cflags=cflags_csd),
-            Object(Matching, "Game/CSD/fn_80361CF8.cpp", cflags=cflags_csd),
+            Object(Matching, "Game/CSD/csdPlatform.cpp", cflags=cflags_csd),
             # The units below that use -Cpp_exceptions on are those whose original object
             # carries extab/extabindex entries (C++ exception tables); the default is off.
             Object(

@@ -1,7 +1,7 @@
 #ifndef GAME_ADVCSDEFFECT_H
 #define GAME_ADVCSDEFFECT_H
 
-#include "Game/CSD/CTexList.h"
+#include "Game/CSD/csdTexList.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
 #include "layout_check.h"

@@ -1,8 +1,8 @@
 /* Installs the RenderWare implementations for Chao::CSD (file name inferred). */
-#include "Game/CSD/CFileSystemRW.h"
-#include "Game/CSD/CMemoryAlloc.h"
-#include "Game/CSD/CPlatformRW.h"
-#include "Game/CSD/CTexListRW.h"
+#include "Game/CSD/csdFileSystemRW.h"
+#include "Game/CSD/csdMemoryAlloc.h"
+#include "Game/CSD/csdPlatformRW.h"
+#include "Game/CSD/csdTexListRW.h"
 #include "Game/CSD/Screen.h"
 #include "Game/CSD/csdBase.h"
 #include "Game/CSD/csdChunkTags.h"

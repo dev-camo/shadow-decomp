@@ -1,7 +1,8 @@
-/* RenderWare drawing for Chao::CSD (file name inferred from the platform assertion). */
-#include "Game/CSD/CPlatformRW.h"
+/* csdPlatformRW.cpp (original name from the assertions of the PS2 release (SLUS-21261)): the
+ * library's drawing with RenderWare. */
+#include "Game/CSD/csdPlatformRW.h"
 #include <cstdint>
-#include "Game/CSD/MotionPalette.h"
+#include "Game/CSD/csdMotionPalette.h"
 #include "Game/CSD/Screen.h"
 #include "Game/CSD/csdBase.h"
 

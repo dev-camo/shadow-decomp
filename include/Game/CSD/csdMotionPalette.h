@@ -1,10 +1,10 @@
-#ifndef GAME_CSD_MOTIONPALETTE_H
-#define GAME_CSD_MOTIONPALETTE_H
+#ifndef GAME_CSD_CSDMOTIONPALETTE_H
+#define GAME_CSD_CSDMOTIONPALETTE_H
 
 #include <cstddef>
 #include <cstdint>
 #include <dolphin/types.h>
-#include "Game/CSD/Matrix.h"
+#include "Game/CSD/csdMatrix.h"
 #include "layout_check.h"
 
 /* The runtime records the Chao::CSD library builds from a scene's file data, and that file data.
@@ -86,15 +86,15 @@ enum NodeType { NODE_TYPE_NULL = 0, NODE_TYPE_QUAD = 1, NODE_TYPE_TEXT = 2 };
 enum NodeBlendMode { NODE_BLEND_NORMAL = 0, NODE_BLEND_ADD = 1 };
 
 /* File data of one element of a scene layer. NODE_TYPE_NULL and NODE_TYPE_QUAD elements build
- * single-quad entries (NODE_TYPE_NULL is not drawn); NODE_TYPE_TEXT elements draw their text with
- * a font. A NODE_TYPE_QUAD element picks the texture region of its quad from a table of patterns
- * (names inferred from SetEntryPattern in fn_8035C5CC.cpp): the table has patternCount glyph
+ * single-quad entries (NODE_TYPE_NULL is not drawn); NODE_TYPE_TEXT elements draw their text with a
+ * font. A NODE_TYPE_QUAD element picks the texture region of its quad from a table of patterns
+ * (names inferred from SetEntryPattern in csdAnimation.cpp): the table has patternCount glyph
  * indices (-1 for none) into the scene's glyphs. The element's stored channel values (names
- * inferred from EvaluateChannels in fn_8035C5CC.cpp, which reads them through GetChannelValue)
+ * inferred from EvaluateChannels in csdAnimation.cpp, which reads them through GetChannelValue)
  * have one word for each set bit of channelMask, in channel order; when the mask is full,
  * EvaluateChannels indexes the 15 words by channel directly. An element whose enabled is zero is
- * neither updated nor drawn. charSpacing is present only when version is at least 1 (the
- * 0x4C-byte version-0 records in GameCube project files omit it). */
+ * neither updated nor drawn. charSpacing is present only when version is at least 1 (the 0x4C-byte
+ * version-0 records in GameCube project files omit it). */
 struct Node {
     /* 0x00 */ s32 version;
     /* 0x04 */ s32 type;
@@ -113,7 +113,7 @@ struct Node {
 /* Only the members up to 0x50 are known. */
 CHECK_SIZEOF(Chao::CSD::Node, 0x50);
 
-/* Fields of an element's packed word (fn_803616E4.cpp). The names are inferred from what
+/* Fields of an element's packed word (csdNode.cpp). The names are inferred from what
  * DrawQuadElement and DrawTextElement pass on to RenderState, and from SetEntryPattern, which swaps
  * the u or the v corners of a pattern when the flip is set. GetBlendMode returns the low byte of
  * Node::packed; SetElementState maps NODE_BLEND_NORMAL to BLEND_MODE_ALPHA and NODE_BLEND_ADD to
@@ -295,8 +295,8 @@ union EntryChannels {
 };
 CHECK_SIZEOF(Chao::CSD::EntryChannels, 0x3C);
 
-/* Bits of MotionPattern::flags (names inferred from the update code of fn_8035C5CC.cpp). The
- * bit of each channel number (the low 15 bits) is set once the channel's value is final. */
+/* Bits of MotionPattern::flags (names inferred from the update code of csdAnimation.cpp). The bit
+ * of each channel number (the low 15 bits) is set once the channel's value is final. */
 enum EntryFlags {
     ENTRY_TRANSFORM_CHANNELS = 0x3E, /* channels 1 to 5 */
     ENTRY_TINT_CHANNEL = 0x80,       /* channel 7 */
@@ -369,11 +369,11 @@ struct MotionPaletteLayer {
 CHECK_SIZEOF(Chao::CSD::MotionPaletteLayer, 0x10);
 
 /* A palette is allocated in one block: this header, its layers, then every layer's entries. The
- * values the palette was last updated with (frame, parent, motion and fonts) are kept to tell
- * what changed (names inferred from UpdatePalette in fn_8035C5CC.cpp). settled is nonzero when
- * every layer was settled on the last update (so UpdatePalette can return early when neither
- * parent nor value changes apply); dirty is set by MarkEntryDirty and cleared by UpdatePalette so
- * a zero frame step still runs an update. */
+ * values the palette was last updated with (frame, parent, motion and fonts) are kept to tell what
+ * changed (names inferred from UpdatePalette in csdAnimation.cpp). settled is nonzero when every
+ * layer was settled on the last update (so UpdatePalette can return early when neither parent nor
+ * value changes apply); dirty is set by MarkEntryDirty and cleared by UpdatePalette so a zero frame
+ * step still runs an update. */
 struct MotionPalette {
     /* 0x00 */ s32 layerCount;
     /* 0x04 */ MotionPaletteLayer *layers;

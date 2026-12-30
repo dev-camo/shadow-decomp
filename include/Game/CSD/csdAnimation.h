@@ -1,11 +1,11 @@
-#ifndef GAME_CSD_ANIMATION_H
-#define GAME_CSD_ANIMATION_H
+#ifndef GAME_CSD_CSDANIMATION_H
+#define GAME_CSD_CSDANIMATION_H
 
 #include <dolphin/types.h>
-#include "Game/CSD/MotionPalette.h"
+#include "Game/CSD/csdMotionPalette.h"
 #include "layout_check.h"
 
-/* The animation data of a scene, and the functions of fn_8035C5CC.cpp that bring the entries of a
+/* The animation data of a scene, and the functions of csdAnimation.cpp that bring the entries of a
  * motion palette to a frame of it. Type, member and function names are inferred from that code. The
  * GameCube passes floats and other arguments in separate registers; the place of the float
  * parameters is from the game's Xbox version, which passes them on the stack. */

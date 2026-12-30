@@ -3,7 +3,7 @@
  * inlining emits them reversed). The stack starts at s_identity; transformations read s_pSource
  * and write s_pTarget. The allocations pass the original's line numbers (see csdBase.h). */
 #include "Game/CSD/csdBase.h"
-#include "Game/CSD/Matrix.h"
+#include "Game/CSD/csdMatrix.h"
 #include <cmath>
 #include <vector>
 

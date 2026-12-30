@@ -6,8 +6,8 @@
  * allocation lines differ between the setters (the original passes a different __LINE__ in
  * each, see csdBase.h), so the setters repeat that code instead of sharing a helper. */
 #include "Game/CSD/csdmScene.h"
-#include "Game/CSD/Animation.h"
-#include "Game/CSD/Matrix.h"
+#include "Game/CSD/csdAnimation.h"
+#include "Game/CSD/csdMatrix.h"
 #include "Game/CSD/Screen.h"
 #include "Game/CSD/csdAccess.h"
 

@@ -7034,14 +7034,14 @@ Game/CSD/csdAccess.cpp:
 	.rodata     start:0x80512E38 end:0x80512E60
 	.bss        start:0x805858B0 end:0x80585900
 
-Game/CSD/fn_8035C5CC.cpp:
+Game/CSD/csdAnimation.cpp:
 	.text       start:0x8035C5CC end:0x8035E528
 	.rodata     start:0x80512E60 end:0x80512EA8
 
-Game/CSD/fn_8035E528.cpp:
+Game/CSD/csdByteOrder.cpp:
 	.text       start:0x8035E528 end:0x8035E564
 
-Game/CSD/fn_8035E564.cpp:
+Game/CSD/csdDraw.cpp:
 	.text       start:0x8035E564 end:0x8035EB70
 
 Game/CSD/fn_8035EB70.cpp:
@@ -7049,7 +7049,7 @@ Game/CSD/fn_8035EB70.cpp:
 	.rodata     start:0x80512EA8 end:0x80512ED8
 	.bss        start:0x80585900 end:0x80585958
 
-Game/CSD/fn_8035F394.cpp:
+Game/CSD/csdInit.cpp:
 	.text       start:0x8035F394 end:0x8035F3DC
 
 Game/CSD/csdLoader.cpp:
@@ -7061,7 +7061,7 @@ Game/CSD/csdMatrix.cpp:
 	.rodata     start:0x80512EE8 end:0x80512F08
 	.bss        start:0x80585958 end:0x80585988
 
-Game/CSD/fn_80360528.cpp:
+Game/CSD/csdMemoryAlloc.cpp:
 	.text       start:0x80360528 end:0x803605E8
 	.bss        start:0x80585988 end:0x80585990
 
@@ -7070,10 +7070,10 @@ Game/CSD/csdMotionPalette.cpp:
 	.rodata     start:0x80512F08 end:0x80512F38
 	.bss        start:0x80585990 end:0x805859A0
 
-Game/CSD/fn_803616E4.cpp:
+Game/CSD/csdNode.cpp:
 	.text       start:0x803616E4 end:0x80361738
 
-Game/CSD/fn_80361738.cpp:
+Game/CSD/csdFileSystem.cpp:
 	.text       start:0x80361738 end:0x80361A24
 	.rodata     start:0x80512F38 end:0x80512F48
 	.bss        start:0x805859A0 end:0x805859A8
@@ -7084,7 +7084,7 @@ Game/CSD/fn_80361A24.cpp:
 	.rodata     start:0x80512F48 end:0x80512F50
 	.bss        start:0x805859A8 end:0x805859E0
 
-Game/CSD/fn_80361CF8.cpp:
+Game/CSD/csdPlatform.cpp:
 	.text       start:0x80361CF8 end:0x80361F30
 	.bss        start:0x805859E0 end:0x80585A20
 
@@ -7116,7 +7116,7 @@ Game/CSD/csdInitRW.cpp:
 	.data       start:0x8055FC70 end:0x8055FCD0
 	.bss        start:0x80585A30 end:0x80585B40
 
-Game/CSD/fn_80364058.cpp:
+Game/CSD/csdTexListRW2.cpp:
 	.text       start:0x80364058 end:0x8036442C
 	.rodata     start:0x80513040 end:0x80513080
 	.data       start:0x8055FCD0 end:0x8055FCF8

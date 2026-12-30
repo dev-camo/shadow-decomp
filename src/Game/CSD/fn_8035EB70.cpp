@@ -2,7 +2,7 @@
  * function names are inferred. Definitions are in reverse address order (deferred inlining emits
  * the last definition first). */
 #include "Game/CSD/RenderState.h"
-#include "Game/CSD/CPlatform.h"
+#include "Game/CSD/csdPlatform.h"
 
 namespace Chao {
 namespace CSD {

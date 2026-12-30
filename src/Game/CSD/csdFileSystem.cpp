@@ -1,7 +1,7 @@
-/* The Chao::CSD library's current file system and the directory its file names are relative to.
- * The original file name is unknown. Definitions are in reverse address order (the library is
- * compiled with deferred inlining, which emits the last definition first). */
-#include "Game/CSD/CFileSystem.h"
+/* The Chao::CSD library's current file system and the directory its file names are relative to. The
+ * file name is inferred from the class CFileSystem. Definitions are in reverse address order
+ * (deferred inlining emits the last definition first). */
+#include "Game/CSD/csdFileSystem.h"
 #include <cstdio>
 #include <cstring>
 

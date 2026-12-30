@@ -3,10 +3,10 @@
 
 #include <dolphin/types.h>
 
-/* The four-character tags of the library's project file format (fn_80361CF8.cpp). They are
+/* The four-character tags of the library's project file format (csdPlatform.cpp). They are
  * variables that the library's RenderWare initialisation (InitLibraryRW) fills in as
- * multi-character constants. The first letters differ by platform: the PS2 release (SLUS-21261)
- * has "NSIF" and "NSTL" for "NGIF" and "NGTL". ResolveProject reads g_csdFileHeaderTag and
+ * multi-character constants. The first letters differ by platform: the PS2 release (SLUS-21261) has
+ * "NSIF" and "NSTL" for "NGIF" and "NGTL". ResolveProject reads g_csdFileHeaderTag and
  * g_csdEndChunkTag (names inferred from those checks); the other twelve are write-only and keep
  * their USA (GUPE8P) addresses. The file name is not an original one. */
 extern u32 g_csdFileHeaderTag; /* "NGIF", the first word of a project file */

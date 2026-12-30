@@ -1,5 +1,5 @@
-#ifndef GAME_CSD_CPLATFORM_H
-#define GAME_CSD_CPLATFORM_H
+#ifndef GAME_CSD_CSDPLATFORM_H
+#define GAME_CSD_CSDPLATFORM_H
 
 #include <cstdint>
 #include <dolphin/types.h>
@@ -19,10 +19,10 @@ enum BlendMode { BLEND_MODE_ADD = 0, BLEND_MODE_ALPHA = 1 };
 /* The library's interface to the target system: message output and 2D drawing. The class name is
  * inferred from its RenderWare implementation's name, CPlatformRW (from that class's assert text),
  * without the RW suffix. Three vtables are involved: this class's (0x8055FC10, every slot pure
- * except the destructor), CPlatformRW's (0x8055FBD8) and a class derived from it (0x8055FC70)
- * that supplies the slot CPlatformRW leaves pure. The parameter lists of the slots called by
- * RenderState and by the drawing functions (Draw.h) are inferred from those calls. Deleting
- * destructors free through CBase (the allocator's object slot). */
+ * except the destructor), CPlatformRW's (0x8055FBD8) and a class derived from it (0x8055FC70) that
+ * supplies the slot CPlatformRW leaves pure. The parameter lists of the slots called by RenderState
+ * and by the drawing functions (csdDraw.h) are inferred from those calls. Deleting destructors free
+ * through CBase (the allocator's object slot). */
 class CPlatform : public CBase {
   public:
     CPlatform() : m_beginCount(0) {}
@@ -34,7 +34,7 @@ class CPlatform : public CBase {
      * order by it). The implementation returns 1, that of the North American Xbox release
      * (0x335880) returns 0. */
     virtual int IsBigEndian() = 0;
-    /* Slots called by RenderState and the drawing functions of Draw.h (names inferred, except
+    /* Slots called by RenderState and the drawing functions of csdDraw.h (names inferred, except
      * DrawPrimitive2D from CPlatformRW's assert text); the parameters are inferred from those calls
      * (the array is RenderState's three words at 0x30, passed with their count). All seven
      * implementations ignore values and valueCount. SetBlendMode sets the two blend factors for

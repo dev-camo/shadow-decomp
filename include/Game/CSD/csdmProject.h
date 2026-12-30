@@ -2,7 +2,7 @@
 #define GAME_CSD_CSDMPROJECT_H
 
 #include "Game/CSD/csdmSceneList.h"
-#include "Game/CSD/CTexList.h"
+#include "Game/CSD/csdTexList.h"
 #include "Game/CSD/csdAccess.h"
 #include "Game/CSD/csdLoader.h"
 #include "Game/CSD/csdmScene.h"

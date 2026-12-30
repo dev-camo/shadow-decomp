@@ -1,6 +1,5 @@
-/* The library's byte swap (ByteOrder.h). The original file name is unknown and the function name is
- * inferred. */
-#include "Game/CSD/ByteOrder.h"
+/* The library's byte swap (csdByteOrder.h). File and function names are inferred. */
+#include "Game/CSD/csdByteOrder.h"
 
 namespace Chao {
 namespace CSD {

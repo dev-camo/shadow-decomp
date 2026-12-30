@@ -1,9 +1,9 @@
-#ifndef GAME_CSD_CTEXLISTRW_H
-#define GAME_CSD_CTEXLISTRW_H
+#ifndef GAME_CSD_CSDTEXLISTRW_H
+#define GAME_CSD_CSDTEXLISTRW_H
 
 #include <cstdint>
 #include <dolphin/types.h>
-#include "Game/CSD/CTexList.h"
+#include "Game/CSD/csdTexList.h"
 #include "Game/CSD/csdBase.h"
 #include "rw/rwcore.h"
 #include "layout_check.h"
@@ -32,16 +32,16 @@ class TexArray {
 };
 CHECK_SIZEOF(Chao::CSD::TexArray, 0x8);
 
-/* The texture list of the RenderWare renderer (class name inferred from csdTexListRW.cpp). It
- * loads the texture dictionary of a ".RWT" stream; the texture numbers of the project data index
- * the dictionary's textures.
+/* The texture list of the RenderWare renderer (class name inferred from csdTexListRW.cpp). It loads
+ * the texture dictionary of a ".RWT" stream; the texture numbers of the project data index the
+ * dictionary's textures.
  *
  * GetType and Create are defined in the two classes. The North American Xbox release has all four
  * (0x2B1B30, 0x2B1BB0, 0x2B1B70 and 0x2B1C30) in front of InitLibraryRW (0x2B1D00), away from Load
  * (0x2B2EC0). The compiler makes the release policy object of each Create in every file that
  * includes this header, and the linker keeps those that are used: one in csdTexListRW.cpp (USA
- * (GUPE8P) 0x80585A28), one in fn_80364058.cpp (0x80585B40) and both in csdInitRW.cpp (the 8 bytes
- * at 0x80585A30), because InitLibraryRW addresses that file's .bss as one block. */
+ * (GUPE8P) 0x80585A28), one in csdTexListRW2.cpp (0x80585B40) and both in csdInitRW.cpp (the 8
+ * bytes at 0x80585A30), because InitLibraryRW addresses that file's .bss as one block. */
 class CTexListRW : public CTexList {
   public:
     CTexListRW() : m_dict(NULL), m_textures(NULL) {}

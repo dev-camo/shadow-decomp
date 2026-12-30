@@ -1,5 +1,5 @@
 /* RenderWare file access for Chao::CSD (file name inferred). */
-#include "Game/CSD/CFileSystemRW.h"
+#include "Game/CSD/csdFileSystemRW.h"
 #include "rw/rtfsyst.h"
 #include <cstring>
 

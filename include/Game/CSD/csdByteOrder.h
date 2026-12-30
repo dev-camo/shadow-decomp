@@ -1,5 +1,5 @@
-#ifndef GAME_CSD_BYTEORDER_H
-#define GAME_CSD_BYTEORDER_H
+#ifndef GAME_CSD_CSDBYTEORDER_H
+#define GAME_CSD_CSDBYTEORDER_H
 
 #include <cstdint>
 
@@ -17,7 +17,7 @@ inline std::uint16_t SwapU16(std::uint16_t value) {
 }
 
 /* Reverses the bytes of the value at data, whose size is 2 or 4 bytes (other sizes are left as they
- * are). The value must be aligned for its size. Defined in fn_8035E528.cpp. */
+ * are). The value must be aligned for its size. Defined in csdByteOrder.cpp. */
 void SwapBytes(void *data, int size);
 
 } // namespace CSD
