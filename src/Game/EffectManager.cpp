@@ -14,16 +14,10 @@ EffectElement::EffectElement(EffectElementDefinition *definition, EffectLaunchIn
     : m_loopDepth(0), m_stoppedLoopDepth(0), m_size(sizeof(EffectElement)), m_elapsed(0.0f),
       m_timeScale(1.0f), m_timeScaleSource(0), m_flags(ELEMENT_ACTIVE), m_manager(manager),
       m_renderGroup(RENDER_GROUP_OPAQ), m_definition(definition), m_matrixSource(0),
-      m_translationSource(0), m_rotationSource(0) {
-    m_transform = g_identityMatrix;
-    m_baseTransform = g_identityMatrix;
-    m_previousTranslation.Set(0.0f, 0.0f, 0.0f);
-    m_translationVelocity.Set(0.0f, 0.0f, 0.0f);
-    m_translation.Set(0.0f, 0.0f, 0.0f);
-    m_rotation.Set(0.0f, 0.0f, 0.0f);
-    m_scale.Set(1.0f, 1.0f, 1.0f);
-    m_velocity.Set(0.0f, 0.0f, 0.0f);
-}
+      m_translationSource(0), m_rotationSource(0), m_transform(g_identityMatrix),
+      m_baseTransform(g_identityMatrix), m_previousTranslation(0.0f, 0.0f, 0.0f),
+      m_translationVelocity(0.0f, 0.0f, 0.0f), m_translation(0.0f, 0.0f, 0.0f),
+      m_rotation(0.0f, 0.0f, 0.0f), m_scale(1.0f, 1.0f, 1.0f), m_velocity(0.0f, 0.0f, 0.0f) {}
 
 EffectElement::~EffectElement() {
     m_updateNext.reset();
@@ -43,8 +37,7 @@ void EffectElement::SetBasePosition(const Vector3 &position) {
 }
 
 void EffectElement::SetBaseRotation(const Vector3 &rotation) {
-    Matrix34 matrix;
-    matrix = g_identityMatrix;
+    Matrix34 matrix = g_identityMatrix;
     Vector3 translation(m_baseTransform.values[0][3], m_baseTransform.values[1][3],
                         m_baseTransform.values[2][3]);
     matrix.RotateZ(rotation.z);
@@ -61,10 +54,7 @@ void EffectElement::UpdateTransform(float deltaTime) {
         SetBaseMatrix(*m_matrixSource);
     } else {
         if (m_translationSource != 0) {
-            const Vector3 *translation = m_translationSource;
-            m_baseTransform.values[0][3] = translation->x;
-            m_baseTransform.values[1][3] = translation->y;
-            m_baseTransform.values[2][3] = translation->z;
+            SetBasePosition(*m_translationSource);
         }
         if (m_rotationSource != 0) {
             SetBaseRotation(*m_rotationSource);
@@ -78,10 +68,10 @@ void EffectElement::UpdateTransform(float deltaTime) {
     m_transform.RotateX(m_rotation.x);
     m_transform.Scale(m_scale);
     Vector3 position(m_transform.values[0][3], m_transform.values[1][3], m_transform.values[2][3]);
+    Vector3 difference;
     if ((m_flags & ELEMENT_UPDATED) != 0) {
-        Vector3 difference;
         difference = position - m_previousTranslation;
-        m_translationVelocity = difference * (1.0f / deltaTime);
+        m_translationVelocity = difference / deltaTime;
     }
     m_previousTranslation = position;
 }
@@ -278,18 +268,18 @@ boost::weak_ptr<EffectElement> EffectManager::Create(EffectLaunchInfo *info, int
     }
 
     boost::shared_ptr<EffectElement> element(CreateElement(definition, info));
-    if (element.get() == 0 || !element->HasFlags(ELEMENT_ACTIVE)) {
+    if (!element || !element->IsActive()) {
         m_lastError = ERROR_CREATE_ELEMENT_FAILED;
         return result;
     }
-    if (m_updateTail.get() == 0) {
+    if (!m_updateTail) {
         m_updateHead = m_updateTail = element;
     } else {
         m_updateTail->m_updateNext = element;
         element->m_updatePrev = m_updateTail;
         m_updateTail = element;
     }
-    if (m_renderTail.get() == 0) {
+    if (!m_renderTail) {
         m_renderHead = m_renderTail = element;
     } else {
         m_renderTail->m_renderNext = element;
@@ -309,7 +299,7 @@ void EffectManager::Clear() {
     boost::shared_ptr<EffectElement> next;
 
     current = m_updateHead;
-    while (current.get() != 0) {
+    while (current) {
         next = current->m_updateNext;
         Remove(current);
         current = next;
@@ -347,9 +337,9 @@ void EffectManager::Update(float deltaTime) {
     boost::shared_ptr<EffectElement> current(m_updateHead);
     boost::shared_ptr<EffectElement> next;
 
-    while (current.get() != 0) {
+    while (current) {
         next = current->m_updateNext;
-        if (!current->HasFlags(ELEMENT_ACTIVE)) {
+        if (!current->IsActive()) {
             Remove(current);
         }
         current = next;
@@ -358,7 +348,7 @@ void EffectManager::Update(float deltaTime) {
         return;
     }
     current = m_updateHead;
-    while (current.get() != 0) {
+    while (current) {
         if (current->m_timeScaleSource != 0) {
             current->m_timeScale = *current->m_timeScaleSource;
         }
@@ -372,12 +362,12 @@ void EffectManager::Render(int group) {
     boost::shared_ptr<EffectElement> current(m_renderHead);
 
     if (m_hidden) {
-        while (current.get() != 0) {
+        while (current) {
             if (group == current->m_renderGroup) {
-                if (!current->HasFlags(ELEMENT_HIDDEN)) {
-                    current->SetFlags(ELEMENT_HIDDEN);
+                if (!current->IsHidden()) {
+                    current->Hide();
                     current->Render();
-                    current->ClearFlags(ELEMENT_HIDDEN);
+                    current->Show();
                 } else {
                     current->Render();
                 }
@@ -385,7 +375,7 @@ void EffectManager::Render(int group) {
             current = current->m_renderNext;
         }
     } else {
-        while (current.get() != 0) {
+        while (current) {
             if (group == current->m_renderGroup) {
                 current->Render();
             }

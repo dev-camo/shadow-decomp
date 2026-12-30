@@ -25,6 +25,14 @@ struct EffectPool {
         EffectSystem::GetInstance()->Free(block);
     }
 
+    /* Inline helpers in the North American Xbox release (0x3125D0 and 0x3125F0); names inferred. */
+    unsigned int GetBufferSize() const {
+        return m_blockStride * (m_usedCount + m_freeCount);
+    }
+    unsigned int GetTotalSize() const {
+        return m_blockStride * (m_usedCount + m_freeCount) + sizeof(EffectPool);
+    }
+
     /* 0x00 */ EffectPoolEntry *m_freeHead;
     /* 0x04 */ EffectPoolEntry *m_freeTail;
     /* 0x08 */ EffectPoolEntry *m_usedHead;
