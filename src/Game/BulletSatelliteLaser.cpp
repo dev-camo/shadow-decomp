@@ -59,34 +59,34 @@ void SatelliteLaser::Update(float dt) {
 }
 
 void SatelliteLaser::Explode() {
-    int mask = 4;
+    int hitFlags = COMMON_BOMB_HIT_GADGET;
 
     switch (m_side) {
     case Weapon::Bullet::Side::Player:
-        mask |= 2;
+        hitFlags |= COMMON_BOMB_HIT_ENEMY;
         break;
     default:
-        mask |= 1;
+        hitFlags |= COMMON_BOMB_HIT_PLAYER;
         break;
     }
 
-    int type;
-    float value;
+    CommonBombType type;
+    float damage;
 
     switch (m_kind) {
     case KIND_01:
-        type = 0;
-        value = 10.0f;
+        type = COMMON_BOMB_SMALL;
+        damage = 10.0f;
         break;
     /* The original tests KIND_01 and KIND_02 before the default, so both labels exist. */
     case KIND_02:
     default:
-        type = 1;
-        value = 18.0f;
+        type = COMMON_BOMB_NORMAL;
+        damage = 18.0f;
         break;
     }
 
-    CreateCommonBomb(m_owner, &m_position, type, mask, value);
+    CreateCommonBomb(m_owner, &m_position, type, hitFlags, damage);
     AudioManager::Instance()->Play(SE_SY40_HUGELASER2, &m_position, 0, SE_OPTION_POSITION);
     Vibration::Start(7, Vibration::PAD_ALL);
 }

@@ -146,7 +146,7 @@ void CityBombBig::UpdateBody(float dt) {
             parameters.playsEffects = 1;
             SetEffectCrash3D_R(&parameters);
 
-            CreateCommonBomb(&m_charInfo->m_position, 2, 7, 25.0f);
+            CreateCommonBomb(&m_charInfo->m_position, COMMON_BOMB_BIG, COMMON_BOMB_HIT_ALL, 25.0f);
             AudioManager::Instance()->Play(SE_Z1075_BOMBEXPL1, &m_charInfo->m_position, 0,
                                            SE_OPTION_POSITION);
 

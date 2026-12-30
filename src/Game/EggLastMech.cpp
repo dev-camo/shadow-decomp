@@ -570,7 +570,7 @@ void EggLastMech::SpawnBomb(SlotSide side) {
     }
     Vector3 position = m_model->GetNodePosition(kTargetFrame);
     ThrowBombParam params(position, velocity, 10.0f, true);
-    params.explosionRadius = 20.0f;
+    params.damage = 20.0f;
     SpawnThrowBomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), 2, &params);
     AudioManager::Instance()->Play(SE_EN055_KUMIBOMB, &position, 0, SE_OPTION_POSITION);
 }

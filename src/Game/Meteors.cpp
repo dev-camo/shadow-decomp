@@ -236,7 +236,7 @@ void Meteors::Update(float dt) {
         parameters.playsEffects = 1;
         SetEffectCrash3D_R(&parameters);
 
-        CreateCommonBomb(&m_charInfo->m_position, 1, 7, 3.0f);
+        CreateCommonBomb(&m_charInfo->m_position, COMMON_BOMB_NORMAL, COMMON_BOMB_HIT_ALL, 3.0f);
         AudioManager::Instance()->Play(SE_Z7047_METEORITEXPL, &m_charInfo->m_position, 0,
                                        SE_OPTION_POSITION);
 

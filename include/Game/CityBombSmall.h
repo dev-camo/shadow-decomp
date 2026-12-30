@@ -48,11 +48,11 @@ class CityBombSmall : public Gadget {
      * (SetEffectCrash3D_R, with the resource that ResourceManager::GetData looks up for
      * RESOURCE_STAGE_GADGET under the name of the model's entry 1000, which
      * GadgetModelInfo::GetPartInfo finds and the code reads without a test; the lookup result is
-     * null when the resource is absent and is not tested; the pieces keep falling), passes the
-     * position, 1, 7 and 8 to CreateCommonBomb, plays SE_Z1076_BOMBEXPL2 there, turns the switch of
-     * its com id on (SwitchManager::SetStateAndKeep), releases m_missionTarget, calls
-     * SetAdapter::DeactivateAndKeepState on its owner and finishes the task. In every state it then
-     * advances the model and the particle control by dt, each when it is not null. */
+     * null when the resource is absent and is not tested; the pieces keep falling), creates a
+     * COMMON_BOMB_NORMAL with the damage 8 (CreateCommonBomb), plays SE_Z1076_BOMBEXPL2 there,
+     * turns the switch of its com id on (SwitchManager::SetStateAndKeep), releases m_missionTarget,
+     * calls SetAdapter::DeactivateAndKeepState on its owner and finishes the task. In every state
+     * it then advances the model and the particle control by dt, each when it is not null. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner) and places the model (UpdateModelMatrix); when the model is not
      * null, it calls the model's UpdateMotion and DrawDebug. */
