@@ -2042,8 +2042,7 @@ config.libs = [
             # cflags_library and the quaternions also defer inlining.
             Object(Matching, "Game/Bone.cpp", cflags=cflags_library),
             Object(Matching, "Game/MotionMemory.cpp", cflags=cflags_library),
-            # Transform helpers over the current matrix stack.
-            Object(Matching, "Game/fn_8041116C.cpp", cflags=cflags_library_guarded),
+            Object(Matching, "Game/MotionMatrix.cpp", cflags=cflags_library_guarded),
             Object(Matching, "Game/MotionPack.cpp", cflags=cflags_library),
             Object(Matching, "Game/MotionCurve.cpp", cflags=cflags_library_guarded),
             # The control of motions. Ten of its functions reach the work arrays through one base

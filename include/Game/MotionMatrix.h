@@ -1,5 +1,5 @@
-#ifndef GAME_FN_8041116C_MATRIX_STACK_H
-#define GAME_FN_8041116C_MATRIX_STACK_H
+#ifndef GAME_MOTIONMATRIX_H
+#define GAME_MOTIONMATRIX_H
 
 #include "Game/MatrixStack.h"
 #include "Game/Geometry.h"

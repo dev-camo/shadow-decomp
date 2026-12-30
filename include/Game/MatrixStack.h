@@ -22,7 +22,7 @@ struct MatrixStack {
 };
 CHECK_SIZEOF(MatrixStack, 0xC);
 
-/* Matching workaround: fn_8041116C.cpp defines this name as empty and so gets an ordinary function
+/* Matching workaround: MotionMatrix.cpp defines this name as empty and so gets an ordinary function
  * (see there). Every other file expands the function inline. */
 #ifndef MATRIX_STACK_GET_TOP_INLINE
 #define MATRIX_STACK_GET_TOP_INLINE inline

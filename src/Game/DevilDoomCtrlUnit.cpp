@@ -32,7 +32,7 @@
 #include "Game/PlayerManage.h"
 #include "Game/StageStatus.h"
 #include "Game/MotionBinding.h"
-#include "Game/fn_8041116C_matrix_stack.h"
+#include "Game/MotionMatrix.h"
 #include "Game/LandManager.h"
 #include "Game/ClumpAttribute.h"
 #include "Game/MotionPack.h"

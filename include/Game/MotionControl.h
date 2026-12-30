@@ -3,7 +3,7 @@
 
 #include "Game/Geometry.h"
 #include "Game/Bone.h"
-#include "Game/fn_8041116C_matrix_stack.h"
+#include "Game/MotionMatrix.h"
 #include "Game/MotionCurve.h"
 #include "Game/MotionRange.h"
 #include "layout_check.h"
