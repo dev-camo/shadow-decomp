@@ -84,7 +84,7 @@ void NowLoading::Update(float dt) {
         }
         m_requests &= ~REQUEST_HIDE;
         TaskManager::Instance()->GetTaskRoot(TaskRoot::Render)->m_flags &= ~FLAG_SUSPENDED;
-        lbl_805EF948 = 0;
+        g_yieldOnFrameUpdate = false;
         g_gameState.frameTime.noFrameWait = false;
         AudioManager::Instance()->ReleaseADX();
         m_flags |= FLAG_SUSPENDED;
@@ -95,7 +95,7 @@ void NowLoading::Update(float dt) {
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
             ->HideImmediate();
         TaskManager::Instance()->GetTaskRoot(TaskRoot::Render)->m_flags |= FLAG_SUSPENDED;
-        lbl_805EF948 = 1;
+        g_yieldOnFrameUpdate = true;
         g_gameState.frameTime.noFrameWait = true;
         if (!g_gameState.sequence.keepBgm) {
             AudioManager::Instance()->PauseADX();
