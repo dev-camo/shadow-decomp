@@ -133,8 +133,10 @@ class GunSoldierBase : public SoldierCommonBase {
     /* 0x356 */ bool m_recovered;
     // Selects the motions with FRONT in their names (name inferred).
     /* 0x357 */ bool m_hitFromFront;
-    // The GunSoldierAI Attack state clears it in its Enter and Exit and when its attack ends.
-    /* 0x358 */ unsigned char field_0x358;
+    // The Attack state sets this flag in the E3 2005 build (G9SJ8P, 0x801DFF2C).
+    // The retail Attack state only clears the flag. OnMotionEvent passes it to
+    // EnemyWeapon for one shot attempt, then clears it (type and name inferred).
+    /* 0x358 */ bool m_aimAtPlayer;
     /* 0x35C */ Voice m_voice;
 
   private:

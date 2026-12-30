@@ -55,8 +55,10 @@ class EnemyWeapon {
     /* Release the previous reference first. The new model borrows m_materialParam. */
     void SetWeapon(Weapon::Kind::Id weaponKind);
 
-    /* The seven callers write this byte before Shoot. No read is known. */
-    /* 0x00 */ unsigned char field_0x0;
+    /* All seven callers write this flag before Shoot. The E3 2005 build (G9SJ8P, 0x80202528)
+     * uses it to aim a gun at the player if available. The retail gun ignores it.
+     * The type and name are inferred. */
+    /* 0x00 */ bool m_aimAtPlayer;
     /* 0x04 */ boost::weak_ptr<CharInfo> m_owner;
     /* 0x0C */ boost::shared_ptr<Weapon::WeaponBase> m_weapon;
     /* 0x14 */ Vector3 m_position;

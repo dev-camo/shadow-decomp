@@ -276,7 +276,7 @@ static const Weapon::Kind::Id s_weaponKinds[7] = {
 
 GunSoldierBase::GunSoldierBase()
     : SoldierCommonBase(ENEMY_GUN_SOLDIER), m_weapon(0), m_targetInBoundary(false),
-      m_waitVoiceRequested(false), m_recovered(false), m_hitFromFront(false), field_0x358(false) {
+      m_waitVoiceRequested(false), m_recovered(false), m_hitFromFront(false), m_aimAtPlayer(false) {
     SetEnemy(this);
     SetMotionTable(&s_motionTable);
     m_attackVariant = 0;
@@ -530,16 +530,16 @@ void GunSoldierBase::UpdateDisplay(float dt) {
     }
 }
 
-/* Pass the attack flag to the weapon for this shot, then clear it. */
+/* Clear the aiming request after each call to Shoot, even if the weapon did not fire. */
 void GunSoldierBase::OnMotionEvent(EnemyMotionEventArg &event) {
     EnemyDispCommon::OnMotionEvent(event);
     EnemyWeapon *weapon = m_weapon;
     if (weapon != 0 && event.eventId == EnemyMotionEventArg::MOTION_ATTRIBUTE &&
         static_cast<const EnemyMotionAttribute *>(event.payload)->kind ==
             EnemyMotionAttribute::ATTACK) {
-        weapon->field_0x0 = field_0x358;
+        weapon->m_aimAtPlayer = m_aimAtPlayer;
         weapon->Shoot();
-        field_0x358 = false;
+        m_aimAtPlayer = false;
     }
 }
 

@@ -521,7 +521,7 @@ void BkSoldierBase::OnMotionEvent(EnemyMotionEventArg &event) {
     if (weapon != 0 && event.eventId == EnemyMotionEventArg::MOTION_ATTRIBUTE) {
         if (static_cast<const EnemyMotionAttribute *>(event.payload)->kind ==
             EnemyMotionAttribute::ATTACK) {
-            weapon->field_0x0 = 0;
+            weapon->m_aimAtPlayer = false;
             weapon->Shoot();
         }
     } else if (weapon != 0 && event.eventId == EnemyMotionEventArg::ATTACK_WINDOW) {
