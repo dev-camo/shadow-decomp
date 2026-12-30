@@ -147,7 +147,7 @@ void GunBeetleWeapon::Update(float dt) {
             m_timer = m_param->interval;
             EnemyWeapon *weapon = m_weapon;
             if (weapon != 0) {
-                weapon->field_0x0 = 0;
+                weapon->m_aimAtPlayer = false;
                 weapon->Shoot();
             } else {
                 ThrowBombParam params(GetMatrixTranslation(s_matrix), g_zeroVector, m_fuseTime,

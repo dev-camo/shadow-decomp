@@ -16,7 +16,7 @@
 #include "Game/PlayerManager.h"
 
 EnemyWeapon::EnemyWeapon(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id weaponKind)
-    : field_0x0(0), m_owner(owner), field_0x30(0), field_0x34(0.0f) {
+    : m_aimAtPlayer(false), m_owner(owner), field_0x30(0), field_0x34(0.0f) {
     //! @bug A vacuum can make the enemy drop its weapon before the first display update.
     //! The item can inherit the position of a previous weapon. Portable builds start at zero.
 #ifndef SHADOW_MATCHING

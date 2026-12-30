@@ -488,7 +488,7 @@ void EnemyAIState_GunSoldierAI_NearAttack::Exit() {}
 void EnemyAIState_GunSoldierAI_Attack::Enter() {
     m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetMoveMotion(), true);
     m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
-    m_ai->m_gunSoldier->field_0x358 = 0;
+    m_ai->m_gunSoldier->m_aimAtPlayer = false;
     m_ai->m_timer.Set(1.0f);
     m_ai->m_step = 0;
 }
@@ -512,7 +512,7 @@ void EnemyAIState_GunSoldierAI_Attack::Update() {
              std::fabs(m_ai->m_targetInfo.GetYawError()) > DegreesToRadians(30.0f))) {
             m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetMoveMotion(), true);
             m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
-            m_ai->m_gunSoldier->field_0x358 = 0;
+            m_ai->m_gunSoldier->m_aimAtPlayer = false;
             m_ai->m_timer.Set(1.0f);
             m_ai->m_step--;
             return;
@@ -528,7 +528,7 @@ void EnemyAIState_GunSoldierAI_Attack::Update() {
 }
 
 void EnemyAIState_GunSoldierAI_Attack::Exit() {
-    m_ai->m_gunSoldier->field_0x358 = 0;
+    m_ai->m_gunSoldier->m_aimAtPlayer = false;
     m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
 }
 
