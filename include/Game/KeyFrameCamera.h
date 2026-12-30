@@ -16,31 +16,36 @@ class CameraMode;
 } // namespace System
 } // namespace SonicteamUSA
 
-/* The cameras of the key frame files (Game/KeyFrameFile.h) and the use of the camera motions. All
- * names are inferred. */
+/* The cameras of the key frame files (Game/KeyFrameFile.h) and the use of the camera motions. The
+ * names of the game's own types, members and functions are inferred. */
 
-/* The settings of a camera (KeyFrameCamera::record). What the words mean is unknown: the game only
- * reverses the byte order of those that have a name of their own here. */
-struct KeyFrameCameraRecord {
-    /* 0x00 */ u32 field_0x0;
-    /* 0x04 */ u32 field_0x4;
-    /* 0x08 */ u32 field_0x8;
-    /* 0x0C */ u32 field_0xC;
-    /* 0x10 */ u32 field_0x10;
-    /* 0x14 */ u32 field_0x14;
-    /* 0x18 */ u8 field_0x18[0x20 - 0x18];
-    /* 0x20 */ u32 field_0x20;
-    /* 0x24 */ u8 field_0x24[0x2C - 0x24];
-    /* 0x2C */ u32 field_0x2C;
+/* The settings of a camera that looks at a target and has a roll (NNS_CAMERA_TARGET_ROLL in the NN
+ * library). The game only reverses the byte order of its words. */
+struct TargetRollCameraRecord {
+    /* Free for the program's use. */
+    /* 0x00 */ u32 user;
+    /* The angles are in units of half a turn per 0x8000. */
+    /* 0x04 */ s32 viewAngle;
+    /* 0x08 */ float aspectRatio;
+    /* 0x0C */ float nearPlane;
+    /* 0x10 */ float farPlane;
+    /* 0x14 */ Vector3 position;
+    /* 0x20 */ Vector3 target;
+    /* 0x2C */ s32 roll;
 };
-/* Checks only the recovered view; the complete native extent remains unknown. */
-CHECK_SIZEOF(KeyFrameCameraRecord, 0x30);
+CHECK_SIZEOF(TargetRollCameraRecord, 0x30);
 
-/* A camera, the record of a chunk "NSC?". No file on the discs of the GameCube releases has one. */
+/* A camera, the record of a chunk "NSCA". No file on the discs of the GameCube releases has one. */
 struct KeyFrameCamera {
-    /* Only cameras of type 0xFF have a record that the game converts. */
+    /* The library's types have a bit for each member that a camera can have. */
+    enum Type {
+        /* The eight members of TargetRollCameraRecord. */
+        TYPE_TARGET_ROLL = 0xFF
+    };
+
+    /* A Type. The game converts no record of another type. */
     /* 0x0 */ s32 type;
-    /* 0x4 */ KeyFrameCameraRecord *record;
+    /* 0x4 */ TargetRollCameraRecord *record;
 };
 CHECK_SIZEOF(KeyFrameCamera, 0x8);
 

@@ -5,8 +5,9 @@
 #include "layout_check.h"
 
 /* The files with the motions of cameras (.SNB) and lights (.SNN), which hold the values of a motion
- * at key frames. All names are inferred, also those of the words that the game does not read: they
- * come from the values in the files.
+ * at key frames. Their format is that of NN, a graphics library of SEGA, in its form for the
+ * PlayStation 2. What the members of the records mean is known from the library's own records
+ * (docs/PROVENANCE.md has the sources); the names of the types and functions are inferred.
  *
  * The archives on a disc of the GameCube releases have 222 .SNB files. Each holds one camera motion
  * in a chunk "NSMC", the relocations "NOF0" and the end chunk "NEND". There is no .SNN file. */
@@ -28,22 +29,23 @@ struct KeyFrameFile {
     /* 0x14 */ u32 relocationOffset;
     /* 0x18 */ u32 relocationSize;
     /* 1 in every file. */
-    /* 0x1C */ u32 field_0x1C;
+    /* 0x1C */ u32 version;
 };
 CHECK_SIZEOF(KeyFrameFile, 0x20);
 
 /* A chunk of a key frame file. */
 struct KeyFrameFileChunk {
-    /* The game compares the last three characters. The second is 'S' in the chunks with a record:
-     * "NSM?" for a motion (KeyFrameMotion), "NSC?" for a camera (KeyFrameCamera) and "NSL?" for a
-     * light (KeyFrameLight). */
+    /* The second character is the platform, 'S' for the PlayStation 2, in the chunks with a record:
+     * "NSMC" and "NSML" for the motion of a camera and of a light (KeyFrameMotion), "NSCA" for a
+     * camera (KeyFrameCamera) and "NSLI" for a light (KeyFrameLight). The game compares the last
+     * three characters, but ConvertKeyFrameFile only the second and the third. */
     /* 0x0 */ char tag[4];
     /* The number of bytes from the end of this word to the next chunk. */
     /* 0x4 */ u32 size;
     /* The offset of the record from the start of the chunk. */
     /* 0x8 */ u32 dataOffset;
     /* 0 in every file. */
-    /* 0xC */ u32 field_0xC;
+    /* 0xC */ u32 version;
 };
 CHECK_SIZEOF(KeyFrameFileChunk, 0x10);
 
@@ -53,7 +55,7 @@ struct KeyFrameFileRelocations {
     /* 0x04 */ u32 size;
     /* 0x08 */ u32 count;
     /* 0 in every file. */
-    /* 0x0C */ u32 field_0xC;
+    /* 0x0C */ u32 padding;
     /* 0x10 */ u32 offsets[1]; /* count of them */
 };
 CHECK_SIZEOF(KeyFrameFileRelocations, 0x14);

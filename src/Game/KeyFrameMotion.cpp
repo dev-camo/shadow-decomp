@@ -331,7 +331,7 @@ void SwapKeyFrameMotion(KeyFrameMotion *motion) {
     for (int i = 0; i < motion->trackCount; i++, track++) {
         SwapWord(&track->type);
         SwapWord(&track->interpolation);
-        SwapWord(&track->field_0x8);
+        SwapWord(&track->id);
         SwapWord(&track->motionStartFrame);
         SwapWord(&track->motionEndFrame);
         SwapWord(&track->startFrame);
@@ -339,7 +339,7 @@ void SwapKeyFrameMotion(KeyFrameMotion *motion) {
         SwapWord(&track->keyCount);
         SwapWord(&track->keySize);
         switch (track->type & KeyFrameTrack::KEY_MASK) {
-        case KeyFrameTrack::KEY_FLOAT:
+        case KeyFrameTrack::KEY_FRAME_FLOAT:
             switch (track->interpolation & KeyFrameTrack::INTERPOLATION_MASK) {
             case KeyFrameTrack::INTERPOLATION_LINEAR:
             case KeyFrameTrack::INTERPOLATION_CONSTANT: {
