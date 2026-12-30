@@ -40,12 +40,10 @@ typedef int BOOL;
 #else
 #define INT_MAX 2147483647
 
-/* NULL is defined here and in <stddef.h> (`0L`), both under #ifndef NULL, so a unit gets the
- * definition of whichever of the two headers it includes first. `(void *)0` in <stddef.h> changes
- * CRI/mpv_lib.o and breaks the final DOL; unifying both on `0L` changes the code of NonMatching
- * units, so it waits until they are matched. */
+/* `0L`, as in <stddef.h>. With `(void *)0` in both headers the code of four CRI units changes
+ * (mpv_lib, mwsfdply, sfd_buf and sud_lib). */
 #ifndef NULL
-#define NULL ((void *)0)
+#define NULL 0L
 #endif
 
 #ifdef __MWERKS__
