@@ -130,8 +130,8 @@ void RainEffect::UpdateBody(float dt) {
             m_timer -= dt;
 
             if (m_timer < 0.0f) {
-                /* The original uses the index unchecked. If the random float rounds to 1,
-                 * RandomInt(2) returns 2 and the read goes past the two sound IDs. */
+                /* The original uses the index unchecked. The original's RandomInt(2) can return 2
+                 * when its float rounds to 1, reading past the two sound IDs. */
                 AudioManager::Instance()->Play(s_sounds[RandomInt(2)], 0, 0);
                 m_timer = RandomRange(3.0f, 6.0f);
             }

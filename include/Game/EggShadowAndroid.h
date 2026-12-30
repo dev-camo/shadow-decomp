@@ -127,8 +127,8 @@ class EggShadowAndroid : public EnemyWalkerCommon {
     virtual bool OnDisplayEvent(EnemyDisplayEvent *event);
     virtual float GetMaxHp() const;
     /* Counts m_waitMotionCount down; when it passes 0 it is reset to 2 plus RandomInt(5) (2 to 6,
-     * or 7 in the rare case where the random float rounds up to 1.0f) and MOTION_WAIT_ACTION1 or
-     * MOTION_WAIT_ACTION2 is returned at random, otherwise MOTION_WAIT. */
+     * or 7 with the original's RandomInt when its float rounds up to 1.0f) and MOTION_WAIT_ACTION1
+     * or MOTION_WAIT_ACTION2 is returned at random, otherwise MOTION_WAIT. */
     virtual int GetWaitMotion() const;
     virtual int GetMoveMotion();
     virtual int GetFallMotion();

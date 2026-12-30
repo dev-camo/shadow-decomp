@@ -330,7 +330,8 @@ cflags_guarded = (
 # Matching workaround: the cflags_library counterpart of cflags_guarded. The matrix functions index
 # each row on its own in portable builds. The control of motions saves all ratios before it
 # overrides any of them, and gives its blended values a start value. The reversal of 32-bit values
-# and the half-float conversion copy bytes.
+# and the half-float conversion copy bytes. Random::NextInt clamps its result below count in
+# portable builds.
 cflags_library_guarded = (
     cflags_library if config.non_matching else [*cflags_library, "-DSHADOW_MATCHING"]
 )
@@ -765,7 +766,7 @@ config.libs = [
             Object(Matching, "Game/EggShadowAndroid.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x8029DBAC-0x8029F4D0 (43
             # functions) with its .rodata, .data, .bss, .sdata, .sbss and .sdata2.
-            Object(Matching, "Game/EggShadowAndroidAI.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/EggShadowAndroidAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EggMecaCtrlUnit.cpp", cflags=cflags_guarded),
             # In portable builds GET_ATK initializes the timer read by its first Update.
             Object(Matching, "Game/EggMecaModeCtrlUnit.cpp", cflags=cflags_guarded),
@@ -1601,7 +1602,7 @@ config.libs = [
             Object(Matching, "Game/ShootingGameManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EggLastMechAIState.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/EggLastMechCamera.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/EggLastMechSlotManager.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/EggLastMechSlotManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BombingWall.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BombServer.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GunLift.cpp", cflags=cflags_guarded),
@@ -2008,7 +2009,7 @@ config.libs = [
             Object(
                 Matching,
                 "Game/Random.cpp",
-                cflags=cflags_library,
+                cflags=cflags_library_guarded,
                 extra_cflags=["-sdata 0", "-sdata2 0"],
             ),
             # Interpolation helpers. Matching workaround: the target keeps its float constants in
