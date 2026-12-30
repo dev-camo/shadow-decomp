@@ -176,7 +176,7 @@ bool ElecSecurityCode::Update(float dt) {
                 PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock();
             Vector3 direction;
 
-            if (nearest.get() != 0) {
+            if (nearest) {
                 direction = m_charInfo->m_position - nearest->m_position;
 
                 if (direction.x == 0.0f && direction.z == 0.0f) {
@@ -336,7 +336,7 @@ void ElecSecurityCode::UpdateModelMatrix() {
         m_model->SetMatrix(&matrix);
     }
 
-    if (m_target.get() != 0) {
+    if (m_target) {
         Vector3 position = m_charInfo->m_position;
         position.y += s_targetHeights[m_type];
         m_target->SetPosition(position);

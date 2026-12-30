@@ -422,7 +422,7 @@ void SaveMessageState::DrawMessage() {
     m_minTime -= dt;
 
     boost::shared_ptr<TMessageDisp> message = m_message.lock();
-    if (message.get() != NULL) {
+    if (message) {
         Rt2dBrush *brush = message->m_brush;
         const SaveMessageEntry *entry = &s_entries[m_currentId];
         Rt2dBrushSetRGBA(brush, &s_textColor, &s_textColor, &s_textColor, &s_textColor);

@@ -70,7 +70,7 @@ void SetStageGravityDirection(int index) {
         boost::shared_ptr<CharInfo> player =
             PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
-        if (player.get() != 0) {
+        if (player) {
             player->ReceiveCommand(new Player::SetGravityCommand(direction, 4));
         }
 

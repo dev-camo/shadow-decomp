@@ -70,7 +70,7 @@ void ElecSecurityCodeGenerator::UpdateBody(float dt) {
                 SwitchManager::Instance()->SetState(m_comId, 1);
             }
 
-            if (m_breaker.get() != 0) {
+            if (m_breaker) {
                 if (g_gameState.currentStage.stageNumber == 200) {
                     AddScore(m_breaker, SCORE_ELEC_GUN_SECURITY);
                 } else {
@@ -156,7 +156,7 @@ bool ElecSecurityCodeGenerator::IsCharInfoInRange() {
     boost::shared_ptr<CharInfo> nearest =
         PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock();
 
-    if (nearest.get() != 0) {
+    if (nearest) {
         float rangeSquared = m_params.range * m_params.range;
 
         const Vector3 &offset = m_charInfo->m_position - nearest->m_position;

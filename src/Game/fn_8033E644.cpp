@@ -6,9 +6,8 @@
  *
  * Preconditions (unchecked in the bytes): position and rotation must be non-null; model must be
  * non-null before the sound lookup (model->m_gadgetData is read without a null check even though
- * the earlier clump lookup checks model.get() != 0); ResourceManager::Instance() must be live when
- * there is a debris part; AudioManager::Instance() must return a live sound manager when there is a
- * sound. */
+ * the earlier clump lookup tests model); ResourceManager::Instance() must be live when there is a
+ * debris part; AudioManager::Instance() must return a live sound manager when there is a sound. */
 #include "Game/ContainerSpawn.h"
 #include "Game/CommonEffectId.h"
 #include "Game/GadgetCommand.h"
@@ -31,7 +30,7 @@ void SpawnContainerDebris(boost::shared_ptr<GadgetModelInfo> model, int modelInd
                           const Vector3 *position, const Angle3 *rotation) {
     RpClump *clumps[3] = {0, 0, 0};
 
-    if (model.get() != 0) {
+    if (model) {
         GadgetBuilder::ModelPartInfo *partInfo = model->GetPartInfo(modelIndex + 1000);
         if (partInfo != 0) {
             clumps[0] = static_cast<RpClump *>(

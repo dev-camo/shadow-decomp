@@ -129,7 +129,7 @@ void SetBKTank::Finalize() {
 
     for (int i = 0; i < EFFECT_COUNT; i++) {
         effect = m_effects[i].lock();
-        if (effect.get() != 0) {
+        if (effect) {
             effect->Deactivate();
             effect.reset();
         }
@@ -146,10 +146,10 @@ void SetBKTank::Update(float dt) {
 
     boost::shared_ptr<EffectElement> effect;
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 
@@ -171,12 +171,12 @@ void SetBKTank::Update(float dt) {
             m_damageTimer = 0.0f;
 
             effect = m_effects[EFFECT_BARRIER].lock();
-            if (effect.get() != 0) {
+            if (effect) {
                 effect->RequestStop();
                 effect.reset();
             }
             effect = m_effects[EFFECT_BARRIER_RED].lock();
-            if (effect.get() != 0) {
+            if (effect) {
                 effect->RequestStop();
                 effect.reset();
             }
@@ -190,27 +190,27 @@ void SetBKTank::Update(float dt) {
     }
 
     effect = m_effects[EFFECT_ALWAYS].lock();
-    if (effect.get() != 0) {
+    if (effect) {
         effect->SetBaseMatrix(GetNodeMatrix());
     }
     effect = m_effects[EFFECT_HOVER].lock();
-    if (effect.get() != 0) {
+    if (effect) {
         effect->SetBaseMatrix(GetNodeMatrix());
     }
     effect = m_effects[EFFECT_MOVING].lock();
-    if (effect.get() != 0) {
+    if (effect) {
         effect->SetBaseMatrix(GetNodeMatrix());
     }
     effect = m_effects[EFFECT_BARRIER].lock();
-    if (effect.get() != 0) {
+    if (effect) {
         effect->SetBaseMatrix(GetNodeMatrix());
     }
     effect = m_effects[EFFECT_BARRIER_RED].lock();
-    if (effect.get() != 0) {
+    if (effect) {
         effect->SetBaseMatrix(GetNodeMatrix());
     }
     effect = m_effects[EFFECT_HIT].lock();
-    if (effect.get() != 0) {
+    if (effect) {
         effect->SetBaseMatrix(GetNodeMatrix());
     }
 
@@ -264,12 +264,12 @@ void SetBKTank::Update(float dt) {
         boost::shared_ptr<EffectElement> stopped;
 
         stopped = m_effects[EFFECT_ALWAYS].lock();
-        if (stopped.get() != 0) {
+        if (stopped) {
             stopped->Deactivate();
             stopped.reset();
         }
         stopped = m_effects[EFFECT_MOVING].lock();
-        if (stopped.get() != 0) {
+        if (stopped) {
             stopped->Deactivate();
             stopped.reset();
         }
@@ -296,7 +296,7 @@ void SetBKTank::Update(float dt) {
             boost::shared_ptr<EffectElement> stopped;
 
             stopped = m_effects[EFFECT_ALWAYS].lock();
-            if (stopped.get() != 0) {
+            if (stopped) {
                 stopped->Deactivate();
                 stopped.reset();
             }
@@ -312,7 +312,7 @@ void SetBKTank::Update(float dt) {
 
             boost::shared_ptr<EffectElement> stopped = m_effects[EFFECT_HOVER].lock();
 
-            if (stopped.get() != 0) {
+            if (stopped) {
                 stopped->Deactivate();
                 stopped.reset();
             }
@@ -328,7 +328,7 @@ void SetBKTank::Update(float dt) {
     if (!moving && m_moving) {
         boost::shared_ptr<EffectElement> stopped = m_effects[EFFECT_MOVING].lock();
 
-        if (stopped.get() != 0) {
+        if (stopped) {
             stopped->Deactivate();
             stopped.reset();
         }
@@ -339,13 +339,13 @@ void SetBKTank::Update(float dt) {
 }
 
 void SetBKTank::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         m_charInfo->GetMatrix(&matrix);
         m_model->SetMatrix(&matrix);
     }
-    if (m_target.get() != 0) {
+    if (m_target) {
         m_target->SetPosition(m_charInfo->m_position);
     }
 }
@@ -425,7 +425,7 @@ void SetBKTank::OnDamage(AttackCallbackParam &param) {
         } else if (149.98999f < previousHealth && m_health <= 149.98999f) {
             boost::shared_ptr<EffectElement> effect = m_effects[EFFECT_BARRIER].lock();
 
-            if (effect.get() != 0) {
+            if (effect) {
                 effect->RequestStop();
                 effect.reset();
             }
@@ -434,7 +434,7 @@ void SetBKTank::OnDamage(AttackCallbackParam &param) {
         } else if (50.0f < previousHealth && m_health <= 50.0f) {
             boost::shared_ptr<EffectElement> effect = m_effects[EFFECT_BARRIER_RED].lock();
 
-            if (effect.get() != 0) {
+            if (effect) {
                 effect->RequestStop();
                 effect.reset();
             }
@@ -453,7 +453,7 @@ void SetBKTank::OnDamage(AttackCallbackParam &param) {
 }
 
 void SetBKTank::StartCrashEffect() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1);
 
         if (partInfo != 0) {
@@ -480,7 +480,7 @@ void SetBKTank::SetStage(Stage stage) {
         boost::weak_ptr<CharaColliBase> colliRef = m_model->GetCollision(0);
         boost::shared_ptr<CharaColliBase> colli = colliRef.lock();
 
-        if (colli.get() != 0) {
+        if (colli) {
             boost::weak_ptr<CharaColliAttack> attackRef =
                 CharaColliManagerSingleton::Instance()->GetAttack(colli);
 
@@ -501,17 +501,17 @@ void SetBKTank::SetStage(Stage stage) {
         m_model->DeleteAllModels();
 
         effect = m_effects[EFFECT_MOVING].lock();
-        if (effect.get() != 0) {
+        if (effect) {
             effect->Deactivate();
             effect.reset();
         }
         effect = m_effects[EFFECT_HOVER].lock();
-        if (effect.get() != 0) {
+        if (effect) {
             effect->Deactivate();
             effect.reset();
         }
         effect = m_effects[EFFECT_ALWAYS].lock();
-        if (effect.get() != 0) {
+        if (effect) {
             effect->Deactivate();
             effect.reset();
         }

@@ -92,7 +92,7 @@ void BombingWall::UpdateBody(float dt) {
             boost::shared_ptr<CharInfo> nearest =
                 PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock();
 
-            if (nearest.get() != 0) {
+            if (nearest) {
                 Vector3 distance = nearest->m_position - m_charInfo->m_position;
 
                 if (distance.Length() < m_params.range) {
@@ -138,7 +138,7 @@ void BombingWall::SetupModel() {
 
     boost::shared_ptr<CharaColliAttack> attack = m_model->CreateAttack(0).lock();
 
-    if (attack.get() != 0) {
+    if (attack) {
         attack->SetDamageCallback(ATTACK_LEVEL_1,
                                   AttackCallback(boost::bind(&BombingWall::OnDamage, this, _1)));
     }
@@ -162,12 +162,12 @@ void BombingWall::OnDamage(AttackCallbackParam &param) {
     if (m_state == STATE_INTACT) {
         boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 
-        if (attack.get() != 0 && (attack->m_kindFlags & ATTACK_KIND_EXPLOSION)) {
+        if (attack && (attack->m_kindFlags & ATTACK_KIND_EXPLOSION)) {
             param.m_result = ATTACK_RESULT_DESTROYED;
 
             boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 
-            if (attacker.get() != 0) {
+            if (attacker) {
                 AddScore(attacker, SCORE_STAGE_BREAK_OBJ_HARD);
             }
 

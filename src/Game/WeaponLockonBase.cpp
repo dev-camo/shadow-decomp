@@ -169,7 +169,7 @@ void LockonTarget::DestroyMark() {
 void LockonTarget::AnnounceAttack(const boost::weak_ptr<CharInfo> &attacker) {
     if (!m_target.expired()) {
         boost::shared_ptr<CharInfo> info = m_target.lock()->m_info.lock();
-        if (info.get() != 0) {
+        if (info) {
             info->ReceiveCommand(
                 new AnnounceAttackCommand(attacker, AnnounceAttackCommand::KIND_HOMING_BULLET, 4));
         }
@@ -212,7 +212,7 @@ void LockonTargetList::PruneExpired() {
     std::vector<boost::shared_ptr<LockonTarget> >::iterator it = m_targets.begin();
     while (it != m_targets.end()) {
         boost::shared_ptr<Target> target = (*it)->m_target.lock();
-        if (target.get() == 0 || !target->TestFlags(Target::Status::Enabled)) {
+        if (!target || !target->TestFlags(Target::Status::Enabled)) {
             it = m_targets.erase(it);
         } else {
             ++it;
@@ -370,7 +370,7 @@ void LockonBaseImpl::DefaultSearch() {
     m_targets.ExcludeFrom(searchList);
     boost::weak_ptr<Target> nearest = searchList->FindNearest(m_ray.start);
     boost::shared_ptr<Target> locked = nearest.lock();
-    if (locked.get() != 0) {
+    if (locked) {
         m_targets.Add(nearest);
         m_lockonCooldown = 0.1f;
     }

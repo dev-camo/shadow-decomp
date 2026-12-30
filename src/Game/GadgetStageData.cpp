@@ -88,7 +88,7 @@ boost::weak_ptr<EffectElement> PlayStageEffect(const Vector3 *position, const Ve
 
     boost::shared_ptr<EffectElement> effect(result.lock());
 
-    if (effect.get() != 0) {
+    if (effect) {
         const Vector3 &negated = -*direction;
         Vector3 rotation;
 
@@ -110,7 +110,7 @@ boost::weak_ptr<EffectElement> PlayStageEffect(const Vector3 *position, const An
 
     boost::shared_ptr<EffectElement> effect(result.lock());
 
-    if (effect.get() != 0) {
+    if (effect) {
         effect->SetBasePosition(*position);
         effect->SetBaseRotation(Vector3(rotation->x, rotation->y, rotation->z));
         effect->Resume();
@@ -126,7 +126,7 @@ boost::weak_ptr<EffectElement> PlayStageEffect(const Matrix34 &matrix, int id) {
 
     boost::shared_ptr<EffectElement> effect(result.lock());
 
-    if (effect.get() != 0) {
+    if (effect) {
         effect->SetBaseMatrix(matrix);
         effect->Resume();
     }

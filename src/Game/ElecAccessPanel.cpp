@@ -131,14 +131,14 @@ void ElecAccessPanel::UpdateBody(float dt) {
                 boost::shared_ptr<Mission::Mission> mission =
                     MissionManager::Instance()->GetMission(Mission::Type::Normal).lock();
 
-                if (mission.get() != 0) {
+                if (mission) {
                     mission->AddCount(1, Mission::Counter::Success);
                 }
             } else {
                 boost::shared_ptr<Mission::Mission> mission =
                     MissionManager::Instance()->GetMission(Mission::Type::Hero).lock();
 
-                if (mission.get() != 0) {
+                if (mission) {
                     mission->AddCount(1, Mission::Counter::Success);
                 }
             }
@@ -176,7 +176,7 @@ void ElecAccessPanel::UpdateModelMatrix() {
         m_model->SetMatrix(&matrix);
     }
 
-    if (m_missionTarget.get() != 0) {
+    if (m_missionTarget) {
         Vector3 above(0.0f, 34.0f, 0.0f);
 
         const Vector3 &position = above + m_charInfo->m_position;

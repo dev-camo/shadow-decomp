@@ -333,7 +333,7 @@ bool TBlockManage::IsCheckLoading(boost::weak_ptr<forBlockCheck> check) {
         return false;
     }
     boost::shared_ptr<forBlockCheck> blocks = check.lock();
-    if (blocks.get() != NULL) {
+    if (blocks) {
         for (int i = 0; i < blocks->m_count; i++) {
             if (manager->IsLoading(blocks->m_blocks[i])) {
                 return true;

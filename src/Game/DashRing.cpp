@@ -49,7 +49,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     DashRingHitContext *context = static_cast<DashRingHitContext *>(arg);
     boost::shared_ptr<GadgetCharInfo> ringInfo = context->m_charInfo.lock();
 
-    if (ringInfo.get() == 0) {
+    if (!ringInfo) {
         return;
     }
 
@@ -127,11 +127,11 @@ DashRing::~DashRing() {
 }
 
 void DashRing::UpdateBody(float dt) {
-    if (m_watcher.get() != 0) {
+    if (m_watcher) {
         m_watcher->Update(dt);
     }
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 }
@@ -140,7 +140,7 @@ void DashRing::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
         m_model->DrawDebug();
 
@@ -169,7 +169,7 @@ void DashRing::ReadOwner(SetAdapter *owner) {
 }
 
 void DashRing::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;

@@ -40,7 +40,7 @@ Watch::Watch(Task *parent, const boost::shared_ptr<Player::Player> &player)
 }
 
 Watch::~Watch() {
-    if (m_player.get() != 0) {
+    if (m_player) {
         PlayerManager::Instance()->Unregister(m_player);
     }
 }
@@ -57,7 +57,7 @@ WaitTask::~WaitTask() {
 
 void WaitTask::Update(float) {
     boost::shared_ptr<Player::PlayerBase> player = m_player.lock();
-    if (player.get() == 0) {
+    if (!player) {
         Finish();
         return;
     }

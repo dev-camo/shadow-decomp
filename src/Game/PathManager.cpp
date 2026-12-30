@@ -319,7 +319,7 @@ bool PathManager::FindNearestPath(PathCtrl *path, const Vector3 *pos, float radi
             }
         }
     }
-    if (best.get() != 0) {
+    if (best) {
         path->m_data = best;
         path->m_pointIndex = bestSegment;
         path->m_fraction = bestFraction;
@@ -346,7 +346,7 @@ bool PathManager::FindNearestPath(PathCtrl *path, const Vector3 *pos, float radi
 
 bool PathManager::AdvanceAlongPath(PathCtrl *path, float distance, PathDirection direction,
                                    Vector3 *position, Angle3 *rotation, bool blend) {
-    if (path->LockData().get() == 0) {
+    if (!path->LockData()) {
         *position = g_zeroVector;
         *rotation = g_zeroRotation;
         return true;

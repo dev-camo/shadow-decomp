@@ -219,7 +219,7 @@ void Event::Execute(EggLastMech *mech) {
                  * 0x80311FF8..0x80312008). */
                 {
                     boost::shared_ptr<CharInfo> player = mech->GetPlayer().lock();
-                    if (player.get() == 0) {
+                    if (!player) {
                         mech->ChangeState(Idle::Instance(), 0);
                         return;
                     }
@@ -644,7 +644,7 @@ void FeverPawn::Enter(EggLastMech *mech, std::intptr_t arg) {
 void FeverPawn::Execute(EggLastMech *mech) {
     if (mech->GetMotionControl()->HasReachedMotionEnd()) {
         boost::shared_ptr<CharInfo> player = mech->GetPlayer().lock();
-        if (player.get() != 0) {
+        if (player) {
             WakeNearbyObjects(player);
             mech->GetEffectController()->PlaySoundAtMech(SE_ZF064_PAWNFEVER2);
         }
@@ -687,7 +687,7 @@ void FeverRing::Enter(EggLastMech *mech, std::intptr_t arg) {
 void FeverRing::Execute(EggLastMech *mech) {
     if (mech->GetMotionControl()->HasReachedMotionEnd()) {
         boost::shared_ptr<CharInfo> player = mech->GetPlayer().lock();
-        if (player.get() != 0) {
+        if (player) {
             SpawnFeverRings(player);
         }
         mech->ChangeState(Idle::Instance(), 0);

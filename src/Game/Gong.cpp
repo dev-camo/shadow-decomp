@@ -71,7 +71,7 @@ static void LaunchFromModel1(boost::shared_ptr<CharInfo> hit, void *arg) {
     GongHitContext *context = static_cast<GongHitContext *>(arg);
     boost::shared_ptr<GadgetCharInfo> gongInfo = context->m_charInfo.lock();
 
-    if (gongInfo.get() == 0) {
+    if (!gongInfo) {
         return;
     }
 
@@ -155,7 +155,7 @@ static void LaunchFromModel2(boost::shared_ptr<CharInfo> hit, void *arg) {
     if (context != 0 && !context->m_hit) {
         boost::shared_ptr<GadgetCharInfo> gongInfo = context->m_charInfo.lock();
 
-        if (gongInfo.get() == 0) {
+        if (!gongInfo) {
             return;
         }
 
@@ -219,19 +219,19 @@ Gong::~Gong() {
 }
 
 void Gong::UpdateBody(float dt) {
-    if (m_watcher.get() != 0) {
+    if (m_watcher) {
         m_watcher->Update(dt);
     }
 
-    if (m_model0.get() != 0) {
+    if (m_model0) {
         m_model0->Update(dt);
     }
 
-    if (m_model1.get() != 0) {
+    if (m_model1) {
         m_model1->Update(dt);
     }
 
-    if (m_model2.get() != 0) {
+    if (m_model2) {
         m_model2->Update(dt);
     }
 
@@ -253,16 +253,16 @@ void Gong::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model0.get() != 0) {
+    if (m_model0) {
         m_model0->DrawDebug();
     }
 
-    if (m_model1.get() != 0) {
+    if (m_model1) {
         m_model1->UpdateMotion();
         m_model1->DrawDebug();
     }
 
-    if (m_model2.get() != 0) {
+    if (m_model2) {
         m_model2->UpdateMotion();
         m_model2->DrawDebug();
     }
@@ -278,7 +278,7 @@ void Gong::ReadOwner(SetAdapter *owner) {
 }
 
 void Gong::UpdateModelMatrix() {
-    if (m_model0.get() != 0 && m_model1.get() != 0 && m_model2.get() != 0) {
+    if (m_model0 && m_model1 && m_model2) {
         Matrix34 matrix;
 
         m_charInfo->GetMatrix(&matrix);
@@ -299,7 +299,7 @@ void Gong::OnModel1Collision(ColliDetectArgs &args) {
     ForEachPlayerHit(args, LaunchFromModel1, &context);
 
     if (context.m_hit) {
-        if (m_model1.get() != 0) {
+        if (m_model1) {
             m_model1->RequestMotion(0);
         }
 
@@ -318,7 +318,7 @@ void Gong::OnModel2Collision(ColliDetectArgs &args) {
     ForEachPlayerOrNpcHit(args, LaunchFromModel2, &context);
 
     if (context.m_hit) {
-        if (m_model2.get() != 0) {
+        if (m_model2) {
             m_model2->DisableCollisionCallbacks(1.0f);
             m_model2->RequestMotion(1);
         }

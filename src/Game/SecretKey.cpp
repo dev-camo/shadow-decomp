@@ -73,7 +73,7 @@ SecretKey::~SecretKey() {
     if (!m_effect.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());
 
-        if (effect.get() != 0) {
+        if (effect) {
             effect->Deactivate();
         }
 
@@ -82,7 +82,7 @@ SecretKey::~SecretKey() {
 }
 
 void SecretKey::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -113,7 +113,7 @@ void SecretKey::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
         m_model->DrawDebug();
     }
@@ -127,7 +127,7 @@ void SecretKey::ReadOwner(SetAdapter *owner) {
 }
 
 void SecretKey::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -141,12 +141,12 @@ void SecretKey::UpdateModelMatrix() {
     if (!m_effect.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());
 
-        if (effect.get() != 0) {
+        if (effect) {
             effect->SetBasePosition(m_charInfo->m_position);
         }
     }
 
-    if (m_target.get() != 0) {
+    if (m_target) {
         m_target->SetPosition(m_charInfo->m_position);
     }
 }
@@ -189,7 +189,7 @@ VacuumSecretKey::VacuumSecretKey(VacuumCommand *command, boost::shared_ptr<Gadge
 void VacuumSecretKey::Update(float dt) {
     VacuumObject::Update(dt);
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         Vector3 position = GetPosition();
         Angle3 rotation = GetRotation();
         Matrix34 matrix;

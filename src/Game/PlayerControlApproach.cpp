@@ -27,7 +27,7 @@ void Approach::Initialize(Type::Id, const InitializeArgs &args) {
     m_target = approachArgs.m_target;
 
     boost::shared_ptr<Target> target = m_target.lock();
-    if (target.get() != 0) {
+    if (target) {
         m_targetInfo = target->m_info;
         m_player->m_charaColli->SetTouchFilter(m_targetInfo);
     }

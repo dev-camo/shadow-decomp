@@ -37,13 +37,13 @@ CHECK_SIZEOF(CatchStickHitContext, 0x10);
 static void SendTouchLine(boost::shared_ptr<CharInfo> hit, void *arg) {
     CatchStickHitContext *context = static_cast<CatchStickHitContext *>(arg);
 
-    if (hit.get() != 0 && context != 0) {
+    if (hit && context != 0) {
         Player::PlayerBase *player = dynamic_cast<Player::PlayerBase *>(hit.get());
 
         if (player != 0) {
             boost::shared_ptr<Line> line = context->m_line.lock();
 
-            if (line.get() != 0) {
+            if (line) {
                 float squaredDistance;
 
                 Vector3 first = player->GetHistoryRecord(0)->position;
@@ -105,7 +105,7 @@ void CatchStick::UpdateBody(float dt) {
 void CatchStick::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateLine();
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->m_colli->SetSize(2.0f, 0.0f, 0.5f * m_length, -2);
         m_charCollision->DrawDebug();
         DrawDebugLine(*m_line, g_defaultDebugColor);

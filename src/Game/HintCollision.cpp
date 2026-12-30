@@ -37,10 +37,10 @@ SetHintCollision::SetHintCollision(Task *parent, SetAdapter *owner) : Gadget(par
     UpdateTargetPosition();
 
     if (m_params.appear == APPEAR_ON_SWITCH) {
-        if (m_charCollision.get() != 0) {
+        if (m_charCollision) {
             m_charCollision->m_colli->Disable(-1);
         }
-        if (m_target.get() != 0) {
+        if (m_target) {
             m_target->ClearFlags(Target::Status::Enabled);
         }
     }
@@ -51,7 +51,7 @@ SetHintCollision::~SetHintCollision() {
 }
 
 void SetHintCollision::UpdateBody(float dt) {
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->Update(dt);
     }
 
@@ -66,10 +66,10 @@ void SetHintCollision::UpdateBody(float dt) {
     case STATE_WAIT_APPEAR:
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_state = STATE_ACTIVE;
-            if (m_charCollision.get() != 0) {
+            if (m_charCollision) {
                 m_charCollision->m_colli->Enable(-1);
             }
-            if (m_target.get() != 0) {
+            if (m_target) {
                 m_target->SetFlags(Target::Status::Enabled);
             }
         }
@@ -88,7 +88,7 @@ void SetHintCollision::UpdateBody(float dt) {
 }
 
 void SetHintCollision::UpdateDebug(float) {
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->DrawDebug();
     }
 }
@@ -109,7 +109,7 @@ void SetHintCollision::ResetFromOwner(SetAdapter *owner) {
         CreateTarget();
     }
 
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->m_colli->SetSize(m_params.x, m_params.y, m_params.z, -2);
     }
 }
@@ -137,7 +137,7 @@ void SetHintCollision::CreateCollision() {
         break;
     }
 
-    if (m_charInfo.get() != 0) {
+    if (m_charInfo) {
         m_charInfo->SetId(CharInfo::ID_NONE);
     }
 
@@ -148,7 +148,7 @@ void SetHintCollision::CreateCollision() {
 }
 
 void SetHintCollision::CopyFromOwner(SetAdapter *owner) {
-    if (m_charInfo.get() != 0) {
+    if (m_charInfo) {
         owner->GetPosition(&m_charInfo->m_position);
         owner->GetRotation(&m_charInfo->m_rotation);
     }
@@ -160,7 +160,7 @@ void SetHintCollision::CopyFromOwner(SetAdapter *owner) {
 }
 
 void SetHintCollision::UpdateTargetPosition() {
-    if (m_target.get() != 0) {
+    if (m_target) {
         m_target->SetPosition(m_charInfo->m_position);
     }
 }
@@ -196,7 +196,7 @@ void SetHintCollision::CreateTarget() {
         break;
     }
 
-    if (m_target.get() != 0) {
+    if (m_target) {
         m_target->SetRange(MetersToUnits(m_params.range));
     }
 }

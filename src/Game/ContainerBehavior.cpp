@@ -50,7 +50,7 @@ ContainerBehavior::ContainerBehavior(const Vector3 *position,
 ContainerBehavior::~ContainerBehavior() {}
 
 void ContainerBehavior::Update() {
-    if (m_blockCheck.get() != 0 && TBlockManage::IsCheckLoading(m_blockCheck)) {
+    if (m_blockCheck && TBlockManage::IsCheckLoading(m_blockCheck)) {
         return;
     }
 
@@ -89,7 +89,7 @@ void ContainerBehavior::Update() {
         }
     }
 
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->m_colli->SetPosition(m_state.m_position);
         m_charCollision->m_colli->SetRotation(m_state.m_rotation);
 
@@ -121,7 +121,7 @@ ContainerBehavior::Ground ContainerBehavior::ProbeGround(const Vector3 &start, c
                                                          float *groundY) {
     boost::shared_ptr<GadgetModelInfo> model = m_model.lock();
 
-    if (model.get() != 0) {
+    if (model) {
         Line segment(start, end);
         CollisionResult *result = CollisionManagerSingleton::Instance()->FindNearestHit(
             &segment, COLLISION_QUERY_ALL, CULLING_GROUP_8, IsNotModelColli,

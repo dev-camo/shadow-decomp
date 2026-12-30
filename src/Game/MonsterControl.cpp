@@ -47,7 +47,7 @@ void MonsterControl::Create(SetAdapter *owner) {
 }
 
 void MonsterControl::UpdateBody(float dt) {
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->Update(dt);
     }
 }
@@ -56,7 +56,7 @@ void MonsterControl::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateColli();
 
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->DrawDebug();
     }
 }
@@ -71,7 +71,7 @@ void MonsterControl::ReadOwner(SetAdapter *owner) {
 }
 
 void MonsterControl::UpdateColli() {
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->m_colli->SetPosition(m_position);
         m_charCollision->m_colli->SetRotation(m_rotation);
         m_charCollision->m_colli->SetSize(m_params.xLength, m_params.yLength, m_params.zLength, -2);
@@ -86,7 +86,7 @@ void MonsterControl::OnCollision(ColliDetectArgs &args) {
             boost::shared_ptr<MonsterCharInfo> monster =
                 boost::static_pointer_cast<MonsterCharInfo>(node->charInfo.lock());
 
-            if (monster.get() != 0) {
+            if (monster) {
                 monster->OnControl(m_params.kind, this);
             }
         }
@@ -94,7 +94,7 @@ void MonsterControl::OnCollision(ColliDetectArgs &args) {
 }
 
 void MonsterControl::DisableCollision() {
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->DisableCollisionCallbacks();
     }
 }

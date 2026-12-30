@@ -100,7 +100,7 @@ void BulletGun::UpdateFly(float dt) {
 }
 
 void BulletGun::Cleanup() {
-    if (m_attack.get() != 0) {
+    if (m_attack) {
         m_attack.reset();
     }
     StopEffect();
@@ -172,7 +172,7 @@ void BulletGun::StartEffect(int effectId) {
 
 void BulletGun::StopEffect() {
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
-    if (effect.get() != 0) {
+    if (effect) {
         effect->Deactivate();
         m_effect.reset();
     }
@@ -180,7 +180,7 @@ void BulletGun::StopEffect() {
 
 void BulletGun::UpdateEffect() {
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
-    if (effect.get() != 0) {
+    if (effect) {
         effect->SetBasePosition(m_motion.position);
         Vector3 rot(m_motion.rotation.x, m_motion.rotation.y, m_motion.rotation.z);
         effect->SetBaseRotation(rot);

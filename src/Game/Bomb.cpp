@@ -46,7 +46,7 @@ Bomb::~Bomb() {
     if (!m_owner.expired()) {
         boost::shared_ptr<CharInfo> owner(m_owner.lock());
 
-        if (owner.get() != 0) {
+        if (owner) {
             owner->ReceiveCommand(new UseCommand(boost::weak_ptr<CharInfo>(m_charInfo)));
         }
     }
@@ -86,13 +86,13 @@ void Bomb::Update(float dt) {
     if (m_flags.Test(FLAG_MOVING)) {
         UpdateMotion(dt);
     }
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
     switch (m_state) {
     case STATE_START:
-        if (m_behavior.get() == 0) {
+        if (!m_behavior) {
             m_behavior = boost::shared_ptr<ContainerBehavior>(
                 new ContainerBehavior(&m_charInfo->m_position, m_model));
         } else {
@@ -102,7 +102,7 @@ void Bomb::Update(float dt) {
         break;
 
     case STATE_WAITING:
-        if (m_behavior.get() != 0) {
+        if (m_behavior) {
             m_charInfo->m_position.y -= 10.0f;
             m_behavior->SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);
             m_behavior->Update();
@@ -120,7 +120,7 @@ void Bomb::Update(float dt) {
          * so the pointer lives until the end of the case. */
         boost::shared_ptr<CharInfo> picker(m_picker.lock());
 
-        if (picker.get() != 0) {
+        if (picker) {
             picker->ReceiveCommand(new ReadyCommand(boost::weak_ptr<CharInfo>(m_charInfo)));
         }
         m_state = STATE_HELD;
@@ -165,7 +165,7 @@ bool Bomb::TestFlags(const BitSet32 &flags) {
 }
 
 void Bomb::Reset(SetAdapter *owner) {
-    if (m_charInfo.get() != 0) {
+    if (m_charInfo) {
         owner->GetPosition(&m_charInfo->m_position);
         owner->GetRotation(&m_charInfo->m_rotation);
         owner->GetComId(&m_comId);
@@ -176,7 +176,7 @@ void Bomb::Reset(SetAdapter *owner) {
 }
 
 void Bomb::Reset(const Vector3 *position, const Angle3 *rotation) {
-    if (m_charInfo.get() != 0) {
+    if (m_charInfo) {
         m_charInfo->m_position = *position;
         m_charInfo->m_rotation = *rotation;
         m_charInfo->m_position.y += MetersToUnits(1.0f);
@@ -189,7 +189,7 @@ void Bomb::Reset(const Vector3 *position, const Angle3 *rotation) {
 void Bomb::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     PickupBase::SetTransform(position, rotation);
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -356,7 +356,7 @@ void BombBlast::Update(float dt) {
         if (m_timer >= 0.13f) {
             m_state = STATE_GROWING;
             m_timer = 0.0f;
-            if (m_charCollision.get() != 0) {
+            if (m_charCollision) {
                 boost::weak_ptr<CharaColliAttack> weakAttack =
                     CharaColliManagerSingleton::Instance()->CreateAttack(m_charCollision->m_colli);
 
@@ -383,7 +383,7 @@ void BombBlast::Update(float dt) {
         if (m_radius >= 50.0f) {
             m_radius = 50.0f;
         }
-        if (m_charCollision.get() != 0) {
+        if (m_charCollision) {
             m_charCollision->m_colli->SetSize(m_radius, 0.0f, 0.0f, -2);
         }
         break;
@@ -392,7 +392,7 @@ void BombBlast::Update(float dt) {
         break;
     }
 
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->Update(dt);
     }
 }

@@ -40,7 +40,7 @@ CHECK_SIZEOF(StageMovie::SubtitlePlayer, 0xC);
 
 StageMovie::SubtitlePlayer::SubtitlePlayer(const char *path) : m_script(0) {
     m_msgData = boost::shared_ptr<TMessageDisp>(new TMessageDisp("Movie", true));
-    if (m_msgData.get() != 0) {
+    if (m_msgData) {
         MessageManager::Instance()->Open(boost::weak_ptr<TMessageDisp>(m_msgData));
         int eventId;
         std::sscanf(path, "E%04d.sfd", &eventId);

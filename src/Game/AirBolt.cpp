@@ -135,7 +135,7 @@ void AirBolt::CreateModel() {
 }
 
 void AirBolt::UpdateWeapon(float dt) {
-    if (m_weapon.get() != 0) {
+    if (m_weapon) {
         switch (m_weaponState) {
         case WEAPON_IDLE:
             if (m_cooldown > 0.0f) {
@@ -182,7 +182,7 @@ void AirBolt::UpdateWeaponMatrices() {
     m_weaponMatrices[6] =
         GetRotatedMatrix(Matrix34::Translation(position), &rotation, ROTATE_ORDER_ZXY);
     m_weaponMatrices[6].RotateY(DegreesToRadians(180.0f));
-    if (m_weapon.get() != 0 && m_weapon->GetTargetCount() <= 0) {
+    if (m_weapon && m_weapon->GetTargetCount() <= 0) {
         for (int i = 0; i < 6; ++i) {
             m_weaponMatrices[i] = m_weaponMatrices[6];
         }
@@ -200,7 +200,7 @@ void AirBolt::CreateWeapon() {
 }
 
 void AirBolt::ReleaseWeapon() {
-    if (m_weapon.get() != 0) {
+    if (m_weapon) {
         m_weapon.reset();
     }
 }

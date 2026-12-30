@@ -193,7 +193,7 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
             boost::shared_ptr<CharaColliAttack> attack =
                 m_model->CreateAttack(m_config->collision).lock();
 
-            if (attack.get() != 0) {
+            if (attack) {
                 attack->SetDamageCallback(
                     ATTACK_LEVEL_1, AttackCallback(boost::bind(&FallBuilding::OnDamage, this, _1)));
             }
@@ -206,7 +206,7 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
             boost::shared_ptr<CharaColliAttack> attack =
                 m_model->CreateAttack(m_config->secondCollision).lock();
 
-            if (attack.get() != 0) {
+            if (attack) {
                 attack->SetDamageCallback(
                     ATTACK_LEVEL_1, AttackCallback(boost::bind(&FallBuilding::OnDamage, this, _1)));
             }
@@ -219,7 +219,7 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
             boost::shared_ptr<CharaColliAttack> attack =
                 m_model->CreateAttack(m_config->baseCollision).lock();
 
-            if (attack.get() != 0) {
+            if (attack) {
                 attack->SetDamageCallback(
                     ATTACK_LEVEL_1, AttackCallback(boost::bind(&FallBuilding::OnDamage, this, _1)));
             }
@@ -254,7 +254,7 @@ void FallBuilding::Update(float dt) {
                 boost::shared_ptr<CharaColliAttack> attack =
                     m_model->CreateAttack(m_config->baseCollision).lock();
 
-                if (attack.get() != 0) {
+                if (attack) {
                     attack->m_damageEnabled = false;
                 }
             }
@@ -318,7 +318,7 @@ void FallBuilding::Update(float dt) {
         boost::shared_ptr<_stMtnPlayWork> motion =
             m_model->GetMotionPlayWork(m_config->motion).lock();
 
-        if (motion.get() != 0) {
+        if (motion) {
             if (m_flags.Test(FLAG_FELL_BEFORE)) {
                 MotionRange range;
 
@@ -349,7 +349,7 @@ void FallBuilding::Update(float dt) {
         boost::shared_ptr<_stMtnPlayWork> motion =
             m_model->GetMotionPlayWork(m_config->motion).lock();
 
-        if (motion.get() != 0) {
+        if (motion) {
             if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 m_model->PauseMotion(m_config->motion);
                 if (m_flags.Test(FLAG_FELL_BEFORE) && m_config->endSound != -1) {
@@ -367,7 +367,7 @@ void FallBuilding::Update(float dt) {
     }
 
     m_model->Update(dt);
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 }
@@ -393,7 +393,7 @@ void FallBuilding::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackPara
     if (m_state == STATE_STANDING && !m_flags.Test(FLAG_FALL) && IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 
-        if (attack.get() != 0 && (attack->m_kindFlags & ATTACK_KIND_CHAOS_BLAST) != 0) {
+        if (attack && (attack->m_kindFlags & ATTACK_KIND_CHAOS_BLAST) != 0) {
             param.m_result = ATTACK_RESULT_DAMAGED;
 
             if (m_config->givesDarkScore) {
@@ -446,7 +446,7 @@ void FallBuildingHolder::Create(SetAdapter *owner) {
 }
 
 void FallBuildingHolder::UpdateBody(float dt) {
-    if (m_building.get() != 0) {
+    if (m_building) {
         m_building->Update(dt);
     }
 }
@@ -462,7 +462,7 @@ void FallBuildingHolder::ResetFromOwner(SetAdapter *owner) {
     if (previous.type != m_params.type) {
         CreateBuilding(owner);
     }
-    if (m_building.get() != 0) {
+    if (m_building) {
         m_building->ReadOwner(owner);
     }
 }

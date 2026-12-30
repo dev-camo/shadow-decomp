@@ -154,7 +154,7 @@ CandleStick::~CandleStick() {
     if (!m_effect.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());
 
-        if (effect.get() != 0) {
+        if (effect) {
             effect->Deactivate();
         }
 
@@ -231,7 +231,7 @@ void CandleStick::ResetFromOwner(SetAdapter *owner) {
         if (!m_effect.expired()) {
             boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());
 
-            if (effect.get() != 0) {
+            if (effect) {
                 effect->Deactivate();
             }
 
@@ -274,7 +274,7 @@ void CandleStick::ApplyState() {
     {
         boost::shared_ptr<CharaColliAttack> attack(m_model->CreateAttack(COLLISION_OFF).lock());
 
-        if (attack.get() != 0) {
+        if (attack) {
             attack->SetDamageCallback(
                 ATTACK_LEVEL_1, AttackCallback(boost::bind(&CandleStick::OnDamage, this, _1)));
         }
@@ -296,7 +296,7 @@ void CandleStick::UpdateModelMatrix() {
     if (!m_effect.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());
 
-        if (effect.get() != 0) {
+        if (effect) {
             const Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
             effect->SetBasePosition(effectPosition);
         }
@@ -309,7 +309,7 @@ void CandleStick::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam
     if (!m_data->m_flags.Test(CandleStickSetState::FLAG_LIT) && IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack(param.m_attacker.lock());
 
-        if (attack.get() != 0 && (attack->m_kindFlags & ATTACK_KIND_FIRE) != 0) {
+        if (attack && (attack->m_kindFlags & ATTACK_KIND_FIRE) != 0) {
             m_flags.Set(FLAG_REQUEST_LIGHT);
         }
     }
@@ -325,7 +325,7 @@ void CandleStick::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam
 
                 boost::shared_ptr<CharInfo> attacker(GetAttacker(param));
 
-                if (attacker.get() != 0) {
+                if (attacker) {
                     AddScore(attacker, SCORE_STAGE_BREAK_OBJ);
                 }
             }

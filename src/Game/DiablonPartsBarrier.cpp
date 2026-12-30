@@ -124,7 +124,7 @@ void Barrier::UpdateMatrix() {
 }
 
 void Barrier::UpdateCollision() {
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         m_colli->SetPosition(m_position);
         m_colli->SetSize(m_scale * s_baseRadius, 0.0f, 0.0f, -2);
     }
@@ -133,7 +133,7 @@ void Barrier::UpdateCollision() {
 void Barrier::CreateCollision() {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         DestroyCollision();
     }
 
@@ -149,7 +149,7 @@ void Barrier::CreateCollision() {
 
     m_attack = manager->CreateAttack(m_colli);
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
-    if (attack.get() != 0) {
+    if (attack) {
         attack->SetDamageCallback(ATTACK_LEVEL_1,
                                   AttackCallback(boost::bind(&Barrier::OnDamage, this, _1)));
     }
@@ -158,7 +158,7 @@ void Barrier::CreateCollision() {
 }
 
 void Barrier::DestroyCollision() {
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         m_colli.reset();
     }
 }

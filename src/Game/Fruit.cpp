@@ -53,7 +53,7 @@ FruitTask::FruitTask(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 FruitTask::~FruitTask() {}
 
 void FruitTask::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -61,7 +61,7 @@ void FruitTask::UpdateBody(float dt) {
     case STATE_RESET:
         m_state = STATE_WAITING;
 
-        if (m_model.get() != 0) {
+        if (m_model) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
             WeakGadgetParticleCtrl weakParticleCtrl;
@@ -69,7 +69,7 @@ void FruitTask::UpdateBody(float dt) {
             m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
 
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->PlayExternal(-1);
         }
         break;
@@ -78,7 +78,7 @@ void FruitTask::UpdateBody(float dt) {
     case STATE_HIT:
         StartBreakEffect();
 
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl.reset();
         }
 
@@ -102,13 +102,13 @@ void FruitTask::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix(&m_charInfo->m_position, &m_charInfo->m_rotation);
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->DrawDebug();
     }
 }
 
 void FruitTask::ReadOwner(SetAdapter *owner) {
-    if (m_charInfo.get() != 0) {
+    if (m_charInfo) {
         owner->GetPosition(&m_charInfo->m_position);
         owner->GetRotation(&m_charInfo->m_rotation);
     }
@@ -117,7 +117,7 @@ void FruitTask::ReadOwner(SetAdapter *owner) {
 }
 
 void FruitTask::UpdateModelMatrix(const Vector3 *position, const Angle3 *rotation) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix.SetIdentity();
@@ -157,7 +157,7 @@ void FruitTask::OnHitBefore(AttackCallbackParam &param) {
 }
 
 void FruitTask::StartBreakEffect() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1000);
 
         if (partInfo != 0) {

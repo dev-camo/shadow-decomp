@@ -91,7 +91,7 @@ CaptureCage::CaptureCage(Task *parent, SetAdapter *owner) : Gadget(parent, owner
 CaptureCage::~CaptureCage() {}
 
 void CaptureCage::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -149,7 +149,7 @@ void CaptureCage::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->DrawDebug();
     }
 }
@@ -164,7 +164,7 @@ void CaptureCage::CopyFromOwner(SetAdapter *owner) {
 }
 
 void CaptureCage::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;

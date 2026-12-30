@@ -357,7 +357,7 @@ struct BkLarvaPush {
  * the total depth. Add half the sum to the movement delta. Only the first 15 accepted hits
  * contribute pushes. Later hits overwrite slot 15 and still add to the total (USA 0x8018A92C). */
 void BkLarva::AccumulateCollisionPush() {
-    if (m_collision.get() == 0) {
+    if (!m_collision) {
         return;
     }
     SonicteamUSA::System::Collision::CollisionResultList *hits = m_collision->GetHits();
@@ -477,9 +477,9 @@ void BkLarva::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &pa
     unsigned int flags = ENEMY_COUNT_DEAD;
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
         param.m_attacker.lock();
-    if (attack.get() != 0) {
+    if (attack) {
         boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock();
-        if (attacker.get() != 0) {
+        if (attacker) {
             AddScore(attacker, SCORE_BK_LARVA);
             if (IsPlayerOrOption(attacker)) {
                 flags |= ENEMY_COUNT_BY_PLAYER;

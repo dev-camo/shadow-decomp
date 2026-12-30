@@ -42,7 +42,7 @@ CommandCollision::CommandCollision(Task *parent, SetAdapter *owner, int group)
 CommandCollision::~CommandCollision() {}
 
 void CommandCollision::UpdateBody(float dt) {
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->Update(dt);
     }
 
@@ -67,14 +67,14 @@ void CommandCollision::UpdateBody(float dt) {
 
 void CommandCollision::UpdateDebug(float dt) {
     (void)dt;
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->DrawDebug();
     }
 }
 
 void CommandCollision::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->m_colli->SetSize(m_params.m_x, m_params.m_y, m_params.m_z, -2);
         m_charCollision->DrawDebug();
     }

@@ -42,10 +42,10 @@ enum Select {
  * - Finally plays COMMON_EFFECT_SMOKE at position (PlayCommonEffect).
  *
  * - Preconditions (unchecked in the bytes): model must be non-null (model->m_gadgetData is read
- *   without a null check even though the earlier clump lookup tests model.get() != 0), position and
- *   rotation must be non-null (position is passed to PlayCommonEffect/AudioManager::Play and both
- *   are dereferenced when any debris clump is present), ResourceManager::Instance() must be live
- *   when there is a debris part, and AudioManager::Instance() must return a live sound manager when
+ *   without a null check even though the earlier clump lookup tests model), position and rotation
+ *   must be non-null (position is passed to PlayCommonEffect/AudioManager::Play and both are
+ *   dereferenced when any debris clump is present), ResourceManager::Instance() must be live when
+ *   there is a debris part, and AudioManager::Instance() must return a live sound manager when
  *   there is a sound.
  *
  * - Callers: CONTAINER, HRD_CONTAINER, SECRET CONTAINER (Game/ContainerSecret.h, modelIndex = 0),

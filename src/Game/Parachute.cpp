@@ -101,7 +101,7 @@ void Parachute::Update(float dt) {
     }
 
     UpdateModelMatrix();
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -141,7 +141,7 @@ void Parachute::Update(float dt) {
 }
 
 void Parachute::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         m_charInfo->GetMatrix(&matrix);

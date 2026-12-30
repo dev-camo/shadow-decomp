@@ -24,7 +24,7 @@ BAShield::BAShield(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_t
     m_model->CreateModel(m_modelType, 0);
     m_model->EnableCollisionSetting(m_modelType, m_charInfo);
     CreateParticleCtrl();
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->PlayRefExternal(1);
     }
     UpdateModelMatrix();
@@ -33,10 +33,10 @@ BAShield::BAShield(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_t
 BAShield::~BAShield() {}
 
 void BAShield::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 
@@ -86,7 +86,7 @@ void BAShield::ResetFromOwner(SetAdapter *owner) {
 
     CopyFromOwner(owner);
     UpdateModelMatrix();
-    if (m_model.get() != 0) {
+    if (m_model) {
         if (previousType != m_type) {
             m_particleCtrl.reset();
             m_model->DisableAllCollisionSettings();
@@ -95,13 +95,13 @@ void BAShield::ResetFromOwner(SetAdapter *owner) {
             m_model->CreateModel(m_modelType, 0);
             m_model->EnableCollisionSetting(m_modelType, m_charInfo);
             CreateParticleCtrl();
-            if (m_particleCtrl.get() != 0) {
+            if (m_particleCtrl) {
                 m_particleCtrl->PlayRefExternal(1);
             }
         }
         m_model->DrawDebug();
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(0.0f);
     }
 }
@@ -116,7 +116,7 @@ void BAShield::CopyFromOwner(SetAdapter *owner) {
 }
 
 void BAShield::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -127,12 +127,12 @@ void BAShield::UpdateModelMatrix() {
 }
 
 void BAShield::TurnOff() {
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl.reset();
         CreateParticleCtrl();
         m_particleCtrl->Play(0);
     }
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->DisableCollision(m_modelType, -1);
     }
     AudioManager::Instance()->Play(SE_Z9060_BASHIELD2, &m_charInfo->m_position, 0,
@@ -140,12 +140,12 @@ void BAShield::TurnOff() {
 }
 
 void BAShield::TurnOn() {
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl.reset();
         CreateParticleCtrl();
         m_particleCtrl->PlayRefExternal(1);
     }
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->EnableCollision(m_modelType, -1);
     }
     AudioManager::Instance()->Play(SE_Z9059_BASHIELD1, &m_charInfo->m_position, 0,
@@ -153,7 +153,7 @@ void BAShield::TurnOn() {
 }
 
 void BAShield::CreateParticleCtrl() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_particleCtrl = CreateGadgetParticleCtrl();
 
         WeakGadgetParticleCtrl weakParticleCtrl;

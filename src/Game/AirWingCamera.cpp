@@ -62,13 +62,13 @@ AirWingCameraImpl::AirWingCameraImpl(const Vector3 *targetPosition,
 
 AirWingCameraImpl::~AirWingCameraImpl() {
     ReleaseExternalCameraRequest(m_request);
-    if (m_camera.get() != 0) {
+    if (m_camera) {
         ReleaseCameraModeUser(m_camera);
     }
 }
 
 void AirWingCameraImpl::UpdateCamera() {
-    if (m_camera.get() == 0) {
+    if (!m_camera) {
         return;
     }
     if (!m_pathFollower->IsAttached()) {

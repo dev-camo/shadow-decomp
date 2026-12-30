@@ -59,10 +59,10 @@ SetMagmaGuard::SetMagmaGuard(Task *parent, SetAdapter *owner) : Gadget(parent, o
 SetMagmaGuard::~SetMagmaGuard() {}
 
 void SetMagmaGuard::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 
@@ -73,7 +73,7 @@ void SetMagmaGuard::UpdateBody(float dt) {
 
     switch (m_state) {
     case STATE_START: {
-        if (m_model.get() != 0) {
+        if (m_model) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
             WeakGadgetParticleCtrl weakParticleCtrl;
@@ -88,7 +88,7 @@ void SetMagmaGuard::UpdateBody(float dt) {
             /* The owner keeps the mark that STATE_ACTIVATING sets: start active (inferred). */
             SwitchManager::Instance()->SetState(m_comId, 1);
             m_model->RequestMotion(0, MOTION_SPIN);
-            if (m_particleCtrl.get() != 0) {
+            if (m_particleCtrl) {
                 m_particleCtrl->PlayRefExternal(1);
                 m_particleCtrl->PlayRefExternal(2);
                 m_particleCtrl->PlayRefExternal(3);
@@ -110,7 +110,7 @@ void SetMagmaGuard::UpdateBody(float dt) {
             boost::shared_ptr<Mission::Mission> mission =
                 MissionManager::Instance()->GetMission(Mission::Type::Dark).lock();
 
-            if (mission.get() != 0) {
+            if (mission) {
                 mission->AddCount(1, Mission::Counter::Success);
             }
         }
@@ -136,7 +136,7 @@ void SetMagmaGuard::UpdateBody(float dt) {
 void SetMagmaGuard::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
     }
 }
@@ -152,13 +152,13 @@ void SetMagmaGuard::CopyFromOwner(SetAdapter *owner) {
 }
 
 void SetMagmaGuard::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         m_charInfo->GetMatrix(&matrix);
         m_model->SetMatrix(&matrix);
     }
-    if (m_missionTarget.get() != 0) {
+    if (m_missionTarget) {
         Vector3 missionTargetPosition = m_charInfo->m_position;
         missionTargetPosition.y += s_missionTargetHeight;
         m_missionTarget->SetPosition(missionTargetPosition);

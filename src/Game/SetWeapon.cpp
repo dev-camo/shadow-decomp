@@ -51,7 +51,7 @@ Arms::Arms(const boost::shared_ptr<Weapon::Item> &item, u32 flag) {
         m_flags.Set(flag);
     }
 
-    if (m_item.get() != 0) {
+    if (m_item) {
         Vector2 size = Weapon::GetCollisionSize(m_item->GetKind());
         Vector3 offset(0.0f, 5.0f, 0.0f);
         boost::weak_ptr<CharaColliBase> colli = m_model->GetCollision(0);
@@ -68,10 +68,10 @@ Arms::Arms(const boost::shared_ptr<Weapon::Item> &item, u32 flag) {
 Arms::~Arms() {}
 
 void Arms::Update(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_item.get() != 0) {
+    if (m_item) {
         m_item->Update(dt);
     }
 }
@@ -87,7 +87,7 @@ void Arms::SetTransform(const Vector3 *position, Angle3 *rotation) {
 }
 
 void Arms::UpdateModels() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -98,7 +98,7 @@ void Arms::UpdateModels() {
         m_model->SetMatrix(&matrix);
     }
 
-    if (m_item.get() != 0 && !m_flags.Test(FLAG_KEEP_ITEM_PLACE)) {
+    if (m_item && !m_flags.Test(FLAG_KEEP_ITEM_PLACE)) {
         Vector3 position = m_charInfo->m_position;
         position.y += 5.0f;
         m_item->SetTransform(&position, &m_charInfo->m_rotation);
@@ -108,12 +108,12 @@ void Arms::UpdateModels() {
 void Arms::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_USE:
-        if (!IsTaken() && m_item.get() != 0) {
+        if (!IsTaken() && m_item) {
             if (boost::shared_ptr<CharInfo> user =
                     static_cast<UseCommand &>(command).m_user.lock()) {
                 user->ReceiveCommand(
                     new Player::AddWeaponCommand(m_item->m_kind, m_item->m_ammo, 4));
-                if (m_model.get() != 0) {
+                if (m_model) {
                     m_model->DisableCollisionSetting(0);
                 }
                 m_flags.Set(FLAG_TAKEN);
@@ -124,7 +124,7 @@ void Arms::OnCommand(CharCommand &command) {
 }
 
 void Arms::StartBlink() {
-    if (m_item.get() != 0) {
+    if (m_item) {
         m_item->StartBlink();
     }
 }
@@ -155,7 +155,7 @@ void WeaponTask::Update(float dt) {
         m_flags.Set(FLAG_BLINKING);
     }
 
-    if (m_arms.get() != 0) {
+    if (m_arms) {
         if (m_arms->IsFarFromCameras(1000000.0f)) {
             m_flags.Set(FLAG_FINISH);
         } else if (m_arms->IsTaken()) {
@@ -178,7 +178,7 @@ SetWeaponTask::SetWeaponTask(Task *parent, SetAdapter *owner)
 
     boost::shared_ptr<Weapon::Item> item = Weapon::CreateItem(m_weaponKind, -1);
 
-    if (item.get() != 0) {
+    if (item) {
         m_arms = boost::shared_ptr<Arms>(new Arms(item, 0));
         UpdateArms();
     } else {
@@ -190,7 +190,7 @@ SetWeaponTask::SetWeaponTask(Task *parent, SetAdapter *owner)
 SetWeaponTask::~SetWeaponTask() {}
 
 void SetWeaponTask::UpdateBody(float dt) {
-    if (m_arms.get() != 0) {
+    if (m_arms) {
         if (m_arms->IsTaken()) {
             if (m_owner != 0) {
                 m_owner->Deactivate();
@@ -227,7 +227,7 @@ void SetWeaponTask::ReadOwner(SetAdapter *owner) {
 }
 
 void SetWeaponTask::UpdateArms() {
-    if (m_arms.get() != 0) {
+    if (m_arms) {
         m_arms->SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);
     }
 }
@@ -293,7 +293,7 @@ void SetWeapon::WeaponTask::CreateOnGround(Weapon::Kind::Id kind, const Vector3 
 
     boost::shared_ptr<Weapon::Item> item = Weapon::CreateItem(kind, -1);
 
-    if (item.get() != 0) {
+    if (item) {
         boost::shared_ptr<SetWeapon::Arms> arms =
             boost::shared_ptr<SetWeapon::Arms>(new SetWeapon::Arms(item, 0));
 

@@ -459,7 +459,7 @@ void EnemyBaseAI::OnCommand(CharCommand &command) {
     case CharCommand::TYPE_VACUUM: {
         VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
         boost::shared_ptr<EnemyRender> model = m_enemy->m_display->GetRender();
-        if (model.get() != 0) {
+        if (model) {
             model->ClearMotionEventCallback();
             model->GetModel()->HideSecondaryParts();
             if (GetEnemyVacuumBulletMotionId(m_enemy->GetKind()) != 0) {

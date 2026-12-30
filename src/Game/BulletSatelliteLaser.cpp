@@ -26,13 +26,13 @@ SatelliteLaser::SatelliteLaser(const Weapon::Bullet::BulletParam &params, int ki
 
     boost::shared_ptr<Target> target;
 
-    if (params.m_target.get() != 0) {
+    if (params.m_target) {
         target = params.m_target->GetTarget().lock();
     }
 
     boost::shared_ptr<CharInfo> owner = m_owner.lock();
 
-    if (owner.get() == 0 || target.get() == 0) {
+    if (!owner || !target) {
         Finish();
         return;
     }

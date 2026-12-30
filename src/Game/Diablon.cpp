@@ -67,7 +67,7 @@ Diablon::Diablon() : CharInfo(ID_DIABLON) {
 Diablon::~Diablon() {}
 
 void Diablon::ReceiveCommand(CharCommand *command) {
-    if (m_commandUnit.get() != 0) {
+    if (m_commandUnit) {
         SendCommand(m_commandUnit, command);
     } else {
         delete command;
@@ -92,7 +92,7 @@ void Diablon::AddChargeLevel(s32 amount) {
 
 float Diablon::GetTargetForwardDot() {
     boost::shared_ptr<CharInfo> target = m_target.lock();
-    if (target.get() == 0) {
+    if (!target) {
         return -1.0f;
     }
 
@@ -107,7 +107,7 @@ float Diablon::GetTargetForwardDot() {
 
 float Diablon::GetTargetDistanceXZ() {
     boost::shared_ptr<CharInfo> target = m_target.lock();
-    if (target.get() == 0) {
+    if (!target) {
         return 0.0f;
     }
 

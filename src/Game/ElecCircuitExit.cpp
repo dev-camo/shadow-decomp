@@ -73,7 +73,7 @@ void ElecCircuitExit::UpdateDebug(float) {
 }
 
 void ElecCircuitExit::DrawDebug() {
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->DrawDebug();
     }
 }

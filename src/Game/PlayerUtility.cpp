@@ -25,7 +25,7 @@ void WarpCharacter(const boost::weak_ptr<CharInfo> &target, const Vector3 &posit
                    const Angle3 &rotation) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(target.lock());
-    if (player.get() != 0) {
+    if (player) {
         player->m_executer->ChangeBehavior(
             Player::Behavior::InitializeArgs(Player::Behavior::Type::Idle));
         player->ReceiveCommand(new ClrVelocityCommand(0));
@@ -50,7 +50,7 @@ void ResetPlayer(const boost::weak_ptr<CharInfo> &target) {
 
 void ChangePlayerToSuper(int playerId) {
     boost::shared_ptr<CharInfo> charInfo = PlayerManager::Instance()->GetPlayer(playerId).lock();
-    if (charInfo.get() != 0) {
+    if (charInfo) {
         charInfo->ReceiveCommand(new Player::ToSuperCommand(true));
     }
 }
@@ -88,7 +88,7 @@ void ScatterRings(const boost::shared_ptr<Player::PlayerBase> &player, s32 count
 
 void ThrowHeldObject(const boost::shared_ptr<Player::PlayerBase> &player) {
     boost::shared_ptr<PickupCharInfo> pickup = player->GetHeldObject().lock();
-    if (pickup.get() != 0) {
+    if (pickup) {
         pickup->ReceiveCommand(new ThrowCommand(player->m_self, player->m_worldUp));
         player->ClearHeldObject();
         player->m_sound->PlaySound(0x17);
@@ -108,7 +108,7 @@ bool IsPlayerFalling(const boost::shared_ptr<Player::PlayerBase> &player) {
 bool IsPlayerOnGround(const boost::shared_ptr<CharInfo> &charInfo) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(charInfo);
-    if (player.get() != 0) {
+    if (player) {
         return player->m_status.Test(Player::PlayerStatus::OnGround);
     }
     return false;
@@ -117,7 +117,7 @@ bool IsPlayerOnGround(const boost::shared_ptr<CharInfo> &charInfo) {
 bool IsPlayerInHomingAttack(const boost::shared_ptr<CharInfo> &charInfo) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(charInfo);
-    if (player.get() != 0) {
+    if (player) {
         return player->m_status.Test(Player::PlayerStatus::HomingAttack);
     }
     return false;
@@ -126,7 +126,7 @@ bool IsPlayerInHomingAttack(const boost::shared_ptr<CharInfo> &charInfo) {
 bool IsPlayerGrinding(const boost::shared_ptr<CharInfo> &charInfo) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(charInfo);
-    if (player.get() != 0) {
+    if (player) {
         return player->m_status.Test(Player::PlayerStatus::Grind);
     }
     return false;
@@ -135,7 +135,7 @@ bool IsPlayerGrinding(const boost::shared_ptr<CharInfo> &charInfo) {
 bool IsPlayerInStream(const boost::shared_ptr<CharInfo> &charInfo) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(charInfo);
-    if (player.get() != 0) {
+    if (player) {
         return player->m_status.Test(Player::PlayerStatus::Stream);
     }
     return false;
@@ -144,7 +144,7 @@ bool IsPlayerInStream(const boost::shared_ptr<CharInfo> &charInfo) {
 bool IsPlayerInElectricCircuit(const boost::shared_ptr<CharInfo> &charInfo) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(charInfo);
-    if (player.get() != 0) {
+    if (player) {
         return player->m_status.Test(Player::PlayerStatus::ElectricCircuit);
     }
     return false;
@@ -153,7 +153,7 @@ bool IsPlayerInElectricCircuit(const boost::shared_ptr<CharInfo> &charInfo) {
 bool IsPlayerUnderExternalControl(const boost::shared_ptr<CharInfo> &charInfo) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(charInfo);
-    if (player.get() != 0) {
+    if (player) {
         return player->m_status.Test(Player::PlayerStatus::ExternalControl);
     }
     return false;
@@ -162,7 +162,7 @@ bool IsPlayerUnderExternalControl(const boost::shared_ptr<CharInfo> &charInfo) {
 bool IsPlayerDead(const boost::shared_ptr<CharInfo> &charInfo) {
     boost::shared_ptr<Player::PlayerBase> player =
         boost::dynamic_pointer_cast<Player::PlayerBase>(charInfo);
-    if (player.get() != 0) {
+    if (player) {
         return player->m_status.Test(Player::PlayerStatus::Dead);
     }
     return false;
@@ -171,7 +171,7 @@ bool IsPlayerDead(const boost::shared_ptr<CharInfo> &charInfo) {
 bool CanPlayerPickUpWeapons(const boost::shared_ptr<CharInfo> &charInfo) {
     boost::shared_ptr<Player::PlayerObject> player =
         boost::dynamic_pointer_cast<Player::PlayerObject>(charInfo);
-    if (player.get() != 0 && player->m_character < CHARACTER_2P_GUN_PINK) {
+    if (player && player->m_character < CHARACTER_2P_GUN_PINK) {
         return true;
     }
     return false;
@@ -181,7 +181,7 @@ boost::weak_ptr<CharInfo> GetExternalOption(const boost::weak_ptr<CharInfo> &cha
     if (!charInfo.expired()) {
         boost::shared_ptr<Player::PlayerBase> player =
             boost::dynamic_pointer_cast<Player::PlayerBase>(charInfo.lock());
-        if (player.get() != 0) {
+        if (player) {
             return player->m_options->GetOption(Player::PlayerOptions::OPTION_EXTERNAL);
         }
     }

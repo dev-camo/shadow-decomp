@@ -154,7 +154,7 @@ void Beam::UpdateMatrix() {
 
 void Beam::UpdateTargetPosition() {
     boost::shared_ptr<CharInfo> target(m_diablon->m_target.lock());
-    if (target.get() != 0) {
+    if (target) {
         m_targetPosition = target->m_position;
     } else {
         m_targetPosition = *m_sourceMatrix * Vector3(0.0f, 0.0f, 1.0f);
@@ -208,7 +208,7 @@ bool Beam::Probe(Vector3 &position, Vector3 &hitNormal) {
 
 void Beam::CreateAttack() {
     m_attack = boost::shared_ptr<CharaColliAttack>(new CharaColliAttack);
-    if (m_attack.get() != 0) {
+    if (m_attack) {
         m_attack->SetAttack(ATTACK_LEVEL_4, 1.0f, ATTACK_KIND_LASER,
                             AttackCallback(boost::bind(&Beam::OnHitBefore, this, _1)),
                             AttackCallback(boost::bind(&Beam::OnHitAfter, this, _1)));
@@ -217,7 +217,7 @@ void Beam::CreateAttack() {
 }
 
 void Beam::ApplyAttack() {
-    if (m_attack.get() != 0) {
+    if (m_attack) {
         Line segment(m_position, m_position + m_direction * m_length);
         CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();

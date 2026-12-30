@@ -55,7 +55,7 @@ HealingUnit::~HealingUnit() {
     if (!m_owner.expired()) {
         boost::shared_ptr<CharInfo> owner(m_owner.lock());
 
-        if (owner.get() != 0) {
+        if (owner) {
             owner->ReceiveCommand(new UseCommand(boost::weak_ptr<CharInfo>(m_charInfo)));
         }
     }
@@ -82,7 +82,7 @@ void HealingUnit::Update(float dt) {
     if (m_flags.Test(FLAG_MOVING)) {
         UpdateMotion(dt);
     }
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -99,7 +99,7 @@ void HealingUnit::Update(float dt) {
          * so the pointer lives until the end of the case. */
         boost::shared_ptr<CharInfo> picker(m_picker.lock());
 
-        if (picker.get() != 0) {
+        if (picker) {
             picker->ReceiveCommand(new ReadyCommand(boost::weak_ptr<CharInfo>(m_charInfo)));
         }
         m_state = STATE_HELD;
@@ -143,7 +143,7 @@ bool HealingUnit::TestFlags(const BitSet32 &flags) {
 }
 
 void HealingUnit::Reset(SetAdapter *owner) {
-    if (m_charInfo.get() != 0) {
+    if (m_charInfo) {
         owner->GetPosition(&m_charInfo->m_position);
         owner->GetRotation(&m_charInfo->m_rotation);
     }
@@ -152,7 +152,7 @@ void HealingUnit::Reset(SetAdapter *owner) {
 }
 
 void HealingUnit::Reset(const Vector3 *position, const Angle3 *rotation) {
-    if (m_charInfo.get() != 0) {
+    if (m_charInfo) {
         m_charInfo->m_position = *position;
         m_charInfo->m_rotation = *rotation;
     }
@@ -163,7 +163,7 @@ void HealingUnit::Reset(const Vector3 *position, const Angle3 *rotation) {
 void HealingUnit::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     PickupBase::SetTransform(position, rotation);
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix.SetIdentity();
@@ -342,7 +342,7 @@ void HealingBlast::Update(float dt) {
         break;
     }
 
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->Update(dt);
     }
 }

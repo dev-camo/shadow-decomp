@@ -102,13 +102,13 @@ SetWatchCamera::~SetWatchCamera() {
 
 void SetWatchCamera::UpdateBody(float dt) {
     m_flags.Reset(FLAG_TOUCHED);
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->Update(dt);
     }
-    if (m_monitor.get() != 0) {
+    if (m_monitor) {
         m_monitor->Update(dt);
     }
 
@@ -119,7 +119,7 @@ void SetWatchCamera::UpdateBody(float dt) {
         }
     }
 
-    if (m_sight.get() != 0) {
+    if (m_sight) {
         m_sight->Update();
     }
 
@@ -128,7 +128,7 @@ void SetWatchCamera::UpdateBody(float dt) {
      * clears it without stopping the camera). */
     if (!m_flags.Test(FLAG_TOUCHED) && m_flags.Test(FLAG_CAMERA_ACTIVE)) {
         StopCamera();
-        if (m_model.get() != 0) {
+        if (m_model) {
             m_model->Show();
         }
         m_state = STATE_INACTIVE;
@@ -140,7 +140,7 @@ void SetWatchCamera::UpdateBody(float dt) {
     case STATE_START:
         m_state = STATE_INACTIVE;
         m_sightState = SIGHT_STATE_PICK_GOAL;
-        if (m_sight.get() != 0) {
+        if (m_sight) {
             m_sight->SetSearchEffect();
         }
         break;
@@ -151,7 +151,7 @@ void SetWatchCamera::UpdateBody(float dt) {
             m_timer = 2.0f;
             m_state = STATE_TRACKING;
             m_sightSpeed = 0.0f;
-            if (m_sight.get() != 0) {
+            if (m_sight) {
                 m_sight->SetFoundEffect();
             }
         }
@@ -161,7 +161,7 @@ void SetWatchCamera::UpdateBody(float dt) {
         if (!CanSeeTarget()) {
             m_state = STATE_SEARCHING;
             m_sightState = SIGHT_STATE_PICK_GOAL;
-            if (m_sight.get() != 0) {
+            if (m_sight) {
                 m_sight->SetSearchEffect();
             }
         } else {
@@ -180,7 +180,7 @@ void SetWatchCamera::UpdateBody(float dt) {
             m_state = STATE_SEARCHING;
             m_sightState = SIGHT_STATE_PICK_GOAL;
             m_flags.Reset(FLAG_SHOOTING);
-            if (m_sight.get() != 0) {
+            if (m_sight) {
                 m_sight->SetSearchEffect();
             }
         }
@@ -206,7 +206,7 @@ void SetWatchCamera::UpdateBody(float dt) {
 }
 
 void SetWatchCamera::UpdateDebug(float dt) {
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->DrawDebug();
     }
 
@@ -219,7 +219,7 @@ void SetWatchCamera::UpdateDebug(float dt) {
 void SetWatchCamera::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
     }
     UpdateColli();
@@ -239,7 +239,7 @@ void SetWatchCamera::ReadOwner(SetAdapter *owner) {
 }
 
 void SetWatchCamera::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         m_charInfo->GetMatrix(&matrix);
@@ -248,7 +248,7 @@ void SetWatchCamera::UpdateModelMatrix() {
 }
 
 void SetWatchCamera::UpdateColli() {
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         Vector3 position(m_params.posX, m_params.posY, m_params.posZ);
 
         position += m_charInfo->m_position;
@@ -269,7 +269,7 @@ void SetWatchCamera::OnCollision(ColliDetectArgs &args) {
     if (IsTouchedByPlayer(args)) {
         if (!m_flags.Test(FLAG_CAMERA_ACTIVE)) {
             StartCamera();
-            if (m_model.get() != 0) {
+            if (m_model) {
                 m_model->Hide();
             }
             m_state = STATE_SEARCHING;
@@ -287,29 +287,29 @@ void SetWatchCamera::StartCamera() {
     m_cameraRequest = CreateExternalCameraRequest(m_cameraMode, 0, PJSCamera::Adjust::None, 0,
                                                   PJSCamera::Adjust::None, 0, 0);
 
-    if (m_monitor.get() != 0) {
+    if (m_monitor) {
         m_monitor->Show();
     }
-    if (m_sight.get() != 0) {
+    if (m_sight) {
         m_sight->Show();
     }
 }
 
 void SetWatchCamera::StopCamera() {
     ReleaseExternalCameraRequest(m_cameraRequest);
-    if (m_cameraMode.get() != 0) {
+    if (m_cameraMode) {
         ReleaseCameraModeUser(m_cameraMode);
     }
-    if (m_monitor.get() != 0) {
+    if (m_monitor) {
         m_monitor->Hide();
     }
-    if (m_sight.get() != 0) {
+    if (m_sight) {
         m_sight->Hide();
     }
 }
 
 void SetWatchCamera::OnCameraUpdate(CameraUpdateEventArgs &args) {
-    if (m_cameraMode.get() != 0) {
+    if (m_cameraMode) {
         m_cameraMode->SetEye(m_charInfo->m_position);
 
         Vector3 lookPosition(m_params.lookPosX, m_params.lookPosY, m_params.lookPosZ);
@@ -401,7 +401,7 @@ void SetWatchCamera::WanderSight() {
     }
     }
 
-    if (m_sight.get() != 0) {
+    if (m_sight) {
         m_sight->SetPosition(&m_sightPosition);
     }
 }
@@ -411,7 +411,7 @@ void Sight::SetPosition(const Vector3 *position) {
 }
 
 void SetWatchCamera::MoveSightToTarget() {
-    if (m_sight.get() != 0) {
+    if (m_sight) {
         Vector3 direction = m_targetPosition - m_sightPosition;
         m_sightSpeed += 0.02f;
         if (m_sightSpeed > 1.0f) {
@@ -430,7 +430,7 @@ Monitor::Monitor() {
 Monitor::~Monitor() {}
 
 void Monitor::Update(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         float distance = 1.1f;
         Matrix34 matrix;
         Vector3 matrixPosition;
@@ -452,13 +452,13 @@ void Monitor::Update(float dt) {
 }
 
 void Monitor::Hide() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Hide();
     }
 }
 
 void Monitor::Show() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Show();
     }
 }

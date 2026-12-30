@@ -100,7 +100,7 @@ GadgetTypeInfo g_debugMissionClearCollisionGadgetTypeInfo = {
 void DebugMissionClearCollision::UpdateBody(float dt) {
     boost::shared_ptr<CharInfo> character = PlayerManager::Instance()->GetPlayerByUser(0).lock();
 
-    if (character.get() != 0) {
+    if (character) {
         Vector3 distance = character->m_position - m_charInfo->m_position;
 
         if (distance.Length() < s_radius) {
@@ -116,7 +116,7 @@ void DebugMissionClearCollision::UpdateBody(float dt) {
             boost::shared_ptr<Mission::Mission> mission =
                 MissionManager::Instance()->GetMission(static_cast<Mission::Type::Id>(type)).lock();
 
-            if (mission.get() != 0 && !mission->IsCompleted()) {
+            if (mission && !mission->IsCompleted()) {
                 mission->SetInProgress(true);
                 mission->Complete();
                 m_owner->Deactivate();

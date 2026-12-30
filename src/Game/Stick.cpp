@@ -91,7 +91,7 @@ Stick::~Stick() {
 }
 
 void Stick::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -99,7 +99,7 @@ void Stick::UpdateBody(float dt) {
     case STATE_RESET: {
         m_state = STATE_INTACT;
 
-        if (m_model.get() != 0) {
+        if (m_model) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
             WeakGadgetParticleCtrl weakParticleCtrl;
@@ -107,7 +107,7 @@ void Stick::UpdateBody(float dt) {
             m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
 
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->PlayExternal(-1);
         }
 
@@ -126,7 +126,7 @@ void Stick::UpdateBody(float dt) {
             boost::shared_ptr<_stMtnPlayWork> motion =
                 m_model->GetMotionPlayWork(m_crashInfo->GetModelName()).lock();
 
-            if (motion.get() != 0) {
+            if (motion) {
                 _stMtnPlayWork *control = motion.get();
                 unsigned short eventId;
                 void *payload;
@@ -147,7 +147,7 @@ void Stick::UpdateBody(float dt) {
     case STATE_HIT:
         StartCrashEffect();
 
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl.reset();
         }
 
@@ -166,7 +166,7 @@ void Stick::UpdateBody(float dt) {
         boost::shared_ptr<_stMtnPlayWork> motion =
             m_model->GetMotionPlayWork(m_crashInfo->GetWreckModelName()).lock();
 
-        if (motion.get() != 0 &&
+        if (motion &&
             stMtnControlWorkFlag(motion.get(), 0, ST_MTN_FLG_LOOP, ST_MTN_FLAG_CTRL_READ) == 0 &&
             stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
             m_model->PauseMotion(m_crashInfo->GetWreckModelName());
@@ -206,7 +206,7 @@ void Stick::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model.get() == 0) {
+    if (!m_model) {
         return;
     }
 
@@ -247,7 +247,7 @@ void Stick::ReadOwner(SetAdapter *owner) {
 }
 
 void Stick::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -283,7 +283,7 @@ void Stick::OnDamage(AttackCallbackParam &param) {
 }
 
 void Stick::StartCrashEffect() {
-    if (m_crashInfo.get() != 0) {
+    if (m_crashInfo) {
         const GadgetBuilder::ModelPartInfo *partInfo = m_crashInfo->GetCrashPart();
 
         if (partInfo != 0) {
@@ -317,7 +317,7 @@ void Stick::StartCrashEffect() {
 }
 
 bool Stick::ShowBrokenModel() {
-    if (m_crashInfo.get() != 0 && m_crashInfo->GetWreckModelName() != 0) {
+    if (m_crashInfo && m_crashInfo->GetWreckModelName() != 0) {
         m_model->DisableAllCollisionSettings();
         m_model->DeleteAllModels();
         m_model->CreateModel(m_crashInfo->GetWreckModelName(), 0);

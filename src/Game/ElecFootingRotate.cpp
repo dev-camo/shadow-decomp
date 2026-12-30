@@ -138,7 +138,7 @@ void ElecFootingRotateObj::UpdatePosition() {
 }
 
 void ElecFootingRotateObj::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix(Matrix34::Translation(m_charInfo->m_position));
         matrix.RotateY(m_charInfo->m_rotation.y);
         m_model->SetMatrix(&matrix);

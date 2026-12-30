@@ -68,13 +68,13 @@ void ContainerNormal::Update(float dt) {
     if (m_flags.Test(FLAG_MOVING)) {
         UpdateMotion(dt);
     }
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
     switch (m_state) {
     case STATE_START:
-        if (m_behavior.get() == 0) {
+        if (!m_behavior) {
             m_behavior = boost::shared_ptr<ContainerBehavior>(
                 new ContainerBehavior(&m_charInfo->m_position, m_model));
         } else {
@@ -84,7 +84,7 @@ void ContainerNormal::Update(float dt) {
         break;
 
     case STATE_WAITING:
-        if (m_behavior.get() != 0) {
+        if (m_behavior) {
             m_charInfo->m_position.y -= 10.0f;
             m_behavior->SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);
             m_behavior->Update();
@@ -99,7 +99,7 @@ void ContainerNormal::Update(float dt) {
          * so the pointer lives until the end of the case. */
         boost::shared_ptr<CharInfo> picker(m_picker.lock());
 
-        if (picker.get() != 0) {
+        if (picker) {
             picker->ReceiveCommand(new ReadyCommand(boost::weak_ptr<CharInfo>(m_charInfo)));
         }
         m_state = STATE_HELD;
@@ -148,7 +148,7 @@ bool ContainerNormal::TestFlags(const BitSet32 &flags) {
 void ContainerNormal::Reset(SetAdapter *owner) {
     s32 previousModel = m_params.model;
 
-    if (m_charInfo.get() != 0) {
+    if (m_charInfo) {
         owner->GetPosition(&m_charInfo->m_position);
         owner->GetRotation(&m_charInfo->m_rotation);
         m_charInfo->m_position.y += MetersToUnits(1.0f);
@@ -168,7 +168,7 @@ void ContainerNormal::Reset(SetAdapter *owner) {
 void ContainerNormal::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     PickupBase::SetTransform(position, rotation);
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -178,7 +178,7 @@ void ContainerNormal::SetTransform(const Vector3 *position, const Angle3 *rotati
         matrix.RotateZ(rotation->z);
         m_model->SetMatrix(&matrix);
     }
-    if (m_behavior.get() != 0) {
+    if (m_behavior) {
         m_behavior->SetTransform(position, rotation);
     }
 }
@@ -265,11 +265,11 @@ void ContainerNormal::OnCommand(CharCommand &command) {
         SetTransparentCommand &transparent = static_cast<SetTransparentCommand &>(command);
 
         if (transparent.m_alpha < 1.0f) {
-            if (m_model.get() != 0) {
+            if (m_model) {
                 m_model->SetOpacity(transparent.m_alpha);
             }
         } else {
-            if (m_model.get() != 0) {
+            if (m_model) {
                 m_model->ResetOpacity();
             }
         }
@@ -366,7 +366,7 @@ void ContainerNormal::LoadModel(int index) {
 void ContainerNormal::ReleaseModel() {
     m_behavior.reset();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->DisableAllCollisionSettings();
         m_model->DeleteAllModels();
     }

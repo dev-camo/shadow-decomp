@@ -46,7 +46,7 @@ void NpcTarget::Impl::Init(NpcTarget *parent, const boost::shared_ptr<Npc> &npc)
     m_searchFlags = 0;
 
     boost::shared_ptr<Target> target = m_parent->GetTarget().lock();
-    if (target.get() != 0) {
+    if (target) {
         u32 flags = target.get()->m_flags;
         /* The side by character; EnemyTarget gives the enemies of the three groups the same
          * bits. */

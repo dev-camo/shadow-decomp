@@ -75,7 +75,7 @@ RollCircleObj::RollCircleObj(SetAdapter *owner, RollCircle *holder, u32 index)
         boost::shared_ptr<CharaColliAttack> attack =
             m_model->CreateAttack(m_holder->m_params.model).lock();
 
-        if (attack.get() != 0) {
+        if (attack) {
             attack->SetDamageCallback(
                 ATTACK_LEVEL_4, AttackCallback(boost::bind(&RollCircleObj::OnDamage, this, _1)));
             attack->SetAttack(ATTACK_LEVEL_4, 1.0f, ATTACK_KIND_BODY,
@@ -117,7 +117,7 @@ void RollCircleObj::UpdatePosition() {
 }
 
 void RollCircleObj::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -128,7 +128,7 @@ void RollCircleObj::UpdateModelMatrix() {
         m_model->SetMatrix(&matrix);
     }
 
-    if (m_target.get() != 0) {
+    if (m_target) {
         m_target->SetPosition(m_charInfo->m_position);
     }
 }
@@ -173,7 +173,7 @@ void RollCircleObj::OnDamage(AttackCallbackParam &param) {
             {
                 boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 
-                if (attacker.get() != 0) {
+                if (attacker) {
                     AddScore(attacker, SCORE_CANYON_TORNADO_OBJ);
                 }
             }

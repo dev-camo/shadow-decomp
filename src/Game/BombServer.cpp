@@ -69,7 +69,7 @@ void BombServer::UpdateBody(float dt) {
                                                            ->GetOwner((*iterator)->GetTarget())
                                                            .lock();
 
-                if (charInfo.get() != 0) {
+                if (charInfo) {
                     if (charInfo->IsPlayerOrNpc()) {
                         clear = false;
                         break;
@@ -133,7 +133,7 @@ void BombServer::UpdateBody(float dt) {
     }
 
     m_model->Update(dt);
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 }

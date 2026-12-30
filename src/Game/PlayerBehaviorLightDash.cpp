@@ -54,7 +54,7 @@ bool LightDash::CanInitialize(Type::Id, const InitializeArgs &) {
         return false;
     }
     boost::shared_ptr<Target> target = m_player->m_target->GetNearestTarget().lock();
-    if (target.get() != 0 && target->TestFlags(Target::Status::LightDash)) {
+    if (target && target->TestFlags(Target::Status::LightDash)) {
         return true;
     }
     return false;
@@ -95,10 +95,10 @@ void LightDash::OnCommand(CharCommand *) {}
 
 void LightDash::Update(float dt) {
     boost::shared_ptr<Target> target = m_target.lock();
-    if (target.get() != 0 && !target->TestFlags(Target::Status::Enabled)) {
+    if (target && !target->TestFlags(Target::Status::Enabled)) {
         target.reset();
     }
-    if (target.get() != 0) {
+    if (target) {
         m_targetPos = target->GetClosestPoint(&m_player->m_position);
     }
 
@@ -118,9 +118,9 @@ void LightDash::Update(float dt) {
 
     if (Dot(dir, m_player->GetForward()) < 0.0f) {
         do {
-            if (target.get() != 0) {
+            if (target) {
                 boost::shared_ptr<CharInfo> owner = target->m_info.lock();
-                if (owner.get() != 0) {
+                if (owner) {
                     owner->ReceiveCommand(new UseCommand(m_player, target));
                 }
             }
@@ -171,7 +171,7 @@ boost::weak_ptr<Target> LightDash::FindNextTarget(const Vector3 &position,
     boost::weak_ptr<Target> found = m_player->m_target->FindTargetInCone(
         origin, direction, coneLimit, Target::Status::LightDash);
     boost::shared_ptr<Target> target = found.lock();
-    if (target.get() != 0 && target->TestFlags(Target::Status::Enabled)) {
+    if (target && target->TestFlags(Target::Status::Enabled)) {
         Vector3 targetPos = target->GetClosestPoint(&origin);
         if (Distance(targetPos, origin) < s_searchRange) {
             return target;

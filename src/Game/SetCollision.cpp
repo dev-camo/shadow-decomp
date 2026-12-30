@@ -32,7 +32,7 @@ SetCollision::SetCollision(Task *parent, SetAdapter *owner) : Gadget(parent, own
     CreateCollision();
     CopyFromOwner(owner);
 
-    if (m_params.appear == APPEAR_ON_SWITCH && m_charCollision.get() != 0) {
+    if (m_params.appear == APPEAR_ON_SWITCH && m_charCollision) {
         m_charCollision->m_colli->Disable(-1);
     }
 }
@@ -40,7 +40,7 @@ SetCollision::SetCollision(Task *parent, SetAdapter *owner) : Gadget(parent, own
 SetCollision::~SetCollision() {}
 
 void SetCollision::UpdateBody(float dt) {
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->Update(dt);
     }
 
@@ -55,7 +55,7 @@ void SetCollision::UpdateBody(float dt) {
     case STATE_WAIT_APPEAR:
         if (SwitchManager::Instance()->GetState(m_params.id) == 1) {
             m_state = STATE_ACTIVE;
-            if (m_charCollision.get() != 0) {
+            if (m_charCollision) {
                 m_charCollision->m_colli->Enable(-1);
             }
         }
@@ -74,7 +74,7 @@ void SetCollision::UpdateBody(float dt) {
 }
 
 void SetCollision::UpdateDebug(float) {
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->DrawDebug();
     }
 }
@@ -90,7 +90,7 @@ void SetCollision::ResetFromOwner(SetAdapter *owner) {
         CreateCollision();
     }
 
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->m_colli->SetSize(m_params.x, m_params.y, m_params.z, -2);
     }
 }
@@ -173,7 +173,7 @@ void SetCollision::CreateCollision() {
         break;
     }
 
-    if (m_charInfo.get() != 0) {
+    if (m_charInfo) {
         m_charInfo->SetId(charInfoId);
     }
 
@@ -202,7 +202,7 @@ void SetCollision::CreateCollision() {
 }
 
 void SetCollision::CopyFromOwner(SetAdapter *owner) {
-    if (m_charInfo.get() != 0) {
+    if (m_charInfo) {
         owner->GetPosition(&m_charInfo->m_position);
         owner->GetRotation(&m_charInfo->m_rotation);
     }

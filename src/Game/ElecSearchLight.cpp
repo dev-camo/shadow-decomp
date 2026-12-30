@@ -191,7 +191,7 @@ void ElecSearchLight::UpdateBody(float dt) {
                 boost::shared_ptr<CharInfo> nearest(
                     PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position));
 
-                if (nearest.get() != 0) {
+                if (nearest) {
                     /* The copy of the difference is the argument, here and for TYPE_ENEMY_ID below
                      * (spelling inferred): the original calls Vector3::LengthSquared with the
                      * pointer that the copy constructor returns (USA (GUPE8P) calls at 0x801547D0
@@ -223,7 +223,7 @@ void ElecSearchLight::UpdateBody(float dt) {
                 boost::shared_ptr<CharInfo> nearest(PlayerManager::Instance()->GetNearestPlayer(
                     Line(m_charInfo->m_position, m_beamEnd)));
 
-                if (nearest.get() != 0) {
+                if (nearest) {
                     m_target = nearest;
                     m_state = STATE_TURNING;
                 }
@@ -255,7 +255,7 @@ void ElecSearchLight::UpdateBody(float dt) {
                 boost::shared_ptr<CharInfo> nearest(
                     PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position));
 
-                if (nearest.get() != 0) {
+                if (nearest) {
                     if (Vector3(m_charInfo->m_position - nearest->m_position).LengthSquared() >
                         10000.0f) {
                         m_state = STATE_FADING_IN;
@@ -369,7 +369,7 @@ void ElecSearchLight::Search() {
     Line beam(m_charInfo->m_position, m_beamEnd);
     boost::shared_ptr<CharInfo> nearest(PlayerManager::Instance()->GetNearestPlayer(beam));
 
-    if (nearest.get() == 0) {
+    if (!nearest) {
         return;
     }
 

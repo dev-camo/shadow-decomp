@@ -102,11 +102,11 @@ static Weapon::Bullet::BulletHit
 TestTargetHit(int cullingGroup, const boost::shared_ptr<Weapon::LockonTarget> &lockonTarget,
               const Vector3 *start, const Vector3 *end,
               const boost::shared_ptr<CharaColliAttack> &attack) {
-    if (lockonTarget.get() != 0) {
+    if (lockonTarget) {
         boost::shared_ptr<Target> target(lockonTarget->GetTarget().lock());
-        if (target.get() != 0) {
+        if (target) {
             boost::shared_ptr<CharInfo> targetOwner(target->m_info.lock());
-            if (targetOwner.get() != 0) {
+            if (targetOwner) {
                 CharaColliManager *manager = CharaColliManagerSingleton::Instance();
                 CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
                 Line seg(*start, *end);
@@ -124,15 +124,14 @@ TestTargetHit(int cullingGroup, const boost::shared_ptr<Weapon::LockonTarget> &l
                         result.m_surfaceKind = node->GetSurfaceKind();
                         boost::shared_ptr<CharaColliBase> colliBase(node->GetTarget().lock());
                         boost::shared_ptr<CharInfo> hitOwner;
-                        if (colliBase.get() != 0) {
+                        if (colliBase) {
                             boost::shared_ptr<CharaColliBaseCharInfo> colliInfo(
                                 boost::dynamic_pointer_cast<CharaColliBaseCharInfo>(colliBase));
-                            if (colliInfo.get() != 0) {
+                            if (colliInfo) {
                                 hitOwner = colliInfo->GetOwner().lock();
                             }
                         }
-                        if (hitOwner == targetOwner && attack.get() != 0 &&
-                            manager->HasDamageCallback(node)) {
+                        if (hitOwner == targetOwner && attack && manager->HasDamageCallback(node)) {
                             manager->RunAttackCallbacks(attack, node, &result);
                             result.m_isSurface = false;
                         }
@@ -158,7 +157,7 @@ namespace Bullet {
 Homing::Homing(const BulletParam &params, HomingKind::Id kind, float range)
     : BulletBase(params), m_range(range), m_kind(kind) {
     m_target = params.m_target;
-    if (m_target.get() != 0) {
+    if (m_target) {
         m_target->AnnounceAttack(m_owner);
     }
     m_flags.Clear();
@@ -200,7 +199,7 @@ Homing::Homing(const BulletParam &params, HomingKind::Id kind, float range)
     m_attack = CreateAttack(
         params.m_side, params.m_owner, AttackCallback(boost::bind(&Homing::OnHitBefore, this, _1)),
         AttackCallback(boost::bind(&Homing::OnHitAfter, this, _1)), s_homingParams[m_kind].damage);
-    if (m_attack.get() != 0) {
+    if (m_attack) {
         m_attack->m_kindFlags |= ATTACK_KIND_HOMING_BULLET;
     }
     StartEffect(s_homingParams[m_kind].effectLauncher, s_homingParams[m_kind].effectId);
@@ -210,7 +209,7 @@ Homing::~Homing() {
     if (m_model != 0) {
         delete m_model;
     }
-    if (m_attack.get() != 0) {
+    if (m_attack) {
         m_attack.reset();
     }
     StopEffect();
@@ -236,9 +235,9 @@ namespace Bullet {
 Weapon::Bullet::BulletPosition Homing::AdvanceMotion(const Weapon::Bullet::BulletPosition &motion,
                                                      float dt) {
     Weapon::Bullet::BulletPosition next;
-    if (m_target.get() != 0 && m_target->IsValid()) {
+    if (m_target && m_target->IsValid()) {
         boost::shared_ptr<Target> target(m_target->GetTarget().lock());
-        if (target.get() != 0) {
+        if (target) {
             Vector3 targetPos(target->GetClosestPoint(&motion.position));
             next.velocity =
                 SteerDirection(motion.velocity, targetPos - motion.position, m_rotateSpeed * dt);
@@ -282,7 +281,7 @@ void Homing::Update(float dt) {
     }
     UpdateEffect();
 
-    if (m_target.get() != 0 && m_target->IsValid()) {
+    if (m_target && m_target->IsValid()) {
         m_target->UpdateMarkReference(m_motion.position);
     } else {
         m_flags.Set(FLAG_LIMITED_RANGE);
@@ -312,7 +311,7 @@ void Homing::StartEffect(EffectLauncherIndex launcher, int effectId) {
 
 void Homing::StopEffect() {
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
-    if (effect.get() != 0) {
+    if (effect) {
         effect->Deactivate();
         m_effect.reset();
     }
@@ -320,7 +319,7 @@ void Homing::StopEffect() {
 
 void Homing::UpdateEffect() {
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
-    if (effect.get() != 0) {
+    if (effect) {
         effect->SetBasePosition(m_motion.position);
         Vector3 rot(m_motion.rotation.x, m_motion.rotation.y, m_motion.rotation.z);
         effect->SetBaseRotation(rot);

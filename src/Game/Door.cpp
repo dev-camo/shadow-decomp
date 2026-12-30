@@ -48,7 +48,7 @@ SetDoor::SetDoor(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 }
 
 SetDoor::~SetDoor() {
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         CharaColliManagerSingleton::Instance()->Release(&m_colli);
     }
 }
@@ -80,10 +80,10 @@ void SetDoor::Init() {
 }
 
 void SetDoor::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 
@@ -103,7 +103,7 @@ void SetDoor::UpdateBody(float dt) {
             weakParticleCtrl.ptr = m_particleCtrl;
             m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             if (m_state == STATE_LOCKED) {
                 m_particleCtrl->PlayRefExternal(EMITTER_LOCKED);
             } else {
@@ -162,7 +162,7 @@ void SetDoor::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         if (m_params.model != m_modelIndex) {
             int count = m_model->GetModelCount();
 
@@ -181,7 +181,7 @@ void SetDoor::ResetFromOwner(SetAdapter *owner) {
         m_model->DrawDebug();
     }
 
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
 
         m_colli->SetRangeCenter(&center, -2);
@@ -199,7 +199,7 @@ void SetDoor::ReadOwner(SetAdapter *owner) {
 }
 
 void SetDoor::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -210,7 +210,7 @@ void SetDoor::UpdateModelMatrix() {
 }
 
 bool SetDoor::IsTouched() {
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         CollisionResultList *hits = m_colli->GetHits();
 
         if (hits != 0 && hits->Size() > 0) {
@@ -229,25 +229,25 @@ void SetDoor::OnCommand(CharCommand &command) {
         SetTransparentCommand &transparent = static_cast<SetTransparentCommand &>(command);
 
         if (transparent.m_alpha < 1.0f) {
-            if (m_model.get() != 0) {
+            if (m_model) {
                 m_model->SetOpacity(transparent.m_alpha);
 
                 boost::shared_ptr<CharaColliBase> colli =
                     m_model->GetCollision(m_modelIndex).lock();
 
-                if (colli.get() != 0) {
+                if (colli) {
                     int flags = colli->GetRangeFlags(0);
 
                     flags |= s_transparentFlag;
                     colli->SetRangeFlags(flags, -1);
                 }
             }
-        } else if (m_model.get() != 0) {
+        } else if (m_model) {
             m_model->ResetOpacity();
 
             boost::shared_ptr<CharaColliBase> colli = m_model->GetCollision(m_modelIndex).lock();
 
-            if (colli.get() != 0) {
+            if (colli) {
                 int flags = colli->GetRangeFlags(0);
 
                 colli->SetRangeFlags(flags & ~s_transparentFlag, -1);

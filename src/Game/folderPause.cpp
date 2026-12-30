@@ -297,7 +297,7 @@ void folderPause::Draw() {
                 if (number > 0) {
                     boost::shared_ptr<TMessageDisp> data = GetStageMessageDisp();
 
-                    if (data.get() != 0) {
+                    if (data) {
                         data->m_fontHeight = s_messageLayout.fontHeight;
 
                         if (IsPal50Hz()) {

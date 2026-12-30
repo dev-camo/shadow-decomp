@@ -86,7 +86,7 @@ Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
     {
         boost::shared_ptr<CharaColliAttack> attack = m_model->CreateAttack(0).lock();
 
-        if (attack.get() != 0) {
+        if (attack) {
             attack->SetDamageCallback(ATTACK_LEVEL_1,
                                       AttackCallback(boost::bind(&Helicopter::OnDamage, this, _1)));
         }
@@ -143,7 +143,7 @@ void Helicopter::Create(SetAdapter *owner) {
 
 void Helicopter::UpdateBody(float dt) {
     if (m_flags.Test(FLAG_DESTROYED)) {
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->Stop();
             m_particleCtrl.reset();
         }
@@ -191,7 +191,7 @@ void Helicopter::UpdateBody(float dt) {
     if (m_flags.Test(FLAG_RIDDEN)) {
         boost::shared_ptr<CharInfo> rider = m_rider.lock();
 
-        if (rider.get() != 0) {
+        if (rider) {
             SendTouchHang(rider);
         } else {
             ReleaseRider();
@@ -202,7 +202,7 @@ void Helicopter::UpdateBody(float dt) {
     m_model->Update(dt);
     m_barCollisionA->Update(dt);
     m_barCollisionB->Update(dt);
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 }
@@ -414,7 +414,7 @@ void Helicopter::OnCollision(ColliDetectArgs &args, bool barA) {
         boost::shared_ptr<CharInfo> charInfo =
             CharaColliManagerSingleton::Instance()->GetOwner((*iterator)->GetTarget()).lock();
 
-        if (charInfo.get() != 0 && player == charInfo) {
+        if (charInfo && player == charInfo) {
             Matrix34 matrix;
 
             matrix = g_identityMatrix;
@@ -475,7 +475,7 @@ void Helicopter::OnDamage(AttackCallbackParam &param) {
 
     boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 
-    if (attack.get() != 0 && (attack->m_kindFlags & ATTACK_KIND_JUMP) == 0) {
+    if (attack && (attack->m_kindFlags & ATTACK_KIND_JUMP) == 0) {
         param.m_result = ATTACK_RESULT_DAMAGED;
         if (!m_flags.Test(FLAG_DESTROYED)) {
             m_health -= param.m_damage;
@@ -484,7 +484,7 @@ void Helicopter::OnDamage(AttackCallbackParam &param) {
 
                 boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 
-                if (attacker.get() != 0) {
+                if (attacker) {
                     AddScore(attacker, SCORE_CITY_HELICOPTER);
                 }
                 m_flags.Set(FLAG_DESTROYED);

@@ -110,7 +110,7 @@ boost::shared_ptr<EnemyRender> EnemyRender::Create(int key, const EnemyModelDesc
                                                    unsigned int boneId,
                                                    unsigned int firstMotionId) {
     boost::shared_ptr<EnemyRender> render = boost::shared_ptr<EnemyRender>(new EnemyRender());
-    if (render.get() != NULL) {
+    if (render) {
         render->Init(key, parts, boneId, firstMotionId);
         return render;
     }
@@ -119,7 +119,7 @@ boost::shared_ptr<EnemyRender> EnemyRender::Create(int key, const EnemyModelDesc
 
 boost::shared_ptr<EnemyRender> EnemyRender::Create(int key, const EnemyModelDesc &parts) {
     boost::shared_ptr<EnemyRender> render = boost::shared_ptr<EnemyRender>(new EnemyRender());
-    if (render.get() != NULL) {
+    if (render) {
         render->Init(key, parts);
         return render;
     }

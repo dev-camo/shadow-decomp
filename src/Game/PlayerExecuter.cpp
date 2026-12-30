@@ -45,7 +45,7 @@ Executer::Executer(Task *parent, const boost::shared_ptr<PlayerBase> &player)
 }
 
 Executer::~Executer() {
-    if (m_behavior.get() != 0) {
+    if (m_behavior) {
         m_behavior->Finalize(Behavior::Type::Max);
     }
     m_player->m_executer = 0;
@@ -57,7 +57,7 @@ void Executer::SetFactory(const boost::shared_ptr<Behavior::Factory> &factory) {
 
 bool Executer::ChangeBehavior(const Behavior::InitializeArgs &args) {
     Behavior::Type::Id previousId;
-    if (m_behavior.get() != 0) {
+    if (m_behavior) {
         previousId = m_behavior->m_id;
     } else {
         previousId = Behavior::Type::Max;
@@ -65,12 +65,12 @@ bool Executer::ChangeBehavior(const Behavior::InitializeArgs &args) {
 
     boost::shared_ptr<Behavior::Behavior> behavior = m_factory->Create(args.m_id);
     m_waitTalkingTime = 10.0f;
-    if (behavior.get() != 0 && behavior->CanInitialize(previousId, args)) {
-        if (m_behavior.get() != 0) {
+    if (behavior && behavior->CanInitialize(previousId, args)) {
+        if (m_behavior) {
             m_behavior->Finalize(behavior->m_id);
         }
         m_behavior = behavior;
-        if (m_behavior.get() != 0) {
+        if (m_behavior) {
             m_behavior->Initialize(previousId, args);
         }
         return true;
@@ -79,7 +79,7 @@ bool Executer::ChangeBehavior(const Behavior::InitializeArgs &args) {
 }
 
 bool Executer::IsBehavior(Behavior::Type::Id id) {
-    if (m_behavior.get() != 0 && id == m_behavior->m_id) {
+    if (m_behavior && id == m_behavior->m_id) {
         return true;
     }
     return false;
@@ -102,7 +102,7 @@ void Executer::UpdatePlayer() {
     if (m_player->m_inputVector.LengthSquared() > 1.0f) {
         m_player->m_inputVector.Normalize();
     }
-    if (m_behavior.get() != 0) {
+    if (m_behavior) {
         boost::shared_ptr<Behavior::Behavior> behavior = m_behavior;
         behavior->Update(dt);
     }

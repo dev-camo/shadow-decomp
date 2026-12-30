@@ -69,7 +69,7 @@ boost::shared_ptr<CharaColliAttack> CreateVehicleAttack(boost::weak_ptr<CharInfo
     boost::shared_ptr<CharaColliAttack> attack =
         boost::shared_ptr<CharaColliAttack>(new CharaColliAttack());
 
-    if (attack.get() != 0) {
+    if (attack) {
         attack->SetAttack(ATTACK_LEVEL_3, 0.0f, ATTACK_KIND_BODY | ATTACK_KIND_VEHICLE,
                           hitBeforeCallback, hitAfterCallback);
         attack->m_owner = owner;
@@ -84,7 +84,7 @@ void PickUpWeapons(Vehicle::TVehicleBase *vehicle, boost::shared_ptr<CharaColliB
     if (vehicle->GetDriver().expired()) {
         return;
     }
-    if (colli.get() == 0) {
+    if (!colli) {
         return;
     }
 
@@ -103,7 +103,7 @@ void PickUpWeapons(Vehicle::TVehicleBase *vehicle, boost::shared_ptr<CharaColliB
         boost::weak_ptr<CharaColliBase> target = (*iterator)->GetTarget();
         boost::shared_ptr<CharInfo> charInfo = manager->GetOwner(target).lock();
 
-        if (charInfo.get() != 0) {
+        if (charInfo) {
             switch (charInfo->GetId()) {
             case CharInfo::ID_WEAPON:
                 if (Weapon::CanPickUpInVehicle(charInfo->m_weaponKind)) {

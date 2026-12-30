@@ -171,13 +171,13 @@ CHECK_SIZEOF(ElecBarHitContext, 0x10);
 static void SendTouchLine(boost::shared_ptr<CharInfo> hit, void *arg) {
     ElecBarHitContext *context = static_cast<ElecBarHitContext *>(arg);
 
-    if (hit.get() != 0 && context != 0 && !IsPlayerUnderExternalControl(hit)) {
+    if (hit && context != 0 && !IsPlayerUnderExternalControl(hit)) {
         Player::PlayerBase *player = dynamic_cast<Player::PlayerBase *>(hit.get());
 
         if (player != 0) {
             boost::shared_ptr<Line> line = context->m_line.lock();
 
-            if (line.get() != 0) {
+            if (line) {
                 float squaredDistance;
 
                 Vector3 first = player->GetHistoryRecord(0)->position;
@@ -307,7 +307,7 @@ void ElecBarSub::Update(float dt) {
 
             boost::shared_ptr<CharInfo> rider = m_rider.lock();
 
-            if (rider.get() != 0) {
+            if (rider) {
                 rider->ReceiveCommand(new Player::StartActionCommand(4));
             }
 

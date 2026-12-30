@@ -157,11 +157,11 @@ SavePoint::SavePoint(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m
 SavePoint::~SavePoint() {}
 
 void SavePoint::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
-    if (m_secondModel.get() != 0) {
+    if (m_secondModel) {
         m_secondModel->Update(dt);
     }
 
@@ -172,7 +172,7 @@ void SavePoint::UpdateBody(float dt) {
         m_owner->GetFlags(&ownerFlags);
 
         if (ownerFlags & SetAdapter::FLAG_TYPE_SPECIFIC) {
-            if (m_secondModel.get() == 0) {
+            if (m_secondModel == 0) {
                 m_secondModel =
                     CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::SAVEPOINT_BIN);
                 m_secondModel->CreateModel(1, 0);
@@ -229,7 +229,7 @@ void SavePoint::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->DrawDebug();
     }
 }
@@ -247,7 +247,7 @@ void SavePoint::UpdateModelMatrix() {
 
     matrix = g_identityMatrix;
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
@@ -255,7 +255,7 @@ void SavePoint::UpdateModelMatrix() {
         m_model->SetMatrix(&matrix);
     }
 
-    if (m_secondModel.get() != 0) {
+    if (m_secondModel) {
         m_secondModel->SetMatrix(&matrix);
     }
 }
@@ -269,7 +269,7 @@ void SavePoint::OnCollision(ColliDetectArgs &args) {
         ForEachPlayerHit(args, SaveStage, &context);
 
         if (context.m_saved) {
-            if (m_secondModel.get() == 0) {
+            if (m_secondModel == 0) {
                 m_secondModel =
                     CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::SAVEPOINT_BIN);
                 m_secondModel->CreateModel(1, 0);

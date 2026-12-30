@@ -125,7 +125,7 @@ void FirstMeet::StartCamera() {
     }
     m_motion = resources->GetCameraMotion(key, motion);
     m_cameraMode = SonicteamUSA::System::Camera::CreateCameraModeUser(0, 0);
-    if (m_cameraMode.get() != 0) {
+    if (m_cameraMode) {
         m_cameraMode->m_switchOnCallback =
             CameraSwitchCallback(boost::bind(&FirstMeet::OnSwitchOn, this, _1));
         m_cameraMode->m_updateCallback =

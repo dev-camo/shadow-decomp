@@ -81,9 +81,9 @@ void Ring::StopEffect() {
 
 void Ring::UpdateEffect() {
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
-    if (effect.get() != 0 && !effect->IsActive()) {
+    if (effect && !effect->IsActive()) {
         m_effect.reset();
-    } else if (effect.get() != 0) {
+    } else if (effect) {
         effect->SetBasePosition(m_motion.position);
         Vector3 rot(m_motion.rotation.x, m_motion.rotation.y, m_motion.rotation.z);
         effect->SetBaseRotation(rot);
@@ -100,7 +100,7 @@ void Ring::SetupCollision(Side::Id side, boost::weak_ptr<CharInfo> owner, float 
     m_attack = manager->CreateAttack(m_colli);
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
-    if (attack.get() != 0) {
+    if (attack) {
         attack->SetAttack(ATTACK_LEVEL_5, damage, ATTACK_KIND_BULLET,
                           AttackCallback(boost::bind(&Ring::OnHitBefore, this, _1)),
                           AttackCallback(boost::bind(&Ring::OnHitAfter, this, _1)));
@@ -110,7 +110,7 @@ void Ring::SetupCollision(Side::Id side, boost::weak_ptr<CharInfo> owner, float 
 }
 
 void Ring::UpdateCollision(const Vector3 &from, const Vector3 &to) {
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         Vector3 mid((from + to) * 0.5f);
         float len = Distance(from, to);
         m_colli->SetPosition(mid);

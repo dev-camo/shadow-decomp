@@ -204,7 +204,7 @@ void SetWarpHole::OnCommand(CharCommand &command) {
                     boost::shared_ptr<Player::Player> player =
                         boost::dynamic_pointer_cast<Player::Player>(user);
 
-                    if (player.get() != 0) {
+                    if (player) {
                         ManagerTask::Create(search.m_position, player, m_comId);
                     }
                 }
@@ -282,7 +282,7 @@ void ManagerTask::Update(float dt) {
         if (FadeManagerSingleton::Instance()->GetState() == FadeManager::STATE_COVERED) {
             boost::shared_ptr<Player::Player> user = m_user.lock();
 
-            if (user.get() != 0) {
+            if (user) {
                 WarpCharacter(m_user, m_position, user->m_rotation);
 
                 if (TBlockManage::s_instances[0] != 0) {
@@ -312,7 +312,7 @@ void ManagerTask::Update(float dt) {
         TBlockManage *blockManager = TBlockManage::s_instances[0];
 
         if (blockManager != 0 && !(blockManager->m_loading | (blockManager->m_waitFrames != 0))) {
-            if (user.get() != 0) {
+            if (user) {
                 user->ReceiveCommand(new Player::EndExternalControlCommand(4));
             }
 
@@ -320,7 +320,7 @@ void ManagerTask::Update(float dt) {
             AudioManager::Instance()->Play(SE_SY21_WARPOUT, 0, 0);
             m_state = STATE_ARRIVED;
             m_warpFlags.Set(FLAG_ARRIVED);
-        } else if (user.get() != 0) {
+        } else if (user) {
             WarpCharacter(m_user, m_position, user->m_rotation);
         }
         break;

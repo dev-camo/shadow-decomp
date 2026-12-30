@@ -102,7 +102,7 @@ bool LockonMarkImpl::Update(float dt) {
 void LockonMarkImpl::AnnounceStart() {
     if (!m_target.expired()) {
         boost::shared_ptr<CharInfo> info = m_target.lock()->m_info.lock();
-        if (info.get() != NULL) {
+        if (info) {
             info->ReceiveCommand(new AnnounceAttackCommand(
                 boost::weak_ptr<CharInfo>(), AnnounceAttackCommand::KIND_LOCKON_START, 4));
         }
@@ -112,7 +112,7 @@ void LockonMarkImpl::AnnounceStart() {
 void LockonMarkImpl::AnnounceEnd() {
     if (!m_target.expired()) {
         boost::shared_ptr<CharInfo> info = m_target.lock()->m_info.lock();
-        if (info.get() != NULL) {
+        if (info) {
             info->ReceiveCommand(new AnnounceAttackCommand(
                 boost::weak_ptr<CharInfo>(), AnnounceAttackCommand::KIND_LOCKON_END, 4));
         }

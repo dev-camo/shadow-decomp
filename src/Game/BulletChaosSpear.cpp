@@ -56,7 +56,7 @@ ChaosSpear::ChaosSpear(const BulletParam &params, float charge,
 }
 
 ChaosSpear::~ChaosSpear() {
-    if (m_attack.get() != 0) {
+    if (m_attack) {
         m_attack.reset();
     }
 
@@ -136,7 +136,7 @@ void ChaosSpear::StopEffect() {
 void ChaosSpear::UpdateEffectMatrix() {
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
 
-    if (effect.get() != 0) {
+    if (effect) {
         Matrix34 matrix(Matrix34::Translation(m_motion.position));
 
         Angle2 angles = ZAxisToAngles(-m_motion.velocity);

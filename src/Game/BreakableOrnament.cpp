@@ -98,10 +98,10 @@ BreakableOrnament::~BreakableOrnament() {
 }
 
 void BreakableOrnament::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 
@@ -112,13 +112,13 @@ void BreakableOrnament::UpdateBody(float dt) {
         if (SwitchManager::Instance()->GetState(comId) == 1) {
             if (!m_model->IsHidden()) {
                 m_model->Hide();
-                if (m_particleCtrl.get() != 0) {
+                if (m_particleCtrl) {
                     m_particleCtrl->Hide();
                 }
             }
         } else if (m_model->IsHidden()) {
             m_model->Show();
-            if (m_particleCtrl.get() != 0) {
+            if (m_particleCtrl) {
                 m_particleCtrl->Show();
             }
         }
@@ -127,14 +127,14 @@ void BreakableOrnament::UpdateBody(float dt) {
     switch (m_state) {
     case STATE_START: {
         m_state = STATE_INTACT;
-        if (m_model.get() != 0) {
+        if (m_model) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
             m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->PlayRefExternal(-1);
         }
 
@@ -154,7 +154,7 @@ void BreakableOrnament::UpdateBody(float dt) {
             boost::shared_ptr<_stMtnPlayWork> motion =
                 m_model->GetMotionPlayWork(m_crashInfo->GetModelName()).lock();
 
-            if (motion.get() != 0) {
+            if (motion) {
                 _stMtnPlayWork *control = motion.get();
                 unsigned short eventId;
                 void *payload;
@@ -187,7 +187,7 @@ void BreakableOrnament::UpdateBody(float dt) {
         boost::shared_ptr<_stMtnPlayWork> motion =
             m_model->GetMotionPlayWork(m_crashInfo->GetWreckModelName()).lock();
 
-        if (motion.get() != 0) {
+        if (motion) {
             _stMtnPlayWork *control = motion.get();
             unsigned short eventId;
             void *payload;
@@ -226,7 +226,7 @@ void BreakableOrnament::ResetFromOwner(SetAdapter *owner) {
 
     ReadOwner(owner);
     UpdateModelMatrix();
-    if (m_model.get() == 0) {
+    if (!m_model) {
         return;
     }
 
@@ -306,7 +306,7 @@ void BreakableOrnament::ReadOwner(SetAdapter *owner) {
 }
 
 void BreakableOrnament::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -335,7 +335,7 @@ void BreakableOrnament::OnDamage(AttackCallbackParam &param) {
                 }
             } else if (param.m_damage > 0.9f) {
                 param.m_result = ATTACK_RESULT_DAMAGED;
-                if (m_model.get() != 0) {
+                if (m_model) {
                     m_model->StartBlink(0.25f);
                 }
             } else {
@@ -355,7 +355,7 @@ void BreakableOrnament::StartCrashEffect() {
         return;
     }
 
-    if (m_crashInfo.get() != 0) {
+    if (m_crashInfo) {
         const GadgetBuilder::ModelPartInfo *partInfo = m_crashInfo->GetCrashPart();
 
         if (partInfo != 0) {
@@ -394,7 +394,7 @@ void BreakableOrnament::StartCrashEffect() {
 }
 
 bool BreakableOrnament::ShowBrokenModel() {
-    if (m_crashInfo.get() != 0 && m_crashInfo->GetWreckModelName() != 0) {
+    if (m_crashInfo && m_crashInfo->GetWreckModelName() != 0) {
         m_model->DisableAllCollisionSettings();
         m_model->ReleaseAllMotions();
         m_model->DeleteAllModels();
@@ -416,14 +416,14 @@ bool BreakableOrnament::ShowBrokenModel() {
             m_state = STATE_BROKEN;
         }
 
-        if (m_model.get() != 0) {
+        if (m_model) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
             m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->PlayRefExternal(-1);
         }
 
@@ -449,11 +449,11 @@ bool BreakableOrnament::IsFinished() {
     if (!m_stateFlags.Test(FLAG_FADING_OUT)) {
         if (IsOutOfRange()) {
             m_stateFlags.Set(FLAG_FADING_OUT);
-            if (m_model.get() != 0) {
+            if (m_model) {
                 m_model->FadeOut(-1.0f);
             }
         }
-    } else if (m_model.get() != 0 && m_model->IsFadedOut()) {
+    } else if (m_model && m_model->IsFadedOut()) {
         Finish();
         return true;
     }

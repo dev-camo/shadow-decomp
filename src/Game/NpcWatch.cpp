@@ -33,7 +33,7 @@ Watch::~Watch() {
      * instantiation at USA (GUPE8P) 0x80076180 and calls it here. */
     boost::shared_ptr<Player::Npc::Npc> npc =
         boost::dynamic_pointer_cast<Player::Npc::Npc>(m_npc.lock());
-    if (npc.get() != 0) {
+    if (npc) {
         NpcManager::Instance()->Unregister(npc);
     }
 }

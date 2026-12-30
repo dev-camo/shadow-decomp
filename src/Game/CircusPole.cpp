@@ -94,7 +94,7 @@ CircusPole::~CircusPole() {
 }
 
 void CircusPole::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 }
@@ -111,7 +111,7 @@ void CircusPole::ReadOwner(SetAdapter *owner) {
 }
 
 void CircusPole::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;

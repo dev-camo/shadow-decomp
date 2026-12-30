@@ -103,7 +103,7 @@ void Fire::UpdatePositions() {
         effect->SetBasePosition(m_charInfo->m_position);
     }
 
-    if (m_target.get() != 0) {
+    if (m_target) {
         m_target->SetPosition(m_charInfo->m_position);
     }
 }

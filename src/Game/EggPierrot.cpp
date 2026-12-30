@@ -439,7 +439,7 @@ EggPierrot::EggPierrot() : EnemyWalkerCommon(ENEMY_EGG_PIERROT) {
 }
 
 EggPierrot::~EggPierrot() {
-    if (m_bakudan.get() != 0) {
+    if (m_bakudan) {
         m_bakudan.reset();
     }
 }
@@ -542,10 +542,10 @@ void EggPierrot::UpdateDisplay(float dt) {
     } else {
         m_isTargetInMoveRange = false;
     }
-    if (m_bakudan.get() != 0) {
+    if (m_bakudan) {
         m_bakudan->Update();
     }
-    if (m_ball.get() != 0) {
+    if (m_ball) {
         m_ball->Update();
         if (m_ball->m_radius <= 0.1f) {
             m_ball.reset();
@@ -629,7 +629,7 @@ ScoreId EggPierrot::GetScoreId() {
 void EggPierrot::OnDeath() {
     EnemyStatusCommon::OnDeath();
     StopBakudan();
-    if (m_ball.get() != 0) {
+    if (m_ball) {
         m_ball->Explode();
         m_ball.reset();
     }
@@ -644,7 +644,7 @@ void EggPierrot::StartBakudan() {
 }
 
 bool EggPierrot::IsBallWeak() const {
-    if (m_ball.get() != 0 && m_ball->m_hp <= 2.0f) {
+    if (m_ball && m_ball->m_hp <= 2.0f) {
         return true;
     }
     return false;

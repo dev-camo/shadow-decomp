@@ -348,7 +348,7 @@ void Body::UpdateColliders() {
     /* The original fetches the manager here without using it. */
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     for (int i = 0; i < 8; i++) {
-        if (m_colliders[i].get() != 0) {
+        if (m_colliders[i]) {
             Matrix34 *matrix = GetFrameMatrix(i + 13);
             Vector3 position = GetTranslation(matrix);
             m_colliders[i]->SetPosition(position);
@@ -364,7 +364,7 @@ void Body::CreateColliders() {
     for (int i = 0; i < 8; i++) {
         m_colliders[i] = manager->CreateSphere(g_zeroVector, s_colliders[i].radius, 0x202,
                                                CULLING_GROUP_BOSS, 0, m_diablon, g_zeroVector);
-        if (m_colliders[i].get() != 0) {
+        if (m_colliders[i]) {
             m_colliders[i]->SetWantsHitInfo(true);
             m_attacks[i] = CreateAttack(m_colliders[i], s_colliders[i]);
         }
@@ -383,7 +383,7 @@ void Body::ReplaceColliders() {
                 Angle3(DegreesToRadians(90.0f), DegreesToRadians(0.0f), DegreesToRadians(0.0f)),
                 ROTATE_ORDER_XYZ, 0x202, CULLING_GROUP_BOSS, 0, m_diablon,
                 Vector3(0.0f, 0.0f, 80.0f), g_zeroRotation, ROTATE_ORDER_XYZ);
-            if (m_colliders[i].get() != 0) {
+            if (m_colliders[i]) {
                 m_colliders[i]->SetWantsHitInfo(true);
                 m_attacks[i] = CreateAttack(m_colliders[i], s_colliders[i]);
             }
@@ -400,7 +400,7 @@ Body::CreateAttack(const boost::shared_ptr<CharaColliBase> &collider, const Coll
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     boost::weak_ptr<CharaColliAttack> attack = manager->CreateAttack(collider);
     boost::shared_ptr<CharaColliAttack> locked = attack.lock();
-    if (locked.get() != 0) {
+    if (locked) {
         if (desc.receivesDamage) {
             locked->SetDamageCallback(ATTACK_LEVEL_1,
                                       AttackCallback(boost::bind(&Body::OnDamage, this, _1)));
@@ -448,7 +448,7 @@ void Body::OnDamage(AttackCallbackParam &param) {
     if (!param.m_attacker.expired()) {
         boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
         boost::shared_ptr<CharInfo> owner = attack->m_owner.lock();
-        if (owner.get() != 0) {
+        if (owner) {
             AddScore(owner, SCORE_GUN_BOSS_DAMAGE);
         }
     }

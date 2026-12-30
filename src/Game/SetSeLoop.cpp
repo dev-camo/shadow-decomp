@@ -41,7 +41,7 @@ void SetSeLoop::UpdateBody(float dt) {
             boost::shared_ptr<CharInfo> charInfo =
                 CharaColliManagerSingleton::Instance()->GetOwner((*iterator)->GetTarget()).lock();
 
-            if (charInfo.get() != 0 && charInfo->IsPlayer()) {
+            if (charInfo && charInfo->IsPlayer()) {
                 if (m_params.type == TYPE_FLAT_DAMPING) {
                     /* The distance fraction: 0 at the centre of a sphere or on the middle
                      * plane of a box or cylinder, 1 at the radius or at either end of the axis

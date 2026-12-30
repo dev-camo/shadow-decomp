@@ -94,7 +94,7 @@ static Angle3 s_colliRotation(0.5f * g_pi, 0.0f, 0.0f);
 static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     ElecCircuitEntranceHitContext *context = static_cast<ElecCircuitEntranceHitContext *>(arg);
 
-    if (hit.get() != 0 && context != 0 && hit->GetId() == CharInfo::ID_PLAYER) {
+    if (hit && context != 0 && hit->GetId() == CharInfo::ID_PLAYER) {
         if (!context->m_owner->m_ignoredPlayer.expired()) {
             boost::shared_ptr<CharInfo> current(context->m_owner->m_ignoredPlayer);
 
@@ -165,7 +165,7 @@ void ElecCircuitEntrance::UpdateDebug(float) {
 }
 
 void ElecCircuitEntrance::DrawDebug() {
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->DrawDebug();
 
         Vector3 position = g_zeroVector;
@@ -195,7 +195,7 @@ void ElecCircuitEntrance::OnCollisionEnd(ColliDetectArgs &args) {
     if (!m_ignoredPlayer.expired()) {
         boost::shared_ptr<CharInfo> current(m_ignoredPlayer);
 
-        if (current.get() != 0) {
+        if (current) {
             m_ignoredPlayer.reset();
         }
     }

@@ -46,7 +46,7 @@ static const float s_launchSpeeds[16] = {600.0f,  900.0f,  1200.0f, 1500.0f, 180
 static void LaunchChar(boost::shared_ptr<CharInfo> user, CatapultLaunchContext *context) {
     boost::shared_ptr<GadgetCharInfo> catapultInfo = context->m_charInfo.lock();
 
-    if (catapultInfo.get() == 0) {
+    if (!catapultInfo) {
         return;
     }
 
@@ -116,7 +116,7 @@ Catapult::Catapult(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 Catapult::~Catapult() {}
 
 void Catapult::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -163,7 +163,7 @@ void Catapult::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         if (m_params.model != m_modelIndex) {
             int count = m_model->GetModelCount();
 
@@ -222,7 +222,7 @@ void Catapult::ReadOwner(SetAdapter *owner) {
 }
 
 void Catapult::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;

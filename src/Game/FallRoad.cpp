@@ -141,7 +141,7 @@ void FallRoad::ResetFromOwner(SetAdapter *owner) {
     if (m_model != 0) {
         m_model->UpdateMotion();
     }
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         m_colli->DrawDebug();
     }
 }

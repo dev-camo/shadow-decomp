@@ -35,7 +35,7 @@ bool ProbeSegment(Vector3 *hit, const Vector3 &start, const Vector3 &end) {
 boost::shared_ptr<CharInfo> GetAttacker(AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> result;
     boost::shared_ptr<CharaColliAttack> attack(param.m_attacker.lock());
-    if (attack.get() != NULL) {
+    if (attack) {
         result = attack->m_owner.lock();
     }
     return result;
@@ -43,9 +43,9 @@ boost::shared_ptr<CharInfo> GetAttacker(AttackCallbackParam &param) {
 
 bool IsAttackedByPlayerOrNpc(AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> attacker(GetAttacker(param));
-    if (attacker.get() != NULL && (attacker->GetId() == CharInfo::ID_PLAYER ||
-                                   attacker->GetId() == CharInfo::ID_INTERNAL_OPTION ||
-                                   attacker->GetId() == CharInfo::ID_EXTERNAL_OPTION)) {
+    if (attacker && (attacker->GetId() == CharInfo::ID_PLAYER ||
+                     attacker->GetId() == CharInfo::ID_INTERNAL_OPTION ||
+                     attacker->GetId() == CharInfo::ID_EXTERNAL_OPTION)) {
         return true;
     }
     return false;
@@ -56,7 +56,7 @@ bool IsTouchedByPlayerOrNpc(CollisionResultList *hits) {
         for (CollisionResultIterator it(hits->Begin()); it != hits->End(); it++) {
             boost::shared_ptr<CharInfo> info(
                 CharaColliManagerSingleton::Instance()->GetOwner((*it)->GetTarget()).lock());
-            if (info.get() != NULL && info->IsPlayerOrNpc()) {
+            if (info && info->IsPlayerOrNpc()) {
                 return true;
             }
         }
@@ -69,7 +69,7 @@ bool IsTouchedByPlayerCharacter(CollisionResultList *hits) {
         for (CollisionResultIterator it(hits->Begin()); it != hits->End(); it++) {
             boost::shared_ptr<CharInfo> info(
                 CharaColliManagerSingleton::Instance()->GetOwner((*it)->GetTarget()).lock());
-            if (info.get() != NULL && info->IsPlayerCharacter()) {
+            if (info && info->IsPlayerCharacter()) {
                 return true;
             }
         }

@@ -123,7 +123,7 @@ void BirdBase::OnCollision(CollisionEventArgs &args) {
     Vector3 normal(detail->GetNormal());
     Vector3 point(detail->GetPoint());
 
-    if (m_attackColli.get() != 0 && manager->HasDamageCallback(args.result)) {
+    if (m_attackColli && manager->HasDamageCallback(args.result)) {
         /* The payload is the hit's normal, which OnHitBefore and OnHitAfter read from
          * AttackCallbackParam::m_payload while this call runs. */
         manager->RunAttackCallbacks(m_attackColli, args.result, &normal);

@@ -54,7 +54,7 @@ static float s_angleStep = 2.0f * g_pi / 32.0f;
 static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     ElecCoreWallHitContext *context = static_cast<ElecCoreWallHitContext *>(arg);
 
-    if (hit.get() != 0 && context != 0) {
+    if (hit && context != 0) {
         context->m_owner->m_state = ElecCoreWall::STATE_FORWARD;
     }
 }
@@ -127,7 +127,7 @@ void ElecCoreWall::UpdateBody(float dt) {
 
 void ElecCoreWall::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->m_colli->SetPosition(m_charInfo->m_position);
         m_charCollision->m_colli->SetRotation(m_charInfo->m_rotation);
         m_charCollision->DrawDebug();

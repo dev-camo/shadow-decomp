@@ -282,7 +282,7 @@ void Chao::Update(float dt) {
                             boost::shared_ptr<Mission::Mission> mission =
                                 MissionManager::Instance()->GetMission(Mission::Type::Hero).lock();
 
-                            if (mission.get() != 0) {
+                            if (mission) {
                                 mission->AddCount(1, Mission::Counter::Success);
 
                                 if (!mission->IsCompleted()) {
@@ -384,7 +384,7 @@ void Chao::UpdateMovement(float dt) {
             boost::shared_ptr<_stMtnPlayWork> control =
                 m_model->GetMotionPlayWork(m_entry->motions[m_state].id).lock();
 
-            if (control.get() != 0) {
+            if (control) {
                 float speed;
 
                 if (IsNearZero(dt)) {
@@ -404,7 +404,7 @@ void Chao::UpdateMovement(float dt) {
         boost::shared_ptr<CharInfo> character =
             PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
-        if (character.get() != 0) {
+        if (character) {
             Vector3 chaoPosition = m_data->m_position;
             Vector3 characterPosition = character->m_position;
             chaoPosition.y = 0.0f;
@@ -444,7 +444,7 @@ void Chao::UpdateModelMatrix() {
     m_colli->SetPosition(m_charInfo->m_position);
     m_target->SetPosition(m_charInfo->m_position);
 
-    if (m_missionTarget.get() != 0) {
+    if (m_missionTarget) {
         Vector3 above(0.0f, s_missionTargetHeight, 0.0f);
 
         const Vector3 &missionTargetPosition = above + m_charInfo->m_position;
@@ -467,14 +467,14 @@ void Chao::SetMotion(const ChaoMotion *motion, bool blend) {
 
     boost::shared_ptr<_stMtnPlayWork> control = m_model->GetMotionPlayWork(motion->id).lock();
 
-    if (blend && control.get() != 0) {
+    if (blend && control) {
         stMtnPrepareBlendWithTarget(control.get(), ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestBlendFrame(control.get(), 0, 15.0f);
     }
 
     m_model->RequestMotion(motion->id, motion->number);
 
-    if (control.get() != 0) {
+    if (control) {
         stMtnRequestFrameSpeed(control.get(), 0, 1.0f);
     }
 
@@ -491,7 +491,7 @@ void Chao::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param
             {
                 boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 
-                if (attacker.get() != 0) {
+                if (attacker) {
                     AddScore(attacker, SCORE_PARK_CHAO);
                 }
             }
@@ -527,7 +527,7 @@ void ChaoHolder::Create(SetAdapter *owner) {
 }
 
 void ChaoHolder::UpdateBody(float dt) {
-    if (m_chao.get() != 0) {
+    if (m_chao) {
         m_chao->Update(dt);
     }
 }

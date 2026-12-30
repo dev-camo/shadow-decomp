@@ -85,7 +85,7 @@ void DefenseShield::UpdateBody(float dt) {
     UpdateModelMatrix();
     m_model->Update(dt);
 
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 }
@@ -120,7 +120,7 @@ void DefenseShield::ChangeState(State previousState, State state) {
     case STATE_INTACT:
     case STATE_DAMAGED:
     case STATE_BROKEN:
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->Stop();
             m_particleCtrl.reset();
         }
@@ -148,7 +148,7 @@ void DefenseShield::ChangeState(State previousState, State state) {
 
         boost::shared_ptr<CharaColliAttack> attack = m_model->CreateAttack(0).lock();
 
-        if (attack.get() != 0) {
+        if (attack) {
             attack->SetDamageCallback(
                 ATTACK_LEVEL_1, AttackCallback(boost::bind(&DefenseShield::OnDamage, this, _1)));
         }
@@ -174,7 +174,7 @@ void DefenseShield::ChangeState(State previousState, State state) {
 
         boost::shared_ptr<CharaColliAttack> attack = m_model->CreateAttack(0).lock();
 
-        if (attack.get() != 0) {
+        if (attack) {
             attack->SetDamageCallback(
                 ATTACK_LEVEL_1, AttackCallback(boost::bind(&DefenseShield::OnDamage, this, _1)));
         }
@@ -203,7 +203,7 @@ void DefenseShield::OnDamage(AttackCallbackParam &param) {
 
             boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 
-            if (attacker.get() != 0) {
+            if (attacker) {
                 AddScore(attacker, SCORE_ARK_DEFENSE_SHIELD);
             }
 

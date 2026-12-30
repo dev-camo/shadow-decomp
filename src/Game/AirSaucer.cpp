@@ -211,7 +211,7 @@ void AirSaucer::OnCollision(CollisionEventArgs &args) {
     Vector3 normal(detail->GetNormal());
     Vector3 point(detail->GetPoint());
 
-    if (m_attack.get() != 0 && manager->HasDamageCallback(args.result) && !GetDriver().expired()) {
+    if (m_attack && manager->HasDamageCallback(args.result) && !GetDriver().expired()) {
         /* OnHitBefore and OnHitAfter borrow the normal through param.m_payload. */
         manager->RunAttackCallbacks(m_attack, args.result, &normal);
     } else {

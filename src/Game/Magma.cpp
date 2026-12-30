@@ -33,21 +33,21 @@ SetMagma::SetMagma(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 SetMagma::~SetMagma() {}
 
 void SetMagma::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
     switch (m_state) {
     case STATE_START:
         m_state = STATE_WAIT;
-        if (m_model.get() != 0) {
+        if (m_model) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
             m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->PlayRefExternal(-1);
         }
         break;
@@ -76,7 +76,7 @@ void SetMagma::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model.get() != 0 && previousModel != m_params.model) {
+    if (m_model && previousModel != m_params.model) {
         m_particleCtrl.reset();
         m_model->DisableAllCollisionSettings();
         m_model->DeleteAllModels();
@@ -103,7 +103,7 @@ void SetMagma::ReadOwner(SetAdapter *owner) {
 }
 
 void SetMagma::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         m_charInfo->GetMatrix(&matrix);

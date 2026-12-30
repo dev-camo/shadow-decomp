@@ -56,7 +56,7 @@ GravityChangeSwitch::~GravityChangeSwitch() {
     if (!m_effect.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());
 
-        if (effect.get() != 0) {
+        if (effect) {
             effect->Deactivate();
         }
 

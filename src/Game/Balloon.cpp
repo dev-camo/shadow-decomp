@@ -127,7 +127,7 @@ Balloon::~Balloon() {
 }
 
 void Balloon::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -237,7 +237,7 @@ void Balloon::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModels();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->DrawDebug();
 
         if (m_params.type == TYPE_CIRCLE) {
@@ -308,7 +308,7 @@ void Balloon::ReadOwner(SetAdapter *owner) {
 }
 
 void Balloon::UpdateModels() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -317,7 +317,7 @@ void Balloon::UpdateModels() {
         m_model->SetMatrix(&matrix);
     }
 
-    if (m_target.get() != 0) {
+    if (m_target) {
         m_target->SetPosition(m_charInfo->m_position);
     }
 }
@@ -339,7 +339,7 @@ void Balloon::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_VACUUM: {
         VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
-        if (m_model.get() != 0) {
+        if (m_model) {
             m_model->DisableAllCollisionSettings();
             CreateVacuumBalloon(&vacuum, m_model, static_cast<BalloonParams::Item>(m_params.item),
                                 &m_charInfo->m_position, &m_charInfo->m_rotation);
@@ -412,7 +412,7 @@ VacuumBalloon::VacuumBalloon(VacuumCommand *command, boost::shared_ptr<GadgetMod
 void VacuumBalloon::Update(float dt) {
     VacuumObject::Update(dt);
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         Vector3 position = GetPosition();
         Angle3 rotation = GetRotation();
         float progress = GetProgress();
@@ -436,7 +436,7 @@ void VacuumBalloon::Update(float dt) {
 void VacuumBalloon::OnArrived() {
     boost::shared_ptr<CharInfo> charInfo = GetOwner().lock();
 
-    if (charInfo.get() != 0) {
+    if (charInfo) {
         BalloonHitContext context;
 
         context.position = GetPosition();

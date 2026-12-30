@@ -57,7 +57,7 @@ TurnOverTask::TurnOverTask(Task *parent, SetAdapter *owner, ResourceKey modelKey
                                     m_modelIndex);
     CreateColli();
 
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->m_colli->Disable(-1);
     }
 
@@ -93,17 +93,17 @@ TurnOverTask::~TurnOverTask() {
 void TurnOverTask::UpdateBody(float dt) {
     m_model->Update(dt);
 
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->Update(dt);
     }
 
     switch (m_state) {
     case STATE_RESET:
-        if (m_model.get() != 0) {
+        if (m_model) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
             WeakGadgetParticleCtrl weakParticleCtrl;
@@ -111,7 +111,7 @@ void TurnOverTask::UpdateBody(float dt) {
             m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
 
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->PlayRefExternal(4);
         }
 
@@ -130,7 +130,7 @@ void TurnOverTask::UpdateBody(float dt) {
         if (m_model->IsMotionEnd(m_modelIndex)) {
             m_state = STATE_IDLE;
 
-            if (m_particleCtrl.get() != 0) {
+            if (m_particleCtrl) {
                 m_particleCtrl->Play(1);
             }
 
@@ -142,7 +142,7 @@ void TurnOverTask::UpdateBody(float dt) {
         if (m_motion.expired()) {
             m_state = STATE_WAITING;
 
-            if (m_charCollision.get() != 0) {
+            if (m_charCollision) {
                 m_charCollision->m_colli->Disable(-1);
             }
 
@@ -153,7 +153,7 @@ void TurnOverTask::UpdateBody(float dt) {
             if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
                 m_state = STATE_WAITING;
 
-                if (m_charCollision.get() != 0) {
+                if (m_charCollision) {
                     m_charCollision->m_colli->Disable(-1);
                 }
             }
@@ -172,7 +172,7 @@ void TurnOverTask::UpdateBody(float dt) {
             s32 emitterNum[2];
 
             if (stMtnGetEventData(motion.get(), 0, MOTION_EVENT_ATTRIBUTE, emitterNum, 0) != 0) {
-                if (m_particleCtrl.get() != 0) {
+                if (m_particleCtrl) {
                     m_particleCtrl->Play(emitterNum[0]);
                 }
             }
@@ -253,7 +253,7 @@ void TurnOverTask::ResetFromOwner(SetAdapter *owner) {
     m_model->UpdateMotion();
     m_model->DrawDebug();
 
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->DrawDebug();
     }
 }
@@ -287,7 +287,7 @@ void TurnOverTask::UpdatePositions() {
 }
 
 void TurnOverTask::UpdateLineTarget() {
-    if (m_lineTarget.get() != 0) {
+    if (m_lineTarget) {
         m_lineTarget->SetRange(s_lineTargetRange);
 
         Vector3 axis(0.0f, 0.0f, 1.0f);
@@ -311,7 +311,7 @@ void TurnOverTask::OnCommand(CharCommand &command) {
             m_model->RequestMotion(m_modelIndex, MOTION_ON);
             UpdatePositions();
 
-            if (m_particleCtrl.get() != 0) {
+            if (m_particleCtrl) {
                 m_particleCtrl->Play(1);
             }
         }
@@ -325,11 +325,11 @@ void TurnOverTask::OnCommand(CharCommand &command) {
             UpdatePositions();
             m_motion = m_model->GetMotionPlayWork(m_modelIndex);
 
-            if (m_particleCtrl.get() != 0) {
+            if (m_particleCtrl) {
                 m_particleCtrl->Play(2);
             }
 
-            if (m_charCollision.get() != 0) {
+            if (m_charCollision) {
                 m_charCollision->m_colli->Enable(-1);
             }
         }
@@ -357,10 +357,10 @@ void TurnOverTask::OnCommand(CharCommand &command) {
 void TurnOverTask::OnHitBefore(AttackCallbackParam &param) {
     boost::shared_ptr<CharaColliAttack> attack = param.m_defender.lock();
 
-    if (attack.get() != 0) {
+    if (attack) {
         boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock();
 
-        if (attacker.get() != 0 && attacker->GetCategory() == CharInfo::CATEGORY_PLAYER) {
+        if (attacker && attacker->GetCategory() == CharInfo::CATEGORY_PLAYER) {
             param.m_isCancelled = true;
             return;
         }

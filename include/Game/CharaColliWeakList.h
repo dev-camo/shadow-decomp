@@ -153,7 +153,7 @@ class CharaColliWeakList {
         AllocateNode(&node);
         node->m_prev = 0;
         node->m_value = collision;
-        if (collision.lock().get() != 0) {
+        if (collision.lock()) {
             node->m_ptr = collision.lock().get();
         } else {
             node->m_ptr = 0;

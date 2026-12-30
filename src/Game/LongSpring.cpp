@@ -50,7 +50,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     LongSpringHitContext *context = static_cast<LongSpringHitContext *>(arg);
     boost::shared_ptr<GadgetCharInfo> springInfo = context->m_charInfo.lock();
 
-    if (springInfo.get() == 0) {
+    if (!springInfo) {
         return;
     }
 
@@ -148,11 +148,11 @@ LongSpring::~LongSpring() {
 }
 
 void LongSpring::UpdateBody(float dt) {
-    if (m_watcher.get() != 0) {
+    if (m_watcher) {
         m_watcher->Update(dt);
     }
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -163,7 +163,7 @@ void LongSpring::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
         m_model->DrawDebug();
 
@@ -199,7 +199,7 @@ void LongSpring::ReadOwner(SetAdapter *owner) {
 }
 
 void LongSpring::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -217,7 +217,7 @@ void LongSpring::UpdateModelMatrix() {
         for (int i = 0; i < 3; i++) {
             m_launchPoints[i] = matrix * s_launchPointOffsets[i];
 
-            if (m_targets[i].get() != 0) {
+            if (m_targets[i]) {
                 m_targets[i]->SetPosition(m_launchPoints[i]);
             }
         }
@@ -233,7 +233,7 @@ void LongSpring::OnCollision(ColliDetectArgs &args) {
     context.m_launchPoints = m_launchPoints;
     ForEachPlayerOrNpcHit(args, LaunchChar, &context);
 
-    if (context.m_hit && m_model.get() != 0) {
+    if (context.m_hit && m_model) {
         m_model->RequestMotion(0);
     }
 }

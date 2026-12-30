@@ -116,7 +116,7 @@ void Bomb::StartGroundEffect() {
     weakEffect = m_diablon->m_effect->RequestEffect(DIABLON_EFFECT_EBALL_RING);
     effect = weakEffect.lock();
 
-    if (effect.get() != 0) {
+    if (effect) {
         Matrix34 matrix(Matrix34::Translation(Vector3(m_position.x, 0.0f, m_position.z)));
         effect->SetBaseMatrix(matrix);
     }
@@ -128,13 +128,13 @@ void Bomb::Explode() {
     m_colli = manager->CreateSphere(g_zeroVector, 0.0f, 0x40000, CULLING_GROUP_ENEMY_ATTACK, 0,
                                     m_diablon, g_zeroVector);
 
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         m_colli->SetWantsHitInfo(true);
         m_attack = manager->CreateAttack(m_colli);
 
         boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 
-        if (attack.get() != 0) {
+        if (attack) {
             attack->SetAttack(ATTACK_LEVEL_4, 1.0f, ATTACK_KIND_LASER,
                               AttackCallback(boost::bind(&Bomb::OnHitBefore, this, _1)),
                               AttackCallback(boost::bind(&Bomb::OnHitAfter, this, _1)));
@@ -149,7 +149,7 @@ void Bomb::Explode() {
 }
 
 void Bomb::UpdateColli() {
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         m_colli->SetPosition(m_position);
         m_colli->SetSize(m_radius, 0.0f, 0.0f, -2);
     }

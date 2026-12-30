@@ -25,7 +25,7 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 /* The boss's resource is registered under key RESOURCE_BOSS (for example by HeavyDog0410's
  * descriptor hook). */
 BossCharaColli::Impl::Impl(BossVarParam *param) : m_param(param), m_prevDamageDisabled(1) {
-    if (m_param->m_charInfo.get() != 0 && m_param->m_motion != 0) {
+    if (m_param->m_charInfo && m_param->m_motion != 0) {
         boost::shared_ptr<CharaColliBase> colli;
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
         const BossCollisionDesc *record = m_param->m_paramTable->collisions;
@@ -42,14 +42,14 @@ BossCharaColli::Impl::Impl(BossVarParam *param) : m_param(param), m_prevDamageDi
                     colli = manager->CreateGeneralBone(m_param->m_charInfo, collision,
                                                        m_param->m_motion, record->cullingGroup, 0);
                 }
-                if (colli.get() != 0) {
+                if (colli) {
                     colli->SetWantsHitInfo(true);
                     m_collis.PushBack(colli);
 
                     boost::weak_ptr<CharaColliAttack> attackWeak = manager->CreateAttack(colli);
                     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
 
-                    if (attack.get() != 0) {
+                    if (attack) {
                         attack->m_damage = record->damage;
                         attack->m_strength = record->strength;
                         attack->m_kindFlags = record->kindFlags;
@@ -83,7 +83,7 @@ void BossCharaColli::Impl::Update(float dt) {
                 boost::weak_ptr<CharaColliAttack> attackWeak = manager->GetAttack(*it);
                 boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
 
-                if (attack.get() != 0) {
+                if (attack) {
                     if (m_param->m_damageDisabled != 0) {
                         attack->m_damageEnabled = false;
                     } else {

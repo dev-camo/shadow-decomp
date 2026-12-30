@@ -105,7 +105,7 @@ Cage::Cage(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 Cage::~Cage() {}
 
 void Cage::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -114,7 +114,7 @@ void Cage::UpdateBody(float dt) {
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_state = STATE_OPEN;
 
-            if (m_model.get() != 0) {
+            if (m_model) {
                 m_model->RequestMotion(m_loadedModel);
                 m_model->DisableAllCollisionSettings();
 
@@ -159,7 +159,7 @@ void Cage::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
 
         if (m_params.model != m_loadedModel) {
@@ -198,7 +198,7 @@ void Cage::CopyFromOwner(SetAdapter *owner) {
 }
 
 void Cage::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -229,7 +229,7 @@ void Cage::OnCollision(ColliDetectArgs &args) {
 }
 
 void Cage::ScaleBoundingSpheres() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         float scale = m_params.scaleX;
 
         if (scale < m_params.scaleY) {

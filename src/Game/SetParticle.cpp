@@ -21,12 +21,12 @@ SetParticle::SetParticle(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     m_effect = PlayStageEffect(&m_charInfo->m_position, &direction, m_params.number);
 
     if (!m_effect.expired()) {
-        /* Here and below a named local tested with get(), not an if-declaration: that form
-         * converts to bool before lock()'s temporary is destroyed and keeps the result in a
-         * saved register across that call, which the original does not do. */
+        /* Here and below a named local, not an if-declaration: that form converts to bool before
+         * lock()'s temporary is destroyed and keeps the result in a saved register across that
+         * call, which the original does not do. */
         boost::shared_ptr<EffectElement> effect(m_effect.lock());
 
-        if (effect.get() != 0) {
+        if (effect) {
             effect->SetMatrixSource(&m_matrix);
         }
     }
@@ -36,7 +36,7 @@ SetParticle::~SetParticle() {
     if (!m_effect.expired()) {
         boost::shared_ptr<EffectElement> effect(m_effect.lock());
 
-        if (effect.get() != 0) {
+        if (effect) {
             effect->Deactivate();
         }
 
@@ -55,7 +55,7 @@ void SetParticle::ResetFromOwner(SetAdapter *owner) {
         if (!m_effect.expired()) {
             boost::shared_ptr<EffectElement> effect(m_effect.lock());
 
-            if (effect.get() != 0) {
+            if (effect) {
                 effect->Deactivate();
             }
 
@@ -69,7 +69,7 @@ void SetParticle::ResetFromOwner(SetAdapter *owner) {
         if (!m_effect.expired()) {
             boost::shared_ptr<EffectElement> effect(m_effect.lock());
 
-            if (effect.get() != 0) {
+            if (effect) {
                 effect->SetMatrixSource(&m_matrix);
             }
         }

@@ -385,7 +385,7 @@ void Grind::UpdateSpeed(float dt) {
     if (m_player->m_status.Test(PlayerStatus::HasWeapon) && m_player->m_weapon->HasFired()) {
         boost::shared_ptr<Weapon::WeaponBase> weapon = m_player->m_weapon->GetWeapon();
         float brake = 0.0f;
-        if (weapon.get() != 0) {
+        if (weapon) {
             brake = weapon->GetShootBrake();
         }
         m_speed *= 1.0f - brake;

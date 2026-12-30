@@ -48,7 +48,7 @@ void BossSonicTarget::Impl::Init(BossSonicTarget *parent, const boost::shared_pt
     m_searchFlags = 0;
 
     boost::shared_ptr<Target> target = m_parent->GetTarget().lock();
-    if (target.get() != 0) {
+    if (target) {
         u32 flags = target.get()->m_flags;
         target->SetFlagWord(flags | Target::Status::GroupGun | Target::Status::GroupPlayer |
                             Target::Status::Homing | Target::Status::Weapon |

@@ -326,7 +326,7 @@ ThrowBombImpl::~ThrowBombImpl() {
         effect->RequestStop();
         m_effect.reset();
     }
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         CharaColliManagerSingleton::Instance()->Release(&m_colli);
     }
 }
@@ -356,7 +356,7 @@ void ThrowBombImpl::Update(float dt) {
 
             boost::shared_ptr<CharInfo> picker = m_owner.lock();
 
-            if (picker.get() != 0) {
+            if (picker) {
                 picker->ReceiveCommand(new ReadyCommand(boost::weak_ptr<CharInfo>(m_charInfo)));
             }
             m_state = STATE_HELD;
@@ -782,7 +782,7 @@ void ThrowBombImpl::CreateCollision() {
     m_colli = CharaColliManagerSingleton::Instance()->CreateSphere(
         m_charInfo, s_radius, 0x80, CULLING_GROUP_GADGET, 0, g_zeroVector);
 
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         boost::weak_ptr<CharaColliAttack> weakAttack =
             CharaColliManagerSingleton::Instance()->CreateAttack(m_colli);
 

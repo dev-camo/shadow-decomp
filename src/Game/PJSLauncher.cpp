@@ -21,7 +21,7 @@ boost::weak_ptr<EffectElement> Launcher::LaunchFollowingMatrix(const Matrix34 *m
 
     boost::shared_ptr<EffectElement> effect(result.lock());
 
-    if (effect.get() != 0) {
+    if (effect) {
         effect->SetMatrixSource(matrix);
         effect->Resume();
 
@@ -42,7 +42,7 @@ boost::weak_ptr<EffectElement> Launcher::LaunchFollowingTransform(const Vector3 
 
     boost::shared_ptr<EffectElement> effect(result.lock());
 
-    if (effect.get() != 0) {
+    if (effect) {
         effect->SetTranslationSource(translation);
         effect->SetRotationSource(rotation);
         effect->Resume();
@@ -62,7 +62,7 @@ boost::weak_ptr<EffectElement> Launcher::Launch(int id, const float *timeScale) 
 
     boost::shared_ptr<EffectElement> effect(result.lock());
 
-    if (effect.get() != 0) {
+    if (effect) {
         effect->Resume();
 
         if (timeScale != 0) {
@@ -81,7 +81,7 @@ boost::weak_ptr<EffectElement> Launcher::LaunchAtMatrix(const Matrix34 *matrix, 
 
     boost::shared_ptr<EffectElement> effect(result.lock());
 
-    if (effect.get() != 0) {
+    if (effect) {
         effect->SetBaseMatrix(*matrix);
         effect->Resume();
 
@@ -102,7 +102,7 @@ boost::weak_ptr<EffectElement> Launcher::LaunchAtRotation(const Vector3 *positio
 
     boost::shared_ptr<EffectElement> effect(result.lock());
 
-    if (effect.get() != 0) {
+    if (effect) {
         effect->SetBasePosition(*position);
         effect->SetBaseRotation(Vector3(rotation->x, rotation->y, 0.0f));
         effect->Resume();
@@ -124,7 +124,7 @@ boost::weak_ptr<EffectElement> Launcher::LaunchAtDirection(const Vector3 *positi
 
     boost::shared_ptr<EffectElement> effect(result.lock());
 
-    if (effect.get() != 0) {
+    if (effect) {
         Angle2 angles = ZAxisToAngles(-*direction);
 
         effect->SetBasePosition(*position);

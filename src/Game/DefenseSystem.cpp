@@ -134,7 +134,7 @@ void DefenseSystem::UpdateBody(float dt) {
             boost::shared_ptr<Mission::Mission> mission =
                 MissionManager::Instance()->GetMission(s_breakModels->missionType).lock();
 
-            if (mission.get() != 0) {
+            if (mission) {
                 mission->AddCount(1, Mission::Counter::Success);
             }
         }
@@ -170,7 +170,7 @@ void DefenseSystem::UpdateBody(float dt) {
     UpdateModelMatrix();
     m_model->Update(dt);
 
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 }
@@ -223,7 +223,7 @@ void DefenseSystem::ChangeState(DefenseSystemSetState::State previous,
                                 DefenseSystemSetState::State next) {
     switch (previous) {
     case DefenseSystemSetState::STATE_INTACT:
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->Stop();
             m_particleCtrl.reset();
         }
@@ -233,7 +233,7 @@ void DefenseSystem::ChangeState(DefenseSystemSetState::State previous,
         break;
 
     case DefenseSystemSetState::STATE_DAMAGED:
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->Stop();
             m_particleCtrl.reset();
         }
@@ -264,7 +264,7 @@ void DefenseSystem::ChangeState(DefenseSystemSetState::State previous,
 
         boost::shared_ptr<CharaColliAttack> attack = m_model->CreateAttack(0).lock();
 
-        if (attack.get() != 0) {
+        if (attack) {
             attack->SetDamageCallback(
                 ATTACK_LEVEL_1, AttackCallback(boost::bind(&DefenseSystem::OnDamage, this, _1)));
         }
@@ -288,7 +288,7 @@ void DefenseSystem::ChangeState(DefenseSystemSetState::State previous,
 
         boost::shared_ptr<CharaColliAttack> attack = m_model->CreateAttack(1).lock();
 
-        if (attack.get() != 0) {
+        if (attack) {
             attack->SetDamageCallback(
                 ATTACK_LEVEL_1, AttackCallback(boost::bind(&DefenseSystem::OnDamage, this, _1)));
         }
@@ -313,7 +313,7 @@ void DefenseSystem::OnDamage(AttackCallbackParam &param) {
 
         boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 
-        if (attacker.get() != 0) {
+        if (attacker) {
             AddScore(attacker, SCORE_ARK_DEFENSE_SYSTEM);
         }
         m_attackFlags.Set(FLAG_REQUEST_DESTROYED);

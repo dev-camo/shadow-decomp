@@ -59,11 +59,11 @@ void RingElement::UpdateSuspension(float dt) {
         m_suspendTime -= dt;
 
         if (m_suspendTime <= 0.0f) {
-            if (m_target.get() != 0) {
+            if (m_target) {
                 m_target->SetFlags(Target::Status::Enabled);
             }
 
-            if (m_colli.get() != 0) {
+            if (m_colli) {
                 m_colli->Enable(-1);
             }
 
@@ -76,11 +76,11 @@ void RingElement::Suspend(float time) {
     m_flags.Set(FLAG_SUSPENDED);
     m_suspendTime = time;
 
-    if (m_target.get() != 0) {
+    if (m_target) {
         m_target->ClearFlags(Target::Status::Enabled);
     }
 
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         m_colli->Disable(-1);
     }
 }
@@ -266,7 +266,7 @@ void Ring::CreateRings(const RingParams &params) {
             }
         }
 
-        if (m_layer.get() == 0) {
+        if (!m_layer) {
             m_layer = CreateNamedRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq),
                                         "SetRing");
             m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&Ring::OnDraw, this, _1));
@@ -276,11 +276,11 @@ void Ring::CreateRings(const RingParams &params) {
 
 void Ring::DestroyRings() {
     for (int i = 0; i < m_count; i++) {
-        if (m_rings[i].m_target.get() != 0) {
+        if (m_rings[i].m_target) {
             Target::Release(m_rings[i].m_target);
         }
 
-        if (m_rings[i].m_colli.get() != 0) {
+        if (m_rings[i].m_colli) {
             CharaColliManagerSingleton::Instance()->Release(&m_rings[i].m_colli);
         }
     }
@@ -392,11 +392,6 @@ void Ring::CollectTouchedRings() {
     ColliDetectArgs args;
 
     for (int i = 0; i < m_count; i++) {
-        /* Matching workaround: the collision object is tested as m_colli != 0, which converts it
-         * with operator bool and keeps the result (addic, subfe and clrlwi. at
-         * 0x80112B34-0x80112B3C) as the original does; if (m_rings[i].m_colli) tests the pointer
-         * with one cmplwi (2 words shorter). Revisit if the original form of this test is
-         * identified. */
         if (m_rings[i].m_colli != 0) {
             CollisionResultList *hits = m_rings[i].m_colli->GetHits();
 
@@ -427,11 +422,11 @@ void Ring::CollectTouchedRings() {
 
 void Ring::UpdatePositions() {
     for (int i = 0; i < m_count; i++) {
-        if (m_rings[i].m_target.get() != 0) {
+        if (m_rings[i].m_target) {
             m_rings[i].m_target->SetPosition(m_rings[i].m_position);
         }
 
-        if (m_rings[i].m_colli.get() != 0) {
+        if (m_rings[i].m_colli) {
             m_rings[i].m_colli->SetPosition(m_rings[i].m_position);
         }
     }
@@ -439,7 +434,7 @@ void Ring::UpdatePositions() {
 
 void Ring::DrawDebug() {
     for (int i = 0; i < m_count; i++) {
-        if (m_rings[i].m_colli.get() != 0) {
+        if (m_rings[i].m_colli) {
             m_rings[i].m_colli->DrawDebug();
         }
     }
@@ -556,7 +551,7 @@ void Ring::OnCommand(CharCommand &command) {
 
 void Ring::SetTargetFlags() {
     for (int i = 0; i < m_count; i++) {
-        if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT) && m_rings[i].m_target.get() != 0) {
+        if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT) && m_rings[i].m_target) {
             m_rings[i].m_target->SetFlags(Target::Status::Enabled);
         }
     }
@@ -564,7 +559,7 @@ void Ring::SetTargetFlags() {
 
 void Ring::ClearTargetFlags() {
     for (int i = 0; i < m_count; i++) {
-        if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT) && m_rings[i].m_target.get() != 0) {
+        if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT) && m_rings[i].m_target) {
             m_rings[i].m_target->ClearFlags(Target::Status::Enabled);
         }
     }

@@ -61,7 +61,7 @@ CreateExternalCameraRequest(boost::shared_ptr<CameraMode> mode, int flags, int a
 
 void ReleaseExternalCameraRequest(boost::weak_ptr<ExternalCameraRequest> &request) {
     boost::shared_ptr<ExternalCameraRequest> locked(request.lock());
-    if (locked.get() != 0) {
+    if (locked) {
         StageCameraManager *manager =
             StageCameraSystem::Instance()->GetStageCameraManager(locked->GetMode()->GetUnitIndex());
         if (manager != 0) {

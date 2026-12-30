@@ -207,7 +207,7 @@ void ThreatObj::Update(float dt) {
                 boost::shared_ptr<CharaColliAttack> attack =
                     m_model->CreateAttack(m_holder->GetParams()->modelType).lock();
 
-                if (attack.get() != 0) {
+                if (attack) {
                     attack->m_attackEnabled = false;
                     attack->m_damageEnabled = true;
                     attack->m_damageCallback =
@@ -233,7 +233,7 @@ void ThreatObj::Update(float dt) {
         boost::shared_ptr<_stMtnPlayWork> motion =
             m_model->GetMotionPlayWork(m_holder->GetParams()->modelType).lock();
 
-        if (motion.get() != 0) {
+        if (motion) {
             if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 if (m_modelEntry->nextMotion != -1) {
                     m_model->RequestMotion(m_holder->GetParams()->modelType,
@@ -288,7 +288,7 @@ bool ThreatObj::IsCharacterInRange() {
     boost::shared_ptr<CharInfo> character =
         PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
-    if (character.get() != 0) {
+    if (character) {
         Vector3 distance = character->m_position - m_charInfo->m_position;
 
         if (distance.Length() < m_holder->GetParams()->radius) {
@@ -317,7 +317,7 @@ void ThreatObj::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &
             {
                 boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 
-                if (attacker.get() != 0) {
+                if (attacker) {
                     AddScore(attacker, SCORE_STAGE_BREAK_OBJ);
                 }
             }
@@ -371,7 +371,7 @@ void ThreatObjHolder::Create(SetAdapter *owner) {
 }
 
 void ThreatObjHolder::UpdateBody(float dt) {
-    if (m_threatObj.get() != 0) {
+    if (m_threatObj) {
         if (m_threatObj->m_state == ThreatObj::STATE_BROKEN) {
             m_threatObj.reset();
             m_owner->Deactivate();

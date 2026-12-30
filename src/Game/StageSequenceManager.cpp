@@ -97,7 +97,7 @@ bool Manager::Initialize() {
 }
 
 int Manager::Update() {
-    if (m_phase.get() != 0 && m_phase->Update()) {
+    if (m_phase && m_phase->Update()) {
         return 0;
     }
     return 1;
@@ -110,7 +110,7 @@ bool Manager::Finalize() {
 }
 
 void Manager::RequestExit() {
-    if (m_phase.get() != 0) {
+    if (m_phase) {
         m_phase->RequestExit();
     }
 }

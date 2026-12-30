@@ -52,7 +52,7 @@ int AdvMessageManager::Unload() {
 }
 
 int AdvMessageManager::Draw(int id, int branch, float x, float y, bool center) {
-    if (m_message.get() != NULL) {
+    if (m_message) {
         m_message->m_fontHeight = m_scale;
         if (center) {
             m_message->m_alignment = TMessageDisp::ALIGN_CENTER;
@@ -82,7 +82,7 @@ int AdvMessageManager::DrawAtNode(int id, int branch, Chao::CSD::RCPtr<Chao::CSD
     if (node == g_nullNode) {
         return 0;
     }
-    if (m_message.get() != NULL) {
+    if (m_message) {
         Chao::CSD::Vector2 position = node->GetTranslation();
         m_message->m_fontHeight = m_scale;
         if (center) {
@@ -110,7 +110,7 @@ int AdvMessageManager::DrawAtNode(int id, int branch, Chao::CSD::RCPtr<Chao::CSD
 }
 
 int AdvMessageManager::SetColor(TextColor colour, float alpha) {
-    if (m_message.get() != NULL && m_message->m_brush != NULL) {
+    if (m_message && m_message->m_brush != NULL) {
         if (alpha >= 1.0f) {
             RwRGBA *rgba = &s_colours[colour];
             Rt2dBrushSetRGBA(m_message->m_brush, rgba, rgba, rgba, rgba);

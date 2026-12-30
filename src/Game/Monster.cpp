@@ -85,7 +85,7 @@ Monster::Monster(Task *parent, SetAdapter *owner)
         boost::shared_ptr<CharaColliAttack> attack =
             CharaColliManagerSingleton::Instance()->CreateAttack(m_colli).lock();
 
-        if (attack.get() != 0) {
+        if (attack) {
             attack->SetDamageCallback(ATTACK_LEVEL_1,
                                       AttackCallback(boost::bind(&Monster::OnDamage, this, _1)));
             attack->m_damageEnabled = false;
@@ -118,7 +118,7 @@ void Monster::Create(SetAdapter *owner) {
 }
 
 void Monster::UpdateBody(float dt) {
-    if (m_path.get() == 0) {
+    if (!m_path) {
         return;
     }
 
@@ -138,7 +138,7 @@ void Monster::UpdateBody(float dt) {
                 boost::shared_ptr<CharaColliAttack> attack =
                     CharaColliManagerSingleton::Instance()->GetAttack(m_colli).lock();
 
-                if (attack.get() != 0) {
+                if (attack) {
                     attack->m_attackEnabled = true;
                     attack->m_damageEnabled = true;
                 }
@@ -164,7 +164,7 @@ void Monster::UpdateBody(float dt) {
         boost::shared_ptr<CharInfo> character =
             PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
-        if (character.get() != 0) {
+        if (character) {
             Vector3 local = matrix * character->m_position;
             Vector3 position;
 
@@ -211,7 +211,7 @@ void Monster::UpdateBody(float dt) {
 
             boost::shared_ptr<_stMtnPlayWork> control = m_model->GetMotionPlayWork(0).lock();
 
-            if (control.get() != 0) {
+            if (control) {
                 float speed;
 
                 if (IsNearZero(dt)) {
@@ -235,7 +235,7 @@ void Monster::UpdateBody(float dt) {
     if (m_state == STATE_WALKING) {
         boost::shared_ptr<_stMtnPlayWork> motion = m_model->GetMotionPlayWork(0).lock();
 
-        if (motion.get() != 0) {
+        if (motion) {
             _stMtnPlayWork *control = motion.get();
             unsigned short eventId;
             void *payload;
@@ -279,7 +279,7 @@ bool Monster::IsFinished() {
             boost::shared_ptr<CharInfo> character =
                 PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
-            if (character.get() != 0) {
+            if (character) {
                 Vector3 distance = character->m_position - m_charInfo->m_position;
                 if (distance.Length() > m_owner->GetRangeWithMargin()) {
                     Finish();
@@ -348,7 +348,7 @@ void Monster::OnDamage(AttackCallbackParam &param) {
     if (IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 
-        if (attack.get() != 0 && (attack->m_kindFlags & ATTACK_KIND_CHAOS_BLAST)) {
+        if (attack && (attack->m_kindFlags & ATTACK_KIND_CHAOS_BLAST)) {
             param.m_result = ATTACK_RESULT_DESTROYED;
 
             /* The attacker's pointer is released before the sound plays. */

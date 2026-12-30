@@ -267,10 +267,10 @@ void FootingMovable::MoveNormalSync(float time) {
 }
 
 void FootingMovable::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 
@@ -332,7 +332,7 @@ void FootingMovable::UpdateBody(float dt) {
 
 void FootingMovable::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
-    if (m_model.get() == 0) {
+    if (!m_model) {
         return;
     }
 
@@ -432,7 +432,7 @@ void FootingMovable::ReadOwner(SetAdapter *owner) {
 }
 
 void FootingMovable::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -527,13 +527,13 @@ void FootingMovable::OnCommand(CharCommand &command) {
         SetTransparentCommand &transparent = static_cast<SetTransparentCommand &>(command);
 
         if (transparent.m_enable) {
-            if (m_model.get() != 0) {
+            if (m_model) {
                 m_model->SetOpacity(transparent.m_alpha);
 
                 boost::shared_ptr<CharaColliBase> colli =
                     m_model->GetCollision(m_modelIndex).lock();
 
-                if (colli.get() != 0) {
+                if (colli) {
                     int count = colli->GetRangeCount();
 
                     if (count > 16) {
@@ -548,12 +548,12 @@ void FootingMovable::OnCommand(CharCommand &command) {
                     }
                 }
             }
-        } else if (m_model.get() != 0) {
+        } else if (m_model) {
             m_model->ResetOpacity();
 
             boost::shared_ptr<CharaColliBase> colli = m_model->GetCollision(m_modelIndex).lock();
 
-            if (colli.get() != 0) {
+            if (colli) {
                 int count = colli->GetRangeCount();
 
                 if (count > 16) {
@@ -571,7 +571,7 @@ void FootingMovable::OnCommand(CharCommand &command) {
 }
 
 void FootingMovable::SetupParticleCtrl() {
-    if (m_particleCtrl.get() == 0 && m_model.get() != 0) {
+    if (!m_particleCtrl && m_model) {
         m_particleCtrl = CreateGadgetParticleCtrl();
 
         WeakGadgetParticleCtrl weakParticleCtrl;
@@ -579,7 +579,7 @@ void FootingMovable::SetupParticleCtrl() {
         weakParticleCtrl.ptr = m_particleCtrl;
         m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->PlayRefExternal(-1);
     }
 }

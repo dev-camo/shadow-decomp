@@ -74,7 +74,7 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
         boost::shared_ptr<CharaColliAttack> attack(
             CharaColliManagerSingleton::Instance()->CreateAttack(m_colli).lock());
 
-        if (attack.get() != 0) {
+        if (attack) {
             attack->SetDamageCallback(
                 ATTACK_LEVEL_1, AttackCallback(boost::bind(&GiantLantern::OnDamage, this, _1)));
             attack->SetAttack(ATTACK_LEVEL_1, 1.0f, ATTACK_KIND_BODY | ATTACK_KIND_FIRE,
@@ -91,7 +91,7 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
         boost::shared_ptr<CharaColliAttack> attack(
             CharaColliManagerSingleton::Instance()->GetAttack(m_colli).lock());
 
-        if (attack.get() != 0) {
+        if (attack) {
             attack->m_damageEnabled = false;
         }
     } else {
@@ -108,7 +108,7 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
         boost::shared_ptr<CharaColliAttack> attack(
             CharaColliManagerSingleton::Instance()->GetAttack(m_colli).lock());
 
-        if (attack.get() != 0) {
+        if (attack) {
             attack->m_attackEnabled = false;
         }
     }
@@ -118,7 +118,7 @@ GiantLantern::~GiantLantern() {
     if (!m_effect.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());
 
-        if (effect.get() != 0) {
+        if (effect) {
             effect->Deactivate();
         }
 
@@ -151,7 +151,7 @@ void GiantLantern::UpdateBody(float dt) {
             boost::shared_ptr<CharaColliAttack> attack(
                 CharaColliManagerSingleton::Instance()->GetAttack(m_colli).lock());
 
-            if (attack.get() != 0) {
+            if (attack) {
                 attack->m_damageEnabled = false;
                 attack->m_attackEnabled = true;
             }
@@ -164,7 +164,7 @@ void GiantLantern::UpdateBody(float dt) {
             boost::shared_ptr<Mission::Mission> mission =
                 MissionManager::Instance()->GetMission(Mission::Type::Dark).lock();
 
-            if (mission.get() != 0) {
+            if (mission) {
                 mission->AddCount(1, Mission::Counter::Success);
             }
         }
@@ -179,7 +179,7 @@ void GiantLantern::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdatePositions();
 
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         m_colli->DrawDebug();
     }
 }
@@ -194,12 +194,12 @@ void GiantLantern::UpdatePositions() {
     if (!m_effect.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());
 
-        if (effect.get() != 0) {
+        if (effect) {
             effect->SetBasePosition(m_charInfo->m_position);
         }
     }
 
-    if (m_missionTarget.get() != 0) {
+    if (m_missionTarget) {
         Vector3 above(0.0f, s_missionTargetHeight, 0.0f);
 
         const Vector3 &missionTargetPosition = above + m_charInfo->m_position;
@@ -211,7 +211,7 @@ void GiantLantern::OnDamage(AttackCallbackParam &param) {
     if (!m_data->m_flags.Test(GiantLanternSetState::FLAG_LIT) && IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack(param.m_attacker.lock());
 
-        if (attack.get() != 0 && (attack->m_kindFlags & ATTACK_KIND_FIRE) != 0) {
+        if (attack && (attack->m_kindFlags & ATTACK_KIND_FIRE) != 0) {
             m_flags.Set(FLAG_IGNITE_PENDING);
             param.m_result = ATTACK_RESULT_DAMAGED;
             return;

@@ -77,13 +77,13 @@ EggLastMechFeverRing::EggLastMechFeverRing(Task *parent, const FeverRingState &p
 }
 
 EggLastMechFeverRing::~EggLastMechFeverRing() {
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         CharaColliManagerSingleton::Instance()->Release(&m_colli);
     }
 }
 
 void EggLastMechFeverRing::Update(float dt) {
-    if (m_flags.Test(FLAG_COLLECTABLE) && m_colli.get() != 0) {
+    if (m_flags.Test(FLAG_COLLECTABLE) && m_colli != 0) {
         SonicteamUSA::System::Collision::CollisionResultList *hits = m_colli->GetHits();
 
         if (hits != 0 && hits->Size() > 0) {
@@ -144,7 +144,7 @@ void EggLastMechFeverRing::Update(float dt) {
 
     m_param.rotation.y += DegreesToRadians(dt * (g_ringTurnPerFrame * g_framesPerSecond));
 
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         m_colli->SetPosition(m_param.position);
     }
 }

@@ -135,7 +135,7 @@ void Bomb::Update(float dt) {
 void Bomb::CreateColli(const Vector3 *position, float damage, boost::weak_ptr<CharInfo> owner) {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         ReleaseColli();
     }
 
@@ -145,7 +145,7 @@ void Bomb::CreateColli(const Vector3 *position, float damage, boost::weak_ptr<Ch
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 
-    if (attack.get() != 0) {
+    if (attack) {
         attack->SetAttack(ATTACK_LEVEL_4, damage, ATTACK_KIND_EXPLOSION,
                           AttackCallback(boost::bind(&Bomb::OnHitBefore, this, _1)),
                           AttackCallback(boost::bind(&Bomb::OnHitAfter, this, _1)));
@@ -156,13 +156,13 @@ void Bomb::CreateColli(const Vector3 *position, float damage, boost::weak_ptr<Ch
 }
 
 void Bomb::ReleaseColli() {
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         m_colli.reset();
     }
 }
 
 void Bomb::UpdateColliSize() {
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         m_colli->SetSize(m_time * s_types[m_type].radius / s_types[m_type].duration, 0.0f, 0.0f,
                          -2);
     }
@@ -173,10 +173,10 @@ void Bomb::OnHitBefore(AttackCallbackParam &param) {
         boost::shared_ptr<CharaColliAttack> attack;
 
         attack = param.m_defender.lock();
-        if (attack.get() != 0 && !attack->m_owner.expired()) {
+        if (attack && !attack->m_owner.expired()) {
             boost::shared_ptr<CharInfo> owner(attack->m_owner.lock());
 
-            if (owner.get() != 0) {
+            if (owner) {
                 param.m_direction = owner->m_position - m_position;
                 param.m_speed = 100.0f;
 
@@ -206,7 +206,7 @@ void Bomb::OnHitAfter(AttackCallbackParam &param) {
     switch (param.m_result) {
     case ATTACK_RESULT_DAMAGED:
         attack = m_attack.lock();
-        if (attack.get() != 0) {
+        if (attack) {
             attack->AddHit(param.m_defender);
         }
         break;

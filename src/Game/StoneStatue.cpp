@@ -77,7 +77,7 @@ StoneStatue::StoneStatue(Task *parent, SetAdapter *owner)
 
         boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 
-        if (attack.get() != 0) {
+        if (attack) {
             attack->m_attackEnabled = false;
             attack->m_damageEnabled = true;
             attack->m_damageCallback =
@@ -131,7 +131,7 @@ void StoneStatue::UpdateBody(float dt) {
     UpdateModelMatrix();
     m_model->Update(dt);
 
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 }
@@ -164,7 +164,7 @@ void StoneStatue::ReadOwner(SetAdapter *owner) {
 }
 
 void StoneStatue::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -173,7 +173,7 @@ void StoneStatue::UpdateModelMatrix() {
         m_model->SetMatrix(&matrix);
     }
 
-    if (m_target.get() != 0) {
+    if (m_target) {
         m_target->SetPosition(m_charInfo->m_position);
     }
 }
@@ -182,7 +182,7 @@ bool StoneStatue::IsCharacterInRange() {
     boost::shared_ptr<CharInfo> character =
         PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock();
 
-    if (character.get() == 0) {
+    if (!character) {
         return false;
     }
 
@@ -209,7 +209,7 @@ void StoneStatue::TurnToCharacter(float dt) {
     boost::shared_ptr<CharInfo> character =
         PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock();
 
-    if (character.get() != 0) {
+    if (character) {
         Vector3 statuePosition = m_charInfo->m_position;
         Vector3 characterPosition = character->m_position;
         statuePosition.y = 0.0f;
@@ -249,7 +249,7 @@ void StoneStatue::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam
             {
                 boost::shared_ptr<CharInfo> attacker(GetAttacker(param));
 
-                if (attacker.get() != 0) {
+                if (attacker) {
                     AddScore(attacker, SCORE_CANYON_STONE_STATUE);
                 }
             }

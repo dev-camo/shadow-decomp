@@ -129,13 +129,13 @@ void SetEggBalloon::Initialize() {
 void SetEggBalloon::Finalize() {}
 
 void SetEggBalloon::Update(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_damageParticleCtrl.get() != 0) {
+    if (m_damageParticleCtrl) {
         m_damageParticleCtrl->Update(dt);
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 
@@ -162,14 +162,14 @@ void SetEggBalloon::Update(float dt) {
 
     switch (m_state) {
     case STATE_START:
-        if (m_model.get() != 0) {
+        if (m_model) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
             m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->PlayRefExternal(666);
         }
         m_state = STATE_STAGE0;
@@ -249,7 +249,7 @@ void SetEggBalloon::Update(float dt) {
 }
 
 void SetEggBalloon::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         m_charInfo->GetMatrix(&matrix);
@@ -262,7 +262,7 @@ void SetEggBalloon::UpdateModelMatrix() {
         RwFrameTransform(m_aimFrames[i], &m_aimMatrices[i], rwCOMBINEPOSTCONCAT);
     }
 
-    if (m_missionTarget.get() != 0) {
+    if (m_missionTarget) {
         Vector3 position(m_charInfo->m_position);
 
         position.y += -105.0f;
@@ -270,7 +270,7 @@ void SetEggBalloon::UpdateModelMatrix() {
     }
 
     for (int i = 0; i < 6; i++) {
-        if (m_targets[i].get() != 0) {
+        if (m_targets[i]) {
             RwMatrix *ltm = RwFrameGetLTM(m_aimFrames[i]);
             Vector3 position(ltm->pos.x, ltm->pos.y, ltm->pos.z);
 
@@ -287,20 +287,20 @@ void SetEggBalloon::UnkSlot7() {}
 
 void SetEggBalloon::Resume() {
     if (m_health < 100.0f) {
-        if (m_damageParticleCtrl.get() != 0) {
+        if (m_damageParticleCtrl) {
             m_damageParticleCtrl->PlayRefExternal(75);
         }
     } else if (m_health < 200.0f) {
-        if (m_damageParticleCtrl.get() != 0) {
+        if (m_damageParticleCtrl) {
             m_damageParticleCtrl->PlayRefExternal(50);
         }
     } else if (m_health < 300.0f) {
-        if (m_damageParticleCtrl.get() != 0) {
+        if (m_damageParticleCtrl) {
             m_damageParticleCtrl->PlayRefExternal(25);
         }
     }
 
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->PlayRefExternal(666);
     }
 }
@@ -357,7 +357,7 @@ void SetEggBalloon::SetStage(Stage stage) {
         FindMatrixFrames(1);
         UpdateModelMatrix();
 
-        if (m_model.get() != 0) {
+        if (m_model) {
             WeakGadgetParticleCtrl weakParticleCtrl;
 
             m_damageParticleCtrl = CreateGadgetParticleCtrl();
@@ -369,11 +369,11 @@ void SetEggBalloon::SetStage(Stage stage) {
             m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
 
-        if (m_damageParticleCtrl.get() != 0) {
+        if (m_damageParticleCtrl) {
             m_damageParticleCtrl->Play(25);
             m_damageParticleCtrl->PlayRefExternal(25);
         }
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->PlayRefExternal(666);
         }
         AudioManager::Instance()->Play(SE_Z5080_EBEXPLOSION, &m_charInfo->m_position, 0,
@@ -381,7 +381,7 @@ void SetEggBalloon::SetStage(Stage stage) {
         break;
 
     case STAGE_DAMAGE_50:
-        if (m_damageParticleCtrl.get() != 0) {
+        if (m_damageParticleCtrl) {
             m_damageParticleCtrl->Play(25);
             m_damageParticleCtrl->Play(50);
             m_damageParticleCtrl->PlayRefExternal(50);
@@ -391,7 +391,7 @@ void SetEggBalloon::SetStage(Stage stage) {
         break;
 
     case STAGE_DAMAGE_75:
-        if (m_damageParticleCtrl.get() != 0) {
+        if (m_damageParticleCtrl) {
             m_damageParticleCtrl->Play(25);
             m_damageParticleCtrl->Play(50);
             m_damageParticleCtrl->Play(75);
@@ -402,7 +402,7 @@ void SetEggBalloon::SetStage(Stage stage) {
         break;
 
     case STAGE_DESTROYED:
-        if (m_damageParticleCtrl.get() != 0) {
+        if (m_damageParticleCtrl) {
             m_damageParticleCtrl->Play(100);
         }
         AudioManager::Instance()->Play(SE_Z5080_EBEXPLOSION, &m_charInfo->m_position, 0,

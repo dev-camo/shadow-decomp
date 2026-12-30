@@ -83,7 +83,7 @@ boost::shared_ptr<Effect::PJS::Launcher> GetEffectLauncher(EffectLauncherIndex i
 }
 
 bool IsEffectLauncherLoaded(EffectLauncherIndex index) {
-    if (s_launchers[index].get() == 0) {
+    if (!s_launchers[index]) {
         return false;
     } else {
         return s_launchers[index]->IsLoaded();

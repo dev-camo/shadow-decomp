@@ -59,7 +59,7 @@ bool DriveVehicle::CanInitialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsDriveVehicle &vehicleArgs =
         static_cast<const InitializeArgsDriveVehicle &>(args);
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = vehicleArgs.m_vehicle.lock();
-    if (vehicle.get() != 0 && vehicle->GetDriver().expired()) {
+    if (vehicle && vehicle->GetDriver().expired()) {
         return true;
     }
     return false;
@@ -70,7 +70,7 @@ void DriveVehicle::Initialize(Type::Id, const InitializeArgs &args) {
         static_cast<const InitializeArgsDriveVehicle &>(args);
     m_flags.Clear();
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = vehicleArgs.m_vehicle.lock();
-    if (vehicle.get() == 0) {
+    if (!vehicle) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
         return;
     }
@@ -138,7 +138,7 @@ void DriveVehicle::Finalize(Type::Id) {
 
 void DriveVehicle::OnCommand(CharCommand *command) {
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
-    if (vehicle.get() == 0) {
+    if (!vehicle) {
         return;
     }
     switch (command->m_type) {
@@ -207,7 +207,7 @@ void DriveVehicle::UpdateSeat() {
 
 void DriveVehicle::GetSeatTransform(Vector3 *position, Angle3 *rotation) {
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
-    if (vehicle.get() != 0) {
+    if (vehicle) {
         vehicle->GetSeatTransform(position, rotation);
         Matrix34 mat(g_identityMatrix);
         mat.RotateY(rotation->y);
@@ -245,7 +245,7 @@ void DriveVehicle::GetSeatTransform(Vector3 *position, Angle3 *rotation) {
 
 void DriveVehicle::StartDriving() {
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
-    if (vehicle.get() != 0) {
+    if (vehicle) {
         vehicle->StartDriving(m_player->m_self);
         m_flags.Set(FLAG_DRIVING);
         if (vehicle->ProvidesDriverMotionFrame()) {
@@ -260,7 +260,7 @@ void DriveVehicle::StartDriving() {
 
 void DriveVehicle::LeaveVehicle() {
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
-    if (vehicle.get() != 0) {
+    if (vehicle) {
         vehicle->StopDriving();
         boost::weak_ptr<CharInfo> driver =
             m_player->m_options->GetOption(PlayerOptions::OPTION_INTERNAL);

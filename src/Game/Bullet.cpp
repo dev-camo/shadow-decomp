@@ -94,7 +94,7 @@ BulletParam::BulletParam(const boost::weak_ptr<CharInfo> &owner, Side::Id side,
                          const Vector3 &position, const Vector3 &direction)
     : m_owner(owner), m_target(), m_position(position), m_direction(direction), m_side(side) {
     boost::shared_ptr<CharInfo> locked = m_owner.lock();
-    if (locked.get() != 0) {
+    if (locked) {
         m_shooterVelocity = locked->m_velocity;
     } else {
         m_shooterVelocity.Clear();

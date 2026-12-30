@@ -54,7 +54,7 @@ LightColli::~LightColli() {
     if (!m_effect.expired()) {
         boost::shared_ptr<EffectElement> effect(m_effect.lock());
 
-        if (effect.get() != 0) {
+        if (effect) {
             effect->RequestStop();
         }
 
@@ -114,7 +114,7 @@ void LightColli::ResetFromOwner(SetAdapter *owner) {
 
     CopyFromOwner(owner);
 
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         if (shape != m_params.shape) {
             CreateCollision();
         }
@@ -124,7 +124,7 @@ void LightColli::ResetFromOwner(SetAdapter *owner) {
 }
 
 void LightColli::UpdateDebug(float) {
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->m_colli->SetDebugColor(s_debugColor);
         m_charCollision->DrawDebug();
     }
@@ -450,7 +450,7 @@ void LightColliMasterTask::Update(float) {
                 if (!source->m_effect.expired()) {
                     boost::shared_ptr<EffectElement> effect(source->m_effect.lock());
 
-                    if (effect.get() != 0) {
+                    if (effect) {
                         manager->m_effects[target] = effect;
                         /* The effect borrows the gadget's matrix: SetMatrixSource keeps only its
                          * address. The gadget's destructor calls RequestStop on m_effect, which
@@ -462,7 +462,7 @@ void LightColliMasterTask::Update(float) {
         } else if (!manager->m_effects[target].expired()) {
             boost::shared_ptr<EffectElement> effect(manager->m_effects[target].lock());
 
-            if (effect.get() != 0) {
+            if (effect) {
                 effect->RequestStop();
             }
 

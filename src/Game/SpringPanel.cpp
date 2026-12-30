@@ -60,7 +60,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     boost::shared_ptr<GadgetCharInfo> panelInfo = context->m_charInfo.lock();
 
-    if (panelInfo.get() == 0) {
+    if (!panelInfo) {
         return;
     }
 
@@ -216,7 +216,7 @@ void SpringPanel::UpdateModelMatrix() {
 
         m_position = matrix * top;
 
-        if (m_target.get() != 0) {
+        if (m_target) {
             m_target->SetPosition(m_position);
         }
     }

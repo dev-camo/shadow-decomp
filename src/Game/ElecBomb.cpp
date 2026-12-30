@@ -104,7 +104,7 @@ void ElecBomb::UpdateBody(float dt) {
             boost::shared_ptr<Mission::Mission> mission =
                 MissionManager::Instance()->GetMission(Mission::Type::Dark).lock();
 
-            if (mission.get() != 0) {
+            if (mission) {
                 mission->AddCount(1, Mission::Counter::Success);
             }
         }
@@ -145,7 +145,7 @@ bool ElecBomb::IsCharacterNear() {
     boost::shared_ptr<CharInfo> character;
 
     character = PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock();
-    if (character.get() != 0) {
+    if (character) {
         const Vector3 &difference = m_charInfo->m_position - character->m_position;
         if (difference.LengthSquared() <= 22500.0f) {
             AddScore(character, SCORE_ELEC_BOMB);
@@ -171,7 +171,7 @@ void ElecBomb::UpdateModelMatrix() {
         m_model->SetMatrix(&matrix);
     }
 
-    if (m_missionTarget.get() != 0) {
+    if (m_missionTarget) {
         Vector3 above(0.0f, 170.0f, 0.0f);
 
         const Vector3 &position = above + m_charInfo->m_position;

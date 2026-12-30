@@ -74,7 +74,7 @@ GoalRing::~GoalRing() {
     if (!m_colorEffect.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_colorEffect.lock());
 
-        if (effect.get() != 0) {
+        if (effect) {
             effect->Deactivate();
         }
 
@@ -84,7 +84,7 @@ GoalRing::~GoalRing() {
     if (!m_effect.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());
 
-        if (effect.get() != 0) {
+        if (effect) {
             effect->Deactivate();
         }
 
@@ -93,7 +93,7 @@ GoalRing::~GoalRing() {
 }
 
 void GoalRing::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -104,7 +104,7 @@ void GoalRing::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdatePositions();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
         m_model->DrawDebug();
 
@@ -122,7 +122,7 @@ void GoalRing::CopyFromOwner(SetAdapter *owner) {
 }
 
 void GoalRing::UpdatePositions() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -133,7 +133,7 @@ void GoalRing::UpdatePositions() {
     if (!m_colorEffect.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_colorEffect.lock());
 
-        if (effect.get() != 0) {
+        if (effect) {
             effect->SetBasePosition(m_charInfo->m_position);
         }
     }
@@ -141,7 +141,7 @@ void GoalRing::UpdatePositions() {
     if (!m_effect.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());
 
-        if (effect.get() != 0) {
+        if (effect) {
             effect->SetBasePosition(m_charInfo->m_position);
         }
     }
@@ -157,7 +157,7 @@ void GoalRing::OnCollision(ColliDetectArgs &args) {
     ForEachPlayerHit(args, CompleteMission, &touched);
 
     if (touched) {
-        if (m_model.get() != 0) {
+        if (m_model) {
             m_model->DisableCollisionCallbacks();
         }
 
@@ -170,11 +170,11 @@ void GoalRing::OnCollision(ColliDetectArgs &args) {
 }
 
 void GoalRing::SetColorEffect(int color) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         if (!m_colorEffect.expired()) {
             boost::shared_ptr<Effect::System::EffectElement> effect(m_colorEffect.lock());
 
-            if (effect.get() != 0) {
+            if (effect) {
                 effect->Deactivate();
             }
         }
