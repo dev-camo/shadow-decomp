@@ -22,7 +22,6 @@ class EffectLocus : public EffectElement {
 
     void EmitUnits(float deltaTime);
     void ParseCommands();
-    inline void ExpireUnits(float deltaTime);
 
     /* 0xFC */ EffectLocusExecUnit *m_head;
     /* 0x100 */ EffectLocusExecUnit *m_tail;
@@ -31,11 +30,13 @@ class EffectLocus : public EffectElement {
     /* Signed: EffectLocusRW3::BuildVertices tests (m_definitionFlags & EFFECT_DEF_LINK_TRANSFORM)
      * with cmpwi (USA (GUPE8P) 0x80439EE8). */
     /* 0x10C */ int m_definitionFlags;
-    /* 0x110 */ int m_capacity;
-    /* 0x114 */ int m_unitCount;
-    /* 0x118 */ int m_addedCount;
-    /* 0x11C */ int m_removedCount;
-    /* 0x120 */ int m_pointCount;
+    /* s32 (not int): EffectLocusRW3::BuildVertices keeps row - 1 and pointIndex + 1 in separate
+     * registers through the int-to-long conversions that s32 members bring in. */
+    /* 0x110 */ s32 m_capacity;
+    /* 0x114 */ s32 m_unitCount;
+    /* 0x118 */ s32 m_addedCount;
+    /* 0x11C */ s32 m_removedCount;
+    /* 0x120 */ s32 m_pointCount;
     /* 0x124 */ float m_interval;
     /* 0x128 */ float m_accumulatedTime;
     /* 0x12C */ int m_color[3];
@@ -51,7 +52,11 @@ class EffectLocus : public EffectElement {
     /* 0x16C */ EffectPool *m_nodePool;
 
   private:
-    inline void UpdateCommands(float deltaTime);
+    /* Member functions in the North American Xbox release (0x38CE80, 0x38E3E0, 0x38E550);
+     * names inferred. */
+    void UpdateCommands(float deltaTime);
+    void DrainUnits(float deltaTime);
+    void ExpireUnits(float deltaTime);
 };
 CHECK_SIZEOF(EffectLocus, 0x170);
 
