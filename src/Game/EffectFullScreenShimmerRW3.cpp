@@ -7,6 +7,7 @@
 #include "Game/EffectSystemRW3.h"
 #include "Game/EffectFileData.h"
 #include "Game/SharedConstants.h"
+#include <cstdint>
 
 namespace Effect {
 namespace RW3 {
@@ -390,26 +391,36 @@ void FullScreenShimmer::Draw() {
     RwGameCubeCameraTextureFlush(m_raster->parent, FALSE);
     if (RwCameraBeginUpdate(camera)) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_raster->parent);
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
-        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERNEAREST);
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDSRCALPHA)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDINVSRCALPHA)));
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(TRUE)));
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,
+                         reinterpret_cast<void *>(std::uintptr_t(rwFILTERNEAREST)));
+        RwRenderStateSet(rwRENDERSTATECULLMODE,
+                         reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLNONE)));
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_dynamicVertices, m_vertexCount);
         RwCameraEndUpdate(camera);
     }
     if (RwCameraBeginUpdate(camera)) {
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)srcBlend);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)dstBlend);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)vertexAlpha);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)zTest);
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)zWrite);
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)fog);
-        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)filter);
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)cullMode);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, reinterpret_cast<void *>(std::uintptr_t(srcBlend)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(dstBlend)));
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(vertexAlpha)));
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, reinterpret_cast<void *>(std::uintptr_t(zTest)));
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(zWrite)));
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, reinterpret_cast<void *>(std::uintptr_t(fog)));
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,
+                         reinterpret_cast<void *>(std::uintptr_t(filter)));
+        RwRenderStateSet(rwRENDERSTATECULLMODE, reinterpret_cast<void *>(std::uintptr_t(cullMode)));
         RwCameraEndUpdate(camera);
     }
 }
@@ -823,13 +834,18 @@ void EffectShimmerRW3::Render() {
     RwGameCubeCameraTextureFlush(raster->parent, FALSE);
     if (RwCameraBeginUpdate(camera) != 0) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster->parent);
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
-        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERNEAREST);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDSRCALPHA)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDINVSRCALPHA)));
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(TRUE)));
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, reinterpret_cast<void *>(std::uintptr_t(TRUE)));
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,
+                         reinterpret_cast<void *>(std::uintptr_t(rwFILTERNEAREST)));
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, m_vertexCount);
         RwCameraEndUpdate(camera);
     }

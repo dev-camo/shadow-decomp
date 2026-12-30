@@ -11,6 +11,7 @@
 /* Matching workaround: <cmath> is included as in EffectRayRW3.cpp. The constructor of
  * EffectParticle3DRW3 addresses each of its .rodata constants separately. */
 #include <cmath>
+#include <cstdint>
 
 namespace Effect {
 namespace RW3 {
@@ -216,12 +217,14 @@ void EffectParticleRW3::Render() {
             RwBool fog;
             RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fog);
             if ((m_definitionFlags & System::EFFECT_DEF_DISABLE_FOG) != 0) {
-                RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+                RwRenderStateSet(rwRENDERSTATEFOGENABLE,
+                                 reinterpret_cast<void *>(std::uintptr_t(FALSE)));
             } else {
-                RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
+                RwRenderStateSet(rwRENDERSTATEFOGENABLE,
+                                 reinterpret_cast<void *>(std::uintptr_t(TRUE)));
             }
             m_atomic->renderCallBack(m_atomic);
-            RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)fog);
+            RwRenderStateSet(rwRENDERSTATEFOGENABLE, reinterpret_cast<void *>(std::uintptr_t(fog)));
         }
     }
 }
@@ -389,13 +392,18 @@ void EffectParticle3DRW3::Render() {
         RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fog);
         RwRenderStateGet(rwRENDERSTATETEXTURERASTER, &raster);
         RwRenderStateGet(rwRENDERSTATETEXTUREFILTER, &filter);
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
-        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+        RwRenderStateSet(rwRENDERSTATECULLMODE,
+                         reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLNONE)));
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,
+                         reinterpret_cast<void *>(std::uintptr_t(rwFILTERLINEAR)));
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(TRUE)));
         if ((m_definitionFlags & System::EFFECT_DEF_DISABLE_FOG) != 0) {
-            RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+            RwRenderStateSet(rwRENDERSTATEFOGENABLE,
+                             reinterpret_cast<void *>(std::uintptr_t(FALSE)));
         } else {
-            RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
+            RwRenderStateSet(rwRENDERSTATEFOGENABLE,
+                             reinterpret_cast<void *>(std::uintptr_t(TRUE)));
         }
         if (m_texture != 0) {
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_texture->raster);
@@ -414,11 +422,13 @@ void EffectParticle3DRW3::Render() {
             particle = particle->m_next;
         }
         RwIm3DEnd();
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)fog);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)vertexAlpha);
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)cullMode);
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, reinterpret_cast<void *>(std::uintptr_t(fog)));
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(vertexAlpha)));
+        RwRenderStateSet(rwRENDERSTATECULLMODE, reinterpret_cast<void *>(std::uintptr_t(cullMode)));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
-        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)filter);
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,
+                         reinterpret_cast<void *>(std::uintptr_t(filter)));
     }
 }
 

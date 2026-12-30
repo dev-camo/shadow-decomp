@@ -4,6 +4,7 @@
 #include "Game/EffectVolumeShadowRW3.h"
 #include "Game/EffectSystemRW3.h"
 #include <dolphin/gx/GXPixel.h>
+#include <cstdint>
 
 namespace Effect {
 namespace RW3 {
@@ -83,14 +84,21 @@ void VolumeShadow::BeginFrontFacePass() {
     RwRGBA clearColor = {0, 0, 0, 0};
     RwCameraClear(m_camera, &clearColor, rwCAMERACLEARIMAGE);
     if (RwCameraBeginUpdate(m_camera) != 0) {
-        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERNEAREST);
-        RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEFLAT);
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,
+                         reinterpret_cast<void *>(std::uintptr_t(rwFILTERNEAREST)));
+        RwRenderStateSet(rwRENDERSTATESHADEMODE,
+                         reinterpret_cast<void *>(std::uintptr_t(rwSHADEMODEFLAT)));
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+        RwRenderStateSet(rwRENDERSTATECULLMODE,
+                         reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLBACK)));
+        RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
         RwCameraEndUpdate(m_camera);
     }
 }
@@ -106,10 +114,13 @@ void VolumeShadow::BeginBackFacePass() {
         return;
     }
     if (RwCameraBeginUpdate(m_camera) != 0) {
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLFRONT);
+        RwRenderStateSet(rwRENDERSTATECULLMODE,
+                         reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLFRONT)));
         if (m_debug) {
-            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDZERO);
-            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+            RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                             reinterpret_cast<void *>(std::uintptr_t(rwBLENDZERO)));
+            RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                             reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
         } else {
             GXSetBlendMode(GX_BM_SUBTRACT, GX_BL_ONE, GX_BL_ONE, GX_LO_SET);
         }
@@ -135,10 +146,13 @@ void VolumeShadow::EndPass(bool add, int overlapMax, const RwRGBA &color) {
     }
     RwGameCubeCameraTextureFlush(m_shadowRaster, FALSE);
     if (RwCameraBeginUpdate(m_camera) != 0) {
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+        RwRenderStateSet(rwRENDERSTATECULLMODE,
+                         reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLNONE)));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_shadowRaster->parent);
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
         if (!m_debug) {
             for (int i = overlapMax; i != 0; i /= 2) {
                 RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, 4);
@@ -148,8 +162,10 @@ void VolumeShadow::EndPass(bool add, int overlapMax, const RwRGBA &color) {
     }
     RwGameCubeCameraTextureFlush(m_shadowRaster, FALSE);
     if (RwCameraBeginUpdate(m_camera) != 0) {
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDZERO)));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_sceneRaster->parent);
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, 4);
         RwCameraEndUpdate(m_camera);
@@ -164,22 +180,32 @@ void VolumeShadow::EndPass(bool add, int overlapMax, const RwRGBA &color) {
     if (RwCameraBeginUpdate(m_camera) != 0) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_shadowRaster->parent);
         if (add || m_debug) {
-            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+            RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                             reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
+            RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                             reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
         } else {
             GXSetBlendMode(GX_BM_SUBTRACT, GX_BL_ONE, GX_BL_ONE, GX_LO_SET);
         }
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, 4);
         // A failed begin-update leaves the earlier state changes unrestored in the original.
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)m_srcBlend);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)m_dstBlend);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)m_vertexAlpha);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)m_zTest);
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)m_zWrite);
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)m_fog);
-        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)m_filter);
-        RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)m_shadeMode);
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)m_cullMode);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(m_srcBlend)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(m_dstBlend)));
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(m_vertexAlpha)));
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(m_zTest)));
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(m_zWrite)));
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, reinterpret_cast<void *>(std::uintptr_t(m_fog)));
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,
+                         reinterpret_cast<void *>(std::uintptr_t(m_filter)));
+        RwRenderStateSet(rwRENDERSTATESHADEMODE,
+                         reinterpret_cast<void *>(std::uintptr_t(m_shadeMode)));
+        RwRenderStateSet(rwRENDERSTATECULLMODE,
+                         reinterpret_cast<void *>(std::uintptr_t(m_cullMode)));
         RwCameraEndUpdate(m_camera);
     }
 }

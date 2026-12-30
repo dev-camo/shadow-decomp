@@ -3,6 +3,7 @@
 #include <cmath>
 #include "Game/EffectScreenColorRW3.h"
 #include "Game/EffectSystemRW3.h"
+#include <cstdint>
 
 namespace Effect {
 namespace RW3 {
@@ -159,11 +160,16 @@ void ScreenColor::Draw() {
                                               m_parameters.m_vertexColor.blue != 0xFF ||
                                               m_parameters.m_bgColor.alpha != 0)) {
                     if (RwCameraBeginUpdate(camera)) {
-                        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-                        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-                        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-                        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
-                        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERNEAREST);
+                        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                                         reinterpret_cast<void *>(std::uintptr_t(TRUE)));
+                        RwRenderStateSet(rwRENDERSTATEZTESTENABLE,
+                                         reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+                        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
+                                         reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+                        RwRenderStateSet(rwRENDERSTATEFOGENABLE,
+                                         reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+                        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,
+                                         reinterpret_cast<void *>(std::uintptr_t(rwFILTERNEAREST)));
                         RwCameraEndUpdate(camera);
                     }
                     if (m_parameters.m_vertexColor.red != 0xFF ||
@@ -188,13 +194,21 @@ void ScreenColor::Draw() {
                         m_vertices[3].a = m_parameters.m_vertexColor.alpha;
                         if (RwCameraBeginUpdate(camera)) {
                             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_raster->parent);
-                            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-                            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
-                            RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-                            RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-                            RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-                            RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
-                            RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERNEAREST);
+                            RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                                             reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
+                            RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                                             reinterpret_cast<void *>(std::uintptr_t(rwBLENDZERO)));
+                            RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                                             reinterpret_cast<void *>(std::uintptr_t(TRUE)));
+                            RwRenderStateSet(rwRENDERSTATEZTESTENABLE,
+                                             reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+                            RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
+                                             reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+                            RwRenderStateSet(rwRENDERSTATEFOGENABLE,
+                                             reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+                            RwRenderStateSet(
+                                rwRENDERSTATETEXTUREFILTER,
+                                reinterpret_cast<void *>(std::uintptr_t(rwFILTERNEAREST)));
                             RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, 4);
                             RwCameraEndUpdate(camera);
                         }
@@ -218,8 +232,12 @@ void ScreenColor::Draw() {
                         m_vertices[3].a = m_parameters.m_bgColor.alpha;
                         if (RwCameraBeginUpdate(camera)) {
                             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-                            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-                            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+                            RwRenderStateSet(
+                                rwRENDERSTATESRCBLEND,
+                                reinterpret_cast<void *>(std::uintptr_t(rwBLENDSRCALPHA)));
+                            RwRenderStateSet(
+                                rwRENDERSTATEDESTBLEND,
+                                reinterpret_cast<void *>(std::uintptr_t(rwBLENDINVSRCALPHA)));
                             RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, 4);
                             RwCameraEndUpdate(camera);
                         }
@@ -244,25 +262,40 @@ void ScreenColor::Draw() {
                     m_vertices[3].a = 0xFF;
                     if (RwCameraBeginUpdate(camera)) {
                         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-                        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDINVDESTCOLOR);
-                        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
-                        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-                        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-                        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-                        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
-                        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERNEAREST);
+                        RwRenderStateSet(
+                            rwRENDERSTATESRCBLEND,
+                            reinterpret_cast<void *>(std::uintptr_t(rwBLENDINVDESTCOLOR)));
+                        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDZERO)));
+                        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                                         reinterpret_cast<void *>(std::uintptr_t(TRUE)));
+                        RwRenderStateSet(rwRENDERSTATEZTESTENABLE,
+                                         reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+                        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
+                                         reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+                        RwRenderStateSet(rwRENDERSTATEFOGENABLE,
+                                         reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+                        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,
+                                         reinterpret_cast<void *>(std::uintptr_t(rwFILTERNEAREST)));
                         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, 4);
                         RwCameraEndUpdate(camera);
                     }
                 }
                 if (RwCameraBeginUpdate(camera)) {
-                    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)srcBlend);
-                    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)dstBlend);
-                    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)vertexAlpha);
-                    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)zTest);
-                    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)zWrite);
-                    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)fog);
-                    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)filter);
+                    RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                                     reinterpret_cast<void *>(std::uintptr_t(srcBlend)));
+                    RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                                     reinterpret_cast<void *>(std::uintptr_t(dstBlend)));
+                    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                                     reinterpret_cast<void *>(std::uintptr_t(vertexAlpha)));
+                    RwRenderStateSet(rwRENDERSTATEZTESTENABLE,
+                                     reinterpret_cast<void *>(std::uintptr_t(zTest)));
+                    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
+                                     reinterpret_cast<void *>(std::uintptr_t(zWrite)));
+                    RwRenderStateSet(rwRENDERSTATEFOGENABLE,
+                                     reinterpret_cast<void *>(std::uintptr_t(fog)));
+                    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,
+                                     reinterpret_cast<void *>(std::uintptr_t(filter)));
                     RwCameraEndUpdate(camera);
                 }
             }
