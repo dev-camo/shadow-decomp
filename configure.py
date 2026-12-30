@@ -2041,10 +2041,8 @@ config.libs = [
             # -use_lmw_stmw on, -str reuse,readonly, -inline auto,level=1), taken as the
             # library's own build settings rather than per-unit workarounds. The files with
             # cflags_library, the resource groups and the quaternions also defer inlining.
-            # Game/fn_804110EC.c omits the set: its object is identical with or without it.
             Object(Matching, "Game/Bone.cpp", cflags=cflags_library),
-            # Replaceable memory functions of the library code at 0x80410630-0x8042166C.
-            Object(Matching, "Game/fn_804110EC.c", extra_cflags=["-Cpp_exceptions on"]),
+            Object(Matching, "Game/MotionMemory.cpp", cflags=cflags_library),
             # Transform helpers over the current matrix stack.
             Object(Matching, "Game/fn_8041116C.cpp", cflags=cflags_library_guarded),
             # Numbered resources. The block iterator uses a C++ local-static guard.

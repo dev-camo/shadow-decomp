@@ -7,6 +7,7 @@ extern "C" {
 
 void free(void *ptr);
 void *malloc(unsigned long size);
+void *calloc(unsigned long count, unsigned long size);
 
 #ifdef __cplusplus
 }

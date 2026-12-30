@@ -5,7 +5,7 @@
 #include <dolphin/os/OSCache.h>
 
 #include "Game/MotionAram.h"
-#include "Game/fn_804110EC_allocator_hooks.h"
+#include "Game/MotionMemory.h"
 #include "layout_check.h"
 
 #define ARAM_AREA_SIZE 0x600000

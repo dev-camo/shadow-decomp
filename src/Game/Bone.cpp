@@ -4,7 +4,7 @@
 
 #include "Game/Bone.h"
 #include "Game/MotionByteOrder.h"
-#include "Game/fn_804110EC_allocator_hooks.h"
+#include "Game/MotionMemory.h"
 #include "Game/StrIDTable.h"
 
 /* The loaded packs form a list. */

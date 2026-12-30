@@ -3,7 +3,7 @@
 #include "Game/MotionSystem.h"
 
 #include "Game/Bone.h"
-#include "Game/fn_804110EC_allocator_hooks.h"
+#include "Game/MotionMemory.h"
 #include "Game/fn_8041116C_matrix_stack.h"
 #include "Game/MotionByteOrder.h"
 #include "Game/MotionLib.h"

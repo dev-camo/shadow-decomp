@@ -8765,7 +8765,7 @@ Game/Bone.cpp:
 	.sbss       start:0x805F1388 end:0x805F1398
 	.sdata2     start:0x805FADA8 end:0x805FADB8
 
-Game/fn_804110EC.c:
+Game/MotionMemory.cpp:
 	extab       start:0x80005C4C end:0x80005C5C
 	extabindex  start:0x80007C28 end:0x80007C40
 	.text       start:0x804110EC end:0x8041116C

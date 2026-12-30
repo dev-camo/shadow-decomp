@@ -1,7 +1,7 @@
 /* The tables of strings with ids (the original file name is unknown; the names are inferred). */
 #include <cstring>
 
-#include "Game/fn_804110EC_allocator_hooks.h"
+#include "Game/MotionMemory.h"
 #include "Game/StrIDTable.h"
 #include "layout_check.h"
 
