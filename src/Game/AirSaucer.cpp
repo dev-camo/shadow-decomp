@@ -19,6 +19,7 @@
 #include "Game/CharCommonCommand.h"
 #include "Game/PlayerCommand.h"
 #include "Game/VehicleFile.h"
+#include "Game/VehicleMotionId.h"
 #include "Game/VibrationRequest.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
@@ -51,11 +52,11 @@ static const float lbl_805EF7A4 = MetersToUnits(0.725f);
 static const float s_saucerRideHeight = MetersToUnits(0.7f);
 static const float s_grindAttachDistance = MetersToUnits(0.8f);
 
-/* In vehicleResource.one, AIRSAUCER.BON names 9000 airsaucer and 9001 saucerbody.
- * The body plays airsaucer_fly, the first motion in AIRSAUCER.MTP. SAUCERLIGHT.DFF
- * attaches its node 9003 to the body. The effect task follows node 9000. */
+/* In vehicleResource.one, AIRSAUCER.BON names 9000 airsaucer and 9001 saucerbody. The body plays
+ * AIRSAUCER_FLY. SAUCERLIGHT.DFF attaches its node 9003 to the body. The effect task follows node
+ * 9000. */
 static const WeaponModelMotionDesc s_saucerMotions[1] = {
-    {VehicleFile::AIRSAUCER_MTP, 0, 0},
+    {VehicleFile::AIRSAUCER_MTP, AIRSAUCER_FLY, 0},
 };
 static const WeaponModelPartDesc s_saucerParts[2] = {
     {-1, -1, VehicleFile::AIRSAUCER_DFF, VehicleFile::AIRSAUCER_BON, s_saucerMotions, 1},

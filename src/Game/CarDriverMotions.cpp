@@ -7,6 +7,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/VehicleFile.h"
+#include "Game/VehicleMotionId.h"
 
 namespace Vehicle {
 
@@ -32,10 +33,42 @@ void CarDriverMotions::ClearRequest() {
 const ExternalMotion *CarDriverMotions::Get(CarType type, CarDriverMotion motion) {
     /* The numbers of the motions within the files. */
     static const ExternalMotion s_motionTable[4][CAR_DRIVER_MOTION_COUNT] = {
-        {{14, 0, 7}, {15, 1, 8}, {16, 2, 9}, {17, 3, 10}, {18, 4, 11}, {19, 5, 12}},
-        {{14, 0, 7}, {15, 1, 8}, {16, 2, 9}, {17, 3, 10}, {18, 4, 11}, {19, 5, 12}},
-        {{14, 0, 7}, {15, 1, 8}, {16, 2, 9}, {17, 3, 10}, {18, 4, 11}, {19, 5, 12}},
-        {{26, 3, 14}, {28, 4, 16}, {31, 7, 19}, {32, 8, 20}, {33, 9, 21}, {34, 10, 22}},
+        /* CAR_TYPE_JEEP */
+        {
+            {SH_DRIVE_CRUZ, LTE_DRIVE_CRUZ, RTE_DRIVE_CRUZ},
+            {SH_DRIVE_CRUZ_B, LTE_DRIVE_CRUZ_B, RTE_DRIVE_CRUZ_B},
+            {SH_DRIVE_CRUZ_L, LTE_DRIVE_CRUZ_L, RTE_DRIVE_CRUZ_L},
+            {SH_DRIVE_CRUZ_R, LTE_DRIVE_CRUZ_R, RTE_DRIVE_CRUZ_R},
+            {SH_DRIVE_DAM, LTE_DRIVE_DAM, RTE_DRIVE_DAM},
+            {SH_DRIVE_IDLE, LTE_DRIVE_IDLE, RTE_DRIVE_IDLE},
+        },
+        /* CAR_TYPE_OPEN */
+        {
+            {SH_DRIVE_CRUZ, LTE_DRIVE_CRUZ, RTE_DRIVE_CRUZ},
+            {SH_DRIVE_CRUZ_B, LTE_DRIVE_CRUZ_B, RTE_DRIVE_CRUZ_B},
+            {SH_DRIVE_CRUZ_L, LTE_DRIVE_CRUZ_L, RTE_DRIVE_CRUZ_L},
+            {SH_DRIVE_CRUZ_R, LTE_DRIVE_CRUZ_R, RTE_DRIVE_CRUZ_R},
+            {SH_DRIVE_DAM, LTE_DRIVE_DAM, RTE_DRIVE_DAM},
+            {SH_DRIVE_IDLE, LTE_DRIVE_IDLE, RTE_DRIVE_IDLE},
+        },
+        /* CAR_TYPE_GUN */
+        {
+            {SH_DRIVE_CRUZ, LTE_DRIVE_CRUZ, RTE_DRIVE_CRUZ},
+            {SH_DRIVE_CRUZ_B, LTE_DRIVE_CRUZ_B, RTE_DRIVE_CRUZ_B},
+            {SH_DRIVE_CRUZ_L, LTE_DRIVE_CRUZ_L, RTE_DRIVE_CRUZ_L},
+            {SH_DRIVE_CRUZ_R, LTE_DRIVE_CRUZ_R, RTE_DRIVE_CRUZ_R},
+            {SH_DRIVE_DAM, LTE_DRIVE_DAM, RTE_DRIVE_DAM},
+            {SH_DRIVE_IDLE, LTE_DRIVE_IDLE, RTE_DRIVE_IDLE},
+        },
+        /* CAR_TYPE_BIKE */
+        {
+            {SH_RIDE, LTE_RIDE, RTE_RIDE},
+            {SH_RIDE_BACK, LTE_RIDE_BACK, RTE_RIDE_BACK},
+            {SH_RIDE_CRUZ_L, LTE_RIDE_CRUZ_L, RTE_RIDE_CRUZ_L},
+            {SH_RIDE_CRUZ_R, LTE_RIDE_CRUZ_R, RTE_RIDE_CRUZ_R},
+            {SH_RIDE_DAM, LTE_RIDE_DAM, RTE_RIDE_DAM},
+            {SH_RIDE_IDLE, LTE_RIDE_IDLE, RTE_RIDE_IDLE},
+        },
     };
     static ExternalMotion s_motions;
 

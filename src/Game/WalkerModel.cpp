@@ -15,35 +15,63 @@
 #include "Game/ResourceKey.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
+#include "Game/VehicleMotionId.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The motion commands that both descriptors share, one entry per motion (table names inferred). */
-static const ExternalMotion s_motionCommands[16] = {
-    {0x99, 0x7B, 0x8A}, {0xA0, 0x82, 0x91}, {0x9E, 0x80, 0x8F}, {0x9F, 0x81, 0x90},
-    {0x95, 0x77, 0x86}, {0x96, 0x78, 0x87}, {0x97, 0x79, 0x88}, {0x98, 0x7A, 0x89},
-    {0x92, 0x74, 0x83}, {0x93, 0x75, 0x84}, {0x94, 0x76, 0x85}, {0x9A, 0x7C, 0x8B},
-    {0x9B, 0x7D, 0x8C}, {0x9C, 0x7E, 0x8D}, {0x9D, 0x7F, 0x8E}, {0x99, 0x7B, 0x8A},
+using Vehicle::WalkerModel;
+
+/* The driver's motions for each WalkerModel::Motion, which both descriptors share (table names
+ * inferred). */
+static const ExternalMotion s_motionCommands[WalkerModel::MOTION_COUNT] = {
+    {SH_JV_IDLE, LTE_JV_IDLE, RTE_JV_IDLE},
+    {SH_JV_WALK, LTE_JV_WALK, RTE_JV_WALK},
+    {SH_JV_MID_RUN, LTE_JV_MID_RUN, RTE_JV_MID_RUN},
+    {SH_JV_TOP_RUN, LTE_JV_TOP_RUN, RTE_JV_TOP_RUN},
+    {SH_JV_DAM, LTE_JV_DAM, RTE_JV_DAM},
+    {SH_JV_DAM_AIR_A, LTE_JV_DAM_AIR_A, RTE_JV_DAM_AIR_A},
+    {SH_JV_DAM_AIR_B, LTE_JV_DAM_AIR_B, RTE_JV_DAM_AIR_B},
+    {SH_JV_DAM_AIR_C, LTE_JV_DAM_AIR_C, RTE_JV_DAM_AIR_C},
+    {SH_JV_BREAK_A, LTE_JV_BREAK_A, RTE_JV_BREAK_A},
+    {SH_JV_BREAK_B, LTE_JV_BREAK_B, RTE_JV_BREAK_B},
+    {SH_JV_BREAK_C, LTE_JV_BREAK_C, RTE_JV_BREAK_C},
+    {SH_JV_JUMP_A, LTE_JV_JUMP_A, RTE_JV_JUMP_A},
+    {SH_JV_JUMP_B, LTE_JV_JUMP_B, RTE_JV_JUMP_B},
+    {SH_JV_JUMP_C, LTE_JV_JUMP_C, RTE_JV_JUMP_C},
+    {SH_JV_JUMP_D, LTE_JV_JUMP_D, RTE_JV_JUMP_D},
+    /* MOTION_HOVER: the driver has no motions of their own for it. */
+    {SH_JV_IDLE, LTE_JV_IDLE, RTE_JV_IDLE},
 };
 
-/* The motions of the body clump, which both descriptors share. */
-static const VehicleModelMotionDesc s_bodyMotions[16] = {
-    {VehicleFile::GUN_JUMP_MTP, 0x8, 0},   {VehicleFile::GUN_JUMP_MTP, 0xF, 1},
-    {VehicleFile::GUN_JUMP_MTP, 0xD, 2},   {VehicleFile::GUN_JUMP_MTP, 0xE, 3},
-    {VehicleFile::GUN_JUMP_MTP, 0x3, 0},   {VehicleFile::GUN_JUMP_MTP, 0x4, 6},
-    {VehicleFile::GUN_JUMP_MTP, 0x5, 6},   {VehicleFile::GUN_JUMP_MTP, 0x6, 0},
-    {VehicleFile::GUN_JUMP_MTP, 0x0, 9},   {VehicleFile::GUN_JUMP_MTP, 0x1, 9},
-    {VehicleFile::GUN_JUMP_MTP, 0x2, 0},   {VehicleFile::GUN_JUMP_MTP, 0x9, 0xC},
-    {VehicleFile::GUN_JUMP_MTP, 0xA, 0xC}, {VehicleFile::GUN_JUMP_MTP, 0xB, 0xD},
-    {VehicleFile::GUN_JUMP_MTP, 0xC, 0},   {VehicleFile::GUN_JUMP_MTP, 0x7, 0xF},
+/* The motions of the body clump by WalkerModel::Motion, which both descriptors share. The last
+ * number is the motion that follows. */
+static const VehicleModelMotionDesc s_bodyMotions[WalkerModel::MOTION_COUNT] = {
+    {VehicleFile::GUN_JUMP_MTP, JV_IDLE - VEHICLE_MOTION_BASE, WalkerModel::MOTION_IDLE},
+    {VehicleFile::GUN_JUMP_MTP, JV_WALK - VEHICLE_MOTION_BASE, WalkerModel::MOTION_WALK},
+    {VehicleFile::GUN_JUMP_MTP, JV_MID_RUN - VEHICLE_MOTION_BASE, WalkerModel::MOTION_MID_RUN},
+    {VehicleFile::GUN_JUMP_MTP, JV_TOP_RUN - VEHICLE_MOTION_BASE, WalkerModel::MOTION_TOP_RUN},
+    {VehicleFile::GUN_JUMP_MTP, JV_DAM - VEHICLE_MOTION_BASE, WalkerModel::MOTION_IDLE},
+    {VehicleFile::GUN_JUMP_MTP, JV_DAM_AIR_A - VEHICLE_MOTION_BASE,
+     WalkerModel::MOTION_DAMAGE_AIR_B},
+    {VehicleFile::GUN_JUMP_MTP, JV_DAM_AIR_B - VEHICLE_MOTION_BASE,
+     WalkerModel::MOTION_DAMAGE_AIR_B},
+    {VehicleFile::GUN_JUMP_MTP, JV_DAM_AIR_C - VEHICLE_MOTION_BASE, WalkerModel::MOTION_IDLE},
+    {VehicleFile::GUN_JUMP_MTP, JV_BREAK_A - VEHICLE_MOTION_BASE, WalkerModel::MOTION_BREAK_B},
+    {VehicleFile::GUN_JUMP_MTP, JV_BREAK_B - VEHICLE_MOTION_BASE, WalkerModel::MOTION_BREAK_B},
+    {VehicleFile::GUN_JUMP_MTP, JV_BREAK_C - VEHICLE_MOTION_BASE, WalkerModel::MOTION_IDLE},
+    {VehicleFile::GUN_JUMP_MTP, JV_JUMP_A - VEHICLE_MOTION_BASE, WalkerModel::MOTION_JUMP_B},
+    {VehicleFile::GUN_JUMP_MTP, JV_JUMP_B - VEHICLE_MOTION_BASE, WalkerModel::MOTION_JUMP_B},
+    {VehicleFile::GUN_JUMP_MTP, JV_JUMP_C - VEHICLE_MOTION_BASE, WalkerModel::MOTION_JUMP_C},
+    {VehicleFile::GUN_JUMP_MTP, JV_JUMP_D - VEHICLE_MOTION_BASE, WalkerModel::MOTION_IDLE},
+    {VehicleFile::GUN_JUMP_MTP, JV_HOVER - VEHICLE_MOTION_BASE, WalkerModel::MOTION_HOVER},
 };
 
 /* The clumps for Kind::Walker. */
 static const VehicleModelPartDesc s_walkerParts[4] = {
-    {-1, VehicleFile::JV_DFF, VehicleFile::JV_BON, s_bodyMotions, 16},
+    {-1, VehicleFile::JV_DFF, VehicleFile::JV_BON, s_bodyMotions, WalkerModel::MOTION_COUNT},
     {1, VehicleFile::JUMP_HLIGHTS_DFF, -1, 0, 0},
     {1, VehicleFile::JUMP_TLIGHTS_DFF, -1, 0, 0},
     {1, VehicleFile::JUMP_WINDSHILD_DFF, -1, 0, 0},
@@ -52,12 +80,20 @@ static const VehicleModelPartDesc s_walkerParts[4] = {
 static const u32 s_walkerNodeIds[6] = {1, 0xF, 0xE, 1, 0x17, 0x21};
 
 static const VehicleModelDesc s_walkerDesc = {
-    s_walkerParts, 4, s_walkerNodeIds, 6, s_motionCommands, VehicleFile::GUN_JUMP_MTP, 0x64,
+    /* the clumps and the frames */
+    s_walkerParts,
+    4,
+    s_walkerNodeIds,
+    6,
+    /* the driver's motions */
+    s_motionCommands,
+    VehicleFile::GUN_JUMP_MTP,
+    VEHICLE_MOTION_BASE,
 };
 
 /* The clumps for Kind::WalkerCannon use the same body with other attachments. */
 static const VehicleModelPartDesc s_cannonParts[4] = {
-    {-1, VehicleFile::CV_DFF, VehicleFile::CV_BON, s_bodyMotions, 16},
+    {-1, VehicleFile::CV_DFF, VehicleFile::CV_BON, s_bodyMotions, WalkerModel::MOTION_COUNT},
     {1, VehicleFile::CANON_HLIGHTS_DFF, -1, 0, 0},
     {1, VehicleFile::CANNON_TLIGHTS_DFF, -1, 0, 0},
     {1, VehicleFile::CANNON_WINDSHIELD_DFF, -1, 0, 0},
@@ -66,7 +102,15 @@ static const VehicleModelPartDesc s_cannonParts[4] = {
 static const u32 s_cannonNodeIds[6] = {1, 0xF, 0xE, 1, 0x17, 0x21};
 
 static const VehicleModelDesc s_cannonDesc = {
-    s_cannonParts, 4, s_cannonNodeIds, 6, s_motionCommands, VehicleFile::GUN_JUMP_MTP, 0x64,
+    /* the clumps and the frames */
+    s_cannonParts,
+    4,
+    s_cannonNodeIds,
+    6,
+    /* the driver's motions */
+    s_motionCommands,
+    VehicleFile::GUN_JUMP_MTP,
+    VEHICLE_MOTION_BASE,
 };
 
 namespace Vehicle {
@@ -97,23 +141,24 @@ class WalkerModelImpl {
      * motion event callback (behaviour from its body). */
     void SetState(WalkerModel::State state);
     void UpdateState(float dt);
-    /* STATE_GROUND: picks motion 0, 1 or 2 from the length of the owner's velocity with hysteresis
-     * (to 1 above 0.5, back to 0 below 0.099999994, to 2 above 50, back to 1 below 30) and blends
-     * to it over 15 frames when it changes. */
+    /* STATE_GROUND: picks MOTION_IDLE, MOTION_WALK or MOTION_MID_RUN from the length of the owner's
+     * velocity with hysteresis (to a walk above 0.5, back to idle below 0.099999994, to a run above
+     * 50, back to a walk below 30) and blends to it over 15 frames when it changes. */
     void UpdateGround(float dt);
-    /* STATE_DAMAGE: plays motion 4, then returns to STATE_GROUND once the model has moved on to
-     * another motion. Steps 200 and 201 (motion 7) are never set in this file. */
+    /* STATE_DAMAGE: plays MOTION_DAMAGE, then returns to STATE_GROUND once the model has moved on
+     * to another motion. Steps 200 and 201 (MOTION_DAMAGE_AIR_C) are never set in this file. */
     void UpdateDamage(float dt);
-    /* STATE_JUMP: installs OnMotionEvent as the model's motion event callback and plays motion
-     * 11, then moves to step 2, where it stays, once the model has moved on to another motion. */
+    /* STATE_JUMP: installs OnMotionEvent as the model's motion event callback and plays
+     * MOTION_JUMP_A, then moves to step 2, where it stays, once the model has moved on to another
+     * motion. */
     void UpdateJump(float dt);
-    /* STATE_FALL and STATE_LAND (names inferred): play motion 13 or 14 once. The game has no
-     * copies of these two: the compiler expanded them in UpdateState (USA (GUPE8P) 0x8020EF10 and
-     * 0x8020EF40) and the linker dropped the functions. The North American Xbox release still has
-     * them, at 0x2576D0 and 0x2576F0. */
+    /* STATE_FALL and STATE_LAND (names inferred): play MOTION_JUMP_C or MOTION_JUMP_D once. The
+     * game has no copies of these two: the compiler expanded them in UpdateState (USA (GUPE8P)
+     * 0x8020EF10 and 0x8020EF40) and the linker dropped the functions. The North American Xbox
+     * release still has them, at 0x2576D0 and 0x2576F0. */
     void UpdateFall(float dt);
     void UpdateLand(float dt);
-    /* STATE_HOVER: starts the effects on frames 4 and 5 and plays motion 15. */
+    /* STATE_HOVER: starts the effects on frames 4 and 5 and plays MOTION_HOVER. */
     void UpdateHover(float dt);
     /* Sets FLAG_JUMP_LAUNCH for MOTION_EVENT_ATTRIBUTE. */
     void OnMotionEvent(MotionEventArgs &args);
@@ -272,17 +317,17 @@ void WalkerModelImpl::UpdateState(float dt) {
 
 void WalkerModelImpl::UpdateGround(float dt) {
     (void)dt;
-    int motion = 0;
+    int motion = WalkerModel::MOTION_IDLE;
     float speed = m_owner->m_velocity.Length();
     switch (m_substate) {
     case 0:
-        motion = 0;
+        motion = WalkerModel::MOTION_IDLE;
         if (speed > 0.5f) {
             SetStep(1);
         }
         break;
     case 1:
-        motion = 1;
+        motion = WalkerModel::MOTION_WALK;
         /* The original's literal is 0x3DCCCCCC, one step below 0.1f (0x3DCCCCCD). */
         if (speed < 0.099999994f) {
             SetStep(0);
@@ -292,7 +337,7 @@ void WalkerModelImpl::UpdateGround(float dt) {
         }
         break;
     case 2:
-        motion = 2;
+        motion = WalkerModel::MOTION_MID_RUN;
         if (speed < 30.0f) {
             SetStep(1);
         }
@@ -307,11 +352,11 @@ void WalkerModelImpl::UpdateDamage(float dt) {
     (void)dt;
     switch (m_substate) {
     case 0:
-        m_model->SetMotion(4, 5.0f);
+        m_model->SetMotion(WalkerModel::MOTION_DAMAGE, 5.0f);
         SetStep(100);
         break;
     case 100:
-        if (m_model->GetMotion() != 4) {
+        if (m_model->GetMotion() != WalkerModel::MOTION_DAMAGE) {
             SetState(WalkerModel::STATE_GROUND);
         }
         break;
@@ -319,7 +364,7 @@ void WalkerModelImpl::UpdateDamage(float dt) {
         /* Nothing in this file sets step 200 or 201. */
         break;
     case 201:
-        if (m_model->GetMotion() != 7) {
+        if (m_model->GetMotion() != WalkerModel::MOTION_DAMAGE_AIR_C) {
             SetState(WalkerModel::STATE_GROUND);
         }
         break;
@@ -332,11 +377,11 @@ void WalkerModelImpl::UpdateJump(float dt) {
     case 0:
         m_model->SetMotionEventCallback(
             MotionEventCallback(boost::bind(&WalkerModelImpl::OnMotionEvent, this, _1)));
-        m_model->SetMotion(11, 5.0f);
+        m_model->SetMotion(WalkerModel::MOTION_JUMP_A, 5.0f);
         m_substate++;
         break;
     case 1:
-        if (m_model->GetMotion() != 11) {
+        if (m_model->GetMotion() != WalkerModel::MOTION_JUMP_A) {
             m_substate++;
         }
         break;
@@ -350,7 +395,7 @@ void WalkerModelImpl::UpdateFall(float dt) {
     (void)dt;
     switch (m_substate) {
     case 0:
-        m_model->SetMotion(13, 30.0f);
+        m_model->SetMotion(WalkerModel::MOTION_JUMP_C, 30.0f);
         m_substate++;
         break;
     }
@@ -360,7 +405,7 @@ void WalkerModelImpl::UpdateLand(float dt) {
     (void)dt;
     switch (m_substate) {
     case 0:
-        m_model->SetMotion(14, 0.0f);
+        m_model->SetMotion(WalkerModel::MOTION_JUMP_D, 0.0f);
         m_substate++;
         break;
     }
@@ -371,7 +416,7 @@ void WalkerModelImpl::UpdateHover(float dt) {
     switch (m_substate) {
     case 0:
         StartEffects();
-        m_model->SetMotion(15, 20.0f);
+        m_model->SetMotion(WalkerModel::MOTION_HOVER, 20.0f);
         m_substate++;
         break;
     }

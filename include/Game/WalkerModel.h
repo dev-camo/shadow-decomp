@@ -34,12 +34,34 @@ class WalkerModel {
      * byte in the PS2 release (SLUS-21261), where WalkerModelImpl::SetState stores it with sb at
      * 0x4D503C and WalkerModel::GetState reads it with lb at 0x4D42B4. State 2 has no handler. */
     enum State {
-        STATE_GROUND = 0, /* motion 0, 1 or 2 by owner speed */
-        STATE_DAMAGE = 1, /* motion 4, then returns to STATE_GROUND */
-        STATE_JUMP = 3,   /* motion 11 with OnMotionEvent for MOTION_EVENT_ATTRIBUTE */
-        STATE_FALL = 4,   /* motion 13 */
-        STATE_LAND = 5,   /* motion 14 */
-        STATE_HOVER = 6   /* frame 4/5 effects and motion 15 */
+        STATE_GROUND = 0, /* MOTION_IDLE, MOTION_WALK or MOTION_MID_RUN by owner speed */
+        STATE_DAMAGE = 1, /* MOTION_DAMAGE, then returns to STATE_GROUND */
+        STATE_JUMP = 3,   /* MOTION_JUMP_A with OnMotionEvent for MOTION_EVENT_ATTRIBUTE */
+        STATE_FALL = 4,   /* MOTION_JUMP_C */
+        STATE_LAND = 5,   /* MOTION_JUMP_D */
+        STATE_HOVER = 6   /* frame 4/5 effects and MOTION_HOVER */
+    };
+
+    /* The motions: the rows of the descriptors' two motion tables. They are named after the
+     * walker's motions in GUN_JUMP.MTP. */
+    enum Motion {
+        MOTION_IDLE,
+        MOTION_WALK,
+        MOTION_MID_RUN,
+        MOTION_TOP_RUN,
+        MOTION_DAMAGE,
+        MOTION_DAMAGE_AIR_A,
+        MOTION_DAMAGE_AIR_B,
+        MOTION_DAMAGE_AIR_C,
+        MOTION_BREAK_A,
+        MOTION_BREAK_B,
+        MOTION_BREAK_C,
+        MOTION_JUMP_A,
+        MOTION_JUMP_B,
+        MOTION_JUMP_C,
+        MOTION_JUMP_D,
+        MOTION_HOVER,
+        MOTION_COUNT
     };
 
     /* Bit indices of WalkerModelImpl::m_flags (names inferred). */
