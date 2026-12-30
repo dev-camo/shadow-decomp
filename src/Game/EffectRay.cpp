@@ -33,6 +33,31 @@ EffectRayExecUnit::~EffectRayExecUnit() {
     EffectSystem::GetInstance()->SetPool(previousPool);
 }
 
+void EffectRayExecUnit::UpdateCommands(float deltaTime) {
+    EffectCommandExec *command = m_commandHead;
+    while (command != 0) {
+        if (!command->Update(deltaTime)) {
+            if (command->m_prev != 0) {
+                command->m_prev->m_next = command->m_next;
+            }
+            if (command->m_next != 0) {
+                command->m_next->m_prev = command->m_prev;
+            }
+            if (command == m_commandHead) {
+                m_commandHead = command->m_next;
+            }
+            if (command == m_commandTail) {
+                m_commandTail = command->m_prev;
+            }
+            EffectCommandExec *next = command->m_next;
+            delete command;
+            command = next;
+        } else {
+            command = command->m_next;
+        }
+    }
+}
+
 void EffectRayExecUnit::ParseCommands() {
     while (m_command != 0) {
         if (m_commandTail != 0 && dynamic_cast<EffCmdWaitExec *>(m_commandTail) != 0) {
@@ -133,7 +158,7 @@ EffectRay::EffectRay(EffectRayDefinition *definition, EffectLaunchInfo *info,
       m_commandTail(0), m_commandPool(0), m_rayPool(0) {
     m_size -= sizeof(EffectElement);
     m_size += sizeof(EffectRay);
-    if ((m_flags & ELEMENT_ACTIVE) == 0) {
+    if (!IsActive()) {
         return;
     }
     m_capacity = definition->emitter.capacity;
@@ -148,30 +173,22 @@ EffectRay::EffectRay(EffectRayDefinition *definition, EffectLaunchInfo *info,
         m_friction = definition->friction;
     }
     m_rayPool = new EffectPool(sizeof(EffectRayExecUnit), m_capacity);
-    if (m_rayPool == 0 ||
-        (m_capacity != 0 &&
-         m_rayPool->m_blockStride * (m_rayPool->m_usedCount + m_rayPool->m_freeCount) == 0)) {
-        m_flags &= ~ELEMENT_ACTIVE;
+    if (m_rayPool == 0 || (m_capacity != 0 && m_rayPool->GetBufferSize() == 0)) {
+        Deactivate();
         return;
     }
-    m_size += m_rayPool->m_blockStride * (m_rayPool->m_usedCount + m_rayPool->m_freeCount) +
-              sizeof(EffectPool);
+    m_size += m_rayPool->GetTotalSize();
     int commandCount = definition->emitter.commandCount;
     if (commandCount == 0) {
         commandCount = m_capacity * CountCommands(definition->command);
         commandCount += CountCommands(definition->emitter.command);
     }
     m_commandPool = new EffectPool(0x30, commandCount);
-    if (m_commandPool == 0 ||
-        (commandCount != 0 &&
-         m_commandPool->m_blockStride * (m_commandPool->m_usedCount + m_commandPool->m_freeCount) ==
-             0)) {
-        m_flags &= ~ELEMENT_ACTIVE;
+    if (m_commandPool == 0 || (commandCount != 0 && m_commandPool->GetBufferSize() == 0)) {
+        Deactivate();
         return;
     }
-    m_size +=
-        m_commandPool->m_blockStride * (m_commandPool->m_usedCount + m_commandPool->m_freeCount) +
-        sizeof(EffectPool);
+    m_size += m_commandPool->GetTotalSize();
     m_command = definition->emitter.command;
 }
 
@@ -197,6 +214,31 @@ EffectRay::~EffectRay() {
     }
     if (m_commandPool != 0) {
         delete m_commandPool;
+    }
+}
+
+void EffectRay::UpdateCommands(float deltaTime) {
+    EffectCommandExec *command = m_commandHead;
+    while (command != 0) {
+        if (!command->Update(deltaTime)) {
+            if (command->m_prev != 0) {
+                command->m_prev->m_next = command->m_next;
+            }
+            if (command->m_next != 0) {
+                command->m_next->m_prev = command->m_prev;
+            }
+            if (command == m_commandHead) {
+                m_commandHead = command->m_next;
+            }
+            if (command == m_commandTail) {
+                m_commandTail = command->m_prev;
+            }
+            EffectCommandExec *next = command->m_next;
+            delete command;
+            command = next;
+        } else {
+            command = command->m_next;
+        }
     }
 }
 
@@ -240,13 +282,13 @@ void EffectRay::ParseCommands() {
             command = new EffCmdLoopStartExec(m_command, &m_commandFlags);
             stride = sizeof(EffectLoopStartData);
             ++m_loopDepth;
-            if (m_stoppedLoopDepth != 0 || (m_flags & ELEMENT_STOP_REQUESTED) != 0) {
+            if (m_stoppedLoopDepth != 0 || IsStopRequested()) {
                 ++m_stoppedLoopDepth;
             }
             break;
         case COMMAND_LOOP_END: {
             const EffectCommandData *restart = 0;
-            if (m_stoppedLoopDepth != 0 || (m_flags & ELEMENT_STOP_REQUESTED) != 0) {
+            if (m_stoppedLoopDepth != 0 || IsStopRequested()) {
                 command = new EffCmdLoopEndExec(m_command, &m_commandFlags, m_commandTail, 0);
                 if (m_stoppedLoopDepth != 0) {
                     --m_stoppedLoopDepth;
@@ -300,11 +342,7 @@ void EffectRay::ParseCommands() {
     }
 }
 
-/* Matching workaround: the shape pointer precedes the quantity, and angleRange and
- * extent precede their cases. Declaring them at first use changes register allocation
- * across the shape switch. Revisit if the original emitter helpers are recovered. */
 void EffectRay::EmitRays(float deltaTime) {
-    const EffectEmitterShape *shape;
     const EffectRayDefinition *definition = static_cast<const EffectRayDefinition *>(m_definition);
     int quantity = 0;
     float generated = m_genQuantity * deltaTime;
@@ -315,191 +353,178 @@ void EffectRay::EmitRays(float deltaTime) {
     } else {
         quantity = generated;
     }
-    if (quantity <= 0) {
-        return;
-    }
-    for (int i = 0; i < quantity; ++i) {
-        if (m_capacity == m_count) {
-            break;
-        }
-        EffectSystem::GetInstance()->SetPool(m_rayPool);
-        EffectRayExecUnit *ray = new EffectRayExecUnit(
-            static_cast<const EffectRayDefinition *>(m_definition), m_commandPool);
-        if (ray == 0) {
-            break;
-        }
-        ++m_count;
-        if (m_tail != 0) {
-            m_tail->m_next = ray;
-            ray->m_prev = m_tail;
-            m_tail = ray;
-        } else {
-            m_head = m_tail = ray;
-        }
-        float angleRange;
-        float speed =
-            definition->speedRange * EffectSystem::GetInstance()->Random() + definition->speed;
-        shape = definition->emitter.shape;
-        float extent;
-        /* The spawning path requires a shape, including for the default case. */
-        switch (shape->type) {
-        default: {
-            ray->m_position = m_previousTranslation;
-            //! @bug The original copies all three components after setting only y.
-            Vector3 velocity;
-#ifndef SHADOW_MATCHING
-            // Use the same vertical velocity as the box emitter in portable builds.
-            velocity.x = 0.0f;
-            velocity.z = 0.0f;
-#endif
-            velocity.y = speed;
-            ray->m_velocity = velocity;
-            break;
-        }
-        case EFFECT_EMITTER_SHAPE_CYLINDER: {
-            const EffectEmitterCylinder *data = static_cast<const EffectEmitterCylinder *>(shape);
-            angleRange = data->angle;
-            float angle;
-            if ((m_definitionFlags & EFFECT_DEF_UNIFORM_ANGLE) != 0 && quantity > 1) {
-                if (angleRange > 360.0f - 0.0001f) {
-                    angle = angleRange * (static_cast<float>(i) / quantity);
-                } else {
-                    angle = angleRange * (static_cast<float>(i) / (quantity - 1));
-                }
-                angle -= angleRange / 2.0f;
+    if (quantity > 0) {
+        Vector3 velocity;
+        for (int i = 0; i < quantity; ++i) {
+            if (m_capacity == m_count) {
+                break;
+            }
+            EffectSystem::GetInstance()->SetPool(m_rayPool);
+            EffectRayExecUnit *ray = new EffectRayExecUnit(
+                static_cast<const EffectRayDefinition *>(m_definition), m_commandPool);
+            if (ray == 0) {
+                break;
+            }
+            ++m_count;
+            if (m_tail != 0) {
+                m_tail->m_next = ray;
+                ray->m_prev = m_tail;
+                m_tail = ray;
             } else {
-                angle = angleRange * EffectSystem::GetInstance()->Random() - data->angle / 2.0f;
+                m_head = m_tail = ray;
             }
-            float radius = 0.0f;
-            float spread = 0.0f;
-            if (data->radius > 0.0001f) {
-                if ((m_definitionFlags & EFFECT_DEF_FIXED_RADIUS) != 0) {
-                    radius = data->radius;
+            float speed =
+                definition->speedRange * EffectSystem::GetInstance()->Random() + definition->speed;
+            /* The spawning path requires a shape, including for the default case. */
+            switch (definition->emitter.shape->type) {
+            default: {
+                ray->m_position = m_previousTranslation;
+                //! @bug The original copies all three components after setting only y.
+#ifndef SHADOW_MATCHING
+                // Use the same vertical velocity as the box emitter in portable builds.
+                velocity.x = 0.0f;
+                velocity.z = 0.0f;
+#endif
+                velocity.y = speed;
+                ray->m_velocity = velocity;
+                break;
+            }
+            case EFFECT_EMITTER_SHAPE_CYLINDER: {
+                const EffectEmitterCylinder *data =
+                    static_cast<const EffectEmitterCylinder *>(definition->emitter.shape);
+                float angle = data->angle;
+                if ((m_definitionFlags & EFFECT_DEF_UNIFORM_ANGLE) != 0 && quantity > 1) {
+                    if (angle > 360.0f - 0.0001f) {
+                        angle *= static_cast<float>(i) / quantity;
+                    } else {
+                        angle *= static_cast<float>(i) / (quantity - 1);
+                    }
+                    angle -= data->angle / 2.0f;
                 } else {
-                    radius = data->radius * EffectSystem::GetInstance()->Random();
+                    angle = angle * EffectSystem::GetInstance()->Random() - data->angle / 2.0f;
                 }
-                spread = data->spread * (radius / data->radius);
-            }
-            float sine = std::sin(angle);
-            float height = 0.0f;
-            float cosine = std::cos(angle);
-            if (data->height > 0.0001f) {
-                height = data->height * EffectSystem::GetInstance()->Random();
-            }
-            ray->m_position.Set(sine * radius, height, cosine * radius);
-            float spreadSine = std::sin(spread);
-            float spreadCosine = std::cos(spread);
-            ray->m_velocity.Set(sine * (spreadSine * speed), spreadCosine * speed,
-                                cosine * (spreadSine * speed));
-            break;
-        }
-        case EFFECT_EMITTER_SHAPE_SPHERE: {
-            const EffectEmitterSphere *data = static_cast<const EffectEmitterSphere *>(shape);
-            float radius;
-            float spread;
-            float range = data->angle;
-            float angle = range * EffectSystem::GetInstance()->Random() - data->angle;
-            radius = 0.0f;
-            if (data->radius > 0.0001f) {
-                if ((m_definitionFlags & EFFECT_DEF_FIXED_RADIUS) != 0) {
-                    radius = data->radius;
-                } else {
-                    radius = data->radius * EffectSystem::GetInstance()->Random();
+                float radius = 0.0f;
+                float spread = 0.0f;
+                if (data->radius > 0.0001f) {
+                    if ((m_definitionFlags & EFFECT_DEF_FIXED_RADIUS) != 0) {
+                        radius = data->radius;
+                    } else {
+                        radius = data->radius * EffectSystem::GetInstance()->Random();
+                    }
+                    spread = radius / data->radius * data->spread;
                 }
+                float sine = std::sin(angle);
+                float height = 0.0f;
+                float cosine = std::cos(angle);
+                if (data->height > 0.0001f) {
+                    height = data->height * EffectSystem::GetInstance()->Random();
+                }
+                ray->m_position.x = sine * radius;
+                ray->m_position.y = height;
+                ray->m_position.z = cosine * radius;
+                float spreadSine = std::sin(spread);
+                float spreadCosine = std::cos(spread);
+                ray->m_velocity.x = spreadSine * speed * sine;
+                ray->m_velocity.y = spreadCosine * speed;
+                ray->m_velocity.z = spreadSine * speed * cosine;
+                break;
             }
-            spread = data->spread * EffectSystem::GetInstance()->Random();
-            float spreadSine = std::sin(spread);
-            float spreadCosine = std::cos(spread);
-            float x = spreadSine * std::sin(angle);
-            float z = spreadSine * std::cos(angle);
-            ray->m_position.Set(x * radius, spreadCosine * radius, z * radius);
-            ray->m_velocity.Set(x * speed, spreadCosine * speed, z * speed);
-            if ((m_definitionFlags & EFFECT_DEF_INVERT_VELOCITY) != 0) {
-                ray->m_velocity.x = -ray->m_velocity.x;
-                ray->m_velocity.y = -ray->m_velocity.y;
-                ray->m_velocity.z = -ray->m_velocity.z;
+            case EFFECT_EMITTER_SHAPE_SPHERE: {
+                const EffectEmitterSphere *data =
+                    static_cast<const EffectEmitterSphere *>(definition->emitter.shape);
+                float angle = data->angle;
+                angle = angle * EffectSystem::GetInstance()->Random() - data->angle;
+                float radius = 0.0f;
+                if (data->radius > 0.0001f) {
+                    if ((m_definitionFlags & EFFECT_DEF_FIXED_RADIUS) != 0) {
+                        radius = data->radius;
+                    } else {
+                        radius = data->radius * EffectSystem::GetInstance()->Random();
+                    }
+                }
+                float spread = data->spread * EffectSystem::GetInstance()->Random();
+                float spreadSine = std::sin(spread);
+                float spreadCosine = std::cos(spread);
+                float x = spreadSine * std::sin(angle);
+                float z = spreadSine * std::cos(angle);
+                ray->m_position.x = x * radius;
+                ray->m_position.y = spreadCosine * radius;
+                ray->m_position.z = z * radius;
+                ray->m_velocity.x = x * speed;
+                ray->m_velocity.y = spreadCosine * speed;
+                ray->m_velocity.z = z * speed;
+                if ((m_definitionFlags & EFFECT_DEF_INVERT_VELOCITY) != 0) {
+                    ray->m_velocity.x = -ray->m_velocity.x;
+                    ray->m_velocity.y = -ray->m_velocity.y;
+                    ray->m_velocity.z = -ray->m_velocity.z;
+                }
+                break;
             }
-            break;
+            case EFFECT_EMITTER_SHAPE_BOX: {
+                const EffectEmitterBox *data =
+                    static_cast<const EffectEmitterBox *>(definition->emitter.shape);
+                ray->m_position.x =
+                    data->width * EffectSystem::GetInstance()->Random() - data->width * 0.5f;
+                ray->m_position.y =
+                    data->height * EffectSystem::GetInstance()->Random() - data->height * 0.5f;
+                ray->m_position.z =
+                    data->depth * EffectSystem::GetInstance()->Random() - data->depth * 0.5f;
+                ray->m_velocity.x = 0.0f;
+                ray->m_velocity.y = speed;
+                ray->m_velocity.z = 0.0f;
+                break;
+            }
+            }
+            if ((m_definitionFlags & EFFECT_DEF_LINK_TRANSFORM) == 0) {
+                ray->m_position = m_transform * ray->m_position;
+                ray->m_velocity = m_transform.TransformDirection(ray->m_velocity);
+            }
+            ray->m_origin = ray->m_position;
+            ray->m_command = definition->command;
         }
-        case EFFECT_EMITTER_SHAPE_BOX: {
-            const EffectEmitterBox *data = static_cast<const EffectEmitterBox *>(shape);
-            extent = data->width;
-            ray->m_position.x = extent * EffectSystem::GetInstance()->Random() - extent * 0.5f;
-            extent = data->height;
-            ray->m_position.y = extent * EffectSystem::GetInstance()->Random() - extent * 0.5f;
-            extent = data->depth;
-            ray->m_position.z = extent * EffectSystem::GetInstance()->Random() - extent * 0.5f;
-            ray->m_velocity.Set(0.0f, speed, 0.0f);
-            break;
-        }
-        }
-        if ((m_definitionFlags & EFFECT_DEF_LINK_TRANSFORM) == 0) {
-            ray->m_position = m_transform * ray->m_position;
-            ray->m_velocity = m_transform.TransformDirection(ray->m_velocity);
-        }
-        ray->m_origin = ray->m_position;
-        ray->m_command = definition->command;
     }
 }
 
 void EffectRay::UpdateRays(float deltaTime) {
     const EffectRayDefinition *definition = static_cast<const EffectRayDefinition *>(m_definition);
+    EffectRayExecUnit *ray;
     if ((m_definitionFlags & EFFECT_DEF_INFINITE_LIFETIME) == 0) {
-        float lifetime = definition->lifetime;
-        for (EffectRayExecUnit *ray = m_head; ray != 0; ray = ray->m_next) {
+        float lifetime = definition->lifetime + 0.0001f;
+        ray = m_head;
+        while (ray != 0) {
             if ((m_flags & ELEMENT_UPDATED) != 0) {
                 ray->m_elapsed += deltaTime;
             }
-            if (ray->m_elapsed > 0.0001f + lifetime) {
+            if (ray->m_elapsed > lifetime) {
                 ray->m_flags |= COMMAND_STOP_REQUESTED;
             }
+            ray = ray->m_next;
         }
     }
 
-    /* Matching workaround: declaring the command cursors and the movement cursor
-     * together keeps the original registers across the three passes. Revisit if
-     * the command traversal is recovered as a shared helper. */
-    EffectCommandExec *nextCommand;
-    EffectCommandExec *command;
-    EffectRayExecUnit *moving;
-    EffectRayExecUnit *commandRay = m_head;
+    ray = m_head;
     EffectSystem::GetInstance()->SetPool(m_commandPool);
-    for (; commandRay != 0; commandRay = commandRay->m_next) {
-        if ((commandRay->m_flags & COMMAND_STOP_REQUESTED) != 0) {
-            continue;
-        }
-        commandRay->ParseCommands();
-        if ((commandRay->m_flags & COMMAND_STOP_REQUESTED) != 0) {
-            continue;
-        }
-        command = commandRay->m_commandHead;
-        while (command != 0) {
-            if (!command->Update(deltaTime)) {
-                if (command->m_prev != 0) {
-                    command->m_prev->m_next = command->m_next;
-                }
-                if (command->m_next != 0) {
-                    command->m_next->m_prev = command->m_prev;
-                }
-                if (command == commandRay->m_commandHead) {
-                    commandRay->m_commandHead = command->m_next;
-                }
-                if (command == commandRay->m_commandTail) {
-                    commandRay->m_commandTail = command->m_prev;
-                }
-                nextCommand = command->m_next;
-                delete command;
-                command = nextCommand;
-            } else {
-                command = command->m_next;
+    while (ray != 0) {
+        do {
+            if ((ray->m_flags & COMMAND_STOP_REQUESTED) != 0) {
+                break;
             }
-        }
+            ray->ParseCommands();
+            if ((ray->m_flags & COMMAND_STOP_REQUESTED) != 0) {
+                break;
+            }
+            ray->UpdateCommands(deltaTime);
+            if ((ray->m_flags & COMMAND_STOP_REQUESTED) != 0) {
+                break;
+            }
+        } while (0);
+        ray = ray->m_next;
     }
-    EffectRayExecUnit *next;
-    EffectRayExecUnit *ray = m_head;
+
+    ray = m_head;
     EffectSystem::GetInstance()->SetPool(m_rayPool);
     while (ray != 0) {
-        next = ray->m_next;
+        EffectRayExecUnit *next = ray->m_next;
         if ((ray->m_flags & COMMAND_STOP_REQUESTED) != 0) {
             if (ray->m_prev != 0) {
                 ray->m_prev->m_next = ray->m_next;
@@ -519,80 +544,63 @@ void EffectRay::UpdateRays(float deltaTime) {
         ray = next;
     }
 
-    for (moving = m_head; moving != 0; moving = moving->m_next) {
-        moving->m_position += moving->m_velocity * deltaTime;
+    ray = m_head;
+    while (ray != 0) {
+        ray->m_position += ray->m_velocity * deltaTime;
         if (m_friction != 0.0f) {
-            float speed = moving->m_velocity.Length();
+            float speed = ray->m_velocity.Length();
             if (speed > 0.0001f) {
                 float loss = speed * m_friction;
                 if (loss > speed) {
-                    moving->m_velocity *= 0.0f;
+                    ray->m_velocity *= 0.0f;
                 } else {
-                    moving->m_velocity *= (speed - loss) / speed;
+                    ray->m_velocity *= (speed - loss) / speed;
                 }
             }
         }
+        ray = ray->m_next;
     }
 }
 
 void EffectRay::Update(float deltaTime) {
-    if ((m_flags & ELEMENT_ACTIVE) != 0 && (m_flags & ELEMENT_PAUSED) == 0) {
-        const EffectRayDefinition *definition =
-            static_cast<const EffectRayDefinition *>(m_definition);
-        if ((m_flags & ELEMENT_UPDATED) != 0) {
-            m_elapsed += deltaTime;
-        }
-        if ((m_definitionFlags & EFFECT_DEF_INFINITE_DURATION) == 0 &&
-            m_elapsed > 0.0001f + definition->emitter.duration) {
-            m_flags &= ~ELEMENT_ACTIVE;
-            return;
-        }
-        EffectSystem::GetInstance()->SetPool(m_commandPool);
-        ParseCommands();
-        if ((m_commandFlags & COMMAND_STOP_REQUESTED) == 0) {
-            EffectCommandExec *next;
-            EffectCommandExec *command = m_commandHead;
-            while (command != 0) {
-                if (!command->Update(deltaTime)) {
-                    if (command->m_prev != 0) {
-                        command->m_prev->m_next = command->m_next;
-                    }
-                    if (command->m_next != 0) {
-                        command->m_next->m_prev = command->m_prev;
-                    }
-                    if (command == m_commandHead) {
-                        m_commandHead = command->m_next;
-                    }
-                    if (command == m_commandTail) {
-                        m_commandTail = command->m_prev;
-                    }
-                    next = command->m_next;
-                    delete command;
-                    command = next;
-                } else {
-                    command = command->m_next;
-                }
-            }
-        }
-        if ((m_commandFlags & COMMAND_STOP_REQUESTED) != 0) {
-            m_flags &= ~ELEMENT_ACTIVE;
-            return;
-        }
-        UpdateTransform(deltaTime);
-        if ((m_flags & ELEMENT_STOP_REQUESTED) != 0) {
-            if ((m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) != 0 && m_commandHead != 0) {
-                EmitRays(deltaTime);
-                UpdateRays(deltaTime);
-            } else {
-                UpdateRays(deltaTime);
-                if (m_count == 0) {
-                    m_flags &= ~ELEMENT_ACTIVE;
-                }
-            }
-        } else {
+    if (!IsActive()) {
+        return;
+    }
+    if (IsPaused()) {
+        return;
+    }
+    const EffectRayDefinition *definition = static_cast<const EffectRayDefinition *>(m_definition);
+    if ((m_flags & ELEMENT_UPDATED) != 0) {
+        m_elapsed += deltaTime;
+    }
+    if ((m_definitionFlags & EFFECT_DEF_INFINITE_DURATION) == 0 &&
+        m_elapsed > definition->emitter.duration + 0.0001f) {
+        m_flags &= ~ELEMENT_ACTIVE;
+        return;
+    }
+    EffectSystem::GetInstance()->SetPool(m_commandPool);
+    ParseCommands();
+    if ((m_commandFlags & COMMAND_STOP_REQUESTED) == 0) {
+        UpdateCommands(deltaTime);
+    }
+    if ((m_commandFlags & COMMAND_STOP_REQUESTED) != 0) {
+        Deactivate();
+        return;
+    }
+    UpdateTransform(deltaTime);
+    if (IsStopRequested()) {
+        if ((m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) != 0 && m_commandHead != 0) {
             EmitRays(deltaTime);
             UpdateRays(deltaTime);
+        } else {
+            UpdateRays(deltaTime);
+            if (m_count == 0) {
+                Deactivate();
+            }
         }
+    } else {
+        EmitRays(deltaTime);
+        UpdateRays(deltaTime);
     }
 }
 

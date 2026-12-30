@@ -42,6 +42,8 @@ class EffectRay : public EffectElement {
     /* 0x130 */ EffectPool *m_rayPool;
 
   private:
+    /* Member function in the North American Xbox release (0x394250); name inferred. */
+    void UpdateCommands(float deltaTime);
     /* Reconstructed-interface limit: copying the owned pools has not been recovered. */
     EffectRay(const EffectRay &);
     EffectRay &operator=(const EffectRay &);

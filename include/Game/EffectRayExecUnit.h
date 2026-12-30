@@ -20,6 +20,8 @@ class EffectRayExecUnit {
     virtual ~EffectRayExecUnit();
 
     void ParseCommands();
+    /* Member function in the North American Xbox release (0x393330); name inferred. */
+    void UpdateCommands(float deltaTime);
 
     /* The original allocation and constructor-cleanup paths use the current pool. */
     static void *operator new(size_t size) throw() {
