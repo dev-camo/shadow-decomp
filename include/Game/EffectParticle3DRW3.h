@@ -20,7 +20,7 @@ namespace RW3 {
 struct EffectParticle3DRW3Data {
     /* 0x00 */ RwIm3DVertex vertices[4];
     /* 0x90 */ RpClump *clump;
-    /* 0x94 */ unsigned char inWorld;
+    /* 0x94 */ bool inWorld;
 };
 CHECK_SIZEOF(EffectParticle3DRW3Data, 0x98);
 

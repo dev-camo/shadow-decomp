@@ -35,7 +35,7 @@ EffectObjectPJS::EffectObjectPJS(System::EffectObjectDefinition *definition,
         m_world = LandManager::Instance()->GetWorld(index);
         if (m_world != 0) {
             SetClumpWorld(m_world, m_clump);
-            m_inWorld = 1;
+            m_inWorld = true;
         }
     }
 
@@ -64,7 +64,7 @@ EffectObjectPJS::EffectObjectPJS(System::EffectObjectDefinition *definition,
 }
 
 EffectObjectPJS::~EffectObjectPJS() {
-    if (m_clump != 0 && m_inWorld != 0) {
+    if (m_clump != 0 && m_inWorld) {
         RpWorld *world = RpClumpGetWorld(m_clump);
         if (world != 0) {
             RpWorldRemoveClump(world, m_clump);
