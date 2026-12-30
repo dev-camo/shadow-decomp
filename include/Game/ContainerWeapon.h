@@ -160,7 +160,7 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
     /* Only the constructor and the destructor touch it; nothing in this file assigns it. */
     /* 0x88 */ boost::shared_ptr<Target> field_0x88;
     /* 0x90 */ s32 m_modelIndex; /* the m_params.kind last passed to LoadModel */
-    /* 0x94 */ s32 m_state;      /* a State */
+    /* 0x94 */ State m_state;
     /* 0x98 */ ContainerWeaponParams m_params;
     /* 0xA0 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
     /* 0xA8 */ boost::weak_ptr<CharInfo> m_breaker; /* from OnDamage or a ThrowCommand */

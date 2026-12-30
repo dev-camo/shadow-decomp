@@ -84,7 +84,7 @@ class ChaosControl : public Behavior {
     /* Takes the player's position and rotation from its place on the path. */
     void UpdateTransform(float dt);
 
-    /* 0x1C */ int m_mode;       /* Mode */
+    /* 0x1C */ Mode m_mode;
     /* 0x20 */ BitSet32 m_flags; /* Flag */
     /* 0x24 */ Path m_path;
     /* 0x2C */ float m_speed; /* units a second */

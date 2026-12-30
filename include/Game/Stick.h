@@ -98,7 +98,7 @@ class Stick : public Gadget {
      * exists. */
     /* 0x40 */ s32 m_loadedModel;
     /* 0x44 */ StickParams m_params;
-    /* 0x4C */ s32 m_state; /* a State value */
+    /* 0x4C */ State m_state;
     /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x58 */ GadgetBuilder::GadgetData *m_gadgetData; /* the data of the model's file */
     /* 0x5C */ boost::shared_ptr<GadgetBuilder::CrashInfoCtrl> m_crashInfo;

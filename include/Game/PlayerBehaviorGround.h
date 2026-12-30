@@ -73,7 +73,7 @@ class Ground : public Behavior {
     /* The mode that follows on MODE_RUN: MODE_BRAKE when the input points backwards and the player
      * has 200 units a second or more. On the path of a loop, with the status bit IgnoreAccel and
      * without input it stays MODE_RUN. */
-    int GetNextMode(const Vector3 &inputDirection);
+    Mode GetNextMode(const Vector3 &inputDirection);
     /* The status bit IgnoreSearchPath is set as long as the player follows the path. */
     void EnterLoopPath(const Path &path);
     void LeaveLoopPath();
@@ -84,7 +84,7 @@ class Ground : public Behavior {
      * on. */
     void SetAccelFromSpeed();
 
-    /* 0x1C */ int m_mode;       /* Mode */
+    /* 0x1C */ Mode m_mode;
     /* 0x20 */ int m_step;       /* 0 in the first frame of a mode, then 1 */
     /* 0x24 */ float m_accelMin; /* the limits of m_accelRatio */
     /* 0x28 */ float m_accelMax;

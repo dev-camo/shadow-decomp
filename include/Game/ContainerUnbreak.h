@@ -94,7 +94,7 @@ class ContainerUnbreak : public Gadget {
      * returned). */
     /* 0x44 */ s32 m_modelKind;
     /* 0x48 */ boost::shared_ptr<ContainerBehavior> m_behavior;
-    /* 0x50 */ s32 m_state; /* a State */
+    /* 0x50 */ State m_state;
 
   private:
     /* Reconstruction safeguard: Task's constructor links the task into its parent's children (when

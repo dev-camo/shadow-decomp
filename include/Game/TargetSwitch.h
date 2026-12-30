@@ -104,7 +104,7 @@ class TargetSwitch : public Gadget {
     /* 0x5C */ float m_angleSpeed; /* degrees per second */
     /* 0x60 */ float m_waitTimer;  /* seconds left to wait at an end */
     /* 0x64 */ float m_hitpoints;
-    /* 0x68 */ s32 m_state; /* a State; 0 after construction */
+    /* 0x68 */ State m_state; /* 0 after construction */
     /* 0x6C */ boost::shared_ptr<Target> m_target;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */

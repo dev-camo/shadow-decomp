@@ -82,7 +82,7 @@ class HomingAttack : public Behavior {
      * something that cannot be hit (CharaColliManager::HasDamageCallback). */
     void OnCollision(CollisionEventArgs &args);
 
-    /* 0x1C */ int m_mode; /* Mode */
+    /* 0x1C */ Mode m_mode;
     /* 0x20 */ boost::weak_ptr<Target> m_target;
     /* 0x28 */ float m_turnRate; /* in radians a second */
     /* 0x2C */ float m_timer;    /* seconds since the start */

@@ -57,7 +57,7 @@ bool LineHang::CanInitialize(Type::Id, const InitializeArgs &args) {
     if (!IsBetweenSegmentEnds(seg.get(), &m_player->m_position)) {
         return false;
     }
-    int mode = GetHangMode(hangArgs.m_line);
+    Mode mode = GetHangMode(hangArgs.m_line);
     Vector3 closest(GetClosestPointOnSegment(seg.get(), &m_player->m_position));
     if (mode == MODE_HORIZONTAL) {
         if (Dot(closest - m_player->m_position, m_player->m_worldUp) > 0.0f) {
@@ -276,7 +276,7 @@ void LineHang::LeaveStream() {
     m_player->m_status.Reset(PlayerStatus::Stream);
 }
 
-int LineHang::GetHangMode(const boost::weak_ptr<Line> &line) {
+LineHang::Mode LineHang::GetHangMode(const boost::weak_ptr<Line> &line) {
     boost::shared_ptr<Line> seg = line.lock();
     if (seg.get() != 0) {
         Vector3 dir((seg->start - seg->end).Normalized());

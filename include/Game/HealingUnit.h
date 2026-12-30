@@ -222,7 +222,7 @@ class HealingUnit : public GadgetPickup::PickupBase {
      * Other commands, and these ones in other states, only get the flag bit. */
     void OnCommand(CharCommand &command);
 
-    /* 0x70 */ s32 m_state; /* a State */
+    /* 0x70 */ State m_state;
     /* 0x74 */ boost::shared_ptr<PickupCharInfo> m_charInfo;
     /* 0x7C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x84 */ boost::weak_ptr<CharInfo> m_picker; /* from the PickupCommand */

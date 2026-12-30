@@ -58,8 +58,8 @@ class Sliding : public Behavior {
     bool CanStandUp();
 
     /* 0x1C */ float m_savedRadius; /* the radius of the collision sphere before the slide */
-    /* 0x20 */ int m_mode;          /* Mode */
-    /* 0x24 */ int m_endedFrames;   /* frames since the end of the motion */
+    /* 0x20 */ Mode m_mode;
+    /* 0x24 */ int m_endedFrames; /* frames since the end of the motion */
 };
 CHECK_SIZEOF(Sliding, 0x28);
 

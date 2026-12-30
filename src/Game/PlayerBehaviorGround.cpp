@@ -213,7 +213,7 @@ void Ground::UpdateRun(float dt) {
         }
     }
 
-    int nextMode = GetNextMode(inputDir);
+    Mode nextMode = GetNextMode(inputDir);
     if (nextMode != m_mode) {
         m_mode = nextMode;
         m_step = 0;
@@ -419,7 +419,7 @@ void Ground::UpdateBrake(float) {
     MoveWithCollision(m_player, 0);
 }
 
-int Ground::GetNextMode(const Vector3 &inputDirection) {
+Ground::Mode Ground::GetNextMode(const Vector3 &inputDirection) {
     if (m_loopPath.IsValid()) {
         return MODE_RUN;
     }

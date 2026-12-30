@@ -52,7 +52,7 @@ class AirAttack : public Behavior {
      * the direction of the movement (TurnToMoveDirection). */
     void UpdateRotation(float dt);
 
-    /* 0x1C */ int m_mode;       /* Mode */
+    /* 0x1C */ Mode m_mode;
     /* 0x20 */ float m_timer;    /* seconds until MODE_SHOOT or MODE_FINISH ends */
     /* 0x24 */ bool m_hasWeapon; /* the player attacks with a weapon */
 };

@@ -64,7 +64,7 @@ class BlastBreak : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* STATE_RESET after ReadOwner, STATE_WAITING from the next update, STATE_HIT after an
      * accepted attack. */
-    /* 0x40 */ s32 m_state;
+    /* 0x40 */ State m_state;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(BlastBreak, 0x48);

@@ -78,7 +78,7 @@ class DarkSpin : public Behavior {
     /* 0x44 */ Vector3 m_forward;
     /* 0x50 */ Path m_path;
     /* 0x58 */ float m_speed; /* units a second */
-    /* 0x5C */ int m_mode;    /* Mode */
+    /* 0x5C */ Mode m_mode;
     /* 0x60 */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect;
 };
 CHECK_SIZEOF(DarkSpin, 0x68);

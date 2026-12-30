@@ -145,8 +145,8 @@ class Rocket {
     /* 0x4C */ Vector3 m_velocity; /* added to the position once per Move */
     /* 0x58 */ float m_distanceSq; /* the square of "distance" (SetDistance) */
     /* 0x5C */ float m_timer;      /* seconds left in STATE_IGNITION and STATE_ARRIVED */
-    /* 0x60 */ s32 m_state;        /* a State */
-    /* 0x64 */ BitSet32 m_flags;   /* Flag bits */
+    /* 0x60 */ State m_state;
+    /* 0x64 */ BitSet32 m_flags;                                      /* Flag bits */
     /* 0x68 */ boost::weak_ptr<Vibration::RequestHandle> m_vibration; /* while it flies */
 };
 CHECK_SIZEOF(Rocket, 0x70);
@@ -248,8 +248,8 @@ class RocketBase : public Gadget {
     /* 0x50 */ RwMatrix *m_mountMatrix; /* the local-to-world matrix of frame 0x7D3 */
     /* 0x54 */ RwMatrix m_baseMatrix;   /* frame 0x7D0's modelling matrix at construction */
     /* 0x94 */ RwFrame *m_baseFrame;    /* frame 0x7D0 */
-    /* 0x98 */ s32 m_state;             /* a State */
-    /* 0x9C */ float field_0x9C;        /* ReadOwner zeroes it; nothing in this file reads it */
+    /* 0x98 */ State m_state;
+    /* 0x9C */ float field_0x9C; /* ReadOwner zeroes it; nothing in this file reads it */
 };
 CHECK_SIZEOF(RocketBase, 0xA0);
 

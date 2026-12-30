@@ -87,7 +87,7 @@ class DriveVehicle : public Behavior {
      * STATE_IDLE (blend 5.0f) and starts MODE_DRIVING. */
     void UpdateBoarding();
 
-    /* 0x1C */ int m_mode;         /* Mode */
+    /* 0x1C */ Mode m_mode;
     /* 0x20 */ BitSet32 m_flags;   /* Flag */
     /* 0x24 */ float m_passedTime; /* seconds; starts again when the player sits down */
     /* 0x28 */ Vector3 m_startPos; /* before the jump onto the vehicle */

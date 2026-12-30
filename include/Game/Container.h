@@ -251,7 +251,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     /* 0x110 */ float m_pickDuration;  /* the command's */
     /* 0x114 */ BitSet32 m_flags;      /* Flag bits */
     /* 0x118 */ BitSet32 m_sweepFlags; /* SweepFlag bits */
-    /* 0x11C */ s32 m_state;           /* a State */
+    /* 0x11C */ State m_state;
 };
 CHECK_SIZEOF(ContainerNormal, 0x120);
 

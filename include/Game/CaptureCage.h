@@ -106,7 +106,7 @@ class CaptureCage : public Gadget {
     /* 0x40 */ boost::weak_ptr<CharInfo> m_captured;
     /* 0x48 */ CaptureCageParams m_params;
     /* A State value (see the class comment). */
-    /* 0x54 */ s32 m_state;
+    /* 0x54 */ State m_state;
     /* 0x58 */ float m_health; /* 5 after CopyFromOwner; lowered by OnDamage */
     /* 0x5C */ float m_timer;  /* 10 when the cage breaks, counted down by dt in STATE_CRASHING */
     /* 0x60 */ BitSet32 m_stateFlags; /* Flag bits */

@@ -127,10 +127,10 @@ class Weight : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x38 */ WeightParams m_params;
-    /* 0x5C */ s32 m_state; /* a State */
+    /* 0x5C */ State m_state;
     /* The state that STATE_PAUSED returns to: OnDamage saves m_state here when the pause starts,
      * and ReadOwner sets it to the starting state. */
-    /* 0x60 */ s32 m_resumeState;
+    /* 0x60 */ State m_resumeState;
     /* 0x64 */ float m_timer;
     /* 0x68 */ float m_baseY; /* the owner's height: the bottom of the drop */
     /* 0x6C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;

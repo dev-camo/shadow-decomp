@@ -69,7 +69,7 @@ class BombBlast : public Task {
     /* 0x34 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the sphere probe */
     /* 0x3C */ float m_radius;
     /* 0x40 */ float m_timer;
-    /* 0x44 */ s32 m_state; /* a State */
+    /* 0x44 */ State m_state;
 };
 CHECK_SIZEOF(BombBlast, 0x48);
 
@@ -246,7 +246,7 @@ class Bomb : public GadgetPickup::PickupBase {
     /* 0x70 */ boost::shared_ptr<PickupCharInfo> m_charInfo;
     /* 0x78 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x80 */ boost::shared_ptr<ContainerBehavior> m_behavior;
-    /* 0x88 */ s32 m_state;                         /* a State */
+    /* 0x88 */ State m_state;
     /* 0x8C */ s32 m_comId;                         /* the owner's com id (SetAdapter::GetComId) */
     /* 0x90 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
     /* 0x98 */ boost::weak_ptr<CharInfo> m_breaker; /* from OnDamage or a ThrowCommand */
