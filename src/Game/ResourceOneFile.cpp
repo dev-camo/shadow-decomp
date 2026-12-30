@@ -18,7 +18,7 @@
 #include "Game/InitManager.h"
 #include "Game/TTextureChangeManager.h"
 #include "Game/RasterCache.h"
-#include "Game/UnkTable_8040E61C.h"
+#include "Game/RelocatableFile.h"
 #include "Game/VertexFormats.h"
 #include "Game/fn_80410630_pack.h"
 #include "Game/fn_80411714_resource_groups.h"
@@ -121,7 +121,7 @@ Resource::LoadState ResourceOneFile::GetLoadState() {
 void *ResourceOneFile::GetData(int index) {
     if (m_records != NULL) {
         if (m_records[index - 2].type == Record::TYPE_PTB_CCL) {
-            return m_records[index - 2].table->field_0x14;
+            return m_records[index - 2].relocatableFile->m_data;
         }
         if (m_records[index - 2].type == Record::TYPE_ADB) {
             return m_records[index - 2].node;
@@ -135,7 +135,7 @@ void *ResourceOneFile::GetData(const char *name) {
     for (int i = m_recordCount - 1; i >= 0; i--) {
         if (strcmp(m_records[i].name, name) == 0) {
             if (m_records[i].type == Record::TYPE_PTB_CCL) {
-                return m_records[i].table->field_0x14;
+                return m_records[i].relocatableFile->m_data;
             }
             if (m_records[i].type == Record::TYPE_ADB) {
                 return m_records[i].node;
@@ -308,7 +308,7 @@ bool ResourceOneFile::LoadFiles(TOneFile *file) {
                    nFileName::CheckFileExt(entry->name, ".CCL")) {
             m_records[i].data = file->OneFileLoadData(index, NULL, NULL);
             m_records[i].type = Record::TYPE_PTB_CCL;
-            m_records[i].table = new UnkTable_8040E61C(m_records[i].data);
+            m_records[i].relocatableFile = new RelocatableFile(m_records[i].data);
             m_records[i].size = entry->size;
         } else if (nFileName::CheckFileExt(entry->name, ".UVA")) {
             RtDict *uvAnimations = file->OneFileLoadUVAnim(index, NULL, NULL);
@@ -367,8 +367,8 @@ bool ResourceOneFile::UnloadFiles() {
             }
             break;
         case Record::TYPE_PTB_CCL:
-            if (m_records[i].table != NULL) {
-                delete m_records[i].table;
+            if (m_records[i].relocatableFile != NULL) {
+                delete m_records[i].relocatableFile;
             }
             FreeMemory(m_records[i].data);
             break;
@@ -384,7 +384,7 @@ bool ResourceOneFile::UnloadFiles() {
         }
         m_records[i].data = NULL;
         m_records[i].node = NULL;
-        m_records[i].table = NULL;
+        m_records[i].relocatableFile = NULL;
         m_records[i].type = Record::TYPE_NONE;
         m_records[i].size = 0;
     }
@@ -393,7 +393,7 @@ bool ResourceOneFile::UnloadFiles() {
         if (m_records[i].type == Record::TYPE_TXD) {
             RasterCacheDestroyTexDictionary(static_cast<RwTexDictionary *>(m_records[i].data));
             m_records[i].data = NULL;
-            m_records[i].table = NULL;
+            m_records[i].relocatableFile = NULL;
             m_records[i].type = Record::TYPE_NONE;
             m_records[i].size = 0;
         }

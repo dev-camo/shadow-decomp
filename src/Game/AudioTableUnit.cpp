@@ -4,7 +4,7 @@
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"
 #include "Game/AudioTableUnit.h"
-#include "Game/UnkTable_8040E61C.h"
+#include "Game/RelocatableFile.h"
 
 /* The sound file of a stage (names inferred). */
 struct StageAudioTable {
@@ -63,7 +63,7 @@ AudioTableGroup::AudioTableGroup() {
     m_count = 0;
     m_entries = 0;
     m_data = 0;
-    m_table = 0;
+    m_relocatableFile = 0;
 }
 
 AudioTableUnit::AudioTableUnit() {}
@@ -87,8 +87,8 @@ bool AudioTableUnit::LoadTable(const char *path, int index) {
     }
 
     group->m_data = data;
-    group->m_table = new UnkTable_8040E61C(data);
-    AudioTableHeader *header = static_cast<AudioTableHeader *>(group->m_table->field_0x14);
+    group->m_relocatableFile = new RelocatableFile(data);
+    AudioTableHeader *header = static_cast<AudioTableHeader *>(group->m_relocatableFile->m_data);
     group->m_entries = header->entries;
     group->m_count = header->count;
     return true;
@@ -128,8 +128,8 @@ bool AudioTableUnit::ReleaseTable(int index) {
 
     AudioTableGroup *group = &m_groups[index];
     if (group->m_data != 0) {
-        delete group->m_table;
-        group->m_table = 0;
+        delete group->m_relocatableFile;
+        group->m_relocatableFile = 0;
         FreeMemory(group->m_data);
         group->m_data = 0;
         group->m_entries = 0;

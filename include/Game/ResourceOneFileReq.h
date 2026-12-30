@@ -67,7 +67,7 @@ class ResourceOneFileReq : public Resource {
             strcpy(name, "");
             data = NULL;
             node = NULL;
-            table = NULL;
+            relocatableFile = NULL;
             type = TYPE_NONE;
             boneId = 0;
             motionId = 0;
@@ -77,7 +77,7 @@ class ResourceOneFileReq : public Resource {
         /* 0x00 */ char name[0x20];
         /* 0x20 */ void *data;
         /* 0x24 */ TextureChangeNode *node;
-        /* 0x28 */ UnkTable_8040E61C *table;
+        /* 0x28 */ RelocatableFile *relocatableFile;
         /* 0x2C */ u32 type;
         /* 0x30 */ unsigned int boneId;
         /* 0x34 */ unsigned int motionId;

@@ -61,7 +61,7 @@
 #include "Game/GameState.h"
 #include "Game/StageTriggerEvent.h"
 #include "Game/SetManager.h"
-#include "Game/UnkTable_8040E61C.h"
+#include "Game/RelocatableFile.h"
 #include "Game/CLIGHT.h"
 #include "Game/TaskManager.h"
 
@@ -71,12 +71,12 @@
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
-/* The stage's archive, the data read from its PATH.PTP and the table over that data
- * (ReleasePathData frees both), and the running stage. The names are inferred. */
+/* The stage's archive, its PATH.PTP and the object that converts that file (ReleasePathData frees
+ * both), and the running stage. The names are inferred. */
 static TOneFile *s_stageArchive;
 static void *s_pathData;
 static StageManager *s_currentStage;
-static UnkTable_8040E61C *s_pathTable;
+static RelocatableFile *s_pathFile;
 
 StageManager::StageManager(s32 stageNumber, bool isEventOnly)
     : StageBase::Base(StageBase::Kind::Stage), m_state(STATE_INITIALIZE), m_loadsPathData(true),
@@ -401,14 +401,14 @@ static bool IsMirroredPath(const PathFilterRecord *record) {
     return (record->flags & PATH_FLAG_USER_1) != 0;
 }
 
-/* Called when the stage's PATH.PTP has been read: makes the table over the data and gives the paths
+/* Called when the stage's PATH.PTP has been read: makes a RelocatableFile of it and gives the paths
  * to the path manager. Stage 403 gets the paths that IsMirroredPath accepts a second time, mirrored
  * in the plane x = 0 (name inferred). */
 static void PathDataCallback(int size, void *arg) {
     SonicteamUSA::System::PathPointList **paths;
 
-    s_pathTable = new UnkTable_8040E61C(s_pathData);
-    paths = static_cast<SonicteamUSA::System::PathPointList **>(s_pathTable->field_0x14);
+    s_pathFile = new RelocatableFile(s_pathData);
+    paths = static_cast<SonicteamUSA::System::PathPointList **>(s_pathFile->m_data);
     PathManager::Instance()->LoadPaths(paths);
     if (g_gameState.currentStage.GetStageNumber() == 403) {
         Plane mirror(g_zeroVector, Vector3(1.0f, 0.0f, 0.0f));
@@ -471,7 +471,7 @@ bool StageManager::LoadStageData(bool background) {
     char path[24];
 
     s_pathData = 0;
-    s_pathTable = 0;
+    s_pathFile = 0;
     s_stageArchive = 0;
     sprintf(path, "stg%04d/stg%04d_dat.one", g_gameState.currentStage.GetStageNumber(),
             g_gameState.currentStage.GetStageNumber());
@@ -496,9 +496,9 @@ void StageManager::ReleaseStageData() {
 /* Removes the stage's paths from the path manager and frees their data. */
 void StageManager::ReleasePathData() {
     PathManager::Instance()->Clear();
-    if (s_pathTable != 0) {
-        delete s_pathTable;
-        s_pathTable = 0;
+    if (s_pathFile != 0) {
+        delete s_pathFile;
+        s_pathFile = 0;
     }
     if (s_pathData != 0) {
         FreeMemory(s_pathData);

@@ -1,22 +1,24 @@
-#include "Game/UnkTable_8040E61C.h"
+#include "Game/RelocatableFile.h"
 
 #include <cstdint>
 #include <cstring>
 
 namespace {
 
-/* Inferred from the header reads and the start of the payload. */
-struct TableHeader {
-    unsigned int field_0x0;
+/* The start of a file; the data follows it (type and member names inferred). The words have the
+ * byte order of the file. The remarks about every file are about those of the USA (GUPE8P) disc. */
+struct FileHeader {
+    unsigned int fileSize; /* not read by the game */
     unsigned int dataSize;
-    unsigned int relocationSize;
+    unsigned int relocationSize; /* in bytes */
     unsigned int nameCount;
-    unsigned int field_0x10;
-    unsigned char field_0x14[3];
-    signed char byteOrder;
-    unsigned char field_0x18[8];
+    unsigned int field_0x10;     /* the number of entries of the second list, 0 in every file */
+    unsigned char field_0x14[2]; /* 0 in every file */
+    char version;                /* '1' in every file; not read by the game */
+    char byteOrder;              /* 'B' when the words are big endian */
+    unsigned char field_0x18[8]; /* 0 in every file */
 };
-CHECK_SIZEOF(TableHeader, 0x20);
+CHECK_SIZEOF(FileHeader, 0x20);
 
 /* Returns a 32-bit word of the file in the machine's byte order (name inferred).
  *
@@ -85,66 +87,65 @@ void ApplyRelocations(void *data, const unsigned char *stream, unsigned int size
     }
 }
 
-UnkTable_8040E61C::UnkTable_8040E61C(void *data) {
-    TableHeader *header = static_cast<TableHeader *>(data);
-    field_0x0 = 0;
+RelocatableFile::RelocatableFile(void *data) {
+    FileHeader *header = static_cast<FileHeader *>(data);
+    m_ownsArrays = false;
 #if defined(__MWERKS__)
-    nativeOrder = header->byteOrder == 'B';
+    m_nativeOrder = header->byteOrder == 'B';
 #else
     const unsigned int one = 1;
     const bool bigEndian = *reinterpret_cast<const unsigned char *>(&one) == 0;
-    nativeOrder = (header->byteOrder == 'B') == bigEndian;
+    m_nativeOrder = (header->byteOrder == 'B') == bigEndian;
 #endif
 
-    dataSize = ConvertWord(header->dataSize, nativeOrder);
-    relocationSize = ConvertWord(header->relocationSize, nativeOrder);
-    nameCount = ConvertWord(header->nameCount, nativeOrder);
-    field_0x10 = ConvertWord(header->field_0x10, nativeOrder);
+    m_dataSize = ConvertWord(header->dataSize, m_nativeOrder);
+    m_relocationSize = ConvertWord(header->relocationSize, m_nativeOrder);
+    m_nameCount = ConvertWord(header->nameCount, m_nativeOrder);
+    field_0x10 = ConvertWord(header->field_0x10, m_nativeOrder);
 
     // The original computes the section boundaries from the file words again.
-    unsigned int nameBytes =
-        ConvertWord(header->nameCount, nativeOrder) * sizeof(UnkTableName_8040E61C);
-    unsigned int otherBytes = ConvertWord(header->field_0x10, nativeOrder) * 8;
+    unsigned int nameBytes = ConvertWord(header->nameCount, m_nativeOrder) * sizeof(Name);
+    unsigned int otherBytes = ConvertWord(header->field_0x10, m_nativeOrder) * 8;
     unsigned char *cursor = reinterpret_cast<unsigned char *>(header + 1);
-    field_0x14 = cursor;
-    cursor += ConvertWord(header->dataSize, nativeOrder);
-    relocations = cursor;
-    cursor += ConvertWord(header->relocationSize, nativeOrder);
-    names = reinterpret_cast<UnkTableName_8040E61C *>(cursor);
+    m_data = cursor;
+    cursor += ConvertWord(header->dataSize, m_nativeOrder);
+    m_relocations = cursor;
+    cursor += ConvertWord(header->relocationSize, m_nativeOrder);
+    m_names = reinterpret_cast<Name *>(cursor);
     cursor += nameBytes;
     field_0x20 = cursor;
     cursor += otherBytes;
-    strings = reinterpret_cast<char *>(cursor);
-    ApplyRelocations(field_0x14, relocations, ConvertWord(header->relocationSize, nativeOrder),
-                     nativeOrder);
+    m_strings = reinterpret_cast<char *>(cursor);
+    ApplyRelocations(m_data, m_relocations, ConvertWord(header->relocationSize, m_nativeOrder),
+                     m_nativeOrder);
 }
 
-UnkTable_8040E61C::~UnkTable_8040E61C() {
-    if (field_0x0) {
-        if (field_0x14) {
-            delete[] static_cast<unsigned char *>(field_0x14);
+RelocatableFile::~RelocatableFile() {
+    if (m_ownsArrays) {
+        if (m_data) {
+            delete[] static_cast<unsigned char *>(m_data);
         }
-        if (relocations) {
-            delete[] relocations;
+        if (m_relocations) {
+            delete[] m_relocations;
         }
-        if (names) {
-            delete[] names;
+        if (m_names) {
+            delete[] m_names;
         }
         if (field_0x20) {
             delete[] field_0x20;
         }
-        if (strings) {
-            delete[] strings;
+        if (m_strings) {
+            delete[] m_strings;
         }
     }
 }
 
-void *UnkTable_8040E61C::Find(const char *name) const {
-    const UnkTableName_8040E61C *entry = names;
-    for (unsigned int i = nameCount; i > 0; --i, ++entry) {
-        if (std::strcmp(name, strings + ConvertWord(entry->nameOffset, nativeOrder)) == 0) {
-            return static_cast<unsigned char *>(field_0x14) +
-                   ConvertWord(entry->dataOffset, nativeOrder);
+void *RelocatableFile::Find(const char *name) const {
+    const Name *entry = m_names;
+    for (unsigned int i = m_nameCount; i > 0; --i, ++entry) {
+        if (std::strcmp(name, m_strings + ConvertWord(entry->nameOffset, m_nativeOrder)) == 0) {
+            return static_cast<unsigned char *>(m_data) +
+                   ConvertWord(entry->dataOffset, m_nativeOrder);
         }
     }
     return NULL;

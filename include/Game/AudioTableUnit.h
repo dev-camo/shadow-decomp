@@ -5,7 +5,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-class UnkTable_8040E61C;
+class RelocatableFile;
 
 /* The bits of SE_TABLE::flags (names inferred from the uses). */
 enum SETableFlag {
@@ -34,8 +34,8 @@ struct SE_TABLE {
 };
 CHECK_SIZEOF(SE_TABLE, 0x18);
 
-/* The start of the first array of a sound file's table (name inferred, like the member names:
- * LoadTable copies them into the group's m_entries and m_count). */
+/* The start of a sound file's data (name inferred, like the member names: LoadTable copies them
+ * into the group's m_entries and m_count). */
 struct AudioTableHeader {
     /* 0x0 */ SE_TABLE *entries;
     /* 0x4 */ s32 count;
@@ -50,7 +50,7 @@ struct AudioTableGroup {
     /* 0x0 */ s32 m_count;
     /* 0x4 */ SE_TABLE *m_entries;
     /* 0x8 */ void *m_data; /* the file, from the file manager's Load; freed with FreeMemory */
-    /* 0xC */ UnkTable_8040E61C *m_table;
+    /* 0xC */ RelocatableFile *m_relocatableFile;
 };
 CHECK_SIZEOF(AudioTableGroup, 0x10);
 
@@ -80,23 +80,22 @@ class AudioTableUnit {
     /* Returns the record of sound id from its group, or null when there is none, when its number is
      * negative or when its use limit is reached. A record with a limit counts its uses here. */
     SE_TABLE *GetDataFromID(u16 id);
-    /* Unloads group index (deletes the table and frees the file) when it is loaded. Returns false
-     * only for an index outside 0 to 7. A group must stay loaded while sound slots use its records
-     * (IsndCallSE::m_entry): the record list comes from the table built on the file that it frees
-     * (FreeMemory at USA (GUPE8P) 0x801D8654), and that table borrows the file (see
-     * UnkTable_8040E61C). */
+    /* Unloads group index (deletes the RelocatableFile and frees the file) when it is loaded.
+     * Returns false only for an index outside 0 to 7. A group must stay loaded while sound slots
+     * use its records (IsndCallSE::m_entry): they are in the file, which it frees (FreeMemory at
+     * USA (GUPE8P) 0x801D8654). */
     bool ReleaseTable(int index);
     /* Loads the file of group index: groups 0 to 6 are AudioDataSystem, Gadget, Weapon, Player,
      * PlayerHero, PlayerDark and Enemy, and group 7 is the stage's file from the table in
      * Game/AudioTableUnit.cpp. Returns LoadTable's result, or false for another index or a stage
      * that is not in the table (name inferred). */
     bool LoadGroup(Stage::Id stage, int index);
-    /* Unloads group index, then loads path into it with the file manager's Load and builds its
-     * table and its record list. Returns false for an index outside 0 to 7 or when the file is not
-     * found. The unload frees the old file (FreeMemory at USA 0x801D87CC), with the same
-     * requirement as ReleaseTable. The file must be a valid sound file: the table that new returns
-     * is stored (0x801D8820) and read without a null test, and its field_0x14 and the record
-     * pointer and count at the start of its first array are read without checks (0x801D882C to
+    /* Unloads group index, then loads path into it with the file manager's Load, makes a
+     * RelocatableFile of it and takes its record list. Returns false for an index outside 0 to 7 or
+     * when the file is not found. The unload frees the old file (FreeMemory at USA 0x801D87CC),
+     * with the same requirement as ReleaseTable. The file must be a valid sound file: the
+     * RelocatableFile that new returns is stored (0x801D8820) and read without a null test, and the
+     * record pointer and count at the start of its data are read without checks (0x801D882C to
      * 0x801D8838). */
     bool LoadTable(const char *path, int index);
 
