@@ -9,7 +9,7 @@ namespace RW3 {
 EffectObjectRW3::EffectObjectRW3(System::EffectObjectDefinition *definition,
                                  System::EffectLaunchInfo *info, System::EffectManager *manager)
     : System::EffectObject(definition, info, manager), m_clump(0), m_uvAnimFile(0), m_world(0),
-      m_inWorld(0) {
+      m_inWorld(false) {
     m_size -= sizeof(System::EffectObject);
     m_size += sizeof(EffectObjectRW3);
     if (!IsActive()) {
@@ -75,20 +75,20 @@ void EffectObjectRW3::Update(float deltaTime) {
 
 void EffectObjectRW3::Render() {
     if (!IsActive() || IsHidden()) {
-        if (m_inWorld != 0) {
+        if (m_inWorld) {
             RpWorld *world = RpClumpGetWorld(m_clump);
             if (world != 0) {
                 RpWorldRemoveClump(world, m_clump);
             }
-            m_inWorld = 0;
+            m_inWorld = false;
         }
         return;
     }
-    if (m_world != 0 && m_inWorld == 0) {
+    if (m_world != 0 && !m_inWorld) {
         RpWorldAddClump(m_world, m_clump);
-        m_inWorld = 1;
+        m_inWorld = true;
     }
-    if (m_inWorld == 0 && m_clump != 0) {
+    if (!m_inWorld && m_clump != 0) {
         RpClumpRender(m_clump);
     }
 }

@@ -18,7 +18,7 @@ namespace RW3 {
 
 EffectParticleRW3::EffectParticleRW3(System::EffectElementDefinition *definition,
                                      System::EffectLaunchInfo *info, System::EffectManager *manager)
-    : System::EffectParticle(definition, info, manager), m_atomic(0), m_frame(0), field_0x144(0) {
+    : System::EffectParticle(definition, info, manager), m_atomic(0), m_frame(0), m_world(0) {
     m_size -= sizeof(System::EffectParticle);
     m_size += sizeof(EffectParticleRW3);
     if (!IsActive()) {
@@ -219,7 +219,7 @@ void EffectParticleRW3::Render() {
     }
     RpPTankAtomicUnlock(m_atomic);
     RpPTankAtomicSetActiveParticlesCount(m_atomic, m_count);
-    if (field_0x144 == 0) {
+    if (m_world == 0) {
         RwBool fog;
         RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fog);
         if ((m_definitionFlags & System::EFFECT_DEF_DISABLE_FOG) != 0) {
@@ -251,7 +251,7 @@ EffectParticle3DRW3::EffectParticle3DRW3(System::EffectParticle3DDefinition *def
     }
     for (int i = 0; i < m_maxCount; i++) {
         m_particles[i].clump = 0;
-        m_particles[i].inWorld = 0;
+        m_particles[i].inWorld = false;
     }
     m_corners[0] = Vector3(-0.5f, -0.5f, 0.0f);
     m_corners[1] = Vector3(-0.5f, 0.5f, 0.0f);
@@ -360,12 +360,12 @@ void EffectParticle3DRW3::Render() {
     if (!IsActive() || IsHidden()) {
         if (m_world != 0) {
             for (int i = 0; i < m_maxCount; i++) {
-                if (m_particles[i].clump != 0 && m_particles[i].inWorld != 0) {
+                if (m_particles[i].clump != 0 && m_particles[i].inWorld) {
                     RpWorld *world = RpClumpGetWorld(m_particles[i].clump);
                     if (world != 0) {
                         RpWorldRemoveClump(world, m_particles[i].clump);
                     }
-                    m_particles[i].inWorld = 0;
+                    m_particles[i].inWorld = false;
                 }
             }
         }
@@ -376,20 +376,20 @@ void EffectParticle3DRW3::Render() {
         for (int i = 0; i < m_maxCount; i++) {
             if (particle != 0) {
                 if (m_world != 0) {
-                    if (m_particles[i].inWorld == 0) {
+                    if (!m_particles[i].inWorld) {
                         RpWorldAddClump(m_world, m_particles[i].clump);
-                        m_particles[i].inWorld = 1;
+                        m_particles[i].inWorld = true;
                     }
                 } else {
                     RpClumpRender(m_particles[i].clump);
                 }
                 particle = particle->m_next;
-            } else if (m_particles[i].inWorld != 0) {
+            } else if (m_particles[i].inWorld) {
                 RpWorld *world = RpClumpGetWorld(m_particles[i].clump);
                 if (world != 0) {
                     RpWorldRemoveClump(world, m_particles[i].clump);
                 }
-                m_particles[i].inWorld = 0;
+                m_particles[i].inWorld = false;
             }
         }
     } else {

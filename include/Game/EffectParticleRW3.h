@@ -4,6 +4,7 @@
 #include "Game/EffectParticle.h"
 
 struct RpAtomic;
+struct RpWorld;
 struct RwFrame;
 
 namespace Effect {
@@ -24,7 +25,9 @@ class EffectParticleRW3 : public System::EffectParticle {
 
     /* 0x13C */ RpAtomic *m_atomic;
     /* 0x140 */ RwFrame *m_frame;
-    /* 0x144 */ unsigned int field_0x144; // Zeroed and tested; meaning is unresolved.
+    /* Inferred from the sister classes: the effect draws m_atomic itself only while this is null,
+     * as EffectParticle3DRW3 does with its clumps. Nothing sets it after the constructor. */
+    /* 0x144 */ RpWorld *m_world;
 };
 CHECK_SIZEOF(EffectParticleRW3, 0x148);
 

@@ -25,7 +25,7 @@ class EffectObjectRW3 : public System::EffectObject {
      * when the model's definition has hasUvAnim set; otherwise null. Not owned. */
     /* 0x128 */ void *m_uvAnimFile;
     /* 0x12C */ RpWorld *m_world;
-    /* 0x130 */ unsigned char m_inWorld;
+    /* 0x130 */ bool m_inWorld;
 };
 CHECK_SIZEOF(EffectObjectRW3, 0x134);
 
