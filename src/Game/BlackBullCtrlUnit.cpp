@@ -14,7 +14,7 @@
 #include "Game/PlayerManage.h"
 #include "Game/BossCtrlUnit.h"
 #include "Game/PlayerUtility.h"
-#include "Game/UnkBossCharaColliImpl_8017956C.h"
+#include "Game/BossCharaColliImpl.h"
 #include "Game/GameState.h"
 #include "Game/StageStatus.h"
 #include "Game/SharedList.h"

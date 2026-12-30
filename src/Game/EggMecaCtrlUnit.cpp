@@ -33,7 +33,7 @@
 #include "Game/PlayerManage.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkBossCharaColliImpl_8017956C.h"
+#include "Game/BossCharaColliImpl.h"
 #include "Game/GameState.h"
 #include "Game/CameraManager.h"
 #include "Game/PlayerManager.h"

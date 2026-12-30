@@ -1,8 +1,7 @@
-/* BossTarget (class name from RTTI): a task that BossCtrl's object creates for a boss, with its
- * object UnkBossTargetImpl_8017B218 (placeholder name). File name inferred from the class. Method
- * and member names are inferred. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+/* BossTarget (RTTI name). The file, method and member names are inferred.
+ * The definitions run in reverse address order because MWCC defers inlining. */
 #include "Game/BossTarget.h"
+#include "Game/BossTargetImpl.h"
 #include "Game/BossVarParam.h"
 #include "Game/MotionUtility.h"
 #include "Game/Target.h"
@@ -23,7 +22,7 @@
  * which loads it at 0x801E7B08 and reads its word 0x30 at 0x801E7B0C. Update assumes that every
  * list entry holds a target and that the records still run in step with the targets, each with a
  * motion node that stMtnGetNodeTransform finds and a valid offset pointer. */
-UnkBossTargetImpl_8017B218::UnkBossTargetImpl_8017B218(BossVarParam *param) : m_param(param) {
+BossTarget::Impl::Impl(BossVarParam *param) : m_param(param) {
     const BossTargetDesc *record = m_param->m_paramTable->targets;
     /* Never used, but the original constructs and destroys it, too. */
     boost::shared_ptr<Target> target;
@@ -35,14 +34,14 @@ UnkBossTargetImpl_8017B218::UnkBossTargetImpl_8017B218(BossVarParam *param) : m_
     m_param->m_bossTarget = this;
 }
 
-UnkBossTargetImpl_8017B218::~UnkBossTargetImpl_8017B218() {
+BossTarget::Impl::~Impl() {
     if (m_targets.Size() > 0) {
         m_targets.Clear();
     }
     m_param->m_bossTarget = 0;
 }
 
-void UnkBossTargetImpl_8017B218::Update(float arg) {
+void BossTarget::Impl::Update(float dt) {
     if (m_param->m_motion != 0) {
         SharedList<Target>::Iterator it;
         const BossTargetDesc *record;
@@ -64,8 +63,7 @@ void UnkBossTargetImpl_8017B218::Update(float arg) {
     }
 }
 
-BossTarget::BossTarget(Task *parent, BossVarParam *param)
-    : Task(parent), m_impl(new UnkBossTargetImpl_8017B218(param)) {
+BossTarget::BossTarget(Task *parent, BossVarParam *param) : Task(parent), m_impl(new Impl(param)) {
     m_name = "Target";
 }
 

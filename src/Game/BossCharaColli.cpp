@@ -1,12 +1,10 @@
-/* BossCharaColli (class name from RTTI): a task that BossCtrl's object creates for a boss, with
- * its object UnkBossCharaColliImpl_8017956C (placeholder name). File name inferred from the class.
- * Method and member names are inferred. Definitions are in reverse address order (deferred
- * inlining emits functions last-defined first). */
+/* BossCharaColli (RTTI name). The file, method and member names are inferred.
+ * The definitions run in reverse address order because MWCC defers inlining. */
 #include "Game/BossCharaColli.h"
 #include "Game/BossVarParam.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
-#include "Game/UnkBossCharaColliImpl_8017956C.h"
+#include "Game/BossCharaColliImpl.h"
 #include "Game/GameState.h"
 #include "Game/SharedList.h"
 #include "Game/ResourceManager.h"
@@ -26,8 +24,7 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* The boss's resource is registered under key RESOURCE_BOSS (for example by HeavyDog0410's
  * descriptor hook). */
-UnkBossCharaColliImpl_8017956C::UnkBossCharaColliImpl_8017956C(BossVarParam *param)
-    : m_param(param), field_0x14(1) {
+BossCharaColli::Impl::Impl(BossVarParam *param) : m_param(param), m_prevDamageDisabled(1) {
     if (m_param->m_charInfo.get() != 0 && m_param->m_motion != 0) {
         boost::shared_ptr<CharaColliBase> probe;
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
@@ -68,21 +65,21 @@ UnkBossCharaColliImpl_8017956C::UnkBossCharaColliImpl_8017956C(BossVarParam *par
     param->m_charaColli = this;
 }
 
-UnkBossCharaColliImpl_8017956C::~UnkBossCharaColliImpl_8017956C() {
+BossCharaColli::Impl::~Impl() {
     if (m_probes.Size() > 0) {
         m_probes.Clear();
     }
     m_param->m_charaColli = 0;
 }
 
-void UnkBossCharaColliImpl_8017956C::Update(float arg) {
+void BossCharaColli::Impl::Update(float dt) {
     SharedList<CharaColliBase>::Iterator it;
     const BossCollisionDesc *record = m_param->m_paramTable->collisions;
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
     for (it = m_probes.Begin(); it != m_probes.End(); it++) {
         if (*it) {
-            if (field_0x14 != m_param->m_damageDisabled) {
+            if (m_prevDamageDisabled != m_param->m_damageDisabled) {
                 boost::weak_ptr<CharaColliAttack> attackWeak = manager->GetAttack(*it);
                 boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
 
@@ -102,7 +99,7 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
             record++;
         }
     }
-    field_0x14 = m_param->m_damageDisabled;
+    m_prevDamageDisabled = m_param->m_damageDisabled;
 
     const BossPushSphereDesc *sphereRecord = m_param->m_paramTable->pushSphere;
     if (sphereRecord != 0) {
@@ -142,7 +139,7 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
 }
 
 BossCharaColli::BossCharaColli(Task *parent, BossVarParam *param)
-    : Task(parent), m_impl(new UnkBossCharaColliImpl_8017956C(param)) {
+    : Task(parent), m_impl(new Impl(param)) {
     m_name = "CharaColli";
 }
 
