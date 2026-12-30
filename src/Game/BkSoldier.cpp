@@ -37,6 +37,7 @@
 #include "Game/Random.h"
 #include "Game/EnemyMotion.h"
 #include "Game/EnemyMotionId.h"
+#include "Game/EnemyNode.h"
 #include <cmath>
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
@@ -146,7 +147,7 @@ const EnemyModelPartDesc s_soldierParts[1] = {
 /* The shield's model entries (0x805F5254, USA). */
 const EnemyModelPartDesc s_soldierShieldParts[2] = {
     {BkSoldierFile::BKSHIELD0_DFF, -1},
-    {BkSoldierFile::BKSHIELD1_DFF, 0x2345},
+    {BkSoldierFile::BKSHIELD1_DFF, BkSoldierShieldNode::ATTACHMENT},
 };
 
 /* Indexed by the placement's weapon type (USA 0x804C8A68). */
@@ -234,7 +235,7 @@ BkSoldierBase::~BkSoldierBase() {
     if (m_render) {
         _stMtnPlayWork *motion = m_render->GetPlayWork();
         if (motion != 0) {
-            stMtnSetNodeCallback(motion, 21, 0, 0);
+            stMtnSetNodeCallback(motion, BkSoldierNode::RIGHT_UPPER_ARM, 0, 0);
         }
     }
 }
@@ -413,13 +414,13 @@ void BkSoldierBase::CreateRender() {
     m_render = EnemyRender::Create(key, EnemyModelDesc(s_soldierParts, 1), boneId, motionId);
     _stMtnPlayWork *motion = m_render->GetPlayWork();
     if (motion != 0) {
-        stMtnSetNodeCallback(motion, 21, AimSoldierArm, this);
+        stMtnSetNodeCallback(motion, BkSoldierNode::RIGHT_UPPER_ARM, AimSoldierArm, this);
     }
 }
 
 boost::weak_ptr<EnemyShield> BkSoldierBase::CreateShield() {
-    boost::weak_ptr<EnemyShield> shield =
-        EnemyShield::Create(this, EnemyModelDesc(s_soldierShieldParts, 2), 0x1C);
+    boost::weak_ptr<EnemyShield> shield = EnemyShield::Create(
+        this, EnemyModelDesc(s_soldierShieldParts, 2), BkSoldierNode::LEFT_HAND);
     return shield;
 }
 
@@ -468,7 +469,7 @@ void BkSoldierBase::UpdateDisplay(float dt) {
             }
         }
         m_stickAttackRequested = false;
-        Matrix34 *frame = m_enemy->m_display->GetMotion()->GetNodeMatrix(0x18);
+        Matrix34 *frame = m_enemy->m_display->GetMotion()->GetNodeMatrix(BkSoldierNode::RIGHT_HAND);
         m_weapon->SetInvertedMountPose(frame);
         m_weapon->SetAlpha(GetAlpha());
         m_weapon->Update(dt);

@@ -132,7 +132,7 @@ class BkLarva : public Task {
     /* 0x34 */ boost::shared_ptr<EnemyCharInfo> m_charInfo;
     /* 0x3C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_collision;
     /* 0x44 */ EnemyModel m_model;
-    /* Transform of node 10 in the shared motion, before placing the model. */
+    /* Transform of the body node in the shared motion, before placing the model. */
     /* 0x4C */ RwMatrix m_motionMatrix;
     /* Seconds until the next decision of the current state. */
     /* 0x8C */ float m_timer;

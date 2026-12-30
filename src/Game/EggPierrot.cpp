@@ -30,6 +30,7 @@
 #include "Game/Random.h"
 #include "Game/EnemyMotion.h"
 #include "Game/EnemyMotionId.h"
+#include "Game/EnemyNode.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -81,7 +82,11 @@ const MotionSequenceTable s_motionTable = {s_motionSequences, 7};
 static int s_variant = -1;
 
 /* The frames of the enemy's display model that hold the three bombs. */
-static unsigned int s_bombFrames[3] = {3000, 4000, 5000};
+static unsigned int s_bombFrames[3] = {
+    EggPierrotNode::BOMB_1,
+    EggPierrotNode::BOMB_2,
+    EggPierrotNode::BOMB_3,
+};
 
 BakudanManager::BakudanManager(EggPierrot *owner) : m_owner(owner) {
     m_state = STATE_START;
@@ -413,7 +418,7 @@ void PierrotBall::SetTransform(const Vector3 &position, const Angle3 &rotation) 
 }
 
 void PierrotBall::ApplyMatrix(const Matrix34 &matrix) {
-    RwFrame *frame = m_model.FindFrame(3000);
+    RwFrame *frame = m_model.FindFrame(PierrotBallNode::BALL);
     if (frame != 0) {
         RwMatrix transform;
         ToRwMatrix(&transform, matrix);

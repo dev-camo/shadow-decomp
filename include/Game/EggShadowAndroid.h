@@ -103,10 +103,11 @@ class EggShadowAndroid : public EnemyWalkerCommon {
 
     EggShadowAndroid();
     virtual ~EggShadowAndroid();
-    /* Runs the walker update, records whether status slot 0x24 returns MOTION_JUMP_START through
-     * MOTION_HOMING_JUMP3 (m_noGravity), and updates the two effect frames: m_jumpEffectMatrix at
-     * model frame 1 offset by (0, 0.12 m, -0.16 m), and m_flightEffectMatrix 5 units ahead of
-     * model frame 1 along the velocity and turned along it (RotateY, RotateX). */
+    /* Runs the walker update and sets m_noGravity for MOTION_JUMP_START through
+     * MOTION_HOMING_JUMP3. Updates each effect frame while its effect is alive.
+     * m_jumpEffectMatrix follows sh_root with an offset of (0, 0.12 m, -0.16 m).
+     * m_flightEffectMatrix is 5 units ahead of sh_root in the direction of travel
+     * and faces that direction (RotateY, RotateX). */
     virtual void UpdateDisplay(float dt);
     /* In APPEAR_OFFSET mode, stay hidden until the target is inside the enemy's boundary. */
     virtual void CheckAppearance();
@@ -161,7 +162,7 @@ class EggShadowAndroid : public EnemyWalkerCommon {
     void StopBelt();
     /* When m_beltTask is null, stores in it a new belt built with this enemy (name inferred). */
     void StartBelt();
-    /* Fires a shot from model frame (m_muzzleIndex + 1) * 1000 at m_lockonTarget, then releases
+    /* Fires from the muzzle selected by m_muzzleIndex at m_lockonTarget, then releases
      * the target (name and behaviour inferred). */
     void ShootMissile();
     /* Resets m_lockonTarget when it is set (name inferred). */
@@ -198,13 +199,13 @@ class EggShadowAndroid : public EnemyWalkerCommon {
 CHECK_SIZEOF(EggShadowAndroid, 0x334);
 
 /* EggShadowAndroid::Belt (class name from RTTI; its task name is "Android Belt"): a task that keeps
- * a Test::EffBelt following the enemy's model frame 1 and the enemy's flight effect running. */
+ * a Test::EffBelt following the enemy's sh_root node and the enemy's flight effect running. */
 class Belt : public Task {
   public:
     Belt(Task *parent, EggShadowAndroid *owner, float width);
     virtual ~Belt();
-    /* Adds the owner's model frame 1 as a belt point while the belt task is alive; finishes this
-     * task once the belt is gone. */
+    /* Adds the position of sh_root to the belt while it is alive. Finishes the task once
+     * the belt is gone. */
     virtual void Update(float dt);
     /* Stops the belt and the owner's flight effect (name inferred). */
     void Stop();

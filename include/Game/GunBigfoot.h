@@ -88,8 +88,8 @@ class GunBigfoot : public EnemyWalkerCommon {
     GunBigfoot();
     /* The original (0x80288004, USA) deletes m_weapon through its virtual destructor when set and
      * clears the pointer, stops m_hoverSound, and when the EnemyRender pointer at 0x1BC is set and
-     * its GetPlayWork returns non-null, clears the node callback on frame 0xC9E via
-     * stMtnSetNodeCallback; then it runs EnemyWalkerCommon's destructor. */
+     * its GetPlayWork returns non-null, clears the gun pivot callback via stMtnSetNodeCallback.
+     * Then it runs EnemyWalkerCommon's destructor. */
     virtual ~GunBigfoot();
     virtual void UpdateDisplay(float dt);                                                // 0x234
     virtual void CheckAppearance();                                                      // 0x238
@@ -137,12 +137,11 @@ class GunBigfoot : public EnemyWalkerCommon {
 
     /* Fires the weapon of m_setData.weaponType: FireVulcan or FireMissile (names inferred). */
     void FireWeapon();
-    /* Fires a vulcan shot from model frame 0xC9F along its -z axis with SE_WV12_VULCAN (name
-     * inferred). */
+    /* Fires along the muzzle's -z axis with SE_WV12_VULCAN (name inferred). */
     void FireVulcan();
-    /* Fires a homing missile from model frame 0xCD0 + m_missileIndex at the targeted player's
-     * target, with SE_WV29_GUNLOCKON when there is one, then advances m_missileIndex (name
-     * inferred). */
+    /* Fires from launcher m_missileIndex. If the nearest player has a target object,
+     * copies its target and plays SE_WV29_GUNLOCKON. Advances the index whenever the launcher
+     * frame exists (name inferred). */
     void FireMissile();
 
     /* 0x270 */ GunBigfootSetData m_setData;

@@ -130,7 +130,7 @@ class BkWormBase : public EnemyWalkerCommon {
     static const char *s_name;
 
     /* 0x270 */ BkWormSetData m_setData;
-    /* COMMON_EFFECT_WORM_BREATH follows frame 0xBBF. UpdateDisplay requests a stop while the worm
+    /* COMMON_EFFECT_WORM_BREATH follows the head. UpdateDisplay requests a stop while the worm
      * is hidden. Otherwise it starts the effect if none is live. */
     /* 0x298 */ boost::weak_ptr<Effect::System::EffectElement> m_breathEffect;
     /* 0x2A0 */ boost::weak_ptr<Effect::System::EffectElement> m_holeEffects[HOLE_COUNT];

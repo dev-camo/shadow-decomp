@@ -44,6 +44,7 @@
 #include "Game/MotionUtility.h"
 #include "Game/EnemyManager.h"
 #include "Game/EnemyMotionId.h"
+#include "Game/EnemyNode.h"
 #include "Game/ClumpUtility.h"
 #include "rw/rwcore.h"
 #include "Game/StageManager.h"
@@ -124,7 +125,7 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
     }
     m_model.Create(RESOURCE_BK_LARVA, BkLarvaFile::BKLARVA_DFF, 0);
     MotionTransform *transform =
-        stMtnGetNodeTransform(BkLarvaGenerator::s_motions[m_motionIndex], 10);
+        stMtnGetNodeTransform(BkLarvaGenerator::s_motions[m_motionIndex], BkLarvaNode::BODY);
     MotionMatrixToRwMatrix(&m_motionMatrix, &transform->matrix);
     SetSpawnPose();
     m_collision = CharaColliManagerSingleton::Instance()->CreateSphere(
@@ -183,7 +184,7 @@ void BkLarva::SetSpawnPose() {
 }
 
 /* Consume the movement delta once. Reaching or crossing the movement radius restores the
- * previous position but keeps the new velocity. The model follows node 10 of the shared motion,
+ * previous position but keeps the new velocity. The model follows the shared motion's body node,
  * shifted down by 2 before rotation. The target is at (0, 5, 0) in the model's frame. */
 void BkLarva::UpdateMovement(float dt) {
     Vector3 previous(m_charInfo->m_position);
@@ -201,7 +202,7 @@ void BkLarva::UpdateMovement(float dt) {
     position.y = m_charInfo->m_position.y;
     position.z = m_charInfo->m_position.z;
     MotionTransform *transform =
-        stMtnGetNodeTransform(BkLarvaGenerator::s_motions[m_motionIndex], 10);
+        stMtnGetNodeTransform(BkLarvaGenerator::s_motions[m_motionIndex], BkLarvaNode::BODY);
     MotionMatrixToRwMatrix(&m_motionMatrix, &transform->matrix);
     RwMatrix *modelling = &m_model.GetFrame()->modelling;
     *modelling = m_motionMatrix;

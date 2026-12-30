@@ -24,6 +24,7 @@
 #include "Game/SoundId.h"
 #include "Game/EnemyModel.h"
 #include "Game/EnemyMotionId.h"
+#include "Game/EnemyNode.h"
 #include "Game/ScatteringWeapon.h"
 #include "Game/RangeBase.h"
 #include "Game/PlayerManager.h"
@@ -35,9 +36,12 @@ using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 
 /* The nodes of the model that each WeaponType shoots from. */
-const int s_normalNodeIds[2] = {0xBCE, 0xBCC};
-const int s_wideNodeIds[6] = {0xBCE, 0xBCC, 0xBCD, 0xBD8, 0xBD6, 0xBD7};
-const int s_bigNodeIds[2] = {0xBCE, 0xBCD};
+const int s_normalNodeIds[2] = {BkWormNode::SHOOTER_DOWN, BkWormNode::SHOOTER_LEFT};
+const int s_wideNodeIds[6] = {
+    BkWormNode::SHOOTER_DOWN,   BkWormNode::SHOOTER_LEFT,   BkWormNode::SHOOTER_RIGHT,
+    BkWormNode::SHOOTER_DOWN_1, BkWormNode::SHOOTER_LEFT_1, BkWormNode::SHOOTER_RIGHT_1,
+};
+const int s_bigNodeIds[2] = {BkWormNode::SHOOTER_DOWN, BkWormNode::SHOOTER_RIGHT};
 
 const BkWormWeaponParam s_weaponParams[3] = {
     {s_normalNodeIds, 2, Weapon::Kind::WormShooter},
@@ -119,7 +123,7 @@ void BkWormBase::CheckAppearance() {
 }
 
 void BkWormBase::OnDamage(AttackCallbackParam *param) {
-    if (param->m_defenderRange != 0 && param->m_defenderRange->m_id == 0xBBF) {
+    if (param->m_defenderRange != 0 && param->m_defenderRange->m_id == BkWormNode::HEAD) {
         EnemyStatusCommon::OnDamage(param);
         return;
     }
@@ -150,7 +154,7 @@ void BkWormBase::OnDeath() {
     Matrix34 *frame;
 
     EnemyStatusCommon::OnDeath();
-    frame = GetNodeMatrix(0xBBF);
+    frame = GetNodeMatrix(BkWormNode::HEAD);
     weaponType = m_setData.weaponType;
     SpawnScatteringWeapon(GetMatrixTranslation(*frame), GetRotation(), Vector3(0.0f, 40.0f, 0.0f),
                           s_weaponParams[weaponType].kind, -1);
@@ -175,7 +179,7 @@ void BkWormBase::UpdateDisplay(float dt) {
             effect->RequestStop();
         }
     } else if (m_breathEffect.expired()) {
-        Matrix34 *frame = GetNodeMatrix(0xBBF);
+        Matrix34 *frame = GetNodeMatrix(BkWormNode::HEAD);
         m_breathEffect = LaunchEnemyEffectFollowingMatrix(frame, COMMON_EFFECT_WORM_BREATH);
     }
 }
