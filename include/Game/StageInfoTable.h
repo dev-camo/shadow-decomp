@@ -76,15 +76,21 @@ struct StageInfo {
 };
 CHECK_SIZEOF(StageInfo, 0x50);
 
-/* The stages' own functions to which the table points, besides those that BASwitch.h, fn_80254E90.h
- * and fn_8031E960.h declare. Their names are inferred from the names of the stages in the table and
- * from the steps (see StageInfo::initialize). */
+/* The stages' own functions to which the table points, besides those that BASwitch.h declares.
+ * Their names are inferred from the names of the stages in the table and from the steps (see
+ * StageInfo::initialize). */
 
 /* Stage 0, defined in Game/Stg0000.cpp. */
 bool OnPracticeStageFinish();
 bool OnPracticeStageStartOver();
 bool OnPracticeStageResume();
 bool OnPracticeStageInitialize();
+
+/* Stage 202, defined in Game/Stg0202.cpp. */
+bool OnHighwayStageFinish();
+bool OnHighwayStageStartOver();
+bool OnHighwayStageResume();
+bool OnHighwayStageInitialize();
 
 /* Stage 301, defined in Game/Stg0301.cpp. */
 bool OnPrisonIslandStageFinish();
@@ -97,6 +103,12 @@ bool OnCanyon2StageFinish();
 bool OnCanyon2StageStartOver();
 bool OnCanyon2StageResume();
 bool OnCanyon2StageInitialize();
+
+/* Stage 501, defined in Game/Stg0501.cpp. */
+bool OnSkyStageFinish();
+bool OnSkyStageStartOver();
+bool OnSkyStageResume();
+bool OnSkyStageInitialize();
 
 /* Stage 503, defined in Game/Stg0503.cpp. */
 bool OnSpaceStageFinish();

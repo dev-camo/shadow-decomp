@@ -208,7 +208,7 @@ CHECK_SIZEOF(SetBKTank, 0xAC);
 CHECK_OFFSETOF(SetBKTank, m_effects, 0x58);
 CHECK_OFFSETOF(SetBKTank, m_barrierShown, 0xA8);
 
-/* Stage controller helpers called by Game/fn_8031E960.cpp (names and namespace placement inferred
+/* Stage controller helpers called by Game/Stg0202.cpp (names and namespace placement inferred
  * from bodies and callers; cdecl in the North American Xbox release: CreateController at 0x1CFC60,
  * DestroyController at 0x1CF620 and RestartController at 0x1CFD50). */
 
@@ -217,7 +217,7 @@ CHECK_OFFSETOF(SetBKTank, m_barrierShown, 0xA8);
 void CreateController();
 /* Destroys the controller when there is one. */
 void DestroyController();
-/* Does nothing (called by OnStageResume). */
+/* Does nothing (called by OnHighwayStageResume). */
 void ResumeController();
 /* Destroys the controller when there is one and creates a new SetBKTank with its controller
  * (CreateController). */
