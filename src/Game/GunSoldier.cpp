@@ -808,7 +808,7 @@ void GunSoldier::SaveState() {
     }
 }
 
-void GunSoldier::fn_801971FC() {
+void GunSoldier::KeepState() {
     if (TEnemySetTask::m_owner != 0) {
         TEnemySetTask::m_owner->KeepState();
     }
@@ -943,7 +943,7 @@ GunSoldier::GunSoldier(Task *parent, SetAdapter *owner)
     : EnemyTemplate<GunSoldierBase, GunSoldierAI>(parent, owner) {
     SetEnemy(this);
     m_name = s_name;
-    fn_801971FC();
+    KeepState();
 }
 
 GunSoldier::~GunSoldier() {
