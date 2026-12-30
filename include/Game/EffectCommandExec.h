@@ -447,13 +447,13 @@ CHECK_SIZEOF(EffCmd3DSclExec, 0x30);
 
 class EffCmdPtnAnimExec : public EffectCommandExec {
   public:
-    EffCmdPtnAnimExec(const EffectCommandData *command, unsigned int *flags, Vector2 *lower,
-                      Vector2 *upper);
+    EffCmdPtnAnimExec(const EffectCommandData *command, unsigned int *flags, Vector3 *lower,
+                      Vector3 *upper);
     virtual bool Update(float deltaTime);
 
     /* 0x14 */ unsigned int *m_flags;
-    /* 0x18 */ Vector2 *m_lower;
-    /* 0x1C */ Vector2 *m_upper;
+    /* 0x18 */ Vector3 *m_lower;
+    /* 0x1C */ Vector3 *m_upper;
     /* 0x20 */ unsigned char m_current;
     /* 0x21 */ unsigned char m_start;
     /* 0x22 */ unsigned char m_end;

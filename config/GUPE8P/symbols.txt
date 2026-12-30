@@ -34000,7 +34000,7 @@ __ct__Q36Effect6System15EffCmd3DSclExecFPCQ36Effect6System17EffectCommandDataPUi
 Update__Q36Effect6System17EffCmdGlareSWExecFf = .text:0x80423F98; // type:function size:0x28
 __ct__Q36Effect6System17EffCmdGlareSWExecFPCQ36Effect6System17EffectCommandDataPUi = .text:0x80423FC0; // type:function size:0x78
 Update__Q36Effect6System17EffCmdPtnAnimExecFf = .text:0x80424038; // type:function size:0x224
-__ct__Q36Effect6System17EffCmdPtnAnimExecFPCQ36Effect6System17EffectCommandDataPUiP7Vector2P7Vector2 = .text:0x8042425C; // type:function size:0x298
+__ct__Q36Effect6System17EffCmdPtnAnimExecFPCQ36Effect6System17EffectCommandDataPUiP7Vector3P7Vector3 = .text:0x8042425C; // type:function size:0x298
 Update__Q36Effect6System17EffCmdVector3ExecFf = .text:0x804244F4; // type:function size:0xD8
 __ct__Q36Effect6System17EffCmdVector3ExecFPCQ36Effect6System17EffectCommandDataPUiP7Vector3 = .text:0x804245CC; // type:function size:0x230
 Update__Q36Effect6System17EffCmdVector2ExecFf = .text:0x804247FC; // type:function size:0xD8

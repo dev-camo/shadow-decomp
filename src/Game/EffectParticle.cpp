@@ -12,8 +12,8 @@ EffectParticleExecUnit::EffectParticleExecUnit(const EffectParticleDefinition *d
                                                EffectPool *commandPool)
     : m_rotation(0.0f, 0.0f, 0.0f),
       m_scale(definition->particle.scale, definition->particle.scale, definition->particle.scale),
-      m_uvLower(0.0f, 0.0f), field_0x3C(0.0f), m_uvUpper(1.0f, 1.0f), field_0x48(1.0f), m_flags(0),
-      m_elapsed(0.0f), m_prev(0), m_next(0), m_command(0), m_commandHead(0), m_commandTail(0),
+      m_uvLower(0.0f, 0.0f, 0.0f), m_uvUpper(1.0f, 1.0f, 1.0f), m_flags(0), m_elapsed(0.0f),
+      m_prev(0), m_next(0), m_command(0), m_commandHead(0), m_commandTail(0),
       m_commandPool(commandPool) {
     m_color[0] = (definition->color[1] & 0xFF) << MATERIAL_FRACTION_BITS;
     m_color[1] = (definition->color[2] & 0xFF) << MATERIAL_FRACTION_BITS;
@@ -25,8 +25,8 @@ EffectParticleExecUnit::EffectParticleExecUnit(const EffectParticle3DDefinition 
                                                EffectPool *commandPool)
     : m_rotation(0.0f, 0.0f, 0.0f),
       m_scale(definition->particle.scale, definition->particle.scale, definition->particle.scale),
-      m_uvLower(0.0f, 0.0f), field_0x3C(0.0f), m_uvUpper(1.0f, 1.0f), field_0x48(1.0f), m_flags(0),
-      m_elapsed(0.0f), m_prev(0), m_next(0), m_command(0), m_commandHead(0), m_commandTail(0),
+      m_uvLower(0.0f, 0.0f, 0.0f), m_uvUpper(1.0f, 1.0f, 1.0f), m_flags(0), m_elapsed(0.0f),
+      m_prev(0), m_next(0), m_command(0), m_commandHead(0), m_commandTail(0),
       m_commandPool(commandPool) {
     m_color[0] = (definition->color[1] & 0xFF) << MATERIAL_FRACTION_BITS;
     m_color[1] = (definition->color[2] & 0xFF) << MATERIAL_FRACTION_BITS;
