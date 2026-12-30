@@ -15,7 +15,7 @@
 
 using SonicteamUSA::System::Camera::CameraScreenManager;
 
-u8 lbl_805EF948;
+bool g_yieldOnFrameUpdate;
 
 const char *CameraRender::s_name = "CameraRender";
 const char *CameraRenderClose::s_name = "CameraRenderClose";
@@ -74,7 +74,7 @@ void CameraRenderClose::Update(float dt) {
 RenderStart::RenderStart(Task *parent) : Task(parent) {
     m_name = s_name;
     SetUpdateWhilePaused();
-    lbl_805EF948 = 0;
+    g_yieldOnFrameUpdate = false;
 }
 
 /* Yields the thread and, when a TMovieManager exists, waits for the next vertical sync; then clears

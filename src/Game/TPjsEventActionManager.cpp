@@ -67,7 +67,7 @@ TPjsEventActionManager::TPjsEventActionManager(Task *parent, int eventId) : Task
         g_gameState.sequence.keepBgm = false;
     }
     AudioManager::Instance()->SetBGMVolume(-20);
-    lbl_805EF948 = 1;
+    g_yieldOnFrameUpdate = true;
     switch (eventId) {
     case 7001:
     case 7011:
@@ -97,7 +97,7 @@ TPjsEventActionManager::~TPjsEventActionManager() {
     s_cut = -1;
     InitManagerSingleton::Instance()->Unregister(this);
     AudioManager::Instance()->ResetBGMVolume();
-    lbl_805EF948 = 0;
+    g_yieldOnFrameUpdate = false;
     SetLargeBoundingSpheres(false);
     if (TBlockManage::s_instances[0] != 0) {
         TBlockManage::s_instances[0]->m_waitFrames = 2;
