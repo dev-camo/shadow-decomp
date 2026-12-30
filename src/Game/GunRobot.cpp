@@ -11,6 +11,7 @@
 #include "Game/MotionSequence.h"
 #include "Game/EnemyMotion.h"
 #include "Game/EnemyMotionId.h"
+#include "Game/EnemyNode.h"
 #include "Game/EnemyModel.h"
 #include "Game/EnemyRender.h"
 #include "Game/EnemyEffect.h"
@@ -74,12 +75,14 @@ static const Weapon::Kind::Id s_weaponKinds[6] = {
     Weapon::Kind::RocketLauncher4, Weapon::Kind::RocketLauncher8,   Weapon::Kind::LaserRifle};
 
 /* Display parts by BodyType. */
-const EnemyModelPartDesc s_robotAParts[3] = {{GunRobotFile::GUNROBOA_DFF, -1},
-                                             {GunRobotFile::GUNROBOAEYE_DFF, 30},
-                                             {GunRobotFile::GUNROBOALIGHT_DFF, 10}};
-const EnemyModelPartDesc s_robotBParts[3] = {{GunRobotFile::GUNROBOB_DFF, -1},
-                                             {GunRobotFile::GUNROBOBEYE_DFF, 30},
-                                             {GunRobotFile::GUNROBOBLIGHT_DFF, 10}};
+const EnemyModelPartDesc s_robotAParts[3] = {
+    {GunRobotFile::GUNROBOA_DFF, -1},
+    {GunRobotFile::GUNROBOAEYE_DFF, GunRobotNode::HEAD},
+    {GunRobotFile::GUNROBOALIGHT_DFF, GunRobotNode::CHEST}};
+const EnemyModelPartDesc s_robotBParts[3] = {
+    {GunRobotFile::GUNROBOB_DFF, -1},
+    {GunRobotFile::GUNROBOBEYE_DFF, GunRobotNode::HEAD},
+    {GunRobotFile::GUNROBOBLIGHT_DFF, GunRobotNode::CHEST}};
 
 const char *GunRobotTask::s_name = "GunRobot";
 
@@ -229,7 +232,7 @@ void GunRobot::OnDeath() {
     }
 }
 
-/* Builds the display for the BodyType and registers the aiming callback for motion node 25. */
+/* Builds the display for the BodyType and registers the aiming callback on the left upper arm. */
 void GunRobot::CreateRender() {
     static EnemyModelDesc s_parts[2] = {
         EnemyModelDesc(s_robotAParts, 3),
@@ -242,7 +245,7 @@ void GunRobot::CreateRender() {
     m_render = EnemyRender::Create(key, s_parts[m_setData.bodyType], boneId, motionId);
     _stMtnPlayWork *motion = m_render->GetPlayWork();
     if (motion != 0) {
-        stMtnSetNodeCallback(motion, 25, AimRobotArm, this);
+        stMtnSetNodeCallback(motion, GunRobotNode::LEFT_UPPER_ARM, AimRobotArm, this);
     }
 }
 
@@ -263,7 +266,7 @@ void GunRobot::SetupDisplay() {
 void GunRobot::UpdateDisplay(float dt) {
     EnemyWalkerCommon::UpdateDisplay(dt);
     if (m_weapon != 0) {
-        Matrix34 *matrix = m_enemy->m_display->GetMotion()->GetNodeMatrix(0xD49);
+        Matrix34 *matrix = m_enemy->m_display->GetMotion()->GetNodeMatrix(GunRobotNode::WEAPON);
         m_weapon->SetMountPose(matrix);
         m_weapon->SetAlpha(GetAlpha());
         m_weapon->Update(dt);

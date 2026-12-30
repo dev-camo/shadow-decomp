@@ -25,6 +25,7 @@
 #include "Game/EnemyModel.h"
 #include "Game/EnemyMotion.h"
 #include "Game/EnemyMotionId.h"
+#include "Game/EnemyNode.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include <cmath>
@@ -392,10 +393,10 @@ void GunSoldierBase::CheckAppearance() {
     }
 }
 
-/* Builds the display model from parts 4 and 3 (3 under frame 30) of this enemy's pack. */
+/* Attaches the eye model to the soldier's head. */
 void GunSoldierBase::CreateRender() {
     EnemyModelPartDesc parts[2] = {{GunSoldierFile::SOLDIERGUN_DFF, -1},
-                                   {GunSoldierFile::SOLDIERGUNEYE_DFF, 30}};
+                                   {GunSoldierFile::SOLDIERGUNEYE_DFF, GunSoldierNode::HEAD}};
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, GunSoldierFile::SOLDIERGUN_BON);
@@ -519,7 +520,7 @@ void GunSoldierBase::UpdateDisplay(float dt) {
         m_targetInBoundary = false;
     }
     if (m_weapon != 0) {
-        Matrix34 *matrix = m_display->GetMotion()->GetNodeMatrix(0x18);
+        Matrix34 *matrix = m_display->GetMotion()->GetNodeMatrix(GunSoldierNode::RIGHT_HAND);
         m_weapon->SetInvertedMountPose(matrix);
         m_weapon->SetAlpha(GetAlpha());
         m_weapon->Update(dt);
@@ -770,10 +771,10 @@ void GunSoldierBase::OnDamage(AttackCallbackParam *param) {
 /* The model part of the shield. */
 static const EnemyModelPartDesc s_shieldParts[1] = {{GunSoldierFile::SHIELDGUN_DFF, -1}};
 
-/* Attach the shield to frame 0x1C on the soldier. */
+/* Attach the shield to the soldier's left hand. */
 boost::weak_ptr<EnemyShield> GunSoldierBase::CreateShield() {
     boost::weak_ptr<EnemyShield> shield =
-        EnemyShield::Create(this, EnemyModelDesc(s_shieldParts, 1), 0x1C);
+        EnemyShield::Create(this, EnemyModelDesc(s_shieldParts, 1), GunSoldierNode::LEFT_HAND);
     return shield;
 }
 

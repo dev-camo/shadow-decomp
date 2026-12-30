@@ -131,10 +131,9 @@ class PierrotBall {
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Builds a transform from position and rotation and applies it to frame 3000 via
-     * ApplyMatrix. */
+    /* Passes the ball's position and rotation to ApplyMatrix as one transform. */
     void SetTransform(const Vector3 &position, const Angle3 &rotation);
-    /* Applies matrix and uniform scale (m_radius / 12.0f) to model frame 3000. */
+    /* Applies matrix and uniform scale (m_radius / 12.0f) to the ball frame. */
     void ApplyMatrix(const Matrix34 &matrix);
 
     /* 0x00 */ EggPierrot *m_owner;

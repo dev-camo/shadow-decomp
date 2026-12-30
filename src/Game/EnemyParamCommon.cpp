@@ -5,6 +5,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/EnemyDataFile.h"
 #include "Game/EnemyMotionId.h"
+#include "Game/EnemyNode.h"
 #include "Game/Target.h"
 
 /* Indexed by the enemy kind, in the order of s_enemyNames (table name inferred). */
@@ -15,7 +16,10 @@ const EnemyGroup s_enemyGroups[15] = {
 };
 
 const short s_centerNodeIds[15] = {
-    40, 1000, 3201, 10, 10, 10, 3151, 4101, 3007, 2000, 5000, 10, 10, 10, 10,
+    GunSoldierNode::ROOT, GunBeetleNode::ROOT,   GunBigfootNode::BODY,        GunRobotNode::CHEST,
+    BkGiantNode::BODY,    BkSoldierNode::BODY,   BkWingLargeNode::BODY,       BkWingSmallNode::BODY,
+    BkWormNode::HEAD,     BkLarvaNode::ROOT,     BkChaosNode::HEAD,           BkNinjaNode::BODY,
+    EggPawnNode::CHEST,   EggPierrotNode::CHEST, EggShadowAndroidNode::CHEST,
 };
 
 const EnemyDimensions s_enemyDimensions[15] = {
@@ -61,83 +65,87 @@ const EnemyKnockbackParams g_enemyKnockbackParams[15] = {
 /* Each list ends with {-1, 0}. EnemyTarget reads the terminator only for
  * enemies with a single target, since it checks at most two slots. */
 const EnemyTargetDesc s_gunSoldierTargets[] = {
-    {40, Target::Status::Vacuum | Target::Status::Homing | Target::Status::Weapon},
+    {GunSoldierNode::ROOT,
+     Target::Status::Vacuum | Target::Status::Homing | Target::Status::Weapon},
     {-1, 0x0},
 };
 
 const EnemyTargetDesc s_bkSoldierTargets[] = {
-    {10, Target::Status::Vacuum | Target::Status::Homing | Target::Status::Weapon},
+    {BkSoldierNode::BODY, Target::Status::Vacuum | Target::Status::Homing | Target::Status::Weapon},
     {-1, 0x0},
 };
 
 const EnemyTargetDesc s_eggPawnTargets[] = {
-    {10, Target::Status::Vacuum | Target::Status::Homing | Target::Status::Weapon},
+    {EggPawnNode::CHEST, Target::Status::Vacuum | Target::Status::Homing | Target::Status::Weapon},
     {-1, 0x0},
 };
 
 const EnemyTargetDesc s_gunBeetleTargets[] = {
-    {1000, Target::Status::Vacuum | Target::Status::Homing | Target::Status::Weapon},
+    {GunBeetleNode::ROOT, Target::Status::Vacuum | Target::Status::Homing | Target::Status::Weapon},
     {-1, 0x0},
 };
 
 const EnemyTargetDesc s_bkWingSmallTargets[] = {
-    {4101, Target::Status::Vacuum | Target::Status::Homing | Target::Status::Weapon},
+    {BkWingSmallNode::BODY,
+     Target::Status::Vacuum | Target::Status::Homing | Target::Status::Weapon},
     {-1, 0x0},
 };
 
 const EnemyTargetDesc s_bkWingLargeTargets[] = {
-    {3151, Target::Status::Vacuum | Target::Status::Homing | Target::Status::Weapon},
+    {BkWingLargeNode::BODY,
+     Target::Status::Vacuum | Target::Status::Homing | Target::Status::Weapon},
     {-1, 0x0},
 };
 
 const EnemyTargetDesc s_bkLarvaTargets[] = {
-    {2000, Target::Status::Vacuum | Target::Status::Homing | Target::Status::Weapon},
+    {BkLarvaNode::ROOT, Target::Status::Vacuum | Target::Status::Homing | Target::Status::Weapon},
     {-1, 0x0},
 };
 
 const EnemyTargetDesc s_gunRobotTargets[] = {
-    {30, Target::Status::Homing | Target::Status::Lockon},
-    {10, Target::Status::Weapon},
+    {GunRobotNode::HEAD, Target::Status::Homing | Target::Status::Lockon},
+    {GunRobotNode::CHEST, Target::Status::Weapon},
     {-1, 0x0},
 };
 
 const EnemyTargetDesc s_gunBigfootTargets[] = {
-    {9000, Target::Status::Homing | Target::Status::Lockon},
-    {3201, Target::Status::Weapon},
+    {GunBigfootNode::HOMING_TARGET, Target::Status::Homing | Target::Status::Lockon},
+    {GunBigfootNode::BODY, Target::Status::Weapon},
     {-1, 0x0},
 };
 
 /* Both targets use the worm's head node, with different flags. */
 const EnemyTargetDesc s_bkWormTargets[] = {
-    {3007, Target::Status::Vacuum | Target::Status::Homing | Target::Status::Weapon},
-    {3007, Target::Status::Lockon},
+    {BkWormNode::HEAD, Target::Status::Vacuum | Target::Status::Homing | Target::Status::Weapon},
+    {BkWormNode::HEAD, Target::Status::Lockon},
     {-1, 0x0},
 };
 
 const EnemyTargetDesc s_bkGiantTargets[] = {
-    {30, Target::Status::Homing | Target::Status::Lockon},
-    {10, Target::Status::Weapon},
+    {BkGiantNode::HEAD, Target::Status::Homing | Target::Status::Lockon},
+    {BkGiantNode::BODY, Target::Status::Weapon},
     {-1, 0x0},
 };
 
 const EnemyTargetDesc s_bkChaosTargets[] = {
-    {5000, Target::Status::Vacuum | Target::Status::Homing | Target::Status::Weapon},
+    {BkChaosNode::HEAD, Target::Status::Vacuum | Target::Status::Homing | Target::Status::Weapon},
     {-1, 0x0},
 };
 
 const EnemyTargetDesc s_bkNinjaTargets[] = {
-    {30, Target::Status::Homing | Target::Status::Lockon},
-    {10, Target::Status::Weapon},
+    {BkNinjaNode::HEAD, Target::Status::Homing | Target::Status::Lockon},
+    {BkNinjaNode::BODY, Target::Status::Weapon},
     {-1, 0x0},
 };
 
 const EnemyTargetDesc s_eggPierrotTargets[] = {
-    {10, Target::Status::Vacuum | Target::Status::Homing},
+    {EggPierrotNode::CHEST, Target::Status::Vacuum | Target::Status::Homing},
     {-1, 0x0},
 };
 
 const EnemyTargetDesc s_eggShadowAndroidTargets[] = {
-    {10, Target::Status::Vacuum | Target::Status::Homing | Target::Status::Weapon},
+    {EggShadowAndroidNode::CHEST,
+     Target::Status::Vacuum | Target::Status::Homing | Target::Status::Weapon},
     {-1, 0x0},
 };
 

@@ -24,6 +24,7 @@
 #include "Game/EnemyModel.h"
 #include "Game/EnemyMotion.h"
 #include "Game/EnemyMotionId.h"
+#include "Game/EnemyNode.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include <cmath>
@@ -235,7 +236,7 @@ void BkGiant::UpdateDisplay(float dt) {
         }
     }
     if (m_weapon != NULL) {
-        Matrix34 *matrix = m_display->GetMotion()->GetNodeMatrix(0x1C);
+        Matrix34 *matrix = m_display->GetMotion()->GetNodeMatrix(BkGiantNode::LEFT_HAND);
         m_weapon->SetMountPose(matrix);
         m_weapon->SetAlpha(GetAlpha());
         m_weapon->Update(dt);

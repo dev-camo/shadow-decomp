@@ -184,8 +184,8 @@ class BkNinja : public EnemyWalkerCommon {
     /* 0x314 */ float m_disappearRatio;
     /* Countdown to the next SE_EN105_NJVOICE1, reset to a random 8-12 seconds. */
     /* 0x318 */ float m_voiceTimer;
-    /* Turn angles of motion node 21 (the weapon arm, whose hand at node 24 holds m_weapon), eased
-     * towards the target (clamped to 30 and 10 degrees) by AimNinjaArm. */
+    /* AimNinjaArm eases the right upper arm towards the target angles, limited to 30 and
+     * 10 degrees about x and y respectively. */
     /* 0x31C */ Angle2 m_armAngles;
 };
 CHECK_SIZEOF(BkNinja, 0x328);

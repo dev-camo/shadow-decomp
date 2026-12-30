@@ -141,7 +141,7 @@ class EggPawnBase : public EnemyWalker {
      * the whole word. Name and return type inferred. */
     WeaponType GetWeaponType();
     AppearType GetAppearType();
-    /* The shield (EGGSHIELD.DFF) attaches to frame 0xD4A on the pawn. */
+    /* The shield (EGGSHIELD.DFF) attaches to pos_shield on the pawn. */
     boost::weak_ptr<EnemyShield> CreateShield();
 
     /* Set from HaveShield before the model is built. A hit that breaks the shield clears it. */

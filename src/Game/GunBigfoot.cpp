@@ -25,6 +25,7 @@
 #include "Game/VibrationRequest.h"
 #include "Game/EnemyModel.h"
 #include "Game/EnemyMotionId.h"
+#include "Game/EnemyNode.h"
 #include "Game/ScatteringWeapon.h"
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
@@ -98,10 +99,10 @@ const MotionSequenceTable s_motionTable = {s_motionSequences, 12};
 static const Weapon::Kind::Id s_weaponKinds[2] = {Weapon::Kind::Vulcan,
                                                   Weapon::Kind::RocketLauncher8};
 
-/* The display model's parts for each weapon type: the body and the gun on the frame 0xC81. */
+/* Both weapon types attach the canopy to the body. */
 static const EnemyModelPartDesc s_modelParts[2][2] = {
-    {{GunBigfootFile::BIGFOOTA_DFF, -1}, {GunBigfootFile::BIGFOOTCANOPY_DFF, 0xC81}},
-    {{GunBigfootFile::BIGFOOTB_DFF, -1}, {GunBigfootFile::BIGFOOTCANOPY_DFF, 0xC81}},
+    {{GunBigfootFile::BIGFOOTA_DFF, -1}, {GunBigfootFile::BIGFOOTCANOPY_DFF, GunBigfootNode::BODY}},
+    {{GunBigfootFile::BIGFOOTB_DFF, -1}, {GunBigfootFile::BIGFOOTCANOPY_DFF, GunBigfootNode::BODY}},
 };
 
 const char *GunBigfootTask::s_name = "GunBigfoot";
@@ -145,7 +146,7 @@ GadgetTypeInfo g_gunBigfootGadgetTypeInfo = {
     s_paramInfo,
 };
 
-/* CreateRender registers this callback on gun frame 0xC9E with the enemy as its argument
+/* CreateRender registers this callback on the gun pivot with the enemy as its argument
  * (name inferred). While m_aiming is set, the gun turns towards m_aimPosition. The target
  * yaw is limited to 45 degrees either way and stays zero unless the enemy hovers. The target
  * pitch ranges from -40 to 0 degrees. The stored angles ease towards these targets and
@@ -213,7 +214,7 @@ GunBigfoot::~GunBigfoot() {
     if (m_render) {
         _stMtnPlayWork *motion = m_render->GetPlayWork();
         if (motion != 0) {
-            stMtnSetNodeCallback(motion, 0xC9E, NULL, NULL);
+            stMtnSetNodeCallback(motion, GunBigfootNode::GUN_PIVOT, NULL, NULL);
         }
     }
 }
@@ -289,7 +290,7 @@ void GunBigfoot::CreateRender() {
     if (m_render) {
         _stMtnPlayWork *motion = m_render->GetPlayWork();
         if (motion != 0) {
-            stMtnSetNodeCallback(motion, 0xC9E, AimGun, this);
+            stMtnSetNodeCallback(motion, GunBigfootNode::GUN_PIVOT, AimGun, this);
         }
     }
 }
@@ -335,7 +336,7 @@ void GunBigfoot::FireWeapon() {
 }
 
 void GunBigfoot::FireVulcan() {
-    Matrix34 *frame = GetNodeMatrix(0xC9F);
+    Matrix34 *frame = GetNodeMatrix(GunBigfootNode::MUZZLE);
     if (frame) {
         Vector3 position;
         GetTranslation(&position, frame);
@@ -350,7 +351,7 @@ void GunBigfoot::FireVulcan() {
 }
 
 void GunBigfoot::FireMissile() {
-    Matrix34 *frame = GetNodeMatrix(m_missileIndex + 0xCD0);
+    Matrix34 *frame = GetNodeMatrix(m_missileIndex + GunBigfootNode::FIRST_LAUNCHER);
     if (frame) {
         Vector3 position;
         GetTranslation(&position, frame);

@@ -80,7 +80,7 @@ class BkSoldierBase : public SoldierCommonBase {
 
     BkSoldierBase();
     /* Release a live shield before the owner goes away. The destructor also deletes the
-     * weapon and removes the motion callback on node 21 if the motion exists.
+     * weapon and removes the right upper arm callback if the motion exists.
      * In USA (GUPE8P), vtable slot 0x08 points to 0x8018E658. */
     virtual ~BkSoldierBase();
     virtual int GetWaitActMotion(WaitActPointIndex index);

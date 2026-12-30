@@ -28,6 +28,7 @@
 #include "Game/EnemyManager.h"
 #include "Game/EnemyModel.h"
 #include "Game/EnemyMotionId.h"
+#include "Game/EnemyNode.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "Game/PlayerShadowMotionId.h"
@@ -182,7 +183,7 @@ Belt::~Belt() {
 }
 
 /* Drops the belt once it has finished and finishes the task without one; otherwise adds the
- * position of the owner's model frame 1 as the next point. The owner is not tested here, unlike in
+ * position of the owner's sh_root node as the next point. The owner is not tested here, unlike in
  * the constructor and destructor: the owner's destructor clears the belt through Belt::Stop, so
  * this path only runs while the owner exists. The original tests the belt a second time on the else
  * path. */
@@ -193,7 +194,7 @@ void Belt::Update(float dt) {
     if (m_belt == NULL) {
         Finish();
     } else if (m_belt != NULL) {
-        m_belt->AddPoint(GetTranslation(m_owner->GetNodeMatrix(1)));
+        m_belt->AddPoint(GetTranslation(m_owner->GetNodeMatrix(EggShadowAndroidNode::SH_ROOT)));
     }
 }
 
@@ -282,14 +283,15 @@ void EggShadowAndroid::UpdateDisplay(float dt) {
         m_noGravity = false;
     }
     if (!m_jumpEffect.expired()) {
-        m_jumpEffectMatrix = *GetNodeMatrix(1);
+        m_jumpEffectMatrix = *GetNodeMatrix(EggShadowAndroidNode::SH_ROOT);
         m_jumpEffectMatrix.Translate(Vector3(0.0f, MetersToUnits(0.12f), MetersToUnits(-0.16f)));
     }
     if (!m_flightEffect.expired()) {
         Vector3 direction(GetVelocity().Normalized());
         Angle2 angles = ForwardToAngles(direction);
         m_flightEffectMatrix.SetIdentity();
-        m_flightEffectMatrix.Translate(GetTranslation(GetNodeMatrix(1)));
+        m_flightEffectMatrix.Translate(
+            GetTranslation(GetNodeMatrix(EggShadowAndroidNode::SH_ROOT)));
         m_flightEffectMatrix.Translate(direction * 5.0f);
         m_flightEffectMatrix.RotateY(angles.y);
         m_flightEffectMatrix.RotateX(angles.x);
@@ -355,7 +357,8 @@ void EggShadowAndroid::ReleaseLockonTarget() {
 
 void EggShadowAndroid::ShootMissile() {
     if (m_lockonTarget) {
-        Matrix34 *frame = GetNodeMatrix(m_muzzleIndex * 1000 + 1000);
+        Matrix34 *frame = GetNodeMatrix(m_muzzleIndex * EggShadowAndroidNode::MUZZLE_STRIDE +
+                                        EggShadowAndroidNode::FIRST_MUZZLE);
         if (frame) {
             Vector3 position;
             GetTranslation(&position, frame);

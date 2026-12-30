@@ -37,6 +37,7 @@
 #include "Game/EnemyModel.h"
 #include "Game/EnemyMotion.h"
 #include "Game/EnemyMotionId.h"
+#include "Game/EnemyNode.h"
 #include "Game/MotionMatrix.h"
 #include "Game/MotionControl.h"
 #include "Game/NearZero.h"
@@ -80,12 +81,11 @@ const MotionSequenceTable s_motionTable = {s_motionSequences, 4};
  * (name inferred). */
 static const float s_rollingRange = MetersToUnits(5.0f);
 
-/* The model and the parent frame of each part of the chibi. The last two parts attach to frame 2000
- * on the first. */
+/* The eye and drop attach to the chibi's body. */
 const EnemyModelPartDesc s_chibiModelParts[3] = {
     {BkChaosFile::CHIBI_DFF, -1},
-    {BkChaosFile::CHIBI_EYE_DFF, 2000},
-    {BkChaosFile::CHIBI_DROP_DFF, 2000},
+    {BkChaosFile::CHIBI_EYE_DFF, BkChibiChaosNode::BODY},
+    {BkChaosFile::CHIBI_DROP_DFF, BkChibiChaosNode::BODY},
 };
 
 /* Creates the character info (type 0xA3) with OnCommand as its command handler at the owner's
@@ -169,12 +169,13 @@ void BkChibiChaos::PlaceAtRandomPosition() {
 /* The chibi's update (behaviour inferred). FLAG_VACUUMED (a vacuum took it) deletes it. STATE_FLOAT
  * drifts around the owner near m_destination, kept apart from the other chibis, within the owner's
  * move range and between its two heights. FLAG_COMBINE (set by BkChaos::StartCombine) moves it to
- * STATE_COMBINE. STATE_COMBINE flies to the owner's frame 0x1773 within the set data's CombineTime;
- * on arrival the chibi is hidden, its collision and target are turned off, the owner counts it in
- * m_combinedCount and it waits in STATE_IN_BODY. In STATE_IN_BODY, FLAG_RELEASE
- * (BkChaos::ReleaseChibis) releases it at frame 0x1773 towards a new point (STATE_RELEASE), from
- * which it moves on to STATE_COMBINE once within 5 units of that point. STATE_DEAD (hit, or set by
- * BkChaos::OnDamage when the enemy dies) ends it with COMMON_EFFECT_ACHAOS_DEAD_SM. */
+ * STATE_COMBINE. The chibi flies towards the owner's waist at the move range divided by
+ * CombineTime. When less than one step remains, the chibi hides, disables its collision and
+ * target, increments the owner's m_combinedCount and waits in STATE_IN_BODY.
+ * FLAG_RELEASE (BkChaos::ReleaseChibis) sends it from the waist towards a random point in
+ * STATE_RELEASE. It returns to STATE_COMBINE when less than 5 units from that point.
+ * A damaging hit or the owner's death sends it to STATE_DEAD, where it ends with
+ * COMMON_EFFECT_ACHAOS_DEAD_SM. */
 void BkChibiChaos::Update(float dt) {
     if (m_flags & FLAG_VACUUMED) {
         delete this;
@@ -354,8 +355,8 @@ void BkChibiChaos::OnCommand(CharCommand &command) {
     }
 }
 
-/* CreateRender registers this callback on frame 0x1773 with &m_bodyScale. It scales
- * the current matrix by the size factor (name inferred). */
+/* CreateRender registers this callback on the waist with &m_bodyScale. It scales the current
+ * matrix by the size factor (name inferred). */
 static void ScaleChaosBody(_stMtnCallbackParam *data) {
     float size = *static_cast<float *>(data->argument);
     Vector3 scale(size, size, size);
@@ -363,11 +364,10 @@ static void ScaleChaosBody(_stMtnCallbackParam *data) {
     stack->matrices[stack->top].Scale(scale);
 }
 
-/* Motion callback of model frame 0xFA0 (registered with the motion control; name inferred): moves
- * the frame to the translation of frame 0xBB8. */
+/* Moves the head model to the pos_head node on the body (callback name inferred). */
 static void CopyNodePosition(_stMtnCallbackParam *data) {
-    MotionTransform *transform =
-        stMtnGetNodeTransform(static_cast<_stMtnPlayWork *>(data->argument), 0xBB8);
+    MotionTransform *transform = stMtnGetNodeTransform(
+        static_cast<_stMtnPlayWork *>(data->argument), BkChaosNode::HEAD_POSITION);
     Vector3 translation;
     MotionMatrixGetTranslation(&translation, &transform->matrix);
     data->matrix->values[0][3] = translation.x;
@@ -375,7 +375,7 @@ static void CopyNodePosition(_stMtnCallbackParam *data) {
     data->matrix->values[2][3] = translation.z;
 }
 
-/* Motion callback for arm frames 0x1776 and 0x1774 (name inferred). In display state 1,
+/* Motion callback for both arms (name inferred). During CHAOS_ATTACK,
  * turn the arm towards the destination. Clamp the target pitch to [-80, 40] degrees and
  * yaw to [-60, 60]. While m_armStretchCount counts down, the target scale along Z is the
  * distance divided by (50 * m_bodyScale), with a minimum of 1. */
@@ -392,8 +392,8 @@ static void StretchChaosArm(_stMtnCallbackParam *data) {
     if (distance > range) {
         ratio = distance / range;
     }
-    u32 armIndex = data->nodeId != 0x1774 ? 1 : 0;
-    if (chaos->GetMotion()->GetMotionId() == 1) {
+    u32 armIndex = data->nodeId != BkChaosNode::LEFT_ARM ? 1 : 0;
+    if (chaos->GetMotion()->GetMotionId() == CHAOS_ATTACK) {
         Vector3 local(node.Inverse() * chaos->GetDestination());
         Vector3 direction(local.Normalized());
         angles = ForwardToAngles(direction);
@@ -484,10 +484,10 @@ BkChaos::~BkChaos() {
     if (m_render) {
         _stMtnPlayWork *motion = m_render->GetPlayWork();
         if (motion != 0) {
-            stMtnSetNodeCallback(motion, 0x1773, 0, 0);
-            stMtnSetNodeCallback(motion, 0xFA0, 0, 0);
-            stMtnSetNodeCallback(motion, 0x1776, 0, 0);
-            stMtnSetNodeCallback(motion, 0x1774, 0, 0);
+            stMtnSetNodeCallback(motion, BkChaosNode::WAIST, 0, 0);
+            stMtnSetNodeCallback(motion, BkChaosNode::HEAD_ROOT, 0, 0);
+            stMtnSetNodeCallback(motion, BkChaosNode::RIGHT_ARM, 0, 0);
+            stMtnSetNodeCallback(motion, BkChaosNode::LEFT_ARM, 0, 0);
         }
     }
     TextureUVAnimManager::Instance()->Unregister("CHIBIDROP_UVA");
@@ -545,11 +545,11 @@ void BkChaos::CheckAppearance() {
 const EnemyModelPartDesc s_chaosModelParts[3] = {
     {BkChaosFile::CHAOSHEAD_DFF, -1},
     {BkChaosFile::CHAOSBODY_DFF, -1},
-    {BkChaosFile::CHAOSEYE_DFF, 0x1388},
+    {BkChaosFile::CHAOSEYE_DFF, BkChaosNode::HEAD},
 };
 
-/* Creates the model and registers the motion callbacks: the body scale (0x1773), the frame that
- * follows frame 0xBB8 (0xFA0) and the two arms (0x1776 and 0x1774). */
+/* The head and body have separate models. The callbacks scale the body, place the head and
+ * stretch the arms. */
 void BkChaos::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
@@ -558,21 +558,21 @@ void BkChaos::CreateRender() {
     m_render = EnemyRender::Create(key, EnemyModelDesc(s_chaosModelParts, 3), boneId, motionId);
     _stMtnPlayWork *motion = m_render->GetPlayWork();
     if (motion != 0) {
-        stMtnSetNodeCallback(motion, 0x1773, ScaleChaosBody, &m_bodyScale);
-        stMtnSetNodeCallback(motion, 0xFA0, CopyNodePosition, motion);
-        stMtnSetNodeCallback(motion, 0x1776, StretchChaosArm, this);
-        stMtnSetNodeCallback(motion, 0x1774, StretchChaosArm, this);
+        stMtnSetNodeCallback(motion, BkChaosNode::WAIST, ScaleChaosBody, &m_bodyScale);
+        stMtnSetNodeCallback(motion, BkChaosNode::HEAD_ROOT, CopyNodePosition, motion);
+        stMtnSetNodeCallback(motion, BkChaosNode::RIGHT_ARM, StretchChaosArm, this);
+        stMtnSetNodeCallback(motion, BkChaosNode::LEFT_ARM, StretchChaosArm, this);
     }
 }
 
 void BkChaos::BeginStatusUpdate(float dt) {
     EnemyStatusCommon::BeginStatusUpdate(dt);
     if (m_bodyScale > 0.0f) {
-        // The first range of BKCHAOS.CCL is the body sphere, with id 0x1F40 and radius 15.
-        EnemyStatusCommon::m_charaColli.Enable(0x1F40);
+        // The first range of BKCHAOS.CCL is a sphere of radius 15 on the root node.
+        EnemyStatusCommon::m_charaColli.Enable(BkChaosNode::ROOT);
         EnemyStatusCommon::m_charaColli.SetRadius(15.0f * m_bodyScale);
     } else {
-        EnemyStatusCommon::m_charaColli.Disable(0x1F40);
+        EnemyStatusCommon::m_charaColli.Disable(BkChaosNode::ROOT);
     }
     switch (m_combineState) {
     case COMBINE_WAIT:
@@ -608,8 +608,8 @@ void BkChaos::UpdateDisplay(float dt) {
     EnemyDispCommon::UpdateDisplay(dt);
     if (m_bodyScale > 0.2f) {
         if (m_bodyEffect.expired()) {
-            m_bodyEffect =
-                LaunchEnemyEffectFollowingMatrix(GetNodeMatrix(0x1F40), COMMON_EFFECT_CHAOS_BUBBLE);
+            m_bodyEffect = LaunchEnemyEffectFollowingMatrix(GetNodeMatrix(BkChaosNode::ROOT),
+                                                            COMMON_EFFECT_CHAOS_BUBBLE);
         }
     } else if (!m_bodyEffect.expired()) {
         m_bodyEffect.lock()->RequestStop();
@@ -630,15 +630,15 @@ void BkChaos::UpdateDisplay(float dt) {
     }
 }
 
-/* The attack is centred between model frames 0x177A and 0x1784. Attack 1 uses
+/* The attack is centred between the tips of the arms. Attack 1 uses
  * a sphere and adds 2 to m_armStretchCount. Attack 0 uses an upright cylinder.
  * A nonpositive m_bodyScale suppresses both. */
 void BkChaos::OnMotionEvent(EnemyMotionEventArg &event) {
     EnemyDispCommon::OnMotionEvent(event);
     if (m_bodyScale > 0.0f && event.eventId == MOTION_EVENT_ATTACK_WINDOW) {
         const EnemyAttackWindow *attack = static_cast<const EnemyAttackWindow *>(event.payload);
-        Vector3 first(GetMatrixTranslation(*GetNodeMatrix(0x177A)));
-        Vector3 second(GetMatrixTranslation(*GetNodeMatrix(0x1784)));
+        Vector3 first(GetMatrixTranslation(*GetNodeMatrix(BkChaosNode::LEFT_TIP)));
+        Vector3 second(GetMatrixTranslation(*GetNodeMatrix(BkChaosNode::RIGHT_TIP)));
         Vector3 center((first + second) * 0.5f);
         switch (attack->id) {
         case 1: {
@@ -678,11 +678,11 @@ bool BkChaos::OnDisplayEvent(EnemyDisplayEvent *event) {
 }
 
 void BkChaos::PlayDeathEffect() {
-    Matrix34 *matrix = GetNodeMatrix(0x1388);
+    Matrix34 *matrix = GetNodeMatrix(BkChaosNode::HEAD);
     if (matrix != 0) {
         LaunchEnemyEffectAtMatrix(matrix, COMMON_EFFECT_ROBO_DEAD);
     }
-    matrix = GetNodeMatrix(0x1F40);
+    matrix = GetNodeMatrix(BkChaosNode::ROOT);
     if (matrix != 0) {
         LaunchEnemyEffectAtMatrix(matrix, COMMON_EFFECT_ACHAOS_DEAD);
     }
@@ -791,7 +791,7 @@ void BkChaos::ReleaseChibis() {
 }
 
 Vector3 BkChaos::GetBodyPosition() {
-    Matrix34 *matrix = m_render->GetNodeMatrix(0x1773);
+    Matrix34 *matrix = m_render->GetNodeMatrix(BkChaosNode::WAIST);
     if (matrix != 0) {
         return GetMatrixTranslation(*matrix);
     }

@@ -25,6 +25,7 @@
 #include "Game/EnemyModel.h"
 #include "Game/EnemyMotion.h"
 #include "Game/EnemyMotionId.h"
+#include "Game/EnemyNode.h"
 #include "Game/MotionControl.h"
 #include "Game/Random.h"
 #include "Game/TaskManager.h"
@@ -117,12 +118,11 @@ const int s_waitTypeMotions[4] = {
     BkNinja::MOTION_WAIT_TYPE3,
 };
 
-/* Motion node callback for node 21 (the weapon arm, whose hand at node 24 holds m_weapon; name
- * inferred): while IsAttackingTarget holds, turns the node towards the position that the AI's
- * GetAimPosition(-1.0f) (slot 0x1C) returns, by at most 30 degrees about x and 10 degrees about y,
- * easing the stored angles with 0.2 of the frame time. That position is the targeted player's,
- * moved 30 or 50 units sideways when the enemy is off screen in the player's view, or the enemy's
- * own position when there is no player or view (a negative radius adds no random offset). */
+/* The right hand holds m_weapon. When IsAttackingTarget is true, this callback (name inferred)
+ * aims the right upper arm at GetAimPosition(-1.0f) (AI slot 0x1C). It clamps the angles to
+ * 30 degrees about x and 10 about y and eases towards them by 0.2 times the time scale.
+ * The AI aims at the nearest player, offset 30 or 50 units sideways if the ninja is off screen.
+ * Without a player or view it returns the ninja's position. The negative radius adds no jitter. */
 static void AimNinjaArm(_stMtnCallbackParam *data) {
     /* CreateRender registers this callback with the ninja as its argument. */
     BkNinja *ninja = static_cast<BkNinja *>(data->argument);
@@ -329,7 +329,7 @@ void BkNinja::CreateRender() {
     m_render = EnemyRender::Create(key, EnemyModelDesc(s_ninjaModelParts, 1), boneId, motionId);
     _stMtnPlayWork *motion = m_render->GetPlayWork();
     if (motion != 0) {
-        stMtnSetNodeCallback(motion, 21, AimNinjaArm, this);
+        stMtnSetNodeCallback(motion, BkNinjaNode::RIGHT_UPPER_ARM, AimNinjaArm, this);
     }
 }
 
@@ -424,7 +424,7 @@ void BkNinja::UpdateDisplay(float dt) {
         }
     }
     if (m_weapon != 0) {
-        Matrix34 *matrix = GetMotion()->GetNodeMatrix(0x18);
+        Matrix34 *matrix = GetMotion()->GetNodeMatrix(BkNinjaNode::RIGHT_HAND);
         m_weapon->SetInvertedMountPose(matrix);
         m_weapon->SetAlpha((1.0f - m_disappearRatio) * GetAlpha());
         m_weapon->Update(dt);

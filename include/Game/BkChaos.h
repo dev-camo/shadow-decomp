@@ -118,8 +118,7 @@ class BkChaos : public EnemyFlyerCommon {
     /* Eases m_bodyScale towards a fifth of m_combinedCount: up by 3, down by 4 per unit of frame
      * time (name inferred). */
     void UpdateBodyScale();
-    /* The position of model frame 0x1773, or the zero vector when the model has no such frame
-     * (name inferred). */
+    /* The waist position, or zero if the model has no waist node (name inferred). */
     Vector3 GetBodyPosition();
     /* Sets FLAG_RELEASE on every chibi in STATE_IN_BODY, then plays SE_EN109_CHAOS1 (name
      * inferred). */
@@ -175,7 +174,7 @@ class BkChaos : public EnemyFlyerCommon {
     /* 0x2D0 */ int m_killedChibiCount;
     /* 0x2D4 */ float m_combineStartTimer;
     /* 0x2D8 */ CombineState m_combineState;
-    /* Turn rotations of the two arm nodes 0x1774 and 0x1776 (StretchChaosArm). */
+    /* Turn angles of the left and right arms, in that order (StretchChaosArm). */
     /* 0x2DC */ Angle3 m_armRotations[2];
     /* The scale of the two arm nodes along z, eased towards the target's distance during
      * AttackStrech (behaviour inferred); indexed like m_armRotations. */

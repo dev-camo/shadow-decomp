@@ -24,6 +24,7 @@
 #include "Game/EnemyModel.h"
 #include "Game/EnemyMotion.h"
 #include "Game/EnemyMotionId.h"
+#include "Game/EnemyNode.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include <cmath>
@@ -203,7 +204,7 @@ void EggPawnBase::CreateRender() {
 
 boost::weak_ptr<EnemyShield> EggPawnBase::CreateShield() {
     boost::weak_ptr<EnemyShield> shield =
-        EnemyShield::Create(this, EnemyModelDesc(s_pawnShieldParts, 1), 0xD4A);
+        EnemyShield::Create(this, EnemyModelDesc(s_pawnShieldParts, 1), EggPawnNode::SHIELD);
     return shield;
 }
 
@@ -241,7 +242,8 @@ void EggPawnBase::SetupDisplay() {
 void EggPawnBase::UpdateDisplay(float dt) {
     EnemyWalkerCommon::UpdateDisplay(dt);
     if (m_weapon != 0) {
-        m_weapon->SetInvertedMountPose(m_enemy->m_display->GetMotion()->GetNodeMatrix(0xD49));
+        m_weapon->SetInvertedMountPose(
+            m_enemy->m_display->GetMotion()->GetNodeMatrix(EggPawnNode::WEAPON));
         m_weapon->SetAlpha(GetAlpha());
         m_weapon->Update(dt);
     }

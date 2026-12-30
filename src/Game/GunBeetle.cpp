@@ -14,6 +14,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/EnemyModel.h"
 #include "Game/EnemyMotionId.h"
+#include "Game/EnemyNode.h"
 #include "Game/ThrowBomb.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
@@ -50,8 +51,10 @@ const MotionSequenceTable s_motionTable = {s_motionSequences, 3};
 
 /* The parts of the model, by BodyType. */
 const EnemyModelPartDesc s_beetleParts[2][2] = {
-    {{GunBeetleFile::BEETLEBOMB_DFF, -1}, {GunBeetleFile::BEETLEBOMBLIGHT_DFF, 2000}},
-    {{GunBeetleFile::BEETLEGOLD_DFF, -1}, {GunBeetleFile::BEETLEGOLDLIGHT_DFF, 2000}},
+    {{GunBeetleFile::BEETLEBOMB_DFF, -1},
+     {GunBeetleFile::BEETLEBOMBLIGHT_DFF, GunBeetleNode::BODY}},
+    {{GunBeetleFile::BEETLEGOLD_DFF, -1},
+     {GunBeetleFile::BEETLEGOLDLIGHT_DFF, GunBeetleNode::BODY}},
 };
 
 const char *GetGunBeetleParamLabel(GadgetParamCursor *cursor);
@@ -249,12 +252,12 @@ void GunBeetleBase::SetupDisplay() {
 }
 
 /* Aims and runs the weapon, keeps the flying sound playing and, for ACTION_SPARK, alternates
- * between waiting SparkWait seconds and discharging (COMMON_EFFECT_GUN_THUNDER at frame 1000,
+ * between waiting SparkWait seconds and discharging (COMMON_EFFECT_GUN_THUNDER at the root,
  * SE_EN058_KUMISPARK) for SparkDischarge seconds. */
 void GunBeetleBase::UpdateDisplay(float dt) {
     EnemyDispCommon::UpdateDisplay(dt);
     if (m_weapon != 0) {
-        m_weapon->m_frame = m_enemy->m_display->GetNodeMatrix(0xBB8);
+        m_weapon->m_frame = m_enemy->m_display->GetNodeMatrix(GunBeetleNode::BOMB);
         m_weapon->SetAlpha(GetAlpha());
         m_weapon->Update(dt);
     }
@@ -274,7 +277,7 @@ void GunBeetleBase::UpdateDisplay(float dt) {
             m_sparkState = SPARK_STATE_DISCHARGE;
             m_sparkTimer = m_setData.sparkDischarge;
             m_enemy->m_status->SetAttackStrength(ATTACK_LEVEL_4);
-            Matrix34 *frame = GetNodeMatrix(1000);
+            Matrix34 *frame = GetNodeMatrix(GunBeetleNode::ROOT);
             m_effect = LaunchEnemyEffectFollowingMatrix(frame, COMMON_EFFECT_GUN_THUNDER);
             if (boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock()) {
                 effect->ClearFlags(Effect::System::ELEMENT_PAUSED);
