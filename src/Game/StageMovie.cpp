@@ -165,7 +165,7 @@ void StageMovie::Draw(RednerDrawArgs & /* args */) {
 
 bool StageMovie::StartMovie() {
     std::sscanf(m_filename, "E%04d.sfd", &m_eventId);
-    if (PlayMovie(m_filename, 0, 0, 0)) {
+    if (PlayMovie(m_filename, MOVIE_SIZE_640X480, 0, 0)) {
         SaveData::Instance()->SetAudioFlag(m_filename);
     } else {
         return false;

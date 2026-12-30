@@ -38,7 +38,8 @@ static const int HINSHI_COLLISION_FLAGS = 0x200201;
 // Outside the search boundary, the target must be within this range for messages 0 and 1.
 static const float s_reactRangeSquared = MetersToUnits(30.0f) * MetersToUnits(30.0f);
 
-/* GetGunSoldierDataIndex selects the suffix of the data file name. */
+/* The stages' names in the data files' names, by GunSoldierData. GetGunSoldierDataIndex never
+ * returns the ones of densi and jungl, and nothing uses the last name. */
 static const char *s_stageNames[9] = {
     "ark00", "ark50", "citii", "densi", "iseki", "jungl", "kichi", "nazca", "ark00",
 };

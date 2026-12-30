@@ -180,7 +180,7 @@ VehicleCarKindInfo g_vehicleCarKindInfo[4] = {
 
 namespace Vehicle {
 
-TVehicleCar::TVehicleCar(Kind::Id kind) : TVehicleBase(kind), m_started(0) {
+TVehicleCar::TVehicleCar(Kind::Id kind) : TVehicleBase(kind), m_state(STATE_START) {
     memset(&m_models, 0, sizeof(m_models));
     SetupModels();
     m_move = boost::shared_ptr<TVehicleCarMove>(
@@ -210,9 +210,9 @@ void TVehicleCar::SetTransform(const Vector3 *position, const Angle3 *rotation) 
 }
 
 void TVehicleCar::Update(float dt) {
-    if (m_started == 0) {
+    if (m_state == STATE_START) {
         m_move->Start();
-        m_started = 1;
+        m_state = STATE_RUNNING;
     }
 
     m_move->Update(dt);

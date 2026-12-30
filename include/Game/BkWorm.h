@@ -75,6 +75,10 @@ class BkWormBase : public EnemyWalkerCommon {
     static const int MOTION_DAMAGE = 4;
     static const int MOTION_MOVE = 5;
 
+    /* The holes in the ground, named after the states that use them: Move digs one at its
+     * destination, and WaitAppear one at the worm's position. */
+    enum Hole { HOLE_MOVE = 0, HOLE_APPEAR = 1, HOLE_COUNT = 2 };
+
     BkWormBase();
     virtual ~BkWormBase();
     virtual void UpdateDisplay(float dt);
@@ -106,12 +110,12 @@ class BkWormBase : public EnemyWalkerCommon {
      * g_zeroVector (name inferred). */
     void ShootBullet(Matrix34 *frame, const boost::shared_ptr<Weapon::LockonTarget> &target,
                      Weapon::Kind::Id kind);
-    /* Move uses slot 0 at its destination. WaitAppear uses slot 1 at the worm's position. Both play
-     * effect 0x83, called "wormhole" in COMMONEFFECT.EFD. The method and field names are
-     * inferred. */
-    void StopHoleEffect(int index);
-    /* Requests a stop for any live effect in the slot before starting its replacement. */
-    void PlayHoleEffect(const Vector3 &position, int index);
+    /* Both holes have the effect 0x83, called "wormhole" in COMMONEFFECT.EFD. The method and field
+     * names are inferred. */
+    void StopHoleEffect(Hole hole);
+    /* Requests a stop for the hole's live effect, if there is one, before starting its
+     * replacement. */
+    void PlayHoleEffect(const Vector3 &position, Hole hole);
 
     /* IntervalSec in the BK_WORM table gives the initial delay in WaitAppear. The PS2
      * getter is at 0x3DD4F0 in SLUS-21261. The GameCube copy follows WaitAppear::Enter (USA
@@ -130,7 +134,7 @@ class BkWormBase : public EnemyWalkerCommon {
     /* "Worm_Breath" (0x6D) follows frame 0xBBF. UpdateDisplay requests a stop while
      * the worm is hidden. Otherwise it starts the effect if none is live. */
     /* 0x298 */ boost::weak_ptr<Effect::System::EffectElement> m_breathEffect;
-    /* 0x2A0 */ boost::weak_ptr<Effect::System::EffectElement> m_holeEffects[2];
+    /* 0x2A0 */ boost::weak_ptr<Effect::System::EffectElement> m_holeEffects[HOLE_COUNT];
     /* Countdown to SE_EN041_BKWORMVOICE1. Starts at a random 8-12 and resets in the same
      * range when it drops below zero. Only counts down while the target is inside the boundary.
      * An update that requests SE_EN042_BKWORMVOICE2 skips the countdown. */

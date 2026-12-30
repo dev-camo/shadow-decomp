@@ -62,12 +62,12 @@ void ContainerBehavior::Update() {
         start.y += 5.0f;
         end.y -= 100.0f;
 
-        int result = ProbeGround(start, end, &m_state.m_groundY);
-        if (result == 1) {
+        Ground ground = ProbeGround(start, end, &m_state.m_groundY);
+        if (ground == GROUND_OBJECT) {
             if (m_state.m_position.y < m_state.m_groundY) {
                 m_state.m_position.y = m_state.m_groundY;
             }
-        } else if (result == 2) {
+        } else if (ground == GROUND_LAND) {
             if (m_state.m_position.y - m_state.m_groundY < 5.0f) {
                 m_flags |= FLAG_LANDED;
             }
@@ -116,7 +116,8 @@ static bool IsNotModelColli(const CollisionFilterRecord *record) {
     return record->target != reinterpret_cast<CharaColliBase *>(record->context);
 }
 
-int ContainerBehavior::ProbeGround(const Vector3 &start, const Vector3 &end, float *groundY) {
+ContainerBehavior::Ground ContainerBehavior::ProbeGround(const Vector3 &start, const Vector3 &end,
+                                                         float *groundY) {
     boost::shared_ptr<GadgetModelInfo> model = m_model.lock();
 
     if (model.get() != 0) {
@@ -135,11 +136,11 @@ int ContainerBehavior::ProbeGround(const Vector3 &start, const Vector3 &end, flo
                 *groundY = position.y;
 
                 if (flag) {
-                    return 2;
+                    return GROUND_LAND;
                 }
-                return 1;
+                return GROUND_OBJECT;
             }
         }
     }
-    return 0;
+    return GROUND_NONE;
 }

@@ -49,6 +49,13 @@ class ContainerBehavior {
         FLAG_LANDED = 0x1
     };
 
+    /* What ProbeGround finds below the container (names inferred). */
+    enum Ground {
+        GROUND_NONE = 0,
+        GROUND_OBJECT = 1, /* a collision object that is not the land */
+        GROUND_LAND = 2
+    };
+
     /* Copies *position to the state's position, keeps model in m_model, builds m_blockCheck for the
      * position and wraps a new box probe at the state's position and rotation in m_charCollision
      * (0x800F9354; the parameter types are inferred: the BOMB gadget and the five container gadgets
@@ -78,8 +85,8 @@ class ContainerBehavior {
      * (0x800F9000; it takes no dt):
      * - While m_isSearchingGround is set, calls ProbeGround for the segment from 5 above to 100
      *   below the new position. When that finds something, raises the position to the hit's height
-     *   if it is below it. The land (result 2) also ends the search, and sets FLAG_LANDED when the
-     *   position, before it is raised, is less than 5 above it.
+     *   if it is below it. The land (GROUND_LAND) also ends the search, and sets FLAG_LANDED when
+     *   the position, before it is raised, is less than 5 above it.
      * - Later, when the position is below m_groundY, raises it to that height and, while
      *   FLAG_LANDED is clear, sets the flag and requests SE_CN03_CONTAINER at the position.
      * Then, when m_charCollision is set, moves its collision object to the position and rotation
@@ -89,11 +96,11 @@ class ContainerBehavior {
     void Update();
     /* Asks FindNearestHit (with COLLISION_QUERY_ALL and CULLING_GROUP_8) for the hit along the
      * segment from start to end, skipping the collision object that the model's GetCollision(0)
-     * returns (the int return and the parameter spellings are inferred). Returns 0 when the model
-     * has expired, when nothing is hit, or when the result has no detail (that result is not
-     * deleted). Otherwise it stores the hit point's y in *groundY, deletes the result and returns 2
-     * when the land was hit (IsLandHit), else 1. */
-    int ProbeGround(const Vector3 &start, const Vector3 &end, float *groundY);
+     * returns (the parameter spellings are inferred). Returns GROUND_NONE when the model has
+     * expired, when nothing is hit, or when the result has no detail (that result is not deleted).
+     * Otherwise it stores the hit point's y in *groundY, deletes the result and returns GROUND_LAND
+     * when the land was hit (IsLandHit), else GROUND_OBJECT. */
+    Ground ProbeGround(const Vector3 &start, const Vector3 &end, float *groundY);
 
     /* 0x04 */ boost::weak_ptr<GadgetModelInfo> m_model;
     /* Built for the position by the constructor (CreateBlockCheck may leave it empty); Update does

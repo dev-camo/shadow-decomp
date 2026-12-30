@@ -161,7 +161,7 @@ void EnemyManager::CountRemaining() {
 
 void EnemyManager::CountDead(unsigned int flags, EnemyGroup group) {
     ++m_deadCounts[group];
-    if ((flags & COUNT_BY_PLAYER) != 0) {
+    if ((flags & ENEMY_COUNT_BY_PLAYER) != 0) {
         ++m_playerKills[group];
         NpcManager *manager = NpcManager::Instance();
         boost::weak_ptr<CharInfo> target = manager->GetNpc(manager->GetActiveCharacter());
@@ -259,10 +259,10 @@ void EnemyManager::UpdateCounts(SetAdapter *owner, EnemyGroup group, unsigned in
         // The Xbox beta uses the kind to get the group here. This version takes the group
         // as an argument but still calls GetKind.
         owner->GetKind();
-        if ((flags & COUNT_REVIVED) != 0) {
+        if ((flags & ENEMY_COUNT_REVIVED) != 0) {
             --m_deadCounts[group];
             ++m_remainingByComId[comId];
-        } else if ((flags & COUNT_DEAD) != 0) {
+        } else if ((flags & ENEMY_COUNT_DEAD) != 0) {
             CountDead(flags, group);
             if (--m_remainingByComId[comId] <= 0) {
                 SwitchManager::Instance()->SetStateAndKeep(comId, 1);
@@ -275,29 +275,29 @@ int EnemyManager::GetDeadCount(EnemyGroup group) {
     return m_deadCounts[group];
 }
 
-int GetGunSoldierDataIndex() {
+GunSoldierData GetGunSoldierDataIndex() {
     switch (g_gameState.currentStage.stageNumber) {
     case 500:
     case 503:
-        return 0;
+        return GUN_SOLDIER_DATA_ARK00;
     case 401:
     case 504:
-        return 1;
+        return GUN_SOLDIER_DATA_ARK50;
     case 100:
     case 202:
     case 400:
-        return 2;
+        return GUN_SOLDIER_DATA_CITII;
     case 404:
-        return 4;
+        return GUN_SOLDIER_DATA_ISEKI;
     case 501:
     case 600:
     case 800:
     case 801:
-        return 6;
+        return GUN_SOLDIER_DATA_KICHI;
     case 201:
-        return 7;
+        return GUN_SOLDIER_DATA_NAZCA;
     default:
-        return 0;
+        return GUN_SOLDIER_DATA_ARK00;
     }
 }
 

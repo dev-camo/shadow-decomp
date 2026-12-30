@@ -107,6 +107,12 @@ CHECK_SIZEOF(Vehicle::VehicleCarModels, 0xC8);
  * and the numbers of the models. */
 class TVehicleCar : public TVehicleBase {
   public:
+    /* The values of m_state (names inferred). */
+    enum State {
+        STATE_START = 0, /* the first update calls TVehicleCarMove::Start */
+        STATE_RUNNING = 1
+    };
+
     /* kind must be in the range Kind::NormalCar through Kind::Bike. It indexes g_vehicleCarKindData
      * without a check. */
     explicit TVehicleCar(Kind::Id kind);
@@ -174,8 +180,7 @@ class TVehicleCar : public TVehicleBase {
     void ReleaseCommonModel(CarCommonModel model);
     void ReleaseDamageModel(CarDamageLevel level, CarDamageModel model);
 
-    /* Cleared by the constructor and set by the first update. */
-    /* 0x09C */ int m_started;
+    /* 0x09C */ State m_state;
     /* 0x0A0 */ VehicleCarModels m_models;
     /* 0x168 */ boost::shared_ptr<TVehicleCarMove> m_move;
     /* SetupModels stores a random number below 5 in it (RandomInt); nothing reads it. */

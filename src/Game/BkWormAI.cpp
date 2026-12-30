@@ -221,7 +221,7 @@ void EnemyAIState_BkWormAI_WaitAppear::Update() {
     switch (m_ai->m_step) {
     case 0:
         if (m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition()) && m_ai->m_timer.IsExpired()) {
-            m_ai->m_worm->PlayHoleEffect(m_ai->m_enemy->GetPosition(), 1);
+            m_ai->m_worm->PlayHoleEffect(m_ai->m_enemy->GetPosition(), BkWormBase::HOLE_APPEAR);
             m_ai->m_timer.Set(1.0f);
             m_ai->m_step++;
         }
@@ -323,7 +323,7 @@ void EnemyAIState_BkWormAI_Move::Update() {
     case 0:
         if (m_ai->m_turnControl.TurnYawToDirection(direction)) {
             m_ai->m_enemy->m_status->SetMotion(BkWormBase::MOTION_MOVE, true);
-            m_ai->m_worm->PlayHoleEffect(m_ai->m_enemy->GetDestination(), 0);
+            m_ai->m_worm->PlayHoleEffect(m_ai->m_enemy->GetDestination(), BkWormBase::HOLE_MOVE);
             m_ai->m_enemy->m_status->SetAttackAndDamageEnabled(true, false);
             m_ai->m_enemy->m_status->SetTargetsEnabled(false);
             m_ai->m_waitToAppear = true;
@@ -339,7 +339,7 @@ void EnemyAIState_BkWormAI_Move::Update() {
             const Vector3 &target = m_ai->m_enemy->GetDestination();
             Vector3 &current = m_ai->m_enemy->GetPosition();
             current = target;
-            m_ai->m_worm->StopHoleEffect(0);
+            m_ai->m_worm->StopHoleEffect(BkWormBase::HOLE_MOVE);
             m_ai->m_stateMachine.Unlock();
             m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWormAI_WaitAppear::Instance());
         }

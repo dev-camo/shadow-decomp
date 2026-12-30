@@ -51,6 +51,10 @@ CHECK_SIZEOF(TMovieManager, 0x130);
 CHECK_SIZEOF(TMovieManager, 0x138);
 #endif
 
+/* The greatest size of a movie's pictures, which selects the settings of the player (names
+ * inferred). All callers of PlayMovie pass MOVIE_SIZE_640X480. */
+enum MovieSize { MOVIE_SIZE_640X480, MOVIE_SIZE_256X256, MOVIE_SIZE_128X128, MOVIE_SIZE_COUNT };
+
 /* The TMovieManager instance, or null when no movie plays (defined in TMovieManager.cpp). */
 extern TMovieManager *g_movieManager;
 
@@ -63,13 +67,12 @@ extern TMovieManager *g_movieManager;
 bool InitializeMovieSystem(Task *parent, int refreshMode);
 /* Finishes the movie task, if any, and shuts the Sofdec library down. */
 void FinalizeMovieSystem(void);
-/* Starts playing the SFD file path (NUL-terminated, at most 31 characters) with size mode
- * sizeMode (0 to 2: up to 640x480, 256x256 or 128x128 pixels) and creates the movie task, which
- * calls callback with callbackArg when it is destroyed (callback may be null). Returns false when
- * the file does not exist or the player cannot be created. It must not be called while a movie
- * plays: the old task is only marked finished, and when it is destroyed it destroys the new
- * player (unchecked). */
-bool PlayMovie(const char *path, int sizeMode, TMovieManagerCallback callback, void *callbackArg);
+/* Starts playing the SFD file path (NUL-terminated, at most 31 characters), whose pictures are at
+ * most as big as size, and creates the movie task, which calls callback with callbackArg when it is
+ * destroyed (callback may be null). Returns false when the file does not exist or the player cannot
+ * be created. It must not be called while a movie plays: the old task is only marked finished, and
+ * when it is destroyed it destroys the new player (unchecked). */
+bool PlayMovie(const char *path, MovieSize size, TMovieManagerCallback callback, void *callbackArg);
 /* Draws the newest movie frame scaled by scaleX and scaleY with its top left corner at (x, y).
  * Returns false when there is no movie or no frame yet. */
 bool DrawMovie(int x, int y, float scaleX, float scaleY);
