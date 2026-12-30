@@ -53,6 +53,7 @@ struct GunRobotSetData : public EnemySetDataCommon {
 
     /* 0x18 */ float moveSpeedRatio;
     /* 0x1C */ int appearType;
+    // GunRobot::WeaponType and GunRobot::BodyType are stored as words in the placement.
     /* 0x20 */ int weaponType;
     /* 0x24 */ int bodyType;
     // OffsetPos_X/Y/Z: added to the position when AppearType is not 0.
@@ -77,6 +78,17 @@ class GunRobot : public EnemyWalker {
   public:
     // Inferred from the AppearType labels in GUN_ROBOT. The fourth label is "XXX".
     enum AppearType { APPEAR_WAIT_ACT = 0, APPEAR_OFFSET = 1, APPEAR_WARP = 2, APPEAR_XXX = 3 };
+
+    /* Inferred from the weapon and body labels in GUN_ROBOT. */
+    enum WeaponType {
+        WEAPON_AUTORIFLE = 0,
+        WEAPON_AIRCRAFTRIFLE = 1,
+        WEAPON_BAZOOKA = 2,
+        WEAPON_ROCKET4 = 3,
+        WEAPON_ROCKET8 = 4,
+        WEAPON_LASERRIFLE = 5
+    };
+    enum BodyType { BODY_TYPE_A = 0, BODY_TYPE_B = 1 };
 
     /* The motions of the enemy, for SetMotion: the indices of the sequences in its table (names
      * inferred). They are int constants like those of the other enemies. The motions with GUN in
@@ -122,13 +134,15 @@ class GunRobot : public EnemyWalker {
     virtual void CheckAppearance();
 
     AppearType GetAppearType();
-    /* Matching workaround: this inline getter and its name are inferred. SetupDisplay loads
-     * the weapon type at USA (GUPE8P) 0x80195AE0 before it builds the first EnemyWeapon
-     * argument at 0x80195AEC. Reading the field directly moves the load after those calls,
-     * as in ResetFromSetData (0x80196018).
+    /* Matching workaround: this inline getter is inferred. The PS2 release (SLUS-21261)
+     * reads a byte for SetupDisplay, GetCautionMotion and GetAttackMotion (0x480818, 0x4802F0,
+     * 0x4802A0), but a word for GetWaitMotion and ResetFromSetData (0x480360, 0x480D14).
+     * In USA (GUPE8P), SetupDisplay loads the weapon type at 0x80195AE0 before building the
+     * first EnemyWeapon argument at 0x80195AEC. Reading the field directly moves the load
+     * after those calls, as in ResetFromSetData (0x80196018).
      * Revisit if a build retains the getter. */
-    int GetWeaponType() const {
-        return m_setData.weaponType;
+    WeaponType GetWeaponType() const {
+        return static_cast<WeaponType>(m_setData.weaponType);
     }
     // True while the current motion is the attack motion and the control's target position lies
     // inside the search cylinder (name inferred).
