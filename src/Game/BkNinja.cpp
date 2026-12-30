@@ -7,6 +7,7 @@
 #include "Game/EffectElement.h"
 #include "Game/EnemyCharInfo.h"
 #include "Game/EnemyEffect.h"
+#include "Game/EnemyFile.h"
 #include "Game/EnemyWeapon.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
@@ -105,7 +106,7 @@ const MotionSequenceTable s_motionTable = {s_motionSequences, 12};
 
 /* The model part and the model resource index (name inferred). */
 const EnemyModelPartDesc s_ninjaModelParts[1] = {
-    {3, -1},
+    {BkNinjaFile::NINJABK_DFF, -1},
 };
 
 /* The values GetWarpWaitMotion returns for wait types 0 to 3 (name inferred). */
@@ -323,8 +324,8 @@ void BkNinja::CheckAppearance() {
 void BkNinja::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
-    unsigned int boneId = resources->GetBoneId(key, 4);
-    u32 motionId = resources->GetMotionId(key, 6);
+    unsigned int boneId = resources->GetBoneId(key, BkNinjaFile::NINJABK_BON);
+    u32 motionId = resources->GetMotionId(key, BkNinjaFile::BKNINJA_MTP);
     m_render = EnemyRender::Create(key, EnemyModelDesc(s_ninjaModelParts, 1), boneId, motionId);
     _stMtnPlayWork *motion = m_render->GetPlayWork();
     if (motion != 0) {

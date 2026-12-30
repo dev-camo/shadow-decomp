@@ -8,6 +8,7 @@
 #include "Game/EffectElement.h"
 #include "Game/EnemyDispCommon.h"
 #include "Game/EnemyEffect.h"
+#include "Game/EnemyFile.h"
 #include "Game/EnemyRender.h"
 #include "Game/Task.h"
 #include "Game/AudioManager.h"
@@ -54,8 +55,8 @@ const MotionSequenceTable s_motionTable = {s_motionSequences, 5};
 
 /* WINGBKLARGE.DFF and WINGBKABOLT.DFF in BkWingLargeData.one (array name inferred). */
 const EnemyModelPartDesc s_wingModels[2] = {
-    {4, -1},
-    {3, -1},
+    {BkWingLargeFile::WINGBKLARGE_DFF, -1},
+    {BkWingLargeFile::WINGBKABOLT_DFF, -1},
 };
 
 class BkWingLargeAirCutter;
@@ -98,8 +99,8 @@ static AttackObjectParams s_airCutterAttack(5.0f, 0, ROTATE_ORDER_ZXY, CULLING_G
 BkWingLargeAirCutter *CreateBkWingLargeAirCutter(const Vector3 &position, const Angle3 &rotation) {
     s_airCutterAttack.position = position;
     s_airCutterAttack.rotation = rotation;
-    s_airCutterAttack.ranges =
-        static_cast<RangeDesc *>(ResourceManager::Instance()->GetData(RESOURCE_BK_WING_LARGE, 7));
+    s_airCutterAttack.ranges = static_cast<RangeDesc *>(ResourceManager::Instance()->GetData(
+        RESOURCE_BK_WING_LARGE, BkWingLargeFile::EFFWINGCUTTER_COL_DMG_CCL));
 
     // EFFWINGCUTTER_COL_DMG.CCL contains a cylinder and a terminator. The launch
     // replaces the flags on the shared range itself, so later shots see the same change.
@@ -193,8 +194,8 @@ ScoreId BkWingLargeBase::GetScoreId() {
 void BkWingLargeBase::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
-    unsigned int boneId = resources->GetBoneId(key, 5);
-    u32 motionId = resources->GetMotionId(key, 8);
+    unsigned int boneId = resources->GetBoneId(key, BkWingLargeFile::WINGBKLARGE_BON);
+    u32 motionId = resources->GetMotionId(key, BkWingLargeFile::BKWINGLARGE_MTP);
     int alternate = ((m_setData.type >> 4) & 0xF) ? 1 : 0;
     m_render =
         EnemyRender::Create(key, EnemyModelDesc(&s_wingModels[alternate], 1), boneId, motionId);

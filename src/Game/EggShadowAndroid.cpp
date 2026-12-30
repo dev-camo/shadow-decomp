@@ -3,6 +3,7 @@
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/EggShadowAndroid.h"
 #include "Game/CommonEffectId.h"
+#include "Game/EnemyFile.h"
 #include "Game/EnemyRender.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharInfo.h"
@@ -157,7 +158,7 @@ GadgetTypeInfo g_eggShadowAndroidGadgetTypeInfo = {
 
 /* The model part and the model resource index of the display model (name inferred). */
 const EnemyModelPartDesc s_androidModelParts[1] = {
-    {3, -1},
+    {EggShadowAndroidFile::SHADOW_DFF, -1},
 };
 
 /* The colour of the belt (constructed at startup). */
@@ -215,7 +216,8 @@ EggShadowAndroid::EggShadowAndroid()
     SetEnemy(this);
     m_muzzleIndex = 0;
     m_waitMotionCount = RandomInt(5) + 2;
-    unsigned int motion = ResourceManager::Instance()->GetMotionId(RESOURCE_EGG_SHADOW_ANDROID, 7);
+    unsigned int motion = ResourceManager::Instance()->GetMotionId(
+        RESOURCE_EGG_SHADOW_ANDROID, EggShadowAndroidFile::EGGSHADOWANDROID_MTP);
     s_attackMotions[0].motion = motion + (SHADOW_PICK - 1);
     s_unusedGuardMotions[0].motion = motion + (SHADOW_GUARD - 1);
     SetMotionTable(&s_motionTable);
@@ -255,7 +257,8 @@ void EggShadowAndroid::CheckAppearance() {
 
 void EggShadowAndroid::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
-    unsigned int boneId = resources->GetBoneId(m_enemy->GetResourceKey(), 5);
+    unsigned int boneId =
+        resources->GetBoneId(m_enemy->GetResourceKey(), EggShadowAndroidFile::SHADOW_BON);
     int shadowKey = CharacterResourceManagerSingleton::Instance()->GetResourceKey(
         CharacterResourceManager::KIND_SHADOW);
     unsigned int motionId = resources->GetMotionId(shadowKey, "SHADOW.MTP");

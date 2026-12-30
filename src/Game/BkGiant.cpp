@@ -8,6 +8,7 @@
 #include "Game/EffectElement.h"
 #include "Game/EnemyCharInfo.h"
 #include "Game/EnemyEffect.h"
+#include "Game/EnemyFile.h"
 #include "Game/EnemyWeapon.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
@@ -90,7 +91,7 @@ static const Weapon::Kind::Id s_weaponKinds[3] = {
 
 /* The display model's single part. */
 static const EnemyModelPartDesc s_modelParts[1] = {
-    {3, -1},
+    {BkGiantFile::GIANTBK_DFF, -1},
 };
 
 const char *BkGiantTask::s_name = "BkGiant";
@@ -185,8 +186,8 @@ void BkGiant::CheckAppearance() {
 void BkGiant::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
-    unsigned int boneId = resources->GetBoneId(key, 4);
-    unsigned int motionId = resources->GetMotionId(key, 6);
+    unsigned int boneId = resources->GetBoneId(key, BkGiantFile::GIANTBK_BON);
+    unsigned int motionId = resources->GetMotionId(key, BkGiantFile::BKGIANT_MTP);
     m_render = EnemyRender::Create(key, EnemyModelDesc(s_modelParts, 1), boneId, motionId);
 }
 

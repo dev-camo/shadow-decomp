@@ -2,6 +2,7 @@
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/BkWorm.h"
 #include "Game/CommonEffectId.h"
+#include "Game/EnemyFile.h"
 #include "Game/EnemyRender.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharaColliAttack.h"
@@ -74,11 +75,12 @@ const char *BkWormBase::s_name = "BkWormBase";
 
 /* Each weapon type pairs a clump with its bone file in BkWormData.one. */
 const EnemyModelPartDesc s_wormModels[3] = {
-    {3, -1},
-    {4, -1},
-    {5, -1},
+    {BkWormFile::BKWORM_DFF, -1},
+    {BkWormFile::BKWORM6_DFF, -1},
+    {BkWormFile::BKWORMBIG_DFF, -1},
 };
-const int s_wormBoneIndices[3] = {6, 7, 8};
+const int s_wormBoneIndices[3] = {BkWormFile::BKWORM_BON, BkWormFile::BKWORM6_BON,
+                                  BkWormFile::BKWORMBIG_BON};
 
 /* All three hole effects pass this upward vector to LaunchAtDirection. The angle conversion sets
  * its length. Events 5 and 10 use COMMON_EFFECT_WORM_HOLE_0601 on stage 601 and
@@ -136,7 +138,7 @@ void BkWormBase::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, s_wormBoneIndices[m_setData.weaponType]);
-    u32 motionId = resources->GetMotionId(key, 10);
+    u32 motionId = resources->GetMotionId(key, BkWormFile::BKWORM_MTP);
     m_render = EnemyRender::Create(key, EnemyModelDesc(&s_wormModels[m_setData.weaponType], 1),
                                    boneId, motionId);
 }

@@ -13,9 +13,8 @@ class EnemyPath {
     /* Unloads the path. */
     ~EnemyPath();
 
-    /* The points of the path with the number index, 0 to 8, which are in the files 2 to 10 of the
-     * archive. The original does not check index. const is inferred: the function does not read the
-     * object. */
+    /* The points of the path with the number index, 0 to 8 (the files of EnemyPathFile). The
+     * original does not check index. const is inferred: the function does not read the object. */
     SonicteamUSA::System::PathPointList *GetPointList(int index) const;
     /* Loads the path with the number index in place of the current one. mirrored exchanges its left
      * and its right before it is moved to position and rotation. A path loaded with reversed runs

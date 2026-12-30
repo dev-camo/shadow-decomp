@@ -7,6 +7,7 @@
  * FrameRotationAxes.h and the zero template of EffectLauncher.h (0x804C88DC).
  * Matching workaround: FrameRotationAxes.h and EffectLauncher.h are included only for this data;
  * nothing here uses them. Revisit when the headers from which the original has it are found. */
+#include "Game/EnemyFile.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/BkSoldier.h"
 #include "Game/FrameRotationAxes.h"
@@ -139,13 +140,13 @@ const MotionSequenceTable s_motionTable = {s_motionSequences, 18};
 
 /* The model entry (0x805F5250, USA). */
 const EnemyModelPartDesc s_soldierParts[1] = {
-    {5, -1},
+    {BkSoldierFile::SOLDIERBK_DFF, -1},
 };
 
 /* The shield's model entries (0x805F5254, USA). */
 const EnemyModelPartDesc s_soldierShieldParts[2] = {
-    {3, -1},
-    {4, 0x2345},
+    {BkSoldierFile::BKSHIELD0_DFF, -1},
+    {BkSoldierFile::BKSHIELD1_DFF, 0x2345},
 };
 
 /* Indexed by the placement's weapon type (USA 0x804C8A68). */
@@ -407,8 +408,8 @@ void BkSoldierBase::CheckAppearance() {
 void BkSoldierBase::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
-    unsigned int boneId = resources->GetBoneId(key, 6);
-    u32 motionId = resources->GetMotionId(key, 8);
+    unsigned int boneId = resources->GetBoneId(key, BkSoldierFile::SOLDIERBK_BON);
+    u32 motionId = resources->GetMotionId(key, BkSoldierFile::BKSOLDIER_MTP);
     m_render = EnemyRender::Create(key, EnemyModelDesc(s_soldierParts, 1), boneId, motionId);
     _stMtnPlayWork *motion = m_render->GetPlayWork();
     if (motion != 0) {

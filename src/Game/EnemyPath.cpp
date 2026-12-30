@@ -1,6 +1,7 @@
 /* EnemyPath, the path of a flying enemy. The name of the file is that of the class. Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/EnemyPath.h"
+#include "Game/EnemyFile.h"
 #include "Game/ResourceManager.h"
 
 EnemyPath::EnemyPath() : m_length(0.0f) {}
@@ -10,7 +11,12 @@ EnemyPath::~EnemyPath() {
 }
 
 SonicteamUSA::System::PathPointList *EnemyPath::GetPointList(int index) const {
-    signed char fileIndices[9] = {2, 3, 4, 5, 6, 7, 8, 9, 10};
+    signed char fileIndices[9] = {
+        EnemyPathFile::ENEPATH01_EN_PTB,   EnemyPathFile::ENEPATH02_EN_PTB,
+        EnemyPathFile::ENEPATH03_EN_PTB,   EnemyPathFile::ENEPATH04_EN_PTB,
+        EnemyPathFile::ENEPATH05_EN_PTB,   EnemyPathFile::ENEPATH06_EN_PTB,
+        EnemyPathFile::ENEPATH07_EN_PTB,   EnemyPathFile::ENEPATH08_EN_PTB,
+        EnemyPathFile::ENEPATH09_CR_EN_PTB};
     return static_cast<SonicteamUSA::System::PathPointList *>(
         ResourceManager::Instance()->GetData(RESOURCE_ENEMY_PATH, fileIndices[index]));
 }

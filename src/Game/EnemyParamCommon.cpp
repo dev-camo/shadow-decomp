@@ -1,6 +1,7 @@
 /* EnemyParamCommon and its parameter tables; original filename unknown. */
 #include "Game/EnemyParamCommon.h"
 #include "Game/Enemy.h"
+#include "Game/EnemyFile.h"
 #include "Game/ResourceManager.h"
 #include "Game/EnemyDataFile.h"
 #include "Game/EnemyMotionId.h"
@@ -252,7 +253,8 @@ const EnemyTargetDesc *EnemyParamCommon::GetTargetDescs() const {
 
 unsigned short GetEnemyVacuumBulletMotionId(EnemyKind kind) {
     if (kind == ENEMY_EGG_SHADOW_ANDROID) {
-        return ResourceManager::Instance()->GetMotionId(RESOURCE_EGG_SHADOW_ANDROID, 7);
+        return ResourceManager::Instance()->GetMotionId(RESOURCE_EGG_SHADOW_ANDROID,
+                                                        EggShadowAndroidFile::EGGSHADOWANDROID_MTP);
     }
     return s_vacuumBulletMotionIds[kind];
 }

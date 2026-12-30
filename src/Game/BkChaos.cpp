@@ -15,6 +15,7 @@
 #include "Game/Enemy.h"
 #include "Game/EnemyDispFunc.h"
 #include "Game/EnemyEffect.h"
+#include "Game/EnemyFile.h"
 #include "Game/EnemyMotionEventArg.h"
 #include "Game/EnemyVacuumObject.h"
 #include "Game/Gadget.h"
@@ -79,21 +80,21 @@ const MotionSequenceTable s_motionTable = {s_motionSequences, 4};
  * (name inferred). */
 static const float s_rollingRange = MetersToUnits(5.0f);
 
-/* Clump index and parent frame ID for each part of the chibi. The last two parts attach
- * to frame 2000 on the first. */
+/* The model and the parent frame of each part of the chibi. The last two parts attach to frame 2000
+ * on the first. */
 const EnemyModelPartDesc s_chibiModelParts[3] = {
-    {9, -1},
-    {10, 2000},
-    {6, 2000},
+    {BkChaosFile::CHIBI_DFF, -1},
+    {BkChaosFile::CHIBI_EYE_DFF, 2000},
+    {BkChaosFile::CHIBI_DROP_DFF, 2000},
 };
 
 /* Creates the character info (type 0xA3) with OnCommand as its command handler at the owner's
- * position, the model (resource key RESOURCE_BK_CHAOS), and, with the collision data 0xD of that
- * key, the collision probe with OnHitBefore, OnHitAfter and OnDamage as its attack object's
- * callbacks, then the target, and adds itself to the owner's list. With the owner's shape type
- * SHAPE_CHIBI it starts in STATE_FLOAT at a random point around the owner (PlaceAtRandomPosition);
- * with SHAPE_OYA it starts joined to the owner (STATE_IN_BODY, hidden, collision and target
- * off). */
+ * position, the model (resource key RESOURCE_BK_CHAOS), and, with the collision data
+ * BKCHIBICHAOS.CCL, the collision probe with OnHitBefore, OnHitAfter and OnDamage as its attack
+ * object's callbacks, then the target, and adds itself to the owner's list. With the owner's shape
+ * type SHAPE_CHIBI it starts in STATE_FLOAT at a random point around the owner
+ * (PlaceAtRandomPosition); with SHAPE_OYA it starts joined to the owner (STATE_IN_BODY, hidden,
+ * collision and target off). */
 BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
     m_charInfo = CreateEnemyCharInfo(CharInfo::ID_BK_CHAOS);
     m_charInfo->SetCommandHandler(
@@ -104,8 +105,8 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
         m_model->SetModelPose(m_charInfo->m_position, m_charInfo->m_rotation);
         m_model->UpdateModel();
     }
-    /* BKCHIBICHAOS.CCL */
-    const RangeDesc *ranges = GetEnemyCollisionData(RESOURCE_BK_CHAOS, 0xD);
+    const RangeDesc *ranges =
+        GetEnemyCollisionData(RESOURCE_BK_CHAOS, BkChaosFile::BKCHIBICHAOS_CCL);
     if (m_model && m_charInfo && ranges != 0) {
         m_colli = CharaColliManagerSingleton::Instance()->Create(m_charInfo, ranges,
                                                                  CULLING_GROUP_ENEMY, 0);
@@ -457,9 +458,9 @@ BkChaos::BkChaos()
     m_killedChibiCount = 0;
     m_combineStartTimer = 0.0f;
     ResourceManager *resources = ResourceManager::Instance();
-    void *bodyAnimation = resources->GetData(m_resourceKey, 4);
+    void *bodyAnimation = resources->GetData(m_resourceKey, BkChaosFile::CHAOSBODY_DFF);
     TextureUVAnimManager::Instance()->Register("CHAOSBODY_UVA", bodyAnimation);
-    void *dropAnimation = resources->GetData(m_resourceKey, 6);
+    void *dropAnimation = resources->GetData(m_resourceKey, BkChaosFile::CHIBI_DROP_DFF);
     TextureUVAnimManager::Instance()->Register("CHIBIDROP_UVA", dropAnimation);
     m_armRotations[0].Clear();
     m_armRotations[1].Clear();
@@ -542,9 +543,9 @@ void BkChaos::CheckAppearance() {
 
 /* The model parts and the model resource indices (name inferred). */
 const EnemyModelPartDesc s_chaosModelParts[3] = {
-    {8, -1},
-    {4, -1},
-    {7, 0x1388},
+    {BkChaosFile::CHAOSHEAD_DFF, -1},
+    {BkChaosFile::CHAOSBODY_DFF, -1},
+    {BkChaosFile::CHAOSEYE_DFF, 0x1388},
 };
 
 /* Creates the model and registers the motion callbacks: the body scale (0x1773), the frame that
@@ -552,8 +553,8 @@ const EnemyModelPartDesc s_chaosModelParts[3] = {
 void BkChaos::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
-    unsigned int boneId = resources->GetBoneId(key, 11);
-    u32 motionId = resources->GetMotionId(key, 14);
+    unsigned int boneId = resources->GetBoneId(key, BkChaosFile::CHAOS_BON);
+    u32 motionId = resources->GetMotionId(key, BkChaosFile::BKCHAOS_MTP);
     m_render = EnemyRender::Create(key, EnemyModelDesc(s_chaosModelParts, 3), boneId, motionId);
     _stMtnPlayWork *motion = m_render->GetPlayWork();
     if (motion != 0) {
