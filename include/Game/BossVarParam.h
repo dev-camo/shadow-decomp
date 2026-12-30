@@ -3,6 +3,8 @@
 
 #include "Game/AttackLevel.h"
 #include "Game/BossCharInfo.h"
+#include "Game/BossCharaColli.h"
+#include "Game/BossTarget.h"
 #include "Game/CullingGroup.h"
 #include "Game/EffectLaunchInfoUSA.h"
 #include "Game/Geometry.h"
@@ -13,8 +15,6 @@
 
 class BossCtrlUnit;
 class BossRender;
-class UnkBossCharaColliImpl_8017956C;
-class UnkBossTargetImpl_8017B218;
 struct RpClump;
 struct MaterialParam;
 struct _stMtnPlayWork;
@@ -112,10 +112,10 @@ struct BossVarParam {
     /* 0x0C */ s32 m_mode;
     /* 0x10 */ s32 m_prevMode;
     /* 0x14 */ s32 m_nextMode;
-    /* When it changes, BossCharaColli updates each probe's CharaColliAttack (m_damageEnabled is
-     * cleared while non-zero and restored to record->canBeHit when zero; m_attackEnabled follows
-     * m_battleActive). BossTarget clears Status::Enabled of its targets while non-zero and sets it
-     * when zero. */
+    /* BossCharaColli::Impl updates each live attack when this differs from the saved byte.
+     * It clears m_damageEnabled when non-zero and restores record->canBeHit when zero.
+     * m_attackEnabled follows m_battleActive on the same update. While the boss has a motion,
+     * BossTarget::Impl enables its targets when this is zero and disables them otherwise. */
     /* 0x18 */ u8 m_damageDisabled;
     /* When non-zero, the damage callbacks that check this flag reply ATTACK_RESULT_BLOCKED without
      * taking HP; only the constructor writes it (0). */
@@ -130,35 +130,34 @@ struct BossVarParam {
     /* 0x1C */ boost::shared_ptr<BossCharInfo> m_charInfo;
     /* 0x24 */ float m_hp; /* not set by the constructor */
     /* 0x28 */ float m_battleTime;
-    /* The BossRender task's object stores the next two (0x8017AC38, 0x8017AC44). */
+    /* BossRender::Impl stores the next two pointers (0x8017AC38, 0x8017AC44). */
     /* 0x2C */ RpClump *m_clump;
     /* 0x30 */ MaterialParam *m_materialParam;
     /* A task constructed at 0x8017A880 (class BossRender from RTTI, with Task as its base; task
      * name "Render"). */
     /* 0x34 */ BossRender *m_render;
-    /* Not set by the constructor. The BossRender task's object sets it to 1 when it has created
-     * the clump at m_clump (0x8017ABF8). While the object has its parameters (the pointer it also
-     * stores at m_materialParam), each of its updates subtracts the update's argument when
-     * m_fadeOut is non-zero, setting a result below 0 to 0, and adds it otherwise, setting a
-     * result above 1 to 1, and copies the result to the parameters' alpha. */
+    /* BossVarParam leaves this unset. BossRender::Impl sets it to 1 if it creates the clump
+     * (0x8017ABF8). With material parameters, Update subtracts the character frame time on
+     * fade-out, clamping values below 0 to 0. On fade-in it adds that time, clamping values
+     * above 1 to 1. It then copies the result to the material parameters. */
     /* 0x38 */ float m_alpha;
     /* 0x3C */ _stMtnPlayWork *m_motion; /* stMtnCreatePlayWork's result (0x8017A704) */
     /* 0x40 */ float field_0x40;         /* initialized to 1.0f; never read or written elsewhere */
-    /* Not set by the constructor. BossMotion sets it to GetMotionId - firstMotionNumber; mode
-     * units pass m_motionIdBase + n, as a 16-bit motion id, to stMtnRequestSingleMotion with
-     * m_motion. The signedness is inferred. */
+    /* BossVarParam leaves this unset. BossMotion::Impl subtracts firstMotionNumber from the
+     * result of GetMotionId. Mode units add the motion number to this base and pass the 16-bit
+     * sum to stMtnRequestSingleMotion with m_motion. The signedness of the base is inferred. */
     /* 0x44 */ s32 m_motionIdBase;
     /* 0x48 */ Vector3 m_modelOffset;
-    /* The object of the BossCharaColli task, which stores itself here (0x801797E4). */
-    /* 0x54 */ UnkBossCharaColliImpl_8017956C *m_charaColli;
-    /* Push-out scale factors applied by BossCharaColli::Update along x, y and z. */
+    /* BossCharaColli::Impl sets this pointer (0x801797E4) and clears it on destruction. */
+    /* 0x54 */ BossCharaColli::Impl *m_charaColli;
+    /* Push-out scale factors applied by BossCharaColli::Impl::Update along x, y and z. */
     /* 0x58 */ float m_pushRatioX;
     /* 0x5C */ float m_pushRatioY;
     /* 0x60 */ float m_pushRatioZ;
-    /* The object of the BossTarget task, which stores itself here (0x8017B2B8). */
-    /* 0x64 */ UnkBossTargetImpl_8017B218 *m_bossTarget;
-    /* The control unit list of BossCtrl's object, which stores its address here (0x8017A13C) and
-     * clears it in its destructor (0x80179FE0). */
+    /* BossTarget::Impl sets this pointer (0x8017B2B8) and clears it on destruction. */
+    /* 0x64 */ BossTarget::Impl *m_bossTarget;
+    /* BossCtrl::Impl stores the address of its control unit list here (0x8017A13C) and
+     * clears the pointer in its destructor (0x80179FE0). */
     /* 0x68 */ SharedList<BossCtrlUnit> *m_ctrlUnits;
     /* The pointee type is inferred: boss code converts this pointer to a shared pointer to
      * EffectLaunchInfo for EffectManager::Create, and each boss's Init copies the shared launcher

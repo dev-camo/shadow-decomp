@@ -1,7 +1,5 @@
-/* BossMotion (class name from RTTI): a task that BossCtrl's object creates for a boss, with its
- * object UnkBossMotionImpl_8017A66C (placeholder name). File name inferred from the class. Method
- * and member names are inferred. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+/* BossMotion (RTTI name). The file, method and member names are inferred.
+ * The definitions run in reverse address order because MWCC defers inlining. */
 #include "Game/BossMotion.h"
 #include "Game/BossVarParam.h"
 #include "Game/GameState.h"
@@ -19,11 +17,11 @@
  * each of its players to g_gameState.frameTime.character.scale, updates the motion
  * (stMtnUpdatePlayWork), copies its position back to the character info and passes the variables'
  * m_modelOffset to the motion binding (behaviour inferred). */
-class UnkBossMotionImpl_8017A66C {
+class BossMotion::Impl {
   public:
-    UnkBossMotionImpl_8017A66C(BossVarParam *param);
+    Impl(BossVarParam *param);
     /* Inline: checked_delete expands it (0x8017A430). */
-    ~UnkBossMotionImpl_8017A66C() {
+    ~Impl() {
         if (m_motion != 0) {
             stMtnDestroyPlayWork(m_motion);
             m_motion = 0;
@@ -34,7 +32,7 @@ class UnkBossMotionImpl_8017A66C {
             m_motionBinding = 0;
         }
     }
-    void Update(float arg);
+    void Update(float dt);
 
     /* 0x0 */ _stMtnPlayWork *m_motion;
     /* Created by an Update that has the motion and the variables' clump while this is still null
@@ -46,15 +44,14 @@ class UnkBossMotionImpl_8017A66C {
     /* Copying is disabled in this reconstructed interface because the copy contract is unrecovered:
      * the destructor releases the motion (stMtnDestroyPlayWork) and deletes the motion binding, so
      * a memberwise copy would release both twice. Declared and not defined. */
-    UnkBossMotionImpl_8017A66C(const UnkBossMotionImpl_8017A66C &);
-    UnkBossMotionImpl_8017A66C &operator=(const UnkBossMotionImpl_8017A66C &);
+    Impl(const Impl &);
+    Impl &operator=(const Impl &);
 };
-CHECK_SIZEOF(UnkBossMotionImpl_8017A66C, 0xC);
+CHECK_SIZEOF(BossMotion::Impl, 0xC);
 
 /* The boss's resource is registered under key RESOURCE_BOSS (for example by HeavyDog0410's
  * descriptor hook). */
-UnkBossMotionImpl_8017A66C::UnkBossMotionImpl_8017A66C(BossVarParam *param)
-    : m_motionBinding(0), m_param(param) {
+BossMotion::Impl::Impl(BossVarParam *param) : m_motionBinding(0), m_param(param) {
     unsigned int boneId =
         ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, m_param->m_paramTable->boneIndex);
 
@@ -65,7 +62,7 @@ UnkBossMotionImpl_8017A66C::UnkBossMotionImpl_8017A66C(BossVarParam *param)
     m_param->m_motion = m_motion;
 }
 
-void UnkBossMotionImpl_8017A66C::Update(float arg) {
+void BossMotion::Impl::Update(float dt) {
     if (m_motionBinding == 0 && m_motion != 0 && m_param->m_clump != 0) {
         m_motionBinding = new MotionBinding(m_param->m_clump, m_motion);
     }
@@ -95,8 +92,7 @@ void UnkBossMotionImpl_8017A66C::Update(float arg) {
     }
 }
 
-BossMotion::BossMotion(Task *parent, BossVarParam *param)
-    : Task(parent), m_impl(new UnkBossMotionImpl_8017A66C(param)) {
+BossMotion::BossMotion(Task *parent, BossVarParam *param) : Task(parent), m_impl(new Impl(param)) {
     m_name = "Motion";
 }
 

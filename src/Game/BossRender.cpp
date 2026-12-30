@@ -1,7 +1,5 @@
-/* BossRender (class name from RTTI): a task that BossCtrl's object creates for a boss, with its
- * object UnkBossRenderImpl_8017AB18 (placeholder name). File name inferred from the class. Method
- * and member names are inferred. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+/* BossRender (RTTI name). The file, method and member names are inferred.
+ * The definitions run in reverse address order because MWCC defers inlining. */
 #include "Game/BossRender.h"
 #include "Game/BossVarParam.h"
 #include "Game/SetClumpWorld.h"
@@ -31,11 +29,11 @@
  * clears m_clump when it destroys the clump (USA (GUPE8P) 0x8017A850) but deletes the parameters
  * (0x8017A860) without clearing the variables' pointer, which then still holds the freed
  * pointer. */
-class UnkBossRenderImpl_8017AB18 {
+class BossRender::Impl {
   public:
-    UnkBossRenderImpl_8017AB18(BossVarParam *param);
+    Impl(BossVarParam *param);
     /* Inline: checked_delete expands it (0x8017A800). */
-    ~UnkBossRenderImpl_8017AB18() {
+    ~Impl() {
         if (m_clump != 0) {
             RpWorld *world = RpClumpGetWorld(m_clump);
             if (world != 0) {
@@ -50,7 +48,7 @@ class UnkBossRenderImpl_8017AB18 {
             delete m_materialParam;
         }
     }
-    void Update(float arg);
+    void Update(float dt);
 
     /* 0x0 */ RpClump *m_clump;
     /* 0x4 */ RwFrame *m_frame; /* the clump's frame */
@@ -61,14 +59,14 @@ class UnkBossRenderImpl_8017AB18 {
     /* Copying is disabled in this reconstructed interface because the copy contract is
      * unrecovered: the destructor destroys the clump (RpClumpDestroy) and deletes the parameters,
      * so a memberwise copy would release both twice. Declared and not defined. */
-    UnkBossRenderImpl_8017AB18(const UnkBossRenderImpl_8017AB18 &);
-    UnkBossRenderImpl_8017AB18 &operator=(const UnkBossRenderImpl_8017AB18 &);
+    Impl(const Impl &);
+    Impl &operator=(const Impl &);
 };
-CHECK_SIZEOF(UnkBossRenderImpl_8017AB18, 0x10);
+CHECK_SIZEOF(BossRender::Impl, 0x10);
 
 /* The boss's resource is registered under key RESOURCE_BOSS (for example by HeavyDog0410's
  * descriptor hook). */
-UnkBossRenderImpl_8017AB18::UnkBossRenderImpl_8017AB18(BossVarParam *param)
+BossRender::Impl::Impl(BossVarParam *param)
     : m_clump(0), m_frame(0), m_materialParam(0), m_param(param) {
     RpClump *source = static_cast<RpClump *>(
         ResourceManager::Instance()->GetData(RESOURCE_BOSS, m_param->m_paramTable->modelIndex));
@@ -93,7 +91,7 @@ UnkBossRenderImpl_8017AB18::UnkBossRenderImpl_8017AB18(BossVarParam *param)
     m_param->m_materialParam = m_materialParam;
 }
 
-void UnkBossRenderImpl_8017AB18::Update(float arg) {
+void BossRender::Impl::Update(float dt) {
     if (m_param->m_motion == 0 && m_frame != 0) {
         Matrix34 matrix;
 
@@ -110,7 +108,7 @@ void UnkBossRenderImpl_8017AB18::Update(float arg) {
     }
     if (m_materialParam != 0) {
         if (m_param->m_fadeOut != 0) {
-            m_param->m_alpha -= arg;
+            m_param->m_alpha -= dt;
             if (m_param->m_alpha < 0.0f) {
                 m_param->m_alpha = 0.0f;
                 RpWorld *world = RpClumpGetWorld(m_clump);
@@ -119,7 +117,7 @@ void UnkBossRenderImpl_8017AB18::Update(float arg) {
                 }
             }
         } else {
-            m_param->m_alpha += arg;
+            m_param->m_alpha += dt;
             if (m_param->m_alpha > 1.0f) {
                 m_param->m_alpha = 1.0f;
             }
@@ -133,8 +131,7 @@ void UnkBossRenderImpl_8017AB18::Update(float arg) {
     }
 }
 
-BossRender::BossRender(Task *parent, BossVarParam *param)
-    : Task(parent), m_impl(new UnkBossRenderImpl_8017AB18(param)) {
+BossRender::BossRender(Task *parent, BossVarParam *param) : Task(parent), m_impl(new Impl(param)) {
     m_name = "Render";
 }
 
