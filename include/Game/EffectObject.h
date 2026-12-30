@@ -32,6 +32,10 @@ class EffectObject : public EffectElement {
     /* 0x118 */ EffectCommandExec *m_commandHead;
     /* 0x11C */ EffectCommandExec *m_commandTail;
     /* 0x120 */ EffectPool *m_pool;
+
+  private:
+    /* Member function in the North American Xbox release (0x38FB40); name inferred. */
+    void UpdateCommands(float deltaTime);
 };
 CHECK_SIZEOF(EffectObject, 0x124);
 

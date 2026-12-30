@@ -77,7 +77,7 @@ EffectShimmer::EffectShimmer(EffectShimmerDefinition *definition, EffectLaunchIn
       m_command(0), m_commandHead(0), m_commandTail(0), m_commandPool(0) {
     m_size -= sizeof(EffectElement);
     m_size += sizeof(EffectShimmer);
-    if ((m_flags & ELEMENT_ACTIVE) == 0) {
+    if (!IsActive()) {
         return;
     }
     m_parameters = definition->parameters;
@@ -85,20 +85,16 @@ EffectShimmer::EffectShimmer(EffectShimmerDefinition *definition, EffectLaunchIn
     m_duration = definition->duration;
     m_commandPool = new EffectPool(0x30, definition->commandCount);
     if (m_commandPool == 0 ||
-        (definition->commandCount != 0 &&
-         m_commandPool->m_blockStride * (m_commandPool->m_usedCount + m_commandPool->m_freeCount) ==
-             0)) {
-        m_flags &= ~ELEMENT_ACTIVE;
+        (definition->commandCount != 0 && m_commandPool->GetBufferSize() == 0)) {
+        Deactivate();
         return;
     }
-    m_size +=
-        m_commandPool->m_blockStride * (m_commandPool->m_usedCount + m_commandPool->m_freeCount) +
-        sizeof(EffectPool);
+    m_size += m_commandPool->GetTotalSize();
     m_command = definition->command;
-    EffectShimmerParam *parameters = definition->parameters;
-    switch (parameters->type) {
+    switch (definition->parameters->type) {
     case EFFECT_SHIMMER_WAVE: {
-        EffectShimmerWaveParam *data = static_cast<EffectShimmerWaveParam *>(parameters);
+        EffectShimmerWaveParam *data =
+            static_cast<EffectShimmerWaveParam *>(definition->parameters);
         m_divisions[0] = data->divisions[0];
         m_divisions[1] = data->divisions[1];
         m_dimensions[0] = data->dimensions[0];
@@ -112,7 +108,8 @@ EffectShimmer::EffectShimmer(EffectShimmerDefinition *definition, EffectLaunchIn
         break;
     }
     case EFFECT_SHIMMER_RADIAL: {
-        EffectShimmerRadialParam *data = static_cast<EffectShimmerRadialParam *>(parameters);
+        EffectShimmerRadialParam *data =
+            static_cast<EffectShimmerRadialParam *>(definition->parameters);
         m_divisions[0] = data->divisions[0];
         m_divisions[1] = data->divisions[1];
         m_dimensions[0] = data->dimensions[0];
@@ -146,13 +143,38 @@ EffectShimmer::~EffectShimmer() {
     }
 }
 
+void EffectShimmer::UpdateCommands(float deltaTime) {
+    EffectCommandExec *command = m_commandHead;
+    while (command != 0) {
+        if (!command->Update(deltaTime)) {
+            if (command->m_prev != 0) {
+                command->m_prev->m_next = command->m_next;
+            }
+            if (command->m_next != 0) {
+                command->m_next->m_prev = command->m_prev;
+            }
+            if (command == m_commandHead) {
+                m_commandHead = command->m_next;
+            }
+            if (command == m_commandTail) {
+                m_commandTail = command->m_prev;
+            }
+            EffectCommandExec *next = command->m_next;
+            delete command;
+            command = next;
+        } else {
+            command = command->m_next;
+        }
+    }
+}
+
 void EffectShimmer::ParseCommands() {
     while (m_command != 0) {
         if (m_commandTail != 0 && dynamic_cast<EffCmdWaitExec *>(m_commandTail) != 0) {
             return;
         }
         EffectCommandExec *command = 0;
-        unsigned int stride;
+        unsigned int stride = 0;
         switch (m_command->type) {
         case COMMAND_MAT_ALPHA:
             command = new EffCmdMatAlphaExec(m_command, &m_commandFlags, &m_alpha);
@@ -190,13 +212,13 @@ void EffectShimmer::ParseCommands() {
             command = new EffCmdLoopStartExec(m_command, &m_commandFlags);
             stride = sizeof(EffectLoopStartData);
             ++m_loopDepth;
-            if (m_stoppedLoopDepth != 0 || (m_flags & ELEMENT_STOP_REQUESTED) != 0) {
+            if (m_stoppedLoopDepth != 0 || IsStopRequested()) {
                 ++m_stoppedLoopDepth;
             }
             break;
         case COMMAND_LOOP_END: {
             const EffectCommandData *restart = 0;
-            if (m_stoppedLoopDepth != 0 || (m_flags & ELEMENT_STOP_REQUESTED) != 0) {
+            if (m_stoppedLoopDepth != 0 || IsStopRequested()) {
                 command = new EffCmdLoopEndExec(m_command, &m_commandFlags, m_commandTail, 0);
                 if (m_stoppedLoopDepth != 0) {
                     --m_stoppedLoopDepth;
@@ -243,54 +265,32 @@ void EffectShimmer::ParseCommands() {
 }
 
 void EffectShimmer::Update(float deltaTime) {
-    if ((m_flags & ELEMENT_ACTIVE) == 0) {
+    if (!IsActive()) {
         return;
     }
-    if ((m_flags & ELEMENT_PAUSED) != 0) {
+    if (IsPaused()) {
         return;
     }
-    if ((m_flags & ELEMENT_STOP_REQUESTED) != 0 &&
+    if (IsStopRequested() &&
         ((m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) == 0 || m_commandHead == 0)) {
-        m_flags &= ~ELEMENT_ACTIVE;
+        Deactivate();
         return;
     }
     if ((m_flags & ELEMENT_UPDATED) != 0) {
         m_elapsed += deltaTime;
     }
     if ((m_definitionFlags & EFFECT_DEF_INFINITE_DURATION) == 0 &&
-        m_elapsed > 0.0001f + m_duration) {
-        m_flags &= ~ELEMENT_ACTIVE;
+        m_elapsed > m_duration + 0.0001f) {
+        Deactivate();
         return;
     }
     EffectSystem::GetInstance()->SetPool(m_commandPool);
     ParseCommands();
     if ((m_commandFlags & COMMAND_STOP_REQUESTED) == 0) {
-        EffectCommandExec *next;
-        EffectCommandExec *command = m_commandHead;
-        while (command != 0) {
-            if (!command->Update(deltaTime)) {
-                if (command->m_prev != 0) {
-                    command->m_prev->m_next = command->m_next;
-                }
-                if (command->m_next != 0) {
-                    command->m_next->m_prev = command->m_prev;
-                }
-                if (command == m_commandHead) {
-                    m_commandHead = command->m_next;
-                }
-                if (command == m_commandTail) {
-                    m_commandTail = command->m_prev;
-                }
-                next = command->m_next;
-                delete command;
-                command = next;
-            } else {
-                command = command->m_next;
-            }
-        }
+        UpdateCommands(deltaTime);
     }
     if ((m_commandFlags & COMMAND_STOP_REQUESTED) != 0) {
-        m_flags &= ~ELEMENT_ACTIVE;
+        Deactivate();
         return;
     }
     UpdateTransform(deltaTime);
