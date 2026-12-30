@@ -180,7 +180,7 @@ void CityLaser::Update(float dt) {
         boost::shared_ptr<CharInfo> character =
             PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
-        if (character.get() != 0) {
+        if (character) {
             Vector3 distance = character->m_position - m_charInfo->m_position;
             if (distance.Length() < m_holder->m_params.rangeLength) {
                 SetState(STATE_COUNTDOWN);
@@ -201,7 +201,7 @@ void CityLaser::Update(float dt) {
     case STATE_PREDICTING: {
         boost::shared_ptr<_stMtnPlayWork> motion = m_model->GetMotionPlayWork(0).lock();
 
-        if (motion.get() != 0) {
+        if (motion) {
             if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 SetState(STATE_FIRING);
             }
@@ -211,10 +211,10 @@ void CityLaser::Update(float dt) {
     case STATE_FIRING: {
         boost::shared_ptr<_stMtnPlayWork> motion = m_model->GetMotionPlayWork(1).lock();
 
-        if (motion.get() != 0) {
+        if (motion) {
             if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 SetState(STATE_FINISHED);
-            } else if (m_colli.get() != 0) {
+            } else if (m_colli) {
                 CollisionResultList *hits = m_colli->GetHits();
 
                 if (hits != 0) {
@@ -231,13 +231,13 @@ void CityLaser::Update(float dt) {
                          iterator++) {
                         boost::shared_ptr<CharaColliBase> target = (*iterator)->GetTarget().lock();
 
-                        if (target.get() != 0) {
+                        if (target) {
                             std::vector<boost::weak_ptr<CharaColliBase> >::iterator known;
 
                             for (known = m_hits.begin(); known != m_hits.end(); ++known) {
                                 boost::shared_ptr<CharaColliBase> listed = known->lock();
 
-                                if (listed.get() != 0 && listed == target) {
+                                if (listed && listed == target) {
                                     break;
                                 }
                             }
@@ -255,7 +255,7 @@ void CityLaser::Update(float dt) {
                                             ->GetOwner(target)
                                             .lock();
 
-                                    if (owner.get() != 0 && owner->GetId() == CharInfo::ID_PLAYER) {
+                                    if (owner && owner->GetId() == CharInfo::ID_PLAYER) {
                                         skip = true;
                                     }
                                 }
@@ -281,7 +281,7 @@ void CityLaser::Update(float dt) {
     }
 
     m_model->Update(dt);
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 }
@@ -297,7 +297,7 @@ void CityLaser::ReadOwner(SetAdapter *owner) {
 void CityLaser::SetState(State state) {
     switch (m_state) {
     case STATE_PREDICTING:
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->Stop();
             m_particleCtrl.reset();
         }
@@ -305,7 +305,7 @@ void CityLaser::SetState(State state) {
         m_model->DeleteAllModels();
         break;
     case STATE_FIRING:
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->Stop();
             m_particleCtrl.reset();
         }
@@ -419,7 +419,7 @@ void CityLaserHolder::Create(SetAdapter *owner) {
 }
 
 void CityLaserHolder::UpdateBody(float dt) {
-    if (m_laser.get() != 0) {
+    if (m_laser) {
         m_laser->Update(dt);
         if (m_laser->m_state == CityLaser::STATE_FINISHED) {
             Deactivate();
@@ -435,7 +435,7 @@ void CityLaserHolder::ResetFromOwner(SetAdapter *owner) {
     if (previous.mode != m_params.mode) {
         CreateLaser(owner);
     }
-    if (m_laser.get() != 0) {
+    if (m_laser) {
         m_laser->ReadOwner(owner);
     }
 }

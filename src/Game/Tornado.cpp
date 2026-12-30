@@ -110,7 +110,7 @@ TornadoTowing::~TornadoTowing() {
     if (m_state != STATE_LAUNCHED) {
         boost::shared_ptr<CharInfo> charInfo = m_charInfo.lock();
 
-        if (charInfo.get() != 0) {
+        if (charInfo) {
             charInfo->ReceiveCommand(new Player::IgnoreInputCommand(
                 Player::IgnoreInputCommand::MODE_END, Player::IgnoreInputCommand::KIND_INPUT));
             charInfo->ReceiveCommand(new Player::InvincibleCommand(false, 4));
@@ -125,7 +125,7 @@ TornadoTowing::~TornadoTowing() {
 void TornadoTowing::Update(float dt) {
     boost::shared_ptr<CharInfo> charInfo = m_charInfo.lock();
 
-    if (charInfo.get() != 0) {
+    if (charInfo) {
         switch (m_state) {
         case STATE_MOVING:
             if (MoveToCylinder(charInfo, dt)) {
@@ -283,7 +283,7 @@ Tornado::~Tornado() {
 void Tornado::UpdateBody(float dt) {
     UpdateModelMatrix();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 }
@@ -293,7 +293,7 @@ void Tornado::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
     DrawRange();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
     }
 }
@@ -330,7 +330,7 @@ void Tornado::ReadOwner(SetAdapter *owner) {
 }
 
 void Tornado::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Vector3 position = m_charInfo->m_position;
         position.y -= m_params.cylinderOffsetY;
 

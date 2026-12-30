@@ -75,7 +75,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     boost::shared_ptr<GadgetCharInfo> ballInfo = context->m_charInfo.lock();
 
-    if (ballInfo.get() == 0) {
+    if (!ballInfo) {
         return;
     }
 
@@ -206,11 +206,11 @@ void CircusBall::StartCollision() {
 }
 
 void CircusBall::UpdateBody(float dt) {
-    if (m_watcher.get() != 0) {
+    if (m_watcher) {
         m_watcher->Update(dt);
     }
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -255,7 +255,7 @@ void CircusBall::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
         m_model->DrawDebug();
 
@@ -283,7 +283,7 @@ void CircusBall::ReadOwner(SetAdapter *owner) {
 }
 
 void CircusBall::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -295,7 +295,7 @@ void CircusBall::UpdateModelMatrix() {
 
         m_position = matrix * origin;
 
-        if (m_target.get() != 0) {
+        if (m_target) {
             m_target->SetPosition(m_position);
         }
     }
@@ -310,7 +310,7 @@ void CircusBall::OnCollision(ColliDetectArgs &args) {
     context.m_position = &m_position;
     ForEachPlayerOrNpcHit(args, LaunchChar, &context);
 
-    if (context.m_hit && m_model.get() != 0) {
+    if (context.m_hit && m_model) {
         m_model->RequestMotion(0, MOTION_LAUNCH);
     }
 }

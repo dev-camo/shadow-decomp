@@ -421,7 +421,7 @@ void GunLift::Update(float dt) {
     m_gunModel->Update(dt);
     m_liftParticleCtrl->Update(dt);
     m_turretParticleCtrl->Update(dt);
-    if (m_gunParticleCtrl.get() != 0) {
+    if (m_gunParticleCtrl) {
         m_gunParticleCtrl->Update(dt);
     }
 }
@@ -536,7 +536,7 @@ void GunLift::OnCommand(CharCommand *command) {
 }
 
 void GunLift::OnCameraUpdate(CameraUpdateEventArgs &args) {
-    if (m_camera.get() != 0) {
+    if (m_camera) {
         Vector3 eye;
 
         eye = m_gunMatrix * s_cameraOffset;

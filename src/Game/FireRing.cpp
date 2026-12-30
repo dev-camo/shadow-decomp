@@ -98,7 +98,7 @@ FireRing::FireRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 FireRing::~FireRing() {}
 
 void FireRing::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -111,7 +111,7 @@ void FireRing::UpdateBody(float dt) {
     case STATE_START:
         m_state = STATE_WAITING;
 
-        if (m_model.get() != 0) {
+        if (m_model) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
             WeakGadgetParticleCtrl weakParticleCtrl;
@@ -119,7 +119,7 @@ void FireRing::UpdateBody(float dt) {
             m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
 
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->PlayExternal(-1);
         }
         break;
@@ -150,7 +150,7 @@ void FireRing::UpdateBody(float dt) {
         m_charCollisionB->DisableCollisionCallbacks();
         m_model->StartBlink(-1.0f);
 
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl.reset();
         }
         break;
@@ -169,7 +169,7 @@ void FireRing::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->DrawDebug();
         m_charCollisionA->DrawDebug();
         m_charCollisionB->DrawDebug();
@@ -185,7 +185,7 @@ void FireRing::ReadOwner(SetAdapter *owner) {
 }
 
 void FireRing::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;

@@ -141,7 +141,7 @@ void GoalAction::Update() {
             } else {
                 const MessageEntry *entry = 0;
                 boost::shared_ptr<TMessageDisp> msgData = GetStageMessageDisp();
-                if (msgData.get() != 0) {
+                if (msgData) {
                     entry = msgData->FindEntry(record->missions[m_missionType].goalMessage, 1, 0);
                 }
                 if (entry != 0) {

@@ -78,7 +78,7 @@ CityBombSmall::CityBombSmall(Task *parent, SetAdapter *owner)
     {
         boost::shared_ptr<CharaColliAttack> attack(m_model->CreateAttack(0).lock());
 
-        if (attack.get() != 0) {
+        if (attack) {
             attack->SetDamageCallback(
                 ATTACK_LEVEL_1, AttackCallback(boost::bind(&CityBombSmall::OnDamage, this, _1)));
         }
@@ -144,7 +144,7 @@ void CityBombSmall::UpdateBody(float dt) {
             if (node != 0) {
                 boost::shared_ptr<CharInfo> charInfo = node->charInfo.lock();
 
-                if (charInfo.get() != 0) {
+                if (charInfo) {
                     Vector3 offset = m_charInfo->m_position - charInfo->m_position;
 
                     if (offset.Length() < m_range) {
@@ -158,7 +158,7 @@ void CityBombSmall::UpdateBody(float dt) {
             boost::shared_ptr<CharInfo> nearest =
                 PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock();
 
-            if (nearest.get() != 0) {
+            if (nearest) {
                 Vector3 offset = m_charInfo->m_position - nearest->m_position;
 
                 if (offset.Length() < m_range) {
@@ -205,10 +205,10 @@ void CityBombSmall::UpdateBody(float dt) {
         break;
     }
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 }
@@ -216,7 +216,7 @@ void CityBombSmall::UpdateBody(float dt) {
 void CityBombSmall::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
         m_model->DrawDebug();
     }
@@ -239,14 +239,14 @@ void CityBombSmall::UpdateModelMatrix() {
     matrix = g_identityMatrix;
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->SetMatrix(&matrix);
     }
-    if (m_target.get() != 0) {
+    if (m_target) {
         m_target->SetPosition(m_charInfo->m_position);
     }
 
-    if (m_missionTarget.get() != 0) {
+    if (m_missionTarget) {
         Vector3 above(0.0f, s_missionTargetHeight, 0.0f);
 
         const Vector3 &position = above + m_charInfo->m_position;
@@ -270,7 +270,7 @@ void CityBombSmall::OnCommand(CharCommand &command) {
                 boost::shared_ptr<Mission::Mission> mission =
                     MissionManager::Instance()->GetMission(Mission::Type::Hero).lock();
 
-                if (mission.get() != 0) {
+                if (mission) {
                     mission->AddCount(1, Mission::Counter::Success);
                 }
             }
@@ -281,7 +281,7 @@ void CityBombSmall::OnCommand(CharCommand &command) {
                 boost::shared_ptr<CharInfo> charInfo =
                     PlayerManager::Instance()->GetPlayerByUser(0).lock();
 
-                if (charInfo.get() != 0) {
+                if (charInfo) {
                     AddScore(charInfo, SCORE_CITY_SMALL_BOMB_2);
                 }
             }
@@ -304,7 +304,7 @@ void CityBombSmall::OnDamage(AttackCallbackParam &param) {
             param.m_result = ATTACK_RESULT_DESTROYED;
             if (!m_stateFlags.Test(FLAG_TRIGGERED)) {
                 boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
-                if (attacker.get() != 0) {
+                if (attacker) {
                     AddScore(attacker, SCORE_CITY_SMALL_BOMB_1);
                 }
                 m_stateFlags.Set(FLAG_TRIGGERED);
@@ -328,7 +328,7 @@ void VacuumCityBombSmall::Update(float dt) {
     Vector3 position = GetPosition();
     Angle3 rotation = GetRotation();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix(Matrix34::Translation(position));
         matrix.RotateY(rotation.y);
         matrix.RotateX(rotation.x);
@@ -337,14 +337,14 @@ void VacuumCityBombSmall::Update(float dt) {
         m_model->Update(dt);
     }
 
-    if (m_missionTarget.get() != 0) {
+    if (m_missionTarget) {
         Vector3 above(0.0f, s_missionTargetHeight, 0.0f);
 
         const Vector3 &abovePosition = position + above;
         m_missionTarget->SetPosition(abovePosition);
     }
 
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 }

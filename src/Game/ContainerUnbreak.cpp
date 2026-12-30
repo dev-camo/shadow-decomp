@@ -42,13 +42,13 @@ ContainerUnbreak::ContainerUnbreak(Task *parent, SetAdapter *owner)
 ContainerUnbreak::~ContainerUnbreak() {}
 
 void ContainerUnbreak::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
     switch (m_state) {
     case STATE_START:
-        if (m_behavior.get() == 0) {
+        if (!m_behavior) {
             m_behavior = boost::shared_ptr<ContainerBehavior>(
                 new ContainerBehavior(&m_charInfo->m_position, m_model));
         } else {
@@ -58,7 +58,7 @@ void ContainerUnbreak::UpdateBody(float dt) {
         break;
 
     case STATE_WAITING:
-        if (m_behavior.get() != 0) {
+        if (m_behavior) {
             m_charInfo->m_position.y -= 10.0f;
             m_behavior->SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);
             m_behavior->Update();
@@ -82,7 +82,7 @@ void ContainerUnbreak::UpdateBody(float dt) {
 void ContainerUnbreak::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         if (m_kind != m_modelKind) {
             m_modelKind = m_model->ChangeModel(m_kind, 0);
             m_kind = m_modelKind;
@@ -102,7 +102,7 @@ void ContainerUnbreak::ReadOwner(SetAdapter *owner) {
 }
 
 void ContainerUnbreak::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -118,11 +118,11 @@ void ContainerUnbreak::OnCommand(CharCommand &command) {
         SetTransparentCommand &transparent = static_cast<SetTransparentCommand &>(command);
 
         if (transparent.m_alpha < 1.0f) {
-            if (m_model.get() != 0) {
+            if (m_model) {
                 m_model->SetOpacity(transparent.m_alpha);
             }
         } else {
-            if (m_model.get() != 0) {
+            if (m_model) {
                 m_model->ResetOpacity();
             }
         }

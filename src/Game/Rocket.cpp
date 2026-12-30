@@ -48,7 +48,7 @@ CHECK_SIZEOF(HitContext, 0xC);
 static void StoreChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     HitContext *context = static_cast<HitContext *>(arg);
 
-    if (context != 0 && !context->m_found && hit.get() != 0) {
+    if (context != 0 && !context->m_found && hit) {
         context->m_hit = hit;
         context->m_found = true;
     }
@@ -85,10 +85,10 @@ Rocket::~Rocket() {
 void Rocket::Update(float dt) {
     m_flags.Reset(FLAG_TOUCHED);
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 
@@ -160,7 +160,7 @@ void Rocket::Update(float dt) {
 }
 
 void Rocket::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -286,10 +286,10 @@ RocketBase::RocketBase(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
 RocketBase::~RocketBase() {}
 
 void RocketBase::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_rocket.get() != 0) {
+    if (m_rocket) {
         m_rocket->Update(dt);
     }
 
@@ -312,7 +312,7 @@ void RocketBase::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->DrawDebug();
 
         Vector3 start(0.0f, 0.0f, 0.0f);
@@ -343,7 +343,7 @@ void RocketBase::ReadOwner(SetAdapter *owner) {
 }
 
 void RocketBase::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -357,7 +357,7 @@ void RocketBase::UpdateModelMatrix() {
         RwFrameTransform(m_baseFrame, &m_baseMatrix, rwCOMBINEPOSTCONCAT);
     }
 
-    if (m_mountMatrix != 0 && m_rocket.get() != 0) {
+    if (m_mountMatrix != 0 && m_rocket) {
         Vector3 position(m_mountMatrix->pos.x, m_mountMatrix->pos.y, m_mountMatrix->pos.z);
         Angle3 rotation;
 

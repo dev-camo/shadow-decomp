@@ -78,7 +78,7 @@ PowerDeviceCage::PowerDeviceCage(Task *parent, SetAdapter *owner)
     {
         boost::shared_ptr<CharaColliAttack> attack = m_model->CreateAttack("AllColli").lock();
 
-        if (attack.get() != 0) {
+        if (attack) {
             attack->SetDamageCallback(
                 ATTACK_LEVEL_1, AttackCallback(boost::bind(&PowerDeviceCage::OnDamage, this, _1)));
         }
@@ -126,7 +126,7 @@ void PowerDeviceCage::UpdateBody(float dt) {
                 boost::shared_ptr<Mission::Mission> mission =
                     MissionManager::Instance()->GetMission(Mission::Type::Dark).lock();
 
-                if (mission.get() != 0) {
+                if (mission) {
                     mission->AddCount(1, Mission::Counter::Success);
                 }
             }
@@ -139,7 +139,7 @@ void PowerDeviceCage::UpdateBody(float dt) {
     UpdateModelMatrix();
     m_model->Update(dt);
 
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 }
@@ -224,7 +224,7 @@ void PowerDeviceCage::ReadOwner(SetAdapter *owner) {
 }
 
 void PowerDeviceCage::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -244,7 +244,7 @@ void PowerDeviceCage::OnDamage(AttackCallbackParam &param) {
     if (IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 
-        if (attack.get() != 0 && !(attack->m_kindFlags & ATTACK_KIND_JUMP)) {
+        if (attack && !(attack->m_kindFlags & ATTACK_KIND_JUMP)) {
             AudioManager::Instance()->Play(SE_Z3060_POWERBARRIER, &m_charInfo->m_position, 0,
                                            SE_OPTION_POSITION);
         }

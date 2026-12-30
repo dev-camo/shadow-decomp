@@ -105,7 +105,7 @@ boost::weak_ptr<CharInfo> PlayerManager::GetNearestPlayer(const Vector3 *positio
     float nearest_distance;
     for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
         boost::shared_ptr<Player::PlayerManageUnit> unit(*it);
-        if (nearest.get() != 0) {
+        if (nearest) {
             float distance = DistanceSquared(*position, unit->m_player->m_position);
             if (nearest_distance > distance) {
                 nearest = unit->m_player;
@@ -124,7 +124,7 @@ boost::weak_ptr<CharInfo> PlayerManager::GetNearestPlayer(const Line &segment) {
     float nearest_distance;
     for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
         boost::shared_ptr<Player::PlayerManageUnit> unit(*it);
-        if (nearest.get() != 0) {
+        if (nearest) {
             float distance = DistanceSquaredToSegment(&unit->m_player->m_position, &segment, 0);
             if (nearest_distance > distance) {
                 nearest = unit->m_player;

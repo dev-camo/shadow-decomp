@@ -79,12 +79,12 @@ void BASwitch::UpdateBody(float dt) {
     }
 
     for (int i = 0; i < 3; i++) {
-        if (m_models[i].get() != 0) {
+        if (m_models[i]) {
             m_models[i]->Update(dt);
         }
     }
     for (int i = 0; i < 3; i++) {
-        if (m_particleCtrls[i].get() != 0) {
+        if (m_particleCtrls[i]) {
             m_particleCtrls[i]->Update(dt);
         }
     }
@@ -131,18 +131,18 @@ void BASwitch::UpdateModelMatrix() {
     matrix.RotateY(m_charInfo->m_rotation.y);
 
     for (int i = 0; i < 3; i++) {
-        if (m_models[i].get() != 0) {
+        if (m_models[i]) {
             m_models[i]->SetMatrix(&matrix);
         }
     }
 
-    if (m_missionTarget.get() != 0) {
+    if (m_missionTarget) {
         Vector3 position = m_charInfo->m_position;
         position.y += s_missionTargetHeight;
         m_missionTarget->SetPosition(position);
     }
 
-    if (m_target.get() != 0) {
+    if (m_target) {
         Vector3 position = m_charInfo->m_position;
         position.y += s_targetHeight;
         m_target->SetPosition(position);
@@ -180,7 +180,7 @@ void BASwitch::Toggle() {
         boost::shared_ptr<Mission::Mission> mission =
             MissionManager::Instance()->GetMission(Mission::Type::Dark).lock();
 
-        if (mission.get() != 0) {
+        if (mission) {
             mission->AddCount(-1, Mission::Counter::Success);
         }
         SetSwitchRecordOff(m_comId);
@@ -192,7 +192,7 @@ void BASwitch::Toggle() {
         boost::shared_ptr<Mission::Mission> mission =
             MissionManager::Instance()->GetMission(Mission::Type::Dark).lock();
 
-        if (mission.get() != 0) {
+        if (mission) {
             mission->AddCount(1, Mission::Counter::Success);
         }
         m_flags.Set(FLAG_PENDING_ON_SOUND);
@@ -222,14 +222,14 @@ void BASwitch::SetupModels() {
     }
 
     for (int i = 0; i < 3; i++) {
-        if (m_models[i].get() != 0) {
+        if (m_models[i]) {
             m_particleCtrls[i] = CreateGadgetParticleCtrl();
 
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrls[i];
             m_models[i]->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
-        if (m_particleCtrls[i].get() != 0) {
+        if (m_particleCtrls[i]) {
             m_particleCtrls[i]->PlayRefExternal(-1);
         }
     }
@@ -238,30 +238,30 @@ void BASwitch::SetupModels() {
 void BASwitch::ShowState(DisplayState state) {
     switch (state) {
     case DISPLAY_OFF:
-        if (m_models[1].get() != 0) {
+        if (m_models[1]) {
             m_models[1]->Show();
         }
-        if (m_models[2].get() != 0) {
+        if (m_models[2]) {
             m_models[2]->Hide();
         }
-        if (m_particleCtrls[1].get() != 0) {
+        if (m_particleCtrls[1]) {
             m_particleCtrls[1]->Show();
         }
-        if (m_particleCtrls[2].get() != 0) {
+        if (m_particleCtrls[2]) {
             m_particleCtrls[2]->Hide();
         }
         break;
     case DISPLAY_ON:
-        if (m_models[2].get() != 0) {
+        if (m_models[2]) {
             m_models[2]->Show();
         }
-        if (m_models[1].get() != 0) {
+        if (m_models[1]) {
             m_models[1]->Hide();
         }
-        if (m_particleCtrls[2].get() != 0) {
+        if (m_particleCtrls[2]) {
             m_particleCtrls[2]->Show();
         }
-        if (m_particleCtrls[1].get() != 0) {
+        if (m_particleCtrls[1]) {
             m_particleCtrls[1]->Hide();
         }
         break;

@@ -73,7 +73,7 @@ void CannonBomb::Update(float dt) {
 void CannonBomb::SetupCollision(const BulletBase &parent, float damage,
                                 const boost::weak_ptr<CharaColliAttack> &prevAttack) {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         ClearCollision();
     }
 
@@ -90,7 +90,7 @@ void CannonBomb::SetupCollision(const BulletBase &parent, float damage,
     m_attack = manager->CreateAttack(m_colli);
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
-    if (attack.get() != 0) {
+    if (attack) {
         attack->SetAttack(ATTACK_LEVEL_5, damage, ATTACK_KIND_EXPLOSION,
                           AttackCallback(boost::bind(&CannonBomb::OnHitBefore, this, _1)),
                           AttackCallback(boost::bind(&CannonBomb::OnHitAfter, this, _1)));
@@ -102,13 +102,13 @@ void CannonBomb::SetupCollision(const BulletBase &parent, float damage,
 }
 
 void CannonBomb::ClearCollision() {
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         m_colli.reset();
     }
 }
 
 void CannonBomb::UpdateCollision() {
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         m_colli->SetPosition(m_motion.position);
         m_colli->SetSize(m_maxRadius * m_timer / s_cannonBombParams[m_kind].duration, 0.0f, 0.0f,
                          -2);
@@ -119,7 +119,7 @@ void CannonBomb::OnHitBefore(AttackCallbackParam &param) {}
 
 void CannonBomb::OnHitAfter(AttackCallbackParam &param) {
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
-    if (attack.get() != 0) {
+    if (attack) {
         attack->AddHit(param.m_defender);
     }
 }

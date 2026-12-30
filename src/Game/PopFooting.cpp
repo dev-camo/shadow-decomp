@@ -120,10 +120,10 @@ SetPopFooting::SetPopFooting(Task *parent, SetAdapter *owner)
 SetPopFooting::~SetPopFooting() {}
 
 void SetPopFooting::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_baseModel.get() != 0) {
+    if (m_baseModel) {
         m_baseModel->Update(dt);
     }
 
@@ -223,11 +223,11 @@ void SetPopFooting::UpdateModelMatrices() {
     Matrix34 matrix;
     Matrix34 baseMatrix;
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_charInfo->GetMatrix(&matrix);
         m_model->SetMatrix(&matrix);
     }
-    if (m_baseModel.get() != 0) {
+    if (m_baseModel) {
         m_baseCharInfo->GetMatrix(&baseMatrix);
         m_baseModel->SetMatrix(&baseMatrix);
     }

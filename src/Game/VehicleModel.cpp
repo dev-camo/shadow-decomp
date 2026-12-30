@@ -200,7 +200,7 @@ void VehicleModel::Impl::SetTransform(const Vector3 *position, const Angle3 *rot
 void VehicleModel::Impl::Update(float dt) {
     boost::shared_ptr<CharInfo> info = m_owner->GetDriver().lock();
     float speed;
-    if (info.get() != 0) {
+    if (info) {
         speed = info->GetFrameTime()->scale;
     } else {
         speed = g_gameState.frameTime.character.scale;
@@ -325,7 +325,7 @@ void VehicleModel::Impl::SetMaterialParam(const MaterialParam *parameters) {
 void VehicleModel::Impl::SendMotionCommand() {
     if (m_commands != 0) {
         boost::shared_ptr<CharInfo> info = m_owner->GetDriver().lock();
-        if (info.get() != 0 && m_owner->m_vehicleFlags.Test(Vehicle::TVehicleBase::FLAG_DRIVEN)) {
+        if (info && m_owner->m_vehicleFlags.Test(Vehicle::TVehicleBase::FLAG_DRIVEN)) {
             if (m_commandMotion != m_motion) {
                 m_commandMotion = m_motion;
                 ExternalMotion motion = m_commands[m_commandMotion];

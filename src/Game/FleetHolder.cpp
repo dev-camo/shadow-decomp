@@ -760,7 +760,7 @@ void EggFleet::Destroy() {
     {
         boost::shared_ptr<Mission::Mission> mission =
             MissionManager::Instance()->GetMission(Mission::Type::Dark).lock();
-        if (mission.get() != 0) {
+        if (mission) {
             mission->AddCount(1, Mission::Counter::Success);
         }
     }
@@ -864,7 +864,7 @@ void FleetHolder::CreateFleet(SetAdapter *owner) {
 }
 
 void FleetHolder::UpdateBody(float dt) {
-    if (m_fleet.get() != 0) {
+    if (m_fleet) {
         m_fleet->Update(dt);
     }
 }

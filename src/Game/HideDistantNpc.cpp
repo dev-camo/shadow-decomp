@@ -15,7 +15,7 @@ using SonicteamUSA::System::Camera::CameraManager;
 
 bool HideDistantNpc(const boost::weak_ptr<PlayerBase> &character, const Vector3 &position) {
     boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(character.lock());
-    if (npc.get() != 0) {
+    if (npc) {
         if (npc->IsDisappearing()) {
             return true;
         }
@@ -23,8 +23,8 @@ bool HideDistantNpc(const boost::weak_ptr<PlayerBase> &character, const Vector3 
         float maxDistance = npc->GetMaxDistance();
         if (npc->IsActive()) {
             boost::shared_ptr<PlayerBase> followed = npc->GetFollowTarget().lock();
-            if (followed.get() != 0 && DistanceSquared(npc->m_position, followed->m_position) >
-                                           maxDistance * maxDistance) {
+            if (followed && DistanceSquared(npc->m_position, followed->m_position) >
+                                maxDistance * maxDistance) {
                 npc->m_controller->ChangeControl(InitializeArgs(Player::Control::Type::Restart));
                 return true;
             }

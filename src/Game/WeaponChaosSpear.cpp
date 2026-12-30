@@ -80,7 +80,7 @@ float ChaosSpear::ShootCharged(const Vector3 &shooterVelocity) {
 
     boost::shared_ptr<CharInfo> charInfo(GetOwner().lock());
     Bullet::Side::Id side;
-    if (charInfo.get() != 0 && charInfo->GetCategory() == CharInfo::CATEGORY_PLAYER) {
+    if (charInfo && charInfo->GetCategory() == CharInfo::CATEGORY_PLAYER) {
         side = Bullet::Side::Player;
     } else {
         side = Bullet::Side::Enemy;
@@ -113,7 +113,7 @@ float ChaosSpear::ShootCharged(const Vector3 &shooterVelocity) {
 
     {
         boost::shared_ptr<CharInfo> owner(GetOwner().lock());
-        if (owner.get() != 0) {
+        if (owner) {
             Vibration::Start(vibration, owner->GetUserID());
         }
     }
@@ -156,7 +156,7 @@ void ChaosSpear::StopCharge() {
 void ChaosSpear::UpdateMatrix() {
     boost::shared_ptr<CharInfo> charInfo(GetOwner().lock());
 
-    if (charInfo.get() != 0) {
+    if (charInfo) {
         m_matrix = Matrix34::Translation(charInfo->m_position);
 
         m_matrix =
@@ -167,7 +167,7 @@ void ChaosSpear::UpdateMatrix() {
 void ChaosSpear::StartEffect() {
     boost::shared_ptr<CharInfo> charInfo(GetOwner().lock());
 
-    if (charInfo.get() != 0) {
+    if (charInfo) {
         m_effect = m_launcher->LaunchFollowingMatrix(&m_matrix, SUPER_SHADOW_EFFECT_CSCHARGE,
                                                      GetTimeScaleSource(charInfo));
     }

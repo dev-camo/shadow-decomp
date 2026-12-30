@@ -48,7 +48,7 @@ bool PullEyeBeforeObstacle(CameraMode *mode, const Vector3 &headPoint,
     Vector3 dir = offset.Normalized();
     Vector3 end = mode->m_view.m_eye + dir * margin;
     boost::shared_ptr<CollisionResult> hit(FindObstacle(headPoint, end));
-    if (hit.get() == 0) {
+    if (!hit) {
         return false;
     }
 
@@ -68,7 +68,7 @@ bool PullEyeBeforeObstacle(CameraMode *mode, const Vector3 &headPoint,
 
     {
         boost::shared_ptr<CollisionResult> secondHit(FindObstacle(freePoint, newEye));
-        if (secondHit.get() != 0) {
+        if (secondHit) {
             newEye = secondHit.get()->GetDetail()->GetPoint();
         }
     }
@@ -86,7 +86,7 @@ bool IsPathBlocked(const Vector3 &from, const Vector3 &to, float radius) {
             CollisionManagerSingleton::Instance()->FindHitsAlongMotion(
                 &sphere, &motion, COLLISION_QUERY_ALL, CULLING_GROUP_CAMERA, 0, IsObstacle, 0,
                 false));
-        if (list.get() != 0) {
+        if (list) {
             return true;
         }
     }
@@ -148,7 +148,7 @@ bool SlideAlongObstacles(const Vector3 &from, const Vector3 &to, float radius, V
             boost::shared_ptr<CollisionResult> slideHit(
                 CollisionManagerSingleton::Instance()->FindNearestHit(
                     &seg, COLLISION_QUERY_ALL, CULLING_GROUP_CAMERA, IsObstacle, 0));
-            if (slideHit.get() != 0) {
+            if (slideHit) {
                 CollisionDetail *detail = slideHit.get()->GetDetail();
                 *result = detail->GetPoint() - slideDir * sphere.radius;
             } else {

@@ -101,7 +101,7 @@ WeaponStickBaseImpl::WeaponStickBaseImpl(const boost::weak_ptr<CharInfo> &owner,
 
     boost::shared_ptr<CharInfo> charInfo(owner.lock());
 
-    if (charInfo.get() != 0 && charInfo->GetCategory() == CharInfo::CATEGORY_PLAYER) {
+    if (charInfo && charInfo->GetCategory() == CharInfo::CATEGORY_PLAYER) {
         m_cullingGroup = CULLING_GROUP_PLAYER_ATTACK;
         m_strength = ATTACK_LEVEL_3;
     } else {
@@ -126,14 +126,14 @@ void WeaponStickBaseImpl::Update(float dt) {
 
     m_hitCount = 0;
 
-    if (IsAttacking() && m_attack.get() != 0) {
+    if (IsAttacking() && m_attack) {
         SweepAttack();
         attacked = true;
     }
 
     boost::shared_ptr<CharInfo> charInfo(m_stick->GetOwner().lock());
 
-    if (charInfo.get() != 0 && charInfo->GetCategory() == CharInfo::CATEGORY_PLAYER) {
+    if (charInfo && charInfo->GetCategory() == CharInfo::CATEGORY_PLAYER) {
         if (attacked) {
             if (m_scale < 1.5f) {
                 m_scale += 0.5f * dt / 0.1f;
@@ -218,7 +218,7 @@ void WeaponStickBaseImpl::SweepAttack() {
 void WeaponStickBaseImpl::CreateAttack() {
     m_attack = boost::shared_ptr<CharaColliAttack>(new CharaColliAttack());
 
-    if (m_attack.get() != 0) {
+    if (m_attack) {
         m_attack->SetAttack(
             m_strength, m_damage, ATTACK_KIND_STICK,
             AttackCallback(boost::bind(&WeaponStickBaseImpl::OnHitBefore, this, _1)),
@@ -229,7 +229,7 @@ void WeaponStickBaseImpl::CreateAttack() {
 }
 
 void WeaponStickBaseImpl::ReleaseAttack() {
-    if (m_attack.get() != 0) {
+    if (m_attack) {
         m_attack.reset();
         m_flags.Reset(FLAG_ATTACKING);
     }
@@ -238,14 +238,14 @@ void WeaponStickBaseImpl::ReleaseAttack() {
 void WeaponStickBaseImpl::OnHitBefore(AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> charInfo(param.m_attacker.lock()->m_owner.lock());
 
-    if (charInfo.get() != 0) {
+    if (charInfo) {
         param.m_direction = param.m_point - charInfo->m_position;
     }
 }
 
 void WeaponStickBaseImpl::OnHitAfter(AttackCallbackParam &param) {
     if (param.m_result & ATTACK_RESULT_FLAG_HIT) {
-        if (m_attack.get() != 0) {
+        if (m_attack) {
             m_attack->AddHit(param.m_defender);
         }
         m_hitCount++;

@@ -37,7 +37,7 @@ BlockChange::BlockChange(Task *parent, SetAdapter *owner) : Task(parent) {
 }
 
 BlockChange::~BlockChange() {
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         CharaColliManagerSingleton::Instance()->Release(&m_colli);
     }
     if (m_owner != 0) {

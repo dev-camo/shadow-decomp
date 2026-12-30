@@ -54,7 +54,7 @@ TargetSwitch::TargetSwitch(Task *parent, SetAdapter *owner) : Gadget(parent, own
 TargetSwitch::~TargetSwitch() {}
 
 void TargetSwitch::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -121,7 +121,7 @@ void TargetSwitch::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
         m_model->DrawDebug();
 
@@ -143,7 +143,7 @@ void TargetSwitch::CopyFromOwner(SetAdapter *owner) {
 }
 
 void TargetSwitch::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -153,7 +153,7 @@ void TargetSwitch::UpdateModelMatrix() {
         matrix.RotateZ(m_charInfo->m_rotation.z);
         m_model->SetMatrix(&matrix);
     }
-    if (m_target.get() != 0) {
+    if (m_target) {
         m_target->SetPosition(m_charInfo->m_position);
     }
 }
@@ -197,7 +197,7 @@ void TargetSwitch::OnDamage(AttackCallbackParam &param) {
                                            SE_OPTION_POSITION);
         }
 
-        if (m_model.get() != 0) {
+        if (m_model) {
             m_model->RequestMotion(0);
         }
         SetColor(m_hitpoints);
@@ -207,7 +207,7 @@ void TargetSwitch::OnDamage(AttackCallbackParam &param) {
 }
 
 void TargetSwitch::SetColor(float hitpoints) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->DisableAllMaterialSettings();
 
         if (hitpoints >= 8.0f) {

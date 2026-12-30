@@ -166,7 +166,7 @@ void EnemyManager::CountDead(unsigned int flags, EnemyGroup group) {
         NpcManager *manager = NpcManager::Instance();
         boost::weak_ptr<CharInfo> target = manager->GetNpc(manager->GetActiveCharacter());
         boost::shared_ptr<CharInfo> info = target.lock();
-        if (info.get() != 0) {
+        if (info) {
             info->ReceiveCommand(
                 new Player::Npc::EnemyDeadByPlayerCommand(group, m_playerKills[group]));
         }

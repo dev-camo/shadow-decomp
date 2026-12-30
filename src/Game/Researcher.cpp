@@ -117,7 +117,7 @@ void Researcher::UpdateBody(float dt) {
 
     UpdateModelMatrix();
     m_model->Update(dt);
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 }
@@ -186,7 +186,7 @@ void Researcher::OnCommand(CharCommand &command) {
                 boost::shared_ptr<Mission::Mission> mission =
                     MissionManager::Instance()->GetMission(type).lock();
 
-                if (mission.get() != 0) {
+                if (mission) {
                     mission->AddCount(1, Mission::Counter::Success);
                 }
             }
@@ -197,7 +197,7 @@ void Researcher::OnCommand(CharCommand &command) {
                 boost::shared_ptr<CharInfo> character =
                     PlayerManager::Instance()->GetPlayerByUser(0).lock();
 
-                if (character.get() != 0) {
+                if (character) {
                     AddScore(character, SCORE_MISSION_OBJ_HERO);
                 }
             }

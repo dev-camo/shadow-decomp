@@ -17,7 +17,7 @@ void PlayerHistoryRecord::Save(PlayerBase *player) {
     forward = player->GetForward();
     rotation = player->m_rotation;
     boost::shared_ptr<Behavior::Behavior> behavior(player->m_executer->GetBehavior());
-    behaviorName = behavior.get() != 0 ? behavior->m_name : "";
+    behaviorName = behavior ? behavior->m_name : "";
     status = player->m_status;
     touchFlags = player->m_touchFlags;
     stageFrameCount = g_gameState.clock.stageFrameCount;

@@ -78,7 +78,7 @@ GadgetTypeInfo g_missionClearCollisionGadgetTypeInfo = {
 void MissionClearCollision::UpdateBody(float dt) {
     boost::shared_ptr<CharInfo> character = PlayerManager::Instance()->GetPlayerByUser(0).lock();
 
-    if (character.get() != 0) {
+    if (character) {
         Vector3 distance = character->m_position - m_charInfo->m_position;
 
         if (distance.Length() < m_params.radius) {
@@ -87,7 +87,7 @@ void MissionClearCollision::UpdateBody(float dt) {
                     ->GetMission(static_cast<Mission::Type::Id>(m_params.type))
                     .lock();
 
-            if (mission.get() != 0 && !mission->IsFailed() && !mission->IsCompleted()) {
+            if (mission && !mission->IsFailed() && !mission->IsCompleted()) {
                 mission->Complete();
                 m_owner->Deactivate();
                 Finish();

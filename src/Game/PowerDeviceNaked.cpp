@@ -242,7 +242,7 @@ void PowerDeviceNaked::UpdateBody(float dt) {
                 boost::shared_ptr<Mission::Mission> mission =
                     MissionManager::Instance()->GetMission(Mission::Type::Hero).lock();
 
-                if (mission.get() != 0) {
+                if (mission) {
                     mission->AddCount(1, Mission::Counter::Success);
                 }
             }
@@ -277,7 +277,7 @@ void PowerDeviceNaked::UpdateBody(float dt) {
     m_model->Update(dt);
     m_coreModel->Update(dt);
 
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 }
@@ -313,7 +313,7 @@ void PowerDeviceNaked::EnterState(State state) {
             boost::shared_ptr<CharaColliAttack> attack =
                 m_coreModel->CreateAttack("CoreColli").lock();
 
-            if (attack.get() != 0) {
+            if (attack) {
                 attack->SetDamageCallback(
                     ATTACK_LEVEL_1,
                     AttackCallback(boost::bind(&PowerDeviceNaked::OnDamage, this, _1)));
@@ -344,7 +344,7 @@ void PowerDeviceNaked::EnterState(State state) {
     case STATE_BROKEN:
         m_coreModel->Hide();
 
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->Stop();
         }
 
@@ -366,7 +366,7 @@ void PowerDeviceNaked::ReadOwner(SetAdapter *owner) {
 }
 
 void PowerDeviceNaked::UpdateModelMatrix() {
-    if (m_model.get() != 0 && m_coreModel.get() != 0) {
+    if (m_model && m_coreModel) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -379,7 +379,7 @@ void PowerDeviceNaked::UpdateModelMatrix() {
         targetPosition.y += s_targetHeight;
         m_target->SetPosition(targetPosition);
 
-        if (m_missionTarget.get() != 0) {
+        if (m_missionTarget) {
             Vector3 above(0.0f, s_missionTargetHeight, 0.0f);
 
             const Vector3 &missionTargetPosition = above + m_charInfo->m_position;
@@ -404,7 +404,7 @@ void PowerDeviceNaked::ApplyDamageLevel() {
         material->SetColor(s_part1Colors[level]);
     }
 
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Stop();
         m_particleCtrl->PlayRefExternal(s_levelEmitterNums[level]);
     }
@@ -414,7 +414,7 @@ void PowerDeviceNaked::OnDamage(AttackCallbackParam &param) {
     if (m_state == STATE_INTACT && !m_flags.Test(FLAG_BREAK) && IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 
-        if (attack.get() != 0 && !(attack->m_kindFlags & ATTACK_KIND_JUMP)) {
+        if (attack && !(attack->m_kindFlags & ATTACK_KIND_JUMP)) {
             PowerDeviceNakedSetState *state =
                 dynamic_cast<PowerDeviceNakedSetState *>(m_owner->m_adapterState);
 
@@ -428,7 +428,7 @@ void PowerDeviceNaked::OnDamage(AttackCallbackParam &param) {
 
                 boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 
-                if (attacker.get() != 0) {
+                if (attacker) {
                     AddScore(attacker, SCORE_CANYON_POWER_DEVICE);
                 }
             } else {

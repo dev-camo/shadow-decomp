@@ -48,7 +48,7 @@ void StageCameraPostProcess::ResetTransparency() {
         int index = m_manager->GetUnitIndex();
         boost::shared_ptr<CharInfo> player(
             PlayerManager::Instance()->GetPlayerByUser(index).lock());
-        if (player.get() != 0) {
+        if (player) {
             player->ReceiveCommand(
                 new SetTransparentCommand(false, 1.0f, m_manager->GetUnitIndex()));
         }
@@ -58,7 +58,7 @@ void StageCameraPostProcess::ResetTransparency() {
     for (std::vector<boost::weak_ptr<CharInfo> >::iterator it = m_fadedChars.begin();
          it != m_fadedChars.end(); ++it) {
         boost::shared_ptr<CharInfo> target(it->lock());
-        if (target.get() != 0) {
+        if (target) {
             target->ReceiveCommand(
                 new SetTransparentCommand(false, 1.0f, m_manager->GetUnitIndex()));
         }
@@ -74,10 +74,10 @@ void StageCameraPostProcess::Update(float) {
 
     int index = m_manager->GetUnitIndex();
     boost::shared_ptr<CharInfo> player(PlayerManager::Instance()->GetPlayerByUser(index).lock());
-    if (player.get() != 0) {
+    if (player) {
         boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest> request(
             CameraManager::Instance()->GetRequest(index));
-        if (request.get() != 0 && request->m_priority >= 0 && request->m_priority <= 0x400) {
+        if (request && request->m_priority >= 0 && request->m_priority <= 0x400) {
             const Vector3 &cameraPosition = CameraManager::Instance()->GetEye(index);
             float dist = (player->m_position - cameraPosition).Length();
             if (dist < s_fadeStartDist) {
@@ -100,12 +100,12 @@ void StageCameraPostProcess::Update(float) {
                     CollisionManagerSingleton::Instance()->FindHits(
                         &segment, COLLISION_QUERY_OBJECTS, CULLING_GROUP_CAMERA,
                         Collision::IsOccluder, 0));
-                if (hits.get() != 0) {
+                if (hits) {
                     for (CollisionResultIterator it(hits->Begin()); it != hits->End(); it++) {
                         boost::shared_ptr<CharInfo> target(CharaColliManagerSingleton::Instance()
                                                                ->GetOwner((*it)->GetTarget())
                                                                .lock());
-                        if (target.get() != 0) {
+                        if (target) {
                             m_currentHits.push_back(target);
                         }
                     }
@@ -139,7 +139,7 @@ void StageCameraPostProcess::Update(float) {
 
 bool StageCameraPostProcess::RemoveIfNotOccluding(boost::weak_ptr<CharInfo> entry) {
     boost::shared_ptr<CharInfo> target(entry.lock());
-    if (target.get() != 0) {
+    if (target) {
         std::vector<boost::shared_ptr<CharInfo> >::iterator it =
             std::find(m_currentHits.begin(), m_currentHits.end(), target);
         if (it == m_currentHits.end()) {

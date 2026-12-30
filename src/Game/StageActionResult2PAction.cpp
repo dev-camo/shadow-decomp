@@ -66,7 +66,7 @@ Result2PAction::Result2PAction() {
 
     boost::shared_ptr<CharInfo> p0 = PlayerManager::Instance()->GetPlayerByUser(0).lock();
     boost::shared_ptr<CharInfo> p1 = PlayerManager::Instance()->GetPlayerByUser(1).lock();
-    if (p0.get() != 0 && p1.get() != 0) {
+    if (p0 && p1) {
         bool dead0 = IsPlayerDead(p0);
         bool dead1 = IsPlayerDead(p1);
         if (!dead0 && !dead1) {

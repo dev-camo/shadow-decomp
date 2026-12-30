@@ -88,23 +88,23 @@ BreakWall::BreakWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m
 BreakWall::~BreakWall() {}
 
 void BreakWall::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 
     switch (m_state) {
     case STATE_START:
-        if (m_model.get() != 0) {
+        if (m_model) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
             m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->PlayRefExternal(-1);
         }
         m_state = STATE_INTACT;
@@ -129,7 +129,7 @@ void BreakWall::UpdateBody(float dt) {
 
 void BreakWall::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
-    if (m_model.get() == 0) {
+    if (!m_model) {
         return;
     }
 
@@ -171,7 +171,7 @@ void BreakWall::ReadOwner(SetAdapter *owner) {
 }
 
 void BreakWall::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -229,7 +229,7 @@ void BreakWall::OnDamage(AttackCallbackParam &param) {
 }
 
 void BreakWall::StartCrashEffect() {
-    if (m_crashInfo.get() != 0) {
+    if (m_crashInfo) {
         const GadgetBuilder::ModelPartInfo *partInfo = m_crashInfo->GetCrashPart();
 
         if (partInfo != 0) {
@@ -263,7 +263,7 @@ void BreakWall::StartCrashEffect() {
 }
 
 bool BreakWall::ShowBrokenModel() {
-    if (m_crashInfo.get() != 0 && m_crashInfo->GetWreckModelName() != 0) {
+    if (m_crashInfo && m_crashInfo->GetWreckModelName() != 0) {
         m_particleCtrl.reset();
         m_model->DisableAllCollisionSettings();
         m_model->DeleteAllModels();
@@ -280,7 +280,7 @@ bool BreakWall::ShowBrokenModel() {
 }
 
 bool BreakWall::ShowCrackedModel() {
-    if (m_model.get() == 0) {
+    if (!m_model) {
         return false;
     }
 

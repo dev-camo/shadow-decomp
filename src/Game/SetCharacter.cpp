@@ -121,7 +121,7 @@ void SetCharacterTask::PlaceCharacter(const boost::weak_ptr<CharInfo> &charInfo,
                                       SetAdapter *owner) {
     boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(charInfo.lock());
 
-    if (npc.get() == 0) {
+    if (!npc) {
         return;
     }
 

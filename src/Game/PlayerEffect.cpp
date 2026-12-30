@@ -577,7 +577,7 @@ void CameraDemo::Start() {
 
 void CameraDemo::CreateCameraMode() {
     m_cameraMode = CreateCameraModeUser(0, 0);
-    if (m_cameraMode.get() != 0) {
+    if (m_cameraMode) {
         m_cameraMode->m_switchOnCallback =
             CameraSwitchCallback(boost::bind(&CameraDemo::OnSwitchOn, this, _1));
         m_cameraMode->m_updateCallback =
@@ -642,7 +642,7 @@ Belt::Belt(Task *parent, const boost::shared_ptr<PlayerBase> &player, float widt
                                                                character->beltEffectId);
         if (m_player->IsHidden()) {
             boost::shared_ptr<EffectElement> element = effect.lock();
-            if (element.get() != 0) {
+            if (element) {
                 element->Hide();
             }
         }
@@ -1125,16 +1125,16 @@ void Footmark::Update(float) {
         position = (left->position + right->position) * 0.5f;
         direction = ((left->up + right->up) * -0.5f).Normalized();
         int id = GetEffectId();
-        if (element.get() != 0 && id != element->m_definition->id) {
+        if (element && id != element->m_definition->id) {
             element->RequestStop();
             element.reset();
             m_effect.reset();
         }
-        if (element.get() == 0 && id >= 0) {
+        if (!element && id >= 0) {
             m_effect = m_player->m_effect->LaunchEffectAtDirection(&position, &direction, id);
             element = m_effect.lock();
         }
-        if (element.get() != 0) {
+        if (element) {
             Angle2 angles = ZAxisToAngles(-direction);
             element->SetBasePosition(position);
             element->SetBaseRotation(Vector3(angles.x, angles.y, 0.0f));
@@ -1144,7 +1144,7 @@ void Footmark::Update(float) {
                 element->Show();
             }
         }
-    } else if (element.get() != 0) {
+    } else if (element) {
         element->RequestStop();
         m_effect.reset();
     }
@@ -1173,7 +1173,7 @@ RangeEffect::~RangeEffect() {
     boost::shared_ptr<EffectElement> element;
     for (int i = 0; i < 3; i++) {
         element = m_entries[i].m_effect.lock();
-        if (element.get() != 0) {
+        if (element) {
             element->RequestStop();
             m_entries[i].m_effect.reset();
             m_entries[i].m_active = false;
@@ -1185,7 +1185,7 @@ void RangeEffect::Update(float) {
     boost::shared_ptr<EffectElement> element;
     for (int i = 0; i < 3; i++) {
         element = m_entries[i].m_effect.lock();
-        if (element.get() != 0) {
+        if (element) {
             if (!element->IsActive()) {
                 m_entries[i].m_effect.reset();
             } else if (!m_entries[i].m_active) {
@@ -1201,7 +1201,7 @@ void RangeEffect::Update(float) {
 
 void RangeEffect::Show(const int *index) {
     boost::shared_ptr<EffectElement> element = m_entries[*index].m_effect.lock();
-    if (element.get() == 0) {
+    if (!element) {
         m_entries[*index].m_effect =
             m_player->m_effect->LaunchEffect(s_rangeEffects[*index].effectId);
         UpdateEffect(*index);
@@ -1211,7 +1211,7 @@ void RangeEffect::Show(const int *index) {
 
 void RangeEffect::UpdateEffect(int index) {
     boost::shared_ptr<EffectElement> element = m_entries[index].m_effect.lock();
-    if (element.get() != 0) {
+    if (element) {
         PlayerMotionNode *node = m_player->m_motion->GetNode(s_rangeEffects[index].node);
         element->SetBaseMatrix(*node->matrix);
         if (m_player->IsHidden()) {

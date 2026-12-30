@@ -148,7 +148,7 @@ class CharaColliAttack {
     void CopyHits(boost::weak_ptr<CharaColliAttack> other) {
         if (!other.expired()) {
             boost::shared_ptr<CharaColliAttack> locked(other);
-            if (locked.get() == 0) {
+            if (!locked) {
                 return;
             }
             for (AttackWeakListIterator it(locked->m_hits.Begin()); it != locked->m_hits.End();

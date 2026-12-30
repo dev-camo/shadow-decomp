@@ -47,14 +47,14 @@ SuctionPillar::SuctionPillar(Task *parent, SetAdapter *owner) : Gadget(parent, o
         m_targets[i]->SetRange(s_targetRange);
     }
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_particleCtrl = CreateGadgetParticleCtrl();
 
         WeakGadgetParticleCtrl weakParticleCtrl;
         weakParticleCtrl.ptr = m_particleCtrl;
         m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->PlayRefExternal(-1);
     }
     UpdateModelMatrix();
@@ -68,10 +68,10 @@ SuctionPillar::~SuctionPillar() {
 }
 
 void SuctionPillar::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 
@@ -114,7 +114,7 @@ void SuctionPillar::UpdateBody(float dt) {
 void SuctionPillar::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
-    if (m_model.get() != 0) {
+    if (m_model) {
         /* Draws a debug line between two points in the pillar's frame, the second at the rise
          * limit along z (behaviour inferred). */
         Vector3 start(0.0f, 60.0f, 40.0f);
@@ -148,7 +148,7 @@ void SuctionPillar::ReadOwner(SetAdapter *owner) {
 
 void SuctionPillar::UpdateModelMatrix() {
     /* The original also compares the address of the m_targets array with null (always true). */
-    if (m_model.get() != 0 && m_targets != 0) {
+    if (m_model && m_targets != 0) {
         Matrix34 matrix;
         Vector3 offset;
         Vector3 offset2;

@@ -57,10 +57,10 @@ SetCloseWall::SetCloseWall(Task *parent, SetAdapter *owner) : Gadget(parent, own
 SetCloseWall::~SetCloseWall() {}
 
 void SetCloseWall::UpdateBody(float dt) {
-    if (m_model[0].get() != 0) {
+    if (m_model[0]) {
         m_model[0]->Update(dt);
     }
-    if (m_model[1].get() != 0) {
+    if (m_model[1]) {
         m_model[1]->Update(dt);
     }
 
@@ -140,13 +140,13 @@ void SetCloseWall::UpdateModelMatrices() {
     Matrix34 matrix;
     Matrix34 matrix2;
 
-    if (m_model[0].get() != 0) {
+    if (m_model[0]) {
         matrix = g_identityMatrix;
         matrix.Translate(m_charInfo[0]->m_position);
         matrix.RotateY(m_charInfo[0]->m_rotation.y);
         m_model[0]->SetMatrix(&matrix);
     }
-    if (m_model[1].get() != 0) {
+    if (m_model[1]) {
         matrix2 = g_identityMatrix;
         matrix2.Translate(m_charInfo[1]->m_position);
         matrix2.RotateY(m_charInfo[1]->m_rotation.y);

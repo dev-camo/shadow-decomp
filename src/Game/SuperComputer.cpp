@@ -71,7 +71,7 @@ SetSuperComputer::~SetSuperComputer() {
 }
 
 void SetSuperComputer::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -123,7 +123,7 @@ void SetSuperComputer::UpdateBody(float dt) {
             boost::shared_ptr<Mission::Mission> mission =
                 MissionManager::Instance()->GetMission(Mission::Type::Dark).lock();
 
-            if (mission.get() != 0) {
+            if (mission) {
                 mission->AddCount(1, Mission::Counter::Success);
             }
         }
@@ -160,7 +160,7 @@ void SetSuperComputer::CopyFromOwner(SetAdapter *owner) {
 }
 
 void SetSuperComputer::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -168,12 +168,12 @@ void SetSuperComputer::UpdateModelMatrix() {
         matrix.RotateY(m_charInfo->m_rotation.y);
         m_model->SetMatrix(&matrix);
     }
-    if (m_missionTarget.get() != 0) {
+    if (m_missionTarget) {
         Vector3 missionTargetPosition = m_charInfo->m_position;
         missionTargetPosition.y += s_missionTargetHeight;
         m_missionTarget->SetPosition(missionTargetPosition);
     }
-    if (m_target.get() != 0) {
+    if (m_target) {
         Vector3 targetPosition = m_charInfo->m_position;
         targetPosition.y += s_targetHeight;
         m_target->SetPosition(targetPosition);
@@ -227,21 +227,21 @@ void SetSuperComputer::EnterDamageStage(DamageStage stage) {
      * emitted out of line instead. */
     switch (stage) {
     case DAMAGE_STAGE_1:
-        if (m_model.get() != 0) {
+        if (m_model) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
             m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->PlayExternal(25);
         }
         AudioManager::Instance()->Play(SE_Z8067_SPCOMPUTER3, &m_charInfo->m_position, 0,
                                        SE_OPTION_POSITION);
         break;
     case DAMAGE_STAGE_2:
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->Deactivate(25);
             m_particleCtrl->PlayExternal(50);
         }
@@ -249,7 +249,7 @@ void SetSuperComputer::EnterDamageStage(DamageStage stage) {
                                        SE_OPTION_POSITION);
         break;
     case DAMAGE_STAGE_3:
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->Deactivate(50);
             m_particleCtrl->PlayExternal(75);
         }
@@ -262,14 +262,14 @@ void SetSuperComputer::EnterDamageStage(DamageStage stage) {
         m_model->DisableAllCollisionSettings();
         m_model->DeleteAllModels();
         m_model->CreateModel(m_crashInfo->GetWreckModelName(), 0);
-        if (m_model.get() != 0) {
+        if (m_model) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
             m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->PlayExternal(-1);
         }
         UpdateModelMatrix();
@@ -282,7 +282,7 @@ void SetSuperComputer::EnterDamageStage(DamageStage stage) {
 }
 
 void SetSuperComputer::StartCrashEffect() {
-    if (m_crashInfo.get() != 0) {
+    if (m_crashInfo) {
         const GadgetBuilder::ModelPartInfo *partInfo = m_crashInfo->GetCrashPart();
 
         if (partInfo != 0) {

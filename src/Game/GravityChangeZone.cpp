@@ -54,7 +54,7 @@ GravityChangeZone::GravityChangeZone(Task *parent, SetAdapter *owner)
     {
         boost::shared_ptr<CharaColliBase> colli(m_zoneModel->GetCollision(0).lock());
 
-        if (colli.get() != 0) {
+        if (colli) {
             colli->SetRangeFlags(0x140100, -1);
         }
     }
@@ -73,7 +73,7 @@ GravityChangeZone::~GravityChangeZone() {
     if (!m_effect.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());
 
-        if (effect.get() != 0) {
+        if (effect) {
             effect->Deactivate();
         }
 
@@ -98,7 +98,7 @@ void GravityChangeZone::Create(SetAdapter *owner) {
 void GravityChangeZone::UpdateBody(float dt) {
     m_switchModel->Update(dt);
     m_zoneModel->Update(dt);
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 

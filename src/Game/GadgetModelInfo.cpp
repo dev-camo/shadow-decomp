@@ -750,7 +750,7 @@ bool GadgetModelInfo::EnableCollisionSettingSub(int index, boost::weak_ptr<CharI
         m_collisions.push_back(entry);
 
         boost::shared_ptr<CharInfo> owner = info.lock();
-        if (owner.get() != 0) {
+        if (owner) {
             owner->m_rotateOrder = s_rotateOrders[setting->rotateOrder];
         }
         return true;
@@ -795,7 +795,7 @@ bool GadgetModelInfo::EnableCollisionSetting(int index, boost::weak_ptr<CharInfo
         m_collisions.push_back(entry);
 
         boost::shared_ptr<CharInfo> owner = info.lock();
-        if (owner.get() != 0) {
+        if (owner) {
             owner->m_rotateOrder = s_rotateOrders[setting->rotateOrder];
         }
         return true;
@@ -868,7 +868,7 @@ bool GadgetModelInfo::DisableCollisionSetting(const char *name) {
 }
 
 inline void GadgetModelInfo::CollisionEntry::Release() {
-    if (collision.get() != 0) {
+    if (collision) {
         CharaColliManagerSingleton::Instance()->Release(&collision);
     }
     name = 0;
@@ -1261,7 +1261,7 @@ bool GadgetModelInfo::IsMotionEnd(int id) {
     boost::weak_ptr<_stMtnPlayWork> playWork = GetMotionPlayWork(id);
     if (!playWork.expired()) {
         boost::shared_ptr<_stMtnPlayWork> locked = playWork.lock();
-        if (locked.get() != 0) {
+        if (locked) {
             /* Flag 3: the motion has reached its end (MOTION_PLAYER_ENDED). */
             return stMtnControlWorkFlag(locked.get(), 0, 3, ST_MTN_FLAG_CTRL_READ);
         }

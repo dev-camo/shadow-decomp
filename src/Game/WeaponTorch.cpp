@@ -209,7 +209,7 @@ void Torch::UpdateLine() {
 void Torch::UpdateEffect() {
     if (!m_flame.expired()) {
         boost::shared_ptr<EffectElement> flame(m_flame.lock());
-        if (flame.get() != 0) {
+        if (flame) {
             flame->SetBasePosition(m_flamePosition);
         }
     }
@@ -225,7 +225,7 @@ void Torch::StartEffect() {
 void Torch::StopEffect() {
     if (!m_flame.expired()) {
         boost::shared_ptr<EffectElement> flame(m_flame.lock());
-        if (flame.get() != 0) {
+        if (flame) {
             flame->RequestStop();
         }
         m_flame.reset();
@@ -235,7 +235,7 @@ void Torch::StopEffect() {
 /* Stretches the flame's collision from the tip's last position to the present one. While the
  * collision is switched off it is switched on first, and starts at the tip. */
 void Torch::UpdateCollision() {
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         if (!m_colli->IsEnabled()) {
             m_lastTip = m_tip;
             m_colli->Enable(static_cast<u32>(-1));
@@ -255,7 +255,7 @@ void Torch::UpdateCollision() {
 /* Creates the flame's collision, in place of an earlier one, and the attack object that belongs to
  * it. The collision is switched off (Disable) until the first UpdateCollision. */
 void Torch::SetupCollision() {
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         ResetCollision();
     }
 
@@ -266,7 +266,7 @@ void Torch::SetupCollision() {
     boost::weak_ptr<CharaColliAttack> attackRef = manager->CreateAttack(m_colli);
 
     boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
-    if (attack.get() != 0) {
+    if (attack) {
         attack->SetAttack(ATTACK_LEVEL_5, 0.0f, ATTACK_KIND_FIRE,
                           AttackCallback(boost::bind(&Torch::OnHitBefore, this, _1)),
                           AttackCallback(boost::bind(&Torch::OnHitAfter, this, _1)));
@@ -276,7 +276,7 @@ void Torch::SetupCollision() {
 }
 
 void Torch::ResetCollision() {
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         m_colli.reset();
     }
 }
@@ -284,9 +284,9 @@ void Torch::ResetCollision() {
 /* Cancels the hit on a character that is not a gadget. */
 void Torch::OnHitBefore(AttackCallbackParam &param) {
     boost::shared_ptr<CharaColliAttack> attack(param.m_defender.lock());
-    if (attack.get() != 0) {
+    if (attack) {
         boost::shared_ptr<CharInfo> target(attack->m_owner.lock());
-        if (target.get() != 0 && target->GetCategory() != CharInfo::CATEGORY_GADGET) {
+        if (target && target->GetCategory() != CharInfo::CATEGORY_GADGET) {
             param.m_isCancelled = true;
         }
     }
@@ -334,7 +334,7 @@ void TorchItem::StartEffect() {
 void TorchItem::StopEffect() {
     if (!m_flame.expired()) {
         boost::shared_ptr<EffectElement> flame(m_flame.lock());
-        if (flame.get() != 0) {
+        if (flame) {
             flame->RequestStop();
         }
         m_flame.reset();

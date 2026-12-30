@@ -71,7 +71,7 @@ void ShadowExecuter::OnCommand(CharCommand &command) {
         return;
     }
 
-    if (m_behavior.get() != 0) {
+    if (m_behavior) {
         boost::shared_ptr<Behavior::Behavior> behavior = m_behavior;
         behavior->OnCommand(&command);
     }

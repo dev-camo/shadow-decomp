@@ -59,7 +59,7 @@ CityBombBig::CityBombBig(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     {
         boost::shared_ptr<CharaColliAttack> attack(m_model->CreateAttack(0).lock());
 
-        if (attack.get() != 0) {
+        if (attack) {
             attack->SetDamageCallback(
                 ATTACK_LEVEL_1, AttackCallback(boost::bind(&CityBombBig::OnDamage, this, _1)));
         }
@@ -157,7 +157,7 @@ void CityBombBig::UpdateBody(float dt) {
                                                                      : Mission::Type::Dark)
                         .lock();
 
-                if (mission.get() != 0) {
+                if (mission) {
                     mission->AddCount(1, Mission::Counter::Success);
                 }
             }
@@ -172,7 +172,7 @@ void CityBombBig::UpdateBody(float dt) {
     }
 
     m_model->Update(dt);
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 }
@@ -203,7 +203,7 @@ void CityBombBig::UpdateModelMatrix() {
     m_model->SetMatrix(&matrix);
     m_target->SetPosition(m_charInfo->m_position);
 
-    if (m_missionTarget.get() != 0) {
+    if (m_missionTarget) {
         Vector3 above(0.0f, s_missionTargetHeight, 0.0f);
 
         const Vector3 &position = above + m_charInfo->m_position;
@@ -237,7 +237,7 @@ void CityBombBig::OnDamage(AttackCallbackParam &param) {
             param.m_result = ATTACK_RESULT_DESTROYED;
             if (!m_stateFlags.Test(FLAG_TRIGGERED)) {
                 boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
-                if (attacker.get() != 0) {
+                if (attacker) {
                     AddScore(attacker, SCORE_CITY_BIG_BOMB);
                 }
                 m_stateFlags.Set(FLAG_TRIGGERED);

@@ -82,7 +82,7 @@ EscapePlaneRail::EscapePlaneRail(Task *parent, SetAdapter *owner) : Gadget(paren
 EscapePlaneRail::~EscapePlaneRail() {}
 
 void EscapePlaneRail::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -128,7 +128,7 @@ void EscapePlaneRail::CopyFromOwner(SetAdapter *owner) {
 }
 
 void EscapePlaneRail::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         m_charInfo->GetMatrix(&matrix);

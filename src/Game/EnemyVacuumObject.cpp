@@ -119,7 +119,7 @@ void CEnemyVacuumObject::Update(float dt) {
     VacuumObject::SetRotation(&rotation);
 
     UpdateModelMatrix();
-    if (m_model.get() != 0) {
+    if (m_model) {
         float alpha = m_model->GetAlpha();
         if (alpha < 1.0f) {
             alpha += 2.0f * dt;
@@ -151,7 +151,7 @@ Matrix34 CEnemyVacuumObject::GetTargetMatrix() {
 }
 
 void CEnemyVacuumObject::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Vector3 position = GetPosition();
         Angle3 rotation = GetRotation();
         Matrix34 matrix(Matrix34::Translation(position));

@@ -55,7 +55,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     JumpBoardHitContext *context = static_cast<JumpBoardHitContext *>(arg);
     boost::shared_ptr<GadgetCharInfo> boardInfo = context->m_charInfo.lock();
 
-    if (boardInfo.get() == 0) {
+    if (!boardInfo) {
         return;
     }
 
@@ -143,11 +143,11 @@ JumpBoard::~JumpBoard() {
 }
 
 void JumpBoard::UpdateBody(float dt) {
-    if (m_watcher.get() != 0) {
+    if (m_watcher) {
         m_watcher->Update(dt);
     }
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 }
@@ -156,7 +156,7 @@ void JumpBoard::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
         m_model->DrawDebug();
 
@@ -187,7 +187,7 @@ void JumpBoard::ReadOwner(SetAdapter *owner) {
 }
 
 void JumpBoard::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;

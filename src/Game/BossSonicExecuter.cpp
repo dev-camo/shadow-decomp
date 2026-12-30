@@ -63,7 +63,7 @@ BossSonicExecuter::~BossSonicExecuter() {}
 void BossSonicExecuter::Update(float) {
     m_npc->Update();
     UpdatePlayer();
-    if (m_work.get() == 0 || m_work->m_partner.expired()) {
+    if (!m_work || m_work->m_partner.expired()) {
         m_npc->m_watchTask->Finish();
     }
 }
@@ -88,7 +88,7 @@ void BossSonicExecuter::OnCommand(CharCommand &command) {
     if (command.m_type != CharCommand::TYPE_ACCELERATE_INPUT) {
         m_player->AddHistoryCommand(command);
     }
-    if (m_behavior.get() != 0) {
+    if (m_behavior) {
         m_behavior->OnCommand(&command);
     }
     if (command.m_flags & CharCommand::FLAG_RECEIVED) {

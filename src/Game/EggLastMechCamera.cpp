@@ -119,7 +119,7 @@ void EggLastMechCamera::PlayMotion(int id, const Vector3 &position, const Angle3
     m_motion = ResourceManager::Instance()->GetCameraMotion(RESOURCE_BOSS, id);
     if (m_motion != 0) {
         m_cameraMode = CreateCameraModeUser(0, 0);
-        if (m_cameraMode.get() != 0) {
+        if (m_cameraMode) {
             m_cameraMode->m_switchOnCallback =
                 CameraSwitchCallback(boost::bind(&EggLastMechCamera::OnSwitchOn, this, _1));
             m_cameraMode->m_updateCallback =

@@ -87,14 +87,14 @@ void SetEscapePlane::Initialize() {
     m_hitRangeId = 0;
     m_flags.Clear();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_particleCtrl = CreateGadgetParticleCtrl();
 
         WeakGadgetParticleCtrl weakParticleCtrl;
         weakParticleCtrl.ptr = m_particleCtrl;
         m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->PlayRefExternal(-1);
     }
 }
@@ -102,13 +102,13 @@ void SetEscapePlane::Initialize() {
 void SetEscapePlane::Finalize() {}
 
 void SetEscapePlane::Update(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_hangarModel.get() != 0) {
+    if (m_hangarModel) {
         m_hangarModel->Update(dt);
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 
@@ -189,7 +189,7 @@ void SetEscapePlane::Update(float dt) {
 }
 
 void SetEscapePlane::UpdateModelMatrix() {
-    if (m_hangarModel.get() != 0) {
+    if (m_hangarModel) {
         Matrix34 matrix;
 
         matrix.SetIdentity();
@@ -199,7 +199,7 @@ void SetEscapePlane::UpdateModelMatrix() {
         m_hangarModel->SetMatrix(&matrix);
     }
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix.SetIdentity();
@@ -215,7 +215,7 @@ void SetEscapePlane::UpdateModelMatrix() {
         }
     }
 
-    if (m_missionTarget.get() != 0) {
+    if (m_missionTarget) {
         Vector3 position(m_charInfo->m_position);
 
         position.y += s_missionTargetHeight;
@@ -231,15 +231,15 @@ void SetEscapePlane::UnkSlot7() {}
 
 void SetEscapePlane::Resume() {
     if (m_health < 200.0f) {
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->PlayRefExternal(75);
         }
     } else if (m_health < 400.0f) {
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->PlayRefExternal(50);
         }
     } else if (m_health < 600.0f) {
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->PlayRefExternal(25);
         }
     }
@@ -288,14 +288,14 @@ void SetEscapePlane::SetStage(Stage stage) {
         FindFrames();
         UpdateModelMatrix();
 
-        if (m_model.get() != 0) {
+        if (m_model) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
             m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->PlayRefExternal(25);
         }
         AudioManager::Instance()->Play(SE_Z8050_PLANEEXPL2, &m_charInfo->m_position, 0,
@@ -303,7 +303,7 @@ void SetEscapePlane::SetStage(Stage stage) {
         break;
 
     case STAGE_DAMAGE_50:
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->Deactivate(25);
             m_particleCtrl->PlayRefExternal(50);
         }
@@ -312,7 +312,7 @@ void SetEscapePlane::SetStage(Stage stage) {
         break;
 
     case STAGE_DAMAGE_75:
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->Deactivate(50);
             m_particleCtrl->PlayRefExternal(75);
         }
@@ -321,7 +321,7 @@ void SetEscapePlane::SetStage(Stage stage) {
         break;
 
     case STAGE_DESTROYED:
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->Deactivate(75);
             m_particleCtrl->Play(100);
         }
@@ -334,7 +334,7 @@ void SetEscapePlane::SetStage(Stage stage) {
     case STAGE_DAMAGE_25:
     case STAGE_DAMAGE_50:
     case STAGE_DAMAGE_75:
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             switch (m_hitRangeId) {
             case 1:
                 m_particleCtrl->Play(2);
@@ -370,7 +370,7 @@ void SetEscapePlane::FindFrames() {
 void SetEscapePlane::ReleaseFrames() {
     for (int i = 0; i < 3; i++) {
         m_frames[i] = 0;
-        if (m_targets[i].get() != 0) {
+        if (m_targets[i]) {
             Target::Release(m_targets[i]);
         }
     }

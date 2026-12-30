@@ -272,7 +272,7 @@ void Coaster::Create(SetAdapter *owner) {
 }
 
 void Coaster::UpdateBody(float dt) {
-    if (m_path.get() == 0) {
+    if (!m_path) {
         return;
     }
     if (!m_path->IsValid()) {
@@ -282,7 +282,7 @@ void Coaster::UpdateBody(float dt) {
     boost::shared_ptr<CharInfo> character =
         PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
-    if (character.get() == 0) {
+    if (!character) {
         return;
     }
 
@@ -344,7 +344,7 @@ void Coaster::UpdateBody(float dt) {
             character->ReceiveCommand(new SetVelocityCommand(launch, 4));
             character->ReceiveCommand(new Player::LaunchCommand(0, 4));
 
-            if (m_particleCtrl.get() != 0) {
+            if (m_particleCtrl) {
                 m_particleCtrl->Stop();
             }
 
@@ -404,7 +404,7 @@ void Coaster::UpdateBody(float dt) {
 
         BuildMatrices();
         if (arrived) {
-            if (m_particleCtrl.get() != 0) {
+            if (m_particleCtrl) {
                 m_particleCtrl->Stop();
             }
 
@@ -454,10 +454,10 @@ void Coaster::UpdateBody(float dt) {
 
     UpdateModelMatrix();
     m_model->Update(dt);
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->Update(dt);
         m_charCollision->m_colli->SetPosition(m_hangPosition);
     }
@@ -476,7 +476,7 @@ void Coaster::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
     m_model->UpdateMotion();
     m_model->DrawDebug();
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->DrawDebug();
     }
 
@@ -504,7 +504,7 @@ bool Coaster::IsFinished() {
             boost::shared_ptr<CharInfo> character =
                 PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
-            if (character.get() != 0) {
+            if (character) {
                 Vector3 distance = character->m_position - m_charInfo->m_position;
                 if (distance.Length() > m_owner->GetRangeWithMargin()) {
                     Finish();
@@ -556,7 +556,7 @@ void Coaster::SetupPath() {
 
     m_direction = PATH_DIRECTION_FORWARD;
     m_roll = 0.0f;
-    if (m_path.get() != 0) {
+    if (m_path) {
         m_path->MoveToStart();
 
         m_charInfo->m_position = m_path->GetPosition();
@@ -607,7 +607,7 @@ void Coaster::BuildMatrices() {
 void Coaster::UpdateModelMatrix() {
     m_model->SetMatrix(&m_matrix);
     m_target->SetPosition(m_charInfo->m_position);
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->m_colli->SetPosition(m_hangPosition);
     }
 }
@@ -656,7 +656,7 @@ void Coaster::OnCollision(ColliDetectArgs &args) {
             boost::shared_ptr<CharInfo> character =
                 PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
-            if (character.get() != 0) {
+            if (character) {
                 SendCommand(character);
             }
         }
@@ -676,12 +676,12 @@ void Coaster::OnCommand(CharCommand &command) {
 
             if (m_state == STATE_AT_START) {
                 m_direction = PATH_DIRECTION_FORWARD;
-                if (m_particleCtrl.get() != 0) {
+                if (m_particleCtrl) {
                     m_particleCtrl->PlayRefExternal(1);
                 }
             } else {
                 m_direction = PATH_DIRECTION_BACKWARD;
-                if (m_particleCtrl.get() != 0) {
+                if (m_particleCtrl) {
                     m_particleCtrl->PlayRefExternal(2);
                 }
             }

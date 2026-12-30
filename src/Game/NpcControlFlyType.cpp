@@ -101,7 +101,7 @@ void NpcFlyType::Update(float) {
  * direction times m_radius. The point becomes the goal plus the offset. */
 void NpcFlyType::UpdateTargetPoint() {
     boost::shared_ptr<PlayerBase> followed = m_npc->GetFollowTarget().lock();
-    if (followed.get() != 0) {
+    if (followed) {
         Vector3 up = followed->GetUp();
         Vector3 forward = followed->GetForward();
         Vector3 side = Cross(forward, up).Normalized();
@@ -138,7 +138,7 @@ void NpcFlyType::UpdateTargetPoint() {
 void NpcFlyType::SendMoveCommands() {
     if (m_npc->IsActive()) {
         boost::shared_ptr<PlayerBase> followed = m_npc->GetFollowTarget().lock();
-        if (followed.get() != 0) {
+        if (followed) {
             Vector3 toFollowed = followed->m_position - m_npc->m_position;
             float facing = Dot(followed->GetForward(), toFollowed.Normalized());
             if (facing > 0.26f) {

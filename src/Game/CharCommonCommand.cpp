@@ -288,7 +288,7 @@ std::string AnnounceAttackCommand::GetDescription() const {
     char name[16];
     name[0] = 0;
     boost::shared_ptr<CharInfo> sender = m_sender.lock();
-    if (sender.get() != 0) {
+    if (sender) {
         strncpy(name, sender.get()->m_name, sizeof(name));
     }
     name[sizeof(name) - 1] = 0;

@@ -68,11 +68,11 @@ static void CatchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     WeightHitContext *context = static_cast<WeightHitContext *>(arg);
     boost::shared_ptr<GadgetCharInfo> weightInfo = context->m_charInfo.lock();
 
-    if (weightInfo.get() == 0) {
+    if (!weightInfo) {
         return;
     }
 
-    if (hit.get() != 0) {
+    if (hit) {
         Vector3 position = hit->m_position;
         position.y = s_catchHeight + context->m_height;
         hit->ReceiveCommand(new SetPositionCommand(position, 4));
@@ -173,7 +173,7 @@ void Weight::UpdateBody(float dt) {
         m_timer -= dt;
         if (m_timer <= 0.0f) {
             m_state = STATE_RISE;
-            if (m_pressCollision.get() != 0) {
+            if (m_pressCollision) {
                 m_pressCollision->m_colli->Disable(-1);
             }
         }
@@ -198,7 +198,7 @@ void Weight::UpdateBody(float dt) {
                 m_state = STATE_TOP_WAIT_SWITCH;
             }
 
-            if (m_pressCollision.get() != 0) {
+            if (m_pressCollision) {
                 m_pressCollision->m_colli->Enable(-1);
             }
         }
@@ -234,13 +234,13 @@ void Weight::UpdateBody(float dt) {
 
     UpdateModelMatrix();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_pressCollision.get() != 0) {
+    if (m_pressCollision) {
         m_pressCollision->Update(dt);
     }
-    if (m_triggerCollision.get() != 0) {
+    if (m_triggerCollision) {
         m_triggerCollision->Update(dt);
     }
 }
@@ -249,15 +249,15 @@ void Weight::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         ApplyScale();
         m_model->UpdateMotion();
         m_model->DrawDebug();
     }
-    if (m_pressCollision.get() != 0) {
+    if (m_pressCollision) {
         m_pressCollision->DrawDebug();
     }
-    if (m_triggerCollision.get() != 0) {
+    if (m_triggerCollision) {
         m_triggerCollision->DrawDebug();
     }
 }
@@ -284,7 +284,7 @@ void Weight::ReadOwner(SetAdapter *owner) {
 }
 
 void Weight::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -295,7 +295,7 @@ void Weight::UpdateModelMatrix() {
         m_model->SetMatrix(&matrix);
     }
 
-    if (m_triggerCollision.get() != 0) {
+    if (m_triggerCollision) {
         Vector3 position;
         Angle3 rotation;
 
@@ -310,7 +310,7 @@ void Weight::UpdateModelMatrix() {
 }
 
 void Weight::ApplyScale() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Vector3 size = s_modelSize;
         size.x *= m_params.scaleX;
         size.y *= m_params.scaleY;
@@ -322,14 +322,14 @@ void Weight::ApplyScale() {
         m_model->SetCollisionOffset(0, &offset, -2);
     }
 
-    if (m_pressCollision.get() != 0) {
+    if (m_pressCollision) {
         Vector3 size = s_pressSize;
         size.x *= m_params.scaleX;
         size.z *= m_params.scaleZ;
         m_pressCollision->m_colli->SetSize(size.x, size.y, size.z, -2);
     }
 
-    if (m_triggerCollision.get() != 0) {
+    if (m_triggerCollision) {
         Vector3 size = s_triggerSize;
         size.x *= m_params.scaleX;
         size.y = 0.5f * m_params.height;

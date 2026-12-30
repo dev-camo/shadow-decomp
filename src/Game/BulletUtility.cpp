@@ -43,7 +43,7 @@ static bool IsBulletTarget(const CollisionFilterRecord *record) {
         CharaColliBaseCharInfo *info = dynamic_cast<CharaColliBaseCharInfo *>(record->target);
         if (info != 0) {
             boost::shared_ptr<CharInfo> charInfo = info->GetOwner().lock();
-            if (charInfo.get() != 0) {
+            if (charInfo) {
                 int id = *userID;
                 if (id != -1 && id == charInfo->GetUserID()) {
                     return false;
@@ -121,7 +121,7 @@ BulletHit TestHit(int cullingGroup, const Vector3 *start, const Vector3 *end,
                   const boost::shared_ptr<CharaColliAttack> &attack) {
     Line segment(*start, *end);
     int context = -1;
-    if (attack.get() != 0 && !attack->m_owner.expired()) {
+    if (attack && !attack->m_owner.expired()) {
         context = attack->m_owner.lock()->GetUserID();
     }
     CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
@@ -138,7 +138,7 @@ BulletHit TestHit(int cullingGroup, const Vector3 *start, const Vector3 *end,
             result.m_rangeAttr = node->GetRangeAttr();
             result.m_surfaceKind = node->GetSurfaceKind();
             CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-            if (attack.get() != 0 && manager->HasDamageCallback(node)) {
+            if (attack && manager->HasDamageCallback(node)) {
                 manager->RunAttackCallbacks(attack, node, &result);
                 result.m_isSurface = false;
             } else {
@@ -160,7 +160,7 @@ BulletHit TestLaserHit(int cullingGroup, const Vector3 *start, const Vector3 *en
                        const boost::shared_ptr<CharaColliAttack> &attack, bool stopAtHit) {
     Line segment(*start, *end);
     int context = -1;
-    if (attack.get() != 0 && !attack->m_owner.expired()) {
+    if (attack && !attack->m_owner.expired()) {
         context = attack->m_owner.lock()->GetUserID();
     }
     CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
@@ -176,12 +176,12 @@ BulletHit TestLaserHit(int cullingGroup, const Vector3 *start, const Vector3 *en
             boost::shared_ptr<CharInfo> hitCharInfo;
             result.m_isSurface = true;
             boost::shared_ptr<CharaColliBase> colliBase = node->GetTarget().lock();
-            if (colliBase.get() != 0) {
+            if (colliBase) {
                 boost::shared_ptr<CharaColliBaseCharInfo> colliInfo =
                     boost::dynamic_pointer_cast<CharaColliBaseCharInfo>(colliBase);
                 boost::weak_ptr<CharaColliAttack> targetAttack = colliInfo->GetAttack();
                 hitCharInfo = colliInfo->GetOwner().lock();
-                if (attack.get() != 0 && !targetAttack.expired() && attack->HasHit(targetAttack)) {
+                if (attack && !targetAttack.expired() && attack->HasHit(targetAttack)) {
                     continue;
                 }
                 if (manager->HasDamageCallback(node)) {
@@ -197,14 +197,14 @@ BulletHit TestLaserHit(int cullingGroup, const Vector3 *start, const Vector3 *en
             result.m_charInfo = hitCharInfo;
             if (result.m_isSurface) {
                 result.m_isHit = true;
-            } else if (attack.get() != 0) {
+            } else if (attack) {
                 manager->RunAttackCallbacks(attack, node, &result);
                 if (stopAtHit) {
                     result.m_isHit = true;
                 }
             }
             if (result.m_isHit) {
-                if (colliBase.get() != 0) {
+                if (colliBase) {
                     result.m_position -= result.m_movement.Normalized() * MetersToUnits(0.01f);
                 }
                 break;
@@ -222,7 +222,7 @@ boost::shared_ptr<CharaColliAttack> CreateAttack(Side::Id side, boost::weak_ptr<
     boost::shared_ptr<CharaColliAttack> attack =
         boost::shared_ptr<CharaColliAttack>(new CharaColliAttack());
 
-    if (attack.get() != 0) {
+    if (attack) {
         attack->SetAttack(ATTACK_LEVEL_5, damage, ATTACK_KIND_BULLET, hitBeforeCallback,
                           hitAfterCallback);
         attack->m_owner = owner;

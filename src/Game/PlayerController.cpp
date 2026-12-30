@@ -88,7 +88,7 @@ void ControllerImpl::Update(float dt) {
         m_player->ReceiveCommand(new CancelUseWeaponCommand(2));
     }
 
-    if (m_control.get() != 0) {
+    if (m_control) {
         boost::shared_ptr<Control::ControlBase> control = m_control;
         control->Update(delta);
     }
@@ -104,14 +104,14 @@ bool ControllerImpl::ChangeControl(const Control::InitializeArgs &args) {
     Control::Type::Id previousId = Control::Type::UserInput;
     boost::shared_ptr<Control::ControlBase> control = m_factory->Create(args.m_id);
 
-    if (m_control.get() != 0) {
+    if (m_control) {
         previousId = m_control->m_id;
         m_control->Finalize(args.m_id);
         m_control.reset();
     }
 
     m_control = control;
-    if (m_control.get() != 0) {
+    if (m_control) {
         m_control->Initialize(previousId, args);
     }
 
@@ -229,7 +229,7 @@ void ControllerImpl::UpdateTimers(float delta) {
     {
         CharInfo::Id touchedId = CharInfo::ID_NONE;
         boost::shared_ptr<CharInfo> info = m_player->m_charaColli->GetTouchedCharInfo().lock();
-        if (info.get() != 0) {
+        if (info) {
             touchedId = info->GetId();
         }
 

@@ -99,26 +99,26 @@ SetSecurityLaser::~SetSecurityLaser() {
     if (!m_effect.expired()) {
         boost::shared_ptr<EffectElement> effect(m_effect.lock());
 
-        if (effect.get() != 0) {
+        if (effect) {
             effect->Deactivate();
         }
 
         m_effect.reset();
     }
 
-    if (m_attack.get() != 0) {
+    if (m_attack) {
         m_attack.reset();
     }
 }
 
 void SetSecurityLaser::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_beamModel.get() != 0) {
+    if (m_beamModel) {
         m_beamModel->Update(dt);
     }
-    if (m_endModel.get() != 0) {
+    if (m_endModel) {
         m_endModel->Update(dt);
     }
 
@@ -130,7 +130,7 @@ void SetSecurityLaser::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrices();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         if (m_modelIndex != m_loadedModelIndex) {
             m_model->DisableAllCollisionSettings();
             m_model->DeleteAllModels();
@@ -192,7 +192,7 @@ void SetSecurityLaser::ReadOwner(SetAdapter *owner) {
 }
 
 void SetSecurityLaser::UpdateModelMatrices() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         m_charInfo->GetMatrix(&matrix);
@@ -207,7 +207,7 @@ void SetSecurityLaser::UpdateModelMatrices() {
         search.id = 1;
         m_model->ForAllParts(GadgetUtility::FindFrame, &search);
         m_beamFrame = search.frame;
-    } else if (m_beamModel.get() != 0 && m_endModel.get() != 0) {
+    } else if (m_beamModel && m_endModel) {
         RwMatrix *ltm = RwFrameGetLTM(m_beamFrame);
         Matrix34 matrix;
 
@@ -298,7 +298,7 @@ void SetSecurityLaser::UpdateBeam() {
         Line segment(start, end);
         boost::shared_ptr<CharaColliBase> colli(m_colli.lock());
 
-        if (colli.get() != 0) {
+        if (colli) {
             CollisionResult *result = CollisionManagerSingleton::Instance()->FindNearestHit(
                 &segment, COLLISION_QUERY_ALL, CULLING_GROUP_8, IsNotOwnColli,
                 reinterpret_cast<std::intptr_t>(colli.get()));
@@ -328,7 +328,7 @@ void SetSecurityLaser::UpdateBeam() {
     if (!m_effect.expired()) {
         boost::shared_ptr<EffectElement> effect(m_effect.lock());
 
-        if (effect.get() != 0) {
+        if (effect) {
             effect->SetBasePosition(end);
             if (hit) {
                 effect->Show();
@@ -340,7 +340,7 @@ void SetSecurityLaser::UpdateBeam() {
 }
 
 void SetSecurityLaser::FindLoopSound() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         const char *modelName = m_model->GetModelName();
 
         m_loopSoundId = -1;

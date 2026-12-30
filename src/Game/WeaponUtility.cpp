@@ -16,7 +16,7 @@ Bullet::BulletParam MakeBulletParam(const WeaponBase *weapon, const Matrix34 *ma
     Vector3 dir(matrix->TransformDirection(Vector3(0.0f, 0.0f, 1.0f)));
     boost::shared_ptr<CharInfo> owner(weapon->GetOwner().lock());
     Bullet::Side::Id side;
-    if (owner.get() != 0 && owner->GetCategory() == CharInfo::CATEGORY_PLAYER) {
+    if (owner && owner->GetCategory() == CharInfo::CATEGORY_PLAYER) {
         side = Bullet::Side::Player;
     } else {
         side = Bullet::Side::Enemy;
@@ -30,7 +30,7 @@ Bullet::BulletParam MakeBulletParam(const WeaponBase *weapon, const Matrix34 *ma
     Vector3 dir(matrix->TransformDirection(Vector3(0.0f, 0.0f, 1.0f)));
     boost::shared_ptr<CharInfo> owner(weapon->GetOwner().lock());
     Bullet::Side::Id side;
-    if (owner.get() != 0 && owner->GetCategory() == CharInfo::CATEGORY_PLAYER) {
+    if (owner && owner->GetCategory() == CharInfo::CATEGORY_PLAYER) {
         side = Bullet::Side::Player;
     } else {
         side = Bullet::Side::Enemy;
@@ -44,7 +44,7 @@ Bullet::BulletParam MakeBulletParam(const WeaponBase *weapon, const Matrix34 *ma
     Vector3 dir((target - pos).Normalized());
     boost::shared_ptr<CharInfo> owner(weapon->GetOwner().lock());
     Bullet::Side::Id side;
-    if (owner.get() != 0 && owner->GetCategory() == CharInfo::CATEGORY_PLAYER) {
+    if (owner && owner->GetCategory() == CharInfo::CATEGORY_PLAYER) {
         side = Bullet::Side::Player;
     } else {
         side = Bullet::Side::Enemy;
@@ -59,7 +59,7 @@ Bullet::BulletParam MakeBulletParam(const WeaponBase *weapon, const Matrix34 *ma
     Vector3 dir(matrix->TransformDirection(Vector3(0.0f, 0.0f, 1.0f)));
     boost::shared_ptr<CharInfo> owner(weapon->GetOwner().lock());
     Bullet::Side::Id side;
-    if (owner.get() != 0 && owner->GetCategory() == CharInfo::CATEGORY_PLAYER) {
+    if (owner && owner->GetCategory() == CharInfo::CATEGORY_PLAYER) {
         side = Bullet::Side::Player;
         shooterVelocity = owner->m_velocity;
     } else {

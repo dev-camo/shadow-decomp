@@ -33,7 +33,7 @@ SetVehicleTask::~SetVehicleTask() {
 
 void SetVehicleTask::UpdateBody(float dt) {
     if (m_vehicleCreated == 0) {
-        if (m_blockCheck.get() == 0 || !TBlockManage::IsCheckLoading(m_blockCheck)) {
+        if (!m_blockCheck || !TBlockManage::IsCheckLoading(m_blockCheck)) {
             CreateVehicle();
             if (m_vehicle != 0) {
                 m_vehicle->SetTransform(&m_position, &m_rotation);

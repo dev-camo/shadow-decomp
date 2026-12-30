@@ -65,14 +65,14 @@ BDTrue::BDTrue(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_model->SetupMotion(0);
     m_model->EnableMotionYMove();
     m_model->RequestMotion(0, 1);
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_particleCtrl = CreateGadgetParticleCtrl();
 
         WeakGadgetParticleCtrl weakParticleCtrl;
         weakParticleCtrl.ptr = m_particleCtrl;
         m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->PlayRefExternal(-1);
     }
     UpdateModelMatrix();
@@ -81,10 +81,10 @@ BDTrue::BDTrue(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 BDTrue::~BDTrue() {}
 
 void BDTrue::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 
@@ -105,7 +105,7 @@ void BDTrue::UpdateBody(float dt) {
 void BDTrue::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
     }
 }
@@ -117,7 +117,7 @@ void BDTrue::CopyFromOwner(SetAdapter *owner) {
 }
 
 void BDTrue::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Angle3 angles = CameraManager::Instance()->GetAngles(0);
         Matrix34 matrix;
 

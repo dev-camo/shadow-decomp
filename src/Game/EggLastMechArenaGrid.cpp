@@ -31,7 +31,7 @@ void ArenaGrid::Update() {
     for (int i = 0; i < 2; i++) {
         boost::shared_ptr<CharInfo> chara = m_chars[i].lock();
 
-        if (chara.get() == 0) {
+        if (!chara) {
             SetCell(i, -1);
             return;
         }

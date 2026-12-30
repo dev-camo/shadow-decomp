@@ -112,7 +112,7 @@ void HeatEffect::CreateCollision() {
     m_collision->SetWantsHitInfo(true);
     m_attack = manager->CreateAttack(m_collision).lock();
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
-    if (attack.get() != 0) {
+    if (attack) {
         attack->SetAttack(ATTACK_LEVEL_3, 1.0f, ATTACK_KIND_EXPLOSION,
                           boost::bind(&HeatEffect::OnHitBefore, this, _1),
                           boost::bind(&HeatEffect::OnHitAfter, this, _1));
@@ -121,14 +121,14 @@ void HeatEffect::CreateCollision() {
 }
 
 void HeatEffect::DestroyCollision() {
-    if (m_collision.get() != 0) {
+    if (m_collision) {
         m_collision.reset();
     }
 }
 
 void HeatEffect::UpdateCollisionPosition() {
     Player::PlayerMotion *motion = m_player->m_motion;
-    if (motion != 0 && m_collision.get() != 0) {
+    if (motion != 0 && m_collision) {
         Player::PlayerMotionNode *node = motion->GetNode(Player::PlayerMotion::NODE_PLAYER);
         m_collision->SetPosition(node->position);
     }

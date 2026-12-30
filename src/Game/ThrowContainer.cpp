@@ -93,7 +93,7 @@ void Container::Update(float dt) {
 
     UpdateModel();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 }
@@ -119,7 +119,7 @@ void Container::OnHit() {
 }
 
 void Container::UpdateModel() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Vector3 position = GetPosition();
         Matrix34 matrix(Matrix34::Translation(position));
 

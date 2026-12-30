@@ -120,7 +120,7 @@ void FootingBreak::UpdateBody(float dt) {
         break;
 
     case STATE_SHAKING_WHOLE:
-        if (m_particleCtrl.get() == 0) {
+        if (!m_particleCtrl) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
             WeakGadgetParticleCtrl weakParticleCtrl;
@@ -140,7 +140,7 @@ void FootingBreak::UpdateBody(float dt) {
         break;
 
     case STATE_MOVING:
-        if (m_particleCtrl.get() == 0) {
+        if (!m_particleCtrl) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
             WeakGadgetParticleCtrl weakParticleCtrl;
@@ -201,7 +201,7 @@ void FootingBreak::UpdateBody(float dt) {
 
     UpdateModelMatrix();
     m_model->Update(dt);
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 }
@@ -336,7 +336,7 @@ void FootingBreak::SetupModels(State previousState, State state) {
         m_model->ReleaseAllMotions();
         m_model->DisableAllCollisionSettings();
         m_model->DeleteAllModels();
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->Stop();
             m_particleCtrl.reset();
         }
@@ -351,7 +351,7 @@ void FootingBreak::SetupModels(State previousState, State state) {
         break;
 
     case STATE_MOVING:
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->Stop();
             m_particleCtrl.reset();
         }

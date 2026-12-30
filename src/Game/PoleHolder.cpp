@@ -67,7 +67,7 @@ void FallingStone::UpdatePosition(StonePole::State poleState, float dt) {
     if (poleState != StonePole::STATE_FALLEN) {
         boost::shared_ptr<_stMtnPlayWork> motion = m_pole->m_motion.lock();
 
-        if (motion.get() != 0) {
+        if (motion) {
             Matrix34 matrix;
             MotionTransform *transform =
                 stMtnGetNodeTransform(motion.get(), m_pole->GetStoneNode(m_index));
@@ -106,7 +106,7 @@ void FallingStone::UpdatePosition(StonePole::State poleState, float dt) {
 }
 
 void FallingStone::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -132,7 +132,7 @@ FallingStoneHard::FallingStoneHard(SetAdapter *owner, StonePole *pole, u32 index
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 
-    if (attack.get() != 0) {
+    if (attack) {
         attack->m_attackEnabled = false;
         attack->m_damage = 1.0f;
         attack->m_strength = ATTACK_LEVEL_4;
@@ -153,7 +153,7 @@ FallingStoneHard::~FallingStoneHard() {
 }
 
 void FallingStoneHard::UpdateAttachments() {
-    if (m_target.get() != 0) {
+    if (m_target) {
         m_target->SetPosition(m_charInfo->m_position);
     }
 
@@ -186,11 +186,11 @@ void FallingStoneHard::Break() {
 void FallingStoneHard::OnFallStart() {
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 
-    if (attack.get() != 0) {
+    if (attack) {
         attack->m_attackEnabled = true;
     }
 
-    if (m_target.get() != 0) {
+    if (m_target) {
         m_target->SetFlags(Target::Status::Enabled);
     }
 }
@@ -204,7 +204,7 @@ void FallingStoneHard::OnFallEnd() {
 void FallingStoneHard::OnStop() {
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 
-    if (attack.get() != 0) {
+    if (attack) {
         attack->m_attackEnabled = false;
     }
 }
@@ -243,7 +243,7 @@ void FallingStoneHard::OnDamage(AttackCallbackParam &param) {
             {
                 boost::shared_ptr<CharInfo> attacker(GetAttacker(param));
 
-                if (attacker.get() != 0) {
+                if (attacker) {
                     AddScore(attacker, SCORE_CANYON_STONE_POLE);
                 }
             }
@@ -262,7 +262,7 @@ FallingStoneSoft::FallingStoneSoft(SetAdapter *owner, StonePole *pole, u32 index
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 
-    if (attack.get() != 0) {
+    if (attack) {
         attack->m_attackEnabled = false;
         attack->m_damageEnabled = true;
         attack->m_damageCallback =
@@ -366,7 +366,7 @@ void StonePole::Update(float dt) {
     RemoveQueuedStones();
     m_model->Update(dt);
 
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 
@@ -380,7 +380,7 @@ void StonePole::Update(float dt) {
             Fall();
         }
     } else {
-        if (m_collision.get() != 0) {
+        if (m_collision) {
             m_collision.reset();
         }
 
@@ -456,7 +456,7 @@ void StonePole::ResetFromOwner(SetAdapter *owner) {
     DrawRange();
     m_model->DrawDebug();
 
-    if (m_collision.get() != 0) {
+    if (m_collision) {
         m_collision->DrawDebug();
     }
 
@@ -488,7 +488,7 @@ void StonePole::UpdateModelMatrix() {
     matrix.RotateY(m_charInfo->m_rotation.y);
     m_model->SetMatrix(&matrix);
 
-    if (m_collision.get() != 0) {
+    if (m_collision) {
         Vector3 center(0.0f, 0.5f * s_collisionHeight, 0.0f);
 
         center += m_charInfo->m_position;
@@ -554,7 +554,7 @@ void StonePole::Fall() {
 }
 
 void StonePole::CreateCollision() {
-    if (m_collision.get() == 0) {
+    if (!m_collision) {
         void *collision =
             ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "CN0000ROLLOBJECTNML.CCL");
 
@@ -565,7 +565,7 @@ void StonePole::CreateCollision() {
         boost::shared_ptr<CharaColliAttack> attack(
             CharaColliManagerSingleton::Instance()->CreateAttack(m_collision).lock());
 
-        if (attack.get() != 0) {
+        if (attack) {
             attack->m_attackEnabled = false;
             attack->m_damageEnabled = true;
             attack->m_damageCallback = AttackCallback(boost::bind(&StonePole::OnDamage, this, _1));
@@ -585,7 +585,7 @@ int StonePole::IsCharacterInRange() {
     boost::shared_ptr<CharInfo> character =
         PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock();
 
-    if (character.get() == 0) {
+    if (!character) {
         return 0;
     }
 
@@ -716,7 +716,7 @@ void PoleHolder::Create(SetAdapter *owner) {
 }
 
 void PoleHolder::UpdateBody(float dt) {
-    if (m_pole.get() != 0) {
+    if (m_pole) {
         m_pole->Update(dt);
 
         if (m_pole->m_stones.empty()) {

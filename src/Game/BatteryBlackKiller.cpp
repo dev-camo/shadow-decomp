@@ -163,7 +163,7 @@ void BatteryBlackKiller::OnCommand(CharCommand *command) {
 }
 
 void BatteryBlackKiller::UpdateModel() {
-    if (!m_flags.Test(FLAG_FRAMES_FOUND) && m_model.get() != 0) {
+    if (!m_flags.Test(FLAG_FRAMES_FOUND) && m_model) {
         GadgetUtility::FrameSearch search;
 
         for (int i = 0; i < 4; i++) {
@@ -182,7 +182,7 @@ void BatteryBlackKiller::UpdateModel() {
         m_flags.Set(FLAG_FRAMES_FOUND);
     }
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix.SetIdentity();
@@ -205,7 +205,7 @@ void BatteryBlackKiller::UpdateModel() {
 void BatteryBlackKiller::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     TVehicleBase::SetTransform(position, rotation);
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix.SetIdentity();
@@ -250,11 +250,11 @@ void BatteryBlackKiller::OnDamage(AttackCallbackParam &param) {
                 }
                 param.m_result = ATTACK_RESULT_DESTROYED;
             } else if (param.m_damage > 0.0f) {
-                if (m_camera.get() != 0) {
+                if (m_camera) {
                     CameraManager::Instance()->StartShake(
                         0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_MEDIUM, 0);
                 }
-                if (m_model.get() != 0) {
+                if (m_model) {
                     m_model->StartBlink(1.0f);
                 }
                 param.m_result = ATTACK_RESULT_DAMAGED;
@@ -278,7 +278,7 @@ void BatteryBlackKiller::Update(float dt) {
         }
     }
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -430,7 +430,7 @@ void BatteryBlackKiller::Explode(float dt) {
 }
 
 void BatteryBlackKiller::OnCameraUpdate(CameraUpdateEventArgs &args) {
-    if (m_camera.get() != 0) {
+    if (m_camera) {
         RwMatrix *ltm = RwFrameGetLTM(m_cameraFrame);
         Vector3 eye(ltm->pos.x, ltm->pos.y, ltm->pos.z);
 

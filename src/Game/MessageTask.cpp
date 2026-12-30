@@ -65,7 +65,7 @@ void MessageTask::Update(float dt) {
     MessageManager *manager = MessageManager::Instance();
     boost::shared_ptr<TMessageDisp> messageDisp = manager->m_messageDisp.lock();
 
-    if (messageDisp.get() != 0) {
+    if (messageDisp) {
         bool started = false;
         s32 voiceId;
 
@@ -178,7 +178,7 @@ int MessageManager::EntryMessage(int id, int branch, int unused, int index) {
 
     boost::shared_ptr<TMessageDisp> messageDisp = m_messageDisp.lock();
 
-    if (messageDisp.get() != 0) {
+    if (messageDisp) {
         const MessageEntry *entry = messageDisp->FindEntry(id, branch, 0);
 
         if (entry == 0 || entry->priority < m_currentPriority) {
@@ -208,7 +208,7 @@ int MessageManager::EntryMessageRandom(int id, int unused) {
     boost::shared_ptr<TMessageDisp> messageDisp = m_messageDisp.lock();
     int index;
 
-    if (messageDisp.get() != 0) {
+    if (messageDisp) {
         for (index = 0; index < MAX_ENTRIES; index++) {
             if (messageDisp->FindEntry(id, 0, index) == 0) {
                 break;
@@ -222,7 +222,7 @@ int MessageManager::EntryMessageRandom(int id, int unused) {
         return -1;
     }
 
-    if (messageDisp.get() != 0) {
+    if (messageDisp) {
         const MessageEntry *entry = messageDisp->FindEntry(id, 0, 0);
 
         if (entry == 0 || entry->priority < m_currentPriority) {

@@ -91,7 +91,7 @@ void GunBuilding::UpdateBody(float dt) {
         break;
 
     case STATE_BROKEN:
-        if (m_colli.get() != 0) {
+        if (m_colli) {
             m_colli.reset();
         }
         break;

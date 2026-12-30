@@ -47,7 +47,7 @@ void SetSeOneShot::UpdateBody(float dt) {
                                                            ->GetOwner((*iterator)->GetTarget())
                                                            .lock();
 
-                if (charInfo.get() != 0 && charInfo->IsPlayer()) {
+                if (charInfo && charInfo->IsPlayer()) {
                     if (m_params.type == TYPE_CALL_AGAIN) {
                         if (!m_played) {
                             AudioManager::Instance()->Play(m_params.seId, &m_charInfo->m_position,

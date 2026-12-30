@@ -55,7 +55,7 @@ CHECK_SIZEOF(HitContext, 0x1C);
 static void StoreChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     HitContext *context = static_cast<HitContext *>(arg);
 
-    if (hit.get() != 0 && context != 0) {
+    if (hit && context != 0) {
         context->m_hit = hit;
     }
 
@@ -141,7 +141,7 @@ void UpDownReel::UpdateBody(float dt) {
 
     UpdateModelMatrix();
 
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->Update(dt);
     }
 
@@ -161,7 +161,7 @@ void UpDownReel::UpdateBody(float dt) {
             m_rideFlags.Reset(RIDE_RELEASED);
             m_rider.reset();
 
-            if (m_charCollision.get() != 0) {
+            if (m_charCollision) {
                 m_charCollision->DisableCollisionCallbacks(1.0f);
             }
         } else if (boost::shared_ptr<CharInfo> rider = m_rider.lock()) {
@@ -206,7 +206,7 @@ void UpDownReel::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->DrawDebug();
     }
 
@@ -292,7 +292,7 @@ void UpDownReel::UpdateModelMatrix() {
         matrix.RotateY(m_handleRotation.y);
         m_models[1]->SetMatrix(&matrix);
 
-        if (m_charCollision.get() != 0) {
+        if (m_charCollision) {
             Vector3 colliPosition(0.0f, -8.0f, 0.0f);
             colliPosition = matrix * colliPosition;
             m_charCollision->m_colli->SetPosition(colliPosition);

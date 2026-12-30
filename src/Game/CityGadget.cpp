@@ -151,7 +151,7 @@ void CityGadget::SetupModel() {
 
         boost::shared_ptr<CharaColliAttack> attack(m_model->CreateAttack(m_type->modelId).lock());
 
-        if (attack.get() != 0) {
+        if (attack) {
             attack->SetDamageCallback(ATTACK_LEVEL_1,
                                       AttackCallback(boost::bind(&CityGadget::OnDamage, this, _1)));
         }
@@ -185,7 +185,7 @@ void CityGadget::ApplyScale() {
 
     boost::shared_ptr<CharaColliBase> collision(m_model->GetCollision(modelId).lock());
 
-    if (collision.get() != 0) {
+    if (collision) {
         Vector3 scale(m_params.scaleX, m_params.scaleY, m_params.scaleZ);
 
         collision->Scale(&scale);
@@ -197,7 +197,7 @@ void CityGadget::OnDamage(AttackCallbackParam &param) {
     if (m_data->m_state == CityGadgetState::STATE_INTACT) {
         boost::shared_ptr<CharaColliAttack> attack(param.m_attacker.lock());
 
-        if (attack.get() != 0 && (m_type->attackMask & attack->m_kindFlags)) {
+        if (attack && (m_type->attackMask & attack->m_kindFlags)) {
             param.m_result = ATTACK_RESULT_DAMAGED;
             m_health -= param.m_damage;
             param.field_0x40 = param.m_normal;
@@ -205,7 +205,7 @@ void CityGadget::OnDamage(AttackCallbackParam &param) {
                 param.m_result = ATTACK_RESULT_DESTROYED;
 
                 boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
-                if (attacker.get() != 0) {
+                if (attacker) {
                     AddScore(attacker, SCORE_STAGE_BREAK_OBJ);
                 }
                 m_data->m_state = CityGadgetState::STATE_BREAKING;

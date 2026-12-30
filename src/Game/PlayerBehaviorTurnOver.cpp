@@ -123,14 +123,14 @@ void TurnOver::OnMotionEvent(MotionEventArgs &event) {
 
 void TurnOver::SendReadyCommand() {
     boost::shared_ptr<CharInfo> info = m_targetInfo.lock();
-    if (info.get() != 0) {
+    if (info) {
         info->ReceiveCommand(new ReadyCommand(m_player->m_self));
     }
 }
 
 void TurnOver::SendUseCommand() {
     boost::shared_ptr<CharInfo> info = m_targetInfo.lock();
-    if (info.get() != 0) {
+    if (info) {
         info->ReceiveCommand(new UseCommand(m_player->m_self));
     }
     m_flags.Set(FLAG_USED);
@@ -138,7 +138,7 @@ void TurnOver::SendUseCommand() {
 
 void TurnOver::SendCancelCommand() {
     boost::shared_ptr<CharInfo> info = m_targetInfo.lock();
-    if (info.get() != 0) {
+    if (info) {
         info->ReceiveCommand(new CancelCommand(m_player->m_self));
     }
 }

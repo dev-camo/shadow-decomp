@@ -46,7 +46,7 @@ Phase::Impl::~Impl() {
 }
 
 bool Phase::Impl::Update() {
-    if (m_stage.get() != 0 && m_stage->Update() == StageBase::EndMode::Running) {
+    if (m_stage && m_stage->Update() == StageBase::EndMode::Running) {
         if (GetFadeState() == FadeManager::STATE_CLEAR && !m_isCancelling &&
             IsButtonSetPressed(BUTTON_SET_CANCEL, 4)) {
             AudioManager::Instance()->Play(SE_SY04_CANCEL, 0, 0);

@@ -41,7 +41,7 @@ static Vector3 s_boxHalfExtents(100.0f, 100.0f, 45.0f);
 static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     ElecCircuitColliHitContext *context = static_cast<ElecCircuitColliHitContext *>(arg);
 
-    if (hit.get() != 0 && context != 0) {
+    if (hit && context != 0) {
         if (!IsPlayerInElectricCircuit(hit)) {
             context->m_owner->m_charCollision->m_colli->SetRangeFlags(0x202, -1);
         }
@@ -82,7 +82,7 @@ void ElecCircuitColli::UpdateDebug(float) {
 }
 
 void ElecCircuitColli::DrawDebug() {
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->DrawDebug();
     }
 }

@@ -52,20 +52,20 @@ SecretDisk::SecretDisk(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
 SecretDisk::~SecretDisk() {}
 
 void SecretDisk::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
     switch (m_state) {
     case STATE_START:
-        if (m_model.get() != 0) {
+        if (m_model) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
             m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->PlayRefExternal(-1);
         }
         m_state = STATE_WAITING;
@@ -76,7 +76,7 @@ void SecretDisk::UpdateBody(float dt) {
         boost::shared_ptr<Mission::Mission> mission =
             MissionManager::Instance()->GetMission(Mission::Type::Hero).lock();
 
-        if (mission.get() != 0) {
+        if (mission) {
             mission->AddCount(1, Mission::Counter::Success);
         }
 
@@ -96,7 +96,7 @@ void SecretDisk::UpdateBody(float dt) {
 void SecretDisk::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
     }
 }
@@ -108,13 +108,13 @@ void SecretDisk::CopyFromOwner(SetAdapter *owner) {
 }
 
 void SecretDisk::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         m_charInfo->GetMatrix(&matrix);
         m_model->SetMatrix(&matrix);
     }
-    if (m_missionTarget.get() != 0) {
+    if (m_missionTarget) {
         Vector3 missionTargetPosition = m_charInfo->m_position;
         missionTargetPosition.y += s_missionTargetHeight;
         m_missionTarget->SetPosition(missionTargetPosition);

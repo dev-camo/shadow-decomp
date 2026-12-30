@@ -62,16 +62,16 @@ SetBaseDoor::~SetBaseDoor() {}
 
 void SetBaseDoor::UpdateBody(float dt) {
     m_flags.Reset(FLAG_TOUCHED);
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->Update(dt);
     }
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_motionModel.get() != 0) {
+    if (m_motionModel) {
         m_motionModel->Update(dt);
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
     if (m_flags.Test(FLAG_MOVING)) {
@@ -87,7 +87,7 @@ void SetBaseDoor::UpdateBody(float dt) {
             m_state = STATE_CLOSED;
         }
 
-        if (m_model.get() != 0) {
+        if (m_model) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
             WeakGadgetParticleCtrl weakParticleCtrl;
@@ -95,10 +95,10 @@ void SetBaseDoor::UpdateBody(float dt) {
             weakParticleCtrl.ptr = m_particleCtrl;
             m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->PlayRefExternal(-1);
         }
-        if (m_motionModel.get() != 0) {
+        if (m_motionModel) {
             m_motionParticleCtrl = CreateGadgetParticleCtrl();
 
             WeakGadgetParticleCtrl weakParticleCtrl;
@@ -112,13 +112,13 @@ void SetBaseDoor::UpdateBody(float dt) {
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_state = STATE_UNLOCKED;
             ShowModels(MODEL_OPEN);
-            if (m_motionModel.get() != 0) {
+            if (m_motionModel) {
                 m_motionModel->RequestMotion(m_modelIndex + MOTION_MODEL_OFFSET, MOTION_OPEN);
             }
-            if (m_motionParticleCtrl.get() != 0) {
+            if (m_motionParticleCtrl) {
                 m_motionParticleCtrl->Play(-1);
             }
-            if (m_particleCtrl.get() != 0) {
+            if (m_particleCtrl) {
                 m_particleCtrl->Hide();
             }
             AudioManager::Instance()->Play(SE_Z8060_DOORUNLOCKED, &m_charInfo->m_position, 0,
@@ -129,13 +129,13 @@ void SetBaseDoor::UpdateBody(float dt) {
     case STATE_CLOSED:
         if (m_flags.Test(FLAG_TOUCHED)) {
             ShowModels(MODEL_OPEN);
-            if (m_motionModel.get() != 0) {
+            if (m_motionModel) {
                 m_motionModel->RequestMotion(m_modelIndex + MOTION_MODEL_OFFSET, MOTION_OPEN);
             }
-            if (m_motionParticleCtrl.get() != 0) {
+            if (m_motionParticleCtrl) {
                 m_motionParticleCtrl->Play(-1);
             }
-            if (m_particleCtrl.get() != 0) {
+            if (m_particleCtrl) {
                 m_particleCtrl->Hide();
             }
             m_state = STATE_OPENING;
@@ -154,7 +154,7 @@ void SetBaseDoor::UpdateBody(float dt) {
 
     case STATE_OPEN:
         if (!m_flags.Test(FLAG_TOUCHED)) {
-            if (m_motionModel.get() != 0) {
+            if (m_motionModel) {
                 m_motionModel->RequestMotion(m_modelIndex + MOTION_MODEL_OFFSET, MOTION_CLOSE);
             }
             m_state = STATE_CLOSING;
@@ -174,7 +174,7 @@ void SetBaseDoor::UpdateBody(float dt) {
                     stMtnRequestStartFrame(work.get(), 0, -1.0f);
                 }
             }
-            if (m_particleCtrl.get() != 0) {
+            if (m_particleCtrl) {
                 m_particleCtrl->Show();
             }
             m_flags.Reset(FLAG_MOVING);
@@ -200,12 +200,12 @@ void SetBaseDoor::ResetFromOwner(SetAdapter *owner) {
         UpdateModelMatrix();
     }
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
         m_model->DrawDebug();
     }
 
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
 
         m_charCollision->m_colli->SetRangeCenter(&center, -2);
@@ -224,7 +224,7 @@ void SetBaseDoor::ReadOwner(SetAdapter *owner) {
 }
 
 void SetBaseDoor::UpdateModelMatrix() {
-    if (m_model.get() != 0 && m_motionModel.get() != 0) {
+    if (m_model && m_motionModel) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -262,10 +262,10 @@ void SetBaseDoor::LoadModels(int index) {
 }
 
 void SetBaseDoor::ReleaseModels() {
-    if (m_motionModel.get() != 0) {
+    if (m_motionModel) {
         m_motionModel.reset();
     }
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model.reset();
     }
     m_motion.reset();
@@ -274,21 +274,21 @@ void SetBaseDoor::ReleaseModels() {
 void SetBaseDoor::ShowModels(ModelState state) {
     switch (state) {
     case MODEL_CLOSED:
-        if (m_model.get() != 0) {
+        if (m_model) {
             m_model->Show();
             m_model->EnableCollision(m_modelIndex, -1);
         }
-        if (m_motionModel.get() != 0) {
+        if (m_motionModel) {
             m_motionModel->Hide();
             m_motionModel->DisableCollision(m_modelIndex + MOTION_MODEL_OFFSET, -1);
         }
         break;
     case MODEL_OPEN:
-        if (m_model.get() != 0) {
+        if (m_model) {
             m_model->Hide();
             m_model->DisableCollision(m_modelIndex, -1);
         }
-        if (m_motionModel.get() != 0) {
+        if (m_motionModel) {
             m_motionModel->Show();
             m_motionModel->EnableCollision(m_modelIndex + MOTION_MODEL_OFFSET, -1);
         }

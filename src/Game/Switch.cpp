@@ -61,7 +61,7 @@ Switch::~Switch() {
 }
 
 void Switch::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -72,7 +72,7 @@ void Switch::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->DrawDebug();
     }
 }
@@ -94,19 +94,19 @@ void Switch::UpdateModelMatrix() {
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->SetMatrix(&matrix);
     }
 
-    if (m_onModel.get() != 0) {
+    if (m_onModel) {
         m_onModel->SetMatrix(&matrix);
     }
 
-    if (m_offModel.get() != 0) {
+    if (m_offModel) {
         m_offModel->SetMatrix(&matrix);
     }
 
-    if (m_target.get() != 0) {
+    if (m_target) {
         Vector3 position = m_charInfo->m_position;
 
         position.y += 5.0f;

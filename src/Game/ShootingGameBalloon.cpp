@@ -150,7 +150,7 @@ void Balloon::UpdateModelMatrix() {
     m_charInfo->GetMatrix(&matrix);
     m_model->SetMatrix(&matrix);
 
-    if (m_target.get() != 0) {
+    if (m_target) {
         Vector3 position = m_charInfo->m_position;
         position.y += 10.0f;
         m_target->SetPosition(position);

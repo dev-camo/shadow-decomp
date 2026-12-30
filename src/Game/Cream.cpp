@@ -199,7 +199,7 @@ void Cream::UpdateBody(float dt) {
                         boost::shared_ptr<Mission::Mission> mission =
                             MissionManager::Instance()->GetMission(Mission::Type::Hero).lock();
 
-                        if (mission.get() != 0) {
+                        if (mission) {
                             mission->AddCount(1, Mission::Counter::Success);
 
                             if (mission->IsCompleted()) {
@@ -268,7 +268,7 @@ void Cream::UpdateModelMatrix() {
     m_colli->SetPosition(m_charInfo->m_position);
     m_target->SetPosition(m_charInfo->m_position);
 
-    if (m_missionTarget.get() != 0) {
+    if (m_missionTarget) {
         Vector3 above(0.0f, s_missionTargetHeight, 0.0f);
 
         const Vector3 &missionTargetPosition = above + m_charInfo->m_position;
@@ -279,7 +279,7 @@ void Cream::UpdateModelMatrix() {
 void Cream::SetMotion(int motion) {
     boost::shared_ptr<_stMtnPlayWork> control = m_model->GetMotionPlayWork(0).lock();
 
-    if (control.get() != 0) {
+    if (control) {
         stMtnPrepareBlendWithTarget(control.get(), ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestBlendFrame(control.get(), 0, 15.0f);
     }
@@ -299,7 +299,7 @@ void Cream::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &para
             {
                 boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 
-                if (attacker.get() != 0) {
+                if (attacker) {
                     AddScore(attacker, SCORE_PARK_CREAM);
                 }
             }

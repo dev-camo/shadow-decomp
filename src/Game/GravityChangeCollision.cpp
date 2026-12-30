@@ -116,7 +116,7 @@ void GravityChangeCollision::UpdateBody(float dt) {
 
 void GravityChangeCollision::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         m_colli->SetSize(m_params.sizeX, m_params.sizeY, m_params.sizeZ, -2);
         m_colli->DrawDebug();
     }

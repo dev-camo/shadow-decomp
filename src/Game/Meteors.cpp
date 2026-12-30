@@ -125,14 +125,14 @@ Meteors::Meteors(Task *task, const Vector3 &position, const Angle3 &rotation,
 
     {
         boost::shared_ptr<CharaColliBase> colli(m_model->GetCollision(0).lock());
-        if (colli.get() != 0) {
+        if (colli) {
             colli->SetRangeFlags(0x100100, -1);
         }
     }
     m_model->DisableCollision(0, -1);
 
     boost::shared_ptr<CharaColliAttack> attack(m_model->CreateAttack(0).lock());
-    if (attack.get() != 0) {
+    if (attack) {
         attack->SetDamageCallback(ATTACK_LEVEL_4,
                                   AttackCallback(boost::bind(&Meteors::OnDamage, this, _1)));
         attack->SetAttack(ATTACK_LEVEL_1, 3.0f, ATTACK_KIND_BODY,
@@ -148,7 +148,7 @@ void Meteors::Update(float dt) {
     case STATE_WAITING: {
         boost::shared_ptr<CharInfo> nearest(
             PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock());
-        if (nearest.get() != 0) {
+        if (nearest) {
             Vector3 offset = nearest->m_position - m_charInfo->m_position;
             if (offset.Length() < m_params.m_range) {
                 m_state = STATE_MOVING;
@@ -189,7 +189,7 @@ void Meteors::Update(float dt) {
     if (m_state != STATE_BROKEN) {
         if (!m_flags.Test(FLAG_REQUEST_COLLISION)) {
             boost::shared_ptr<CharaColliBase> colli(m_model->GetCollision(0).lock());
-            if (colli.get() != 0) {
+            if (colli) {
                 Sphere sphere(&m_charInfo->m_position, s_sweepRadius);
 
                 Vector3 motion = m_charInfo->m_velocity;
@@ -197,7 +197,7 @@ void Meteors::Update(float dt) {
                     CollisionManagerSingleton::Instance()->FindHitsAlongMotion(
                         &sphere, &motion, COLLISION_QUERY_ALL, CULLING_GROUP_EXPLOSION, 0,
                         IsMeteorObstacle, reinterpret_cast<std::intptr_t>(colli.get()), false));
-                if (hits.get() != 0) {
+                if (hits) {
                     m_flags.Set(FLAG_REQUEST_BROKEN);
                 }
             }
@@ -208,7 +208,7 @@ void Meteors::Update(float dt) {
         m_charInfo->m_rotation.z += m_params.m_rotateSpeed.z * dt;
         UpdateModelMatrix();
         m_model->Update(dt);
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->Update(dt);
         }
     }
@@ -220,7 +220,7 @@ void Meteors::Update(float dt) {
 
     if (m_flags.Test(FLAG_REQUEST_BROKEN)) {
         m_model->DisableCollisionSetting(0);
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->Stop();
             m_particleCtrl.reset();
         }
@@ -311,7 +311,7 @@ void Meteors::OnDamage(AttackCallbackParam &param) {
             param.m_result = ATTACK_RESULT_DESTROYED;
 
             boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
-            if (attacker.get() != 0) {
+            if (attacker) {
                 AddScore(attacker, SCORE_ARK_METEOR_SMALL);
             }
             m_flags.Set(FLAG_REQUEST_BROKEN);
@@ -331,7 +331,7 @@ MeteorsTask::MeteorsTask(Task *parent, const Vector3 &position, const Angle3 &ro
 MeteorsTask::~MeteorsTask() {}
 
 void MeteorsTask::Update(float dt) {
-    if (m_meteors.get() != 0) {
+    if (m_meteors) {
         m_meteors->Update(dt);
     }
 }
@@ -386,7 +386,7 @@ GadgetTypeInfo g_meteorsHolderGadgetTypeInfo = {
 };
 
 void MeteorsHolder::UpdateBody(float dt) {
-    if (m_meteors.get() != 0) {
+    if (m_meteors) {
         m_meteors->Update(dt);
     }
 }
@@ -398,7 +398,7 @@ void MeteorsHolder::ResetFromOwner(SetAdapter *owner) {
     if (memcmp(&previous, &m_params, sizeof(m_params)) != 0) {
         CreateMeteors(owner);
     }
-    if (m_meteors.get() != 0) {
+    if (m_meteors) {
         m_meteors->ReadOwner(owner);
     }
 }

@@ -86,14 +86,14 @@ BDHologram::BDHologram(Task *parent, SetAdapter *owner)
     CopyFromOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->CreateModel(0, 0);
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_particleCtrl = CreateGadgetParticleCtrl();
 
         WeakGadgetParticleCtrl weakParticleCtrl;
         weakParticleCtrl.ptr = m_particleCtrl;
         m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->PlayRefExternal(-1);
     }
     UpdateModelMatrix();
@@ -102,10 +102,10 @@ BDHologram::BDHologram(Task *parent, SetAdapter *owner)
 BDHologram::~BDHologram() {}
 
 void BDHologram::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 
@@ -124,7 +124,7 @@ void BDHologram::UpdateBody(float dt) {
         const Vector3 &difference = point - self;
 
         if (difference.LengthSquared() < triggerDistanceSquared) {
-            if (m_particleCtrl.get() != 0) {
+            if (m_particleCtrl) {
                 m_particleCtrl.reset();
             }
             m_state = STATE_TRIGGERED;
@@ -159,7 +159,7 @@ void BDHologram::CopyFromOwner(SetAdapter *owner) {
 }
 
 void BDHologram::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;

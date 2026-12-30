@@ -46,7 +46,7 @@ ElecFan::ElecFan(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 ElecFan::~ElecFan() {
     boost::shared_ptr<CharInfo> target = m_target.lock();
 
-    if (target.get() != 0 && IsPlayerInStream(target)) {
+    if (target && IsPlayerInStream(target)) {
         target->ReceiveCommand(new Player::StreamCommand(false, 4));
     }
 }
@@ -70,7 +70,7 @@ void ElecFan::UpdateBody(float dt) {
 
     boost::shared_ptr<CharInfo> target = m_target.lock();
 
-    if (target.get() != 0 && IsPlayerInStream(target)) {
+    if (target && IsPlayerInStream(target)) {
         Vector3 offset = target->m_position - m_charInfo->m_position;
 
         const float horizontalDistanceSquared = offset.x * offset.x + offset.z * offset.z;
@@ -127,7 +127,7 @@ void ElecFan::BlowCharacter() {
         boost::shared_ptr<CharInfo> target(
             PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position));
 
-        if (target.get() != 0) {
+        if (target) {
             float dy = target->m_position.y - m_charInfo->m_position.y;
 
             if (0.0f <= dy && dy < m_params.height) {

@@ -21,10 +21,10 @@
 //  assertions (boost/assert.hpp). operator-> keeps Boost's check (see the comment there); the
 //  checks in reset() and operator* are left out. The workarounds for other compilers are
 //  dropped. Left out, because the reconstructed units use none of them: the auto_ptr constructor
-//  and assignment, operator!, the polymorphic_cast_tag constructor, the deprecated
-//  shared_*_cast functions, operator<< and the free get_deleter function. The conversion to bool
-//  is the plain operator bool (see the comment there). The bodies stay in the classes as in
-//  Boost: the game's inlining depends on them (see cflags_game_cpp in configure.py).
+//  and assignment, the polymorphic_cast_tag constructor, the deprecated shared_*_cast functions,
+//  operator<< and the free get_deleter function. The conversion to bool is the plain operator
+//  bool (see the comment there). The bodies stay in the classes as in Boost: the game's inlining
+//  depends on them (see cflags_game_cpp in configure.py).
 //
 
 #include "boost/config.hpp"
@@ -201,13 +201,29 @@ template <class T> class shared_ptr {
     // gives Metrowerks compilers a conversion to a member function pointer, which this compiler
     // tests with a __ptmf_test call, and other compilers a conversion to a data member pointer,
     // which this compiler tests with a cmplwi of the pointer instead of the bool (in
-    // SuperComputer's attack callback and constructor). The plain operator bool, the form Boost
-    // keeps for old Sun compilers, reproduces the game's code; the original header's exact form
-    // is not known.
+    // SuperComputer's attack callback and constructor). The game's form is the plain operator
+    // bool, which Boost keeps for old Sun compilers: the North American Xbox release has a copy
+    // of it (0x52740) that returns px != 0 as a bool, and so has the PS2 release (SLUS-21261)
+    // (0x2E3F50, 0x379E80 and 0x413A60).
+    //
+    // The game tests its pointers with if (p) and if (!p). The PS2 release shows five tests that
+    // compare the pointer with 0 instead, which converts it to a bool first and compares that:
+    // Ring::CollectTouchedRings (0x3518DC), ScatteringRing::Update (0x358CA4),
+    // EggLastMechFeverRing::Update (0x668034), SavePoint::OnCollision (0x356A4C) and
+    // SavePoint::UpdateBody (0x356FEC). The first of them has the conversion on the GameCube, too
+    // (USA (GUPE8P) 0x80112B34); for the other four both forms give the same code there.
 
     operator bool() const // never throws
     {
         return px != 0;
+    }
+
+    // operator! is redundant, but some compilers need it. (The North American Xbox release has a
+    // copy of it at 0x22BA40.)
+
+    bool operator!() const // never throws
+    {
+        return px == 0;
     }
 
     bool unique() const // never throws

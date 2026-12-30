@@ -65,7 +65,7 @@ BAMine::~BAMine() {
 }
 
 void BAMine::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -123,7 +123,7 @@ void BAMine::ReadOwner(SetAdapter *owner) {
 }
 
 void BAMine::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -131,7 +131,7 @@ void BAMine::UpdateModelMatrix() {
         matrix.RotateY(m_charInfo->m_rotation.y);
         m_model->SetMatrix(&matrix);
     }
-    if (m_target.get() != 0) {
+    if (m_target) {
         m_target->SetPosition(m_charInfo->m_position);
     }
 }

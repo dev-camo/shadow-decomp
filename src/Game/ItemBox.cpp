@@ -147,7 +147,7 @@ ItemBox::~ItemBox() {
 }
 
 void ItemBox::Update(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -213,7 +213,7 @@ void ItemBox::SetTransform(const Vector3 *position, Angle3 *rotation) {
 }
 
 void ItemBox::UpdateModels() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         m_charInfo->GetMatrix(&matrix);
@@ -224,7 +224,7 @@ void ItemBox::UpdateModels() {
     m_icon.m_rotation = m_charInfo->m_rotation;
     m_icon.m_timer = 0.0f;
 
-    if (m_target.get() != 0) {
+    if (m_target) {
         m_target->SetPosition(m_charInfo->m_position);
     }
 }
@@ -362,7 +362,7 @@ ItemBoxTask::ItemBoxTask(Task *parent, boost::shared_ptr<ItemBox> box) : Task(pa
 ItemBoxTask::~ItemBoxTask() {}
 
 void ItemBoxTask::Update(float dt) {
-    if (m_box.get() != 0) {
+    if (m_box) {
         /* The two finishing conditions have separate bodies: the original has a copy of the
          * flag store for each (0x8010BFE8 and 0x8010C014); one condition joined with || gives a
          * single store. SetWeapon's WeaponTask has the same shape. */
@@ -388,7 +388,7 @@ SetItemBoxTask::SetItemBoxTask(Task *parent, SetAdapter *owner)
 SetItemBoxTask::~SetItemBoxTask() {}
 
 void SetItemBoxTask::UpdateBody(float dt) {
-    if (m_box.get() != 0) {
+    if (m_box) {
         if (m_box->IsTaken()) {
             if (m_owner != 0) {
                 m_owner->Deactivate();
@@ -420,7 +420,7 @@ void SetItemBoxTask::ReadOwner(SetAdapter *owner) {
 }
 
 void SetItemBoxTask::UpdateBox() {
-    if (m_box.get() != 0) {
+    if (m_box) {
         m_box->SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);
     }
 }
@@ -485,7 +485,7 @@ void VacuumItemBox::Update(float dt) {
     Vector3 position = GetPosition();
     Angle3 rotation = GetRotation();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -501,7 +501,7 @@ void VacuumItemBox::Update(float dt) {
 void VacuumItemBox::OnArrived() {
     boost::shared_ptr<CharInfo> charInfo = GetOwner().lock();
 
-    if (charInfo.get() != 0) {
+    if (charInfo) {
         ItemBoxHitContext context;
 
         context.position = GetPosition();

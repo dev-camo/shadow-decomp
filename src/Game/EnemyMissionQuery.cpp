@@ -11,7 +11,7 @@ int GetRemainingEnemyCount(Mission::Type::Id missionType) {
     boost::shared_ptr<Mission::Mission> mission =
         MissionManager::Instance()->GetMission(missionType).lock();
 
-    if (mission.get() != 0 && mission->GetKind() == Mission::Kind::Enemy) {
+    if (mission && mission->GetKind() == Mission::Kind::Enemy) {
         return mission->GetMaxCount() - mission->GetCount(Mission::Counter::Success);
     }
     return -1;
@@ -25,7 +25,7 @@ int GetEnemyMissionMask() {
         boost::shared_ptr<Mission::Mission> mission =
             manager->GetMission(static_cast<Mission::Type::Id>(i)).lock();
 
-        if (mission.get() != 0 && mission->GetKind() == Mission::Kind::Enemy) {
+        if (mission && mission->GetKind() == Mission::Kind::Enemy) {
             mask |= 1 << i;
         }
     }

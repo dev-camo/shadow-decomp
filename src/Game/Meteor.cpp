@@ -74,7 +74,7 @@ Meteor::Meteor(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state
     m_model->EnableCollisionSetting(0, m_charInfo);
 
     boost::shared_ptr<CharaColliAttack> attack(m_model->CreateAttack(0).lock());
-    if (attack.get() != 0) {
+    if (attack) {
         attack->SetDamageCallback(ATTACK_LEVEL_1,
                                   AttackCallback(boost::bind(&Meteor::OnDamage, this, _1)));
         attack->SetAttack(ATTACK_LEVEL_4, 5.0f, ATTACK_KIND_BODY,
@@ -118,7 +118,7 @@ void Meteor::UpdateBody(float dt) {
     case STATE_WAITING: {
         boost::shared_ptr<CharInfo> nearest(
             PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock());
-        if (nearest.get() != 0) {
+        if (nearest) {
             Vector3 offset = nearest->m_position - m_charInfo->m_position;
             if (offset.Length() < m_params.range) {
                 m_state = STATE_MOVING;
@@ -156,7 +156,7 @@ void Meteor::UpdateBody(float dt) {
     }
     case STATE_BREAKING: {
         m_model->DisableCollisionSetting(0);
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->Stop();
             m_particleCtrl.reset();
         }
@@ -205,7 +205,7 @@ void Meteor::UpdateBody(float dt) {
     m_charInfo->m_rotation.z += m_params.rotateSpeedZ * dt;
     UpdateModelMatrix();
     m_model->Update(dt);
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 }
@@ -283,7 +283,7 @@ void Meteor::OnDamage(AttackCallbackParam &param) {
             param.m_result = ATTACK_RESULT_DESTROYED;
 
             boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
-            if (attacker.get() != 0) {
+            if (attacker) {
                 AddScore(attacker, SCORE_ARK_METEOR);
             }
             m_state = STATE_BREAKING;

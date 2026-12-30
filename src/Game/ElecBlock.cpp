@@ -145,7 +145,7 @@ bool ElecBlock::IsCharInfoInRange() {
 
     nearest = PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock();
 
-    if (nearest.get() != 0) {
+    if (nearest) {
         float rangeSquared = m_params.searchRange * m_params.searchRange;
 
         const Vector3 &offset = m_charInfo->m_position - nearest->m_position;

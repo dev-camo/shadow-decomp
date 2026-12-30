@@ -65,7 +65,7 @@ static void BlowChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     HitContext *context = static_cast<HitContext *>(arg);
     boost::shared_ptr<GadgetCharInfo> charInfo(context->m_charInfo.lock());
 
-    if (charInfo.get() == 0) {
+    if (!charInfo) {
         return;
     }
 
@@ -137,7 +137,7 @@ Fan::~Fan() {
 
     boost::shared_ptr<CharInfo> target(m_target.lock());
 
-    if (target.get() != 0 && IsPlayerInStream(target)) {
+    if (target && IsPlayerInStream(target)) {
         target->ReceiveCommand(new Player::StreamCommand(false, 4));
     }
 }
@@ -145,10 +145,10 @@ Fan::~Fan() {
 void Fan::UpdateBody(float dt) {
     m_flags.Reset(FLAG_BLOWING);
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->Update(dt);
     }
 
@@ -161,7 +161,7 @@ void Fan::UpdateBody(float dt) {
     case STATE_ACTIVE: {
         boost::shared_ptr<CharInfo> target(m_target.lock());
 
-        if (target.get() != 0 && IsPlayerInStream(target)) {
+        if (target && IsPlayerInStream(target)) {
             bool release = true;
 
             if (m_params.type == FanParams::TYPE_UPPER_WAY) {
@@ -223,11 +223,11 @@ void Fan::ResetFromOwner(SetAdapter *owner) {
         }
     }
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
     }
 
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->m_colli->SetSize(m_params.x, m_params.y, m_params.z, -2);
 
         switch (m_params.form) {
@@ -246,7 +246,7 @@ void Fan::ResetFromOwner(SetAdapter *owner) {
 }
 
 void Fan::UpdateDebug(float) {
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->DrawDebug();
     }
 }
@@ -280,7 +280,7 @@ void Fan::CopyFromOwner(SetAdapter *owner) {
 }
 
 void Fan::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -302,7 +302,7 @@ void Fan::OnCollision(ColliDetectArgs &args) {
         boost::shared_ptr<CharInfo> target(
             PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position));
 
-        if (target.get() != 0 && !IsPlayerInStream(target)) {
+        if (target && !IsPlayerInStream(target)) {
             HitContext context;
 
             context.m_charInfo = m_charInfo;

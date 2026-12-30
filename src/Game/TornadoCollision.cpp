@@ -86,7 +86,7 @@ void TornadoCollision::Update(float dt) {
             m_owner->GetPosition(&m_position);
             m_owner->GetParams(&m_radius, sizeof(m_radius));
             m_owner->GetComId(&m_comId);
-            if (m_target.get() != 0) {
+            if (m_target) {
                 m_target->SetPosition(m_position);
                 m_target->SetSize(m_radius, 0.0f, 0.0f, -2);
             }
@@ -107,7 +107,7 @@ void TornadoCollision::Update(float dt) {
 }
 
 void TornadoCollision::ProcessHits(float) {
-    if (m_target.get() != 0) {
+    if (m_target) {
         CollisionResultList *hits = m_target->GetHits();
 
         if (hits != 0) {
@@ -117,7 +117,7 @@ void TornadoCollision::ProcessHits(float) {
                                                            ->GetOwner((*iterator)->GetTarget())
                                                            .lock();
 
-                if (charInfo.get() != 0) {
+                if (charInfo) {
                     /* Only players and NPCs are offered, not their options (these have other ids),
                      * and not while the status bit ChaosControl is set. */
                     if (charInfo->GetCategory() == CharInfo::CATEGORY_PLAYER ||
@@ -151,7 +151,7 @@ bool TornadoCollision::AddToTornado(boost::shared_ptr<CharInfo> charInfo) {
         boost::shared_ptr<TornadoCharInfo> tornadoInfo =
             boost::static_pointer_cast<TornadoCharInfo>(node->charInfo.lock());
 
-        if (tornadoInfo.get() != 0) {
+        if (tornadoInfo) {
             if (tornadoInfo->AttachTarget(m_comId, charInfo)) {
                 return true;
             }

@@ -270,7 +270,7 @@ void Laser::StopEffect() {
 void Laser::UpdateEffect() {
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
 
-    if (effect.get() != 0) {
+    if (effect) {
         if (!effect->IsActive()) {
             m_effect.reset();
         } else {
@@ -287,7 +287,7 @@ void Laser::OnHitBefore(AttackCallbackParam &param) {
 }
 
 void Laser::OnHitAfter(AttackCallbackParam &param) {
-    if (m_attack.get() != 0) {
+    if (m_attack) {
         m_attack->AddHit(param.m_defender);
     }
 

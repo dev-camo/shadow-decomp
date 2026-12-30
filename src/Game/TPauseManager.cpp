@@ -372,8 +372,7 @@ TPauseManager::MenuResult TPauseManager::UpdateMenu() {
                 MissionManager::Instance()->GetMission(selection).lock();
             if (selection == Mission::Type::Normal && record->missions[selection].missionId == -1) {
                 AudioManager::Instance()->Play(SE_SY05_CANT, 0, 0);
-            } else if (selection != Mission::Type::Normal && mission.get() != 0 &&
-                       !mission->IsInProgress()) {
+            } else if (selection != Mission::Type::Normal && mission && !mission->IsInProgress()) {
                 AudioManager::Instance()->Play(SE_SY05_CANT, 0, 0);
             } else {
                 MissionManager::Instance()->SelectMission(

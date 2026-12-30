@@ -562,7 +562,7 @@ bool GeneralImpl::PlaceEye(const Vector3 &direction, const Vector3 &center, floa
             &sphere, &motion, COLLISION_QUERY_ALL, CULLING_GROUP_CAMERA, 0, Collision::IsObstacle,
             0, false));
 
-    if (list.get() != NULL) {
+    if (list) {
         /* The original makes this iterator, too, and does not use it. */
         CollisionResultIterator iterator(list->Begin());
 
@@ -645,7 +645,7 @@ void GeneralImpl::TurnAwayFromOccluder(float dt) {
         &line, COLLISION_QUERY_LAND, CULLING_GROUP_CAMERA, Collision::IsOccluder, 0));
 
     /* Only the list is tested: a non-null list must have a first result with a detail. */
-    if (list.get() != NULL) {
+    if (list) {
         /* The original also makes an iterator and a copy of the hit's point, and uses neither. It
          * calls the iterator's converting constructor out of line (USA (GUPE8P) 0x801C2E68), which
          * the assignment of Begin()'s result produces, and then reads the first result through the
@@ -791,7 +791,7 @@ void GeneralImpl::MoveParallel(float dt) {
             Collision::FindObstacle(m_center, m_view.m_eye + direction * s_eyeRadius));
 
         /* Only the result is tested: a non-null result must have a detail. */
-        if (hit.get() != NULL) {
+        if (hit) {
             Vector3 hitPosition(hit.get()->GetDetail()->GetPoint());
 
             hitPosition += direction * -s_eyeRadius;

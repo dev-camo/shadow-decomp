@@ -108,7 +108,7 @@ static void CatchOrLaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     boost::shared_ptr<GadgetCharInfo> grassInfo = context->m_charInfo.lock();
 
-    if (grassInfo.get() == 0) {
+    if (!grassInfo) {
         return;
     }
 
@@ -208,7 +208,7 @@ SetStretchGrass::SetStretchGrass(Task *parent, SetAdapter *owner)
 
 SetStretchGrass::~SetStretchGrass() {
     Target::Release(m_target);
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         CharaColliManagerSingleton::Instance()->Release(&m_colli);
     }
 }
@@ -263,11 +263,11 @@ void SetStretchGrass::UpdateBody(float dt) {
         break;
     }
 
-    if (moved && m_layer.get() != 0) {
+    if (moved && m_layer) {
         m_drawStretch = m_state.m_stretch;
     }
 
-    if (m_charInfo.get() != 0) {
+    if (m_charInfo) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -290,7 +290,7 @@ void SetStretchGrass::UpdateBody(float dt) {
         m_launchAngles.y += s_halfTurn;
     }
 
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         CollisionResultList *hits = m_colli->GetHits();
 
         if (hits != 0 && hits->Size() > 0) {
@@ -333,7 +333,7 @@ void SetStretchGrass::ResetFromOwner(SetAdapter *owner) {
     end = matrix * end;
     DrawDebugLine(Line(start, end), g_defaultDebugColor);
 
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         m_colli->DrawDebug();
     }
 }
@@ -343,14 +343,14 @@ void SetStretchGrass::ReadOwner(SetAdapter *owner) {
     owner->GetRotation(&m_state.m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
 
-    if (m_charInfo.get() != 0) {
+    if (m_charInfo) {
         m_charInfo->m_position = m_state.m_position;
         m_charInfo->m_rotation = m_state.m_rotation;
     }
 }
 
 void SetStretchGrass::UpdateTarget() {
-    if (m_target.get() != 0) {
+    if (m_target) {
         m_target->SetPosition(m_charInfo->m_position);
     }
 }

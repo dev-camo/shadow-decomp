@@ -119,7 +119,7 @@ void ArkCannon::UpdateBody(float dt) {
     case STATE_TURN: {
         boost::shared_ptr<CharInfo> target = m_targetInfo.lock();
 
-        if (target.get() != 0) {
+        if (target) {
             if (TurnToTarget(dt, target)) {
                 SetState(STATE_FIRE);
             }
@@ -132,7 +132,7 @@ void ArkCannon::UpdateBody(float dt) {
     case STATE_FIRE: {
         boost::shared_ptr<CharInfo> target = m_targetInfo.lock();
 
-        if (target.get() != 0) {
+        if (target) {
             if (m_shotTimer < 0.0f || IsNearZero(m_shotTimer)) {
                 Fire(m_shotCount, target);
                 m_shotCount++;
@@ -200,7 +200,7 @@ void ArkCannon::SetupModel() {
 
     boost::shared_ptr<CharaColliAttack> attack = m_model->CreateAttack(m_params.type).lock();
 
-    if (attack.get() != 0) {
+    if (attack) {
         attack->SetDamageCallback(ATTACK_LEVEL_1,
                                   AttackCallback(boost::bind(&ArkCannon::OnDamage, this, _1)));
     }
@@ -234,7 +234,7 @@ bool ArkCannon::IsTargetInRange() {
     boost::shared_ptr<CharInfo> nearest =
         PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock();
 
-    if (nearest.get() != 0) {
+    if (nearest) {
         Vector3 distance = nearest->m_position - m_charInfo->m_position;
 
         if (distance.Length() < m_params.range) {
@@ -344,7 +344,7 @@ void ArkCannon::OnDamage(AttackCallbackParam &param) {
 
             boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 
-            if (attacker.get() != 0) {
+            if (attacker) {
                 AddScore(attacker, SCORE_ARK_CANNON);
             }
             m_attackFlags.Set(FLAG_DESTROYED);

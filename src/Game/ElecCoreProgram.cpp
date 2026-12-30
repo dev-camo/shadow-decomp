@@ -121,7 +121,7 @@ void ElecCoreProgram::UpdateBody(float dt) {
             boost::shared_ptr<Mission::Mission> mission =
                 MissionManager::Instance()->GetMission(Mission::Type::Dark).lock();
 
-            if (mission.get() != 0 && !mission->IsCompleted()) {
+            if (mission && !mission->IsCompleted()) {
                 mission->SetInProgress(true);
                 mission->Complete();
             }
@@ -262,10 +262,10 @@ void ElecCoreProgram::UpdateModelMatrix() {
         matrix.RotateY(m_charInfo->m_rotation.y);
         m_model->SetMatrix(&matrix);
     }
-    if (m_target.get() != 0) {
+    if (m_target) {
         m_target->SetPosition(m_charInfo->m_position);
     }
-    if (m_missionTarget.get() != 0) {
+    if (m_missionTarget) {
         Vector3 offset(0.0f, 34.0f, 0.0f);
 
         const Vector3 &position = offset + m_charInfo->m_position;

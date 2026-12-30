@@ -64,7 +64,7 @@ HintRing::SetHintRing::SetHintRing(Task *parent, SetAdapter *owner) : Gadget(par
 HintRing::SetHintRing::~SetHintRing() {
     TextureUVAnimManager::Instance()->Unregister("HintRing");
 
-    if (m_target.get() != 0) {
+    if (m_target) {
         Target::Release(m_target);
     }
 }
@@ -78,7 +78,7 @@ void HintRing::SetHintRing::UpdateBody(float dt) {
 
     m_flags.Reset(FLAG_TOUCHED);
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -95,7 +95,7 @@ void HintRing::SetHintRing::UpdateBody(float dt) {
         }
 
         if (!m_flags.Test(FLAG_ENABLED) && !m_flags.Test(FLAG_HIDDEN)) {
-            if (m_model.get() != 0) {
+            if (m_model) {
                 m_model->Hide();
             }
 
@@ -103,7 +103,7 @@ void HintRing::SetHintRing::UpdateBody(float dt) {
         }
 
         if (m_flags.Test(FLAG_ENABLED) && m_flags.Test(FLAG_HIDDEN)) {
-            if (m_model.get() != 0) {
+            if (m_model) {
                 m_model->Show();
             }
 
@@ -134,7 +134,7 @@ void HintRing::SetHintRing::ResetFromOwner(SetAdapter *owner) {
         CreateTarget();
     }
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->DrawDebug();
     }
 }
@@ -151,7 +151,7 @@ void HintRing::SetHintRing::ReadOwner(SetAdapter *owner) {
 }
 
 void HintRing::SetHintRing::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -162,7 +162,7 @@ void HintRing::SetHintRing::UpdateModelMatrix() {
         m_model->SetMatrix(&matrix);
     }
 
-    if (m_target.get() != 0) {
+    if (m_target) {
         m_target->SetPosition(m_charInfo->m_position);
     }
 }
@@ -207,7 +207,7 @@ void HintRing::SetHintRing::CreateTarget() {
         break;
     }
 
-    if (m_target.get() != 0) {
+    if (m_target) {
         m_target->SetRange(MetersToUnits(m_params.range));
     }
 }

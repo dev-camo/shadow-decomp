@@ -234,7 +234,7 @@ void Event::StartEvent() {
     case EVENT_TO_UNDER: {
         m_diablon->m_flags.Set(Diablon::FLAG_TO_UNDER);
         boost::shared_ptr<CharInfo> character = m_diablon->m_partner.lock();
-        if (character.get() != 0) {
+        if (character) {
             character->ReceiveCommand(new ToUnderCommand());
         }
         break;
@@ -294,7 +294,7 @@ void Event::StartCamera() {
     }
     m_motion = resources->GetCameraMotion(key, motion);
     m_cameraMode = SonicteamUSA::System::Camera::CreateCameraModeUser(0, 0);
-    if (m_cameraMode.get() != 0) {
+    if (m_cameraMode) {
         m_cameraMode->m_switchOnCallback =
             CameraSwitchCallback(boost::bind(&Event::OnSwitchOn, this, _1));
         m_cameraMode->m_updateCallback =

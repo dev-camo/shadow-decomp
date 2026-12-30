@@ -93,7 +93,7 @@ void SetRailSwitch::UpdateBody(float dt) {
         m_hitDelay = 0.0f;
     }
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -104,7 +104,7 @@ void SetRailSwitch::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
     }
 }
@@ -119,7 +119,7 @@ void SetRailSwitch::ReadOwner(SetAdapter *owner) {
 }
 
 void SetRailSwitch::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         m_charInfo->GetMatrix(&matrix);

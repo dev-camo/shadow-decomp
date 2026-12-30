@@ -60,10 +60,10 @@ SetDefenseWall::SetDefenseWall(Task *parent, SetAdapter *owner) : Gadget(parent,
 SetDefenseWall::~SetDefenseWall() {}
 
 void SetDefenseWall::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->Update(dt);
     }
 
@@ -122,7 +122,7 @@ void SetDefenseWall::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->m_colli->SetPosition(m_colliPosition);
         m_charCollision->m_colli->SetRotation(m_colliRotation);
         m_charCollision->m_colli->SetSize(m_params.width, m_params.height, m_params.depth, -2);
@@ -148,7 +148,7 @@ void SetDefenseWall::ReadOwner(SetAdapter *owner) {
 }
 
 void SetDefenseWall::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         m_charInfo->GetMatrix(&matrix);
@@ -202,7 +202,7 @@ void SetDefenseWall::StartCrashEffect() {
     boost::shared_ptr<GadgetBuilder::CrashInfoCtrl> crashInfo =
         GadgetBuilder::CreateCrashInfoCtrl(gadgetData, 0);
 
-    if (crashInfo.get() != 0) {
+    if (crashInfo) {
         const GadgetBuilder::ModelPartInfo *partInfo = crashInfo->GetCrashPart();
 
         if (partInfo != 0) {

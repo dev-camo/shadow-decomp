@@ -134,7 +134,7 @@ void LineHang::OnCommand(CharCommand *command) {
     case CharCommand::TYPE_ACCELERATE_INPUT:
         if (!m_charInfo.expired()) {
             boost::shared_ptr<CharInfo> target = m_charInfo.lock();
-            if (target.get() != 0) {
+            if (target) {
                 AccelerateInputCommand *accelCmd = static_cast<AccelerateInputCommand *>(command);
                 target->ReceiveCommand(new AccelerateInputCommand(accelCmd->m_input, 4));
             }
@@ -278,7 +278,7 @@ void LineHang::LeaveStream() {
 
 LineHang::Mode LineHang::GetHangMode(const boost::weak_ptr<Line> &line) {
     boost::shared_ptr<Line> seg = line.lock();
-    if (seg.get() != 0) {
+    if (seg) {
         Vector3 dir((seg->start - seg->end).Normalized());
         if (std::fabs(Dot(dir, m_player->m_worldUp)) > 0.5f /* cos(60 degrees) */) {
             return MODE_VERTICAL;
@@ -289,7 +289,7 @@ LineHang::Mode LineHang::GetHangMode(const boost::weak_ptr<Line> &line) {
 
 void LineHang::UpdateAnchor() {
     boost::shared_ptr<Line> seg = m_line.lock();
-    if (seg.get() != 0) {
+    if (seg) {
         Vector3 handPos(m_player->m_position + GetHangOffset());
         m_anchorPos = GetClosestPointOnSegment(seg.get(), &handPos);
         Vector3 lowerEnd;

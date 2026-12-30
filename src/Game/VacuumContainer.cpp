@@ -64,7 +64,7 @@ void Container::Update(float dt) {
     m_spin = NormalizeAnglePositive(m_spin);
 
     UpdateModelMatrix();
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 }
@@ -134,7 +134,7 @@ void Container::ApplyRotation(Matrix34 *matrix) {
 }
 
 void Container::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Vector3 position = GetPosition();
         /* The original fetches the rotation here as well and leaves it unused (0x8025462C);
          * ApplyRotation fetches it again. */

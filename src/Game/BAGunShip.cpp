@@ -84,7 +84,7 @@ BAGunShip::BAGunShip(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_model->ForAllParts(GadgetUtility::FindFrame, &search);
     m_muzzleFrame = search.frame;
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_particleCtrl = CreateGadgetParticleCtrl();
 
         WeakGadgetParticleCtrl weakParticleCtrl;
@@ -102,13 +102,13 @@ BAGunShip::~BAGunShip() {
 }
 
 void BAGunShip::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->Update(dt);
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 
@@ -162,7 +162,7 @@ void BAGunShip::UpdateBody(float dt) {
                 /* The original does not check m_particleCtrl for this call. */
                 m_particleCtrl->Show();
 
-                if (m_particleCtrl.get() != 0) {
+                if (m_particleCtrl) {
                     m_particleCtrl->PlayRef(-1);
                     m_particleCtrl->PlayRefExternal(-1);
                 }
@@ -185,7 +185,7 @@ void BAGunShip::UpdateBody(float dt) {
 
                     m_model->RequestMotion(0, MOTION_STAY);
 
-                    if (m_generatorManager.get() != 0) {
+                    if (m_generatorManager) {
                         m_generatorManager->Enable();
                     }
 
@@ -203,7 +203,7 @@ void BAGunShip::UpdateBody(float dt) {
             m_model->RequestMotion(0, MOTION_UP);
             m_state = STATE_ASCENDING;
 
-            if (m_generatorManager.get() != 0) {
+            if (m_generatorManager) {
                 m_generatorManager->Disable();
             }
         } else if (m_gunFlags.Test(FLAG_ATTACK)) {
@@ -213,7 +213,7 @@ void BAGunShip::UpdateBody(float dt) {
             } else if (m_shotTimer <= 1.0f) {
                 if (!m_gunFlags.Test(FLAG_CHARGE_EFFECT)) {
                     m_gunFlags.Set(FLAG_CHARGE_EFFECT);
-                    if (m_particleCtrl.get() != 0) {
+                    if (m_particleCtrl) {
                         m_particleCtrl->PlayRef(1);
                     }
                 }
@@ -229,7 +229,7 @@ void BAGunShip::UpdateBody(float dt) {
             } else if (m_shotTimer <= 1.0f) {
                 if (!m_gunFlags.Test(FLAG_CHARGE_EFFECT)) {
                     m_gunFlags.Set(FLAG_CHARGE_EFFECT);
-                    if (m_particleCtrl.get() != 0) {
+                    if (m_particleCtrl) {
                         m_particleCtrl->PlayRef(1);
                     }
                 }
@@ -256,7 +256,7 @@ void BAGunShip::UpdateBody(float dt) {
         Vector3 up(0.0f, 1.0f, 0.0f);
         SpawnScatteringWeapon(position, rotation, up, Weapon::Kind::BigBarrel, -1);
 
-        if (m_generatorManager.get() != 0) {
+        if (m_generatorManager) {
             m_generatorManager->Disable();
         }
 
@@ -271,7 +271,7 @@ void BAGunShip::UpdateBody(float dt) {
         break;
     }
 
-    if (m_generatorManager.get() != 0) {
+    if (m_generatorManager) {
         m_generatorManager->Update(dt);
     }
 
@@ -282,11 +282,11 @@ void BAGunShip::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
     }
 
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->m_colli->SetSize(m_params.radius, 0.0f, m_params.height, -2);
         m_charCollision->DrawDebug();
     }
@@ -317,7 +317,7 @@ void BAGunShip::ReadOwner(SetAdapter *owner) {
 }
 
 void BAGunShip::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -326,7 +326,7 @@ void BAGunShip::UpdateModelMatrix() {
         m_model->SetMatrix(&matrix);
     }
 
-    if (m_target.get() != 0) {
+    if (m_target) {
         m_target->SetPosition(m_charInfo->m_position);
     }
 }

@@ -104,7 +104,7 @@ void Bomb::Update(float dt) {
     m_spin = NormalizeAnglePositive(m_spin);
 
     UpdateModelMatrix();
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 }
@@ -172,7 +172,7 @@ void Bomb::ApplyRotation(Matrix34 *matrix) {
 }
 
 void Bomb::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Vector3 position = GetPosition();
         /* The original fetches the rotation here as well and leaves it unused (0x8033F388);
          * ApplyRotation fetches it again. */

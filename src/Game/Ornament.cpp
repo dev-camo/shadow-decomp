@@ -65,22 +65,22 @@ ArtWork::Ornament::~Ornament() {
 }
 
 void ArtWork::Ornament::UpdateBody(float dt) {
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
     switch (m_state) {
     case STATE_START: {
         m_state = STATE_ACTIVE;
-        if (m_model.get() != 0) {
+        if (m_model) {
             m_particleCtrl = CreateGadgetParticleCtrl();
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
             m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->PlayRefExternal(-1);
         }
         const char *modelName = m_crashInfo->GetModelName();
@@ -96,7 +96,7 @@ void ArtWork::Ornament::UpdateBody(float dt) {
         if (m_hasMotion) {
             boost::shared_ptr<_stMtnPlayWork> motion =
                 m_model->GetMotionPlayWork(m_crashInfo->GetModelName()).lock();
-            if (motion.get() != 0) {
+            if (motion) {
                 _stMtnPlayWork *control = motion.get();
                 unsigned short eventId;
                 void *payload;
@@ -122,7 +122,7 @@ void ArtWork::Ornament::ResetFromOwner(SetAdapter *owner) {
     int previousModel = m_params.model;
     ReadOwner(owner);
     UpdateModelMatrix();
-    if (m_model.get() != 0) {
+    if (m_model) {
         if (m_params.model != previousModel) {
             m_particleCtrl.reset();
             m_sound.Stop();
@@ -163,7 +163,7 @@ void ArtWork::Ornament::ReadOwner(SetAdapter *owner) {
 }
 
 void ArtWork::Ornament::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
         matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);

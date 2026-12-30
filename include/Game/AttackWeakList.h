@@ -97,7 +97,7 @@ inline void AttackWeakList::PushFront(
     AllocateNode(&node);
     node->m_prev = 0;
     node->m_value = attack;
-    if (attack.lock().get() != 0) {
+    if (attack.lock()) {
         node->m_ptr = attack.lock().get();
     } else {
         node->m_ptr = 0;

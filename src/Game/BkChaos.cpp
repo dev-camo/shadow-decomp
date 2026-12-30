@@ -314,7 +314,7 @@ void BkChibiChaos::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackPara
         param.m_result = ATTACK_RESULT_DAMAGED;
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
             param.m_attacker.lock();
-        if (attack.get() != 0) {
+        if (attack) {
             boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock();
             m_owner->m_killedChibiCount++;
             m_owner->OnChibiLost(attacker);
@@ -334,7 +334,7 @@ void BkChibiChaos::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_VACUUM: {
         VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
-        if (m_model.get() != 0) {
+        if (m_model) {
             CreateEnemyVacuumObject(&vacuum, m_model, &m_charInfo->m_position,
                                     &m_charInfo->m_rotation, true);
             boost::shared_ptr<CharInfo> attacker = vacuum.GetOwner().lock();

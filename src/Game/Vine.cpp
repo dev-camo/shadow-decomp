@@ -147,7 +147,7 @@ Vine::~Vine() {
 
 void Vine::UpdateBody(float dt) {
     for (int i = 0; i < MODEL_COUNT; i++) {
-        if (m_models[i].get() != 0) {
+        if (m_models[i]) {
             m_models[i]->Update(dt);
         }
     }
@@ -185,7 +185,7 @@ void Vine::UpdateBody(float dt) {
 void Vine::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
-    if (m_models[MODEL_VINE].get() != 0) {
+    if (m_models[MODEL_VINE]) {
         m_models[MODEL_VINE]->UpdateMotion();
         m_models[MODEL_VINE]->DrawDebug();
 
@@ -248,12 +248,12 @@ void Vine::UpdateModelMatrix() {
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
     for (int i = 0; i < MODEL_COUNT; i++) {
-        if (m_models[i].get() != 0) {
+        if (m_models[i]) {
             m_models[i]->SetMatrix(&matrix);
         }
     }
 
-    if (m_launchFrame != 0 && m_target.get() != 0) {
+    if (m_launchFrame != 0 && m_target) {
         RwMatrix *ltm = RwFrameGetLTM(m_launchFrame);
 
         m_target->SetPosition(Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z));
@@ -284,7 +284,7 @@ void Vine::OnDamage(AttackCallbackParam &param) {
 }
 
 void Vine::ShootFireBall() {
-    if (m_models[MODEL_VINE].get() != 0 && m_launchFrame != 0) {
+    if (m_models[MODEL_VINE] && m_launchFrame != 0) {
         FireBallParam param;
         RwMatrix *ltm = RwFrameGetLTM(m_launchFrame);
 
@@ -656,10 +656,10 @@ void FireBall::Update(float dt) {
     }
 
     UpdateClumpPosition();
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->Update(dt);
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 }
@@ -728,7 +728,7 @@ void FireBallBlast::Update(float dt) {
         if (m_timer >= 0.13f) {
             m_state = STATE_GROWING;
             m_timer = 0.0f;
-            if (m_charCollision.get() != 0) {
+            if (m_charCollision) {
                 boost::weak_ptr<CharaColliAttack> weakAttack =
                     CharaColliManagerSingleton::Instance()->CreateAttack(m_charCollision->m_colli);
 
@@ -755,7 +755,7 @@ void FireBallBlast::Update(float dt) {
         if (m_radius >= 15.0f) {
             m_radius = 15.0f;
         }
-        if (m_charCollision.get() != 0) {
+        if (m_charCollision) {
             m_charCollision->m_colli->SetSize(m_radius, 0.0f, 0.0f, -2);
         }
         break;
@@ -764,7 +764,7 @@ void FireBallBlast::Update(float dt) {
         break;
     }
 
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->Update(dt);
     }
 }

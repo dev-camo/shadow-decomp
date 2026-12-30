@@ -147,7 +147,7 @@ HeavyDog0510CtrlUnit_Bomb::~HeavyDog0510CtrlUnit_Bomb() {
  * the comparison to bool a second time after it has destroyed lock()'s temporary, which
  * returning the comparison itself does not do. */
 bool HeavyDog0510CtrlUnit_Bomb::Update(float arg) {
-    if (m_bomb.lock().get() == 0) {
+    if (!m_bomb.lock()) {
         return true;
     }
     return false;

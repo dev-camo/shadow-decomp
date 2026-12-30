@@ -129,13 +129,13 @@ ScatteringRing::ScatteringRing(Task *parent, const ScatteringRingState &param) :
 ScatteringRing::~ScatteringRing() {
     Target::Release(m_target);
 
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         CharaColliManagerSingleton::Instance()->Release(&m_colli);
     }
 }
 
 void ScatteringRing::Update(float dt) {
-    if (m_flags.Test(FLAG_COLLECTABLE) && m_colli.get() != 0) {
+    if (m_flags.Test(FLAG_COLLECTABLE) && m_colli != 0) {
         CollisionResultList *hits = m_colli->GetHits();
 
         if (hits != 0 && hits->Size() > 0) {
@@ -198,11 +198,11 @@ void ScatteringRing::Update(float dt) {
 
     m_param.rotation.y += DegreesToRadians(g_ringTurnPerFrame);
 
-    if (m_colli.get() != 0) {
+    if (m_colli) {
         m_colli->SetPosition(m_param.position);
     }
 
-    if (m_target.get() != 0) {
+    if (m_target) {
         m_target->SetPosition(m_param.position);
     }
 }

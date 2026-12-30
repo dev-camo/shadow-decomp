@@ -173,14 +173,14 @@ Controller::~Controller() {
         m_pathControl = 0;
     }
 
-    if (m_object.get() != 0) {
+    if (m_object) {
         m_object->Finalize();
         m_object.reset();
     }
 }
 
 void Controller::Resume() {
-    if (m_object.get() != 0) {
+    if (m_object) {
         m_object->Resume();
     }
 }
@@ -217,7 +217,7 @@ void Controller::Update(float dt) {
         }
         break;
     case STATE_MOVING: {
-        if (m_object.get() == 0) {
+        if (!m_object) {
             break;
         }
 
@@ -248,35 +248,35 @@ void Controller::Update(float dt) {
         break;
     }
     case STATE_FINISHED:
-        if (m_object.get() != 0) {
+        if (m_object) {
             m_object->Update(dt);
         }
         {
             boost::shared_ptr<Mission::Mission> mission =
                 MissionManager::Instance()->GetMission(Mission::Type::Hero).lock();
 
-            if (mission.get() != 0) {
+            if (mission) {
                 mission->AddCount(1, Mission::Counter::Success);
             }
             m_state = STATE_DONE;
         }
         break;
     case STATE_ROUTES_ENDED:
-        if (m_object.get() != 0) {
+        if (m_object) {
             m_object->Update(dt);
         }
         {
             boost::shared_ptr<Mission::Mission> mission =
                 MissionManager::Instance()->GetMission(Mission::Type::Hero).lock();
 
-            if (mission.get() != 0) {
+            if (mission) {
                 mission->Fail();
             }
             m_state = STATE_DONE;
         }
         break;
     case STATE_DONE:
-        if (m_object.get() != 0) {
+        if (m_object) {
             m_object->Update(dt);
         }
         break;
@@ -348,12 +348,12 @@ void Controller::OnCommand(CharCommand &command) {
         break;
     }
     case GadgetCommand::GadgetCommand::TYPE_ATTACK_START:
-        if (m_object.get() != 0) {
+        if (m_object) {
             m_object->OnCommand(command);
         }
         break;
     case GadgetCommand::GadgetCommand::TYPE_ATTACK_END:
-        if (m_object.get() != 0) {
+        if (m_object) {
             m_object->OnCommand(command);
         }
         break;

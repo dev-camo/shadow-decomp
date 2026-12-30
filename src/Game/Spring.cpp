@@ -56,7 +56,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     boost::shared_ptr<GadgetCharInfo> springInfo = context->m_charInfo.lock();
 
-    if (springInfo.get() == 0) {
+    if (!springInfo) {
         return;
     }
 
@@ -157,11 +157,11 @@ Spring::~Spring() {
 }
 
 void Spring::UpdateBody(float dt) {
-    if (m_watcher.get() != 0) {
+    if (m_watcher) {
         m_watcher->Update(dt);
     }
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -172,7 +172,7 @@ void Spring::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
         m_model->DrawDebug();
 
@@ -201,7 +201,7 @@ void Spring::ReadOwner(SetAdapter *owner) {
 }
 
 void Spring::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -214,7 +214,7 @@ void Spring::UpdateModelMatrix() {
 
         m_position = matrix * top;
 
-        if (m_target.get() != 0) {
+        if (m_target) {
             m_target->SetPosition(m_position);
         }
     }
@@ -230,7 +230,7 @@ void Spring::OnCollision(ColliDetectArgs &args) {
         context.m_position = &m_position;
         ForEachPlayerOrNpcHit(args, LaunchChar, &context);
 
-        if (context.m_hit && m_model.get() != 0) {
+        if (context.m_hit && m_model) {
             m_model->RequestMotion(0);
         }
     }

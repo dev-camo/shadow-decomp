@@ -63,10 +63,10 @@ Elevator::~Elevator() {}
 void Elevator::UpdateBody(float dt) {
     m_hitFlags.Reset(FLAG_TOUCHED);
 
-    if (m_model.get() != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
-    if (m_particleCtrl.get() != 0) {
+    if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
 
@@ -78,14 +78,14 @@ void Elevator::UpdateBody(float dt) {
             m_state = STATE_AT_START;
         }
 
-        if (m_particleCtrl.get() == 0 && m_model.get() != 0) {
+        if (!m_particleCtrl && m_model) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
             m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
-        if (m_particleCtrl.get() != 0) {
+        if (m_particleCtrl) {
             m_particleCtrl->PlayRefExternal(-1);
         }
         break;
@@ -179,7 +179,7 @@ void Elevator::ResetFromOwner(SetAdapter *owner) {
 
     ReadOwner(owner);
     UpdateModelMatrix();
-    if (m_model.get() == 0) {
+    if (!m_model) {
         return;
     }
 
@@ -216,7 +216,7 @@ void Elevator::ReadOwner(SetAdapter *owner) {
 }
 
 void Elevator::UpdateModelMatrix() {
-    if (m_model.get() != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;

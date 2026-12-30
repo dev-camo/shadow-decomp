@@ -53,8 +53,7 @@ static bool IsSweepTarget(const CollisionFilterRecord *record) {
     /* Read before the tests, as in the original (USA (GUPE8P) 0x8027DCD0). */
     u32 flags = param->m_flags;
 
-    if (param->m_ignored.get() != 0 && record->target != 0 &&
-        param->m_ignored.get() == record->target) {
+    if (param->m_ignored && record->target != 0 && param->m_ignored.get() == record->target) {
         return false;
     }
     if (record->flags != 0) {
@@ -156,7 +155,7 @@ ThrowObjectImpl::ThrowObjectImpl() {
 }
 
 ThrowObjectImpl::~ThrowObjectImpl() {
-    if (m_attack.get() != 0) {
+    if (m_attack) {
         m_attack.reset();
     }
 }
@@ -203,7 +202,7 @@ void ThrowObjectImpl::OnHitBefore(AttackCallbackParam &param) {
 }
 
 void ThrowObjectImpl::OnHitAfter(AttackCallbackParam &param) {
-    if (m_attack.get() != 0) {
+    if (m_attack) {
         m_attack->AddHit(param.m_defender);
     }
 }

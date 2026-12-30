@@ -60,7 +60,7 @@ void DarkSpinEntrance::UpdateColli() {
 }
 
 void DarkSpinEntrance::DrawDebug() {
-    if (m_charCollision.get() != 0) {
+    if (m_charCollision) {
         m_charCollision->DrawDebug();
 
         Matrix34 matrix(Matrix34::Translation(m_charInfo->m_position));

@@ -141,7 +141,7 @@ void Phase::Impl::QueueTransitionEvents() {
 }
 
 bool Phase::Impl::UpdatePreEvents() {
-    if (m_stage.get() == 0) {
+    if (!m_stage) {
         EventMovieEntry entry;
         if (EventMovieManager::Instance()->GetNext(&entry, EVENT_MOVIE_PRE_STAGE, false) &&
             entry.movie.stageNumber != m_nextStageNumber) {
@@ -173,7 +173,7 @@ bool Phase::Impl::UpdatePreEvents() {
 }
 
 bool Phase::Impl::UpdateRouteDisplay() {
-    if (m_stage.get() == 0) {
+    if (!m_stage) {
         Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
         m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(m_nextStageNumber, false));
         m_state = STATE_PLAYING;
@@ -260,7 +260,7 @@ bool Phase::Impl::AdvanceStage(StageBase::EndMode::Id endMode) {
 }
 
 bool Phase::Impl::UpdatePostEvents() {
-    if (m_stage.get() == 0) {
+    if (!m_stage) {
         if (m_skipNextFlag) {
             EventMovieManager::Instance()->SetAllKinds(EVENT_MOVIE_POST_STAGE);
         }
