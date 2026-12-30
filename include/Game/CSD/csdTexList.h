@@ -1,5 +1,5 @@
-#ifndef GAME_CSD_CTEXLIST_H
-#define GAME_CSD_CTEXLIST_H
+#ifndef GAME_CSD_CSDTEXLIST_H
+#define GAME_CSD_CSDTEXLIST_H
 
 #include <cstdint>
 #include <dolphin/types.h>

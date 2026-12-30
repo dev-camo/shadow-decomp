@@ -2,7 +2,7 @@
 #define GAME_CSD_CSDACCESS_H
 
 #include <dolphin/types.h>
-#include "Game/CSD/MotionPalette.h"
+#include "Game/CSD/csdMotionPalette.h"
 #include "layout_check.h"
 
 /* The lookups csdAccess.cpp performs in a project's file data: scenes and the folders that group

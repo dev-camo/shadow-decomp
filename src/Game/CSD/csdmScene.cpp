@@ -14,9 +14,9 @@
  * of its .rodata constants separately. */
 #include <cmath>
 #include <new>
-#include "Game/CSD/Animation.h"
-#include "Game/CSD/CPlatform.h"
-#include "Game/CSD/Draw.h"
+#include "Game/CSD/csdAnimation.h"
+#include "Game/CSD/csdPlatform.h"
+#include "Game/CSD/csdDraw.h"
 #include "Game/CSD/csdmNode.h"
 #include "Game/CSD/csdmScene.h"
 #include "Game/CSD/Screen.h"

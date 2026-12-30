@@ -3,7 +3,7 @@
  * reverse address order (deferred inlining emits the last definition first). The allocations pass
  * the original's line numbers (see csdBase.h). */
 #include "Game/CSD/csdAccess.h"
-#include "Game/CSD/Matrix.h"
+#include "Game/CSD/csdMatrix.h"
 #include "Game/CSD/csdBase.h"
 /* Matching workaround: nothing here uses <cmath>, which the original probably included through one
  * of its own headers. GC/2.7 shares one base address for a section's data only when the section's

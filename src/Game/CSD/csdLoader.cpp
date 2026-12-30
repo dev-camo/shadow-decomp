@@ -3,8 +3,8 @@
  * (deferred inlining emits the last definition first). The allocations pass the original's line
  * numbers (see csdBase.h). */
 #include "Game/CSD/csdLoader.h"
-#include "Game/CSD/ByteOrder.h"
-#include "Game/CSD/CPlatform.h"
+#include "Game/CSD/csdByteOrder.h"
+#include "Game/CSD/csdPlatform.h"
 #include "Game/CSD/csdBase.h"
 #include "Game/CSD/csdChunkTags.h"
 #include "layout_check.h"

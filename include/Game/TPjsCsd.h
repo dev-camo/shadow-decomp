@@ -1,7 +1,7 @@
 #ifndef GAME_TPJSCSD_H
 #define GAME_TPJSCSD_H
 
-#include "Game/CSD/CTexList.h"
+#include "Game/CSD/csdTexList.h"
 #include "Game/CSD/csdRCObject.h"
 #include <cstring>
 #include <dolphin/types.h>

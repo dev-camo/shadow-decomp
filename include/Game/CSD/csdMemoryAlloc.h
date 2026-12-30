@@ -1,5 +1,5 @@
-#ifndef GAME_CSD_CMEMORYALLOC_H
-#define GAME_CSD_CMEMORYALLOC_H
+#ifndef GAME_CSD_CSDMEMORYALLOC_H
+#define GAME_CSD_CSDMEMORYALLOC_H
 
 #include <cstddef>
 #include "layout_check.h"

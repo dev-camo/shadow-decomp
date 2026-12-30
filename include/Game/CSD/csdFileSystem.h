@@ -1,5 +1,5 @@
-#ifndef GAME_CSD_CFILESYSTEM_H
-#define GAME_CSD_CFILESYSTEM_H
+#ifndef GAME_CSD_CSDFILESYSTEM_H
+#define GAME_CSD_CSDFILESYSTEM_H
 
 #include <cstddef>
 #include <dolphin/types.h>

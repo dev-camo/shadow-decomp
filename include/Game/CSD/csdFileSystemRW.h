@@ -1,7 +1,7 @@
-#ifndef GAME_CSD_CFILESYSTEMRW_H
-#define GAME_CSD_CFILESYSTEMRW_H
+#ifndef GAME_CSD_CSDFILESYSTEMRW_H
+#define GAME_CSD_CSDFILESYSTEMRW_H
 
-#include "Game/CSD/CFileSystem.h"
+#include "Game/CSD/csdFileSystem.h"
 
 namespace Chao {
 namespace CSD {

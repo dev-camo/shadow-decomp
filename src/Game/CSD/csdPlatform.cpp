@@ -1,10 +1,10 @@
 /* The Chao::CSD platform hooks: the current CPlatform, its Begin/End nesting, the message functions
- * built on its Print, and the tags of the platform's project files. The original file name is
- * unknown. Definitions are in reverse address order (deferred inlining emits the last definition
+ * built on its Print, and the tags of the platform's project files. The file name is inferred from
+ * the class. Definitions are in reverse address order (deferred inlining emits the last definition
  * first). */
 #include "Game/CSD/csdBase.h"
 #include "Game/CSD/csdChunkTags.h"
-#include "Game/CSD/CPlatform.h"
+#include "Game/CSD/csdPlatform.h"
 #include <cstdarg>
 #include <cstdio>
 

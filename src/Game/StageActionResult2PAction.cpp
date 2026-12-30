@@ -1,7 +1,7 @@
 /* StageAction::Result2PAction (file name inferred from the namespace/class name). Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/StageActionResult2PAction.h"
-#include "Game/CSD/CTexList.h"
+#include "Game/CSD/csdTexList.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
 #include "Game/PlayerUtility.h"

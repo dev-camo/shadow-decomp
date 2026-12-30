@@ -1,7 +1,7 @@
-#ifndef GAME_CSD_CPLATFORMRW_H
-#define GAME_CSD_CPLATFORMRW_H
+#ifndef GAME_CSD_CSDPLATFORMRW_H
+#define GAME_CSD_CSDPLATFORMRW_H
 
-#include "Game/CSD/CPlatform.h"
+#include "Game/CSD/csdPlatform.h"
 #include "rw/rwcore.h"
 
 namespace Chao {

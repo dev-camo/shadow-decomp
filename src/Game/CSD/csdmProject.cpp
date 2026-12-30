@@ -10,8 +10,8 @@
  * (GUPE8P). */
 #include <cstring>
 #include "Game/CSD/csdmProject.h"
-#include "Game/CSD/CFileSystem.h"
-#include "Game/CSD/CPlatform.h"
+#include "Game/CSD/csdFileSystem.h"
+#include "Game/CSD/csdPlatform.h"
 #include "Game/CSD/RenderState.h"
 
 namespace Chao {

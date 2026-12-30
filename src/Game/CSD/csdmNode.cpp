@@ -4,7 +4,7 @@
  * number (see csdBase.h). */
 #include <new>
 #include "Game/CSD/csdmNode.h"
-#include "Game/CSD/Animation.h"
+#include "Game/CSD/csdAnimation.h"
 #include "Game/CSD/Screen.h"
 #include "Game/CSD/csdAccess.h"
 
@@ -93,7 +93,7 @@ void CNode::SetRotation(f32 rotation) {
     m_pattern->SetRotation(rotation);
 }
 
-/* A pattern index without blending: the packed value (Animation.h) has the index as both its
+/* A pattern index without blending: the packed value (csdAnimation.h) has the index as both its
  * first and its second pattern. */
 void CNode::SetPattern(int pattern) {
     SetPattern(pattern, pattern, 0.0f);

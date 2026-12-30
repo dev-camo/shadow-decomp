@@ -1,6 +1,6 @@
 /* The Chao::CSD allocator hooks: the current CMemoryAlloc and the library's buffer allocation
- * through it. The original file name is unknown. Definitions are in reverse address order (the
- * library is compiled with deferred inlining, which emits the last definition first). */
+ * through it. The file name is inferred from the class. Definitions are in reverse address order
+ * (deferred inlining emits the last definition first). */
 #include "Game/CSD/csdBase.h"
 
 namespace Chao {

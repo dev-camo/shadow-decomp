@@ -1,9 +1,9 @@
-/* Brings the entries of a motion palette to a frame of a scene's animation (Animation.h). The
- * original file name is unknown; function, variable and helper names are inferred. Definitions are
- * in reverse address order (deferred inlining emits the last definition first). */
-#include "Game/CSD/Animation.h"
-#include "Game/CSD/Draw.h"
-#include "Game/CSD/Matrix.h"
+/* Brings the entries of a motion palette to a frame of a scene's animation (csdAnimation.h). File,
+ * function, variable and helper names are inferred. Definitions are in reverse address order
+ * (deferred inlining emits the last definition first). */
+#include "Game/CSD/csdAnimation.h"
+#include "Game/CSD/csdDraw.h"
+#include "Game/CSD/csdMatrix.h"
 #include "Game/CSD/Screen.h"
 #include "Game/CSD/csdAccess.h"
 #include "Game/CSD/csdBase.h"

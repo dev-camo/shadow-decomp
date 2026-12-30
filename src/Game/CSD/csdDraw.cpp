@@ -1,9 +1,8 @@
-/* Draws a scene through the render state (Draw.h). The original file name is unknown; function and
- * helper names are inferred. Definitions are in reverse address order (deferred inlining emits the
- * last definition first). */
-#include "Game/CSD/Draw.h"
-#include "Game/CSD/CPlatform.h"
-#include "Game/CSD/Matrix.h"
+/* Draws a scene through the render state (csdDraw.h). File, function and helper names are inferred.
+ * Definitions are in reverse address order (deferred inlining emits the last definition first). */
+#include "Game/CSD/csdDraw.h"
+#include "Game/CSD/csdPlatform.h"
+#include "Game/CSD/csdMatrix.h"
 #include "Game/CSD/RenderState.h"
 
 namespace Chao {

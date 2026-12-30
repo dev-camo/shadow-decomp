@@ -1,11 +1,11 @@
-#ifndef GAME_CSD_DRAW_H
-#define GAME_CSD_DRAW_H
+#ifndef GAME_CSD_CSDDRAW_H
+#define GAME_CSD_CSDDRAW_H
 
-#include "Game/CSD/CTexList.h"
-#include "Game/CSD/Matrix.h"
-#include "Game/CSD/MotionPalette.h"
+#include "Game/CSD/csdTexList.h"
+#include "Game/CSD/csdMatrix.h"
+#include "Game/CSD/csdMotionPalette.h"
 
-/* The functions of fn_8035E564.cpp, which draws a scene. Names are inferred from that code. */
+/* The functions of csdDraw.cpp, which draws a scene. Names are inferred from that code. */
 namespace Chao {
 namespace CSD {
 

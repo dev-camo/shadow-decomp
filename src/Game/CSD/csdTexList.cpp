@@ -2,8 +2,8 @@
  * and the registry of texture-list types. Function names are inferred. Definitions are in reverse
  * address order (deferred inlining emits the last definition first). The allocation passes the
  * original's line number (see csdBase.h). */
-#include "Game/CSD/CTexList.h"
-#include "Game/CSD/CFileSystem.h"
+#include "Game/CSD/csdTexList.h"
+#include "Game/CSD/csdFileSystem.h"
 #include <cstring>
 #include <map>
 

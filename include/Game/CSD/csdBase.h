@@ -2,21 +2,27 @@
  * base class of the library's heap objects. Other Chao::CSD base services are assumed declared
  * here.
  *
+ * The allocation calls name eleven source files and three headers of the library, and assertions of
+ * the PS2 release (SLUS-21261) name csdPlatformRW.cpp. The other files are named in the same way
+ * after the class or the functions they hold. Most of the files are linked in alphabetical order,
+ * so a name also has to fit its place. Three files keep their address because no clear name does:
+ * fn_8035BA0C.cpp, fn_8035EB70.cpp (RenderState.h) and fn_80361A24.cpp (Screen.h).
+ *
  * Matching workaround: the library's allocations write out the line that the original passed as
  * __LINE__. The numbers come from the game's code (the 40 below from USA (GUPE8P) 0x8003E790, for
- * example). The allocations stand on other lines here than in the original files, so __LINE__
- * would give other numbers. Revisit if the original's layout is recovered. */
+ * example). The allocations stand on other lines here than in the original files, so __LINE__ would
+ * give other numbers. Revisit if the original's layout is recovered. */
 #ifndef GAME_CSD_CSDBASE_H
 #define GAME_CSD_CSDBASE_H
 
 #include <cstddef>
-#include "Game/CSD/CMemoryAlloc.h"
+#include "Game/CSD/csdMemoryAlloc.h"
 #include "layout_check.h"
 
 namespace Chao {
 namespace CSD {
 
-/* Drawing and message output for the target system (see CPlatform.h). */
+/* Drawing and message output for the target system (see csdPlatform.h). */
 class CPlatform;
 
 /* The current allocator. SetMemoryAlloc ignores null, returns the previous one (names inferred). */
@@ -31,9 +37,9 @@ void Free(void *ptr);
 CPlatform *GetPlatform();
 void SetPlatform(CPlatform *platform);
 
-/* Set up and tear down the matrix stack and the registry of texture-list types (names
- * inferred). TermLibraryRW (USA (GUPE8P) 0x80361CF8) forwards to TermLibrary; TCsdSystem's
- * destructor calls it, and its constructor calls InitLibraryRW (CTexListRW.h). */
+/* Set up and tear down the matrix stack and the registry of texture-list types (names inferred).
+ * TermLibraryRW (USA (GUPE8P) 0x80361CF8) forwards to TermLibrary; TCsdSystem's destructor calls
+ * it, and its constructor calls InitLibraryRW (csdTexListRW.h). */
 void InitLibrary();
 void TermLibrary();
 void TermLibraryRW();

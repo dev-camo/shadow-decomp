@@ -1,5 +1,5 @@
-#ifndef GAME_CSD_MATRIX_H
-#define GAME_CSD_MATRIX_H
+#ifndef GAME_CSD_CSDMATRIX_H
+#define GAME_CSD_CSDMATRIX_H
 
 #include <dolphin/types.h>
 #include "layout_check.h"
