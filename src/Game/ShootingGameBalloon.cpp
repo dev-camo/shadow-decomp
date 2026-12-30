@@ -93,16 +93,16 @@ void Balloon::Update(float dt) {
         int id = m_param.m_id;
 
         switch (m_param.m_kind) {
-        case Kind::B:
+        case Kind::Normal:
             ManagerTask::s_table->AddCount(id, 1);
             break;
-        case Kind::E:
+        case Kind::Egg:
             ManagerTask::s_table->AddCount(id, -2);
             break;
-        case Kind::N:
+        case Kind::Bonus:
             ManagerTask::s_table->AddCount(id, 2);
             break;
-        case Kind::G:
+        case Kind::Ghost:
             break;
         }
 
@@ -117,10 +117,10 @@ void Balloon::Update(float dt) {
         Vector3 up(0.0f, 1.0f, 0.0f);
         PlayStageEffect(&position, &up, s_effects[m_param.m_kind]);
 
-        if (m_param.m_kind == Kind::B || m_param.m_kind == Kind::N) {
+        if (m_param.m_kind == Kind::Normal || m_param.m_kind == Kind::Bonus) {
             AudioManager::Instance()->Play(SE_Z4051_BRKBALLOON, &m_charInfo->m_position, 0,
                                            SE_OPTION_POSITION);
-        } else if (m_param.m_kind == Kind::E) {
+        } else if (m_param.m_kind == Kind::Egg) {
             AudioManager::Instance()->Play(SE_Z4051_BRKBALLOON, &m_charInfo->m_position, 0,
                                            SE_OPTION_POSITION);
             AudioManager::Instance()->Play(SE_SY05_CANT, &m_charInfo->m_position, 0,
@@ -258,22 +258,22 @@ void BalloonGenerator::Generate(int count) {
     boost::shared_ptr<RandomSampling<float> > angles =
         boost::shared_ptr<RandomSampling<float> >(new RandomSampling<float>(count));
 
-    int countB = m_params.rate >> 24;
-    int countN = (m_params.rate >> 16) & 0xFF;
-    int countE = (m_params.rate >> 8) & 0xFF;
-    int countG = m_params.rate & 0xFF;
+    int countNormal = m_params.rate >> 24;
+    int countBonus = (m_params.rate >> 16) & 0xFF;
+    int countEgg = (m_params.rate >> 8) & 0xFF;
+    int countGhost = m_params.rate & 0xFF;
 
-    for (int i = 0; i < countB; i++) {
-        kinds->Add(Kind::B);
+    for (int i = 0; i < countNormal; i++) {
+        kinds->Add(Kind::Normal);
     }
-    for (int i = 0; i < countN; i++) {
-        kinds->Add(Kind::N);
+    for (int i = 0; i < countBonus; i++) {
+        kinds->Add(Kind::Bonus);
     }
-    for (int i = 0; i < countE; i++) {
-        kinds->Add(Kind::E);
+    for (int i = 0; i < countEgg; i++) {
+        kinds->Add(Kind::Egg);
     }
-    for (int i = 0; i < countG; i++) {
-        kinds->Add(Kind::G);
+    for (int i = 0; i < countGhost; i++) {
+        kinds->Add(Kind::Ghost);
     }
 
     int angleCount = count + 6;
