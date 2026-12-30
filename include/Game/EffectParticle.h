@@ -37,10 +37,11 @@ class EffectParticleExecUnit {
     /* 0x10 */ Vector3 m_rotation;
     /* 0x1C */ Vector3 m_velocity;
     /* 0x28 */ Vector3 m_scale;
-    /* 0x34 */ Vector2 m_uvLower;
-    /* 0x3C */ float field_0x3C;
-    /* 0x40 */ Vector2 m_uvUpper;
-    /* 0x48 */ float field_0x48;
+    /* Vector3 (z unused): the North American Xbox constructor (0x390690) calls
+     * Vector3::Vector3(float, float, float) (0x1DBE0) on +0x34 with (0, 0, 0) and on +0x40 with
+     * (1, 1, 1). */
+    /* 0x34 */ Vector3 m_uvLower;
+    /* 0x40 */ Vector3 m_uvUpper;
     /* 0x4C */ unsigned int m_flags;
     /* 0x50 */ float m_elapsed;
     /* Color/alpha executors update signed channels with 22 fractional bits; renderers

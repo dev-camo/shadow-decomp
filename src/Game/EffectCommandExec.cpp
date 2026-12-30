@@ -174,7 +174,7 @@ bool EffCmdVector3Exec::Update(float deltaTime) {
 }
 
 EffCmdPtnAnimExec::EffCmdPtnAnimExec(const EffectCommandData *command, unsigned int *flags,
-                                     Vector2 *lower, Vector2 *upper)
+                                     Vector3 *lower, Vector3 *upper)
     : EffectCommandExec(command), m_flags(flags), m_lower(lower), m_upper(upper), m_current(0),
       m_elapsed(0.0f) {
     const EffectPtnAnimData *data = static_cast<const EffectPtnAnimData *>(m_command);
