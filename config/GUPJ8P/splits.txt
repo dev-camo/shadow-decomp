@@ -8755,7 +8755,7 @@ Game/IntegrateMotion.cpp:
 	.text       start:0x80410A28 end:0x80410C70
 	.rodata     start:0x8051ABE0 end:0x8051ABF8
 
-Game/fn_80410630.c:
+Game/Bone.cpp:
 	extab       start:0x80005BEC end:0x80005C4C
 	extabindex  start:0x80007B98 end:0x80007C28
 	.text       start:0x80410C70 end:0x8041172C

@@ -2,7 +2,7 @@
  * (deferred inlining emits functions last-defined first). */
 #include "Game/MotionSystem.h"
 
-#include "Game/fn_80410630_pack.h"
+#include "Game/Bone.h"
 #include "Game/fn_804110EC_allocator_hooks.h"
 #include "Game/fn_8041116C_matrix_stack.h"
 #include "Game/fn_8042_name_registry.h"

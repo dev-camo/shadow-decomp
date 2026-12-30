@@ -8,7 +8,7 @@
 #include <dolphin/ar.h>
 
 #include "Game/fn_804110EC_allocator_hooks.h"
-#include "Game/fn_80410630_pack.h"
+#include "Game/Bone.h"
 #include "Game/fn_80411714_resource_groups.h"
 #include "Game/Geometry.h"
 #include "Game/MotionRange.h"

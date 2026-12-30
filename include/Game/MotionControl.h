@@ -2,7 +2,7 @@
 #define GAME_MOTIONCONTROL_H
 
 #include "Game/Geometry.h"
-#include "Game/fn_80410630_pack.h"
+#include "Game/Bone.h"
 #include "Game/fn_8041116C_matrix_stack.h"
 #include "Game/fn_80413B30_motion_keys.h"
 #include "Game/MotionRange.h"

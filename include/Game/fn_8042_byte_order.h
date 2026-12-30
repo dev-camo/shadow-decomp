@@ -5,7 +5,7 @@
 
 /* Matching workaround: a macro instead of an inline function, because an inline function would keep
  * the inline functions that use it, such as FixBoneHeader, from being inlined, which changes
- * fn_80410630.o and fn_80411714.o. Revisit if the original's form of the test, or another inline
+ * Bone.o and fn_80411714.o. Revisit if the original's form of the test, or another inline
  * setting for these units, is found.
  *
  * Whether the byte-order flag that a file stores differs from the setting that MotionGetByteOrder
