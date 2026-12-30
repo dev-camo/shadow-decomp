@@ -88,7 +88,7 @@ void MotionBlendMatrix(Matrix34 *result, Matrix34 *a, Matrix34 *b, float t) {
  * curves through a pointer of their own: the original computes the address of the first curve once,
  * on the PS2 as well. */
 void MotionEvalTranslationTrack(void *data) {
-    MotionTranslationTrack *track = (MotionTranslationTrack *)data;
+    MotionTranslationTrack *track = static_cast<MotionTranslationTrack *>(data);
     MotionKeyCursor *curves = track->curves;
 
     if (curves[0].position != 0) {
@@ -108,7 +108,7 @@ void MotionEvalTranslationTrack(void *data) {
 }
 
 void MotionEvalRotationTrack(void *data) {
-    MotionRotationTrack *track = (MotionRotationTrack *)data;
+    MotionRotationTrack *track = static_cast<MotionRotationTrack *>(data);
     MotionKeyCursor *curves = track->curves;
 
     if (curves[0].position != 0) {
@@ -125,7 +125,7 @@ void MotionEvalRotationTrack(void *data) {
 void MotionEvalEmptyTrack(void *data) {}
 
 void MotionEvalScaleTrack(void *data) {
-    MotionScaleTrack *track = (MotionScaleTrack *)data;
+    MotionScaleTrack *track = static_cast<MotionScaleTrack *>(data);
     MotionKeyCursor *curves = track->curves;
 
     if (curves[0].position != 0) {
@@ -142,7 +142,7 @@ void MotionEvalScaleTrack(void *data) {
 /* Stores the reciprocals of the values: the first step of a node takes the scale of its parent back
  * with them. */
 void MotionEvalInverseScaleTrack(void *data) {
-    MotionScaleTrack *track = (MotionScaleTrack *)data;
+    MotionScaleTrack *track = static_cast<MotionScaleTrack *>(data);
     MotionKeyCursor *curves = track->curves;
 
     if (curves[0].position != 0) {
@@ -176,7 +176,7 @@ void MotionMirrorTranslationTrack(void *data) {
  * MotionMirrorTranslationTrack does, and when the mirror node has a translation track, too, negates
  * the mirror's vector as its own mirrorFlags say and exchanges the two. */
 void MotionSwapMirrorTranslationTrack(void *data) {
-    MotionTranslationTrack *track = (MotionTranslationTrack *)data;
+    MotionTranslationTrack *track = static_cast<MotionTranslationTrack *>(data);
 
     BoneNode *definition = track->definition;
     BoneNode *mirrorDefinition = track->mirrorDefinition;
@@ -192,7 +192,8 @@ void MotionSwapMirrorTranslationTrack(void *data) {
         track->value.z = -track->value.z;
     }
     if (mirrorDefinition->curveFlags & BONE_CURVES_TRANSLATION) {
-        MotionTranslationTrack *mirrorTrack = (MotionTranslationTrack *)(mirrorTrackNode + 1);
+        MotionTranslationTrack *mirrorTrack =
+            reinterpret_cast<MotionTranslationTrack *>(mirrorTrackNode + 1);
         Vector3 saved;
 
         if (mirrorDefinition->mirrorFlags & BONE_MIRROR_TRANSLATION_X) {
@@ -212,7 +213,7 @@ void MotionSwapMirrorTranslationTrack(void *data) {
 
 /* Reverses the angles that the node's mirrorFlags name, measured from the node's own rotation. */
 void MotionMirrorRotationTrack(void *data) {
-    MotionRotationTrack *track = (MotionRotationTrack *)data;
+    MotionRotationTrack *track = static_cast<MotionRotationTrack *>(data);
     BoneNode *definition = track->definition;
 
     if (definition->mirrorFlags & BONE_MIRROR_ROTATION_X) {
@@ -231,14 +232,15 @@ void MotionMirrorRotationTrack(void *data) {
  * reversed as that node's mirrorFlags say; otherwise reverses the angles as
  * MotionMirrorRotationTrack does. */
 void MotionSwapMirrorRotationTrack(void *data) {
-    MotionRotationTrack *track = (MotionRotationTrack *)data;
+    MotionRotationTrack *track = static_cast<MotionRotationTrack *>(data);
 
     BoneNode *definition = track->definition;
     BoneNode *mirrorDefinition = track->mirrorDefinition;
     MotionTrackNode *mirrorTrackNode = track->mirrorTrackNode;
 
     if (mirrorDefinition->curveFlags & BONE_CURVES_ROTATION) {
-        MotionRotationTrack *mirrorTrack = (MotionRotationTrack *)(mirrorTrackNode + 1);
+        MotionRotationTrack *mirrorTrack =
+            reinterpret_cast<MotionRotationTrack *>(mirrorTrackNode + 1);
         Vector3 saved;
 
         if (definition->mirrorFlags & BONE_MIRROR_ROTATION_X) {
@@ -302,7 +304,7 @@ void MotionSwapMirrorRotationTrack(void *data) {
 void MotionMirrorEmptyTrack(void *data) {}
 
 void MotionStepSingleStaticTranslate(void *data) {
-    MotionStaticStepData *step = (MotionStaticStepData *)data;
+    MotionStaticStepData *step = static_cast<MotionStaticStepData *>(data);
 
     g_motionMatrixStack->GetTop()->Translate(*step->value);
 }
@@ -311,7 +313,7 @@ void MotionStepSingleStaticTranslate(void *data) {
  * truncated to whole angle units of which only the low 16 bits are used; an angle that truncates
  * to zero is skipped. */
 void MotionStepSingleStaticRotate(void *data) {
-    MotionStaticStepData *step = (MotionStaticStepData *)data;
+    MotionStaticStepData *step = static_cast<MotionStaticStepData *>(data);
     const Vector3 *rotation = step->value;
     MotionAngles units;
     units.x = MOTION_RADIANS_TO_UNITS(rotation->x);
@@ -333,7 +335,7 @@ void MotionStepEmpty(void *data) {}
 
 /* The same as MotionStepBlendStaticScale. */
 void MotionStepSingleStaticScale(void *data) {
-    MotionStaticStepData *step = (MotionStaticStepData *)data;
+    MotionStaticStepData *step = static_cast<MotionStaticStepData *>(data);
 
     if (step->value->x != 1.0f || step->value->y != 1.0f || step->value->z != 1.0f) {
         g_motionMatrixStack->GetTop()->Scale(*step->value);
@@ -343,26 +345,26 @@ void MotionStepSingleStaticScale(void *data) {
 /* The pointer with the given number in a row of pointers of different types: after its first two
  * words the data of a step has two pointers for each player, its track (index * 2) and its blend
  * (index * 2 + 1). The original calculates the number and then its offset in bytes (0x8041D7B0 in
- * the USA release: addi, slwi, lwzx); ((type **)pointers)[number] would add the 1 to the offset of
- * the load. */
+ * the USA release: addi, slwi, lwzx); static_cast<type **>(pointers)[number] would add the 1 to the
+ * offset of the load. */
 #define MOTION_POINTER(type, pointers, number)                                                     \
-    (*(type **)((char *)(pointers) + (number) * sizeof(void *)))
+    (*reinterpret_cast<type **>(static_cast<char *>(pointers) + (number) * sizeof(void *)))
 
 void MotionStepSingleDynamicTranslate(void *data) {
-    MotionPlayerList *players = *(MotionPlayerList **)data;
-    data = (MotionPlayerList **)data + 1;
-    MotionTransformState *state = *(MotionTransformState **)data;
-    data = (MotionTransformState **)data + 1;
+    MotionPlayerList *players = *static_cast<MotionPlayerList **>(data);
+    data = static_cast<MotionPlayerList **>(data) + 1;
+    MotionTransformState *state = *static_cast<MotionTransformState **>(data);
+    data = static_cast<MotionTransformState **>(data) + 1;
     Vector3 *offset = MOTION_POINTER(Vector3, data, players->listedIndices[0] * 2);
 
     g_motionMatrixStack->GetTop()->Translate(*offset);
 }
 
 void MotionStepSingleDynamicRotate(void *data) {
-    MotionPlayerList *players = *(MotionPlayerList **)data;
-    data = (MotionPlayerList **)data + 1;
-    MotionTransformState *state = *(MotionTransformState **)data;
-    data = (MotionTransformState **)data + 1;
+    MotionPlayerList *players = *static_cast<MotionPlayerList **>(data);
+    data = static_cast<MotionPlayerList **>(data) + 1;
+    MotionTransformState *state = *static_cast<MotionTransformState **>(data);
+    data = static_cast<MotionTransformState **>(data) + 1;
     Vector3 *rotation = MOTION_POINTER(Vector3, data, players->listedIndices[0] * 2);
     MotionAngles units;
     units.x = MOTION_RADIANS_TO_UNITS(rotation->x);
@@ -381,10 +383,10 @@ void MotionStepSingleDynamicRotate(void *data) {
 }
 
 void MotionStepSingleDynamicScale(void *data) {
-    MotionPlayerList *players = *(MotionPlayerList **)data;
-    data = (MotionPlayerList **)data + 1;
-    MotionTransformState *state = *(MotionTransformState **)data;
-    data = (MotionTransformState **)data + 1;
+    MotionPlayerList *players = *static_cast<MotionPlayerList **>(data);
+    data = static_cast<MotionPlayerList **>(data) + 1;
+    MotionTransformState *state = *static_cast<MotionTransformState **>(data);
+    data = static_cast<MotionTransformState **>(data) + 1;
     Vector3 *scale = MOTION_POINTER(Vector3, data, players->listedIndices[0] * 2);
 
     if (scale->x != 1.0f || scale->y != 1.0f || scale->z != 1.0f) {
@@ -393,7 +395,7 @@ void MotionStepSingleDynamicScale(void *data) {
 }
 
 void MotionStepBlendMatrixStaticTranslate(void *data) {
-    MotionStaticStepData *step = (MotionStaticStepData *)data;
+    MotionStaticStepData *step = static_cast<MotionStaticStepData *>(data);
     const Vector3 *offset = step->value;
     g_motionMatrixStack->Push();
     for (int i = 0; i < 5; i++) {
@@ -406,7 +408,7 @@ void MotionStepBlendMatrixStaticTranslate(void *data) {
 }
 
 void MotionStepBlendMatrixStaticRotate(void *data) {
-    MotionStaticStepData *step = (MotionStaticStepData *)data;
+    MotionStaticStepData *step = static_cast<MotionStaticStepData *>(data);
     const Vector3 *rotation = step->value;
     MotionAngles units;
     units.x = MOTION_RADIANS_TO_UNITS(rotation->x);
@@ -440,7 +442,7 @@ void MotionStepBlendMatrixStaticRotate(void *data) {
 }
 
 void MotionStepBlendMatrixStaticScale(void *data) {
-    MotionStaticStepData *step = (MotionStaticStepData *)data;
+    MotionStaticStepData *step = static_cast<MotionStaticStepData *>(data);
     const Vector3 *scale = step->value;
     if (scale->x != 1.0f || scale->y != 1.0f || scale->z != 1.0f) {
         g_motionMatrixStack->Push();
@@ -483,10 +485,10 @@ void MotionStepBlendMatrixDynamicTranslate(void *data) {
     Vector3 result;
     Vector3 current;
     Vector3 parent;
-    MotionPlayerList *players = *(MotionPlayerList **)data;
-    data = (MotionPlayerList **)data + 1;
-    MotionTransformState *state = *(MotionTransformState **)data;
-    data = (MotionTransformState **)data + 1;
+    MotionPlayerList *players = *static_cast<MotionPlayerList **>(data);
+    data = static_cast<MotionPlayerList **>(data) + 1;
+    MotionTransformState *state = *static_cast<MotionTransformState **>(data);
+    data = static_cast<MotionTransformState **>(data) + 1;
     Vector3 *source;
     MotionBlend *blend;
 
@@ -614,10 +616,10 @@ void MotionStepBlendMatrixDynamicRotate(void *data) {
     int pending;
     Matrix34 matrix;
     Matrix34 result;
-    MotionPlayerList *players = *(MotionPlayerList **)data;
-    data = (MotionPlayerList **)data + 1;
-    MotionTransformState *state = *(MotionTransformState **)data;
-    data = (MotionTransformState **)data + 1;
+    MotionPlayerList *players = *static_cast<MotionPlayerList **>(data);
+    data = static_cast<MotionPlayerList **>(data) + 1;
+    MotionTransformState *state = *static_cast<MotionTransformState **>(data);
+    data = static_cast<MotionTransformState **>(data) + 1;
 
 #ifndef SHADOW_MATCHING
     /* See MotionStepBlendDynamicRotate. */
@@ -741,10 +743,10 @@ void MotionStepBlendMatrixDynamicScale(void *data) {
     int otherIndex;
     int pending;
     Vector3 result;
-    MotionPlayerList *players = *(MotionPlayerList **)data;
-    data = (MotionPlayerList **)data + 1;
-    MotionTransformState *state = *(MotionTransformState **)data;
-    data = (MotionTransformState **)data + 1;
+    MotionPlayerList *players = *static_cast<MotionPlayerList **>(data);
+    data = static_cast<MotionPlayerList **>(data) + 1;
+    MotionTransformState *state = *static_cast<MotionTransformState **>(data);
+    data = static_cast<MotionTransformState **>(data) + 1;
 
     result.x = result.y = result.z = 1.0f;
     for (i = 0; i < players->count; i++) {
@@ -847,10 +849,10 @@ void MotionStepBlendMatrixDynamicPreScale(void *data) {
     int otherIndex;
     int pending;
     Vector3 result;
-    MotionPlayerList *players = *(MotionPlayerList **)data;
-    data = (MotionPlayerList **)data + 1;
-    MotionTransformState *state = *(MotionTransformState **)data;
-    data = (MotionTransformState **)data + 1;
+    MotionPlayerList *players = *static_cast<MotionPlayerList **>(data);
+    data = static_cast<MotionPlayerList **>(data) + 1;
+    MotionTransformState *state = *static_cast<MotionTransformState **>(data);
+    data = static_cast<MotionTransformState **>(data) + 1;
 
     result.x = result.y = result.z = 1.0f;
     for (i = 0; i < players->count; i++) {
@@ -946,7 +948,7 @@ void MotionStepBlendMatrixDynamicPreScale(void *data) {
 }
 
 void MotionStepBlendStaticTranslate(void *data) {
-    MotionStaticStepData *step = (MotionStaticStepData *)data;
+    MotionStaticStepData *step = static_cast<MotionStaticStepData *>(data);
 
     g_motionMatrixStack->GetTop()->Translate(*step->value);
 }
@@ -954,7 +956,7 @@ void MotionStepBlendStaticTranslate(void *data) {
 /* The same as MotionStepSingleStaticRotate: rotates the matrix on top of the matrix stack by the
  * three angles of a vector, each truncated to whole angle units. */
 void MotionStepBlendStaticRotate(void *data) {
-    MotionStaticStepData *step = (MotionStaticStepData *)data;
+    MotionStaticStepData *step = static_cast<MotionStaticStepData *>(data);
     const Vector3 *rotation = step->value;
     MotionAngles units;
     units.x = MOTION_RADIANS_TO_UNITS(rotation->x);
@@ -973,7 +975,7 @@ void MotionStepBlendStaticRotate(void *data) {
 }
 
 void MotionStepBlendStaticScale(void *data) {
-    MotionStaticStepData *step = (MotionStaticStepData *)data;
+    MotionStaticStepData *step = static_cast<MotionStaticStepData *>(data);
 
     if (step->value->x != 1.0f || step->value->y != 1.0f || step->value->z != 1.0f) {
         g_motionMatrixStack->GetTop()->Scale(*step->value);
@@ -988,10 +990,10 @@ void MotionStepBlendDynamicTranslate(void *data) {
     int pending;
     Vector3 result;
     Vector3 translation;
-    MotionPlayerList *players = *(MotionPlayerList **)data;
-    data = (MotionPlayerList **)data + 1;
-    MotionTransformState *state = *(MotionTransformState **)data;
-    data = (MotionTransformState **)data + 1;
+    MotionPlayerList *players = *static_cast<MotionPlayerList **>(data);
+    data = static_cast<MotionPlayerList **>(data) + 1;
+    MotionTransformState *state = *static_cast<MotionTransformState **>(data);
+    data = static_cast<MotionTransformState **>(data) + 1;
 
 #ifndef SHADOW_MATCHING
     /* See MotionStepBlendDynamicRotate. */
@@ -1088,10 +1090,10 @@ void MotionStepBlendDynamicRotate(void *data) {
     int pending;
     Matrix34 current;
     Matrix34 result;
-    MotionPlayerList *players = *(MotionPlayerList **)data;
-    data = (MotionPlayerList **)data + 1;
-    MotionTransformState *state = *(MotionTransformState **)data;
-    data = (MotionTransformState **)data + 1;
+    MotionPlayerList *players = *static_cast<MotionPlayerList **>(data);
+    data = static_cast<MotionPlayerList **>(data) + 1;
+    MotionTransformState *state = *static_cast<MotionTransformState **>(data);
+    data = static_cast<MotionTransformState **>(data) + 1;
 
     //! @bug The original uses result unset when every listed player has a blend target (or none is
     //! listed), and when the first one has and a later one is blended into result. Portable builds
@@ -1215,10 +1217,10 @@ void MotionStepBlendDynamicScale(void *data) {
     int otherIndex;
     int pending;
     Vector3 result;
-    MotionPlayerList *players = *(MotionPlayerList **)data;
-    data = (MotionPlayerList **)data + 1;
-    MotionTransformState *state = *(MotionTransformState **)data;
-    data = (MotionTransformState **)data + 1;
+    MotionPlayerList *players = *static_cast<MotionPlayerList **>(data);
+    data = static_cast<MotionPlayerList **>(data) + 1;
+    MotionTransformState *state = *static_cast<MotionTransformState **>(data);
+    data = static_cast<MotionTransformState **>(data) + 1;
 
     result.x = result.y = result.z = 1.0f;
     for (i = 0; i < players->count; i++) {
@@ -1310,10 +1312,10 @@ void MotionStepBlendDynamicPreScale(void *data) {
     int otherIndex;
     int pending;
     Vector3 result;
-    MotionPlayerList *players = *(MotionPlayerList **)data;
-    data = (MotionPlayerList **)data + 1;
-    MotionTransformState *state = *(MotionTransformState **)data;
-    data = (MotionTransformState **)data + 1;
+    MotionPlayerList *players = *static_cast<MotionPlayerList **>(data);
+    data = static_cast<MotionPlayerList **>(data) + 1;
+    MotionTransformState *state = *static_cast<MotionTransformState **>(data);
+    data = static_cast<MotionTransformState **>(data) + 1;
 
     result.x = result.y = result.z = 1.0f;
     for (i = 0; i < players->count; i++) {
@@ -1621,7 +1623,8 @@ void MotionCalcTreeSizes(int *trackBytes, int *nodeBytes, int *transformCount, i
 void MotionInitTracks(MotionTrackNode **next, MotionTrackNode **last, BoneNode *node) {
     if (node->curveFlags & BONE_CURVES_PARENT_SCALE) {
         (*next)->evaluate = MotionEvalInverseScaleTrack;
-        MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionScaleTrackStorage *)*next + 1);
+        MotionScaleTrack *track = reinterpret_cast<MotionScaleTrack *>(*next + 1);
+        MotionTrackNode *nextTrack = reinterpret_cast<MotionTrackNode *>(track + 1);
         (*next)->next = 0;
         if (*last != 0) {
             (*last)->next = *next;
@@ -1633,9 +1636,9 @@ void MotionInitTracks(MotionTrackNode **next, MotionTrackNode **last, BoneNode *
         (*next)->evaluate = MotionEvalTranslationTrack;
         (*next)->mirror = MotionMirrorTranslationTrack;
         (*next)->next = 0;
-        MotionTrackNode *nextTrack =
-            (MotionTrackNode *)((MotionTranslationTrackStorage *)*next + 1);
-        ((MotionTranslationTrackStorage *)*next)->data.definition = node;
+        MotionTranslationTrack *track = reinterpret_cast<MotionTranslationTrack *>(*next + 1);
+        track->definition = node;
+        MotionTrackNode *nextTrack = reinterpret_cast<MotionTrackNode *>(track + 1);
         if (*last != 0) {
             (*last)->next = *next;
         }
@@ -1646,8 +1649,9 @@ void MotionInitTracks(MotionTrackNode **next, MotionTrackNode **last, BoneNode *
         (*next)->evaluate = MotionEvalEmptyTrack;
         (*next)->mirror = MotionMirrorEmptyTrack;
         (*next)->next = 0;
-        MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionRotationTrackStorage *)*next + 1);
-        ((MotionRotationTrackStorage *)*next)->data.definition = node;
+        MotionRotationTrack *track = reinterpret_cast<MotionRotationTrack *>(*next + 1);
+        track->definition = node;
+        MotionTrackNode *nextTrack = reinterpret_cast<MotionTrackNode *>(track + 1);
         if (*last != 0) {
             (*last)->next = *next;
         }
@@ -1657,8 +1661,9 @@ void MotionInitTracks(MotionTrackNode **next, MotionTrackNode **last, BoneNode *
         (*next)->evaluate = MotionEvalRotationTrack;
         (*next)->mirror = MotionMirrorRotationTrack;
         (*next)->next = 0;
-        MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionRotationTrackStorage *)*next + 1);
-        ((MotionRotationTrackStorage *)*next)->data.definition = node;
+        MotionRotationTrack *track = reinterpret_cast<MotionRotationTrack *>(*next + 1);
+        track->definition = node;
+        MotionTrackNode *nextTrack = reinterpret_cast<MotionTrackNode *>(track + 1);
         if (*last != 0) {
             (*last)->next = *next;
         }
@@ -1668,7 +1673,8 @@ void MotionInitTracks(MotionTrackNode **next, MotionTrackNode **last, BoneNode *
     if (node->curveFlags & BONE_CURVES_SCALE) {
         (*next)->evaluate = MotionEvalScaleTrack;
         (*next)->next = 0;
-        MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionScaleTrackStorage *)*next + 1);
+        MotionScaleTrack *track = reinterpret_cast<MotionScaleTrack *>(*next + 1);
+        MotionTrackNode *nextTrack = reinterpret_cast<MotionTrackNode *>(track + 1);
         if (*last != 0) {
             (*last)->next = *next;
         }
@@ -1736,9 +1742,10 @@ void MotionLinkMirrorTracks(BoneNode *node, BoneNode *root, MotionTrackNode **tr
                 mirrorTrack = mirrorTrack->next;
             }
             if (node->curveFlags & BONE_CURVES_TRANSLATION) {
-                MotionTranslationTrackStorage *storage = (MotionTranslationTrackStorage *)(*track);
-                storage->data.mirrorDefinition = mirror;
-                storage->data.mirrorTrackNode = mirrorTrack;
+                MotionTranslationTrack *translation =
+                    reinterpret_cast<MotionTranslationTrack *>(*track + 1);
+                translation->mirrorDefinition = mirror;
+                translation->mirrorTrackNode = mirrorTrack;
                 (*track)->mirror = MotionSwapMirrorTranslationTrack;
                 mirrorTrack->mirror = 0;
                 if (mirror->curveFlags & BONE_CURVES_TRANSLATION) {
@@ -1757,9 +1764,9 @@ void MotionLinkMirrorTracks(BoneNode *node, BoneNode *root, MotionTrackNode **tr
                     mirrorTrack = mirrorTrack->next;
                 }
             } else if (node->curveFlags & BONE_CURVES_ROTATION) {
-                MotionRotationTrackStorage *storage = (MotionRotationTrackStorage *)(*track);
-                storage->data.mirrorDefinition = mirror;
-                storage->data.mirrorTrackNode = mirrorTrack;
+                MotionRotationTrack *rotation = reinterpret_cast<MotionRotationTrack *>(*track + 1);
+                rotation->mirrorDefinition = mirror;
+                rotation->mirrorTrackNode = mirrorTrack;
                 (*track)->mirror = MotionSwapMirrorRotationTrack;
                 mirrorTrack->mirror = 0;
                 if (mirror->curveFlags & BONE_CURVES_ROTATION) {
@@ -1827,7 +1834,7 @@ void MotionInitNodes(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend
     node->entries = *nextEntries;
     /* The steps follow the node; work moves past everything that is stored for them. */
     void *work = node + 1;
-    node->steps = (MotionNodeStep *)work;
+    node->steps = static_cast<MotionNodeStep *>(work);
     int playerCount = control->playerList.count;
     *nextEntries += playerCount;
     MotionTransformState *state;
@@ -1857,8 +1864,8 @@ void MotionInitNodes(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend
         step->data.state = state;
         work = step->data.tracks;
         for (i = 0; i < playerCount; i++) {
-            MotionStepTrack *stepTrack = (MotionStepTrack *)work;
-            MotionScaleTrack *track = &((MotionScaleTrackStorage *)tracks[i])->data;
+            MotionStepTrack *stepTrack = static_cast<MotionStepTrack *>(work);
+            MotionScaleTrack *track = reinterpret_cast<MotionScaleTrack *>(tracks[i] + 1);
             tracks[i] = tracks[i]->next;
             stepTrack->data.scale = track;
             track->value.x = 1.0f;
@@ -1868,7 +1875,7 @@ void MotionInitNodes(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend
             work = stepTrack + 1;
         }
         step->apply = MotionStepSingleDynamicScale;
-        step->next = (MotionNodeStep *)work;
+        step->next = static_cast<MotionNodeStep *>(work);
         step = step->next;
     }
 
@@ -1878,8 +1885,9 @@ void MotionInitNodes(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend
         step->data.state = state;
         work = step->data.tracks;
         for (i = 0; i < playerCount; i++) {
-            MotionStepTrack *stepTrack = (MotionStepTrack *)work;
-            MotionTranslationTrack *track = &((MotionTranslationTrackStorage *)tracks[i])->data;
+            MotionStepTrack *stepTrack = static_cast<MotionStepTrack *>(work);
+            MotionTranslationTrack *track =
+                reinterpret_cast<MotionTranslationTrack *>(tracks[i] + 1);
             tracks[i] = tracks[i]->next;
             stepTrack->data.translation = track;
             memcpy(&track->value, definition->translation, sizeof(Vector3));
@@ -1887,7 +1895,7 @@ void MotionInitNodes(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend
             work = stepTrack + 1;
         }
         if (definition->type == 4) {
-            MotionStepExtra *extra = (MotionStepExtra *)work;
+            MotionStepExtra *extra = static_cast<MotionStepExtra *>(work);
             if (definition->child.node->type == 4) {
                 extra->transform = *nextTransform;
                 extra->childOffset = definition->child.node->translation;
@@ -1904,14 +1912,14 @@ void MotionInitNodes(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend
             step->apply = MotionStepSingleDynamicTranslate;
         }
     } else {
-        MotionStaticStep *staticStep = (MotionStaticStep *)step;
-        staticStep->data.value = (const Vector3 *)definition->translation;
+        MotionStaticStep *staticStep = reinterpret_cast<MotionStaticStep *>(step);
+        staticStep->data.value = reinterpret_cast<const Vector3 *>(definition->translation);
         work = staticStep + 1;
         if (definition->type != 4) {
             step->apply = MotionStepSingleStaticTranslate;
         }
     }
-    step->next = (MotionNodeStep *)work;
+    step->next = static_cast<MotionNodeStep *>(work);
     step = step->next;
 
     if ((definition->curveFlags & BONE_CURVES_QUATERNION) ||
@@ -1926,8 +1934,8 @@ void MotionInitNodes(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend
         step->data.state = state;
         work = step->data.tracks;
         for (i = 0; i < playerCount; i++) {
-            MotionStepTrack *stepTrack = (MotionStepTrack *)work;
-            MotionRotationTrack *track = &((MotionRotationTrackStorage *)tracks[i])->data;
+            MotionStepTrack *stepTrack = static_cast<MotionStepTrack *>(work);
+            MotionRotationTrack *track = reinterpret_cast<MotionRotationTrack *>(tracks[i] + 1);
             tracks[i] = tracks[i]->next;
             stepTrack->data.rotation = track;
             memcpy(track, definition->rotation, sizeof(definition->rotation));
@@ -1936,8 +1944,8 @@ void MotionInitNodes(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend
         }
         step->apply = MotionStepSingleDynamicRotate;
     } else {
-        MotionStaticStep *staticStep = (MotionStaticStep *)step;
-        staticStep->data.value = (const Vector3 *)definition->rotation;
+        MotionStaticStep *staticStep = reinterpret_cast<MotionStaticStep *>(step);
+        staticStep->data.value = reinterpret_cast<const Vector3 *>(definition->rotation);
         work = staticStep + 1;
         switch (definition->rotationType) {
         case 0:
@@ -1949,7 +1957,7 @@ void MotionInitNodes(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend
             break;
         }
     }
-    step->next = (MotionNodeStep *)work;
+    step->next = static_cast<MotionNodeStep *>(work);
     step = step->next;
 
     if (definition->curveFlags & BONE_CURVES_SCALE) {
@@ -1958,8 +1966,8 @@ void MotionInitNodes(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend
         step->data.state = state;
         work = step->data.tracks;
         for (i = 0; i < playerCount; i++) {
-            MotionStepTrack *stepTrack = (MotionStepTrack *)work;
-            MotionScaleTrack *track = &((MotionScaleTrackStorage *)tracks[i])->data;
+            MotionStepTrack *stepTrack = static_cast<MotionStepTrack *>(work);
+            MotionScaleTrack *track = reinterpret_cast<MotionScaleTrack *>(tracks[i] + 1);
             tracks[i] = tracks[i]->next;
             stepTrack->data.scale = track;
             memcpy(&track->value, definition->scale, sizeof(Vector3));
@@ -1968,13 +1976,13 @@ void MotionInitNodes(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend
         }
         step->apply = MotionStepSingleDynamicScale;
     } else {
-        MotionStaticStep *staticStep = (MotionStaticStep *)step;
-        staticStep->data.value = (const Vector3 *)definition->scale;
+        MotionStaticStep *staticStep = reinterpret_cast<MotionStaticStep *>(step);
+        staticStep->data.value = reinterpret_cast<const Vector3 *>(definition->scale);
         work = staticStep + 1;
         step->apply = MotionStepSingleStaticScale;
     }
     step->next = 0;
-    *nextNode = (MotionNode *)work;
+    *nextNode = static_cast<MotionNode *>(work);
     if (definition->child.node != 0) {
         node->child = *nextNode;
         MotionInitNodes(control, nextNode, blends, nextEntries, nextTransform, tracks,
@@ -2005,7 +2013,7 @@ _stMtnPlayWork *MotionCreatePlayWorkFromBones(BoneInfo *info, int playerCount) {
     int trackBytes = 0;
     int nodeBytes = 0;
     int transformCount = 0;
-    BoneNode *root = (BoneNode *)(info + 1);
+    BoneNode *root = reinterpret_cast<BoneNode *>(info + 1);
     int i;
 
     if (playerCount < 1) {
@@ -2022,31 +2030,32 @@ _stMtnPlayWork *MotionCreatePlayWorkFromBones(BoneInfo *info, int playerCount) {
                          playerCount * sizeof(int) * 2 + playerCount * sizeof(int) +
                          playerCount * sizeof(int) * 2 + playerCount * sizeof(MotionBlend) +
                          info->nodeCount * sizeof(MotionNodeEntry) * playerCount + nodeBytes;
-    _stMtnPlayWork *control = (_stMtnPlayWork *)MotionCalloc(1, bytes);
+    _stMtnPlayWork *control = static_cast<_stMtnPlayWork *>(MotionCalloc(1, bytes));
     if (control == 0) {
         printf("Cannot get PlayWork.\n");
         return 0;
     }
     control->info = info;
     control->transformCount = transformCount;
-    control->transforms = (MotionTransform *)(control + 1);
-    control->players = (MotionPlayer *)(control->transforms + control->transformCount);
+    control->transforms = reinterpret_cast<MotionTransform *>(control + 1);
+    control->players =
+        reinterpret_cast<MotionPlayer *>(control->transforms + control->transformCount);
     void *work = control->players + playerCount;
     for (i = 0; i < playerCount; i++) {
         if (trackBytes != 0) {
-            control->players[i].tracks = (MotionTrackNode *)work;
-            work = (char *)work + trackBytes;
+            control->players[i].tracks = static_cast<MotionTrackNode *>(work);
+            work = static_cast<char *>(work) + trackBytes;
         } else {
             control->players[i].tracks = 0;
         }
     }
     control->playerList.count = playerCount;
-    control->playerList.listedIndices = (int *)work;
-    work = (char *)work + playerCount * sizeof(int) * 2;
-    control->playerList.playerIndexOfId = (int *)work;
-    work = (char *)work + playerCount * sizeof(int);
-    control->playerList.blendTargets = (int *)work;
-    work = (char *)work + playerCount * sizeof(int) * 2;
+    control->playerList.listedIndices = static_cast<int *>(work);
+    work = static_cast<char *>(work) + playerCount * sizeof(int) * 2;
+    control->playerList.playerIndexOfId = static_cast<int *>(work);
+    work = static_cast<char *>(work) + playerCount * sizeof(int);
+    control->playerList.blendTargets = static_cast<int *>(work);
+    work = static_cast<char *>(work) + playerCount * sizeof(int) * 2;
     for (i = 0; i < playerCount * 2; i++) {
         control->playerList.listedIndices[i] = -1;
         control->playerList.blendTargets[i] = -1;
@@ -2056,7 +2065,7 @@ _stMtnPlayWork *MotionCreatePlayWorkFromBones(BoneInfo *info, int playerCount) {
     }
     control->playerList.listedIndices[0] = 0;
     control->playerList.playerIndexOfId[0] = 0;
-    MotionBlend *blends = (MotionBlend *)work;
+    MotionBlend *blends = static_cast<MotionBlend *>(work);
     for (i = 0; i < playerCount; i++) {
         control->players[i].blend = &blends[i];
         control->players[i].range.speed = 1.0f;
@@ -2065,10 +2074,10 @@ _stMtnPlayWork *MotionCreatePlayWorkFromBones(BoneInfo *info, int playerCount) {
         control->players[i].request.range.startFrame = -1.0f;
         control->players[i].request.range.endFrame = -1.0f;
     }
-    work = (char *)work + playerCount * sizeof(MotionBlend);
-    MotionNodeEntry *entries = (MotionNodeEntry *)work;
-    work = (char *)work + info->nodeCount * sizeof(MotionNodeEntry) * playerCount;
-    control->rootNode = (MotionNode *)work;
+    work = static_cast<char *>(work) + playerCount * sizeof(MotionBlend);
+    MotionNodeEntry *entries = static_cast<MotionNodeEntry *>(work);
+    work = static_cast<char *>(work) + info->nodeCount * sizeof(MotionNodeEntry) * playerCount;
+    control->rootNode = static_cast<MotionNode *>(work);
     for (i = 0; i < playerCount; i++) {
         CreateTracks(control->players[i].tracks, root);
     }
@@ -2376,7 +2385,7 @@ int MotionBindMotion(_stMtnPlayWork *control, int playerIndex, unsigned short mo
     if (info == 0) {
         return 0;
     }
-    root = (BoneNode *)(info + 1);
+    root = reinterpret_cast<BoneNode *>(info + 1);
     if (id != control->info->id && std::fabs(info->referenceLength) > MOTION_LIMIT_EPSILON &&
         std::fabs(control->info->referenceLength) > MOTION_LIMIT_EPSILON) {
         scale = control->info->referenceLength / info->referenceLength;
@@ -3117,7 +3126,7 @@ static void ApplyRequestedRange(MotionPlayer *player) {
 }
 
 void MotionEvalRootTrack(Vector3 *result, MotionPlayer *player, MotionRange *range, int reset) {
-    MotionTranslationTrack *track = (MotionTranslationTrack *)(player->tracks + 1);
+    MotionTranslationTrack *track = reinterpret_cast<MotionTranslationTrack *>(player->tracks + 1);
     MotionKeyCursor *curves = track->curves;
 
     if (range->speed >= 0.0f) {
@@ -3633,7 +3642,7 @@ void MotionEvaluateTracks(_stMtnPlayWork *control) {
         if (control->flags & MOTION_CONTROL_WHOLE_FRAMES) {
             MotionRange range = player->range;
 
-            range.currentFrame = (float)(int)range.currentFrame;
+            range.currentFrame = static_cast<int>(range.currentFrame);
             MotionPlaybackSetRange(&range);
         } else {
             MotionPlaybackSetRange(&player->range);
@@ -3750,7 +3759,8 @@ void MotionUpdateTransforms(_stMtnPlayWork *control) {
             if (player->flags & MOTION_PLAYER_ROTATION_GIVEN) {
                 changedRotation = 1;
             }
-            MotionTranslationTrack *track = (MotionTranslationTrack *)(player->tracks + 1);
+            MotionTranslationTrack *track =
+                reinterpret_cast<MotionTranslationTrack *>(player->tracks + 1);
             player->rootPosition.value = track->value;
             if ((player->flags & MOTION_PLAYER_NOTMOVE) ||
                 (player->stateFlags & MOTION_PLAYER_PLACE)) {
