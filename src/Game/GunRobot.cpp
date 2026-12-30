@@ -146,10 +146,10 @@ GunRobot::~GunRobot() {
 }
 
 ScoreId GunRobot::GetScoreId() {
-    if (m_setData.bodyType == 0) {
+    if (m_setData.bodyType == BODY_TYPE_A) {
         return SCORE_GUN_ROBOT_A;
     }
-    if (m_setData.bodyType == 1) {
+    if (m_setData.bodyType == BODY_TYPE_B) {
         return SCORE_GUN_ROBOT_B;
     }
     return SCORE_UNKNOWN;
@@ -320,21 +320,21 @@ bool GunRobot::OnDisplayEvent(EnemyDisplayEvent *event) {
 }
 
 float GunRobot::GetMaxHp() const {
-    if (m_setData.bodyType == 0) {
+    if (m_setData.bodyType == BODY_TYPE_A) {
         return 8.0f;
     }
     return 16.0f;
 }
 
 int GunRobot::GetWaitMotion() const {
-    switch (GetWeaponType()) {
-    case 0:
-    case 1:
-    case 5:
+    switch (m_setData.weaponType) {
+    case WEAPON_AUTORIFLE:
+    case WEAPON_AIRCRAFTRIFLE:
+    case WEAPON_LASERRIFLE:
         return MOTION_WAIT_GUN;
-    case 2:
-    case 3:
-    case 4:
+    case WEAPON_BAZOOKA:
+    case WEAPON_ROCKET4:
+    case WEAPON_ROCKET8:
         return MOTION_WAIT_LAUNCHER;
     }
     return MOTION_WAIT_GUN;
@@ -350,13 +350,13 @@ int GunRobot::GetFallMotion() {
 
 int GunRobot::GetCautionMotion() const {
     switch (GetWeaponType()) {
-    case 0:
-    case 1:
-    case 5:
+    case WEAPON_AUTORIFLE:
+    case WEAPON_AIRCRAFTRIFLE:
+    case WEAPON_LASERRIFLE:
         return MOTION_WAIT_GUN;
-    case 2:
-    case 3:
-    case 4:
+    case WEAPON_BAZOOKA:
+    case WEAPON_ROCKET4:
+    case WEAPON_ROCKET8:
         return MOTION_WAIT_LAUNCHER;
     }
     return MOTION_WAIT_GUN;
@@ -364,13 +364,13 @@ int GunRobot::GetCautionMotion() const {
 
 int GunRobot::GetAttackMotion() {
     switch (GetWeaponType()) {
-    case 0:
-    case 1:
-    case 5:
+    case WEAPON_AUTORIFLE:
+    case WEAPON_AIRCRAFTRIFLE:
+    case WEAPON_LASERRIFLE:
         return MOTION_GUN_ATTACK;
-    case 2:
-    case 3:
-    case 4:
+    case WEAPON_BAZOOKA:
+    case WEAPON_ROCKET4:
+    case WEAPON_ROCKET8:
         return MOTION_LAUNCHER_ATTACK;
     }
     return MOTION_WAIT_GUN;
