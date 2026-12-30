@@ -21,9 +21,9 @@ class EffectObjectRW3 : public System::EffectObject {
     virtual void Render();
 
     /* 0x124 */ RpClump *m_clump;
-    /* Borrowed resource pointer (for example the .uva resource looked up in EffectObjectPJS);
-     * zeroed by the constructor. */
-    /* 0x128 */ void *field_0x128;
+    /* The model's file of UV animations (".uva"), which EffectObjectPJS takes from the resource
+     * when the model's definition has hasUvAnim set; otherwise null. Not owned. */
+    /* 0x128 */ void *m_uvAnimFile;
     /* 0x12C */ RpWorld *m_world;
     /* 0x130 */ unsigned char m_inWorld;
 };

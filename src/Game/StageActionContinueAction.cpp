@@ -110,7 +110,7 @@ void ContinueAction::Update() {
             if (record != 0 && record->resume != 0) {
                 record->resume();
             }
-            g_gameState.frameTime.field_0x24 = 1.0f;
+            g_gameState.frameTime.characterTimeScale = 1.0f;
             g_gameState.frameTime.character.scale = 1.0f;
         }
         break;

@@ -1035,7 +1035,7 @@ Slow::Slow(Task *parent, const boost::shared_ptr<PlayerBase> &player, Slow **slo
 Slow::~Slow() {
     m_player->m_status.Reset(Player::PlayerStatus::Slow);
     g_gameState.currentStage.SetSlowMotionActive(0);
-    g_gameState.frameTime.character.scale = g_gameState.frameTime.field_0x24 = 1.0f;
+    g_gameState.frameTime.character.scale = g_gameState.frameTime.characterTimeScale = 1.0f;
     StopPlayerJingle(PLAYER_JINGLE_CHAOS_CONTROL_SLOW);
     Effect::RW3::ScreenColorParam parameters;
     parameters = EffectManagerPJS::Instance()->GetScreenColorParam();
@@ -1059,7 +1059,8 @@ void Slow::Update(float dt) {
             m_level = 1.0f;
         }
     }
-    g_gameState.frameTime.character.scale = g_gameState.frameTime.field_0x24 = 0.125f * m_level;
+    g_gameState.frameTime.character.scale = g_gameState.frameTime.characterTimeScale =
+        0.125f * m_level;
     UpdateBlur();
     StageStatus::Instance()->m_gauges.Add(HeroDarkGauges::HERO,
                                           -2000.0f * m_player->GetFrameTime()->time);

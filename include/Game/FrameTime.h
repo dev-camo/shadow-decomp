@@ -31,7 +31,7 @@ struct FrameTime {
         SetMaxFrameCount(3);
     }
     void ResetTimeScales() {
-        field_0x24 = 1.0f;
+        characterTimeScale = 1.0f;
         play.scale = 1.0f;
         character.scale = 1.0f;
     }
@@ -64,11 +64,11 @@ struct FrameTime {
     /* 0x14 */ ScaledTime character;
     /* The same value as play.time. Coaster, ElecRollHexa, ElecSearchLight and a mode of
      * BlackBull0412 read it; why it is there twice is not known. */
-    /* 0x1C */ float field_0x1C;
+    /* 0x1C */ float playFrameTime;
     /* The same value as character.time. Nothing reads it. */
-    /* 0x20 */ float field_0x20;
+    /* 0x20 */ float characterFrameTime;
     /* The same value as character.scale. Nothing reads it. */
-    /* 0x24 */ float field_0x24;
+    /* 0x24 */ float characterTimeScale;
     /* The most frame periods that one frame may count for: 3, and 60 while a
      * TPjsEventActionManager exists. */
     /* 0x28 */ s32 maxFrameCount;

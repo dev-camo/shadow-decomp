@@ -75,7 +75,7 @@ class ElecSearchLight : public Gadget {
     /* Sets the cone's positions and normals from the model matrix and its colours from the
      * brightness. */
     void UpdateCone(const Matrix34 *matrix);
-    /* Advances the timer by g_gameState.frameTime.field_0x1C and sets the yaw to the sine
+    /* Advances the timer by g_gameState.frameTime.playFrameTime and sets the yaw to the sine
      * of the timer times the rotation speed, scaled by the rotation range. */
     void Sweep();
     /* Catches the nearest character when its distance to the segment is strictly less than

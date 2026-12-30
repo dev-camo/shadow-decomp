@@ -8,8 +8,8 @@ void FrameTime::Update(int count, float time) {
     if (frameCount < 1) {
         frameCount = 1;
     }
-    field_0x1C = time * play.scale;
-    field_0x20 = time * character.scale;
+    playFrameTime = time * play.scale;
+    characterFrameTime = time * character.scale;
     play.time = time * play.scale;
     character.time = time * character.scale;
 }
