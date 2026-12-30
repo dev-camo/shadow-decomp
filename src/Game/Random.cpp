@@ -19,15 +19,15 @@ class Random {
     /* Fills the state from a seed. It is expanded in the constructor; the North American Xbox
      * release has a copy at 0x003272F0 (name inferred). */
     void SetSeed(u32 seed);
-    /* Returns the next float from 0 up to but excluding 1 before rounding to float; the largest
-     * values round to 1 (name inferred). */
+    /* Returns the next float from 0 up to but excluding 1 before rounding to float; NextBits() >=
+     * 0xFFFFFF80 rounds to 1.0f (name inferred). */
     float NextFloat();
     /* Returns the next float from 0 up to and including 1 (name inferred). */
     float NextFloatInclusive();
     /* Returns the next float between min and max (name inferred). */
     float NextFloat(float min, float max);
-    /* Returns floor(NextFloat() * count): normally 0 to count - 1, but count when NextFloat rounds
-     * to 1 (name inferred). */
+    /* Returns floor(count * NextFloat()), clamped below count outside SHADOW_MATCHING (name
+     * inferred). */
     u32 NextInt(u32 count);
 
   private:
@@ -121,7 +121,25 @@ float Random::NextFloat() {
 }
 
 u32 Random::NextInt(u32 count) {
-    return static_cast<u32>(std::floor(count * NextFloat()));
+    double scaled = std::floor(count * NextFloat());
+    //! @bug NextFloat() rounds NextBits() >= 0xFFFFFF80 up to 1.0f (frsp at USA (GUPE8P)
+    //! 0x8040EC74, Japan (GUPJ8P) 0x8040F2B4, PAL (GUPP8P) 0x8040FCC4), and the original multiplies
+    //! in single precision (fmuls at USA 0x8040EAF0, Japan 0x8040F130, PAL 0x8040FB40), returning
+    //! count (or overflowing u32 when float(count) rounds to 2^32 for count >= 0xFFFFFF80). Callers
+    //! that index an array with the result then read past the end (for example ChaoHolder.cpp,
+    //! EggLastMechSlotManager.cpp, EggShadowAndroidAI.cpp, GunSoldierVoice.cpp, NpcMessage.cpp and
+    //! RainEffect.cpp; FleetHolder.cpp passes it to vector::at, which aborts). Builds without
+    //! SHADOW_MATCHING keep the single-precision product, return 0 when count is 0, and clamp
+    //! values >= double(count) to count - 1 before casting to u32.
+#ifndef SHADOW_MATCHING
+    if (count == 0) {
+        return 0;
+    }
+    if (scaled >= static_cast<double>(count)) {
+        return count - 1;
+    }
+#endif
+    return static_cast<u32>(scaled);
 }
 
 u32 RandomInt(u32 count) {

@@ -331,20 +331,11 @@ void EnemyAIState_EggShadowAndroidAI_HomingJump::Update() {
     switch (m_ai->m_step) {
     case 0:
         if (m_ai->m_enemy->m_status->IsMotionEnd()) {
-            //! @bug RandomInt can return its count itself (its float rounds up to 1), and the
+            //! @bug The original's RandomInt can return 3 (its float rounds up to 1), and the
             //! original then reads the word after the three motions (USA (GUPE8P) 0x8029E004,
-            //! Japan (GUPJ8P) 0x8029E41C, PAL (GUPP8P) 0x8029E410).
-#ifdef SHADOW_MATCHING
+            //! Japan (GUPJ8P) 0x8029E41C, PAL (GUPP8P) 0x8029E410). RandomInt clamps the result in
+            //! portable builds.
             m_ai->m_enemy->m_status->SetMotion(s_homingJumpMotions[RandomInt(3)], true);
-#else
-            /* Builds without SHADOW_MATCHING take the last motion instead. Matching builds keep
-             * the original's single expression: a named index changes its registers. */
-            u32 motion = RandomInt(3);
-            if (motion >= 3) {
-                motion = 2;
-            }
-            m_ai->m_enemy->m_status->SetMotion(s_homingJumpMotions[motion], true);
-#endif
             m_ai->m_step++;
         }
         break;

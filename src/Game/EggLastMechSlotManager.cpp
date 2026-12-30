@@ -76,16 +76,10 @@ void SlotManager::ChooseMarks() {
             }
         }
         u32 index = RandomInt(count);
-        //! @bug RandomInt can return count itself (its float rounds up to 1), and the
-        //! original then reads candidates[count], a slot this loop never set (USA (GUPE8P)
-        //! 0x80313D90, Japan (GUPJ8P) 0x80314338, PAL (GUPP8P) 0x803153E0). The value can
-        //! later become a shift count or a table index. Portable builds take the last
-        //! candidate instead; count is at least 1 because bits is never 0.
-#ifndef SHADOW_MATCHING
-        if (index >= static_cast<u32>(count)) {
-            index = count - 1;
-        }
-#endif
+        //! @bug The original's RandomInt can return count itself (its float rounds up to 1), and
+        //! the original then reads candidates[count], a slot this loop never set (USA (GUPE8P)
+        //! 0x80313D90, Japan (GUPJ8P) 0x80314338, PAL (GUPP8P) 0x803153E0). RandomInt clamps the
+        //! result in portable builds.
         m_selectedMark[i] = candidates[index];
     }
 }

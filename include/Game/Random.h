@@ -13,8 +13,8 @@ float RandomRange(float min, float max);
 float RandomFloat();
 /* Returns a random float from 0 up to and including 1. */
 float RandomFloatInclusive();
-/* Returns count times a random float like RandomFloat's, rounded down: normally 0 to count - 1, but
- * count when the float rounds to 1. */
+/* Returns a random integer below count (0 when count is 0); under SHADOW_MATCHING the original
+ * product can return count when RandomFloat() rounds to 1.0f. */
 u32 RandomInt(u32 count);
 
 #endif

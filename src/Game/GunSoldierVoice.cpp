@@ -110,8 +110,8 @@ static const MessageChoice *GetStageMessageChoice(Voice::Slot slot) {
     return 0;
 }
 
-/* RandomInt can return count when the random float rounds to 1.0f before multiplication (frsp at
- * 0x8040EC74 in USA). The original then reads the word past the array. For s_city1RadioIds
+/* The original's RandomInt can return count when its random float rounds to 1.0f before
+ * multiplication (frsp at 0x8040EC74 in USA), reading the word past the array. For s_city1RadioIds
  * that word is the first id of s_city1AttackIds, 0x74F. */
 static void RequestStageMessage(Voice::Slot slot) {
     const MessageChoice *choice = GetStageMessageChoice(slot);
