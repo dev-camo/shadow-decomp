@@ -7,12 +7,10 @@
 namespace Effect {
 namespace System {
 
-struct EffectLensFlareDefinition;
-
 /* Class and base names are recorded in RTTI; method and member names are inferred. */
 class EffectLensFlare : public EffectElement {
   public:
-    EffectLensFlare(EffectLensFlareDefinition *definition, EffectLaunchInfo *info,
+    EffectLensFlare(EffectElementDefinition *definition, EffectLaunchInfo *info,
                     EffectManager *manager);
     virtual ~EffectLensFlare();
     virtual void Update(float deltaTime);

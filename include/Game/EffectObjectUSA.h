@@ -13,7 +13,7 @@ namespace Effect {
  * that loads its model from the resource file and keeps one material parameter record for it. */
 class EffectObjectUSA : public ::Effect::RW3::EffectObjectRW3 {
   public:
-    EffectObjectUSA(::Effect::System::EffectObjectDefinition *definition,
+    EffectObjectUSA(::Effect::System::EffectElementDefinition *definition,
                     ::Effect::System::EffectLaunchInfo *info,
                     ::Effect::System::EffectManager *manager);
     virtual ~EffectObjectUSA();

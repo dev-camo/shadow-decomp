@@ -16,7 +16,7 @@ class EffectLocusUSA : public ::Effect::RW3::EffectLocusRW3 {
   public:
     /* Requires non-null definition when ELEMENT_ACTIVE is set in m_flags after base
      * construction. */
-    EffectLocusUSA(::Effect::System::EffectLocusDefinition *definition,
+    EffectLocusUSA(::Effect::System::EffectElementDefinition *definition,
                    ::Effect::System::EffectLaunchInfo *info,
                    ::Effect::System::EffectManager *manager);
     virtual ~EffectLocusUSA() {}

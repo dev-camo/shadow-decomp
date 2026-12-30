@@ -9,7 +9,7 @@ namespace RW3 {
 /* Class and base names come from RTTI. */
 class EffectArrangerRW3 : public System::EffectArranger {
   public:
-    EffectArrangerRW3(System::EffectArrangerDefinition *definition, System::EffectLaunchInfo *info,
+    EffectArrangerRW3(System::EffectElementDefinition *definition, System::EffectLaunchInfo *info,
                       System::EffectManager *manager);
     virtual ~EffectArrangerRW3();
 };

@@ -8,9 +8,6 @@ struct RpWorld;
 struct RwFrame;
 
 namespace Effect {
-namespace System {
-struct EffectParticleDefinition;
-}
 namespace RW3 {
 
 /* Class/base names come from RTTI. Method roles, member names/types and parameter qualifiers

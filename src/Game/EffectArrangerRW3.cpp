@@ -11,7 +11,7 @@ EffectLaunchInfoRW3::EffectLaunchInfoRW3(System::EffectFileHeader *file,
     : System::EffectLaunchInfo(file), m_dictionary(dictionary), m_clump(clump),
       field_0x10(field10) {}
 
-EffectArrangerRW3::EffectArrangerRW3(System::EffectArrangerDefinition *definition,
+EffectArrangerRW3::EffectArrangerRW3(System::EffectElementDefinition *definition,
                                      System::EffectLaunchInfo *info, System::EffectManager *manager)
     : System::EffectArranger(definition, info, manager) {
     m_size -= sizeof(System::EffectArranger);

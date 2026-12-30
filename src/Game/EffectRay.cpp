@@ -151,7 +151,7 @@ void EffectRayExecUnit::ParseCommands() {
     }
 }
 
-EffectRay::EffectRay(EffectRayDefinition *definition, EffectLaunchInfo *info,
+EffectRay::EffectRay(EffectElementDefinition *definition, EffectLaunchInfo *info,
                      EffectManager *manager)
     : EffectElement(definition, info, manager), m_head(0), m_tail(0), m_commandFlags(0),
       m_definitionFlags(0), m_count(0), m_friction(0.0f), m_command(0), m_commandHead(0),
@@ -161,16 +161,17 @@ EffectRay::EffectRay(EffectRayDefinition *definition, EffectLaunchInfo *info,
     if (!IsActive()) {
         return;
     }
-    m_capacity = definition->emitter.capacity;
-    m_genQuantity = definition->emitter.generationRate;
-    m_definitionFlags |= definition->emitter.flags;
-    m_definitionFlags |= definition->flags;
-    m_definitionFlags |= definition->renderFlags;
-    if (definition->emitter.shape != 0) {
-        m_definitionFlags |= definition->emitter.shape->flags;
+    const EffectRayDefinition *data = static_cast<const EffectRayDefinition *>(definition);
+    m_capacity = data->emitter.capacity;
+    m_genQuantity = data->emitter.generationRate;
+    m_definitionFlags |= data->emitter.flags;
+    m_definitionFlags |= data->flags;
+    m_definitionFlags |= data->renderFlags;
+    if (data->emitter.shape != 0) {
+        m_definitionFlags |= data->emitter.shape->flags;
     }
     if ((m_definitionFlags & EFFECT_DEF_USE_FRICTION) != 0) {
-        m_friction = definition->friction;
+        m_friction = data->friction;
     }
     m_rayPool = new EffectPool(sizeof(EffectRayExecUnit), m_capacity);
     if (m_rayPool == 0 || (m_capacity != 0 && m_rayPool->GetBufferSize() == 0)) {
@@ -178,10 +179,10 @@ EffectRay::EffectRay(EffectRayDefinition *definition, EffectLaunchInfo *info,
         return;
     }
     m_size += m_rayPool->GetTotalSize();
-    int commandCount = definition->emitter.commandCount;
+    int commandCount = data->emitter.commandCount;
     if (commandCount == 0) {
-        commandCount = m_capacity * CountCommands(definition->command);
-        commandCount += CountCommands(definition->emitter.command);
+        commandCount = m_capacity * CountCommands(data->command);
+        commandCount += CountCommands(data->emitter.command);
     }
     m_commandPool = new EffectPool(0x30, commandCount);
     if (m_commandPool == 0 || (commandCount != 0 && m_commandPool->GetBufferSize() == 0)) {
@@ -189,7 +190,7 @@ EffectRay::EffectRay(EffectRayDefinition *definition, EffectLaunchInfo *info,
         return;
     }
     m_size += m_commandPool->GetTotalSize();
-    m_command = definition->emitter.command;
+    m_command = data->emitter.command;
 }
 
 EffectRay::~EffectRay() {

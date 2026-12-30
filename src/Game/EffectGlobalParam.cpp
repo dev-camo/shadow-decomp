@@ -5,17 +5,19 @@
 namespace Effect {
 namespace System {
 
-EffectGlobalParam::EffectGlobalParam(EffectGlobalParamDefinition *definition,
-                                     EffectLaunchInfo *info, EffectManager *manager)
+EffectGlobalParam::EffectGlobalParam(EffectElementDefinition *definition, EffectLaunchInfo *info,
+                                     EffectManager *manager)
     : EffectElement(definition, info, manager), m_definitionFlags(0) {
     m_size -= sizeof(EffectElement);
     m_size += sizeof(EffectGlobalParam);
     if (!IsActive()) {
         return;
     }
-    m_paramData = definition->paramData;
-    m_duration = definition->duration;
-    m_definitionFlags = definition->flags;
+    const EffectGlobalParamDefinition *data =
+        static_cast<const EffectGlobalParamDefinition *>(definition);
+    m_paramData = data->paramData;
+    m_duration = data->duration;
+    m_definitionFlags = data->flags;
 }
 
 EffectGlobalParam::~EffectGlobalParam() {}

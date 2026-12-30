@@ -7,7 +7,7 @@
 namespace Effect {
 namespace RW3 {
 
-EffectGlobalParamRW3::EffectGlobalParamRW3(System::EffectGlobalParamDefinition *definition,
+EffectGlobalParamRW3::EffectGlobalParamRW3(System::EffectElementDefinition *definition,
                                            System::EffectLaunchInfo *info,
                                            System::EffectManager *manager)
     : System::EffectGlobalParam(definition, info, manager) {

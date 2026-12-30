@@ -10,9 +10,6 @@ struct RwTexture;
 struct RpWorld;
 
 namespace Effect {
-namespace System {
-struct EffectParticle3DDefinition;
-}
 namespace RW3 {
 
 /* Per-particle render storage for EffectParticle3DRW3 (struct and member names inferred from the
@@ -28,8 +25,8 @@ CHECK_SIZEOF(EffectParticle3DRW3Data, 0x98);
  * are inferred from their users. */
 class EffectParticle3DRW3 : public System::EffectParticle {
   public:
-    EffectParticle3DRW3(System::EffectParticle3DDefinition *definition,
-                        System::EffectLaunchInfo *info, System::EffectManager *manager);
+    EffectParticle3DRW3(System::EffectElementDefinition *definition, System::EffectLaunchInfo *info,
+                        System::EffectManager *manager);
     virtual ~EffectParticle3DRW3();
     virtual void Update(float deltaTime);
     virtual void Render();

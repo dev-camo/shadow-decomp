@@ -360,7 +360,7 @@ void GlobalLensFlare::Draw(bool glare) {
     }
 }
 
-EffectLensFlareRW3::EffectLensFlareRW3(System::EffectLensFlareDefinition *definition,
+EffectLensFlareRW3::EffectLensFlareRW3(System::EffectElementDefinition *definition,
                                        System::EffectLaunchInfo *info,
                                        System::EffectManager *manager)
     : System::EffectLensFlare(definition, info, manager) {
@@ -372,16 +372,18 @@ EffectLensFlareRW3::EffectLensFlareRW3(System::EffectLensFlareDefinition *defini
     EffectManagerRW3 *rwManager = dynamic_cast<EffectManagerRW3 *>(m_manager);
     if (rwManager != 0) {
         m_initial = rwManager->GetGlobalLensFlareParam();
+        const System::EffectLensFlareDefinition *data =
+            static_cast<const System::EffectLensFlareDefinition *>(definition);
         if ((m_definitionFlags & System::EFFECT_DEF_ENABLE_PARAM) != 0) {
             m_target.m_enable = true;
         } else {
             m_target.m_enable = false;
         }
-        m_target.m_alpha = definition->alpha;
-        m_target.m_halation = definition->halation;
-        m_target.m_position.x = definition->positionX;
-        m_target.m_position.y = definition->positionY;
-        m_target.m_position.z = definition->positionZ;
+        m_target.m_alpha = data->alpha;
+        m_target.m_halation = data->halation;
+        m_target.m_position.x = data->positionX;
+        m_target.m_position.y = data->positionY;
+        m_target.m_position.z = data->positionZ;
     }
 }
 

@@ -11,7 +11,7 @@
 namespace Effect {
 namespace RW3 {
 
-EffectLocusRW3::EffectLocusRW3(System::EffectLocusDefinition *definition,
+EffectLocusRW3::EffectLocusRW3(System::EffectElementDefinition *definition,
                                System::EffectLaunchInfo *info, System::EffectManager *manager)
     : System::EffectLocus(definition, info, manager), m_vertices(0) {
     m_size -= sizeof(System::EffectLocus);

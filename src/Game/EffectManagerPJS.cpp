@@ -22,7 +22,7 @@ namespace PJS {
 
 class EffectParticlePJS : public SonicteamUSA::System::Effect::EffectParticleUSA {
   public:
-    EffectParticlePJS(System::EffectParticleDefinition *definition, System::EffectLaunchInfo *info,
+    EffectParticlePJS(System::EffectElementDefinition *definition, System::EffectLaunchInfo *info,
                       System::EffectManager *manager)
         : EffectParticleUSA(definition, info, manager) {}
     virtual ~EffectParticlePJS() {}
@@ -31,7 +31,7 @@ CHECK_SIZEOF(EffectParticlePJS, 0x14C);
 
 class EffectArrangerPJS : public SonicteamUSA::System::Effect::EffectArrangerUSA {
   public:
-    EffectArrangerPJS(System::EffectArrangerDefinition *definition, System::EffectLaunchInfo *info,
+    EffectArrangerPJS(System::EffectElementDefinition *definition, System::EffectLaunchInfo *info,
                       System::EffectManager *manager)
         : EffectArrangerUSA(definition, info, manager) {}
     virtual ~EffectArrangerPJS() {}
@@ -40,7 +40,7 @@ CHECK_SIZEOF(EffectArrangerPJS, 0x11C);
 
 class EffectRayPJS : public SonicteamUSA::System::Effect::EffectRayUSA {
   public:
-    EffectRayPJS(System::EffectRayDefinition *definition, System::EffectLaunchInfo *info,
+    EffectRayPJS(System::EffectElementDefinition *definition, System::EffectLaunchInfo *info,
                  System::EffectManager *manager)
         : EffectRayUSA(definition, info, manager) {}
     virtual ~EffectRayPJS() {}
@@ -49,7 +49,7 @@ CHECK_SIZEOF(EffectRayPJS, 0x13C);
 
 class EffectLocusPJS : public SonicteamUSA::System::Effect::EffectLocusUSA {
   public:
-    EffectLocusPJS(System::EffectLocusDefinition *definition, System::EffectLaunchInfo *info,
+    EffectLocusPJS(System::EffectElementDefinition *definition, System::EffectLaunchInfo *info,
                    System::EffectManager *manager)
         : EffectLocusUSA(definition, info, manager) {}
     virtual ~EffectLocusPJS() {}
@@ -58,7 +58,7 @@ CHECK_SIZEOF(EffectLocusPJS, 0x180);
 
 class EffectGlobalParamPJS : public SonicteamUSA::System::Effect::EffectGlobalParamUSA {
   public:
-    EffectGlobalParamPJS(System::EffectGlobalParamDefinition *definition,
+    EffectGlobalParamPJS(System::EffectElementDefinition *definition,
                          System::EffectLaunchInfo *info, System::EffectManager *manager)
         : EffectGlobalParamUSA(definition, info, manager) {}
     virtual ~EffectGlobalParamPJS() {}
@@ -67,8 +67,8 @@ CHECK_SIZEOF(EffectGlobalParamPJS, 0x20C);
 
 class EffectLensFlarePJS : public RW3::EffectLensFlareRW3 {
   public:
-    EffectLensFlarePJS(System::EffectLensFlareDefinition *definition,
-                       System::EffectLaunchInfo *info, System::EffectManager *manager)
+    EffectLensFlarePJS(System::EffectElementDefinition *definition, System::EffectLaunchInfo *info,
+                       System::EffectManager *manager)
         : EffectLensFlareRW3(definition, info, manager) {}
     virtual ~EffectLensFlarePJS() {}
 };
@@ -76,7 +76,7 @@ CHECK_SIZEOF(EffectLensFlarePJS, 0x128);
 
 class EffectShimmerPJS : public SonicteamUSA::System::Effect::EffectShimmerUSA {
   public:
-    EffectShimmerPJS(System::EffectShimmerDefinition *definition, System::EffectLaunchInfo *info,
+    EffectShimmerPJS(System::EffectElementDefinition *definition, System::EffectLaunchInfo *info,
                      System::EffectManager *manager)
         : EffectShimmerUSA(definition, info, manager) {}
     virtual ~EffectShimmerPJS() {}
@@ -95,32 +95,23 @@ System::EffectElement *EffectManagerPJS::CreateElement(System::EffectElementDefi
     if (usaInfo != 0) {
         switch (definition->type) {
         case System::EFFECT_ELEMENT_PARTICLE:
-            return new EffectParticlePJS(
-                static_cast<System::EffectParticleDefinition *>(definition), usaInfo, this);
+            return new EffectParticlePJS(definition, usaInfo, this);
         case System::EFFECT_ELEMENT_ARRANGER:
-            return new EffectArrangerPJS(
-                static_cast<System::EffectArrangerDefinition *>(definition), usaInfo, this);
+            return new EffectArrangerPJS(definition, usaInfo, this);
         case System::EFFECT_ELEMENT_OBJECT:
-            return new EffectObjectPJS(static_cast<System::EffectObjectDefinition *>(definition),
-                                       usaInfo, this);
+            return new EffectObjectPJS(definition, usaInfo, this);
         case System::EFFECT_ELEMENT_PARTICLE_3D:
-            return new EffectParticle3DPJS(
-                static_cast<System::EffectParticle3DDefinition *>(definition), usaInfo, this);
+            return new EffectParticle3DPJS(definition, usaInfo, this);
         case System::EFFECT_ELEMENT_RAY:
-            return new EffectRayPJS(static_cast<System::EffectRayDefinition *>(definition), usaInfo,
-                                    this);
+            return new EffectRayPJS(definition, usaInfo, this);
         case System::EFFECT_ELEMENT_LOCUS:
-            return new EffectLocusPJS(static_cast<System::EffectLocusDefinition *>(definition),
-                                      usaInfo, this);
+            return new EffectLocusPJS(definition, usaInfo, this);
         case System::EFFECT_ELEMENT_GLOBAL_PARAM:
-            return new EffectGlobalParamPJS(
-                static_cast<System::EffectGlobalParamDefinition *>(definition), usaInfo, this);
+            return new EffectGlobalParamPJS(definition, usaInfo, this);
         case System::EFFECT_ELEMENT_LENS_FLARE:
-            return new EffectLensFlarePJS(
-                static_cast<System::EffectLensFlareDefinition *>(definition), usaInfo, this);
+            return new EffectLensFlarePJS(definition, usaInfo, this);
         case System::EFFECT_ELEMENT_SHIMMER:
-            return new EffectShimmerPJS(static_cast<System::EffectShimmerDefinition *>(definition),
-                                        usaInfo, this);
+            return new EffectShimmerPJS(definition, usaInfo, this);
         }
     }
     return SonicteamUSA::System::Effect::EffectManagerUSA::CreateElement(definition, info);

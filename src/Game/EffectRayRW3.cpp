@@ -16,8 +16,8 @@
 namespace Effect {
 namespace RW3 {
 
-EffectRayRW3::EffectRayRW3(System::EffectRayDefinition *definition, System::EffectLaunchInfo *info,
-                           System::EffectManager *manager)
+EffectRayRW3::EffectRayRW3(System::EffectElementDefinition *definition,
+                           System::EffectLaunchInfo *info, System::EffectManager *manager)
     : System::EffectRay(definition, info, manager), m_vertices(0) {
     m_size -= sizeof(System::EffectRay);
     m_size += sizeof(EffectRayRW3);

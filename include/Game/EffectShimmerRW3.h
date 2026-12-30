@@ -11,7 +11,7 @@ namespace RW3 {
 /* Class and base names come from RTTI; member names and parameter qualifiers are inferred. */
 class EffectShimmerRW3 : public System::EffectShimmer {
   public:
-    EffectShimmerRW3(System::EffectShimmerDefinition *definition, System::EffectLaunchInfo *info,
+    EffectShimmerRW3(System::EffectElementDefinition *definition, System::EffectLaunchInfo *info,
                      System::EffectManager *manager);
     virtual ~EffectShimmerRW3();
     virtual void Update(float deltaTime);

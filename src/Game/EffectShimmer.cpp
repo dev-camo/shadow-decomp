@@ -71,7 +71,7 @@ class EffCmdWaveLengthExec : public EffCmdSingleExec {
 };
 CHECK_SIZEOF(EffCmdWaveLengthExec, 0x28);
 
-EffectShimmer::EffectShimmer(EffectShimmerDefinition *definition, EffectLaunchInfo *info,
+EffectShimmer::EffectShimmer(EffectElementDefinition *definition, EffectLaunchInfo *info,
                              EffectManager *manager)
     : EffectElement(definition, info, manager), m_commandFlags(0), m_definitionFlags(0),
       m_command(0), m_commandHead(0), m_commandTail(0), m_commandPool(0) {
@@ -80,49 +80,48 @@ EffectShimmer::EffectShimmer(EffectShimmerDefinition *definition, EffectLaunchIn
     if (!IsActive()) {
         return;
     }
-    m_parameters = definition->parameters;
-    m_definitionFlags = definition->flags;
-    m_duration = definition->duration;
-    m_commandPool = new EffectPool(0x30, definition->commandCount);
-    if (m_commandPool == 0 ||
-        (definition->commandCount != 0 && m_commandPool->GetBufferSize() == 0)) {
+    const EffectShimmerDefinition *data = static_cast<const EffectShimmerDefinition *>(definition);
+    m_parameters = data->parameters;
+    m_definitionFlags = data->flags;
+    m_duration = data->duration;
+    m_commandPool = new EffectPool(0x30, data->commandCount);
+    if (m_commandPool == 0 || (data->commandCount != 0 && m_commandPool->GetBufferSize() == 0)) {
         Deactivate();
         return;
     }
     m_size += m_commandPool->GetTotalSize();
-    m_command = definition->command;
-    switch (definition->parameters->type) {
+    m_command = data->command;
+    switch (data->parameters->type) {
     case EFFECT_SHIMMER_WAVE: {
-        EffectShimmerWaveParam *data =
-            static_cast<EffectShimmerWaveParam *>(definition->parameters);
-        m_divisions[0] = data->divisions[0];
-        m_divisions[1] = data->divisions[1];
-        m_dimensions[0] = data->dimensions[0];
-        m_dimensions[1] = data->dimensions[1];
-        m_amplitude.x = data->amplitude.x;
-        m_amplitude.y = data->amplitude.y;
-        m_cycle.x = data->cycle.x;
-        m_cycle.y = data->cycle.y;
-        m_waveLength.x = data->waveLength.x;
-        m_waveLength.y = data->waveLength.y;
+        EffectShimmerWaveParam *wave = static_cast<EffectShimmerWaveParam *>(data->parameters);
+        m_divisions[0] = wave->divisions[0];
+        m_divisions[1] = wave->divisions[1];
+        m_dimensions[0] = wave->dimensions[0];
+        m_dimensions[1] = wave->dimensions[1];
+        m_amplitude.x = wave->amplitude.x;
+        m_amplitude.y = wave->amplitude.y;
+        m_cycle.x = wave->cycle.x;
+        m_cycle.y = wave->cycle.y;
+        m_waveLength.x = wave->waveLength.x;
+        m_waveLength.y = wave->waveLength.y;
         break;
     }
     case EFFECT_SHIMMER_RADIAL: {
-        EffectShimmerRadialParam *data =
-            static_cast<EffectShimmerRadialParam *>(definition->parameters);
-        m_divisions[0] = data->divisions[0];
-        m_divisions[1] = data->divisions[1];
-        m_dimensions[0] = data->dimensions[0];
-        m_dimensions[1] = data->dimensions[1];
-        m_amplitude.x = data->amplitude;
-        m_cycle.x = data->cycle;
-        m_waveLength.x = data->waveLength;
-        m_repetitions = data->repetitions;
+        EffectShimmerRadialParam *radial =
+            static_cast<EffectShimmerRadialParam *>(data->parameters);
+        m_divisions[0] = radial->divisions[0];
+        m_divisions[1] = radial->divisions[1];
+        m_dimensions[0] = radial->dimensions[0];
+        m_dimensions[1] = radial->dimensions[1];
+        m_amplitude.x = radial->amplitude;
+        m_cycle.x = radial->cycle;
+        m_waveLength.x = radial->waveLength;
+        m_repetitions = radial->repetitions;
         break;
     }
     }
     // Only the supplied vector components are initialized.
-    m_alpha = (definition->alpha & 0xFF) << MATERIAL_FRACTION_BITS;
+    m_alpha = (data->alpha & 0xFF) << MATERIAL_FRACTION_BITS;
     for (int i = 0; i < 2; ++i) {
         if (m_divisions[i] < 1) {
             m_divisions[i] = 1;

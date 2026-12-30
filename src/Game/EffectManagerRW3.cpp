@@ -31,29 +31,21 @@ System::EffectElement *EffectManagerRW3::CreateElement(System::EffectElementDefi
     if (rwInfo != 0) {
         switch (definition->type) {
         case System::EFFECT_ELEMENT_PARTICLE:
-            return new EffectParticleRW3(
-                static_cast<System::EffectParticleDefinition *>(definition), rwInfo, this);
+            return new EffectParticleRW3(definition, rwInfo, this);
         case System::EFFECT_ELEMENT_ARRANGER:
-            return new EffectArrangerRW3(
-                static_cast<System::EffectArrangerDefinition *>(definition), rwInfo, this);
+            return new EffectArrangerRW3(definition, rwInfo, this);
         case System::EFFECT_ELEMENT_OBJECT:
-            return new EffectObjectRW3(static_cast<System::EffectObjectDefinition *>(definition),
-                                       rwInfo, this);
+            return new EffectObjectRW3(definition, rwInfo, this);
         case System::EFFECT_ELEMENT_PARTICLE_3D:
-            return new EffectParticle3DRW3(
-                static_cast<System::EffectParticle3DDefinition *>(definition), rwInfo, this);
+            return new EffectParticle3DRW3(definition, rwInfo, this);
         case System::EFFECT_ELEMENT_RAY:
-            return new EffectRayRW3(static_cast<System::EffectRayDefinition *>(definition), rwInfo,
-                                    this);
+            return new EffectRayRW3(definition, rwInfo, this);
         case System::EFFECT_ELEMENT_GLOBAL_PARAM:
-            return new EffectGlobalParamRW3(
-                static_cast<System::EffectGlobalParamDefinition *>(definition), rwInfo, this);
+            return new EffectGlobalParamRW3(definition, rwInfo, this);
         case System::EFFECT_ELEMENT_LENS_FLARE:
-            return new EffectLensFlareRW3(
-                static_cast<System::EffectLensFlareDefinition *>(definition), rwInfo, this);
+            return new EffectLensFlareRW3(definition, rwInfo, this);
         case System::EFFECT_ELEMENT_SHIMMER:
-            return new EffectShimmerRW3(static_cast<System::EffectShimmerDefinition *>(definition),
-                                        rwInfo, this);
+            return new EffectShimmerRW3(definition, rwInfo, this);
         }
     }
     return System::EffectManager::CreateElement(definition, info);

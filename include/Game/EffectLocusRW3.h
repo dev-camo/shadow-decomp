@@ -11,7 +11,7 @@ namespace RW3 {
 /* Class and base names come from RTTI; member names and parameter qualifiers are inferred. */
 class EffectLocusRW3 : public System::EffectLocus {
   public:
-    EffectLocusRW3(System::EffectLocusDefinition *definition, System::EffectLaunchInfo *info,
+    EffectLocusRW3(System::EffectElementDefinition *definition, System::EffectLaunchInfo *info,
                    System::EffectManager *manager);
     virtual ~EffectLocusRW3();
     virtual void Update(float deltaTime);

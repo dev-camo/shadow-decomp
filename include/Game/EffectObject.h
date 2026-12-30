@@ -10,13 +10,12 @@ namespace System {
 class EffectCommandExec;
 struct EffectCommandData;
 struct EffectPool;
-struct EffectObjectDefinition;
 
 /* Class and base names come from RTTI; member names and the constructor signature, including
  * parameter types and qualifiers, are inferred. */
 class EffectObject : public EffectElement {
   public:
-    EffectObject(EffectObjectDefinition *definition, EffectLaunchInfo *info,
+    EffectObject(EffectElementDefinition *definition, EffectLaunchInfo *info,
                  EffectManager *manager);
     virtual ~EffectObject();
     virtual void Update(float deltaTime);

@@ -22,7 +22,7 @@ namespace Effect {
  * applies it to m_clump. Unchecked: definition->model must be non-null when a resource file is
  * present, and its name plus ".dff" and the terminator must fit the 0x28-byte buffer
  * (strcpy/strcat have no bound). */
-EffectObjectUSA::EffectObjectUSA(::Effect::System::EffectObjectDefinition *definition,
+EffectObjectUSA::EffectObjectUSA(::Effect::System::EffectElementDefinition *definition,
                                  ::Effect::System::EffectLaunchInfo *info,
                                  ::Effect::System::EffectManager *manager)
     : ::Effect::RW3::EffectObjectRW3(definition, info, manager), m_materialParam() {
@@ -31,10 +31,12 @@ EffectObjectUSA::EffectObjectUSA(::Effect::System::EffectObjectDefinition *defin
     if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) == 0) {
         return;
     }
+    const ::Effect::System::EffectObjectDefinition *data =
+        static_cast<const ::Effect::System::EffectObjectDefinition *>(definition);
     EffectLaunchInfoUSA *infoUSA = dynamic_cast<EffectLaunchInfoUSA *>(info);
     if (infoUSA != 0) {
         if (infoUSA->m_resource != 0) {
-            const char *modelName = definition->model->name;
+            const char *modelName = data->model->name;
             char fileName[0x28];
             m_renderGroup = ::Effect::System::RENDER_GROUP_OPAQ;
             std::strcpy(fileName, modelName);

@@ -9,7 +9,6 @@ namespace System {
 
 class EffectCommandExec;
 struct EffectCommandData;
-struct EffectShimmerDefinition;
 struct EffectPool;
 /* Serialized shimmer deformation kind in EffectShimmerParam::type (names inferred from
  * EffectShimmer and EffectShimmerRW3). */
@@ -24,7 +23,7 @@ CHECK_SIZEOF(EffectShimmerParam, 0x4);
 /* Class and base names are recorded in RTTI; method and member names are inferred. */
 class EffectShimmer : public EffectElement {
   public:
-    EffectShimmer(EffectShimmerDefinition *definition, EffectLaunchInfo *info,
+    EffectShimmer(EffectElementDefinition *definition, EffectLaunchInfo *info,
                   EffectManager *manager);
     virtual ~EffectShimmer();
     virtual void Update(float deltaTime);
