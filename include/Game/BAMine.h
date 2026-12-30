@@ -1,9 +1,9 @@
 #ifndef GAME_BAMINE_H
 #define GAME_BAMINE_H
 
+#include "Game/Gadget.h"
 #include "Game/CharCommand.h"
 #include "Game/CharaColliAttack.h"
-#include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"

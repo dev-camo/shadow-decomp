@@ -1,10 +1,10 @@
 #ifndef GAME_ARKLASER_H
 #define GAME_ARKLASER_H
 
+#include "Game/Gadget.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
 #include "Game/EffectElement.h"
-#include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/AudioLoopHandle.h"

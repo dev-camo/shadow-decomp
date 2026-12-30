@@ -1,9 +1,9 @@
 #ifndef GAME_FOOTINGMOVABLE_H
 #define GAME_FOOTINGMOVABLE_H
 
+#include "Game/Gadget.h"
 #include "Game/CharCommand.h"
 #include "Game/CharaColliAttack.h"
-#include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/PathCtrl.h"

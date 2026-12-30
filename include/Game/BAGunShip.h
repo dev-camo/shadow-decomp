@@ -1,8 +1,8 @@
 #ifndef GAME_BAGUNSHIP_H
 #define GAME_BAGUNSHIP_H
 
-#include "Game/CharaColliAttack.h"
 #include "Game/Gadget.h"
+#include "Game/CharaColliAttack.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"

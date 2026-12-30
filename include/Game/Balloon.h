@@ -1,8 +1,8 @@
 #ifndef GAME_BALLOON_H
 #define GAME_BALLOON_H
 
-#include "Game/CharaColliAttack.h"
 #include "Game/Gadget.h"
+#include "Game/CharaColliAttack.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"

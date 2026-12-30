@@ -1,11 +1,11 @@
 #ifndef GAME_CONTAINERSECRET_H
 #define GAME_CONTAINERSECRET_H
 
+#include "Game/GadgetPickup.h"
 #include "Game/CharCommand.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/ContainerBehavior.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/GadgetPickup.h"
 #include "Game/PickupCharInfo.h"
 #include "Game/BitSet.h"
 #include "Game/WeaponKind.h"

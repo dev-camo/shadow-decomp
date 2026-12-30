@@ -1,8 +1,8 @@
 #ifndef GAME_RING_H
 #define GAME_RING_H
 
-#include "Game/CharaColliBase.h"
 #include "Game/Gadget.h"
+#include "Game/CharaColliBase.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/SetAdapterState.h"
 #include "Game/Target.h"
