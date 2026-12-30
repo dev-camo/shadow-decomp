@@ -7,6 +7,7 @@
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
@@ -45,13 +46,13 @@ CHECK_SIZEOF(Splitter, 0x48);
 const char *Splitter::s_name = "Splitter";
 
 const WeaponModelMotionDesc s_motions[1] = {
-    {0x6C, 0, 0},
+    {WeaponFile::BKSPLITTERPUMP_ANM_MTN, 0, 0},
 };
 
 const WeaponModelPartDesc s_weaponParts[3] = {
-    {-1, 0x2328, 0x17, -1, 0, 0},
-    {0x251C, -1, 0x18, -1, 0, 0},
-    {0x251C, -1, 0x19, 0x5D, s_motions, 1},
+    {-1, 0x2328, WeaponFile::BKSPLITTER_DFF, -1, 0, 0},
+    {0x251C, -1, WeaponFile::BKSPLITTERGLARE_DFF, -1, 0, 0},
+    {0x251C, -1, WeaponFile::BKSPLITTERPUMP_DFF, WeaponFile::BKSPLITTERPUMP_BON, s_motions, 1},
 };
 
 const int s_weaponNodeIds[1] = {0x2329};
@@ -59,9 +60,9 @@ const int s_weaponNodeIds[1] = {0x2329};
 const WeaponModelDesc s_weaponModel = {s_weaponParts, 3, s_weaponNodeIds, 1};
 
 const WeaponModelPartDesc s_itemParts[3] = {
-    {-1, 0x801, 0x17, -1, 0, 0},
-    {0x251C, -1, 0x18, -1, 0, 0},
-    {0x251C, -1, 0x19, 0x5D, s_motions, 1},
+    {-1, 0x801, WeaponFile::BKSPLITTER_DFF, -1, 0, 0},
+    {0x251C, -1, WeaponFile::BKSPLITTERGLARE_DFF, -1, 0, 0},
+    {0x251C, -1, WeaponFile::BKSPLITTERPUMP_DFF, WeaponFile::BKSPLITTERPUMP_BON, s_motions, 1},
 };
 
 const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -119,11 +120,11 @@ void Splitter::PlayShotEffects() {
 
 void Splitter::Initialize() {
     std::printf("%s::Initialize\n", s_name);
-    RequestResourceByIndex(0x5D, REQUEST_FILE);
-    RequestResourceByIndex(0x17, REQUEST_FILE);
-    RequestResourceByIndex(0x18, REQUEST_FILE);
-    RequestResourceByIndex(0x19, REQUEST_FILE);
-    RequestResourceByIndex(0x6C, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKSPLITTERPUMP_BON, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKSPLITTER_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKSPLITTERGLARE_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKSPLITTERPUMP_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKSPLITTERPUMP_ANM_MTN, REQUEST_FILE);
     Weapon::Bullet::Initialize(Weapon::Kind::Splitter);
     Weapon::SetAvailable(Weapon::Kind::Splitter);
 }

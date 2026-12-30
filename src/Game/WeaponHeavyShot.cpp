@@ -9,6 +9,7 @@
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/Weapon.h"
@@ -52,11 +53,11 @@ CHECK_SIZEOF(Weapon::HeavyShot, 0x3C);
 const char *HeavyShot::s_name = "HeavyShot";
 
 /* The model descriptions of the weapon and of its item. */
-static const WeaponModelMotionDesc s_motions[1] = {{0x6E, 0, 0}};
+static const WeaponModelMotionDesc s_motions[1] = {{WeaponFile::BKUN03CORE_ANM_MTN, 0, 0}};
 
 static const WeaponModelPartDesc s_weaponParts[2] = {
-    {-1, 0x2328, 0x13, -1, 0, 0},
-    {0x251C, -1, 0x1E, 0x5F, s_motions, 1},
+    {-1, 0x2328, WeaponFile::BKGUN03_DFF, -1, 0, 0},
+    {0x251C, -1, WeaponFile::BKUN03CORE_DFF, WeaponFile::BKUN03CORE_BON, s_motions, 1},
 };
 
 static const int s_weaponNodeIds[1] = {0x2329};
@@ -64,8 +65,8 @@ static const int s_weaponNodeIds[1] = {0x2329};
 static const WeaponModelDesc s_weaponModel = {s_weaponParts, 2, s_weaponNodeIds, 1};
 
 static const WeaponModelPartDesc s_itemParts[2] = {
-    {-1, 0x801, 0x13, -1, 0, 0},
-    {0x251C, -1, 0x1E, 0x5F, s_motions, 1},
+    {-1, 0x801, WeaponFile::BKGUN03_DFF, -1, 0, 0},
+    {0x251C, -1, WeaponFile::BKUN03CORE_DFF, WeaponFile::BKUN03CORE_BON, s_motions, 1},
 };
 
 static const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -120,10 +121,10 @@ void HeavyShot::PlayShotEffects() {
 
 void HeavyShot::Initialize() {
     printf("%s::Initialize\n", s_name);
-    RequestResourceByIndex(0x13, REQUEST_FILE);
-    RequestResourceByIndex(0x1E, REQUEST_FILE);
-    RequestResourceByIndex(0x5F, REQUEST_FILE);
-    RequestResourceByIndex(0x6E, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKGUN03_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKUN03CORE_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKUN03CORE_BON, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BKUN03CORE_ANM_MTN, REQUEST_FILE);
     Bullet::Initialize(Kind::HeavyShot);
     SetAvailable(Kind::HeavyShot);
 }

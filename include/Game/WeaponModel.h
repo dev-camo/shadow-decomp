@@ -10,7 +10,8 @@ class CharInfo;
 struct MaterialParam;
 
 /* The three descriptions below are the ones of VehicleModel with small differences; the names are
- * inferred. A resource index is the index of a file in the model's archive. */
+ * inferred. A resource index is the index of a file in the model's archive, such as a
+ * WeaponFile::Id. */
 
 /* One motion of a part: the first motion of the file at resourceIndex plus motionOffset, or none
  * when resourceIndex is negative. nextMotion is the index of the motion that follows when this one

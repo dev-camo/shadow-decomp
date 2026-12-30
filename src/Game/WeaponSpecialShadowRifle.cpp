@@ -8,6 +8,7 @@
 #include "Game/AudioManager.h"
 #include "Game/CommonEffectId.h"
 #include "Game/SoundId.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/Weapon.h"
@@ -49,13 +50,13 @@ CHECK_SIZEOF(ShadowRifle, 0x3C);
 const char *ShadowRifle::s_name = "ShadowRifle";
 
 /* The model descriptions of the weapon and of its item. */
-const WeaponModelMotionDesc s_motions[1] = {{0x76, 0, 0}};
+const WeaponModelMotionDesc s_motions[1] = {{WeaponFile::SPCLSHADOWGUNCORE_ANM_MTN, 0, 0}};
 
 const WeaponModelPartDesc s_weaponParts[4] = {
-    {-1, 0x2328, 0x50, -1, 0, 0},
-    {0x3E8, -1, 0x52, -1, 0, 0},
-    {0x3E8, -1, 0x53, -1, 0, 0},
-    {0x3E9, -1, 0x51, 0x65, s_motions, 1},
+    {-1, 0x2328, WeaponFile::SPCLSHADOWGUN_DFF, -1, 0, 0},
+    {0x3E8, -1, WeaponFile::SPCLSHADOWGUNLIGHT_DFF, -1, 0, 0},
+    {0x3E8, -1, WeaponFile::SPCLSHADOWGUNMZL_DFF, -1, 0, 0},
+    {0x3E9, -1, WeaponFile::SPCLSHADOWGUNCORE_DFF, WeaponFile::SPCLSHADOWGUNCORE_BON, s_motions, 1},
 };
 
 const int s_weaponNodeIds[1] = {0x2329};
@@ -63,10 +64,10 @@ const int s_weaponNodeIds[1] = {0x2329};
 const WeaponModelDesc s_weaponModel = {s_weaponParts, 4, s_weaponNodeIds, 1};
 
 const WeaponModelPartDesc s_itemParts[4] = {
-    {-1, 0x801, 0x50, -1, 0, 0},
-    {0x3E8, -1, 0x52, -1, 0, 0},
-    {0x3E8, -1, 0x53, -1, 0, 0},
-    {0x3E9, -1, 0x51, 0x65, s_motions, 1},
+    {-1, 0x801, WeaponFile::SPCLSHADOWGUN_DFF, -1, 0, 0},
+    {0x3E8, -1, WeaponFile::SPCLSHADOWGUNLIGHT_DFF, -1, 0, 0},
+    {0x3E8, -1, WeaponFile::SPCLSHADOWGUNMZL_DFF, -1, 0, 0},
+    {0x3E9, -1, WeaponFile::SPCLSHADOWGUNCORE_DFF, WeaponFile::SPCLSHADOWGUNCORE_BON, s_motions, 1},
 };
 
 const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -128,12 +129,12 @@ namespace WeaponSpecialShadowRifle {
  * Weapon::HeavyShot::Initialize, which also makes these calls. WeaponSpecial::Initialize calls
  * it. */
 void Initialize() {
-    RequestResourceByIndex(0x50, REQUEST_FILE);
-    RequestResourceByIndex(0x52, REQUEST_FILE);
-    RequestResourceByIndex(0x53, REQUEST_FILE);
-    RequestResourceByIndex(0x51, REQUEST_FILE);
-    RequestResourceByIndex(0x65, REQUEST_FILE);
-    RequestResourceByIndex(0x76, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::SPCLSHADOWGUN_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::SPCLSHADOWGUNLIGHT_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::SPCLSHADOWGUNMZL_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::SPCLSHADOWGUNCORE_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::SPCLSHADOWGUNCORE_BON, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::SPCLSHADOWGUNCORE_ANM_MTN, REQUEST_FILE);
     Weapon::Bullet::Initialize(Weapon::Kind::ShadowRifle);
     Weapon::SetAvailable(Weapon::Kind::ShadowRifle);
 }

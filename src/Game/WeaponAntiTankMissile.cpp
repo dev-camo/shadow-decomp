@@ -8,6 +8,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
@@ -54,8 +55,8 @@ CHECK_SIZEOF(Weapon::AntiTankMissile, 0x3C);
 const char *AntiTankMissile::s_name = "AntiTankMissile";
 
 static const WeaponModelPartDesc s_weaponParts[2] = {
-    {-1, 0x2328, 0x41, -1, 0, 0},
-    {0x233C, -1, 0x42, -1, 0, 0},
+    {-1, 0x2328, WeaponFile::GUNLOCKON00_DFF, -1, 0, 0},
+    {0x233C, -1, WeaponFile::GUNLOCKON00SCOPE_DFF, -1, 0, 0},
 };
 
 static const int s_weaponNodeIds[3] = {0x2332, 0x2346, 0x2329};
@@ -63,8 +64,8 @@ static const int s_weaponNodeIds[3] = {0x2332, 0x2346, 0x2329};
 static const WeaponModelDesc s_weaponModel = {s_weaponParts, 2, s_weaponNodeIds, 3};
 
 static const WeaponModelPartDesc s_itemParts[2] = {
-    {-1, 0x801, 0x41, -1, 0, 0},
-    {0x233C, -1, 0x42, -1, 0, 0},
+    {-1, 0x801, WeaponFile::GUNLOCKON00_DFF, -1, 0, 0},
+    {0x233C, -1, WeaponFile::GUNLOCKON00SCOPE_DFF, -1, 0, 0},
 };
 
 static const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -79,8 +80,8 @@ inline AntiTankMissile::AntiTankMissile(const boost::weak_ptr<CharInfo> &owner)
 
 void AntiTankMissile::Initialize() {
     printf("%s::Initialize\n", s_name);
-    RequestResourceByIndex(0x41, REQUEST_FILE);
-    RequestResourceByIndex(0x42, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::GUNLOCKON00_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::GUNLOCKON00SCOPE_DFF, REQUEST_FILE);
     Bullet::Initialize(Kind::AntiTankMissile);
     SetAvailable(Kind::AntiTankMissile);
 }

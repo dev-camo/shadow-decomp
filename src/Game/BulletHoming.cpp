@@ -25,6 +25,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/SoundId.h"
+#include "Game/WeaponFile.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include <dolphin/types.h>
@@ -57,10 +58,10 @@ struct HomingParams {
 CHECK_SIZEOF(HomingParams, 0x1C);
 
 static const HomingParams s_homingParams[Weapon::Bullet::HomingKind::Count] = {
-    {RESOURCE_WEAPON, 0x2E, EFFECT_LAUNCHER_COMMON, COMMON_EFFECT_GUN_ROCKET_FIRE, 8.0f,
-     SE_WV31_EXPLOSION05, 1},
-    {RESOURCE_WEAPON, 0x2F, EFFECT_LAUNCHER_COMMON, COMMON_EFFECT_GUN_ROCKET_FIRE, 8.0f,
-     SE_WV31_EXPLOSION05, 1},
+    {RESOURCE_WEAPON, WeaponFile::BL_GUN_LOC00_DFF, EFFECT_LAUNCHER_COMMON,
+     COMMON_EFFECT_GUN_ROCKET_FIRE, 8.0f, SE_WV31_EXPLOSION05, 1},
+    {RESOURCE_WEAPON, WeaponFile::BL_GUN_LOC01_DFF, EFFECT_LAUNCHER_COMMON,
+     COMMON_EFFECT_GUN_ROCKET_FIRE, 8.0f, SE_WV31_EXPLOSION05, 1},
     {RESOURCE_WEAPON, -1, EFFECT_LAUNCHER_COMMON, COMMON_EFFECT_BK_BL_WSHOOTER_S, 8.0f,
      SE_WV34_EXPLOSION05, 0},
     {RESOURCE_WEAPON, -1, EFFECT_LAUNCHER_COMMON, COMMON_EFFECT_BK_BL_WSHOOTER_L, 16.0f,
@@ -348,15 +349,15 @@ void Homing::OnHitAfter(AttackCallbackParam &param) {
 
 /* Each requests the model of its missile. */
 static void InitializeAntiTankMissileBullet() {
-    RequestResourceByIndex(0x2E, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BL_GUN_LOC00_DFF, REQUEST_FILE);
 }
 
 static void InitializeRocketLauncher4Bullet() {
-    RequestResourceByIndex(0x2F, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BL_GUN_LOC01_DFF, REQUEST_FILE);
 }
 
 static void InitializeRocketLauncher8Bullet() {
-    RequestResourceByIndex(0x2F, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::BL_GUN_LOC01_DFF, REQUEST_FILE);
 }
 
 static void FinalizeMissileBullet() {}

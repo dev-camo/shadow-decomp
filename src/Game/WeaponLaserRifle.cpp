@@ -9,6 +9,7 @@
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
+#include "Game/WeaponFile.h"
 #include "Game/WeaponModel.h"
 #include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
@@ -47,9 +48,9 @@ CHECK_SIZEOF(LaserRifle, 0x48);
 const char *LaserRifle::s_name = "LaserRifle";
 
 const WeaponModelPartDesc s_weaponParts[3] = {
-    {-1, 0x2328, 0x3E, -1, 0, 0},
-    {0x251C, -1, 0x3F, -1, 0, 0},
-    {0x251C, -1, 0x40, -1, 0, 0},
+    {-1, 0x2328, WeaponFile::GUNLASER00_DFF, -1, 0, 0},
+    {0x251C, -1, WeaponFile::GUNLASER00GLARE_DFF, -1, 0, 0},
+    {0x251C, -1, WeaponFile::GUNLASER00LIGHT_DFF, -1, 0, 0},
 };
 
 const int s_weaponNodeIds[1] = {0x2329};
@@ -57,9 +58,9 @@ const int s_weaponNodeIds[1] = {0x2329};
 const WeaponModelDesc s_weaponModel = {s_weaponParts, 3, s_weaponNodeIds, 1};
 
 const WeaponModelPartDesc s_itemParts[3] = {
-    {-1, 0x801, 0x3E, -1, 0, 0},
-    {0x251C, -1, 0x3F, -1, 0, 0},
-    {0x251C, -1, 0x40, -1, 0, 0},
+    {-1, 0x801, WeaponFile::GUNLASER00_DFF, -1, 0, 0},
+    {0x251C, -1, WeaponFile::GUNLASER00GLARE_DFF, -1, 0, 0},
+    {0x251C, -1, WeaponFile::GUNLASER00LIGHT_DFF, -1, 0, 0},
 };
 
 const int s_itemNodeIds[2] = {0x2328, 0x801};
@@ -116,9 +117,9 @@ void LaserRifle::PlayShotEffects() {
 
 void LaserRifle::Initialize() {
     std::printf("%s::Initialize\n", s_name);
-    RequestResourceByIndex(0x3E, REQUEST_FILE);
-    RequestResourceByIndex(0x3F, REQUEST_FILE);
-    RequestResourceByIndex(0x40, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::GUNLASER00_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::GUNLASER00GLARE_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::GUNLASER00LIGHT_DFF, REQUEST_FILE);
     Weapon::Bullet::Initialize(Weapon::Kind::LaserRifle);
     Weapon::SetAvailable(Weapon::Kind::LaserRifle);
 }
