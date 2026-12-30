@@ -2,6 +2,7 @@
 #define MSL_CSTDLIB_H_
 
 #include <abort_exit.h>
+#include <alloc.h>
 #include <arith.h>
 #include <strtoul.h>
 #include <cstddef>
@@ -10,9 +11,9 @@
 extern "C" {
 #endif
 
-void* bsearch(const void* key, const void* base, size_t num, size_t size,
-              int (*compare)(const void*, const void*));
-void qsort(void* base, size_t num, size_t size, int (*compare)(const void*, const void*));
+void *bsearch(const void *key, const void *base, size_t num, size_t size,
+              int (*compare)(const void *, const void *));
+void qsort(void *base, size_t num, size_t size, int (*compare)(const void *, const void *));
 
 #ifdef __cplusplus
 }
@@ -20,16 +21,19 @@ void qsort(void* base, size_t num, size_t size, int (*compare)(const void*, cons
 
 #ifdef __cplusplus
 namespace std {
-using ::strtol;
-using ::strtoul;
+using ::abort;
+using ::atof;
+using ::atoi;
+using ::bsearch;
+using ::calloc;
 using ::div;
 using ::exit;
-using ::abort;
-using ::atoi;
-using ::atof;
-using ::bsearch;
+using ::free;
+using ::malloc;
 using ::qsort;
-}  // namespace std
+using ::strtol;
+using ::strtoul;
+} // namespace std
 #endif
 
 #endif

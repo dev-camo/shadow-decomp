@@ -9,7 +9,7 @@
 #include <cstring>
 
 #include "Game/fn_80411714_resource_groups.h"
-#include "Game/fn_804110EC_allocator_hooks.h"
+#include "Game/MotionMemory.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionEventId.h"
 #include <cmath>
