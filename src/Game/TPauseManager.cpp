@@ -437,7 +437,7 @@ bool TPauseManager::UpdateStoryRoute() {
 TPauseManager::ConfirmResult TPauseManager::ConfirmRestart() {
     switch (
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->PollMessage(
-            0x13, m_menuPad, 0)) {
+            SAVE_MSG_SAVE_UNFORMATTED, m_menuPad, 0)) {
     case ANSWER_2:
         StageActionManager::Instance()->ChangeEntry(StageAction::Restart, true);
         return CONFIRM_RESULT_YES;
@@ -450,7 +450,7 @@ TPauseManager::ConfirmResult TPauseManager::ConfirmRestart() {
 TPauseManager::ConfirmResult TPauseManager::ConfirmQuit() {
     switch (
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->PollMessage(
-            0x14, m_menuPad, 0)) {
+            SAVE_MSG_LOAD_DATA_CORRUPT, m_menuPad, 0)) {
     case ANSWER_2: {
         StageActionManager *stage = StageActionManager::Instance();
         stage->m_endMode = StageBase::EndMode::Exit;

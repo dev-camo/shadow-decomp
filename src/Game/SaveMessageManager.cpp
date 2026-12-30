@@ -118,7 +118,7 @@ static SaveMessageAnswer s_customResults[4][3] = {
 
 static SaveMessageAnswer s_defaultResults[3] = {ANSWER_1, ANSWER_2, ANSWER_3};
 
-static const SaveMessageEntry s_entries[0x4B] = {
+static const SaveMessageEntry s_entries[SAVE_MSG_COUNT] = {
     {0x177C, 0, 0, 0, {0x0000, 0x0000, 0x0000}, NULL, 0},
     {0x178A, 2, 0, 2, {0x17A6, 0x179B, 0x0000}, s_defaultResults, 0},
     {0x177E, 2, 0, 2, {0x17A6, 0x179B, 0x0000}, s_defaultResults, 0},
@@ -233,7 +233,7 @@ void SaveMessageManager::ClearMessageDisp() {
     m_state->m_message.reset();
 }
 
-SaveMessageAnswer SaveMessageManager::PollMessage(int id, int pad, int isDelayed) {
+SaveMessageAnswer SaveMessageManager::PollMessage(SaveMessageId id, int pad, int isDelayed) {
     SaveMessageAnswer result = ANSWER_NONE;
     RequestMessage(id, pad, isDelayed);
 
@@ -248,8 +248,8 @@ SaveMessageAnswer SaveMessageManager::PollMessage(int id, int pad, int isDelayed
     return result;
 }
 
-void SaveMessageManager::RequestMessage(int id, int pad, int isDelayed) {
-    if (id >= 0x45 && id <= 0x48) {
+void SaveMessageManager::RequestMessage(SaveMessageId id, int pad, int isDelayed) {
+    if (id >= SAVE_MSG_CONTROLLER_1_DISCONNECTED && id <= SAVE_MSG_CONTROLLER_4_DISCONNECTED) {
         m_state->m_requestedId = id;
         m_state->m_pad = pad;
         m_state->m_isDelayed = isDelayed;

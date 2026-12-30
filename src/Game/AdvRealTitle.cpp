@@ -304,7 +304,7 @@ void Phase::phaseImpl::UpdateStartHard() {
 /* Runs the main menu (STATE_MAIN_MENU; name inferred): opens it (step 0). Once
  * SaveMessageManager::IsHidden allows it, browses the items with up and down, chooses with decide
  * and goes back to the title (STATE_TITLE) with cancel; choosing "Menu_2P" when HasTwoPads is
- * false shows the message 0x4A instead (step 1). Step 2 goes to the one player menu
+ * false shows SAVE_MSG_CONNECT_CONTROLLER_2 instead (step 1). Step 2 goes to the one player menu
  * (STATE_ONE_PLAYER), to MODE_BATTLE_MODE or to MODE_OPTION; step 3 waits for the message to be
  * answered with 2. */
 void Phase::phaseImpl::UpdateMainMenu() {
@@ -373,7 +373,7 @@ void Phase::phaseImpl::UpdateMainMenu() {
         break;
     case STEP_3:
         if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
-                ->PollMessage(0x4A, 0, 0) == ANSWER_2) {
+                ->PollMessage(SAVE_MSG_CONNECT_CONTROLLER_2, 0, 0) == ANSWER_2) {
             m_step = STEP_1;
         }
         break;
@@ -522,7 +522,7 @@ void Phase::phaseImpl::UpdateLogo() {
 }
 
 /* STATE_CHECK_BATTLE (name inferred): at steps 0 and 1, goes to step 2 when HasTwoPads allows it,
- * otherwise shows the message 0x4A; at step 2, requests MODE_BATTLE_MODE. */
+ * otherwise shows SAVE_MSG_CONNECT_CONTROLLER_2; at step 2, requests MODE_BATTLE_MODE. */
 void Phase::phaseImpl::UpdateCheckBattle() {
     switch (m_step) {
     case STEP_0:
@@ -532,7 +532,7 @@ void Phase::phaseImpl::UpdateCheckBattle() {
             m_step = STEP_2;
         } else {
             Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
-                ->RequestMessage(0x4A, 0, 0);
+                ->RequestMessage(SAVE_MSG_CONNECT_CONTROLLER_2, 0, 0);
         }
         break;
     case STEP_2:

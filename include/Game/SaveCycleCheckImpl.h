@@ -2,6 +2,7 @@
 #define GAME_SAVECYCLECHECKIMPL_H
 
 #include "Game/SaveCycleController.h"
+#include "Game/SaveMessageManager.h"
 #include "layout_check.h"
 #include <dolphin/types.h>
 
@@ -67,15 +68,16 @@ class phaseImpl {
     /* Steps the check and returns false when it has finished (name inferred). Without a memory-card
      * task it returns false at once. STATE_SUCCEED sets the cycle's success flag
      * (SetCycleSucceeded(true)) and STATE_FAIL clears it; both end the check. USA (GUPE8P) and
-     * Japan (GUPJ8P) wait in STATE_SUCCEED until message 0x28 is answered with ANSWER_2; PAL
-     * (GUPP8P) waits for that answer in STATE_AUTOSAVE_NOTICE instead, before the check starts. */
+     * Japan (GUPJ8P) wait in STATE_SUCCEED until SAVE_MSG_AUTOSAVE_NOTICE is answered with
+     * ANSWER_2; PAL (GUPP8P) waits for that answer in STATE_AUTOSAVE_NOTICE instead, before the
+     * check starts. */
     bool Update();
     /* Passes the play time and the options of the save data (SYSTEM_DATA), except for the voice
      * language, on to g_gameState and g_textLanguage, then copies SaveData::m_current to
      * m_announced. Does not read this. */
     void ApplyLoadedOptions();
     /* Moves to state when message id is answered with ANSWER_2. */
-    void PollConfirmMessage(int id, State state);
+    void PollConfirmMessage(SaveMessageId id, State state);
     /* Steps the nested cycle; when it has ended, moves to m_matchState if GetCheckResult returned
      * m_expectedResult, otherwise to m_mismatchState. Called only in STATE_WAIT_NESTED_CYCLE, which
      * nothing in this file enters; the constructor does not set the three words it reads (portable
@@ -92,7 +94,7 @@ class phaseImpl {
     void Draw() {}
     /* Moves to state1, state2 or state3 when message id is answered with ANSWER_1, ANSWER_2 or
      * ANSWER_3. */
-    void PollChoiceMessage(int id, State state1, State state2, State state3);
+    void PollChoiceMessage(SaveMessageId id, State state1, State state2, State state3);
 
     /* 0x00 */ State m_state; /* starts at STATE_START_CHECK (PAL: STATE_AUTOSAVE_NOTICE) */
     /* 0x04 */ State m_matchState;
