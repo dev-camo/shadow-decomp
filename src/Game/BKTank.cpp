@@ -122,7 +122,7 @@ void SetBKTank::Initialize() {
     m_flags.Clear();
 }
 
-void SetBKTank::UnkSlot3() {
+void SetBKTank::Finalize() {
     CharInfoTableSingleton::Instance()->Remove(m_charInfo);
 
     boost::shared_ptr<EffectElement> effect;
@@ -356,7 +356,7 @@ bool SetBKTank::IsFinished() {
 
 void SetBKTank::UnkSlot7() {}
 
-void SetBKTank::UnkSlot8() {}
+void SetBKTank::Resume() {}
 
 void SetBKTank::OnHitBefore(AttackCallbackParam &param) {
     param.m_direction = Vector3(0.0f, 1.0f, 0.0f);

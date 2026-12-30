@@ -126,7 +126,7 @@ void SetEggBalloon::Initialize() {
     }
 }
 
-void SetEggBalloon::UnkSlot3() {}
+void SetEggBalloon::Finalize() {}
 
 void SetEggBalloon::Update(float dt) {
     if (m_model.get() != 0) {
@@ -285,7 +285,7 @@ bool SetEggBalloon::IsFinished() {
 
 void SetEggBalloon::UnkSlot7() {}
 
-void SetEggBalloon::UnkSlot8() {
+void SetEggBalloon::Resume() {
     if (m_health < 100.0f) {
         if (m_damageParticleCtrl.get() != 0) {
             m_damageParticleCtrl->PlayRefExternal(75);

@@ -43,7 +43,7 @@ class Controller : public Task {
      * - done: updates the object if the pointer is not null. */
     virtual void Update(float dt);
 
-    /* Calls the object's UnkSlot8 when the object pointer is not null (name inferred from
+    /* Calls the object's Resume when the object pointer is not null (name inferred from
      * OnJungleStageResume). */
     void Resume();
 
