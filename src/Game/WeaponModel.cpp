@@ -15,7 +15,7 @@
 #include "Game/LandManager.h"
 #include "Game/ClumpAttribute.h"
 #include "Game/EnemyModel.h"
-#include "Game/fn_80411714_resource_groups.h"
+#include "Game/MotionPack.h"
 #include "Game/MotionControl.h"
 #include "boost/scoped_array.hpp"
 #include "rw/rpworld.h"
@@ -207,8 +207,8 @@ void WeaponModel::Impl::SetMotion(int motion) {
             Part *part = &m_parts[i];
             if (part->playWork != 0) {
                 MotionRange range;
-                if (MotionResourceGetRange(
-                        &range, static_cast<unsigned short>(part->motions[m_motion].id)) != 0) {
+                if (MotionGetRange(&range,
+                                   static_cast<unsigned short>(part->motions[m_motion].id)) != 0) {
                     stMtnRequestCurrentFrame(part->playWork, 0, range.startFrame);
                 }
             }

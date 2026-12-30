@@ -41,7 +41,7 @@
 #include "Game/ScoreData.h"
 #include "Game/LandManager.h"
 #include "Game/KeyboardManager.h"
-#include "Game/fn_80411714_resource_groups.h"
+#include "Game/MotionPack.h"
 /* Matching workaround: nothing in this file uses the next header. The file's .sbss has the first
  * copy of its class's instance pointer (USA (GUPE8P) 0x805EF338), behind that of Vibration::Manager
  * (0x805EF334); the compiler lays them out in the reverse of the order in which the headers bring
@@ -292,7 +292,7 @@ bool StageManager::stageFinalize() {
     ReleaseStageData();
     ReleaseLights();
     Vibration::Manager::Instance()->Reset();
-    MotionResourceReleaseAllInstances();
+    MotionReleaseAllCopies();
     m_isInitialized = false;
     if (s_stageArchive != 0) {
         delete s_stageArchive;

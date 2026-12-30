@@ -52,8 +52,8 @@ class Resource {
      * by index (0x8001483C) or by name (0x800147C4), or 0. */
     virtual unsigned int GetBoneId(int index) = 0;
     virtual unsigned int GetBoneId(const char *name) = 0;
-    /* Return the id that the loader got for a .MTN or .MTP file (MotionResourceLoadItem,
-     * MotionResourceLoadGroup), by index (0x80014790) or by name (0x80014718), or 0. */
+    /* Return the id that the loader got for a .MTN or .MTP file (MotionLoadData, MotionLoadPack),
+     * by index (0x80014790) or by name (0x80014718), or 0. */
     virtual unsigned int GetMotionId(int index) = 0;
     virtual unsigned int GetMotionId(const char *name) = 0;
     /* Return the camera motion of a .SNB file (GetKeyFrameMotion), by index (0x800146C8) or by name

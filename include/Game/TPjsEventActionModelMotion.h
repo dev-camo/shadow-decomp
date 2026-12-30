@@ -77,7 +77,7 @@ class TPjsEventActionModelMotion {
         /* The motion of each cut, until SwitchMotions registers it, and how far it has loaded. */
         /* 0x1C */ void *motionData[CUT_MAX];
         /* 0x4C */ LoadState motionStates[CUT_MAX];
-        /* The registered motion (MotionResourceLoadItem) and its cut, which is -1 at the start. */
+        /* The registered motion (MotionLoadData) and its cut, which is -1 at the start. */
         /* 0x7C */ s32 motionId;
         /* 0x80 */ s32 currentCut;
     };

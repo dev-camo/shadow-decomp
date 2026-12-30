@@ -25,7 +25,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/CharaColliManager.h"
-#include "Game/fn_80411714_resource_groups.h"
+#include "Game/MotionPack.h"
 #include "Game/MotionControl.h"
 #include "rw/rpworld.h"
 #include <cstdint>
@@ -1039,7 +1039,7 @@ bool GadgetModelInfo::SetupMotionSub(int index) {
                 motionId =
                     ResourceManager::Instance()->GetMotionId(m_resourceKey, motionInfo->motionFile);
             } else {
-                motionId = MotionResourceFindIdByName(motionInfo->motionName);
+                motionId = MotionFindIdByName(motionInfo->motionName);
             }
 
             _stMtnPlayWork *playWork = stMtnCreatePlayWork(boneId, 1);
@@ -1129,7 +1129,7 @@ bool GadgetModelInfo::RequestMotionAtEnd(int id, int number) {
             u16 motionId = number + it->motionId - 1;
             stMtnRequestSingleMotion(it->playWork.get(), motionId);
             MotionRange range;
-            MotionResourceGetRange(&range, motionId);
+            MotionGetRange(&range, motionId);
             stMtnRequestCurrentFrame(it->playWork.get(), 0, range.endFrame);
             return true;
         }

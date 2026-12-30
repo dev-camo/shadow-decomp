@@ -2039,28 +2039,12 @@ config.libs = [
             # The library code at 0x80410630-0x8042166C is built with one flag set (-O4,s,
             # -use_lmw_stmw on, -str reuse,readonly, -inline auto,level=1), taken as the
             # library's own build settings rather than per-unit workarounds. The files with
-            # cflags_library, the resource groups and the quaternions also defer inlining.
+            # cflags_library and the quaternions also defer inlining.
             Object(Matching, "Game/Bone.cpp", cflags=cflags_library),
             Object(Matching, "Game/MotionMemory.cpp", cflags=cflags_library),
             # Transform helpers over the current matrix stack.
             Object(Matching, "Game/fn_8041116C.cpp", cflags=cflags_library_guarded),
-            # Numbered resources. The block iterator uses a C++ local-static guard.
-            # Matching workaround: deferred inlining emits the functions in reverse definition
-            # order and places the name buffer before the two motion ranges. Without it, listing
-            # the functions in address order puts the ranges first. Revisit if the original
-            # library settings become known.
-            Object(
-                Matching,
-                "Game/fn_80411714.cpp",
-                cflags=[*cflags_base, *msl_includes],
-                extra_cflags=[
-                    "-Cpp_exceptions on",
-                    "-O4,s",
-                    "-use_lmw_stmw on",
-                    "-str reuse,readonly",
-                    "-inline auto,level=1,deferred",
-                ],
-            ),
+            Object(Matching, "Game/MotionPack.cpp", cflags=cflags_library),
             Object(Matching, "Game/MotionCurve.cpp", cflags=cflags_library_guarded),
             # The control of motions. Ten of its functions reach the work arrays through one base
             # register, which the compiler does only for arrays of the same file.

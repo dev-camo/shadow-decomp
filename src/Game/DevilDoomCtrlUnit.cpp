@@ -35,7 +35,7 @@
 #include "Game/fn_8041116C_matrix_stack.h"
 #include "Game/LandManager.h"
 #include "Game/ClumpAttribute.h"
-#include "Game/fn_80411714_resource_groups.h"
+#include "Game/MotionPack.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionRange.h"
 #include "Game/PlayerManager.h"
@@ -1267,7 +1267,7 @@ DevilDoomCtrlUnit_DoomsEye::DevilDoomCtrlUnit_DoomsEye(DevilDoomVarParam *param,
         stMtnControlWorkFlag(m_motion, 0, ST_MTN_FLG_MIRROR, ST_MTN_FLAG_CTRL_SET);
     }
     MotionRange range;
-    MotionResourceGetRange(&range, motionId);
+    MotionGetRange(&range, motionId);
     m_startFrame = range.startFrame;
 }
 

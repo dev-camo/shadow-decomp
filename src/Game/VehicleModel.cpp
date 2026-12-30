@@ -23,7 +23,7 @@
 #include "Game/UpdateClumpUVAnim.h"
 #include "Game/ClumpAttribute.h"
 #include "Game/EnemyModel.h"
-#include "Game/fn_80411714_resource_groups.h"
+#include "Game/MotionPack.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionRange.h"
 #include "Game/Geometry.h"
@@ -258,7 +258,7 @@ void VehicleModel::Impl::SetMotion(int motion, float blend) {
             Part &part = m_parts[i];
             if (part.control != 0) {
                 MotionRange range;
-                if (MotionResourceGetRange(&range, part.motions[m_motion].id) != 0) {
+                if (MotionGetRange(&range, part.motions[m_motion].id) != 0) {
                     stMtnRequestCurrentFrame(part.control, 0, range.startFrame);
                 }
             }
