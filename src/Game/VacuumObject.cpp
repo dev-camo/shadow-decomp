@@ -30,6 +30,8 @@ class VacuumObjectImpl {
     /* Sets m_offset to position in m_matrix space (through its inverse), clears m_velocity,
      * records m_initialDistance and restarts the spin. */
     void SetPosition(const Vector3 *position);
+    /* Stops the spin and lets it speed up again, in the direction that m_offset.x selects. */
+    void StartSpin();
     /* Returns the object's world position: m_offset transformed by m_matrix. */
     Vector3 GetPosition();
     /* Spins m_offset and m_velocity and pulls m_offset towards the origin for dt seconds; sets
@@ -72,8 +74,7 @@ VacuumObjectImpl::VacuumObjectImpl(int kind) : m_kind(kind) {
     m_offset.Clear();
 #endif
     m_velocity.Clear();
-    m_spinRate = 0.0f;
-    m_spinAccel = m_offset.x >= 0.0f ? -1750.0f : 1750.0f;
+    StartSpin();
 }
 
 VacuumObjectImpl::~VacuumObjectImpl() {}
@@ -83,8 +84,7 @@ void VacuumObjectImpl::SetPosition(const Vector3 *position) {
     m_offset = inverse * *position;
     m_velocity.Clear();
     m_initialDistance = m_offset.Length();
-    m_spinRate = 0.0f;
-    m_spinAccel = m_offset.x >= 0.0f ? -1750.0f : 1750.0f;
+    StartSpin();
 }
 
 Vector3 VacuumObjectImpl::GetPosition() {
@@ -120,16 +120,15 @@ void VacuumObjectImpl::Update(float dt) {
     }
 }
 
-/* Matching workaround: order-only stand-in for a function the linker stripped from the shipped
- * binary (its body is unknown). The file's .sdata2 holds 0.0, -1750 and 1750 (USA (GUPE8P)
- * 0x805F72C0-0x805F72C8) ahead of VacuumObjectImpl::Update's 180, 20 and 4, yet only SetPosition
- * and the constructor, which follow Update, load them; this compiler creates a function's float
- * constants when it generates the function, so a function generated between GetProgress and Update
- * used them first. Defining it here gives that order; the linker strips it again. Revisit if the
- * original function is found. */
-void UnkDeadStripped_80238654(VacuumObjectImpl *state) {
-    state->m_spinRate = 0.0f;
-    state->m_spinAccel = state->m_offset.x >= 0.0f ? -1750.0f : 1750.0f;
+/* Matching workaround: this function is inferred. The linked image has no copy of it, only its code
+ * at the end of the constructor and of SetPosition, and the same holds for the PS2 release
+ * (SLUS-21261) and the North American Xbox release. Its constants 0, -1750 and 1750 (USA (GUPE8P)
+ * 0x805F72C0-0x805F72C8) stand in .sdata2 before the 180, 20 and 4 of Update. The compiler creates
+ * constants function by function, beginning with the last one of the file, so they belong to a
+ * function defined after Update. Revisit if a build with a copy turns up. */
+void VacuumObjectImpl::StartSpin() {
+    m_spinRate = 0.0f;
+    m_spinAccel = m_offset.x >= 0.0f ? -1750.0f : 1750.0f;
 }
 
 bool VacuumObjectImpl::IsValid() {
