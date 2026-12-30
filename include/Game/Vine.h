@@ -230,11 +230,12 @@ class FireBall : public Task {
 CHECK_SIZEOF(FireBall, 0x68);
 
 /* Vine::FireBallBlast (class name from RTTI): the blast of a fire ball, a probe sphere at a fixed
- * position. It plays SE_Z5068_FIRE2 and starts effect 0x1A. After 0.13 seconds, if m_charCollision
- * is not null, it requests an attack object for its probe, configures the attack only if the
- * returned weak pointer locks, and sizes the probe to the radius. The radius, 5 from its first
- * update, grows to 15 over the next 0.87 seconds, resizing the probe only when m_charCollision is
- * not null; then it finishes (behaviour inferred). Method and member names are inferred. */
+ * position. It plays SE_Z5068_FIRE2 and starts STAGE_EFFECT_FIREBALL_EXP. After 0.13 seconds, if
+ * m_charCollision is not null, it requests an attack object for its probe, configures the attack
+ * only if the returned weak pointer locks, and sizes the probe to the radius. The radius, 5 from
+ * its first update, grows to 15 over the next 0.87 seconds, resizing the probe only when
+ * m_charCollision is not null; then it finishes (behaviour inferred). Method and member names are
+ * inferred. */
 class FireBallBlast : public Task {
   public:
     /* The values of m_state (names inferred). */

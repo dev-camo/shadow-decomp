@@ -12,6 +12,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/SetAdapterState.h"
 #include "Game/SetAdapter.h"
+#include "Game/StageEffectId.h"
 #include "Game/SwitchManager.h"
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"
@@ -83,7 +84,8 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
     }
 
     if (m_data->m_flags.Test(GiantLanternSetState::FLAG_LIT)) {
-        m_effect = PlayStageEffect(&m_charInfo->m_position, &s_effectDirection, 0x1E);
+        m_effect = PlayStageEffect(&m_charInfo->m_position, &s_effectDirection,
+                                   STAGE_EFFECT_BLUE_FIRE_LARGE);
         m_sound = PlayLoopAt(SE_Z4048_TORCHFIRE, &m_charInfo->m_position, this);
 
         boost::shared_ptr<CharaColliAttack> attack(
@@ -137,7 +139,8 @@ void GiantLantern::Create(SetAdapter *owner) {
 void GiantLantern::UpdateBody(float dt) {
     if (m_flags.Test(FLAG_IGNITE_PENDING)) {
         if (m_effect.expired()) {
-            m_effect = PlayStageEffect(&m_charInfo->m_position, &s_effectDirection, 0x1E);
+            m_effect = PlayStageEffect(&m_charInfo->m_position, &s_effectDirection,
+                                       STAGE_EFFECT_BLUE_FIRE_LARGE);
         }
 
         AudioManager::Instance()->Play(SE_Z4049_IGNITE, &m_charInfo->m_position, 0,

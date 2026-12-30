@@ -11,6 +11,7 @@
 #include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/GameState.h"
+#include "Game/StageEffectId.h"
 #include "Game/SwitchManager.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
@@ -82,7 +83,7 @@ void CityChaosEmerald::OnCollision(ColliDetectArgs &args) {
     if (IsTouchedByPlayerCharacter(args.m_hits)) {
         Vector3 direction(0.0f, 0.0f, -1.0f);
 
-        PlayStageEffect(&m_charInfo->m_position, &direction, 0xC);
+        PlayStageEffect(&m_charInfo->m_position, &direction, STAGE_EFFECT_CHAOS_EMERALD);
         AudioManager::Instance()->Play(SE_SY23_GETKEY, 0, 0);
         g_gameState.currentStage.goalTouched = true;
         SwitchManager::Instance()->SetStateAndKeep(m_comId, 1);

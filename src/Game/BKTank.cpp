@@ -24,6 +24,7 @@
 #include "Game/GadgetCrash3D.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetStageData.h"
+#include "Game/StageEffectId.h"
 #include "Game/Target.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/VibrationRequest.h"
@@ -126,7 +127,7 @@ void SetBKTank::UnkSlot3() {
 
     boost::shared_ptr<EffectElement> effect;
 
-    for (int i = 0; i < 10; i++) {
+    for (int i = 0; i < EFFECT_COUNT; i++) {
         effect = m_effects[i].lock();
         if (effect.get() != 0) {
             effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
@@ -169,12 +170,12 @@ void SetBKTank::Update(float dt) {
         if (m_damageTimer < 0.0f) {
             m_damageTimer = 0.0f;
 
-            effect = m_effects[1].lock();
+            effect = m_effects[EFFECT_BARRIER].lock();
             if (effect.get() != 0) {
                 effect->RequestStop();
                 effect.reset();
             }
-            effect = m_effects[2].lock();
+            effect = m_effects[EFFECT_BARRIER_RED].lock();
             if (effect.get() != 0) {
                 effect->RequestStop();
                 effect.reset();
@@ -188,27 +189,27 @@ void SetBKTank::Update(float dt) {
         m_jumpHomingHits = 0;
     }
 
-    effect = m_effects[0].lock();
+    effect = m_effects[EFFECT_ALWAYS].lock();
     if (effect.get() != 0) {
         effect->SetBaseMatrix(GetNodeMatrix());
     }
-    effect = m_effects[9].lock();
+    effect = m_effects[EFFECT_HOVER].lock();
     if (effect.get() != 0) {
         effect->SetBaseMatrix(GetNodeMatrix());
     }
-    effect = m_effects[7].lock();
+    effect = m_effects[EFFECT_MOVING].lock();
     if (effect.get() != 0) {
         effect->SetBaseMatrix(GetNodeMatrix());
     }
-    effect = m_effects[1].lock();
+    effect = m_effects[EFFECT_BARRIER].lock();
     if (effect.get() != 0) {
         effect->SetBaseMatrix(GetNodeMatrix());
     }
-    effect = m_effects[2].lock();
+    effect = m_effects[EFFECT_BARRIER_RED].lock();
     if (effect.get() != 0) {
         effect->SetBaseMatrix(GetNodeMatrix());
     }
-    effect = m_effects[6].lock();
+    effect = m_effects[EFFECT_HIT].lock();
     if (effect.get() != 0) {
         effect->SetBaseMatrix(GetNodeMatrix());
     }
@@ -262,12 +263,12 @@ void SetBKTank::Update(float dt) {
          * below makes Update two instructions shorter than the original. */
         boost::shared_ptr<EffectElement> stopped;
 
-        stopped = m_effects[0].lock();
+        stopped = m_effects[EFFECT_ALWAYS].lock();
         if (stopped.get() != 0) {
             stopped->ClearFlags(Effect::System::ELEMENT_ACTIVE);
             stopped.reset();
         }
-        stopped = m_effects[7].lock();
+        stopped = m_effects[EFFECT_MOVING].lock();
         if (stopped.get() != 0) {
             stopped->ClearFlags(Effect::System::ELEMENT_ACTIVE);
             stopped.reset();
@@ -275,10 +276,11 @@ void SetBKTank::Update(float dt) {
     } else if (m_speedExceeded) {
         m_speedExceeded = false;
 
-        if (m_effects[0].expired()) {
-            m_effects[0] = PlayStageEffect(GetNodeMatrix(), 0x11);
+        if (m_effects[EFFECT_ALWAYS].expired()) {
+            m_effects[EFFECT_ALWAYS] =
+                PlayStageEffect(GetNodeMatrix(), STAGE_EFFECT_BK_TANK_ALWAYS_FX);
         }
-        m_effects[8] = PlayStageEffect(GetNodeMatrix(), 0x70);
+        m_effects[EFFECT_QUICK_MOVE] = PlayStageEffect(GetNodeMatrix(), STAGE_EFFECT_QUICK_MOVE);
     }
 
     const Vector3 &position = m_charInfo->m_position;
@@ -287,13 +289,13 @@ void SetBKTank::Update(float dt) {
 
     if (stationary) {
         if (!m_stationary) {
-            if (m_effects[9].expired()) {
-                m_effects[9] = PlayStageEffect(GetNodeMatrix(), 0x6F);
+            if (m_effects[EFFECT_HOVER].expired()) {
+                m_effects[EFFECT_HOVER] = PlayStageEffect(GetNodeMatrix(), STAGE_EFFECT_HOVER);
             }
 
             boost::shared_ptr<EffectElement> stopped;
 
-            stopped = m_effects[0].lock();
+            stopped = m_effects[EFFECT_ALWAYS].lock();
             if (stopped.get() != 0) {
                 stopped->ClearFlags(Effect::System::ELEMENT_ACTIVE);
                 stopped.reset();
@@ -303,11 +305,12 @@ void SetBKTank::Update(float dt) {
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 5);
     } else {
         if (m_stationary) {
-            if (m_effects[0].expired()) {
-                m_effects[0] = PlayStageEffect(GetNodeMatrix(), 0x11);
+            if (m_effects[EFFECT_ALWAYS].expired()) {
+                m_effects[EFFECT_ALWAYS] =
+                    PlayStageEffect(GetNodeMatrix(), STAGE_EFFECT_BK_TANK_ALWAYS_FX);
             }
 
-            boost::shared_ptr<EffectElement> stopped = m_effects[9].lock();
+            boost::shared_ptr<EffectElement> stopped = m_effects[EFFECT_HOVER].lock();
 
             if (stopped.get() != 0) {
                 stopped->ClearFlags(Effect::System::ELEMENT_ACTIVE);
@@ -323,7 +326,7 @@ void SetBKTank::Update(float dt) {
 
     bool moving = m_speed >= 180.0f;
     if (!moving && m_moving) {
-        boost::shared_ptr<EffectElement> stopped = m_effects[7].lock();
+        boost::shared_ptr<EffectElement> stopped = m_effects[EFFECT_MOVING].lock();
 
         if (stopped.get() != 0) {
             stopped->ClearFlags(Effect::System::ELEMENT_ACTIVE);
@@ -392,17 +395,20 @@ void SetBKTank::OnDamage(AttackCallbackParam &param) {
         m_damageTimer = 2.0f;
 
         if (149.98999f < m_health) {
-            m_effects[3] = PlayStageEffect(&param.m_point, &param.m_normal, 0x71);
+            m_effects[EFFECT_BARRIER_HIT] =
+                PlayStageEffect(&param.m_point, &param.m_normal, STAGE_EFFECT_TANK_BARRIAR_BRK);
             /* The effect manager is fetched and not used. */
             Effect::PJS::EffectManagerPJS::Instance();
             AudioManager::Instance()->Play(SE_Z1080_BKTANK4, &m_charInfo->m_position, 0,
                                            SE_OPTION_POSITION);
         } else if (50.0f < m_health) {
-            m_effects[4] = PlayStageEffect(&param.m_point, &param.m_normal, 0x64);
+            m_effects[EFFECT_BARRIER_HIT_RED] =
+                PlayStageEffect(&param.m_point, &param.m_normal, STAGE_EFFECT_TANK_BARRIAR_BRK_RED);
             AudioManager::Instance()->Play(SE_Z1080_BKTANK4, &m_charInfo->m_position, 0,
                                            SE_OPTION_POSITION);
         } else {
-            m_effects[6] = PlayStageEffect(&param.m_point, &param.m_normal, 0x7F);
+            m_effects[EFFECT_HIT] =
+                PlayStageEffect(&param.m_point, &param.m_normal, STAGE_EFFECT_BREAK_EFFECT_1);
             AudioManager::Instance()->Play(SE_Z1082_BKTANK6, &m_charInfo->m_position, 0,
                                            SE_OPTION_POSITION);
         }
@@ -410,27 +416,30 @@ void SetBKTank::OnDamage(AttackCallbackParam &param) {
         if (!m_barrierShown) {
             if (149.98999f < m_health) {
                 m_barrierShown = true;
-                m_effects[1] = PlayStageEffect(GetNodeMatrix(), 0x12);
+                m_effects[EFFECT_BARRIER] = PlayStageEffect(GetNodeMatrix(), STAGE_EFFECT_BARIIAR);
             } else if (50.0f < m_health) {
                 m_barrierShown = true;
-                m_effects[2] = PlayStageEffect(GetNodeMatrix(), 0x63);
+                m_effects[EFFECT_BARRIER_RED] =
+                    PlayStageEffect(GetNodeMatrix(), STAGE_EFFECT_BARIIAR_RED);
             }
         } else if (149.98999f < previousHealth && m_health <= 149.98999f) {
-            boost::shared_ptr<EffectElement> effect = m_effects[1].lock();
+            boost::shared_ptr<EffectElement> effect = m_effects[EFFECT_BARRIER].lock();
 
             if (effect.get() != 0) {
                 effect->RequestStop();
                 effect.reset();
             }
-            m_effects[2] = PlayStageEffect(GetNodeMatrix(), 0x63);
+            m_effects[EFFECT_BARRIER_RED] =
+                PlayStageEffect(GetNodeMatrix(), STAGE_EFFECT_BARIIAR_RED);
         } else if (50.0f < previousHealth && m_health <= 50.0f) {
-            boost::shared_ptr<EffectElement> effect = m_effects[2].lock();
+            boost::shared_ptr<EffectElement> effect = m_effects[EFFECT_BARRIER_RED].lock();
 
             if (effect.get() != 0) {
                 effect->RequestStop();
                 effect.reset();
             }
-            m_effects[5] = PlayStageEffect(GetNodeMatrix(), 0x13);
+            m_effects[EFFECT_BARRIER_BREAK] =
+                PlayStageEffect(GetNodeMatrix(), STAGE_EFFECT_TANK_BARRIAR_BRK_BIG);
             AudioManager::Instance()->Play(SE_Z1081_BKTANK5, &m_charInfo->m_position, 0,
                                            SE_OPTION_POSITION);
         }
@@ -491,17 +500,17 @@ void SetBKTank::SetStage(Stage stage) {
         m_model->ReleaseAllMotions();
         m_model->DeleteAllModels();
 
-        effect = m_effects[7].lock();
+        effect = m_effects[EFFECT_MOVING].lock();
         if (effect.get() != 0) {
             effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
             effect.reset();
         }
-        effect = m_effects[9].lock();
+        effect = m_effects[EFFECT_HOVER].lock();
         if (effect.get() != 0) {
             effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
             effect.reset();
         }
-        effect = m_effects[0].lock();
+        effect = m_effects[EFFECT_ALWAYS].lock();
         if (effect.get() != 0) {
             effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
             effect.reset();

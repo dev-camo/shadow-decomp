@@ -26,6 +26,7 @@
 #include "Game/NearZero.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
+#include "Game/StageEffectId.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
 #include "Game/SoundId.h"
@@ -202,7 +203,8 @@ void CandleStick::UpdateBody(float dt) {
         m_model->EnableCollisionSetting(COLLISION_ON, m_charInfo);
 
         const Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
-        m_effect = PlayStageEffect(&effectPosition, &s_effectArgument, 0x19);
+        m_effect =
+            PlayStageEffect(&effectPosition, &s_effectArgument, STAGE_EFFECT_BLUE_FIRE_MIDIUM);
         AudioManager::Instance()->Play(SE_Z4049_IGNITE, &m_charInfo->m_position, 0,
                                        SE_OPTION_POSITION);
         m_sound = PlayLoopAt(SE_Z4048_TORCHFIRE, &m_charInfo->m_position, this);
@@ -262,7 +264,8 @@ void CandleStick::ApplyState() {
         m_model->EnableCollisionSetting(COLLISION_ON, m_charInfo);
 
         const Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
-        m_effect = PlayStageEffect(&effectPosition, &s_effectArgument, 0x19);
+        m_effect =
+            PlayStageEffect(&effectPosition, &s_effectArgument, STAGE_EFFECT_BLUE_FIRE_MIDIUM);
         m_sound = PlayLoopFollowing(SE_Z4048_TORCHFIRE, &m_charInfo->m_position, this);
     }
 

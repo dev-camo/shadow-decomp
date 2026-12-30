@@ -23,6 +23,7 @@
 #include "Game/MotionEventId.h"
 #include "Game/PlayerManager.h"
 #include "Game/Random.h"
+#include "Game/StageEffectId.h"
 #include "Game/TaskManager.h"
 #include "Game/SoundId.h"
 #include "Game/StageCameraSystem.h"
@@ -467,7 +468,7 @@ Sight::Sight(const Vector3 *position) {
 
     Vector3 up(0.0f, 1.0f, 0.0f);
 
-    m_effect = PlayStageEffect(position, &up, 0x6A);
+    m_effect = PlayStageEffect(position, &up, STAGE_EFFECT_TARGET_1);
     if (boost::shared_ptr<EffectElement> effect = m_effect.lock()) {
         effect->SetTranslationSource(&m_position);
     }
@@ -495,14 +496,14 @@ void Sight::Show() {
 }
 
 void Sight::SetFoundEffect() {
-    SetEffect(0x6F);
+    SetEffect(STAGE_EFFECT_TARGET_2);
     if (m_flags.Test(FLAG_HIDDEN)) {
         Hide();
     }
 }
 
 void Sight::SetSearchEffect() {
-    SetEffect(0x6A);
+    SetEffect(STAGE_EFFECT_TARGET_1);
     if (m_flags.Test(FLAG_HIDDEN)) {
         Hide();
     }
