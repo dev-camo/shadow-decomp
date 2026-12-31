@@ -18,7 +18,7 @@
 #include "Game/Effect/EffectElement.h"
 #include "Game/Gadget/GadgetCallback.h"
 #include "Game/Gadget/GadgetCharInfo.h"
-#include "Game/Gadget/GadgetCommand.h"
+#include "Game/Gadget/GadgetCommonData.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/Math/SharedConstants.h"
 #include "Game/System/BitSet.h"

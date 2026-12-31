@@ -10,7 +10,7 @@
 #include "Game/Common/CommonEffectId.h"
 #include "Game/Gadget/Common/CommonGadgetFile.h"
 #include "Game/Gadget/GadgetCallback.h"
-#include "Game/Gadget/GadgetCommand.h"
+#include "Game/Gadget/GadgetCommonData.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Gadget/SwitchManager.h"

@@ -1,7 +1,10 @@
 #ifndef GAME_GADGET_GADGETCOMMONDATA_H
 #define GAME_GADGET_GADGETCOMMONDATA_H
 
+#include "Game/Effect/EffectLauncher.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Math/Geometry.h"
+#include "boost/weak_ptr.hpp"
 
 /* The set-object types "GadgetCommonDataStart" and "GadgetCommonDataEnd" (names from their
  * records), whose hooks set up and release data shared by the gadgets (purpose inferred from the
@@ -23,5 +26,17 @@ void InitializeGadgetCommonDataStart();
 void FinalizeGadgetCommonDataStart();
 void InitializeGadgetCommonDataEnd();
 void FinalizeGadgetCommonDataEnd();
+
+/* PlayCommonEffect (name inferred) creates effect id of the common effects and returns it. The
+ * pointer is empty when no effect was created (behaviour from the bodies). */
+
+/* At position, turned by the angles of the opposite of direction (LaunchEffectAtDirection). */
+boost::weak_ptr<Effect::System::EffectElement> PlayCommonEffect(const Vector3 *position,
+                                                                const Vector3 *direction, int id);
+/* The same with the direction (0, 1, 0). */
+boost::weak_ptr<Effect::System::EffectElement> PlayCommonEffect(const Vector3 *position, int id);
+/* At a copy of matrix (LaunchEffectAtMatrix); the SECRETDOOR gadget passes a frame's world
+ * matrix. */
+boost::weak_ptr<Effect::System::EffectElement> PlayCommonEffect(const Matrix34 *matrix, int id);
 
 #endif

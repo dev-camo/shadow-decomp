@@ -13,7 +13,7 @@
 #include "Game/Common/CommonEffectId.h"
 #include "Game/Gadget/Common/CommonGadgetFile.h"
 #include "Game/Math/FrameRotationAxes.h"
-#include "Game/Gadget/GadgetCommand.h"
+#include "Game/Gadget/GadgetCommonData.h"
 #include "Game/Gadget/GadgetCrash3D.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/Common/CharCommonCommand.h"

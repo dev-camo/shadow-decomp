@@ -9,7 +9,7 @@
 #include "Game/Common/CommonEffectId.h"
 #include "Game/Effect/EffectLauncher.h"
 #include "Game/Gadget/GadgetCallback.h"
-#include "Game/Gadget/GadgetCommand.h"
+#include "Game/Gadget/GadgetCommonData.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Mission/MissionManager.h"

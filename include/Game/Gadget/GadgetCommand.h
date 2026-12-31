@@ -2,9 +2,6 @@
 #define GAME_GADGET_GADGETCOMMAND_H
 
 #include "Game/Common/CharCommand.h"
-#include "Game/Effect/EffectLauncher.h"
-#include "Game/Math/Geometry.h"
-#include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
 /* The commands of the gadgets (class names from RTTI, with GadgetCommand::GadgetCommand as their
@@ -98,17 +95,5 @@ class AttackEndCommand : public GadgetCommand {
 CHECK_SIZEOF(AttackEndCommand, 0x18);
 
 } // namespace GadgetCommand
-
-/* PlayCommonEffect (name inferred) creates effect id of the common effects and returns it. The
- * pointer is empty when no effect was created (behaviour from the bodies). */
-
-/* At position, turned by the angles of the opposite of direction (LaunchEffectAtDirection). */
-boost::weak_ptr<Effect::System::EffectElement> PlayCommonEffect(const Vector3 *position,
-                                                                const Vector3 *direction, int id);
-/* The same with the direction (0, 1, 0). */
-boost::weak_ptr<Effect::System::EffectElement> PlayCommonEffect(const Vector3 *position, int id);
-/* At a copy of matrix (LaunchEffectAtMatrix); the SECRETDOOR gadget passes a frame's world
- * matrix. */
-boost::weak_ptr<Effect::System::EffectElement> PlayCommonEffect(const Matrix34 *matrix, int id);
 
 #endif

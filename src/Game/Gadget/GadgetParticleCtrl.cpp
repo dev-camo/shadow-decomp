@@ -5,7 +5,7 @@
 #include "Game/Effect/EffectElement.h"
 #include "Game/Effect/EffectManagerPJS.h"
 #include "Game/System/ClumpUtility.h"
-#include "Game/Gadget/GadgetCommand.h"
+#include "Game/Gadget/GadgetCommonData.h"
 #include "Game/Gadget/GadgetStageData.h"
 #include "Game/Math/ToRwMatrix.h"
 #include "rw/rpusrdat.h"

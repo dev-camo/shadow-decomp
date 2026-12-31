@@ -2330,16 +2330,17 @@ Game/Gadget/GadgetCollision.cpp:
 	.text       start:0x8015D2EC end:0x8015D6AC
 
 Game/Gadget/GadgetCommand.cpp:
-	.text       start:0x8015D6AC end:0x8015D820
+	.text       start:0x8015D6AC end:0x8015D754
 	.rodata     start:0x804C2610 end:0x804C2698
 	.data       start:0x8052AFA0 end:0x8052AFC8
 	.sdata      start:0x805E6600 end:0x805E6610
-	.sdata2     start:0x805F4A90 end:0x805F4AA0
+	.sdata2     start:0x805F4A90 end:0x805F4A98
 
 Game/Gadget/GadgetCommonData.cpp:
-	.text       start:0x8015D820 end:0x8015D8E4
+	.text       start:0x8015D754 end:0x8015D8E4
 	.rodata     start:0x804C2698 end:0x804C26D8
 	.data       start:0x8052AFC8 end:0x8052B010
+	.sdata2     start:0x805F4A98 end:0x805F4AA0
 
 Game/Gadget/GadgetCrash3D.cpp:
 	.text       start:0x8015D8E4 end:0x8015F5D8
