@@ -73,8 +73,7 @@ BlackDoomModeCtrlUnit_BELOW_HALF::~BlackDoomModeCtrlUnit_BELOW_HALF() {
  * the second ends. */
 bool BlackDoomModeCtrlUnit_BELOW_HALF::Update(float arg) {
     u16 motionId = m_blackDoomParam->m_motionIdBase + BlackDoomMotion::BLACKDOOM_DAMAGE;
-    u16 current = stMtnGetMotionId(m_blackDoomParam->m_motion, 0);
-    if (motionId == current) {
+    if (motionId == stMtnGetMotionId(m_blackDoomParam->m_motion, 0)) {
         if (stMtnControlWorkFlag(m_blackDoomParam->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
             stMtnPrepareBlendWithTarget(m_blackDoomParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1,
                                         -1);
@@ -85,8 +84,7 @@ bool BlackDoomModeCtrlUnit_BELOW_HALF::Update(float arg) {
         }
     } else {
         motionId = m_blackDoomParam->m_motionIdBase + BlackDoomMotion::BLACKDOOM_STAND;
-        current = stMtnGetMotionId(m_blackDoomParam->m_motion, 0);
-        if (motionId == current &&
+        if (motionId == stMtnGetMotionId(m_blackDoomParam->m_motion, 0) &&
             stMtnControlWorkFlag(m_blackDoomParam->m_motion, 0, 6, ST_MTN_FLAG_CTRL_READ) != 0) {
             m_blackDoomParam->m_nextMode = BlackDoomCtrlUnit::MODE_WAIT;
         }

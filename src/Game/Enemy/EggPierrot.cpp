@@ -76,10 +76,12 @@ const MotionSequence s_motionSequences[7] = {
 };
 const MotionSequenceTable s_motionTable = {s_motionSequences, 7};
 
-/* The resource file variant EggPierrotTask::Initialize registered (-1 before the first
- * registration and after EggPierrotTask::Finalize): 0 pierro, 1 horror, 2 busou. It indexes the
- * sound tables below. */
-static int s_variant = -1;
+/* The resource file variant EggPierrotTask::Initialize registered (VARIANT_NONE before the first
+ * registration and after EggPierrotTask::Finalize). It indexes the sound tables below. An enum
+ * (names inferred): 4 bytes on GameCube, 1 signed byte in the PS2 release (SLUS-21261: sb in
+ * Finalize at 0x5594DC, lb in OnDisplayEvent at 0x559DE8). */
+enum Variant { VARIANT_NONE = -1, VARIANT_PIERRO = 0, VARIANT_HORROR = 1, VARIANT_BUSOU = 2 };
+static Variant s_variant = VARIANT_NONE;
 
 /* The frames of the enemy's display model that hold the three bombs. */
 static unsigned int s_bombFrames[3] = {
@@ -569,7 +571,7 @@ bool EggPierrot::OnDisplayEvent(EnemyDisplayEvent *event) {
     switch (event->id) {
     case EnemyDisplayEvent::EGG_LANDING:
         Vibration::StartWithPos(10, &GetPosition(), Vibration::PAD_ALL);
-        if (s_variant != -1) {
+        if (s_variant != VARIANT_NONE) {
             static const unsigned short s_attackSounds[3] = {SE_EN086_PIERROT16, SE_EN087_PIERROT17,
                                                              SE_EN088_PIERROT18};
             PlaySound(s_attackSounds[s_variant]);
@@ -691,18 +693,18 @@ void EggPierrotTask::Initialize() {
     switch (g_gameState.currentStage.stageNumber) {
     case 300:
     case 301:
-        s_variant = 1;
+        s_variant = VARIANT_HORROR;
         resources->Register(RESOURCE_EGG_PIERROT,
                             new ResourceOneFile("enemy/EggPierrotData_horror.one", false));
         break;
     case 501:
     case 602:
-        s_variant = 2;
+        s_variant = VARIANT_BUSOU;
         resources->Register(RESOURCE_EGG_PIERROT,
                             new ResourceOneFile("enemy/EggPierrotData_busou.one", false));
         break;
     default:
-        s_variant = 0;
+        s_variant = VARIANT_PIERRO;
         resources->Register(RESOURCE_EGG_PIERROT,
                             new ResourceOneFile("enemy/EggPierrotData_pierro.one", false));
         break;
@@ -710,7 +712,7 @@ void EggPierrotTask::Initialize() {
 }
 
 void EggPierrotTask::Finalize() {
-    s_variant = -1;
+    s_variant = VARIANT_NONE;
     ResourceManager::Instance()->Remove(RESOURCE_EGG_PIERROT);
 }
 

@@ -18,11 +18,11 @@ int GetFilter(const Node *element) {
 }
 
 int GetFlipU(const Node *element) {
-    return (element->packed >> 10) & 1;
+    return (element->packed & (1 << 10)) != 0;
 }
 
 int GetFlipV(const Node *element) {
-    return (element->packed >> 11) & 1;
+    return (element->packed & (1 << 11)) != 0;
 }
 
 int GetAddressU(const Node *element) {

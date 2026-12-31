@@ -214,8 +214,7 @@ BlackBull0210ModeCtrlUnit_BELOW_HALF::~BlackBull0210ModeCtrlUnit_BELOW_HALF() {
  * second ends. */
 bool BlackBull0210ModeCtrlUnit_BELOW_HALF::Update(float arg) {
     u16 motionId = m_blackBull0210Param->m_motionIdBase + BlackBull0210Motion::BKBOSS2C_DAMAGE;
-    u16 current = stMtnGetMotionId(m_blackBull0210Param->m_motion, 0);
-    if (motionId == current) {
+    if (motionId == stMtnGetMotionId(m_blackBull0210Param->m_motion, 0)) {
         if (stMtnControlWorkFlag(m_blackBull0210Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
             0) {
             stMtnPrepareBlendWithTarget(m_blackBull0210Param->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1,
@@ -227,9 +226,9 @@ bool BlackBull0210ModeCtrlUnit_BELOW_HALF::Update(float arg) {
         }
     } else {
         motionId = m_blackBull0210Param->m_motionIdBase + BlackBull0210Motion::BKBOSS2C_FLY;
-        current = stMtnGetMotionId(m_blackBull0210Param->m_motion, 0);
-        if (motionId == current && stMtnControlWorkFlag(m_blackBull0210Param->m_motion, 0, 6,
-                                                        ST_MTN_FLAG_CTRL_READ) != 0) {
+        if (motionId == stMtnGetMotionId(m_blackBull0210Param->m_motion, 0) &&
+            stMtnControlWorkFlag(m_blackBull0210Param->m_motion, 0, 6, ST_MTN_FLAG_CTRL_READ) !=
+                0) {
             m_blackBull0210Param->m_nextMode = BlackBullCtrlUnit::MODE_ESCAPE;
         }
     }

@@ -308,7 +308,7 @@ void Phase::phaseImpl::UpdateStartHard() {
  * (STATE_ONE_PLAYER), to MODE_BATTLE_MODE or to MODE_OPTION; step 3 waits for the message to be
  * answered with 2. */
 void Phase::phaseImpl::UpdateMainMenu() {
-    TitleValues &current = s_settings.Get();
+    int &menu = s_settings.Get().menu;
     switch (m_step) {
     case STEP_0:
         m_tours.Stop();
@@ -324,7 +324,7 @@ void Phase::phaseImpl::UpdateMainMenu() {
         if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
                 ->IsHidden()) {
             if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
-                if (current.menu == MAIN_2P && !HasTwoPads()) {
+                if (menu == MAIN_2P && !HasTwoPads()) {
                     m_step = STEP_3;
                     AudioManager::Instance()->Play(SE_SY04_CANCEL, 0, NULL);
                 } else {
@@ -335,27 +335,27 @@ void Phase::phaseImpl::UpdateMainMenu() {
                 ChangeState(STATE_TITLE, true);
                 AudioManager::Instance()->Play(SE_SY04_CANCEL, 0, NULL);
             } else if (IsMenuButtonPressed(MENU_BUTTON_UP, 4)) {
-                if (current.menu > MAIN_1P) {
-                    current.menu--;
+                if (menu > MAIN_1P) {
+                    menu--;
                     AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
                 }
             } else if (IsMenuButtonPressed(MENU_BUTTON_DOWN, 4)) {
-                if (current.menu < MAIN_OPTIONS) {
-                    current.menu++;
+                if (menu < MAIN_OPTIONS) {
+                    menu++;
                     AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
                 }
             }
         }
         if (s_settings.IsChanged()) {
             m_tours.GetTour(s_sceneNames[SCENE_MENU])
-                ->AddMotion(s_menuItems[current.menu], TPjsSceneTour::REPEAT_ONCE);
+                ->AddMotion(s_menuItems[menu], TPjsSceneTour::REPEAT_ONCE);
             m_tours.SetVisible(s_sceneNames[SCENE_TITLE], false);
             m_tours.SetVisible(s_sceneNames[SCENE_MENU], true);
             s_settings.Commit();
         }
         break;
     case STEP_2:
-        switch (current.menu) {
+        switch (menu) {
         case MAIN_1P:
             ChangeState(STATE_ONE_PLAYER, true);
             break;
@@ -385,8 +385,8 @@ void Phase::phaseImpl::UpdateMainMenu() {
  * main menu with cancel (step 1); step 4 goes to MODE_STORY_MODE or MODE_SELECT_MODE, or to the
  * hard mode menu (STATE_HARD_MODE); step 2 enters m_nextState once the scenes are idle. */
 void Phase::phaseImpl::UpdateOnePlayer() {
-    TitleValues &current = s_settings.Get();
-    int hardItems = m_hardMode ? 1 : 0; /* the number of items after "1P_Selct" */
+    int &selection = s_settings.Get().subMenu[kOnePlayer];
+    int itemCount = m_hardMode ? 3 : 2;
     switch (m_step) {
     case STEP_0:
         m_tours.Stop();
@@ -409,27 +409,26 @@ void Phase::phaseImpl::UpdateOnePlayer() {
             m_step = STEP_2;
             AudioManager::Instance()->Play(SE_SY04_CANCEL, 0, NULL);
         } else if (IsMenuButtonPressed(MENU_BUTTON_UP, 4)) {
-            if (current.subMenu[kOnePlayer] > ONE_PLAYER_STORY) {
-                current.subMenu[kOnePlayer]--;
+            if (selection > ONE_PLAYER_STORY) {
+                selection--;
                 AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
             }
         } else if (IsMenuButtonPressed(MENU_BUTTON_DOWN, 4)) {
-            if (current.subMenu[kOnePlayer] < hardItems + ONE_PLAYER_SELECT) {
-                current.subMenu[kOnePlayer]++;
+            if (selection < itemCount - 1) {
+                selection++;
                 AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
             }
         }
         if (s_settings.IsChanged()) {
             m_tours.GetTour(s_sceneNames[SCENE_MENU])
-                ->AddMotion(s_onePlayerItems[current.subMenu[kOnePlayer]],
-                            TPjsSceneTour::REPEAT_ONCE);
+                ->AddMotion(s_onePlayerItems[selection], TPjsSceneTour::REPEAT_ONCE);
             m_tours.SetVisible(s_sceneNames[SCENE_TITLE], false);
             m_tours.SetVisible(s_sceneNames[SCENE_MENU], true);
             s_settings.Commit();
         }
         break;
     case STEP_4:
-        switch (current.subMenu[kOnePlayer]) {
+        switch (selection) {
         case ONE_PLAYER_STORY:
             Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
                 AdvModeManager::MODE_STORY_MODE);
@@ -460,7 +459,7 @@ void Phase::phaseImpl::UpdateOnePlayer() {
  * sequence with decide and closes to the one player menu with cancel (step 1); step 2 enters
  * m_nextState once the scenes are idle. */
 void Phase::phaseImpl::UpdateHardMode() {
-    TitleValues &current = s_settings.Get();
+    int &selection = s_settings.Get().subMenu[kHard];
     switch (m_step) {
     case STEP_0:
         m_tours.Stop();
@@ -476,7 +475,7 @@ void Phase::phaseImpl::UpdateHardMode() {
         if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
             s_settings.m_returnState = m_state;
             AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
-            StartHardMode(current.subMenu[kHard] != HARD_ITEM_NEW);
+            StartHardMode(selection != HARD_ITEM_NEW);
             m_nextState = STATE_START_HARD;
             m_restart = false;
             m_step = STEP_2;
@@ -489,19 +488,19 @@ void Phase::phaseImpl::UpdateHardMode() {
             m_step = STEP_2;
             AudioManager::Instance()->Play(SE_SY04_CANCEL, 0, NULL);
         } else if (IsMenuButtonPressed(MENU_BUTTON_UP, 4)) {
-            if (current.subMenu[kHard] > HARD_ITEM_NEW) {
-                current.subMenu[kHard]--;
+            if (selection > HARD_ITEM_NEW) {
+                selection--;
                 AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
             }
         } else if (IsMenuButtonPressed(MENU_BUTTON_DOWN, 4) && m_hardResume) {
-            if (current.subMenu[kHard] < HARD_ITEM_RESUME) {
-                current.subMenu[kHard]++;
+            if (selection < HARD_ITEM_RESUME) {
+                selection++;
                 AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
             }
         }
         if (s_settings.IsChanged()) {
             m_tours.GetTour(s_sceneNames[SCENE_MENU])
-                ->AddMotion(s_hardItems[current.subMenu[kHard]], TPjsSceneTour::REPEAT_ONCE);
+                ->AddMotion(s_hardItems[selection], TPjsSceneTour::REPEAT_ONCE);
             m_tours.SetVisible(s_sceneNames[SCENE_TITLE], false);
             m_tours.SetVisible(s_sceneNames[SCENE_MENU], true);
             s_settings.Commit();

@@ -843,8 +843,8 @@ void Phase::phaseImpl::ShowEntryRoute() {
         if (save->m_current.game.clearedRoutes.Test(i)) {
             count++;
             if (count == m_entry) {
-                s8 branches[SaveData::ROUTE_STEP_COUNT];
                 char name[12];
+                s8 branches[SaveData::ROUTE_STEP_COUNT];
                 SaveData::Instance()->GetRoute(branches, i);
                 RCPtr<CNode> node;
                 for (int step = 0; step < 6; step++) {

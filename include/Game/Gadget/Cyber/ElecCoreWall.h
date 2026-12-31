@@ -48,8 +48,10 @@ class ElecCoreWall : public Gadget {
     static const char *s_name;
 
     /* STATE_IDLE at rest, STATE_FORWARD while the timer runs forwards, STATE_BACKWARD while it runs
-     * backwards and STATE_DONE once OnDraw has drawn the end of the animation in STATE_FORWARD. */
-    /* 0x30 */ State m_state;
+     * backwards and STATE_DONE once OnDraw has drawn the end of the animation in STATE_FORWARD.
+     * Stored as a 4-byte int (not the single-byte State enum) in the PS2 release (SLUS-21261: sw at
+     * 0x535AB8 and 0x5371CC, lw at 0x536330). */
+    /* 0x30 */ int m_state;
     /* 0x34 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x3C */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x44 */ boost::shared_ptr<Render> m_layer;
