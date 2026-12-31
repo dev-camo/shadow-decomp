@@ -396,19 +396,19 @@ void SetBKTank::OnDamage(AttackCallbackParam &param) {
 
         if (149.98999f < m_health) {
             m_effects[EFFECT_BARRIER_HIT] =
-                PlayStageEffect(&param.m_point, &param.m_normal, STAGE_EFFECT_TANK_BARRIAR_BRK);
+                PlayStageEffect(param.m_point, param.m_normal, STAGE_EFFECT_TANK_BARRIAR_BRK);
             /* The effect manager is fetched and not used. */
             Effect::PJS::EffectManagerPJS::Instance();
             AudioManager::Instance()->Play(SE_Z1080_BKTANK4, &m_charInfo->m_position, 0,
                                            SE_OPTION_POSITION);
         } else if (50.0f < m_health) {
             m_effects[EFFECT_BARRIER_HIT_RED] =
-                PlayStageEffect(&param.m_point, &param.m_normal, STAGE_EFFECT_TANK_BARRIAR_BRK_RED);
+                PlayStageEffect(param.m_point, param.m_normal, STAGE_EFFECT_TANK_BARRIAR_BRK_RED);
             AudioManager::Instance()->Play(SE_Z1080_BKTANK4, &m_charInfo->m_position, 0,
                                            SE_OPTION_POSITION);
         } else {
             m_effects[EFFECT_HIT] =
-                PlayStageEffect(&param.m_point, &param.m_normal, STAGE_EFFECT_BREAK_EFFECT_1);
+                PlayStageEffect(param.m_point, param.m_normal, STAGE_EFFECT_BREAK_EFFECT_1);
             AudioManager::Instance()->Play(SE_Z1082_BKTANK6, &m_charInfo->m_position, 0,
                                            SE_OPTION_POSITION);
         }

@@ -104,7 +104,7 @@ void GravityChangeZone::UpdateBody(float dt) {
 
     if (m_hitFlags.Test(FLAG_TOUCHED)) {
         if (m_effect.expired()) {
-            m_effect = PlayStageEffect(&m_charInfo->m_position, &s_effectDirection,
+            m_effect = PlayStageEffect(m_charInfo->m_position, s_effectDirection,
                                        STAGE_EFFECT_GRAVITY_HIT);
         }
 

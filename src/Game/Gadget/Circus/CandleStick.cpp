@@ -202,9 +202,8 @@ void CandleStick::UpdateBody(float dt) {
     if (m_flags.Test(FLAG_REQUEST_LIGHT)) {
         m_model->EnableCollisionSetting(COLLISION_ON, m_charInfo);
 
-        const Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
-        m_effect =
-            PlayStageEffect(&effectPosition, &s_effectArgument, STAGE_EFFECT_BLUE_FIRE_MIDIUM);
+        m_effect = PlayStageEffect(m_charInfo->m_position + s_effectOffset, s_effectArgument,
+                                   STAGE_EFFECT_BLUE_FIRE_MIDIUM);
         AudioManager::Instance()->Play(SE_Z4049_IGNITE, &m_charInfo->m_position, 0,
                                        SE_OPTION_POSITION);
         m_sound = PlayLoopAt(SE_Z4048_TORCHFIRE, &m_charInfo->m_position, this);
@@ -263,9 +262,8 @@ void CandleStick::ApplyState() {
     if (m_data->m_flags.Test(CandleStickSetState::FLAG_LIT)) {
         m_model->EnableCollisionSetting(COLLISION_ON, m_charInfo);
 
-        const Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
-        m_effect =
-            PlayStageEffect(&effectPosition, &s_effectArgument, STAGE_EFFECT_BLUE_FIRE_MIDIUM);
+        m_effect = PlayStageEffect(m_charInfo->m_position + s_effectOffset, s_effectArgument,
+                                   STAGE_EFFECT_BLUE_FIRE_MIDIUM);
         m_sound = PlayLoopFollowing(SE_Z4048_TORCHFIRE, &m_charInfo->m_position, this);
     }
 
@@ -297,8 +295,7 @@ void CandleStick::UpdateModelMatrix() {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());
 
         if (effect) {
-            const Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
-            effect->SetBasePosition(effectPosition);
+            effect->SetBasePosition(m_charInfo->m_position + s_effectOffset);
         }
     }
 }

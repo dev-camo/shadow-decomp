@@ -30,20 +30,22 @@ void FinalizeGadgetStageDataEnd();
 
 /* PlayStageEffect (name inferred) creates effect id of the stage's effect file, places it, clears
  * its ELEMENT_PAUSED and returns it. The pointer is empty when no effect was created (behaviour
- * from the bodies). */
+ * from the bodies). The const references are inferred: CandleStick::UpdateBody passes a sum in
+ * place as the position. In the PS2 release (SLUS-21261) it loads the character info's pointer
+ * directly for that sum (0x43C8B8), while with a named sum it would call operator-> (measured). */
 
 /* At position, turned by the angles of the opposite of direction. */
-boost::weak_ptr<Effect::System::EffectElement> PlayStageEffect(const Vector3 *position,
-                                                               const Vector3 *direction, int id);
+boost::weak_ptr<Effect::System::EffectElement> PlayStageEffect(const Vector3 &position,
+                                                               const Vector3 &direction, int id);
 /* At position, turned by rotation. */
-boost::weak_ptr<Effect::System::EffectElement> PlayStageEffect(const Vector3 *position,
-                                                               const Angle3 *rotation, int id);
-/* With matrix as its base transform (SetBaseMatrix). The const reference is inferred: the BK_TANK
- * gadget passes the matrix that BKTank::SetBKTank::GetNodeMatrix returns by value in place at its
- * eight calls (four in Update, four in OnDamage). A pointer parameter needs a name for that result:
- * a named matrix adds a copy of it at each call (three instructions more), and a named reference to
- * it sets up the two arguments in the other order (two words differ at each call) (both
- * measured). */
+boost::weak_ptr<Effect::System::EffectElement> PlayStageEffect(const Vector3 &position,
+                                                               const Angle3 &rotation, int id);
+/* With matrix as its base transform (SetBaseMatrix). Here the reference shows on the GameCube too:
+ * the BK_TANK gadget passes the matrix that BKTank::SetBKTank::GetNodeMatrix returns by value in
+ * place at its eight calls (four in Update, four in OnDamage). With a pointer parameter the matrix
+ * needs a name: a named matrix adds a copy of it at each call (three instructions more), and a
+ * named reference to it sets up the two arguments in the other order (two words differ at each
+ * call) (both measured). */
 boost::weak_ptr<Effect::System::EffectElement> PlayStageEffect(const Matrix34 &matrix, int id);
 
 #endif
