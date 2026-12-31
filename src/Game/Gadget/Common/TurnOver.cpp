@@ -10,6 +10,7 @@
 #include "Game/Common/CharCommandUnit.h"
 #include "Game/Common/CharInfo.h"
 #include "Game/Debug/DebugDisp.h"
+#include "Game/Gadget/GadgetDebug.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/Math/MetersToUnits.h"
 #include "Game/Common/CharCommonCommand.h"

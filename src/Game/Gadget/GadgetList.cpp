@@ -1,23 +1,21 @@
-/* The table of all gadget types, and two functions that gadgets use. The file name is inferred:
- * here the files are linked in alphabetical order, and this one lies between GadgetCrash3D and
- * GadgetModelInfo. That the table belongs to it is inferred too: in USA (GUPE8P) and in the PS2
- * release (SLUS-21261, 0x789230) it lies between the data of those two, and no other file's code
- * stands between theirs. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+/* The table of all gadget types, and SendGetItemCommand. The file name is inferred: here the files
+ * are linked in alphabetical order, and this one lies between GadgetDebug and GadgetModelInfo. That
+ * the table belongs to it is inferred too: in the PS2 release (SLUS-21261) the table (0x789230) and
+ * the function (0x2E1330) lie between what GadgetCrash3D and GadgetModelInfo have, and no other
+ * file's code stands there. */
 #include "Game/Common/CharInfo.h"
-#include "Game/Debug/DebugDisp.h"
 #include "Game/Gadget/GadgetCharInfo.h"
 #include "Game/Gadget/GadgetCommonData.h"
 #include "Game/Gadget/GadgetStageData.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
-/* Nothing here uses LightColli.h. The file's .sbss is the instance pointer of its manager class
- * (USA (GUPE8P) 0x805EF208), so the original file includes the class (see Singleton.h). */
+/* Nothing here uses LightColli.h. The instance pointer of its manager class (USA (GUPE8P)
+ * 0x805EF208) stands between the .sbss of GadgetCrash3D and of GadgetModelInfo, so GadgetDebug.cpp
+ * or this file includes the class (see Singleton.h). That it is this one, which lists the type of
+ * the gadget, is inferred. */
 #include "Game/Gadget/Common/LightColli.h"
 #include "Game/Player/PlayerCommand.h"
 #include "Game/Vehicle/TVehicleCar.h"
 #include "Game/Vehicle/VehicleResource.h"
-
-using Sonicteam::System::Geometry::Line;
 
 /* Behind each entry stands its index, and for most types the name in the descriptor. */
 GadgetTypeInfo *g_gadgetTypeInfos[] = {
@@ -314,24 +312,4 @@ bool SendGetItemCommand(boost::shared_ptr<CharInfo> target, ItemKind item, int c
                         bool showIcon) {
     target->ReceiveCommand(new Player::GetItemCommand(item, count, showIcon, 4));
     return true;
-}
-
-void DrawDebugCross(const Vector3 &center, float halfLength) {
-    Vector3 start;
-    Vector3 end;
-
-    start = end = center;
-    start.x -= halfLength;
-    end.x += halfLength;
-    DrawDebugLine(Line(start, end), g_defaultDebugColor);
-
-    start = end = center;
-    start.y -= halfLength;
-    end.y += halfLength;
-    DrawDebugLine(Line(start, end), g_defaultDebugColor);
-
-    start = end = center;
-    start.z -= halfLength;
-    end.z += halfLength;
-    DrawDebugLine(Line(start, end), g_defaultDebugColor);
 }

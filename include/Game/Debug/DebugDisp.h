@@ -82,8 +82,5 @@ void DrawDebugBox(const Vector3 &center, const Vector3 &halfSize, const Angle3 &
                   const ColorARGB &color, RotateOrder order);
 void DrawDebugBox(const Vector3 &center, const Vector3 &halfSize, const Angle3 &rotation,
                   RotateOrder order);
-/* Three thin lines in the default colour that cross in center, one along each axis, each from
- * halfLength before it to halfLength behind it. */
-void DrawDebugCross(const Vector3 &center, float halfLength);
 
 #endif

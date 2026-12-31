@@ -1187,6 +1187,7 @@ config.libs = [
             Object(Matching, "Game/Gadget/GadgetCommand.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Gadget/GadgetCommonData.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Gadget/GadgetCrash3D.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Gadget/GadgetDebug.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Gadget/GadgetList.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Gadget/Base/SecurityLaser.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/Gadget/Castle/BreakWall.cpp", cflags=cflags_game_cpp),
