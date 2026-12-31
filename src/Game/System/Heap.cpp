@@ -51,11 +51,11 @@ void *Heap::Alloc(u32 size) {
 void *Heap::AllocAligned(u32 alignment, u32 size) {
     u32 blockSize = AlignUp(size + sizeof(HeapBlock), 8);
 
-    HeapBlock *previous = m_freeList;
+    HeapBlock *previous;
     HeapBlock *block;
     // Room for the block plus the padding that aligning its data may need.
     u32 searchSize = alignment + blockSize;
-    for (; (block = previous->next) != 0; previous = block) {
+    for (previous = m_freeList; (block = previous->next) != 0; previous = block) {
         if (block->size >= searchSize) {
             std::uintptr_t alignedData =
                 AlignUp(reinterpret_cast<std::uintptr_t>(block + 1), alignment);

@@ -50,7 +50,7 @@ CHECK_SIZEOF(FlyTypeBehaviorFactory, 0xC);
 
 FlyTypeBehaviorFactory::FlyTypeBehaviorFactory(const boost::shared_ptr<PlayerBase> &player)
     : m_player(player) {
-    for (u32 i = 0; i < sizeof(s_behaviors) / sizeof(s_behaviors[0]); i++) {
+    for (int i = 0; i < sizeof(s_behaviors) / sizeof(s_behaviors[0]); i++) {
         const BehaviorDesc *desc = s_behaviors[i].desc;
         if (desc && desc->onFactoryCreate) {
             desc->onFactoryCreate(m_player);
@@ -59,7 +59,7 @@ FlyTypeBehaviorFactory::FlyTypeBehaviorFactory(const boost::shared_ptr<PlayerBas
 }
 
 FlyTypeBehaviorFactory::~FlyTypeBehaviorFactory() {
-    for (u32 i = 0; i < sizeof(s_behaviors) / sizeof(s_behaviors[0]); i++) {
+    for (int i = 0; i < sizeof(s_behaviors) / sizeof(s_behaviors[0]); i++) {
         const BehaviorDesc *desc = s_behaviors[i].desc;
         if (desc && desc->onFactoryDestroy) {
             desc->onFactoryDestroy(m_player);

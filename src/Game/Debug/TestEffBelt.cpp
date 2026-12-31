@@ -183,17 +183,16 @@ bool EffBeltImpl::UpdateFade() {
     int alpha = m_color.alpha;
     EffBeltPoint *point = m_points.Get(0);
     point->alpha = 0.0f;
-    int age;
-    for (age = 1; age < count; age++) {
+    for (int age = 1; age < count; age++) {
         point = m_points.Get(age);
         point->alpha = alpha;
     }
-    int rampAlpha = 0;
-    for (age = count - 1; age >= count - 9; age--) {
+    alpha = 0;
+    for (int age = count - 1; age >= count - 9; age--) {
         point = m_points.Get(age);
-        point->alpha = rampAlpha;
-        rampAlpha += 32;
-        if (rampAlpha > m_color.alpha) {
+        point->alpha = alpha;
+        alpha += 32;
+        if (alpha > m_color.alpha) {
             break;
         }
     }

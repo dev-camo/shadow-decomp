@@ -20,13 +20,13 @@ EffectArranger::EffectArranger(EffectElementDefinition *definition, EffectLaunch
     const EffectArrangerDefinition *data =
         static_cast<const EffectArrangerDefinition *>(definition);
     m_definitionFlags = data->flags;
-    m_commandPool = new EffectPool(0x30, data->commandCount);
+    m_commandPool = new EffectPool(sizeof(EffCmdVector3Exec), data->commandCount);
     if (!m_commandPool || (data->commandCount != 0 && m_commandPool->GetBufferSize() == 0)) {
         Deactivate();
         return;
     }
     m_size += m_commandPool->GetTotalSize();
-    m_launchPool = new EffectPool(0x80, data->launchCount);
+    m_launchPool = new EffectPool(sizeof(EffCmdLaunchExec), data->launchCount);
     if (!m_launchPool || (data->launchCount != 0 && m_launchPool->GetBufferSize() == 0)) {
         Deactivate();
         return;
@@ -238,7 +238,7 @@ void EffectArranger::ParseCommands() {
     }
 }
 
-bool EffectArranger::HasLaunchCommand() const {
+bool EffectArranger::HasLaunchCommand() {
     EffectCommandExec *command = m_commandHead;
     while (command) {
         if (command->m_command->type == COMMAND_LAUNCH ||

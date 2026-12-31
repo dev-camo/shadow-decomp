@@ -712,12 +712,13 @@ void SetEntryPattern(MotionPattern *entry, const Node *element, const Scene *sce
         /* The quad has the layout of a textured quad: move its vertices. */
         Vertex vertexCopy[4];
         Vertex drawCopy[4];
+        int i;
 
         if (entry->ownsVertices) {
             Free(entry->textures);
         }
         entry->textures = NULL;
-        for (int i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             vertexCopy[i] = entry->vertices[i];
             drawCopy[i] = entry->drawVertices[i];
         }
@@ -727,7 +728,7 @@ void SetEntryPattern(MotionPattern *entry, const Node *element, const Scene *sce
         }
         entry->vertices = entry->quadVertices;
         entry->drawVertices = entry->quadDrawVertices;
-        for (int i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             reinterpret_cast<PlainVertex *>(entry->vertices)[i].position = vertexCopy[i].position;
             reinterpret_cast<PlainVertex *>(entry->vertices)[i].color = vertexCopy[i].color;
             reinterpret_cast<PlainVertex *>(entry->drawVertices)[i].position = drawCopy[i].position;

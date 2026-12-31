@@ -137,16 +137,17 @@ static void AimNinjaArm(_stMtnCallbackParam *data) {
         Vector3 local(body.Inverse() * target);
         Vector3 direction(local.Normalized());
         angles = ForwardToAngles(direction);
-        float toRadians = g_pi / 180.0f;
-        if (angles.x > 30.0f * toRadians) {
-            angles.x = 30.0f * toRadians;
-        } else if (angles.x < -(30.0f * toRadians)) {
-            angles.x = -(30.0f * toRadians);
+        float maxX = DegreesToRadians(30.0f);
+        if (angles.x > maxX) {
+            angles.x = maxX;
+        } else if (angles.x < -maxX) {
+            angles.x = -maxX;
         }
-        if (angles.y > 10.0f * toRadians) {
-            angles.y = 10.0f * toRadians;
-        } else if (angles.y < -(10.0f * toRadians)) {
-            angles.y = -(10.0f * toRadians);
+        float maxY = DegreesToRadians(10.0f);
+        if (angles.y > maxY) {
+            angles.y = maxY;
+        } else if (angles.y < -maxY) {
+            angles.y = -maxY;
         }
     }
     ninja->m_armAngles.x = LerpAngle(ninja->m_armAngles.x, angles.x, 0.2f * ninja->GetTimeScale());

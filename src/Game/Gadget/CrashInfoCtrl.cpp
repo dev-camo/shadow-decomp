@@ -10,8 +10,9 @@ CrashInfoCtrl::CrashInfoCtrl(GadgetData *gadgetData, int id)
     : m_gadgetData(gadgetData), m_crashInfo(0) {
     if (m_gadgetData) {
         for (int i = 0; i < m_gadgetData->crashInfoCount; i++) {
-            if (id == m_gadgetData->crashInfos[i].id) {
-                m_crashInfo = &m_gadgetData->crashInfos[i];
+            CrashInfo *info = &m_gadgetData->crashInfos[i];
+            if (id == info->id) {
+                m_crashInfo = info;
             }
         }
     }
