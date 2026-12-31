@@ -259,7 +259,7 @@ PierrotBall::~PierrotBall() {
 
 void PierrotBall::Update() {
     UpdateRadius();
-    Vector3 center(m_owner->GetPosition() + Vector3(0.0f, m_radius, 0.0f));
+    Vector3 center(m_owner->GetPosition() + Vector3(0.0f, GetRadius(), 0.0f));
     switch (m_state) {
     case STATE_START:
         m_target->SetFlags(Target::Status::Enabled);
@@ -287,9 +287,8 @@ void PierrotBall::Update() {
             }
         }
         Vector3 axis(g_zeroVector);
-        float radius = m_radius;
-        if (radius > 0.0f) {
-            axis = Cross(Vector3(0.0f, 1.0f, 0.0f), velocity) * 1.5f / radius;
+        if (m_radius > 0.0f) {
+            axis = Cross(Vector3(0.0f, 1.0f, 0.0f), velocity) * 1.5f / GetRadius();
         }
         Quat current(RotationToQuat(&m_rotation, ROTATE_ORDER_ZXY));
         Quat spin(axis.x, axis.y, axis.z, 0.0f);

@@ -383,7 +383,7 @@ void SetWatchCamera::WanderSight() {
 
         rotation.SetIdentity();
         rotation.RotateY(DegreesToRadians(yaw));
-        offset = rotation * offset;
+        offset = rotation.TransformPoint(offset);
         m_sightGoal = centerPosition + offset;
         m_sightVelocity = m_sightGoal - m_sightPosition;
         m_sightVelocity = m_sightVelocity.Normalized();

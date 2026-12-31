@@ -153,8 +153,8 @@ void DebugMissionClearCollision::DrawDebugMarker() {
     for (u32 i = 0; i < 4; i++) {
         Line line = *s_markLines[i];
 
-        line.start = matrix * line.start;
-        line.end = matrix * line.end;
+        line.start = matrix.TransformPoint(line.start);
+        line.end = matrix.TransformPoint(line.end);
         DrawDebugLine(line, s_lineWidth, *s_lineColors[m_params.type]);
     }
 }

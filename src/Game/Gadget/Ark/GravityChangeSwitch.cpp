@@ -112,9 +112,7 @@ void GravityChangeSwitch::ResetFromOwner(SetAdapter *owner) {
 
     Vector3 direction = *Gravity::Utility::GetVector(m_params.gravity);
     direction *= -50.0f;
-    const Vector3 &end = m_charInfo->m_position + direction;
-
-    Line segment(m_charInfo->m_position, end);
+    Line segment(m_charInfo->m_position, m_charInfo->m_position + direction);
 
     DrawDebugLine(segment, 1.0f, ColorARGB(0xC0, 0xFF, 0xFF, 0));
 }

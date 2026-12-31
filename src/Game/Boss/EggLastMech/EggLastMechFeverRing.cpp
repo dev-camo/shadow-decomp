@@ -135,7 +135,7 @@ void EggLastMechFeverRing::Update(float dt) {
     if (m_param.position.y < m_param.floor && m_param.velocity.y < 0.0f) {
         m_param.position.y = m_param.floor;
 
-        float damping = 1.0f / (float)pow(2.7182818f, 0.9f * dt);
+        float damping = 1.0f / powf(2.7182818f, 0.9f * dt);
 
         m_param.velocity.x *= damping;
         m_param.velocity.y *= -0.45f;
@@ -253,7 +253,7 @@ void EggLastMechFeverRingGenerator::Update(float dt) {
 
     if ((m_interval -= dt) < 0.0f) {
         /* One ring for each interval that has passed. */
-        count = 1;
+        count++;
 
         for (;;) {
             if ((m_interval += 0.03f) >= 0.0f) {

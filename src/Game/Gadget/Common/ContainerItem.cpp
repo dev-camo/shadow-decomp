@@ -135,7 +135,7 @@ void SpawnSecretWeapons(const Vector3 *position, const Angle3 *rotation, const V
                 matrix.SetIdentity();
                 matrix.RotateY(rotation->y);
                 matrix.RotateY(DegreesToRadians(60.0f * (float)i));
-                dir = matrix * dir;
+                dir = matrix.TransformPoint(dir);
                 dir *= 10.0f;
                 SpawnScatteringWeapon(pos, *rotation, dir, pWeapon[i], -1);
                 spawned++;

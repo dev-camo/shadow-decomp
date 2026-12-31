@@ -89,7 +89,7 @@ void SetCloseWall::UpdateBody(float dt) {
 
         Vector3 axis(1.0f, 0.0f, 0.0f);
 
-        axis = rotation * axis;
+        axis = rotation.TransformPoint(axis);
         axis *= m_offset;
 
         m_charInfo[0]->m_position = m_position - axis;
@@ -126,7 +126,7 @@ void SetCloseWall::ReadOwner(SetAdapter *owner) {
 
     Vector3 axis(1.0f, 0.0f, 0.0f);
 
-    axis = rotation * axis;
+    axis = rotation.TransformPoint(axis);
     axis *= m_offset;
 
     m_charInfo[0]->m_position = m_position - axis;
