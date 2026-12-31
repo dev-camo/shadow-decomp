@@ -79,10 +79,9 @@ class CollisionResult {
      * Matching workaround: an inferred function that no release has a copy of. The list's GetFirst
      * shifts the flag down before it tests it (USA (GUPE8P) 0x80027364), and the North American
      * Xbox release does that in the destructor, too (0x35D63 and 0x35D8C). A direct test of the
-     * flag, a bool variable and a function that returns a comparison with 0 all test the bit in its
-     * place. Revisit when a copy is found. */
+     * flag and a bool variable test the bit in its place. Revisit when a copy is found. */
     bool IsEndMarker() const {
-        return (m_flags & END_MARKER) ? true : false;
+        return (m_flags & END_MARKER) != 0;
     }
     /* The details of the hit, or 0 when they were not asked for (name inferred from the class). The
      * GameCube releases expand this function everywhere; the PS2 release calls it at SLUS-21261

@@ -1,23 +1,24 @@
 #ifndef GAME_SYSTEM_OBJECTPOOL_H
 #define GAME_SYSTEM_OBJECTPOOL_H
 
-/* A fixed pool of T blocks with a free list (name inferred). Its constructor allocates count
- * default-constructed T in one array and links them through T's m_poolPrev and m_poolNext, and its
- * destructor destroys the array. The game makes one per pooled class through
+/* A fixed pool of T blocks with a free list (name inferred). Its constructor allocates an array of
+ * default-constructed T and links count of them through T's m_poolPrev and m_poolNext, and its
+ * destructor destroys the array. The array always has 0x20 blocks: the PS2 release (SLUS-21261)
+ * keeps the constructor for both pools (0x2B9100 and 0x2A0750). The game uses only the default
+ * count, which is the same number. It makes one pool per pooled class through
  * Sonicteam::System::Singleton (CollisionDetail: Create at 0x8001FD6C in USA (GUPE8P);
  * RangeTriangle: 0x80020088); the pooled classes' operator new takes blocks with Take() and falls
  * back to the heap when it returns null. Member names are inferred from that use. */
 template <class T> class ObjectPool {
   public:
     ObjectPool(int count = 0x20) {
-        m_blocks = new T[count];
-        if (!m_blocks) {
+        if ((m_blocks = new T[0x20]) == 0) {
             /* The constructor stops here when the array cannot be allocated. */
             while (true) {
             }
         }
-        m_used = 0;
         m_count = count;
+        m_used = 0;
         m_free = m_blocks;
         T *block = m_free;
         for (int i = 0; i < count; i++, block++) {
@@ -48,13 +49,13 @@ template <class T> class ObjectPool {
         T *block = m_free;
         if (m_used == m_count - 1) {
             *out = 0;
-        } else {
-            block->m_poolNext->m_poolPrev = 0;
-            m_used++;
-            m_free = block->m_poolNext;
-            block->m_poolNext = 0;
-            *out = block;
+            return;
         }
+        block->m_poolNext->m_poolPrev = 0;
+        m_used++;
+        m_free = block->m_poolNext;
+        block->m_poolNext = 0;
+        *out = block;
     }
 
     /* Links block at the head of the free list (name inferred). The GameCube releases expand it in

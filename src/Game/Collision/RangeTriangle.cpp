@@ -34,23 +34,6 @@ RangeTriangle::RangeTriangle(const RpCollisionTriangle *triangle, u32 flags)
     }
 }
 
-void RangeTriangle::operator delete(void *pointer) {
-    RangeTriangle *block = static_cast<RangeTriangle *>(pointer);
-    if (block) {
-        if (block->m_poolPrev) {
-            block->m_poolPrev->m_poolNext = block->m_poolNext;
-        }
-        if (block->m_poolNext) {
-            block->m_poolNext->m_poolPrev = block->m_poolPrev;
-        }
-        if (!block->m_poolHeap) {
-            RangeTrianglePoolSingleton::Instance()->Free(block);
-        } else {
-            FreeMemory(block);
-        }
-    }
-}
-
 RangeTriangle::~RangeTriangle() {}
 
 Vector3 RangeTriangle::GetVertex(int index) {

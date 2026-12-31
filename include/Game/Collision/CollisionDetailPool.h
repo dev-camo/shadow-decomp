@@ -28,6 +28,23 @@ inline void *CollisionDetail::operator new(size_t size) {
     return block;
 }
 
+inline void CollisionDetail::operator delete(void *pointer) {
+    CollisionDetail *block = static_cast<CollisionDetail *>(pointer);
+    if (block) {
+        if (block->m_poolPrev) {
+            block->m_poolPrev->m_poolNext = block->m_poolNext;
+        }
+        if (block->m_poolNext) {
+            block->m_poolNext->m_poolPrev = block->m_poolPrev;
+        }
+        if (!block->IsPoolHeap()) {
+            CollisionDetailPoolSingleton::Instance()->Free(block);
+        } else {
+            FreeMemory(block);
+        }
+    }
+}
+
 } // namespace Collision
 } // namespace System
 } // namespace SonicteamUSA

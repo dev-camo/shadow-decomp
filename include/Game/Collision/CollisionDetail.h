@@ -152,6 +152,11 @@ class CollisionDetail {
     void SetPoolHeap() {
         m_poolHeap = true;
     }
+    /* Whether the block came from the heap (name inferred). The PS2 release (SLUS-21261) keeps a
+     * copy (0x3C7400). */
+    bool IsPoolHeap() const {
+        return m_poolHeap;
+    }
     /* The pool's blocks (0x8001FEB8). */
     CollisionDetail() : m_poolPrev(0), m_poolNext(0), m_sortKey(0.0f) {}
     /* The sort key is info's distance (0x8002686C). range is not used (its type comes from

@@ -121,23 +121,6 @@ CollisionResultList::CollisionResultList() {
     m_count = 0;
 }
 
-void CollisionResultList::operator delete(void *pointer) {
-    CollisionResultList *block = static_cast<CollisionResultList *>(pointer);
-    if (block) {
-        if (block->m_poolPrev) {
-            block->m_poolPrev->m_poolNext = block->m_poolNext;
-        }
-        if (block->m_poolNext) {
-            block->m_poolNext->m_poolPrev = block->m_poolPrev;
-        }
-        if (!block->m_poolHeap) {
-            CollisionResultListPoolSingleton::Instance()->Free(block);
-        } else {
-            FreeMemory(block);
-        }
-    }
-}
-
 CollisionResultList::~CollisionResultList() {
     Clear();
     /* Only the end marker is left. */

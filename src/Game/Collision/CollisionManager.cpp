@@ -80,9 +80,9 @@ CollisionResultList *CollisionManager::FindHits(const Line *segment, int flags, 
             while ((index = *entry++) != -1) {
                 BlockPart *part = blockManager->GetPart(index);
                 if (part && part->collisionWorld) {
-                    CollisionResult *hit = FindNearestHitInWorld(part->collisionWorld, segment,
-                                                                 0.0f, filter, context, 0);
-                    if (hit) {
+                    CollisionResult *hit;
+                    if ((hit = FindNearestHitInWorld(part->collisionWorld, segment, 0.0f, filter,
+                                                     context, 0)) != 0) {
                         if (!hits) {
                             hits = new CollisionResultList;
                             hits->PushFront(hit);
@@ -115,9 +115,9 @@ CollisionResult *CollisionManager::FindNearestHit(const Line *segment, int flags
                 BlockPart *part = blockManager->GetPart(index);
                 if (part && part->collisionWorld) {
                     float fraction;
-                    CollisionResult *hit = FindNearestHitInWorld(part->collisionWorld, &line, 0.0f,
-                                                                 filter, context, &fraction);
-                    if (hit) {
+                    CollisionResult *hit;
+                    if ((hit = FindNearestHitInWorld(part->collisionWorld, &line, 0.0f, filter,
+                                                     context, &fraction)) != 0) {
                         if (nearest) {
                             delete nearest;
                         }
@@ -141,7 +141,15 @@ CollisionResult *CollisionManager::FindNearestHit(const Line *segment, int flags
     return nearest;
 }
 
-Line::Line(const Line &other) : start(other.start), end(other.end) {}
+/* Matching workaround: stands in for a function that the linker removed. Line leaves its copy
+ * constructor to the compiler: the PS2 release (SLUS-21261) expands it in this file
+ * (FindNearestHit, 0x2BB5A4) and in RangeBox.cpp (GetEdge, 0x292288). The compiler puts the copy of
+ * such a function behind the first function that uses it, but the copy at USA (GUPE8P) 0x80021DE4
+ * stands behind the FindHits below, which does not use it. The body is inferred. Revisit if a build
+ * that keeps the function turns up. */
+Line UnkDeadStripped_80021DE4(const Line *segment) {
+    return *segment;
+}
 
 CollisionResultList *CollisionManager::FindHits(const Sphere *sphere, int flags, int group,
                                                 CollisionFilter filter, std::intptr_t context,

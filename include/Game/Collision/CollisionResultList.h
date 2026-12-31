@@ -22,6 +22,14 @@ class CollisionResultIterator {
      * converting constructor (0x8001EDFC). */
     CollisionResultIterator() : m_node(0) {}
     CollisionResultIterator(CollisionResult *start) : m_node(start) {}
+    /* Matching workaround: written out, which is inferred. CharaColliManager::InsertResult of the
+     * PS2 release (SLUS-21261) stores the result that it has just compared (0x37157C); the
+     * assignment that the compiler makes loads it again. Revisit when a release with a copy turns
+     * up. */
+    CollisionResultIterator &operator=(const CollisionResultIterator &other) {
+        m_node = other.m_node;
+        return *this;
+    }
 
     /* Returns the result at this position (inferred from SweepSphere in VehicleCollision.cpp,
      * whose code differs when it reads the member itself). The list owns the node. As with
@@ -69,6 +77,11 @@ class CollisionResultList {
      * copy (0x2B8EF0). */
     void SetPoolHeap() {
         m_poolHeap = true;
+    }
+    /* Whether the block came from the heap (name inferred). The PS2 release (SLUS-21261) keeps a
+     * copy (0x2C0D80). */
+    bool IsPoolHeap() const {
+        return m_poolHeap;
     }
     /* Delete unlinks the block and returns it to that pool or the heap (0x80027054). */
     static void operator delete(void *block);

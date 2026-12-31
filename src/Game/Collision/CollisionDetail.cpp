@@ -16,23 +16,6 @@ CollisionDetail::CollisionDetail(RangeBase *range, const CollisionHitInfo &info)
 CollisionDetail::CollisionDetail(RangeBase *range, float sortKey, const CollisionHitInfo &info)
     : m_info(info), m_sortKey(sortKey) {}
 
-void CollisionDetail::operator delete(void *pointer) {
-    CollisionDetail *block = static_cast<CollisionDetail *>(pointer);
-    if (block) {
-        if (block->m_poolPrev) {
-            block->m_poolPrev->m_poolNext = block->m_poolNext;
-        }
-        if (block->m_poolNext) {
-            block->m_poolNext->m_poolPrev = block->m_poolPrev;
-        }
-        if (!block->m_poolHeap) {
-            CollisionDetailPoolSingleton::Instance()->Free(block);
-        } else {
-            FreeMemory(block);
-        }
-    }
-}
-
 CollisionDetail::~CollisionDetail() {}
 
 const Vector3 &CollisionDetail::GetNormal() const {
