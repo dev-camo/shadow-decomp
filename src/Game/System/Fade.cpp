@@ -132,11 +132,8 @@ void FadeManager::Draw() {
     if (m_logoAlpha > 0.0f && m_color.red == 0 && m_color.green == 0 && m_color.blue == 0) {
         RwUInt32 alpha = 255.0f * m_logoAlpha;
 
-        for (int i = 0; i < 4; i++) {
-            m_logoVertices[i].r = 255;
-            m_logoVertices[i].g = 255;
-            m_logoVertices[i].b = 255;
-            m_logoVertices[i].a = alpha;
+        for (u32 i = 0; i < 4; i++) {
+            RwIm2DVertexSetIntRGBA(&m_logoVertices[i], 255, 255, 255, alpha);
         }
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_logoRaster);
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_logoVertices, 4);
@@ -203,7 +200,7 @@ FadeManager::FadeManager()
 
     /* Ten strips of four vertices, 64 wide and 480 high, side by side from x = 0. */
     int index = 0;
-    RwInt32 alpha = 255.0f * m_alpha;
+    RwUInt8 alpha = 255.0f * m_alpha;
 
     float width = 64.0f;
     float x = 0.0f;
@@ -214,18 +211,16 @@ FadeManager::FadeManager()
             m_vertices[index].x = x;
             m_vertices[index].y = y;
             m_vertices[index].z = 0.1f;
-            m_vertices[index].r = m_color.red;
-            m_vertices[index].g = m_color.green;
-            m_vertices[index].b = m_color.blue;
-            m_vertices[index].a = alpha;
+            RwIm2DVertexSetRecipCameraZ(&m_vertices[index], 1.0f / 0.1f);
+            RwIm2DVertexSetIntRGBA(&m_vertices[index], m_color.red, m_color.green, m_color.blue,
+                                   alpha);
             index++;
             m_vertices[index].x = x + width;
             m_vertices[index].y = y;
             m_vertices[index].z = 0.1f;
-            m_vertices[index].r = m_color.red;
-            m_vertices[index].g = m_color.green;
-            m_vertices[index].b = m_color.blue;
-            m_vertices[index].a = alpha;
+            RwIm2DVertexSetRecipCameraZ(&m_vertices[index], 1.0f / 0.1f);
+            RwIm2DVertexSetIntRGBA(&m_vertices[index], m_color.red, m_color.green, m_color.blue,
+                                   alpha);
             index++;
             y += 480.0f;
         }
@@ -239,12 +234,10 @@ FadeManager::FadeManager()
         m_logoVertices[i].x = s_logoPositions[i].x;
         m_logoVertices[i].y = scale * s_logoPositions[i].y;
         m_logoVertices[i].z = 0.1f;
+        RwIm2DVertexSetRecipCameraZ(&m_logoVertices[i], 1.0f / 0.1f);
         m_logoVertices[i].u = s_logoUVs[i].x;
         m_logoVertices[i].v = s_logoUVs[i].y;
-        m_logoVertices[i].r = 255;
-        m_logoVertices[i].g = 255;
-        m_logoVertices[i].b = 255;
-        m_logoVertices[i].a = 0;
+        RwIm2DVertexSetIntRGBA(&m_logoVertices[i], 255, 255, 255, 0);
     }
 
     LoadLogo();
@@ -258,13 +251,10 @@ FadeManager::~FadeManager() {
 }
 
 void FadeManager::UpdateVertexColors() {
-    RwInt32 alpha = 255.0f * m_alpha;
+    RwUInt8 alpha = 255.0f * m_alpha;
 
     for (int i = 0; i < 40; i++) {
-        m_vertices[i].r = m_color.red;
-        m_vertices[i].g = m_color.green;
-        m_vertices[i].b = m_color.blue;
-        m_vertices[i].a = alpha;
+        RwIm2DVertexSetIntRGBA(&m_vertices[i], m_color.red, m_color.green, m_color.blue, alpha);
     }
 }
 

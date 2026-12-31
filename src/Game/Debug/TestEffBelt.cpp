@@ -55,9 +55,9 @@ CHECK_SIZEOF(EffBeltPoints, 0x10);
 
 class EffBeltImpl {
   public:
-    EffBeltImpl(const boost::weak_ptr<Player::PlayerBase> &player, int pointCount,
-                const ColorARGB &color, float width);
-    EffBeltImpl(int pointCount, const ColorARGB &color, float width);
+    EffBeltImpl(const boost::weak_ptr<Player::PlayerBase> &player, int pointCount, float width,
+                const ColorARGB &color);
+    EffBeltImpl(int pointCount, float width, const ColorARGB &color);
     ~EffBeltImpl();
 
     /* Adds a point at position. Its cross section is perpendicular to the direction from position
@@ -137,11 +137,11 @@ EffBeltPoint *EffBeltPoints::Get(int age) {
 }
 
 EffBeltImpl::EffBeltImpl(const boost::weak_ptr<Player::PlayerBase> &player, int pointCount,
-                         const ColorARGB &color, float width)
+                         float width, const ColorARGB &color)
     : m_player(player), m_color(color), m_width(width), m_points(pointCount), m_stopping(false),
       m_visible(true) {}
 
-EffBeltImpl::EffBeltImpl(int pointCount, const ColorARGB &color, float width)
+EffBeltImpl::EffBeltImpl(int pointCount, float width, const ColorARGB &color)
     : m_color(color), m_width(width), m_points(pointCount), m_stopping(false), m_visible(true) {}
 
 EffBeltImpl::~EffBeltImpl() {}
@@ -200,9 +200,11 @@ bool EffBeltImpl::UpdateFade() {
 }
 
 void EffBeltImpl::Draw() {
-    const EffBeltPoint *point = m_points.Get(0);
+    const EffBeltPoint *point;
     const EffBeltPoint *next;
-    int age = 1;
+    int age = 0;
+    point = m_points.Get(age);
+    age++;
     next = m_points.Get(age);
     if (m_visible && next) {
         int srcBlend;
@@ -275,14 +277,14 @@ void EffBeltImpl::Draw() {
 EffBelt::EffBelt(const boost::weak_ptr<Player::PlayerBase> &player, int pointCount, float width,
                  const ColorARGB &color)
     : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_Add)),
-      m_impl(new EffBeltImpl(player, pointCount, color, width)) {
+      m_impl(new EffBeltImpl(player, pointCount, width, color)) {
     m_name = "Eff::Belt";
     SetUpdateWhilePaused();
 }
 
 EffBelt::EffBelt(int pointCount, float width, const ColorARGB &color)
     : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_Add)),
-      m_impl(new EffBeltImpl(pointCount, color, width)) {
+      m_impl(new EffBeltImpl(pointCount, width, color)) {
     m_name = "Eff::Belt";
     SetUpdateWhilePaused();
 }
