@@ -48,10 +48,12 @@ struct EggFleetConfig {
     /* 0x22 */ u16 m_fireSoundId;    /* played when a cannon fires */
     /* 0x24 */ u16 m_destroySoundId; /* played when the fleet is destroyed */
 
-    /* The mission target's place in the model's space. */
-    /* 0x28 */ const Vector3 *m_missionTargetOffset;
+    /* The mission target's place in the model's space. That this member is the reference is
+     * inferred: the PS2 release (SLUS-21261) copies the records into s_eggFleetConfigs in one block
+     * (0x008655B0), as its compiler does for a record with a const or reference member. */
+    /* 0x28 */ const Vector3 &m_missionTargetOffset;
     /* Far distance of the mission target (GiMissionTarget::SetFarDistance): 1000 plus
-     * |m_missionTargetOffset->z|. */
+     * |m_missionTargetOffset.z|. */
     /* 0x2C */ float m_missionTargetFarDistance;
     /* 0x30 */ GiMissionTarget::Orientation m_missionTargetOrientation;
 };
