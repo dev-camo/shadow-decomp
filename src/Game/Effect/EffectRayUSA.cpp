@@ -1,9 +1,9 @@
 /* SonicteamUSA::System::Effect::EffectRayUSA (class name from RTTI). File name inferred from the
  * class name. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/EffectRayUSA.h"
-#include "Game/EffectCommandExec.h"
-#include "Game/EffectFileData.h"
+#include "Game/Effect/EffectRayUSA.h"
+#include "Game/Effect/EffectCommandExec.h"
+#include "Game/Effect/EffectFileData.h"
 
 namespace SonicteamUSA {
 namespace System {

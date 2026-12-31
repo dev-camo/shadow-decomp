@@ -1,7 +1,7 @@
-#include "Game/MetersToUnits.h"
-#include "Game/Vibration.h"
-#include "Game/CharInfo.h"
-#include "Game/PlayerManager.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Peripheral/Vibration.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Player/PlayerManager.h"
 #include <algorithm>
 
 namespace Vibration {

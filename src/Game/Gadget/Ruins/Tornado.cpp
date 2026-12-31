@@ -3,19 +3,19 @@
  * of them up round its cylinder with a TornadoTowing task and launches them (behaviour inferred).
  * File name inferred from the class. Method and member names are inferred. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/Tornado.h"
-#include "Game/AngleConversion.h"
-#include "Game/CharCommand.h"
-#include "Game/CharInfoTable.h"
-#include "Game/DebugDisp.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/MetersToUnits.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/PlayerCommand.h"
-#include "Game/CameraManager.h"
-#include "Game/ResourceRequest.h"
-#include "Game/TaskManager.h"
-#include "Game/SoundId.h"
+#include "Game/Gadget/Ruins/Tornado.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Common/CharCommand.h"
+#include "Game/Common/CharInfoTable.h"
+#include "Game/Debug/DebugDisp.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Player/PlayerCommand.h"
+#include "Game/Camera/CameraManager.h"
+#include "Game/Resource/ResourceRequest.h"
+#include "Game/Common/TaskManager.h"
+#include "Game/Sound/SoundId.h"
 #include <algorithm>
 #include <cmath>
 

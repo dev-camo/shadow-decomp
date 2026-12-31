@@ -7,7 +7,7 @@
  * copies that nothing calls. The E3 2005 prototype (G9SJ8P) keeps one of the first (0x8004EBC0). An
  * unstripped PS2 binary of Sonic Heroes has all three, in this order, and one more function, of
  * which this game shows no trace: RpAtomicMCCGetMaterialPointer, behind RpAtomicMCCGetColor. */
-#include "Game/RpAtomicMCC.h"
+#include "Game/System/RpAtomicMCC.h"
 #include "rw/rpdmorph.h"
 #include "rw/rwcore.h"
 #include <cstddef>

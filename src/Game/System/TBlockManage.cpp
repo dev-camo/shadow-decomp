@@ -1,14 +1,14 @@
 /* TBlockManage: loads and frees the blocks of a stage's land. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/TBlockManage.h"
-#include "Game/HandleUser.h"
-#include "Game/Task.h"
-#include "Game/AllocateMemory.h"
-#include "Game/FileManager.h"
-#include "Game/CameraManager.h"
-#include "Game/LandManager.h"
-#include "Game/ByteOrder.h"
-#include "Game/Geometry.h"
+#include "Game/System/TBlockManage.h"
+#include "Game/System/HandleUser.h"
+#include "Game/System/Task.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/System/FileManager.h"
+#include "Game/Camera/CameraManager.h"
+#include "Game/System/LandManager.h"
+#include "Game/System/ByteOrder.h"
+#include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <cstddef>

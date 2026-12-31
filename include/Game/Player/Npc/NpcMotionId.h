@@ -1,0 +1,326 @@
+#ifndef GAME_PLAYER_NPC_NPCMOTIONID_H
+#define GAME_PLAYER_NPC_NPCMOTIONID_H
+
+/* The motions of the characters that go with Shadow, numbered from 1. The names and their order are
+ * those of the motion file in the archive of each character; that the numbers were enumerations is
+ * inferred. Some of the words in them, as the code uses the motions:
+ * - WALK, SLOW_RUN, MID_RUN and TOP_RUN follow one another as the character gets faster.
+ * - BREAK is the brake, ATC an attack and DAM_M damage.
+ * - FW_JUMP is the jump of a launcher and the jump dash.
+ * - EDGE_OTTO is standing at an edge (PlayerMotion::STATE_OTTOTTO).
+ * - MEET is the demo of the first meeting. */
+
+/* AMY.MTP */
+enum AmyMotionId {
+    AMY_ATC = 1,
+    AMY_BREAK_A,
+    AMY_BREAK_B,
+    AMY_BREAK_C,
+    AMY_BREAK_TURN_L,
+    AMY_BREAK_TURN_R,
+    AMY_DAM_M_A,
+    AMY_DAM_M_B,
+    AMY_DAM_M_C,
+    AMY_EDGE_OTTO,
+    AMY_FW_JUMP,
+    AMY_IDLE,
+    AMY_IDLE_B,
+    AMY_IDLE_C,
+    AMY_JUMP_A,
+    AMY_JUMP_B,
+    AMY_JUMP_C,
+    AMY_JUMP_D,
+    AMY_JUMP_E,
+    AMY_MEET,
+    AMY_MID_RUN,
+    AMY_SLOW_RUN,
+    AMY_TOP_RUN,
+    AMY_TRAP_JUMP,
+    AMY_TURN_L,
+    AMY_TURN_R,
+    AMY_WALK
+};
+
+/* BEE.MTP. BEEWING is the feather in BeeFeather.cpp. */
+enum BeeMotionId {
+    BEE_BREAK_A = 1,
+    BEE_BREAK_B,
+    BEE_BREAK_C,
+    BEE_DAM_M_A,
+    BEE_DAM_M_B,
+    BEE_DAM_M_C,
+    BEE_FW_JUMP,
+    BEE_IDLE,
+    BEE_IDLE_B,
+    BEE_MEET,
+    BEE_MID_RUN,
+    BEE_SLOW_RUN,
+    BEE_TOP_RUN,
+    BEE_TRAP_JUMP,
+    BEEWING_RUN
+};
+
+/* DOOMSEYE.MTP */
+enum DoomsEyeMotionId { DOOMSEYE_FLY = 1, DOOMSEYE_STAND, DOOMSEYE_MEET };
+
+/* EGGMONITOR.MTP */
+enum EggMonitorMotionId { EGGMONITOR_FLY = 1, EGGMONITOR_MEET };
+
+/* ESPIO.MTP */
+enum EspioMotionId {
+    ESPIO_ATC = 1,
+    ESPIO_BREAK_A,
+    ESPIO_BREAK_B,
+    ESPIO_BREAK_C,
+    ESPIO_BREAK_TURN_L,
+    ESPIO_BREAK_TURN_R,
+    ESPIO_DAM_M_A,
+    ESPIO_DAM_M_B,
+    ESPIO_DAM_M_C,
+    ESPIO_EDGE_OTTO,
+    ESPIO_FW_JUMP,
+    ESPIO_IDLE,
+    ESPIO_IDLE_B,
+    ESPIO_JUMP_02,
+    ESPIO_JUMP_A,
+    ESPIO_JUMP_B,
+    ESPIO_JUMP_C,
+    ESPIO_JUMP_D,
+    ESPIO_JUMP_E,
+    ESPIO_MEET,
+    ESPIO_MID_RUN,
+    ESPIO_SLOW_RUN,
+    ESPIO_TOP_RUN,
+    ESPIO_TRAP_JUMP,
+    ESPIO_WALK
+};
+
+/* KNUCKLES.MTP */
+enum KnucklesMotionId {
+    KNUCKLES_ATC = 1,
+    KNUCKLES_BREAK_A,
+    KNUCKLES_BREAK_B,
+    KNUCKLES_BREAK_C,
+    KNUCKLES_BREAK_TURN_L,
+    KNUCKLES_BREAK_TURN_R,
+    KNUCKLES_DAM_M_A,
+    KNUCKLES_DAM_M_B,
+    KNUCKLES_DAM_M_C,
+    KNUCKLES_EDGE_OTTO,
+    KNUCKLES_FW_JUMP,
+    KNUCKLES_IDLE,
+    KNUCKLES_IDLE_B,
+    KNUCKLES_JUMP_A,
+    KNUCKLES_JUMP_B,
+    KNUCKLES_JUMP_C,
+    KNUCKLES_JUMP_D,
+    KNUCKLES_JUMP_E,
+    KNUCKLES_MEET,
+    KNUCKLES_MID_RUN,
+    KNUCKLES_SLOW_RUN,
+    KNUCKLES_TOP_RUN,
+    KNUCKLES_TRAP_JUMP,
+    KNUCKLES_WALK
+};
+
+/* MARIA.MTP */
+enum MariaMotionId {
+    MARIA_ATC = 1,
+    MARIA_BREAK_A,
+    MARIA_BREAK_B,
+    MARIA_BREAK_C,
+    MARIA_DAM_A,
+    MARIA_DAM_B,
+    MARIA_DAM_C,
+    MARIA_EDGE_OTTO,
+    MARIA_FW_JUMP,
+    MARIA_IDLE,
+    MARIA_IDLE_B,
+    MARIA_IDLE_C,
+    MARIA_JUMP_A,
+    MARIA_JUMP_B,
+    MARIA_JUMP_C,
+    MARIA_JUMP_D,
+    MARIA_JUMP_DOWN,
+    MARIA_JUMP_E,
+    MARIA_JUMP_LAND,
+    MARIA_JUMP_UP,
+    MARIA_MEET,
+    MARIA_SLOW_RUN,
+    MARIA_TOP_RUN,
+    MARIA_TRAP_JUMP,
+    MARIA_WALK
+};
+
+/* OMEGA.MTP */
+enum OmegaMotionId {
+    OMEGA_ATC = 1,
+    OMEGA_BREAK_A,
+    OMEGA_BREAK_B,
+    OMEGA_BREAK_C,
+    OMEGA_BREAK_TURN_L,
+    OMEGA_BREAK_TURN_R,
+    OMEGA_DAM_M_A,
+    OMEGA_DAM_M_B,
+    OMEGA_DAM_M_C,
+    OMEGA_EDGE_OTTO,
+    OMEGA_FW_JUMP,
+    OMEGA_IDLE,
+    OMEGA_IDLE_C,
+    OMEGA_JUMP_A,
+    OMEGA_JUMP_B,
+    OMEGA_JUMP_C,
+    OMEGA_JUMP_D,
+    OMEGA_JUMP_E,
+    OMEGA_MEET,
+    OMEGA_MID_RUN,
+    OMEGA_SLOW_RUN,
+    OMEGA_TOP_RUN,
+    OMEGA_TRAP_JUMP,
+    OMEGA_WALK
+};
+
+/* ROUGE.MTP */
+enum RougeMotionId {
+    ROUGE_ATC_KICK = 1,
+    ROUGE_BREAK_A,
+    ROUGE_BREAK_B,
+    ROUGE_BREAK_C,
+    ROUGE_BREAK_TURN_L,
+    ROUGE_BREAK_TURN_R,
+    ROUGE_DAM_M_A,
+    ROUGE_DAM_M_B,
+    ROUGE_DAM_M_C,
+    ROUGE_EDGE_OTTO,
+    ROUGE_FW_JUMP,
+    ROUGE_IDLE,
+    ROUGE_IDLE_B,
+    ROUGE_JUMP_A,
+    ROUGE_JUMP_B,
+    ROUGE_JUMP_C,
+    ROUGE_JUMP_D,
+    ROUGE_JUMP_E,
+    ROUGE_MEET,
+    ROUGE_MID_RUN,
+    ROUGE_SLOW_RUN,
+    ROUGE_TOP_RUN,
+    ROUGE_TRAP_JUMP,
+    ROUGE_WALK
+};
+
+/* SONIC.MTP */
+enum SonicMotionId {
+    SN_ATC = 1,
+    SN_ATC_DASH,
+    SN_BREAK_A,
+    SN_BREAK_B,
+    SN_BREAK_C,
+    SN_BREAK_TURN_L,
+    SN_BREAK_TURN_R,
+    SN_DAM_M_A,
+    SN_DAM_M_B,
+    SN_DAM_M_C,
+    SN_EDGE_OTTO,
+    SN_FLORT,
+    SN_FW_JUMP,
+    SN_GLIND,
+    SN_GLIND_BK,
+    SN_GLIND_FLIP_FR,
+    SN_IDLE,
+    SN_IDLE_B,
+    SN_JUMP_A,
+    SN_JUMP_B,
+    SN_JUMP_BACK,
+    SN_JUMP_C,
+    SN_JUMP_D,
+    SN_JUMP_E,
+    SN_JUMP_TRICKA,
+    SN_MEET,
+    SN_MID_RUN,
+    SN_RUN_L_JUMP,
+    SN_RUN_R_JUMP,
+    SN_SLOW_RUN,
+    SN_TOP_RUN,
+    SN_TRAP_JUMP,
+    SN_TURN_L,
+    SN_TURN_R,
+    SN_WALK
+};
+
+/* TAILS.MTP. TAILSTAIL is the model of the tails (TailsTail.cpp). */
+enum TailsMotionId {
+    TAILS_ATC = 1,
+    TAILS_BREAK_A,
+    TAILS_BREAK_B,
+    TAILS_BREAK_C,
+    TAILS_DAM_M_A,
+    TAILS_DAM_M_B,
+    TAILS_DAM_M_C,
+    TAILS_EDGE_OTTO,
+    TAILS_FW_JUMP,
+    TAILS_IDLE,
+    TAILS_IDLE_D,
+    TAILS_JUMP_A,
+    TAILS_JUMP_B,
+    TAILS_JUMP_C,
+    TAILS_JUMP_D,
+    TAILS_JUMP_E,
+    TAILS_MEET,
+    TAILS_MID_RUN,
+    TAILS_SLOW_RUN,
+    TAILS_TOP_RUN,
+    TAILS_TRAP_JUMP,
+    TAILS_WALK,
+    TAILSTAIL_ATC,
+    TAILSTAIL_BREAK_A,
+    TAILSTAIL_BREAK_B,
+    TAILSTAIL_BREAK_C,
+    TAILSTAIL_DAM_M_A,
+    TAILSTAIL_DAM_M_B,
+    TAILSTAIL_DAM_M_C,
+    TAILSTAIL_EDGE_OTTO,
+    TAILSTAIL_FW_JUMP,
+    TAILSTAIL_IDLE,
+    TAILSTAIL_JUMP_A,
+    TAILSTAIL_JUMP_B,
+    TAILSTAIL_JUMP_C,
+    TAILSTAIL_JUMP_D,
+    TAILSTAIL_JUMP_E,
+    TAILSTAIL_MEET,
+    TAILSTAIL_MID_RUN,
+    TAILSTAIL_SLOW_RUN,
+    TAILSTAIL_TOP_RUN,
+    TAILSTAIL_TRAP_JUMP,
+    TAILSTAIL_WALK,
+    TAILS_ATC_TAIL
+};
+
+/* VECTOR.MTP */
+enum VectorMotionId {
+    VECTOR_ATC = 1,
+    VECTOR_BREAK_A,
+    VECTOR_BREAK_B,
+    VECTOR_BREAK_C,
+    VECTOR_BREAK_TURN_L,
+    VECTOR_BREAK_TURN_R,
+    VECTOR_DAM_M_A,
+    VECTOR_DAM_M_B,
+    VECTOR_DAM_M_C,
+    VECTOR_EDGE_OTTO,
+    VECTOR_FW_JUMP,
+    VECTOR_IDLE,
+    VECTOR_IDLE_B,
+    VECTOR_JUMP_A,
+    VECTOR_JUMP_B,
+    VECTOR_JUMP_C,
+    VECTOR_JUMP_D,
+    VECTOR_JUMP_E,
+    VECTOR_MEET,
+    VECTOR_MID_RUN,
+    VECTOR_SLOW_RUN,
+    VECTOR_TOP_RUN,
+    VECTOR_TRAP_JUMP,
+    VECTOR_WALK
+};
+
+#endif

@@ -6,9 +6,9 @@
  * file, and the next file has a constant 0.0 of its own (0x805F5CC8 behind this one's at
  * 0x805F5CC0). Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/SetCameraRange.h"
-#include "Game/CharInfo.h"
-#include "Game/CharaColliManager.h"
+#include "Game/Camera/SetCameraRange.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Collision/CharaColliManager.h"
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 

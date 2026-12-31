@@ -1,10 +1,10 @@
 /* folderTargetWindow (class name from RTTI): the part of the pause screen with the two target
  * windows. File name inferred from the class. Deferred inlining emits the out-of-line definitions
  * in reverse order. */
-#include "Game/folderTargetWindow.h"
-#include "Game/Mission.h"
-#include "Game/TGameInfomation.h"
-#include "Game/MissionManager.h"
+#include "Game/GameInfo/folderTargetWindow.h"
+#include "Game/Mission/Mission.h"
+#include "Game/GameInfo/TGameInfomation.h"
+#include "Game/Mission/MissionManager.h"
 #include "boost/shared_ptr.hpp"
 #include <cstdio>
 

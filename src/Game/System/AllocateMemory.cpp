@@ -2,8 +2,8 @@
  * (MemoryFunctions.cpp), and two set the heap's alignment (HeapAlignment.c). USA (GUPE8P)
  * .text 0x80049AF4..0x80049BC0. Definitions are in reverse address order because the C++ compiler
  * emits them in reverse definition order. */
-#include "Game/AllocateMemory.h"
-#include "Game/HeapAlignment.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/System/HeapAlignment.h"
 #include "rw/rwcore.h"
 
 void *AllocateMemory(size_t size, MemoryHeap heap) {

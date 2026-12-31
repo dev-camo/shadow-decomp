@@ -1,8 +1,8 @@
 /* Weapon::Item (class name from RTTI, with no bases): stage pickup item wrapping a
  * WeaponModel. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/WeaponItem.h"
-#include "Game/WeaponModel.h"
+#include "Game/Weapon/WeaponItem.h"
+#include "Game/Weapon/WeaponModel.h"
 
 namespace Weapon {
 

@@ -1,15 +1,15 @@
 /* PJSCamera::CameraModeTestPlayerNoRot (described in CameraModeTestPlayerNoRot.h), USA
  * (GUPE8P) 0x801C64AC-0x801C68E8. File name inferred from the class. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
-#include "Game/CameraModeTestPlayerNoRot.h"
-#include "Game/AngleConversion.h"
-#include "Game/CharInfo.h"
-#include "Game/PJSCameraMode.h"
-#include "Game/PlayerManage.h"
-#include "Game/CameraManager.h"
-#include "Game/GamePeripheral.h"
-#include "Game/Geometry.h"
-#include "Game/PlayerManager.h"
+#include "Game/Camera/CameraModeTestPlayerNoRot.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Camera/PJSCameraMode.h"
+#include "Game/Player/PlayerManage.h"
+#include "Game/Camera/CameraManager.h"
+#include "Game/Peripheral/GamePeripheral.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Player/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
 
 using PJSCamera::CameraModeTestPlayerNoRot;

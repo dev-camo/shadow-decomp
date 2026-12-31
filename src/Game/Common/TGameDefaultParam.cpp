@@ -6,14 +6,14 @@
  * The handlers that read a word from the line copy the text after the colon into a 0x20-byte buffer
  * with strncpy and then search it with strstr: a value of 0x20 characters or more leaves the buffer
  * without a terminator, so the file's values must be shorter. */
-#include "Game/TGameDefaultParam.h"
+#include "Game/Common/TGameDefaultParam.h"
 #include <cstring>
-#include "Game/AllocateMemory.h"
-#include "Game/FileManager.h"
-#include "Game/GameState.h"
-#include "Game/MissionManager.h"
-#include "Game/StageInfoTable.h"
-#include "Game/AudioManager.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/System/FileManager.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Mission/MissionManager.h"
+#include "Game/Stage/StageInfoTable.h"
+#include "Game/Sound/AudioManager.h"
 #include "boost/bind.hpp"
 #include <dolphin/os.h>
 

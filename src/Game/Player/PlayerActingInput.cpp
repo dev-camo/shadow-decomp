@@ -1,13 +1,13 @@
 /* Scripted/acting player input tasks (original filename from RTTI
  * "@unnamed@PlayerActingInput_cpp@::AccelerateInput"). */
-#include "Game/PlayerActingInput.h"
+#include "Game/Player/PlayerActingInput.h"
 
-#include "Game/PlayerBase.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/PlayerCommand.h"
-#include "Game/PlayerUtility.h"
-#include "Game/Task.h"
-#include "Game/BitSet.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Player/PlayerCommand.h"
+#include "Game/Player/PlayerUtility.h"
+#include "Game/System/Task.h"
+#include "Game/System/BitSet.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 

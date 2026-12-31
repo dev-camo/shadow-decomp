@@ -9,17 +9,17 @@
  * 0x801F00A8) stands before those of the map functions (0x801F0188): this compiler writes such
  * copies at the end of the file in the order of the templates' definitions. */
 #include "boost/bind.hpp"
-#include "Game/GadgetStageData.h"
-#include "Game/LightColli.h"
-#include "Game/CharCommandUnit.h"
-#include "Game/ColorARGB.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/Singleton.h"
-#include "Game/CLIGHT.h"
-#include "Game/TaskManager.h"
-#include "Game/CharaColliManager.h"
-#include "Game/CollisionResultList.h"
+#include "Game/Gadget/GadgetStageData.h"
+#include "Game/Gadget/Common/LightColli.h"
+#include "Game/Common/CharCommandUnit.h"
+#include "Game/Math/ColorARGB.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/System/Singleton.h"
+#include "Game/System/CLIGHT.h"
+#include "Game/Common/TaskManager.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Collision/CollisionResultList.h"
 #include "boost/function.hpp"
 
 using Effect::System::EffectElement;

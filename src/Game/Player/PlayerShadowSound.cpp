@@ -1,15 +1,15 @@
 /* PlayerShadowSound.cpp (file name inferred from its class): Player::Shadow::Sound (class
  * name from RTTI) and Shadow's sound table (table and list names inferred). The functions below
  * are in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/PlayerShadowSound.h"
-#include "Game/Player.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerWeaponBase.h"
-#include "Game/GameState.h"
-#include "Game/VibrationRequest.h"
-#include "Game/AudioManager.h"
-#include "Game/WeaponStickBase.h"
-#include "Game/SoundId.h"
+#include "Game/Player/PlayerShadowSound.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerWeaponBase.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Peripheral/VibrationRequest.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Weapon/WeaponStickBase.h"
+#include "Game/Sound/SoundId.h"
 
 /* Shadow's motion (11 entries) and action (32 entries) sound tables; see SoundBase.h. */
 static const Player::SoundEntry s_motionSounds[11] = {

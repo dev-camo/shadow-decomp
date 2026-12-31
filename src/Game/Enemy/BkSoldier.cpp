@@ -7,37 +7,37 @@
  * FrameRotationAxes.h and the zero template of EffectLauncher.h (0x804C88DC).
  * Matching workaround: FrameRotationAxes.h and EffectLauncher.h are included only for this data;
  * nothing here uses them. Revisit when the headers from which the original has it are found. */
-#include "Game/EnemyFile.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/BkSoldier.h"
-#include "Game/FrameRotationAxes.h"
+#include "Game/Enemy/EnemyFile.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Enemy/BkSoldier.h"
+#include "Game/Math/FrameRotationAxes.h"
 
 #include <cstdio>
-#include "Game/EnemyWeapon.h"
-#include "Game/AngleConversion.h"
-#include "Game/CharaColliAttack.h"
-#include "Game/CharInfo.h"
-#include "Game/EffectLauncher.h"
-#include "Game/Gadget.h"
-#include "Game/EnemyCharInfo.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/ResourceOneFile.h"
-#include "Game/Geometry.h"
-#include "Game/TVehicleBase.h"
-#include "Game/Vehicle.h"
-#include "Game/VehicleTask.h"
-#include "Game/AudioManager.h"
-#include "Game/SoundId.h"
-#include "Game/EnemyRender.h"
-#include "Game/EnemyModel.h"
-#include "Game/MotionControl.h"
-#include "Game/MotionUtility.h"
-#include "Game/VibrationRequest.h"
-#include "Game/EnemyShield.h"
-#include "Game/Random.h"
-#include "Game/EnemyMotion.h"
-#include "Game/EnemyMotionId.h"
-#include "Game/EnemyNode.h"
+#include "Game/Enemy/EnemyWeapon.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Collision/CharaColliAttack.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Effect/EffectLauncher.h"
+#include "Game/Gadget/Gadget.h"
+#include "Game/Enemy/EnemyCharInfo.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Resource/ResourceOneFile.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Vehicle/Vehicle.h"
+#include "Game/Vehicle/VehicleTask.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Sound/SoundId.h"
+#include "Game/Enemy/EnemyRender.h"
+#include "Game/Enemy/EnemyModel.h"
+#include "Game/Motion/MotionControl.h"
+#include "Game/Motion/MotionUtility.h"
+#include "Game/Peripheral/VibrationRequest.h"
+#include "Game/Enemy/EnemyShield.h"
+#include "Game/Math/Random.h"
+#include "Game/Enemy/EnemyMotion.h"
+#include "Game/Enemy/EnemyMotionId.h"
+#include "Game/Enemy/EnemyNode.h"
 #include <cmath>
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
@@ -199,8 +199,8 @@ static void AimSoldierArm(_stMtnCallbackParam *data) {
     SetTranslation(&node, position);
     Matrix34ToMotionMatrix(data->matrix, &node);
 }
-#include "Game/ResourceManager.h"
-#include "Game/TaskManager.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/Common/TaskManager.h"
 
 BkSoldierBase::BkSoldierBase()
     : SoldierCommonBase(ENEMY_BK_SOLDIER), m_weapon(0), m_voiceTimer(RandomRange(8.0f, 12.0f)) {

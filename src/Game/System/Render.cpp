@@ -1,8 +1,8 @@
 /* Render layer and its RenderUnit task (class names from RTTI at USA (GUPE8P) 0x804ABD88 and
  * 0x804ABD94; USA .text 0x8004DFB0..0x8004E85C). Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
-#include "Game/Render.h"
-#include "Game/Task.h"
+#include "Game/System/Render.h"
+#include "Game/System/Task.h"
 
 static const char *s_renderUnitName = "RenderUnit";
 

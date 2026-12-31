@@ -1,19 +1,19 @@
 /* Vehicle::TVehicleCar (Kind::NormalCar through Kind::Bike), with the data, gadget descriptor and
  * vehicle description of each kind. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
-#include "Game/TVehicleCar.h"
+#include "Game/Vehicle/TVehicleCar.h"
 
-#include "Game/CharCommand.h"
-#include "Game/SetClumpWorld.h"
-#include "Game/TVehicleCarMove.h"
-#include "Game/Vehicle.h"
-#include "Game/ResourceManager.h"
-#include "Game/MotionBinding.h"
-#include "Game/LandManager.h"
-#include "Game/Random.h"
-#include "Game/ResourceRequest.h"
-#include "Game/MotionControl.h"
-#include "Game/VehicleFile.h"
+#include "Game/Common/CharCommand.h"
+#include "Game/System/SetClumpWorld.h"
+#include "Game/Vehicle/TVehicleCarMove.h"
+#include "Game/Vehicle/Vehicle.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/Motion/MotionBinding.h"
+#include "Game/System/LandManager.h"
+#include "Game/Math/Random.h"
+#include "Game/Resource/ResourceRequest.h"
+#include "Game/Motion/MotionControl.h"
+#include "Game/Vehicle/VehicleFile.h"
 #include "boost/shared_ptr.hpp"
 #include "rw/rpworld.h"
 #include <cstdio>

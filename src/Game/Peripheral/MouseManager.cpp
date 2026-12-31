@@ -1,7 +1,7 @@
 /* MouseManager and MouseEntry (file name inferred from the classes; contiguous in the North
  * American Xbox release at 0x3121A0..0x312316). Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
-#include "Game/MouseManager.h"
+#include "Game/Peripheral/MouseManager.h"
 
 #include <cstring>
 

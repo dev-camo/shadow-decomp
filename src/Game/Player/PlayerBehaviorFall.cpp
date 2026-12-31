@@ -1,20 +1,20 @@
 /* Player::Behavior::Fall (class name from RTTI): the player falls. File name inferred from the
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/PlayerBehaviorFall.h"
-#include "Game/AngleConversion.h"
-#include "Game/EffectElement.h"
-#include "Game/GroundRecord.h"
-#include "Game/MetersToUnits.h"
-#include "Game/Player.h"
-#include "Game/PlayerAttack.h"
-#include "Game/PlayerBehaviorEdgeHang.h"
-#include "Game/PlayerCalc.h"
-#include "Game/PlayerCharaColli.h"
-#include "Game/PlayerEffect.h"
-#include "Game/PlayerExecuter.h"
-#include "Game/PlayerMotion.h"
-#include "Game/CharacterTable.h"
+#include "Game/Player/PlayerBehaviorFall.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Effect/EffectElement.h"
+#include "Game/Player/GroundRecord.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerAttack.h"
+#include "Game/Player/PlayerBehaviorEdgeHang.h"
+#include "Game/Player/PlayerCalc.h"
+#include "Game/Player/PlayerCharaColli.h"
+#include "Game/Player/PlayerEffect.h"
+#include "Game/Player/PlayerExecuter.h"
+#include "Game/Player/PlayerMotion.h"
+#include "Game/Common/CharacterTable.h"
 
 namespace Player {
 namespace Behavior {

@@ -1,6 +1,6 @@
 /* The functions of Vector3 (file name inferred from the class, see Matrix34.cpp). Definitions are
  * in reverse address order, because deferred inlining emits the last one first. */
-#include "Game/Vector3.h"
+#include "Game/Math/Vector3.h"
 
 #include <cmath>
 

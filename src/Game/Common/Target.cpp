@@ -1,5 +1,5 @@
-#include "Game/Target.h"
-#include "Game/TargetManageTask.h"
+#include "Game/Common/Target.h"
+#include "Game/Common/TargetManageTask.h"
 
 /* Definitions are in reverse address order for MWCC's -inline deferred emission. */
 

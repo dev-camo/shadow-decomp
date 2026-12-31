@@ -2,7 +2,7 @@
  * inferred). */
 #include <cmath>
 
-#include "Game/MotionQuat.h"
+#include "Game/Motion/MotionQuat.h"
 
 void MotionQuatToMatrix(Matrix34 *matrix, const Quat *quaternion) {
     float x = quaternion->x;

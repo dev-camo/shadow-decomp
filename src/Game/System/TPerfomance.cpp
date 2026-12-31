@@ -2,9 +2,9 @@
  * between the name pointers for "TOneFileAsync" and "TPerfomance". The latter is followed
  * by the same position and size as below. In all three GameCube releases the frame time
  * starts at the next eight-byte boundary after the task manager's busy flag. */
-#include "Game/TPerfomance.h"
-#include "Game/ColorARGB.h"
-#include "Game/Rect.h"
+#include "Game/System/TPerfomance.h"
+#include "Game/Math/ColorARGB.h"
+#include "Game/Math/Rect.h"
 
 float g_unclampedFrameTime;
 

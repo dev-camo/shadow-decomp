@@ -1,9 +1,9 @@
 /* EffectLocus methods; original filename unknown. */
-#include "Game/EffectLocus.h"
-#include "Game/EffectLocusExecUnit.h"
-#include "Game/EffectCommandExec.h"
-#include "Game/EffectFileData.h"
-#include "Game/EffectPool.h"
+#include "Game/Effect/EffectLocus.h"
+#include "Game/Effect/EffectLocusExecUnit.h"
+#include "Game/Effect/EffectCommandExec.h"
+#include "Game/Effect/EffectFileData.h"
+#include "Game/Effect/EffectPool.h"
 #include <cmath>
 
 namespace Effect {

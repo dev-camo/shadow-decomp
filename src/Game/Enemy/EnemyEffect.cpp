@@ -1,10 +1,10 @@
 /* These functions follow the last template copies in EnemyDispCommon.cpp and precede
  * EnemyManager.cpp. The file name is inferred from that order and the calls below. */
-#include "Game/EnemyEffect.h"
-#include "Game/EffectElement.h"
-#include "Game/EffectLauncher.h"
-#include "Game/GameState.h"
-#include "Game/Geometry.h"
+#include "Game/Enemy/EnemyEffect.h"
+#include "Game/Effect/EffectElement.h"
+#include "Game/Effect/EffectLauncher.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Math/Geometry.h"
 
 using Effect::System::EffectElement;
 

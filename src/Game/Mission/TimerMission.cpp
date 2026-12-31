@@ -1,9 +1,9 @@
 /* Mission::TimerMission (class name from RTTI, file name inferred): a mission that fails when the
  * time is up. Definitions are in reverse address order (deferred inlining emits last-defined
  * first). */
-#include "Game/TimerMission.h"
-#include "Game/GameState.h"
-#include "Game/NearZero.h"
+#include "Game/Mission/TimerMission.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Math/NearZero.h"
 
 namespace Mission {
 

@@ -1,9 +1,9 @@
 /* StageStaffroll (file name inferred from the class name). Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/StageManager.h"
-#include "Game/AdvRealStaffRoll.h"
-#include "Game/NowLoading.h"
-#include "Game/Fade.h"
+#include "Game/Stage/StageManager.h"
+#include "Game/Advertise/AdvRealStaffRoll.h"
+#include "Game/Common/NowLoading.h"
+#include "Game/System/Fade.h"
 
 using SonicteamUSA::System::Fade::FadeManager;
 

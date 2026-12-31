@@ -1,11 +1,11 @@
 /* Boss::Diablon::Parts::HPGauge (class name from RTTI): the part that shows the boss's health in
  * the boss gauge. Member names are inferred. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
-#include "Game/DiablonPartsHPGauge.h"
-#include "Game/Diablon.h"
-#include "Game/DiablonExecuter.h"
-#include "Game/TGiHPGaugeBoss.h"
-#include "Game/Task.h"
+#include "Game/Boss/Diablon/DiablonPartsHPGauge.h"
+#include "Game/Boss/Diablon/Diablon.h"
+#include "Game/Boss/Diablon/DiablonExecuter.h"
+#include "Game/GameInfo/TGiHPGaugeBoss.h"
+#include "Game/System/Task.h"
 #include "layout_check.h"
 
 namespace Boss {

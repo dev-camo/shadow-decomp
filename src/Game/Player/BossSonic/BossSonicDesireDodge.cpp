@@ -1,8 +1,8 @@
 /* Player::Npc::BossSonic::Desire::Dodge (class name from RTTI). The file name is inferred from the
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/BossSonicDesireBase.h"
-#include "Game/BossSonicControlRestart.h"
+#include "Game/Player/BossSonic/BossSonicDesireBase.h"
+#include "Game/Player/BossSonic/BossSonicControlRestart.h"
 
 namespace Player {
 namespace Npc {

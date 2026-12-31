@@ -3,9 +3,9 @@
  * inlining emits functions last-defined first). */
 #include <list>
 
-#include "Game/BulletBase.h"
-#include "Game/BulletManagerTask.h"
-#include "Game/CharInfo.h"
+#include "Game/Weapon/Bullet/BulletBase.h"
+#include "Game/Weapon/Bullet/BulletManagerTask.h"
+#include "Game/Common/CharInfo.h"
 
 namespace Weapon {
 namespace Bullet {

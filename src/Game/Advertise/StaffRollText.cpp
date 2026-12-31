@@ -1,6 +1,6 @@
-#include "Game/StaffRollText.h"
-#include "Game/AllocateMemory.h"
-#include "Game/StaffRollFont.h"
+#include "Game/Advertise/StaffRollText.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/Advertise/StaffRollFont.h"
 #include <cstdint>
 
 namespace AdvReal {

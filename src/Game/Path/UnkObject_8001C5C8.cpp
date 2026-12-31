@@ -4,10 +4,10 @@
  * instance pointer of CollisionDetail's pool (USA 0x805EE034) behind those of the task manager
  * (0x805EE030) and of this file's class (0x805EE02C); the compiler lays them out in the reverse of
  * the order in which the headers bring them. Revisit if the removed function below is found. */
-#include "Game/CollisionDetailPool.h"
-#include "Game/PathCtrl.h"
-#include "Game/TaskManager.h"
-#include "Game/UnkObject_8001C5C8.h"
+#include "Game/Collision/CollisionDetailPool.h"
+#include "Game/Path/PathCtrl.h"
+#include "Game/Common/TaskManager.h"
+#include "Game/Path/UnkObject_8001C5C8.h"
 #include "boost/bind.hpp"
 
 using namespace SonicteamUSA::System;

@@ -4,8 +4,8 @@
 #include <dolphin/ar.h>
 #include <dolphin/os/OSCache.h>
 
-#include "Game/MotionAram.h"
-#include "Game/MotionMemory.h"
+#include "Game/Motion/MotionAram.h"
+#include "Game/Motion/MotionMemory.h"
 #include "layout_check.h"
 
 #define ARAM_AREA_SIZE 0x600000

@@ -1,5 +1,5 @@
 /* The functions of GameClock (file name from the class). */
-#include "Game/GameState.h"
+#include "Game/GameState/GameState.h"
 
 /* Definitions are in reverse address order because MWCC with -inline deferred emits functions
  * last-defined first. */

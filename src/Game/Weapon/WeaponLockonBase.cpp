@@ -3,15 +3,15 @@
  * LockonSearchArgs and their members) are inferred placeholders. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 
-#include "Game/WeaponLockonBase.h"
+#include "Game/Weapon/WeaponLockonBase.h"
 
-#include "Game/DebugDisp.h"
-#include "Game/LockonTarget.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/TargetManageTask.h"
-#include "Game/BitSet.h"
-#include "Game/WeaponLockonMark.h"
-#include "Game/Callback.h"
+#include "Game/Debug/DebugDisp.h"
+#include "Game/Common/LockonTarget.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Common/TargetManageTask.h"
+#include "Game/System/BitSet.h"
+#include "Game/Weapon/WeaponLockonMark.h"
+#include "Game/System/Callback.h"
 #include "layout_check.h"
 
 #include <vector>

@@ -6,15 +6,15 @@
  * The attack object's two callbacks are boost::function objects built with
  * boost::bind(&ChaosSpear::OnHitBefore, this, _1) and the same for OnHitAfter; their manager,
  * invoker and copy functions come from the boost headers. */
-#include "Game/BulletChaosSpear.h"
-#include "Game/BulletUtility.h"
-#include "Game/CharaColliAttack.h"
-#include "Game/EffectElement.h"
-#include "Game/MetersToUnits.h"
-#include "Game/BulletHit.h"
-#include "Game/SuperShadowEffectId.h"
-#include "Game/WeaponEffect.h"
-#include "Game/Geometry.h"
+#include "Game/Weapon/Bullet/BulletChaosSpear.h"
+#include "Game/Weapon/Bullet/BulletUtility.h"
+#include "Game/Collision/CharaColliAttack.h"
+#include "Game/Effect/EffectElement.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Weapon/Bullet/BulletHit.h"
+#include "Game/Player/SuperShadowEffectId.h"
+#include "Game/Weapon/WeaponEffect.h"
+#include "Game/Math/Geometry.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 

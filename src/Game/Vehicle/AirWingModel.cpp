@@ -1,9 +1,9 @@
 /* Vehicle::AirWingModel (file name inferred from the class name). Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
-#include "Game/AirWing.h"
-#include "Game/ResourceRequest.h"
-#include "Game/VehicleFile.h"
-#include "Game/VehicleMotionId.h"
+#include "Game/Vehicle/AirWing.h"
+#include "Game/Resource/ResourceRequest.h"
+#include "Game/Vehicle/VehicleFile.h"
+#include "Game/Vehicle/VehicleMotionId.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 

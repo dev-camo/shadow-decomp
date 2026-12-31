@@ -5,7 +5,7 @@
 #include <cmath>
 
 #include <dolphin/types.h>
-#include "Game/Random.h"
+#include "Game/Math/Random.h"
 #include "layout_check.h"
 
 namespace SonicUSA {

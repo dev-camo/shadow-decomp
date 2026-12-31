@@ -1,0 +1,33 @@
+#ifndef GAME_ENEMY_AI_GUNBEETLEAI_H
+#define GAME_ENEMY_AI_GUNBEETLEAI_H
+
+#include "Game/Enemy/AI/FlyerCommonAI.h"
+#include "layout_check.h"
+
+class GunBeetleBase;
+
+/* Original RTTI name. The beetle shares the flyer's waiting states and has its own Caution. */
+class GunBeetleAI : public FlyerCommonAI {
+  public:
+    virtual ~GunBeetleAI() {}
+    virtual void OnWait();
+    virtual void OnCaution();
+
+  protected:
+    /* Requires the enemy to be bound already: constructed as the most-derived class it zeroes the
+     * virtual EnemyReferer's pointer (0x8018465C) and then loads it without a null test. The
+     * EnemyTemplate<GunBeetleBase, GunBeetleAI> composite (0x80193D00) constructs its enemy part
+     * first (0x80193D5C) and then this part in base mode (0x80193D68). */
+    GunBeetleAI();
+
+  public:
+    /* 0x8C */ GunBeetleBase *m_beetle; /* the enemy's display component (name inferred) */
+
+  private:
+    // Copying is disabled for the same reason as in EnemyBaseAI.
+    GunBeetleAI(const GunBeetleAI &);
+    GunBeetleAI &operator=(const GunBeetleAI &);
+};
+CHECK_SIZEOF(GunBeetleAI, 0x94);
+
+#endif

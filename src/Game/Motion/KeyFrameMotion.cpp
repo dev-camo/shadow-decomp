@@ -6,9 +6,9 @@
  * (0x80011D68-0x80011E38) and the two readers' (0x80011E38-0x80012190), then those that the readers
  * use, the key search's for the other keys (0x80012190-0x800122A0). The compiler puts the instances
  * of the template that is defined last first in each group. */
-#include "Game/KeyFrameMotion.h"
-#include "Game/KeyFrameFile.h"
-#include "Game/KeyFrameSwap.h"
+#include "Game/Motion/KeyFrameMotion.h"
+#include "Game/Motion/KeyFrameFile.h"
+#include "Game/Motion/KeyFrameSwap.h"
 #include <cmath>
 
 /* The keys of a track with linear and with Hermite interpolation, whose values are floats or 32-bit

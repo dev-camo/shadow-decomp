@@ -1,6 +1,6 @@
 /* gcaxSndMemory.c (from its panics, which stay on lines 174 and 194): ARAM banks, sound heap and
  * ARAM requests, in reverse address order. gcaxSnd.h describes the exported functions. */
-#include "Game/gcaxSnd.h"
+#include "Game/Sound/gcaxSnd.h"
 
 static void gcaxSndResetHeap(void);
 static u32 gcaxSndGetFreeSize(void);

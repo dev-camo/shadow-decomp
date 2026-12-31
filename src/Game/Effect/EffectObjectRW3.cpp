@@ -1,6 +1,6 @@
 /* EffectObjectRW3 methods; class identity comes from RTTI, original filename unknown. */
-#include "Game/EffectObjectRW3.h"
-#include "Game/EffectLaunchInfoRW3.h"
+#include "Game/Effect/EffectObjectRW3.h"
+#include "Game/Effect/EffectLaunchInfoRW3.h"
 #include "rw/rpworld.h"
 
 namespace Effect {

@@ -2,9 +2,9 @@
  * filter names inferred, no RTTI record). It has the shape of BirdPathFollower, and its method and
  * member names are inferred from that class. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
-#include "Game/AirSaucerPathFollower.h"
-#include "Game/PathCtrl.h"
-#include "Game/Geometry.h"
+#include "Game/Vehicle/AirSaucerPathFollower.h"
+#include "Game/Path/PathCtrl.h"
+#include "Game/Math/Geometry.h"
 #include "boost/scoped_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"

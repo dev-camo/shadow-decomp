@@ -5,7 +5,7 @@
  * gcaxSndInitEffects, gcaxSndShutdownEffects and gcaxSndNewBanks have no copy in retail. They are
  * functions of their own in the RC1 prototype (disc ID GUPP8P), at 0x8043BDEC, 0x8043BD90 and
  * 0x8043BBE8; their names are inferred. */
-#include "Game/gcaxSnd.h"
+#include "Game/Sound/gcaxSnd.h"
 #include <dolphin/mix.h>
 #include <string.h>
 

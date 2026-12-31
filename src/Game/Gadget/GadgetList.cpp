@@ -4,18 +4,18 @@
  * release (SLUS-21261, 0x789230) it lies between the data of those two, and no other file's code
  * stands between theirs. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/CharInfo.h"
-#include "Game/DebugDisp.h"
-#include "Game/GadgetCharInfo.h"
-#include "Game/GadgetCommonData.h"
-#include "Game/GadgetStageData.h"
-#include "Game/GadgetTypeInfo.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Debug/DebugDisp.h"
+#include "Game/Gadget/GadgetCharInfo.h"
+#include "Game/Gadget/GadgetCommonData.h"
+#include "Game/Gadget/GadgetStageData.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
 /* Nothing here uses LightColli.h. The file's .sbss is the instance pointer of its manager class
  * (USA (GUPE8P) 0x805EF208), so the original file includes the class (see Singleton.h). */
-#include "Game/LightColli.h"
-#include "Game/PlayerCommand.h"
-#include "Game/TVehicleCar.h"
-#include "Game/VehicleResource.h"
+#include "Game/Gadget/Common/LightColli.h"
+#include "Game/Player/PlayerCommand.h"
+#include "Game/Vehicle/TVehicleCar.h"
+#include "Game/Vehicle/VehicleResource.h"
 
 using Sonicteam::System::Geometry::Line;
 

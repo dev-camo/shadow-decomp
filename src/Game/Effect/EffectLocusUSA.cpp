@@ -1,9 +1,9 @@
 /* SonicteamUSA::System::Effect::EffectLocusUSA (class name from RTTI). File name inferred from
  * class name. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/EffectLocusUSA.h"
-#include "Game/EffectCommandExec.h"
-#include "Game/EffectFileData.h"
+#include "Game/Effect/EffectLocusUSA.h"
+#include "Game/Effect/EffectCommandExec.h"
+#include "Game/Effect/EffectFileData.h"
 
 namespace SonicteamUSA {
 namespace System {

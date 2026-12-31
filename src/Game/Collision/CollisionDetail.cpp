@@ -2,9 +2,9 @@
  * name is inferred from the class. The PS2 release (SLUS-21261) has these functions at 0x3C7310,
  * far from those of CollisionResult.cpp and CollisionResultList.cpp, which follow each
  * other there from 0x2C0210. */
-#include "Game/CollisionResultPool.h"
+#include "Game/Collision/CollisionResultPool.h"
 
-#include "Game/AllocateMemory.h"
+#include "Game/System/AllocateMemory.h"
 
 using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionHitInfo;

@@ -1,14 +1,14 @@
 /* AdvReal::Movie::Phase (file name inferred from the namespace/class name). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/AdvRealMovie.h"
-#include "Game/Singleton.h"
-#include "Game/TMovieManager.h"
-#include "Game/Fade.h"
-#include "Game/SaveData.h"
-#include "Game/CsdProjectCache.h"
-#include "Game/AdvModeManager.h"
-#include "Game/MenuInput.h"
-#include "Game/fn_802C8308.h"
+#include "Game/Advertise/AdvRealMovie.h"
+#include "Game/System/Singleton.h"
+#include "Game/System/TMovieManager.h"
+#include "Game/System/Fade.h"
+#include "Game/Common/SaveData.h"
+#include "Game/Advertise/CsdProjectCache.h"
+#include "Game/Advertise/AdvModeManager.h"
+#include "Game/Advertise/MenuInput.h"
+#include "Game/Advertise/fn_802C8308.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 

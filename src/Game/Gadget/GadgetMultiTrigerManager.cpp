@@ -2,8 +2,8 @@
  * from RTTI, in the type names of its smart pointer's counter). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/GadgetMultiTrigerManager.h"
-#include "Game/SwitchManager.h"
+#include "Game/Gadget/GadgetMultiTrigerManager.h"
+#include "Game/Gadget/SwitchManager.h"
 #include "layout_check.h"
 
 /* A count towards a target, kept per id by the switch counter (names inferred from the counter's

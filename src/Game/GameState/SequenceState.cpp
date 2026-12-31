@@ -2,7 +2,7 @@
  * inferred: the score data's functions follow here, but in the North American Xbox release the two
  * (0x258610 and 0x258640) stand between those of CurrentStage and GameClock. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/SequenceState.h"
+#include "Game/GameState/SequenceState.h"
 #include <cstring>
 
 void SequenceState::Init() {

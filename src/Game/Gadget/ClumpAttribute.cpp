@@ -2,7 +2,7 @@
  * "ATTR_OBJPARM" and "ATTR_WORLDPARM". A value is the first number of the user data; that there is
  * one is not checked. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). The names of the functions and of the file are inferred. */
-#include "Game/ClumpAttribute.h"
+#include "Game/Gadget/ClumpAttribute.h"
 #include "rw/rpusrdat.h"
 #include "rw/rpworld.h"
 #include <cstring>

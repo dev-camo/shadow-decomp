@@ -2,17 +2,17 @@
  * passes (class name from RTTI). This file holds no part of the class's vtable or RTTI, which sit
  * with its other out-of-line members; the file name is inferred. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
-#include "Game/EffectManagerUSA.h"
-#include "Game/EffectArrangerUSA.h"
-#include "Game/EffectGlobalParamUSA.h"
-#include "Game/EffectLaunchInfoUSA.h"
-#include "Game/EffectLocusUSA.h"
-#include "Game/EffectObjectUSA.h"
-#include "Game/EffectParticleUSA.h"
-#include "Game/EffectRayUSA.h"
-#include "Game/EffectShimmerUSA.h"
-#include "Game/EffectSystemUSA.h"
-#include "Game/EffectFileData.h"
+#include "Game/Effect/EffectManagerUSA.h"
+#include "Game/Effect/EffectArrangerUSA.h"
+#include "Game/Effect/EffectGlobalParamUSA.h"
+#include "Game/Effect/EffectLaunchInfoUSA.h"
+#include "Game/Effect/EffectLocusUSA.h"
+#include "Game/Effect/EffectObjectUSA.h"
+#include "Game/Effect/EffectParticleUSA.h"
+#include "Game/Effect/EffectRayUSA.h"
+#include "Game/Effect/EffectShimmerUSA.h"
+#include "Game/Effect/EffectSystemUSA.h"
+#include "Game/Effect/EffectFileData.h"
 #include "rw/rwcore.h"
 
 namespace SonicteamUSA {

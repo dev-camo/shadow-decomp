@@ -3,9 +3,9 @@
  * release these four callbacks stand at 0x2369E0-0x236A7F with "stg0710" step messages
  * (0x4705C8-0x470630), separated from stage 403 by stages 501 through 602. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/EffectLauncher.h"
-#include "Game/CharacterResourceManager.h"
-#include "Game/StageInfoTable.h"
+#include "Game/Effect/EffectLauncher.h"
+#include "Game/Common/CharacterResourceManager.h"
+#include "Game/Stage/StageInfoTable.h"
 
 /* Precondition: CharacterResourceManagerSingleton::Instance() must return a non-null manager. */
 bool OnBossLastStageInitialize() {

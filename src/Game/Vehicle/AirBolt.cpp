@@ -1,19 +1,19 @@
 /* Vehicle::BirdBase::AirBolt (file name inferred from the class name). Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include <cstdio>
-#include "Game/AirBolt.h"
-#include "Game/AirBoltModel.h"
-#include "Game/AngleConversion.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/MetersToUnits.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/VehicleFile.h"
-#include "Game/VibrationRequest.h"
-#include "Game/ResourceManager.h"
-#include "Game/VehicleEffect.h"
-#include "Game/Vehicle.h"
-#include "Game/WeaponAirBolt.h"
-#include "Game/ResourceRequest.h"
+#include "Game/Vehicle/AirBolt.h"
+#include "Game/Vehicle/AirBoltModel.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Vehicle/VehicleFile.h"
+#include "Game/Peripheral/VibrationRequest.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/Vehicle/VehicleEffect.h"
+#include "Game/Vehicle/Vehicle.h"
+#include "Game/Weapon/WeaponAirBolt.h"
+#include "Game/Resource/ResourceRequest.h"
 
 /* The parameters of this bird type (layout in BirdBase.h; name inferred). */
 static Vehicle::BirdBase::BirdBaseParams s_params = {

@@ -1,19 +1,19 @@
 /* Player::Shadow::MotionEye (class name and Task base from RTTI): the models of Shadow's eyes and
  * eyelids. File name inferred from the class. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
-#include "Game/PlayerShadowMotionEye.h"
+#include "Game/Player/PlayerShadowMotionEye.h"
 
-#include "Game/PlayerBase.h"
-#include "Game/PlayerMotion.h"
-#include "Game/PlayerShadowMotion.h"
-#include "Game/SetClumpWorld.h"
-#include "Game/ToRwMatrix.h"
-#include "Game/ResourceManager.h"
-#include "Game/ClumpUtility.h"
-#include "Game/MaterialParam.h"
-#include "Game/LandManager.h"
-#include "Game/ClumpAttribute.h"
-#include "Game/Geometry.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerMotion.h"
+#include "Game/Player/PlayerShadowMotion.h"
+#include "Game/System/SetClumpWorld.h"
+#include "Game/Math/ToRwMatrix.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/System/ClumpUtility.h"
+#include "Game/System/MaterialParam.h"
+#include "Game/System/LandManager.h"
+#include "Game/Gadget/ClumpAttribute.h"
+#include "Game/Math/Geometry.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 

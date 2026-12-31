@@ -1,16 +1,16 @@
 /* Player::Behavior::Super (class name from RTTI): a player behaviour (behaviour in the class
  * comment). File name inferred from the class. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
-#include "Game/Super.h"
-#include "Game/CharCommand.h"
-#include "Game/MetersToUnits.h"
-#include "Game/MinMax.h"
-#include "Game/Player.h"
-#include "Game/PlayerCalc.h"
-#include "Game/PlayerCharaColli.h"
-#include "Game/PlayerMotion.h"
-#include "Game/CharacterResourceManager.h"
-#include "Game/Geometry.h"
+#include "Game/Player/Super.h"
+#include "Game/Common/CharCommand.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Math/MinMax.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerCalc.h"
+#include "Game/Player/PlayerCharaColli.h"
+#include "Game/Player/PlayerMotion.h"
+#include "Game/Common/CharacterResourceManager.h"
+#include "Game/Math/Geometry.h"
 #include <cmath>
 
 /* The length of the player's velocity at which UpdateAccel's factor reaches 1, and the length of

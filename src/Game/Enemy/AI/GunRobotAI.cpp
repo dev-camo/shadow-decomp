@@ -2,15 +2,15 @@
  * original filename unknown. */
 
 /* First, because the order of the placeholders among the AI states matters. */
-#include "Game/UnkEnemyAIRecords.h"
+#include "Game/Enemy/AI/UnkEnemyAIRecords.h"
 
-#include "Game/GunRobotAI.h"
-#include "Game/Enemy.h"
-#include "Game/EnemyDispFunc.h"
-#include "Game/EnemySetFunc.h"
-#include "Game/EnemyStatFunc.h"
-#include "Game/GunRobot.h"
-#include "Game/TEnemyAIState.h"
+#include "Game/Enemy/AI/GunRobotAI.h"
+#include "Game/Enemy/Enemy.h"
+#include "Game/Enemy/EnemyDispFunc.h"
+#include "Game/Enemy/EnemySetFunc.h"
+#include "Game/Enemy/EnemyStatFunc.h"
+#include "Game/Enemy/GunRobot.h"
+#include "Game/Enemy/AI/TEnemyAIState.h"
 #include "layout_check.h"
 
 class EnemyAIState_GunRobotAI_WeaponAttack : public TEnemyAIState {

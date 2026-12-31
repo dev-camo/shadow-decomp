@@ -1,17 +1,17 @@
 /* Player::Behavior::DarkSpin (class name from RTTI): the player spins along a path. File name
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/PlayerBehaviorDarkSpin.h"
-#include "Game/AngleConversion.h"
-#include "Game/CommonEffectId.h"
-#include "Game/EffectElement.h"
-#include "Game/MetersToUnits.h"
-#include "Game/NearZero.h"
-#include "Game/Player.h"
-#include "Game/PlayerEffect.h"
-#include "Game/PlayerExecuter.h"
-#include "Game/PlayerMotion.h"
-#include "Game/SoundBase.h"
+#include "Game/Player/PlayerBehaviorDarkSpin.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Common/CommonEffectId.h"
+#include "Game/Effect/EffectElement.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Math/NearZero.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerEffect.h"
+#include "Game/Player/PlayerExecuter.h"
+#include "Game/Player/PlayerMotion.h"
+#include "Game/Player/SoundBase.h"
 
 namespace {
 

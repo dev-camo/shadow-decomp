@@ -1,18 +1,18 @@
 /* Player::Npc::Espio::MotionImpl (class name from RTTI): the motion of Espio, who has one model and
  * hands (NpcHand). The names of the file, the functions and the tables are inferred. Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/EspioMotion.h"
-#include "Game/CharacterFile.h"
+#include "Game/Player/Npc/EspioMotion.h"
+#include "Game/Common/CharacterFile.h"
 
-#include "Game/NpcMotion.h"
-#include "Game/NpcMotionId.h"
-#include "Game/NpcHand.h"
-#include "Game/Player.h"
-#include "Game/PlayerBase.h"
-#include "Game/ResourceManager.h"
-#include "Game/MotionBinding.h"
-#include "Game/ClumpUtility.h"
-#include "Game/MotionControl.h"
+#include "Game/Player/Npc/NpcMotion.h"
+#include "Game/Player/Npc/NpcMotionId.h"
+#include "Game/Player/Npc/NpcHand.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/Motion/MotionBinding.h"
+#include "Game/System/ClumpUtility.h"
+#include "Game/Motion/MotionControl.h"
 
 namespace Player {
 namespace Npc {

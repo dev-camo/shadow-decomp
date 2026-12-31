@@ -6,17 +6,17 @@
  * dispose/get_deleter pairs. Recheck if the container or shared pointer headers change. */
 #include <vector>
 
-#include "Game/CameraFactory.h"
-#include "Game/CameraMode.h"
-#include "Game/CameraManager.h"
+#include "Game/Camera/CameraFactory.h"
+#include "Game/Camera/CameraMode.h"
+#include "Game/Camera/CameraManager.h"
 /* Every file that includes the header of a singleton has its instance pointer, and the linker keeps
  * the first file's. The game has the pointers of these four in this file's .sbss (USA (GUPE8P)
  * 0x805EDFBC-0x805EDFCC), so the original included their headers too, although it uses only the
  * first. The compiler puts the pointer of the class that is defined last first. */
-#include "Game/CameraScreenManager.h"
-#include "Game/FileManager.h"
-#include "Game/Render.h"
-#include "Game/LandManager.h"
+#include "Game/Camera/CameraScreenManager.h"
+#include "Game/System/FileManager.h"
+#include "Game/System/Render.h"
+#include "Game/System/LandManager.h"
 
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraManagerUnit;
@@ -89,7 +89,7 @@ void CameraManager::SetViewAngles(const ViewAngles &angles, int index) {
  * Including it at the top puts that byte at .sbss+0 and the singleton guard at +1.
  * The original has the guard first and the byte at +4. Recheck when the singleton
  * definition or the factory's original header is known. */
-#include "Game/CameraShake.h"
+#include "Game/Camera/CameraShake.h"
 
 using SonicteamUSA::System::Camera::CameraShake;
 

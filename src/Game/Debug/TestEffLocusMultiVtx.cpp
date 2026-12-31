@@ -1,6 +1,6 @@
-#include "Game/EffLocusMultiVtx.h"
-#include "Game/Render.h"
-#include "Game/Geometry.h"
+#include "Game/Effect/EffLocusMultiVtx.h"
+#include "Game/System/Render.h"
+#include "Game/Math/Geometry.h"
 #include "boost/scoped_array.hpp"
 #include "rw/rwcore.h"
 #include <cstdint>

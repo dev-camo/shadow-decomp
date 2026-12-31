@@ -1,12 +1,12 @@
 /* The DamageBlock gadget (behaviour in the class comment). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/DamageBlock.h"
-#include "Game/CharInfo.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/ResourceRequest.h"
-#include "Game/Geometry.h"
-#include "Game/TaskManager.h"
+#include "Game/Gadget/Common/DamageBlock.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Resource/ResourceRequest.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Common/TaskManager.h"
 #include "boost/weak_ptr.hpp"
 
 const char *DamageBlock::s_name = "DamageBlock";

@@ -1,7 +1,7 @@
 /* Mission::EnemyMission (class name from RTTI, file name inferred): a mission that counts the dead
  * enemies of a group. Definitions are in reverse address order (deferred inlining). */
-#include "Game/EnemyMission.h"
-#include "Game/EnemyManager.h"
+#include "Game/Mission/EnemyMission.h"
+#include "Game/Enemy/EnemyManager.h"
 
 namespace Mission {
 

@@ -6,9 +6,9 @@
  * whose copy the linker keeps here, has Create expanded, which calls the pool's constructor
  * (0x800264D8). In a file that also defines the function called, Clear and Create would stay calls,
  * because they would contain a call that could be expanded as well. */
-#include "Game/CollisionResultPool.h"
+#include "Game/Collision/CollisionResultPool.h"
 
-#include "Game/AllocateMemory.h"
+#include "Game/System/AllocateMemory.h"
 
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Range::RangeBase;

@@ -1,7 +1,7 @@
 /* Disc files and directories used by GameSystem. File name inferred. The paths are
  * upper-case and grouped by first letter. Keep the music and common stage files before
  * their numbered groups, as in the executable. */
-#include "Game/FilePathIndex.h"
+#include "Game/System/FilePathIndex.h"
 
 #if defined(VERSION_GUPJ8P)
 #define VOICE_SUFFIX "_J"

@@ -1,9 +1,9 @@
 /* The functions of RingCount (file name from the class; StageStatus.h says why each part has a file
  * of its own). Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/RingCount.h"
-#include "Game/GameState.h"
-#include "Game/StageInfoTable.h"
+#include "Game/Stage/Status/RingCount.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Stage/StageInfoTable.h"
 
 void RingCount::Reset() {
     const StageInfo *record = StageInfoTable::Instance()->GetRecord(g_gameState.currentStage.stage);

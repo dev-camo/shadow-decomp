@@ -1,17 +1,17 @@
 /* Player::Behavior::PickupObject (class name from RTTI): the player picks up an object. File name
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/PlayerBehaviorPickupObject.h"
-#include "Game/CharCommand.h"
-#include "Game/CharInfo.h"
-#include "Game/PickupCharInfo.h"
-#include "Game/Player.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/PlayerExecuter.h"
-#include "Game/PlayerMotion.h"
-#include "Game/SoundBase.h"
-#include "Game/Target.h"
-#include "Game/VibrationRequest.h"
+#include "Game/Player/PlayerBehaviorPickupObject.h"
+#include "Game/Common/CharCommand.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Common/PickupCharInfo.h"
+#include "Game/Player/Player.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Player/PlayerExecuter.h"
+#include "Game/Player/PlayerMotion.h"
+#include "Game/Player/SoundBase.h"
+#include "Game/Common/Target.h"
+#include "Game/Peripheral/VibrationRequest.h"
 #include "boost/bind.hpp"
 
 namespace Player {

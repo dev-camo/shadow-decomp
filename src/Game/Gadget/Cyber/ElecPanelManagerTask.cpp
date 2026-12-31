@@ -9,13 +9,13 @@
  * which the compiler expands when both are in one file. In the North American Xbox release the data
  * of each gadget file has its own copy of a constant, 0.0001f, in front of the vtables: ElecPanel's
  * is at 0x46BE54, the task's at 0x46BF1C and that of the next file, ElecPillar's, at 0x46BF54. */
-#include "Game/ElecPanelManagerTask.h"
-#include "Game/ElecPanel.h"
-#include "Game/SetAdapter.h"
-#include "Game/SwitchManager.h"
-#include "Game/SetManager.h"
-#include "Game/AudioManager.h"
-#include "Game/SoundId.h"
+#include "Game/Gadget/Cyber/ElecPanelManagerTask.h"
+#include "Game/Gadget/Cyber/ElecPanel.h"
+#include "Game/Set/SetAdapter.h"
+#include "Game/Gadget/SwitchManager.h"
+#include "Game/Set/SetManager.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Sound/SoundId.h"
 
 ElecPanelManager::ElecPanelManager() : m_task(0) {}
 

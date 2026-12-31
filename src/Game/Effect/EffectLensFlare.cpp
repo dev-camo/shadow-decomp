@@ -1,6 +1,6 @@
 /* EffectLensFlare methods; original filename unknown. */
-#include "Game/EffectLensFlare.h"
-#include "Game/EffectFileData.h"
+#include "Game/Effect/EffectLensFlare.h"
+#include "Game/Effect/EffectFileData.h"
 
 namespace Effect {
 namespace System {

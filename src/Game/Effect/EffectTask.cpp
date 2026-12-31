@@ -1,16 +1,16 @@
 /* Effect::PJS::EffectTask and its 17 render/resource tasks (file name inferred from EffectTask). */
-#include "Game/EffectTask.h"
-#include "Game/EffectManagerPJS.h"
-#include "Game/EffectSystem.h"
-#include "Game/EffectKage.h"
-#include "Game/ResourceOneFile.h"
-#include "Game/AllocateMemory.h"
-#include "Game/GameState.h"
-#include "Game/Render.h"
-#include "Game/ResourceManager.h"
-#include "Game/DiscError.h"
-#include "Game/EffectGlobalLensFlareRW3.h"
-#include "Game/TaskManager.h"
+#include "Game/Effect/EffectTask.h"
+#include "Game/Effect/EffectManagerPJS.h"
+#include "Game/Effect/EffectSystem.h"
+#include "Game/Effect/EffectKage.h"
+#include "Game/Resource/ResourceOneFile.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/Render.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/System/DiscError.h"
+#include "Game/Effect/EffectGlobalLensFlareRW3.h"
+#include "Game/Common/TaskManager.h"
 
 namespace Effect {
 namespace PJS {

@@ -7,8 +7,8 @@
 
 #include <dolphin/types.h>
 #include "layout_check.h"
-#include "Game/AlignUp.h"
-#include "Game/Heap.h"
+#include "Game/System/AlignUp.h"
+#include "Game/System/Heap.h"
 
 namespace Sonicteam {
 namespace System {

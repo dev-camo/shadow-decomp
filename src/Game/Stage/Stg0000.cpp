@@ -3,9 +3,9 @@
  * it links the functions of each stage one after the other, in the order of the stages' numbers
  * (0x2366E0 to 0x236A7F), so every stage has a file of its own. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/EffectLauncher.h"
-#include "Game/CharacterResourceManager.h"
-#include "Game/StageInfoTable.h"
+#include "Game/Effect/EffectLauncher.h"
+#include "Game/Common/CharacterResourceManager.h"
+#include "Game/Stage/StageInfoTable.h"
 
 /* Precondition: CharacterResourceManagerSingleton::Instance() must return a non-null manager. */
 bool OnPracticeStageInitialize() {

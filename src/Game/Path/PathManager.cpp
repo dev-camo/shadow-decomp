@@ -2,9 +2,9 @@
  * moves a place along a path (USA (GUPE8P) 0x8001C6B0-0x8001E858). The file name is inferred from
  * the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/PathCtrl.h"
-#include "Game/SharedConstants.h"
-#include "Game/ToRwV3d.h"
+#include "Game/Path/PathCtrl.h"
+#include "Game/Math/SharedConstants.h"
+#include "Game/Math/ToRwV3d.h"
 
 using namespace SonicteamUSA::System;
 

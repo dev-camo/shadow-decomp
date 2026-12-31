@@ -1,13 +1,13 @@
 /* MessageTask (class name from RTTI) and MessageManager. File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/MessageTask.h"
-#include "Game/GameState.h"
-#include "Game/Random.h"
-#include "Game/Render.h"
-#include "Game/MessageManager.h"
-#include "Game/TMessageDisp.h"
-#include "Game/AudioManager.h"
+#include "Game/Common/MessageTask.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Math/Random.h"
+#include "Game/System/Render.h"
+#include "Game/Common/MessageManager.h"
+#include "Game/System/TMessageDisp.h"
+#include "Game/Sound/AudioManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 

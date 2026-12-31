@@ -3,14 +3,14 @@
  * CreateThrowVacuumBomb, which creates it. File name inferred from the class's namespace. Method
  * and member names are inferred. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/ThrowVacuumBomb.h"
-#include "Game/Bomb.h"
-#include "Game/CharInfo.h"
-#include "Game/CommonEffectId.h"
-#include "Game/GadgetModelInfo.h"
-#include "Game/HealingUnit.h"
-#include "Game/MetersToUnits.h"
-#include "Game/ThrowObject.h"
+#include "Game/Gadget/Common/ThrowVacuumBomb.h"
+#include "Game/Gadget/Common/Bomb.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Common/CommonEffectId.h"
+#include "Game/Gadget/GadgetModelInfo.h"
+#include "Game/Gadget/Common/HealingUnit.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Common/ThrowObject.h"
 #include "layout_check.h"
 
 using HealingUnit::HealingBlast;

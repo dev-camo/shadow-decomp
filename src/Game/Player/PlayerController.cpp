@@ -1,19 +1,19 @@
 /* Player::Controller (class name from RTTI) and its implementation. The file name is inferred from
  * the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/PlayerController.h"
-#include "Game/PlayerActingInput.h"
-#include "Game/CharInfo.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerCharaColli.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/PlayerCommand.h"
-#include "Game/PlayerControl.h"
-#include "Game/PlayerInput.h"
-#include "Game/PlayerUtility.h"
-#include "Game/PlayerWeaponBase.h"
-#include "Game/PlayerPath.h"
-#include "Game/WeaponBase.h"
+#include "Game/Player/PlayerController.h"
+#include "Game/Player/PlayerActingInput.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerCharaColli.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Player/PlayerCommand.h"
+#include "Game/Player/PlayerControl.h"
+#include "Game/Player/PlayerInput.h"
+#include "Game/Player/PlayerUtility.h"
+#include "Game/Player/PlayerWeaponBase.h"
+#include "Game/Player/PlayerPath.h"
+#include "Game/Weapon/WeaponBase.h"
 #include "layout_check.h"
 
 namespace Player {

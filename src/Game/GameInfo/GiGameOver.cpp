@@ -1,15 +1,15 @@
 /* GiGameOver (class name from RTTI): the game-over screen task and the functions that
  * StageAction::TryAgainAction calls on it. File name inferred from the class. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/GiGameOver.h"
+#include "Game/GameInfo/GiGameOver.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
-#include "Game/TGameInfomation.h"
-#include "Game/GameState.h"
-#include "Game/Render.h"
-#include "Game/TCsdSystem.h"
-#include "Game/AudioManager.h"
-#include "Game/TaskManager.h"
+#include "Game/GameInfo/TGameInfomation.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/Render.h"
+#include "Game/System/TCsdSystem.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Common/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include <dolphin/types.h>

@@ -2,15 +2,15 @@
  * Player::Control::Factory as its only base): the control factory of the Sonic-type NPCs. The file
  * name is inferred from the class. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
-#include "Game/NpcSonicType.h"
-#include "Game/Npc.h"
-#include "Game/NpcControlSonicType.h"
-#include "Game/NpcControlNoControl.h"
-#include "Game/NpcControlRestartFollow.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerControl.h"
-#include "Game/PlayerControlBukuu.h"
-#include "Game/PlayerControlUserInput.h"
+#include "Game/Player/Npc/NpcSonicType.h"
+#include "Game/Player/Npc/Npc.h"
+#include "Game/Player/Npc/NpcControlSonicType.h"
+#include "Game/Player/Npc/NpcControlNoControl.h"
+#include "Game/Player/Npc/NpcControlRestartFollow.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerControl.h"
+#include "Game/Player/PlayerControlBukuu.h"
+#include "Game/Player/PlayerControlUserInput.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 

@@ -2,17 +2,17 @@
  * from RTTI at USA 0x80510B90, with VacuumObject as its base), and CreateVacuumBomb, which creates
  * it. File name inferred from the class's namespace. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
-#include "Game/VacuumBomb.h"
-#include "Game/CharInfo.h"
-#include "Game/CommonEffectId.h"
-#include "Game/GadgetModelInfo.h"
-#include "Game/MinMax.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/ThrowContainer.h"
-#include "Game/ThrowVacuumBomb.h"
-#include "Game/BitSet.h"
-#include "Game/VacuumObject.h"
-#include "Game/Geometry.h"
+#include "Game/Gadget/Common/VacuumBomb.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Common/CommonEffectId.h"
+#include "Game/Gadget/GadgetModelInfo.h"
+#include "Game/Math/MinMax.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Gadget/Common/ThrowContainer.h"
+#include "Game/Gadget/Common/ThrowVacuumBomb.h"
+#include "Game/System/BitSet.h"
+#include "Game/Common/VacuumObject.h"
+#include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>

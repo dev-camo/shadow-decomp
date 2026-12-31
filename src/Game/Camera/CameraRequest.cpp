@@ -2,12 +2,12 @@
  * Japan (GUPJ8P) and PAL (GUPP8P) 0x8000EC28-0x8000EDD0. File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/CameraRequest.h"
+#include "Game/Camera/CameraRequest.h"
 
-#include "Game/CameraAdjust.h"
-#include "Game/CameraFactory.h"
-#include "Game/CameraMode.h"
-#include "Game/CameraManager.h"
+#include "Game/Camera/CameraAdjust.h"
+#include "Game/Camera/CameraFactory.h"
+#include "Game/Camera/CameraMode.h"
+#include "Game/Camera/CameraManager.h"
 
 namespace SonicteamUSA {
 namespace System {

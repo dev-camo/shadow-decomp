@@ -4,7 +4,7 @@
  *
  * gcaxSndReadVarLen has no copy in retail. It is a function of its own in the RC1 prototype
  * (disc ID GUPP8P), at 0x8043D6A4; its name is inferred. */
-#include "Game/gcaxSnd.h"
+#include "Game/Sound/gcaxSnd.h"
 #include <string.h>
 
 /* Reads a MIDI variable-length quantity at *p and moves *p past it; -1 when it is longer than four

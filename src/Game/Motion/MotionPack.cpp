@@ -10,11 +10,11 @@
 #include <cstring>
 #include <dolphin/ar.h>
 
-#include "Game/Bone.h"
-#include "Game/MotionAram.h"
-#include "Game/MotionByteOrder.h"
-#include "Game/MotionMemory.h"
-#include "Game/MotionPack.h"
+#include "Game/Motion/Bone.h"
+#include "Game/Motion/MotionAram.h"
+#include "Game/Motion/MotionByteOrder.h"
+#include "Game/Motion/MotionMemory.h"
+#include "Game/Motion/MotionPack.h"
 
 static MotionPack *s_motionPacks;
 static MotionEventRecord *s_lastEvent;

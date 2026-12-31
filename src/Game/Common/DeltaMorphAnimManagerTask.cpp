@@ -1,11 +1,11 @@
 /* DeltaMorphAnimManagerTask and the manager that it updates. File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first);
  * the manager's std::map functions come from <map>. */
-#include "Game/DeltaMorphAnimManagerTask.h"
-#include "Game/Task.h"
-#include "Game/DeltaMorphAnimManager.h"
-#include "Game/RpAtomicMCC.h"
-#include "Game/TaskManager.h"
+#include "Game/Common/DeltaMorphAnimManagerTask.h"
+#include "Game/System/Task.h"
+#include "Game/Common/DeltaMorphAnimManager.h"
+#include "Game/System/RpAtomicMCC.h"
+#include "Game/Common/TaskManager.h"
 #include <cstring>
 #include <string>
 

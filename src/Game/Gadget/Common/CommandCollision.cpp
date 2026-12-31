@@ -1,10 +1,10 @@
-#include "Game/CommandCollision.h"
+#include "Game/Gadget/Common/CommandCollision.h"
 
-#include "Game/CharaColliBase.h"
-#include "Game/GadgetCharInfo.h"
-#include "Game/SwitchManager.h"
-#include "Game/CharaColliManager.h"
-#include "Game/Geometry.h"
+#include "Game/Collision/CharaColliBase.h"
+#include "Game/Gadget/GadgetCharInfo.h"
+#include "Game/Gadget/SwitchManager.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Math/Geometry.h"
 #include "boost/bind.hpp"
 
 namespace {

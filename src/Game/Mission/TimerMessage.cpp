@@ -5,10 +5,10 @@
  * dispose and get_deleter. The reverse order emits clear first. Revisit when the original
  * include order is known. */
 #include <vector>
-#include "Game/TimerMessage.h"
-#include "Game/MissionManager.h"
-#include "Game/NearZero.h"
-#include "Game/Geometry.h"
+#include "Game/Mission/TimerMessage.h"
+#include "Game/Mission/MissionManager.h"
+#include "Game/Math/NearZero.h"
+#include "Game/Math/Geometry.h"
 #include <algorithm>
 
 namespace Mission {

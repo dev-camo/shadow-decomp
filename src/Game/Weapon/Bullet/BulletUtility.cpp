@@ -3,19 +3,19 @@
  * Weapon.cpp), where the file follows BulletSatelliteLaser.cpp (0x27BD60), and from
  * WeaponUtility.cpp, its counterpart for the weapons. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
-#include "Game/BulletUtility.h"
+#include "Game/Weapon/Bullet/BulletUtility.h"
 
-#include "Game/BulletBase.h"
-#include "Game/CharInfo.h"
-#include "Game/CharaColliAttack.h"
-#include "Game/MetersToUnits.h"
-#include "Game/Singleton.h"
-#include "Game/AttackWeakList.h"
-#include "Game/Bullet.h"
-#include "Game/BulletHit.h"
-#include "Game/CollisionManager.h"
-#include "Game/CharaColliManager.h"
-#include "Game/Geometry.h"
+#include "Game/Weapon/Bullet/BulletBase.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Collision/CharaColliAttack.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/System/Singleton.h"
+#include "Game/Common/AttackWeakList.h"
+#include "Game/Weapon/Bullet/Bullet.h"
+#include "Game/Weapon/Bullet/BulletHit.h"
+#include "Game/Collision/CollisionManager.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Math/Geometry.h"
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;

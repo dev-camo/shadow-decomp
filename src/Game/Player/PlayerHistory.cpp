@@ -1,10 +1,10 @@
 /* Player::PlayerHistory: the states of a player in the last updates (class and file name
  * inferred). */
-#include "Game/PlayerHistory.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerBehavior.h"
-#include "Game/GameState.h"
-#include "Game/PlayerExecuter.h"
+#include "Game/Player/PlayerHistory.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerBehavior.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Player/PlayerExecuter.h"
 
 namespace Player {
 

@@ -1,7 +1,7 @@
 /* The functions of Quat (file name inferred from the class, see Matrix34.cpp). Definitions are in
  * reverse address order, because deferred inlining emits the last one first. */
-#include "Game/SineCosine.h"
-#include "Game/Geometry.h"
+#include "Game/Math/SineCosine.h"
+#include "Game/Math/Geometry.h"
 #include <cmath>
 
 Quat g_zeroQuat(0.0f, 0.0f, 0.0f, 0.0f);

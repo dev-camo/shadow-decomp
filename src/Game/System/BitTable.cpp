@@ -1,8 +1,8 @@
 /* SonicteamUSA::System::BitTable (USA (GUPE8P) 0x80039CA0..0x80039ED4; Japan (GUPJ8P) and PAL
  * (GUPP8P) 0x28 higher). Definitions are in reverse address order (deferred inlining emits the
  * last-defined function first). */
-#include "Game/BitTable.h"
-#include "Game/AllocateMemory.h"
+#include "Game/System/BitTable.h"
+#include "Game/System/AllocateMemory.h"
 #include <cstring>
 
 namespace SonicteamUSA {

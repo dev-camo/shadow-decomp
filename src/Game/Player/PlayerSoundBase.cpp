@@ -1,9 +1,9 @@
 /* Player::SoundBase (class name from RTTI): the base of a character's sound task, which plays the
  * entries of a sound table. File name inferred from the class. The methods below are in reverse
  * address order (deferred inlining emits functions last-defined first). */
-#include "Game/SoundBase.h"
-#include "Game/PlayerBase.h"
-#include "Game/AudioManager.h"
+#include "Game/Player/SoundBase.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Sound/AudioManager.h"
 
 namespace Player {
 

@@ -5,12 +5,12 @@
  * The player's command handler is a boost::function object built with
  * boost::bind(&FlyTypeExecuter::OnCommand, this, _1); its manager, invoker and copy functions
  * come from the boost headers. */
-#include "Game/FlyTypeExecuter.h"
-#include "Game/CharCommand.h"
-#include "Game/CharCommandUnit.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/PlayerBehavior.h"
-#include "Game/PlayerCommand.h"
+#include "Game/Player/Npc/FlyTypeExecuter.h"
+#include "Game/Common/CharCommand.h"
+#include "Game/Common/CharCommandUnit.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Player/PlayerBehavior.h"
+#include "Game/Player/PlayerCommand.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 

@@ -1,14 +1,14 @@
 /* Effect::PJS::EffectObjectPJS constructor and destructor (file name inferred from the class
  * name). Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/EffectObjectPJS.h"
-#include "Game/EffectLaunchInfoUSA.h"
-#include "Game/ResourceOneFile.h"
-#include "Game/SetClumpWorld.h"
-#include "Game/EffectFileData.h"
-#include "Game/TextureUVAnimManager.h"
-#include "Game/LandManager.h"
-#include "Game/ClumpAttribute.h"
+#include "Game/Effect/EffectObjectPJS.h"
+#include "Game/Effect/EffectLaunchInfoUSA.h"
+#include "Game/Resource/ResourceOneFile.h"
+#include "Game/System/SetClumpWorld.h"
+#include "Game/Effect/EffectFileData.h"
+#include "Game/Common/TextureUVAnimManager.h"
+#include "Game/System/LandManager.h"
+#include "Game/Gadget/ClumpAttribute.h"
 #include "rw/rpworld.h"
 #ifndef __MWERKS__
 #include <cinttypes>

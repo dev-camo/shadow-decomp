@@ -3,15 +3,15 @@
  * draw callback's binder). File name inferred from the class. Method and member names are
  * inferred. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/TGiRingChallenge.h"
+#include "Game/GameInfo/TGiRingChallenge.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
-#include "Game/TGameInfomation.h"
-#include "Game/TGiNumberDisplay.h"
-#include "Game/GameState.h"
-#include "Game/Render.h"
-#include "Game/StageStatus.h"
-#include "Game/TCsdSystem.h"
+#include "Game/GameInfo/TGameInfomation.h"
+#include "Game/GameInfo/TGiNumberDisplay.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/Render.h"
+#include "Game/Stage/Status/StageStatus.h"
+#include "Game/System/TCsdSystem.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"

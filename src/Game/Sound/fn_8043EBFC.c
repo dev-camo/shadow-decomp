@@ -4,7 +4,7 @@
  *
  * gcaxSndCheckPlayer and gcaxSndCheckLoad have no copy in retail. They are functions of their own
  * in the RC1 prototype (disc ID GUPP8P), at 0x8043C8B4 and 0x8043CBF0; their names are inferred. */
-#include "Game/gcaxSnd.h"
+#include "Game/Sound/gcaxSnd.h"
 #include <stdarg.h>
 #include <string.h>
 

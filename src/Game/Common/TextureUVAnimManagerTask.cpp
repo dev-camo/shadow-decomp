@@ -1,9 +1,9 @@
 /* TextureUVAnimManagerTask (class name from RTTI) and the manager that it updates, with the
  * std::map copies they use. The file name is inferred from the class. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
-#include "Game/TextureUVAnimManagerTask.h"
-#include "Game/TextureUVAnimManager.h"
-#include "Game/UpdateClumpUVAnim.h"
+#include "Game/Common/TextureUVAnimManagerTask.h"
+#include "Game/Common/TextureUVAnimManager.h"
+#include "Game/System/UpdateClumpUVAnim.h"
 
 TextureUVAnimManager::TextureUVAnimManager() {
     m_entries.clear();

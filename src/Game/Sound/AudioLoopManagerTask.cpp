@@ -5,10 +5,10 @@
  * function the list emits follows the first function that uses it. In the original object
  * AudioLoopHandle::Stop comes after the constructor of the manager, followed by the list's
  * remaining template functions. */
-#include "Game/AudioLoopManagerTask.h"
-#include "Game/AudioLoopHandle.h"
-#include "Game/AudioLoopManager.h"
-#include "Game/AudioManager.h"
+#include "Game/Sound/AudioLoopManagerTask.h"
+#include "Game/Sound/AudioLoopHandle.h"
+#include "Game/Sound/AudioLoopManager.h"
+#include "Game/Sound/AudioManager.h"
 
 void AudioLoopHandle::Stop() {
     if (m_owner) {

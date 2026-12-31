@@ -6,23 +6,23 @@
  * of dt and queues its debug shapes (behaviour inferred). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/DebugMissionClearCollision.h"
-#include "Game/AngleConversion.h"
-#include "Game/DebugDisp.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/MetersToUnits.h"
-#include "Game/MissionClearCollision.h"
-#include "Game/StageActionManager.h"
-#include "Game/Geometry.h"
-#include "Game/MissionManager.h"
-#include "Game/PlayerManager.h"
+#include "Game/Gadget/Common/DebugMissionClearCollision.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Debug/DebugDisp.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Gadget/Common/MissionClearCollision.h"
+#include "Game/Stage/Action/StageActionManager.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Mission/MissionManager.h"
+#include "Game/Player/PlayerManager.h"
 /* Matching workaround: nothing in this file uses the next header. It is here for the sound
  * manager's static object and the record of its destructor in the file's .bss (see
  * LanguageSettings.h): one record stands in front of the statics below, and with the object behind
  * them the section has its original size. Revisit if another header of this file turns out to
  * include it. */
-#include "Game/GameState.h"
-#include "Game/TaskManager.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Common/TaskManager.h"
 
 using Sonicteam::System::Geometry::Line;
 

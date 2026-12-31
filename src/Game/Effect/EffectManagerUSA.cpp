@@ -5,15 +5,15 @@
  * template copies the file emits; the RC1 prototype (disc ID GUPP8P) keeps these functions, and
  * they are the source of the stripped definitions here. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
-#include "Game/EffectManagerUSA.h"
-#include "Game/EffectSystemUSA.h"
-#include "Game/ResourceOneFile.h"
-#include "Game/CLIGHT.h"
-#include "Game/ResourceManager.h"
-#include "Game/CameraScreenManager.h"
-#include "Game/VolumeShadowManager.h"
-#include "Game/Vector3.h"
-#include "Game/RpAtomicMCC.h"
+#include "Game/Effect/EffectManagerUSA.h"
+#include "Game/Effect/EffectSystemUSA.h"
+#include "Game/Resource/ResourceOneFile.h"
+#include "Game/System/CLIGHT.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/Camera/CameraScreenManager.h"
+#include "Game/Effect/VolumeShadowManager.h"
+#include "Game/Math/Vector3.h"
+#include "Game/System/RpAtomicMCC.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 

@@ -1,7 +1,7 @@
-#include "Game/PlayerShadowWeapon.h"
-#include "Game/PlayerBase.h"
-#include "Game/WeaponStickBase.h"
-#include "Game/VibrationRequest.h"
+#include "Game/Player/PlayerShadowWeapon.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Weapon/WeaponStickBase.h"
+#include "Game/Peripheral/VibrationRequest.h"
 #include "boost/shared_ptr.hpp"
 
 namespace {

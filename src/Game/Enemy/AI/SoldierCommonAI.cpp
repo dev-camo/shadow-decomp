@@ -1,13 +1,13 @@
 /* SoldierCommonAI, the AI that the soldier enemies' AI classes share, and its two waiting states
  * (class names from RTTI); original filename unknown. */
-#include "Game/SoldierCommonAI.h"
-#include "Game/Enemy.h"
-#include "Game/EnemyDispFunc.h"
-#include "Game/EnemyParaFunc.h"
-#include "Game/EnemyStatFunc.h"
-#include "Game/NearZero.h"
-#include "Game/SoldierCommonBase.h"
-#include "Game/Geometry.h"
+#include "Game/Enemy/AI/SoldierCommonAI.h"
+#include "Game/Enemy/Enemy.h"
+#include "Game/Enemy/EnemyDispFunc.h"
+#include "Game/Enemy/EnemyParaFunc.h"
+#include "Game/Enemy/EnemyStatFunc.h"
+#include "Game/Math/NearZero.h"
+#include "Game/Enemy/SoldierCommonBase.h"
+#include "Game/Math/Geometry.h"
 
 EnemyAIState_SoldierCommonAI_WaitAction_Standing::EnemyAIState_SoldierCommonAI_WaitAction_Standing()
     : m_ai(0) {}

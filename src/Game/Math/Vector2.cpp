@@ -1,6 +1,6 @@
 /* The functions of Vector2 (file name inferred from the class, see Matrix34.cpp). Definitions are
  * in reverse address order, because deferred inlining emits the last one first. */
-#include "Game/Vector2.h"
+#include "Game/Math/Vector2.h"
 #include <cmath>
 
 Vector2 g_zeroVector2(0.0f, 0.0f);

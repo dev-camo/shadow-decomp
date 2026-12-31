@@ -1,10 +1,10 @@
 /* TOneFileAsyncManager (USA 0x8004D3FC..0x8004DEDC). The archive loader instantiates the
  * vector destructor and its helpers immediately before this file when it creates the manager. */
-#include "Game/TOneFileAsyncManager.h"
-#include "Game/Task.h"
-#include "Game/InitManager.h"
+#include "Game/System/TOneFileAsyncManager.h"
+#include "Game/System/Task.h"
+#include "Game/System/InitManager.h"
 #ifndef VERSION_GUPE8P
-#include "Game/MemoryFunctions.h"
+#include "Game/System/MemoryFunctions.h"
 #endif
 
 /* All three releases set and clear this flag around list operations. None reads it.

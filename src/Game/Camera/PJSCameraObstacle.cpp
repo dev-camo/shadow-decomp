@@ -2,11 +2,11 @@
  * name inferred: the North American Xbox release links the files of a folder in alphabetical order,
  * and this one (0x159250) stands behind PJSCameraCollision.cpp there. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
-#include "Game/PJSCameraObstacle.h"
-#include "Game/CameraMode.h"
-#include "Game/CharaColliManager.h"
-#include "Game/CollisionManager.h"
-#include "Game/Geometry.h"
+#include "Game/Camera/PJSCameraObstacle.h"
+#include "Game/Camera/CameraMode.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Collision/CollisionManager.h"
+#include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"
 
 using Sonicteam::System::Geometry::Line;

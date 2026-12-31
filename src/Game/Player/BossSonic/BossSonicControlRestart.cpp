@@ -3,13 +3,13 @@
  * with Player::Control::ControlBase as its only direct base. Member and non-virtual method names
  * are inferred. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/BossSonicControlRestart.h"
-#include "Game/CharInfo.h"
-#include "Game/Npc.h"
-#include "Game/PlayerControl.h"
-#include "Game/PlayerController.h"
-#include "Game/PlayerUtility.h"
-#include "Game/Geometry.h"
+#include "Game/Player/BossSonic/BossSonicControlRestart.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Player/Npc/Npc.h"
+#include "Game/Player/PlayerControl.h"
+#include "Game/Player/PlayerController.h"
+#include "Game/Player/PlayerUtility.h"
+#include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"

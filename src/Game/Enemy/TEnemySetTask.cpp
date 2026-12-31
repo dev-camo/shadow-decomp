@@ -1,18 +1,18 @@
 /* TEnemySetTask and TEnemySetBase (class names from RTTI): placed-enemy task and set-component
  * base. File name inferred from TEnemySetTask. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
-#include "Game/TEnemySetTask.h"
-#include "Game/Enemy.h"
-#include "Game/EnemyCtrlFunc.h"
-#include "Game/EnemyDispFunc.h"
-#include "Game/EnemyMoveFunc.h"
-#include "Game/EnemySetFunc.h"
-#include "Game/EnemyStatFunc.h"
-#include "Game/Gadget.h"
-#include "Game/TEnemySetBase.h"
-#include "Game/GameState.h"
-#include "Game/ResourceManager.h"
-#include "Game/StageManager.h"
+#include "Game/Enemy/TEnemySetTask.h"
+#include "Game/Enemy/Enemy.h"
+#include "Game/Enemy/EnemyCtrlFunc.h"
+#include "Game/Enemy/EnemyDispFunc.h"
+#include "Game/Enemy/EnemyMoveFunc.h"
+#include "Game/Enemy/EnemySetFunc.h"
+#include "Game/Enemy/EnemyStatFunc.h"
+#include "Game/Gadget/Gadget.h"
+#include "Game/Enemy/TEnemySetBase.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/Stage/StageManager.h"
 
 TEnemySetBase::TEnemySetBase() : m_state(STATE_WAIT_RESOURCES) {
     m_finishRequested = false;

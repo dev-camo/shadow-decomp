@@ -1,10 +1,10 @@
 /* CsdProjectCache, the cache of loaded CSD projects that the advertise-mode phases load their
  * screens through (class, method, static helper and file names inferred from use). Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/CsdProjectCache.h"
+#include "Game/Advertise/CsdProjectCache.h"
 #include "Game/CSD/csdmProject.h"
-#include "Game/TCsdSystem.h"
-#include "Game/TGameInfomation.h"
+#include "Game/System/TCsdSystem.h"
+#include "Game/GameInfo/TGameInfomation.h"
 
 using Chao::CSD::CProject;
 using Chao::CSD::CTexList;

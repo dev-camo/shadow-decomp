@@ -1,12 +1,12 @@
-#include "Game/EnemyModel.h"
-#include "Game/MotionBinding.h"
-#include "Game/ClumpAttribute.h"
-#include "Game/ClumpUtility.h"
-#include "Game/MaterialParam.h"
-#include "Game/LandManager.h"
-#include "Game/SetClumpWorld.h"
-#include "Game/ToRwMatrix.h"
-#include "Game/ResourceManager.h"
+#include "Game/Enemy/EnemyModel.h"
+#include "Game/Motion/MotionBinding.h"
+#include "Game/Gadget/ClumpAttribute.h"
+#include "Game/System/ClumpUtility.h"
+#include "Game/System/MaterialParam.h"
+#include "Game/System/LandManager.h"
+#include "Game/System/SetClumpWorld.h"
+#include "Game/Math/ToRwMatrix.h"
+#include "Game/Resource/ResourceManager.h"
 
 EnemyModelPart::EnemyModelPart()
     : m_clump(0), m_frame(0), m_motionBinding(0), m_alpha(0.0f), m_defaultWorldIndex(WORLD_OL),

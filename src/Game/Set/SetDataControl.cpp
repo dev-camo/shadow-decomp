@@ -3,16 +3,16 @@
  * (SetAdapter), one for each record. The file name is inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/SetDataControl.h"
-#include "Game/Gadget.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/AllocateMemory.h"
-#include "Game/FileManager.h"
-#include "Game/SetAdapter.h"
-#include "Game/SetControl.h"
-#include "Game/ByteOrder.h"
-#include "Game/Geometry.h"
-#include "Game/TaskManager.h"
+#include "Game/Set/SetDataControl.h"
+#include "Game/Gadget/Gadget.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/System/FileManager.h"
+#include "Game/Set/SetAdapter.h"
+#include "Game/Gadget/Common/SetControl.h"
+#include "Game/System/ByteOrder.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Common/TaskManager.h"
 #include <cstring>
 
 inline void SetDataControl::ResetAdapters() {

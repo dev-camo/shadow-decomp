@@ -5,15 +5,15 @@
  * The callback of the attack object is a boost::function object built with
  * boost::bind(&Barrier::OnDamage, this, _1); its manager, invoker and copy functions come from the
  * boost headers. */
-#include "Game/DiablonPartsBarrier.h"
-#include "Game/BossEffectId.h"
-#include "Game/CharInfo.h"
-#include "Game/DiablonEffect.h"
-#include "Game/MetersToUnits.h"
-#include "Game/AudioManager.h"
-#include "Game/SoundId.h"
-#include "Game/CharaColliManager.h"
-#include "Game/Geometry.h"
+#include "Game/Boss/Diablon/DiablonPartsBarrier.h"
+#include "Game/Boss/BossEffectId.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Boss/Diablon/DiablonEffect.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Sound/SoundId.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Math/Geometry.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 

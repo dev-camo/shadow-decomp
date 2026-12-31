@@ -4,10 +4,10 @@
  * Definitions are in reverse address order because MWCC with -inline deferred emits functions
  * last-defined first. */
 
-#include "Game/RangePlane.h"
+#include "Game/Collision/RangePlane.h"
 
-#include "Game/RangeCapsule.h"
-#include "Game/RangeCylinder.h"
+#include "Game/Collision/RangeCapsule.h"
+#include "Game/Collision/RangeCylinder.h"
 
 namespace SonicteamUSA {
 namespace System {

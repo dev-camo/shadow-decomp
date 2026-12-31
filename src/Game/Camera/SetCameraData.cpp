@@ -7,7 +7,7 @@
  * release (SLUS-21261) has the destructor at 0x433020, away from the manager's functions (from
  * 0x436B80). Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/SetCameraData.h"
+#include "Game/Camera/SetCameraData.h"
 
 using SonicteamUSA::System::Camera::CameraModeParam;
 

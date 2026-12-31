@@ -1,10 +1,10 @@
 /* The SetParticle gadget (behaviour in the class comment). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/SetParticle.h"
-#include "Game/GadgetStageData.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/TaskManager.h"
+#include "Game/Gadget/Common/SetParticle.h"
+#include "Game/Gadget/GadgetStageData.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Common/TaskManager.h"
 
 using Effect::System::EffectElement;
 

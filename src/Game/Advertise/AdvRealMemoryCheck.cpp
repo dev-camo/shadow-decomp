@@ -6,15 +6,15 @@
  * calls Unload and Load on LoadingCsdProject's instance, and their
  * checked_delete<phaseImpl> calls an out-of-line copy of it (0x68 bytes, after
  * phaseImpl::Update). In USA (GUPE8P) checked_delete contains the destructor's body. */
-#include "Game/AdvRealMemoryCheck.h"
-#include "Game/Singleton.h"
-#include "Game/GameState.h"
-#include "Game/Fade.h"
-#include "Game/SaveMessageManager.h"
-#include "Game/AdvModeManager.h"
-#include "Game/LoadingCsdProject.h"
-#include "Game/AdvMessageManager.h"
-#include "Game/SaveCycleController.h"
+#include "Game/Advertise/AdvRealMemoryCheck.h"
+#include "Game/System/Singleton.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/Fade.h"
+#include "Game/SaveCycle/SaveMessageManager.h"
+#include "Game/Advertise/AdvModeManager.h"
+#include "Game/Advertise/LoadingCsdProject.h"
+#include "Game/Advertise/AdvMessageManager.h"
+#include "Game/SaveCycle/SaveCycleController.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 

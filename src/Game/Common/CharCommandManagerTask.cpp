@@ -1,12 +1,12 @@
 /* CharCommandManagerTask and the two sets of command queues that it passes on.
  * File name inferred from CharCommandManagerTask (class name from RTTI). */
-#include "Game/CharCommandManagerTask.h"
-#include "Game/CharCommand.h"
-#include "Game/CharCommandUnit.h"
-#include "Game/Gadget.h"
-#include "Game/CharCommandManager.h"
-#include "Game/SetAdapter.h"
-#include "Game/SetManager.h"
+#include "Game/Common/CharCommandManagerTask.h"
+#include "Game/Common/CharCommand.h"
+#include "Game/Common/CharCommandUnit.h"
+#include "Game/Gadget/Gadget.h"
+#include "Game/Common/CharCommandManager.h"
+#include "Game/Set/SetAdapter.h"
+#include "Game/Set/SetManager.h"
 #include "boost/shared_ptr.hpp"
 
 CharCommandManager::CharCommandManager() {

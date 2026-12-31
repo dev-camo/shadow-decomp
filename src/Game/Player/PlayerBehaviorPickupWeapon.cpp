@@ -1,14 +1,14 @@
 /* Player::Behavior::PickupWeapon (class name from RTTI): the player picks up a weapon or drops the
  * one that it has. File name inferred from the class. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
-#include "Game/PlayerBehaviorPickupWeapon.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/CharInfo.h"
-#include "Game/Player.h"
-#include "Game/PlayerCharaColli.h"
-#include "Game/PlayerExecuter.h"
-#include "Game/PlayerMotion.h"
-#include "Game/PlayerWeaponBase.h"
+#include "Game/Player/PlayerBehaviorPickupWeapon.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerCharaColli.h"
+#include "Game/Player/PlayerExecuter.h"
+#include "Game/Player/PlayerMotion.h"
+#include "Game/Player/PlayerWeaponBase.h"
 #include "boost/bind.hpp"
 
 namespace Player {

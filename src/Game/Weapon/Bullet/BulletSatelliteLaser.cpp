@@ -1,17 +1,17 @@
 /* BulletSatelliteLaser::SatelliteLaser (class described in BulletSatelliteLaser.h) and the
  * bullet descriptions of its two weapon kinds. File name inferred from the namespace. Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/BulletSatelliteLaser.h"
-#include "Game/CommonBomb.h"
-#include "Game/CommonEffectId.h"
-#include "Game/LockonTarget.h"
-#include "Game/MetersToUnits.h"
-#include "Game/Target.h"
-#include "Game/VibrationRequest.h"
-#include "Game/AudioManager.h"
-#include "Game/SoundId.h"
-#include "Game/WeaponEffect.h"
-#include "Game/TaskManager.h"
+#include "Game/Weapon/Bullet/BulletSatelliteLaser.h"
+#include "Game/Common/CommonBomb.h"
+#include "Game/Common/CommonEffectId.h"
+#include "Game/Common/LockonTarget.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Common/Target.h"
+#include "Game/Peripheral/VibrationRequest.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Sound/SoundId.h"
+#include "Game/Weapon/WeaponEffect.h"
+#include "Game/Common/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 
 namespace BulletSatelliteLaser {

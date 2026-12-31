@@ -3,13 +3,13 @@
  * (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P) 0x8000F8B4-0x80010290. The file name is inferred (see
  * KeyFrameFile.cpp). Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/CameraMode.h"
-#include "Game/KeyFrameCamera.h"
-#include "Game/KeyFrameMotion.h"
-#include "Game/KeyFrameSwap.h"
-#include "Game/SharedConstants.h"
-#include "Game/CameraManager.h"
-#include "Game/Geometry.h"
+#include "Game/Camera/CameraMode.h"
+#include "Game/Camera/KeyFrameCamera.h"
+#include "Game/Motion/KeyFrameMotion.h"
+#include "Game/Motion/KeyFrameSwap.h"
+#include "Game/Math/SharedConstants.h"
+#include "Game/Camera/CameraManager.h"
+#include "Game/Math/Geometry.h"
 #include <cmath>
 
 using SonicteamUSA::System::Camera::CameraManager;

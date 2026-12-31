@@ -3,15 +3,15 @@
  * it touches to the tornado character infos. File name inferred from the class. Method names marked
  * "(name inferred)" are not original. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
-#include "Game/CharInfo.h"
-#include "Game/CharInfoTable.h"
-#include "Game/Gadget.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/TornadoCharInfo.h"
-#include "Game/Player.h"
-#include "Game/TaskManager.h"
-#include "Game/CharaColliManager.h"
-#include "Game/CollisionResultList.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Common/CharInfoTable.h"
+#include "Game/Gadget/Gadget.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Gadget/Ruins/TornadoCharInfo.h"
+#include "Game/Player/Player.h"
+#include "Game/Common/TaskManager.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Collision/CollisionResultList.h"
 #include "layout_check.h"
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;

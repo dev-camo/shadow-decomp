@@ -1,17 +1,17 @@
 /* PJSCamera::CameraModeFree (described in CameraModeFree.h), USA (GUPE8P)
  * 0x801C1884-0x801C1D98. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/CameraModeFree.h"
-#include "Game/AngleConversion.h"
-#include "Game/CharCommand.h"
-#include "Game/CharInfo.h"
-#include "Game/PJSCameraMode.h"
-#include "Game/PlayerCommand.h"
-#include "Game/PlayerManage.h"
-#include "Game/CameraManager.h"
-#include "Game/GamePeripheral.h"
-#include "Game/Geometry.h"
-#include "Game/PlayerManager.h"
+#include "Game/Camera/CameraModeFree.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Common/CharCommand.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Camera/PJSCameraMode.h"
+#include "Game/Player/PlayerCommand.h"
+#include "Game/Player/PlayerManage.h"
+#include "Game/Camera/CameraManager.h"
+#include "Game/Peripheral/GamePeripheral.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Player/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
 #include <cmath>
 

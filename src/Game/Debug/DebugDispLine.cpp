@@ -1,11 +1,11 @@
 /* DebugDispLine (class name from RTTI): see DebugDispLine.h. File name inferred from the
  * class. Definitions are in reverse address order (the compiler emits functions last-defined
  * first). */
-#include "Game/DebugDispLine.h"
-#include "Game/FrameRotationAxes.h"
-#include "Game/ToRwV3d.h"
-#include "Game/RpAtomicMCC.h"
-#include "Game/DrawUtility.h"
+#include "Game/Debug/DebugDispLine.h"
+#include "Game/Math/FrameRotationAxes.h"
+#include "Game/Math/ToRwV3d.h"
+#include "Game/System/RpAtomicMCC.h"
+#include "Game/System/DrawUtility.h"
 #include <rw/rpworld.h>
 
 using Sonicteam::System::Geometry::Line;

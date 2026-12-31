@@ -4,18 +4,18 @@
  * (boost/function.hpp) so MWCC emits std::list's out-of-class template members before
  * boost::function1::operator() (0x8009593C). */
 // clang-format off
-#include "Game/CharaColliList.h"
-#include "Game/PlayerCharaColliMove.h"
+#include "Game/Collision/CharaColliList.h"
+#include "Game/Player/PlayerCharaColliMove.h"
 // clang-format on
 
-#include "Game/Callback.h"
-#include "Game/CharCommand.h"
-#include "Game/CharInfo.h"
-#include "Game/NearZero.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerCharaColli.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/CharaColliMoveRecord.h"
+#include "Game/System/Callback.h"
+#include "Game/Common/CharCommand.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Math/NearZero.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerCharaColli.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Collision/CharaColliMoveRecord.h"
 #include "boost/bind.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"

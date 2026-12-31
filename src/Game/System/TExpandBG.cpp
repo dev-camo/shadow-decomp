@@ -1,8 +1,8 @@
 /* TExpandBG and TExpandNotice: expanding compressed data on a background thread. The functions are
  * defined in reverse address order because the compiler emits them in reverse definition order. */
-#include "Game/TExpandBG.h"
-#include "Game/InitManager.h"
-#include "Game/TaskManager.h"
+#include "Game/System/TExpandBG.h"
+#include "Game/System/InitManager.h"
+#include "Game/Common/TaskManager.h"
 #include <cstdint>
 #include <dolphin/os/OSThread.h>
 

@@ -2,10 +2,10 @@
  * helpers. The file name is inferred from the class and the file's place among the Gadget files.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/GadgetCommand.h"
-#include "Game/EffectElement.h"
-#include "Game/EffectLauncher.h"
-#include "Game/Geometry.h"
+#include "Game/Gadget/GadgetCommand.h"
+#include "Game/Effect/EffectElement.h"
+#include "Game/Effect/EffectLauncher.h"
+#include "Game/Math/Geometry.h"
 
 boost::weak_ptr<Effect::System::EffectElement> PlayCommonEffect(const Vector3 *position,
                                                                 const Vector3 *direction, int id) {

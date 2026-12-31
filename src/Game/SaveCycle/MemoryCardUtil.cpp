@@ -3,11 +3,11 @@
  * Heroes; the file name is inferred. The boundary is proven by .sdata2 order: placing these three
  * functions in TMemoryCardCtrl.cpp puts DESKEY first in .sdata2, whereas in the original DESKEY
  * follows all constants of TMemoryCardCtrl.cpp. */
-#include "Game/TMemoryCardCtrl.h"
+#include "Game/SaveCycle/TMemoryCardCtrl.h"
 
-#include "Game/TDes.h"
-#include "Game/TMD5.h"
-#include "Game/SaveData.h"
+#include "Game/System/TDes.h"
+#include "Game/System/TMD5.h"
+#include "Game/Common/SaveData.h"
 #include <cstring>
 
 static const char DESKEY[8] = {'\xEE', '\xB0', '\x6C', '\xAE', '\xA4', '\x78', '\x49', '\x90'};

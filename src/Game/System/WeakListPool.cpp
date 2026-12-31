@@ -1,7 +1,7 @@
 /* The pool of the nodes of lists with weak pointers (file name inferred from its contents; USA
  * (GUPE8P) .text 0x8005097C..0x80050BA0). The functions are in reverse address order, because the
  * compiler emits them last first. */
-#include "Game/WeakListPool.h"
+#include "Game/System/WeakListPool.h"
 
 WeakListPool::WeakListPool(s32 capacity) {
     if ((m_nodes = new WeakListPoolNode[capacity]) == 0) {

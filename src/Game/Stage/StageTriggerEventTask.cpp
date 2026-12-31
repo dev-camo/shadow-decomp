@@ -1,16 +1,16 @@
-#include "Game/StageTriggerEventTask.h"
+#include "Game/Stage/StageTriggerEventTask.h"
 
-#include "Game/TBlockManage.h"
-#include "Game/EventControl.h"
-#include "Game/TPjsEventActionManager.h"
-#include "Game/FileManager.h"
-#include "Game/GameState.h"
-#include "Game/Fade.h"
-#include "Game/StageActionManager.h"
-#include "Game/StageTriggerEvent.h"
-#include "Game/EventMovieManager.h"
-#include "Game/Singleton.h"
-#include "Game/TaskManager.h"
+#include "Game/System/TBlockManage.h"
+#include "Game/Event/EventControl.h"
+#include "Game/Event/TPjsEventActionManager.h"
+#include "Game/System/FileManager.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/Fade.h"
+#include "Game/Stage/Action/StageActionManager.h"
+#include "Game/Stage/StageTriggerEvent.h"
+#include "Game/Event/EventMovieManager.h"
+#include "Game/System/Singleton.h"
+#include "Game/Common/TaskManager.h"
 #include <cstdio>
 
 /* The path of the last event scene file, built by StageTriggerEvent::StartEvent. */

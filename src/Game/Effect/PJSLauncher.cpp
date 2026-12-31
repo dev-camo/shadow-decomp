@@ -1,13 +1,13 @@
 /* Effect::PJS::Launcher and its Loader task (classes described in PJSLauncher.h). File name
  * inferred from the classes. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/PJSLauncher.h"
-#include "Game/EffectElement.h"
-#include "Game/EffectManagerPJS.h"
-#include "Game/ResourceOneFile.h"
-#include "Game/ResourceManager.h"
-#include "Game/TaskManager.h"
-#include "Game/TOneFile.h"
+#include "Game/Effect/PJSLauncher.h"
+#include "Game/Effect/EffectElement.h"
+#include "Game/Effect/EffectManagerPJS.h"
+#include "Game/Resource/ResourceOneFile.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/Common/TaskManager.h"
+#include "Game/System/TOneFile.h"
 
 using Effect::PJS::Launcher;
 using Effect::PJS::Loader;

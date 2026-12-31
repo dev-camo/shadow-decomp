@@ -1,17 +1,17 @@
 /* ContainerBehavior (class described in ContainerBehavior.h). File name inferred from the
  * class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/ContainerBehavior.h"
-#include "Game/CharInfo.h"
-#include "Game/CharaColliBase.h"
-#include "Game/GadgetModelInfo.h"
-#include "Game/GadgetCharCollision.h"
-#include "Game/TBlockManage.h"
-#include "Game/AudioManager.h"
-#include "Game/CollisionManager.h"
-#include "Game/CharaColliManager.h"
-#include "Game/Geometry.h"
-#include "Game/SoundId.h"
+#include "Game/Gadget/Common/ContainerBehavior.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Collision/CharaColliBase.h"
+#include "Game/Gadget/GadgetModelInfo.h"
+#include "Game/Gadget/GadgetCharCollision.h"
+#include "Game/System/TBlockManage.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Collision/CollisionManager.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Sound/SoundId.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 

@@ -2,7 +2,7 @@
  * name inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first); the object also emits Mission's two in-class virtual functions,
  * which its vtable uses, before these. */
-#include "Game/CountMission.h"
+#include "Game/Mission/CountMission.h"
 
 namespace Mission {
 

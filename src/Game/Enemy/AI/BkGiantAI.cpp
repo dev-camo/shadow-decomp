@@ -1,13 +1,13 @@
 /* BkGiant::BkGiantAI and its states (class names from RTTI); original filename unknown. */
-#include "Game/BkGiantAI.h"
-#include "Game/AngleConversion.h"
-#include "Game/BkGiant.h"
-#include "Game/Enemy.h"
-#include "Game/EnemyDispFunc.h"
-#include "Game/EnemyParaFunc.h"
-#include "Game/EnemyStatFunc.h"
-#include "Game/EnemyWeapon.h"
-#include "Game/Geometry.h"
+#include "Game/Enemy/AI/BkGiantAI.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Enemy/BkGiant.h"
+#include "Game/Enemy/Enemy.h"
+#include "Game/Enemy/EnemyDispFunc.h"
+#include "Game/Enemy/EnemyParaFunc.h"
+#include "Game/Enemy/EnemyStatFunc.h"
+#include "Game/Enemy/EnemyWeapon.h"
+#include "Game/Math/Geometry.h"
 #include "layout_check.h"
 #include <cmath>
 

@@ -1,16 +1,16 @@
 /* Weapon::AirBolt::AirBolt (class and namespace names from RTTI, with Weapon::WeaponLockonBase as
  * its direct base). File name inferred from the class. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
-#include "Game/WeaponAirBolt.h"
-#include "Game/AngleConversion.h"
-#include "Game/ColorARGB.h"
-#include "Game/CommonEffectId.h"
-#include "Game/EffectLauncher.h"
-#include "Game/Bullet.h"
-#include "Game/AudioManager.h"
-#include "Game/SoundId.h"
-#include "Game/WeaponUtility.h"
-#include "Game/Geometry.h"
+#include "Game/Weapon/WeaponAirBolt.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Math/ColorARGB.h"
+#include "Game/Common/CommonEffectId.h"
+#include "Game/Effect/EffectLauncher.h"
+#include "Game/Weapon/Bullet/Bullet.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Sound/SoundId.h"
+#include "Game/Weapon/WeaponUtility.h"
+#include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 

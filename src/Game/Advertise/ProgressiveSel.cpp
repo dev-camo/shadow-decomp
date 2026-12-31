@@ -4,10 +4,10 @@
  * name is inferred after PalSel. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). The texts are Shift-JIS byte escapes in the Japanese entries,
  * shown in UTF-8 comments. */
-#include "Game/ProgressiveSel.h"
-#include "Game/RsFramework.h"
-#include "Game/DiscError.h"
-#include "Game/PadManager.h"
+#include "Game/Advertise/ProgressiveSel.h"
+#include "Game/System/RsFramework.h"
+#include "Game/System/DiscError.h"
+#include "Game/Peripheral/PadManager.h"
 #include <dolphin/gx.h>
 #include <dolphin/os.h>
 #include <dolphin/pad.h>

@@ -1,12 +1,12 @@
 /* StageTitleTask and the stage title display that owns it (file name inferred from the class name
  * in RTTI). Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/StageTitleTask.h"
-#include "Game/TPjsCsd.h"
-#include "Game/Task.h"
-#include "Game/FileManager.h"
-#include "Game/GameState.h"
-#include "Game/Render.h"
+#include "Game/GameInfo/StageTitleTask.h"
+#include "Game/System/TPjsCsd.h"
+#include "Game/System/Task.h"
+#include "Game/System/FileManager.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/Render.h"
 #include <cstdio>
 #include <dolphin/types.h>
 

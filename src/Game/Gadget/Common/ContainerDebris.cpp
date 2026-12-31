@@ -21,15 +21,15 @@
  * non-null before the sound lookup (model->m_gadgetData is read without a null check even though
  * the earlier clump lookup tests model); ResourceManager::Instance() must be live when there is a
  * debris part; AudioManager::Instance() must return a live sound manager when there is a sound. */
-#include "Game/ContainerSpawn.h"
-#include "Game/CommonEffectId.h"
-#include "Game/GadgetCommand.h"
-#include "Game/GadgetCrash3D.h"
-#include "Game/GadgetModelInfo.h"
-#include "Game/ResourceManager.h"
-#include "Game/GadgetData.h"
-#include "Game/AudioManager.h"
-#include "Game/Geometry.h"
+#include "Game/Gadget/Common/ContainerSpawn.h"
+#include "Game/Common/CommonEffectId.h"
+#include "Game/Gadget/GadgetCommand.h"
+#include "Game/Gadget/GadgetCrash3D.h"
+#include "Game/Gadget/GadgetModelInfo.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/Gadget/GadgetData.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 

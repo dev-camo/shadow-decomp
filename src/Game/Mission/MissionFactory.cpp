@@ -4,14 +4,14 @@
  * table lookup that stands between the two parts (0x801B5824, the name of a mission type). File
  * name inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/MissionFactory.h"
-#include "Game/CountMission.h"
-#include "Game/EnemyMission.h"
-#include "Game/GoalMission.h"
-#include "Game/RingMission.h"
-#include "Game/TimerCountMission.h"
-#include "Game/TimerGoalMission.h"
-#include "Game/TimerMission.h"
+#include "Game/Mission/MissionFactory.h"
+#include "Game/Mission/CountMission.h"
+#include "Game/Mission/EnemyMission.h"
+#include "Game/Mission/GoalMission.h"
+#include "Game/Mission/RingMission.h"
+#include "Game/Mission/TimerCountMission.h"
+#include "Game/Mission/TimerGoalMission.h"
+#include "Game/Mission/TimerMission.h"
 
 MissionFactory::MissionFactory() {
     m_infos.clear();

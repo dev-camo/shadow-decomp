@@ -1,12 +1,12 @@
 /* RW3 particle methods; class identities come from RTTI (file name inferred from
  * EffectParticleRW3). */
-#include "Game/EffectParticleRW3.h"
-#include "Game/EffectParticle3DRW3.h"
-#include "Game/EffectCommandExec.h"
-#include "Game/EffectLaunchInfoRW3.h"
-#include "Game/EffectManagerRW3.h"
-#include "Game/EffectFileData.h"
-#include "Game/SharedConstants.h"
+#include "Game/Effect/EffectParticleRW3.h"
+#include "Game/Effect/EffectParticle3DRW3.h"
+#include "Game/Effect/EffectCommandExec.h"
+#include "Game/Effect/EffectLaunchInfoRW3.h"
+#include "Game/Effect/EffectManagerRW3.h"
+#include "Game/Effect/EffectFileData.h"
+#include "Game/Math/SharedConstants.h"
 #include "rw/rpptank.h"
 /* Matching workaround: <cmath> is included as in EffectRayRW3.cpp. The constructor of
  * EffectParticle3DRW3 addresses each of its .rodata constants separately. */

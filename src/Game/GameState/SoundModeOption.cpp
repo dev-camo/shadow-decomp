@@ -1,7 +1,7 @@
 /* The functions of SoundModeOption (file name from the class). Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/SoundModeOption.h"
-#include "Game/AudioManager.h"
+#include "Game/GameState/SoundModeOption.h"
+#include "Game/Sound/AudioManager.h"
 #include <dolphin/os.h>
 
 void SoundModeOption::SetMode(SoundMode newMode) {

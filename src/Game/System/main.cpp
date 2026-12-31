@@ -12,11 +12,11 @@
  * (G9SJ8P) has the handler at 0x8005F93C with Initialize, GetDefaultDebugListener and the
  * listener's construction expanded into it. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
-#include "Game/main.h"
-#include "Game/DefaultDebugListener.h"
-#include "Game/GameSystem.h"
-#include "Game/RpAtomicMCC.h"
-#include "Game/RsFramework.h"
+#include "Game/System/main.h"
+#include "Game/Debug/DefaultDebugListener.h"
+#include "Game/Common/GameSystem.h"
+#include "Game/System/RpAtomicMCC.h"
+#include "Game/System/RsFramework.h"
 #include "rw/rpcollis.h"
 #include "rw/rpdmorph.h"
 #include "rw/rphanim.h"

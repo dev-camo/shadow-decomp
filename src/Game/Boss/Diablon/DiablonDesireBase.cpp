@@ -1,7 +1,7 @@
 /* Boss::Diablon::Desire::DiablonDesireBase (class name from RTTI). File name, method names, and
  * member names are inferred. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/DiablonDesireBase.h"
+#include "Game/Boss/Diablon/DiablonDesireBase.h"
 
 namespace Boss {
 namespace Diablon {

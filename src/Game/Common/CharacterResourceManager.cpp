@@ -1,10 +1,10 @@
 /* Character .one archive resource manager and NPC gadget preload descriptors (no RTTI; file,
  * class, enum, method and member names are inferred). Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
-#include "Game/CharacterResourceManager.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/ResourceManager.h"
-#include "Game/ResourceOneFile.h"
+#include "Game/Common/CharacterResourceManager.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/Resource/ResourceOneFile.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 

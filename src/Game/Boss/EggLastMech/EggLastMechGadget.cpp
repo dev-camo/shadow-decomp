@@ -1,11 +1,11 @@
 /* EGG_LASTMECH registration and resource hooks (file name inferred). The task starts at the
  * next eight-byte boundary in both .data (after the descriptor) and .rodata (after the strings). */
-#include "Game/EggLastMechTask.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/ResourceOneFile.h"
-#include "Game/ResourceManager.h"
-#include "Game/SetAdapter.h"
-#include "Game/TaskManager.h"
+#include "Game/Boss/EggLastMech/EggLastMechTask.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Resource/ResourceOneFile.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/Set/SetAdapter.h"
+#include "Game/Common/TaskManager.h"
 
 GadgetTypeInfo g_eggLastMechGadgetTypeInfo = {
     "EGG_LASTMECH",

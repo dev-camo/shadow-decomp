@@ -1,6 +1,6 @@
 /* The functions of Plane (file name inferred from the class, see Matrix34.cpp). Definitions are in
  * reverse address order, because deferred inlining emits the last one first. */
-#include "Game/Plane.h"
+#include "Game/Math/Plane.h"
 
 float Plane::SignedDistance(const Vector3 &position) const {
     return (position - point).Dot(normal);

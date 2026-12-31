@@ -1,13 +1,13 @@
 /* Player::Behavior::ExternalControl (class name from RTTI): something else controls the player.
  * File name inferred from the class. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
-#include "Game/PlayerBehaviorExternalControl.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/CharInfo.h"
-#include "Game/Player.h"
-#include "Game/PlayerCalc.h"
-#include "Game/PlayerCommand.h"
-#include "Game/PlayerExecuter.h"
+#include "Game/Player/PlayerBehaviorExternalControl.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerCalc.h"
+#include "Game/Player/PlayerCommand.h"
+#include "Game/Player/PlayerExecuter.h"
 
 namespace Player {
 namespace Behavior {

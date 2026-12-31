@@ -1,10 +1,10 @@
 /* SaveCycle::CheckModule::Phase and the memory-card check it runs (classes described in
  * SaveCycle.h). File name inferred from the class. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
-#include "Game/SaveCycle.h"
-#include "Game/TMemoryCardCtrl.h"
-#include "Game/SaveCycleCheckModuleImpl.h"
-#include "Game/SaveCycleCardTaskOwner.h"
+#include "Game/SaveCycle/SaveCycle.h"
+#include "Game/SaveCycle/TMemoryCardCtrl.h"
+#include "Game/SaveCycle/SaveCycleCheckModuleImpl.h"
+#include "Game/SaveCycle/SaveCycleCardTaskOwner.h"
 #include <dolphin/card.h>
 
 namespace SaveCycle {

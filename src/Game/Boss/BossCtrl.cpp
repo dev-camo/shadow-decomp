@@ -1,16 +1,16 @@
 /* BossCtrl (RTTI name). The file, method and member names are inferred.
  * The definitions run in reverse address order because MWCC defers inlining. */
-#include "Game/BossCtrl.h"
-#include "Game/BossAfterCtrl.h"
-#include "Game/BossCharaColli.h"
-#include "Game/BossCtrlUnit.h"
-#include "Game/BossForceClear.h"
-#include "Game/BossMotion.h"
-#include "Game/BossRender.h"
-#include "Game/BossTarget.h"
-#include "Game/BossVarParam.h"
-#include "Game/GameState.h"
-#include "Game/SharedList.h"
+#include "Game/Boss/BossCtrl.h"
+#include "Game/Boss/BossAfterCtrl.h"
+#include "Game/Boss/BossCharaColli.h"
+#include "Game/Boss/BossCtrlUnit.h"
+#include "Game/Boss/BossForceClear.h"
+#include "Game/Boss/BossMotion.h"
+#include "Game/Boss/BossRender.h"
+#include "Game/Boss/BossTarget.h"
+#include "Game/Boss/BossVarParam.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/SharedList.h"
 #include "boost/shared_ptr.hpp"
 
 /* The boss's control: the constructor creates the boss's other tasks under the boss task and

@@ -1,8 +1,8 @@
 /* Vibration::ServerGC, the GameCube pad motor (USA (GUPE8P) 0x8034EE74-0x8034F1D0). File named
  * after the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/Vibration.h"
-#include "Game/GamePeripheral.h"
+#include "Game/Peripheral/Vibration.h"
+#include "Game/Peripheral/GamePeripheral.h"
 #include <dolphin/pad.h>
 
 using Sonicteam::System::Peripheral::PadEntry;

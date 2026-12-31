@@ -1,5 +1,5 @@
 /* EffectSystem pool and instance routines and EffectPool (file name inferred from EffectSystem). */
-#include "Game/EffectPool.h"
+#include "Game/Effect/EffectPool.h"
 
 namespace Effect {
 namespace System {

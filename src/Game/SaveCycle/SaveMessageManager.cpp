@@ -1,25 +1,25 @@
 /* SaveCycle::MessageDrawTask (class name from RTTI, task name "SaveMessageDrawTask") and
  * SaveMessageManager (class, method and file names inferred). Definitions are
  * in reverse address order (-inline deferred). */
-#include "Game/SaveMessageManager.h"
+#include "Game/SaveCycle/SaveMessageManager.h"
 
 /* Matching workaround: nothing here uses these two headers; they are included for the three axes
  * and the zero templates that the original has at the start of this file's .rodata (USA (GUPE8P)
  * 0x80506388 and 0x805063AC). The header the original file got them from is not known. Revisit
  * when it is found. */
-#include "Game/FrameRotationAxes.h"
-#include "Game/ToRwV3d.h"
-#include "Game/Render.h"
-#include "Game/Singleton.h"
-#include "Game/Task.h"
-#include "Game/GameState.h"
-#include "Game/TMessageDisp.h"
-#include "Game/GamePeripheral.h"
-#include "Game/AudioManager.h"
-#include "Game/SoundId.h"
-#include "Game/DrawUtility.h"
-#include "Game/PalSel.h"
-#include "Game/PadButtonSet.h"
+#include "Game/Math/FrameRotationAxes.h"
+#include "Game/Math/ToRwV3d.h"
+#include "Game/System/Render.h"
+#include "Game/System/Singleton.h"
+#include "Game/System/Task.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/TMessageDisp.h"
+#include "Game/Peripheral/GamePeripheral.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Sound/SoundId.h"
+#include "Game/System/DrawUtility.h"
+#include "Game/Advertise/PalSel.h"
+#include "Game/Peripheral/PadButtonSet.h"
 #include "boost/shared_ptr.hpp"
 #include "rw/rt2d.h"
 #include "rw/rwcore.h"

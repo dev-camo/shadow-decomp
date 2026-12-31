@@ -3,13 +3,13 @@
  * (GetName at 0x23DEF0) precede VehicleAttack.cpp (0x23E170). Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 
-#include "Game/Vehicle.h"
-#include "Game/VehicleTask.h"
-#include "Game/TVehicleBase.h"
-#include "Game/TVehicleCar.h"
-#include "Game/TaskManager.h"
-#include "Game/VehicleCharaColliMove.h"
-#include "Game/VehicleResource.h"
+#include "Game/Vehicle/Vehicle.h"
+#include "Game/Vehicle/VehicleTask.h"
+#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Vehicle/TVehicleCar.h"
+#include "Game/Common/TaskManager.h"
+#include "Game/Vehicle/VehicleCharaColliMove.h"
+#include "Game/Vehicle/VehicleResource.h"
 
 /* One vehicle kind and its availability in the current stage (names inferred). */
 struct VehicleKindEntry {

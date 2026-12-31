@@ -4,17 +4,17 @@
  * The attack object's callback and the model's collision callback are boost::function objects
  * built with boost::bind(&CaptureCage::method, this, _1); their managers, invokers and copy
  * functions come from the boost headers. */
-#include "Game/CaptureCage.h"
-#include "Game/CharInfo.h"
-#include "Game/GadgetCallback.h"
-#include "Game/GadgetCrash3D.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/ResourceManager.h"
-#include "Game/ResourceRequest.h"
-#include "Game/Geometry.h"
-#include "Game/TaskManager.h"
-#include "Game/ScoreData.h"
+#include "Game/Gadget/Common/CaptureCage.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Gadget/GadgetCallback.h"
+#include "Game/Gadget/GadgetCrash3D.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/Resource/ResourceRequest.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Common/TaskManager.h"
+#include "Game/Common/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 

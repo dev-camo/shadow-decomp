@@ -1,22 +1,22 @@
 /* Player::Control::Bukuu (class name from RTTI). The file name is inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/PlayerControlBukuu.h"
-#include "Game/CameraMode.h"
-#include "Game/CameraRequest.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/MetersToUnits.h"
-#include "Game/PJSCameraIds.h"
-#include "Game/Player.h"
-#include "Game/PlayerCalc.h"
-#include "Game/PlayerCommand.h"
-#include "Game/PlayerController.h"
-#include "Game/PlayerExecuter.h"
-#include "Game/PlayerInput.h"
+#include "Game/Player/PlayerControlBukuu.h"
+#include "Game/Camera/CameraMode.h"
+#include "Game/Camera/CameraRequest.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Camera/PJSCameraIds.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerCalc.h"
+#include "Game/Player/PlayerCommand.h"
+#include "Game/Player/PlayerController.h"
+#include "Game/Player/PlayerExecuter.h"
+#include "Game/Player/PlayerInput.h"
 /* Nothing here uses PJSCameraSystem. The file's .sbss starts with its instance pointer (USA
  * (GUPE8P) 0x805EE558), so the original file includes the class (see Singleton.h). */
-#include "Game/PJSCameraSystem.h"
-#include "Game/Geometry.h"
+#include "Game/Camera/PJSCameraSystem.h"
+#include "Game/Math/Geometry.h"
 
 namespace Player {
 namespace Control {

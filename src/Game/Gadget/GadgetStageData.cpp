@@ -2,14 +2,14 @@
  * effect launcher. The file name is inferred from the record names and the file's place among the
  * Gadget files. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/GadgetStageData.h"
-#include "Game/EffectElement.h"
-#include "Game/EffectManagerPJS.h"
-#include "Game/PJSLauncher.h"
-#include "Game/ResourceOneFileReq.h"
-#include "Game/FileManager.h"
-#include "Game/GameState.h"
-#include "Game/ResourceManager.h"
+#include "Game/Gadget/GadgetStageData.h"
+#include "Game/Effect/EffectElement.h"
+#include "Game/Effect/EffectManagerPJS.h"
+#include "Game/Effect/PJSLauncher.h"
+#include "Game/Resource/ResourceOneFileReq.h"
+#include "Game/System/FileManager.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Resource/ResourceManager.h"
 #include <cstdio>
 
 using Effect::System::EffectElement;

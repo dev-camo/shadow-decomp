@@ -1,7 +1,7 @@
 /* TDestroyManager (class name from RTTI): the task that destroys queued RenderWare objects.
  * Definitions are in reverse address order (deferred inlining emits the last definition first). */
-#include "Game/TDestroyManager.h"
-#include "Game/RasterCache.h"
+#include "Game/System/TDestroyManager.h"
+#include "Game/System/RasterCache.h"
 #include "rw/rpworld.h"
 
 TDestroyManager *TDestroyManager::s_instance;

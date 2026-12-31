@@ -3,14 +3,14 @@
  * (described in ThrowContainer.h). File name inferred from the class's namespace. Method
  * and member names are inferred. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
-#include "Game/ThrowContainer.h"
-#include "Game/CharInfo.h"
-#include "Game/CommonEffectId.h"
-#include "Game/GadgetModelInfo.h"
-#include "Game/MetersToUnits.h"
-#include "Game/ThrowObject.h"
-#include "Game/ContainerSpawn.h"
-#include "Game/ScoreData.h"
+#include "Game/Gadget/Common/ThrowContainer.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Common/CommonEffectId.h"
+#include "Game/Gadget/GadgetModelInfo.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Common/ThrowObject.h"
+#include "Game/Gadget/Common/ContainerSpawn.h"
+#include "Game/Common/ScoreData.h"
 #include "layout_check.h"
 
 using Container::Select;

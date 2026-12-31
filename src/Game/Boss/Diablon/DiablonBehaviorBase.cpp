@@ -1,7 +1,7 @@
 /* Boss::Diablon::Behavior::BehaviorBase (class name from RTTI). File name, method names, and
  * member names are inferred. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/DiablonBehaviorBase.h"
+#include "Game/Boss/Diablon/DiablonBehaviorBase.h"
 
 namespace Boss {
 namespace Diablon {

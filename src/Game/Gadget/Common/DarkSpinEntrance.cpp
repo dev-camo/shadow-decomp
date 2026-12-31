@@ -1,14 +1,14 @@
 /* The DarkSpinEntrance gadget (class described in DarkSpinEntrance.h). File name inferred from
  * the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/DarkSpinEntrance.h"
-#include "Game/CharInfo.h"
-#include "Game/DebugDisp.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/SharedConstants.h"
-#include "Game/CharaColliManager.h"
-#include "Game/Geometry.h"
-#include "Game/TaskManager.h"
+#include "Game/Gadget/Common/DarkSpinEntrance.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Debug/DebugDisp.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Math/SharedConstants.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Common/TaskManager.h"
 #include "boost/weak_ptr.hpp"
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;

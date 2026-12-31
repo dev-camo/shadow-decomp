@@ -2,7 +2,7 @@
  * name and the method names Begin, Update, End and Transform come from an unstripped PS2 binary of
  * Sonic Heroes; local names are inferred from the MD5 algorithm. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
-#include "Game/TMD5.h"
+#include "Game/System/TMD5.h"
 #include <cstring>
 
 /* The four MD5 round functions. */

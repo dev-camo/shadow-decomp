@@ -1,10 +1,10 @@
 /* StageSequence::Play2PThree::Phase (file name inferred from the class name). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/StageSequencePlay2PThree.h"
-#include "Game/StageManager.h"
-#include "Game/StageSequenceManager.h"
-#include "Game/GameState.h"
-#include "Game/Random.h"
+#include "Game/Stage/Sequence/StageSequencePlay2PThree.h"
+#include "Game/Stage/StageManager.h"
+#include "Game/Stage/StageSequenceManager.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Math/Random.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"

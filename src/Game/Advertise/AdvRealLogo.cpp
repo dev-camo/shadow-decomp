@@ -1,17 +1,17 @@
 /* AdvReal::Logo::Phase (file name inferred from the namespace/class name). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/AdvRealLogo.h"
+#include "Game/Advertise/AdvRealLogo.h"
 #include "Game/CSD/csdmProject.h"
-#include "Game/Singleton.h"
-#include "Game/TCsdSystem.h"
-#include "Game/TMovieManager.h"
-#include "Game/TPjsSceneTour.h"
-#include "Game/GameState.h"
-#include "Game/Fade.h"
-#include "Game/SaveMessageManager.h"
-#include "Game/AdvModeManager.h"
-#include "Game/MenuInput.h"
-#include "Game/fn_802C8308.h"
+#include "Game/System/Singleton.h"
+#include "Game/System/TCsdSystem.h"
+#include "Game/System/TMovieManager.h"
+#include "Game/Event/TPjsSceneTour.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/Fade.h"
+#include "Game/SaveCycle/SaveMessageManager.h"
+#include "Game/Advertise/AdvModeManager.h"
+#include "Game/Advertise/MenuInput.h"
+#include "Game/Advertise/fn_802C8308.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 

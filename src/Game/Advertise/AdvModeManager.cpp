@@ -2,16 +2,16 @@
  * method, member and file names inferred from use; the unit's sections start after AdvFolder's at
  * 8-byte boundaries in all three regions). Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
-#include "Game/AdvModeManager.h"
-#include "Game/AdvRealBattleMode.h"
-#include "Game/AdvRealLogo.h"
-#include "Game/AdvRealMemoryCheck.h"
-#include "Game/AdvRealMovie.h"
-#include "Game/AdvRealOption.h"
-#include "Game/AdvRealSelectMode.h"
-#include "Game/AdvRealStoryLibrary.h"
-#include "Game/AdvRealSynopsis.h"
-#include "Game/AdvRealTitle.h"
+#include "Game/Advertise/AdvModeManager.h"
+#include "Game/Advertise/AdvRealBattleMode.h"
+#include "Game/Advertise/AdvRealLogo.h"
+#include "Game/Advertise/AdvRealMemoryCheck.h"
+#include "Game/Advertise/AdvRealMovie.h"
+#include "Game/Advertise/AdvRealOption.h"
+#include "Game/Advertise/AdvRealSelectMode.h"
+#include "Game/Advertise/AdvRealStoryLibrary.h"
+#include "Game/Advertise/AdvRealSynopsis.h"
+#include "Game/Advertise/AdvRealTitle.h"
 
 AdvModeManager::AdvModeManager() {
     m_requestedMode = MODE_TITLE;

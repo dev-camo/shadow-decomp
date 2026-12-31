@@ -3,8 +3,8 @@
  * (0x227420) between those of EventMovieManager (0x226CB0) and TPjsEventActionData (0x227950), and
  * the files of a folder in alphabetical order. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
-#include "Game/EventPackList.h"
-#include "Game/AllocateMemory.h"
+#include "Game/Event/EventPackList.h"
+#include "Game/System/AllocateMemory.h"
 #include <cstring>
 
 static const char *s_ebn = "EBN";

@@ -1,13 +1,13 @@
 /* SonicteamUSA::System::Effect::EffectParticle3DUSA and EffectParticleUSA (class names from RTTI).
  * File name inferred from the class names. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
-#include "Game/EffectParticleUSA.h"
-#include "Game/EffectCommandExec.h"
-#include "Game/EffectLaunchInfoUSA.h"
-#include "Game/ResourceOneFile.h"
-#include "Game/EffectFileData.h"
-#include "Game/MaterialParam.h"
-#include "Game/ClumpUtility.h"
+#include "Game/Effect/EffectParticleUSA.h"
+#include "Game/Effect/EffectCommandExec.h"
+#include "Game/Effect/EffectLaunchInfoUSA.h"
+#include "Game/Resource/ResourceOneFile.h"
+#include "Game/Effect/EffectFileData.h"
+#include "Game/System/MaterialParam.h"
+#include "Game/System/ClumpUtility.h"
 #include "rw/rpworld.h"
 #include <cstring>
 #include <extras.h>

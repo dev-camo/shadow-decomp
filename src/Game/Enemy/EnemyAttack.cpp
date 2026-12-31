@@ -1,10 +1,10 @@
 /* EnemyAttack (class described in EnemyAttack.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/EnemyAttack.h"
+#include "Game/Enemy/EnemyAttack.h"
 
-#include "Game/CharaColliManager.h"
-#include "Game/RangeDesc.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Collision/RangeDesc.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 

@@ -1,11 +1,11 @@
 /* Vehicle::BirdBase::BirdModelBase (file name inferred from the class name). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/BirdBase.h"
-#include "Game/TVehicleBase.h"
-#include "Game/BitSet.h"
-#include "Game/VehicleModel.h"
-#include "Game/ResourceKey.h"
-#include "Game/Geometry.h"
+#include "Game/Vehicle/BirdBase.h"
+#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/System/BitSet.h"
+#include "Game/Vehicle/VehicleModel.h"
+#include "Game/Resource/ResourceKey.h"
+#include "Game/Math/Geometry.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 

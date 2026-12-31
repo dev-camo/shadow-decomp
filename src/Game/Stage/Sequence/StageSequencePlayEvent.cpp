@@ -1,8 +1,8 @@
 /* StageSequence::PlayEvent::Phase (file name inferred from the class name). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/StageSequencePlayEvent.h"
-#include "Game/StageManager.h"
-#include "Game/StageSequenceManager.h"
+#include "Game/Stage/Sequence/StageSequencePlayEvent.h"
+#include "Game/Stage/StageManager.h"
+#include "Game/Stage/StageSequenceManager.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 

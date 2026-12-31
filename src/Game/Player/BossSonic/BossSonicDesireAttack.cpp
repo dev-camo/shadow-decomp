@@ -1,15 +1,15 @@
 /* Player::Npc::BossSonic::Desire::Attack (class name from RTTI). The file name is inferred from
  * the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/BossSonicDesireBase.h"
-#include "Game/AngleConversion.h"
-#include "Game/BossSonicControlRestart.h"
-#include "Game/CharInfo.h"
-#include "Game/Diablon.h"
-#include "Game/Npc.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerUtility.h"
-#include "Game/Geometry.h"
+#include "Game/Player/BossSonic/BossSonicDesireBase.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Player/BossSonic/BossSonicControlRestart.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Boss/Diablon/Diablon.h"
+#include "Game/Player/Npc/Npc.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerUtility.h"
+#include "Game/Math/Geometry.h"
 #include <cmath>
 
 namespace Player {

@@ -1,12 +1,12 @@
 /* GunBigfoot::GunBigfootAI and its states (class names from RTTI); original filename unknown. */
-#include "Game/GunBigfootAI.h"
-#include "Game/Enemy.h"
-#include "Game/EnemyDispFunc.h"
-#include "Game/EnemyParaFunc.h"
-#include "Game/EnemyStatFunc.h"
-#include "Game/GunBigfoot.h"
-#include "Game/SharedConstants.h"
-#include "Game/Geometry.h"
+#include "Game/Enemy/AI/GunBigfootAI.h"
+#include "Game/Enemy/Enemy.h"
+#include "Game/Enemy/EnemyDispFunc.h"
+#include "Game/Enemy/EnemyParaFunc.h"
+#include "Game/Enemy/EnemyStatFunc.h"
+#include "Game/Enemy/GunBigfoot.h"
+#include "Game/Math/SharedConstants.h"
+#include "Game/Math/Geometry.h"
 #include "layout_check.h"
 #include <cmath>
 

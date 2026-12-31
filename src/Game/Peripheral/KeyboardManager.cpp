@@ -1,8 +1,8 @@
 /* KeyboardManager and its two KeyboardEntry records (file name and member roles inferred). The
  * constructor assigns each entry's index and owner after both records have been constructed.
  * Definitions are in reverse address order (deferred inlining emits last-defined first). */
-#include "Game/KeyboardManager.h"
-#include "Game/PeripheralManagerImp.h"
+#include "Game/Peripheral/KeyboardManager.h"
+#include "Game/Peripheral/PeripheralManagerImp.h"
 
 namespace Sonicteam {
 namespace System {

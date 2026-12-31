@@ -1,9 +1,9 @@
 /* The game threads (SonicteamUSA::System::Thread). File name inferred from the class. Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/Thread.h"
+#include "Game/System/Thread.h"
 #include <cstring>
-#include "Game/Singleton.h"
-#include "Game/ThreadBank.h"
+#include "Game/System/Singleton.h"
+#include "Game/System/ThreadBank.h"
 #include <dolphin/os.h>
 
 namespace SonicteamUSA {

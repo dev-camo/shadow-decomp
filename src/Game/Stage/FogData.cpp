@@ -1,11 +1,11 @@
 /* FogData, the loader of the stage's fog file. The file name is inferred from the class, whose name
  * is inferred too. The file ends before TFogSet's functions: each of the two files has a 1.0f
  * literal of its own, and the cached pointer and the guard start at an eight-byte boundary. */
-#include "Game/FogData.h"
-#include "Game/AllocateMemory.h"
-#include "Game/FileManager.h"
-#include "Game/GameState.h"
-#include "Game/ByteOrder.h"
+#include "Game/Stage/FogData.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/System/FileManager.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/ByteOrder.h"
 #include <cstdio>
 
 FogData::FogData() {

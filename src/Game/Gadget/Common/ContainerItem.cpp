@@ -25,16 +25,16 @@
  * every value but SELECT_NONE and rotation for every value but SELECT_NONE and SELECT_RING; in
  * SpawnSecretWeapons, position and rotation must be non-null, and velocity must be non-null when no
  * unlocked-item calls to SpawnScatteringWeapon are made. */
-#include "Game/ContainerSpawn.h"
-#include "Game/EnergyCore.h"
-#include "Game/HealingUnit.h"
-#include "Game/ItemBox.h"
-#include "Game/ScatteringRing.h"
-#include "Game/SaveData.h"
-#include "Game/ScatteringWeapon.h"
-#include "Game/AngleConversion.h"
-#include "Game/MetersToUnits.h"
-#include "Game/Geometry.h"
+#include "Game/Gadget/Common/ContainerSpawn.h"
+#include "Game/Gadget/Common/EnergyCore.h"
+#include "Game/Gadget/Common/HealingUnit.h"
+#include "Game/Gadget/Common/ItemBox.h"
+#include "Game/Gadget/Common/ScatteringRing.h"
+#include "Game/Common/SaveData.h"
+#include "Game/Weapon/ScatteringWeapon.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Math/Geometry.h"
 #include <dolphin/types.h>
 
 static Weapon::Kind::Id s_specialWeaponIds[11] = {

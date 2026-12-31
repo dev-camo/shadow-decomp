@@ -1,8 +1,8 @@
 /* Stage voice requests for GUN soldiers. The compiler emits the functions in reverse order. */
-#include "Game/GunSoldierVoice.h"
-#include "Game/GameState.h"
-#include "Game/Random.h"
-#include "Game/MessageManager.h"
+#include "Game/Gadget/Castle/GunSoldierVoice.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Math/Random.h"
+#include "Game/Common/MessageManager.h"
 
 namespace GunSoldier {
 

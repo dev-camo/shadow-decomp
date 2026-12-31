@@ -4,7 +4,7 @@
  * records lie between the data of DiablonDesireBase.cpp and DiablonPartsBase.cpp. They belong to
  * neither: the compiler puts a file's own variables in front of its virtual tables, and four bytes
  * of padding separate the records from DiablonPartsBase.cpp's data. */
-#include "Game/Diablon.h"
+#include "Game/Boss/Diablon/Diablon.h"
 
 using Boss::Diablon::DiablonParams;
 

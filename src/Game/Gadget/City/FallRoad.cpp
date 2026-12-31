@@ -6,17 +6,17 @@
  * height (behaviour inferred). File name inferred from the class. Method names marked "(name
  * inferred)" in the header are not original. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
-#include "Game/FallRoad.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/GadgetUtility.h"
-#include "Game/CameraManager.h"
-#include "Game/SwitchManager.h"
-#include "Game/VibrationRequest.h"
-#include "Game/AudioManager.h"
-#include "Game/ResourceRequest.h"
-#include "Game/MotionControl.h"
-#include "Game/TaskManager.h"
-#include "Game/SoundId.h"
+#include "Game/Gadget/City/FallRoad.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Gadget/GadgetUtility.h"
+#include "Game/Camera/CameraManager.h"
+#include "Game/Gadget/SwitchManager.h"
+#include "Game/Peripheral/VibrationRequest.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Resource/ResourceRequest.h"
+#include "Game/Motion/MotionControl.h"
+#include "Game/Common/TaskManager.h"
+#include "Game/Sound/SoundId.h"
 #include "boost/weak_ptr.hpp"
 
 using SonicteamUSA::System::Camera::CameraManager;

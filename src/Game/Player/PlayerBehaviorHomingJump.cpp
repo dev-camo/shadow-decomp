@@ -1,15 +1,15 @@
 /* Player::Behavior::HomingJump (class name from RTTI): the player rebounds after a homing attack.
  * File name inferred from the class. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
-#include "Game/PlayerBehaviorHomingJump.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerAttack.h"
-#include "Game/PlayerCharaColli.h"
-#include "Game/PlayerExecuter.h"
-#include "Game/PlayerMotion.h"
-#include "Game/PlayerUtility.h"
-#include "Game/NearZero.h"
-#include "Game/VibrationRequest.h"
+#include "Game/Player/PlayerBehaviorHomingJump.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerAttack.h"
+#include "Game/Player/PlayerCharaColli.h"
+#include "Game/Player/PlayerExecuter.h"
+#include "Game/Player/PlayerMotion.h"
+#include "Game/Player/PlayerUtility.h"
+#include "Game/Math/NearZero.h"
+#include "Game/Peripheral/VibrationRequest.h"
 
 namespace Player {
 namespace Behavior {

@@ -16,7 +16,7 @@
 #ifdef SHADOW_MATCHING
 #define MATRIX_STACK_GET_TOP_INLINE
 #endif
-#include "Game/MotionMatrix.h"
+#include "Game/Motion/MotionMatrix.h"
 
 extern "C" {
 

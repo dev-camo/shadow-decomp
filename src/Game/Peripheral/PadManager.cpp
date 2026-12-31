@@ -4,8 +4,8 @@
  * Xbox release does the same (0x310D70 and 0x310C90) without expanding any function of another
  * file. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/PadManager.h"
-#include "Game/PeripheralManagerImp.h"
+#include "Game/Peripheral/PadManager.h"
+#include "Game/Peripheral/PeripheralManagerImp.h"
 #include <algorithm>
 #include <cmath>
 

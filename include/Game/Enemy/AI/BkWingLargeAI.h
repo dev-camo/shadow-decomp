@@ -1,0 +1,43 @@
+#ifndef GAME_ENEMY_AI_BKWINGLARGEAI_H
+#define GAME_ENEMY_AI_BKWINGLARGEAI_H
+
+#include "Game/Enemy/AI/FlyerCommonAI.h"
+#include "layout_check.h"
+
+class BkWingLargeBase;
+
+/* Original RTTI name. A nonzero low nibble in the placement type selects DeadToAirWing
+ * on defeat. The other placements use FlyerCommonAI's death effect and removal request. */
+class BkWingLargeAI : public FlyerCommonAI {
+  public:
+    virtual ~BkWingLargeAI() {}
+    virtual void OnCommand(CharCommand &command);
+    virtual void OnWait();
+    virtual void OnCaution();
+    virtual void OnDefeat();
+
+    /* DeadToAirWing calls this when the death motion ends. Give the AirWing or
+     * AirBolt the enemy's pose and the set owner's range with margin, or 500 units
+     * without an owner. Request the sound and effect only if creation succeeds.
+     * The method name is inferred. */
+    void CreateVehicle();
+
+  protected:
+    /* Requires the enemy to be bound already: constructed as the most-derived class it zeroes the
+     * virtual EnemyReferer's pointer (USA 0x80181714), then loads it (0x80181744) and dereferences
+     * it without a null test (0x80181748). The EnemyTemplate<BkWingLargeBase, BkWingLargeAI>
+     * composite (0x8018FF70) constructs its enemy part first (0x8018FFCC) and then this part in
+     * base mode (0x8018FFD8). */
+    BkWingLargeAI();
+
+  public:
+    /* 0x8C */ BkWingLargeBase *m_wing; /* the enemy's display component (name inferred) */
+
+  private:
+    // Copying is disabled for the same reason as in EnemyBaseAI.
+    BkWingLargeAI(const BkWingLargeAI &);
+    BkWingLargeAI &operator=(const BkWingLargeAI &);
+};
+CHECK_SIZEOF(BkWingLargeAI, 0x94);
+
+#endif

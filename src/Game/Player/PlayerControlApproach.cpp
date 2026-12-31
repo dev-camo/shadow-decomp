@@ -1,15 +1,15 @@
 /* Player::Control::Approach (class name from RTTI). The file name is inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/PlayerControlApproach.h"
-#include "Game/CharInfo.h"
-#include "Game/Player.h"
-#include "Game/PlayerCharaColli.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/PlayerCommand.h"
-#include "Game/PlayerController.h"
-#include "Game/Target.h"
-#include "Game/Geometry.h"
+#include "Game/Player/PlayerControlApproach.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerCharaColli.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Player/PlayerCommand.h"
+#include "Game/Player/PlayerController.h"
+#include "Game/Common/Target.h"
+#include "Game/Math/Geometry.h"
 
 namespace Player {
 namespace Control {

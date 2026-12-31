@@ -2,13 +2,13 @@
  * attach texture lists to projects and name project files, and the null pointers the game
  * compares its look-ups with. Definitions are in reverse address order (deferred inlining emits
  * the last definition first); the library copies follow their first user. */
-#include "Game/TCsdSystem.h"
+#include "Game/System/TCsdSystem.h"
 #include "Game/CSD/csdTexListRW.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
-#include "Game/AllocateMemory.h"
-#include "Game/FileManager.h"
-#include "Game/RsFramework.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/System/FileManager.h"
+#include "Game/System/RsFramework.h"
 #include <cstdio>
 
 using Chao::CSD::CNode;

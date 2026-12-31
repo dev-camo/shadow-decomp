@@ -2,11 +2,11 @@
  * 0x8000ABA4-0x8000B228. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). The file also holds the copies the
  * link kept of the view's assignment and of BitSet32's. */
-#include "Game/CameraAdjust.h"
-#include "Game/BitSet.h"
-#include "Game/CameraMode.h"
-#include "Game/NearZero.h"
-#include "Game/Geometry.h"
+#include "Game/Camera/CameraAdjust.h"
+#include "Game/System/BitSet.h"
+#include "Game/Camera/CameraMode.h"
+#include "Game/Math/NearZero.h"
+#include "Game/Math/Geometry.h"
 
 using SonicteamUSA::System::Camera::CameraAdjust;
 using SonicteamUSA::System::Camera::CameraAdjustParam;

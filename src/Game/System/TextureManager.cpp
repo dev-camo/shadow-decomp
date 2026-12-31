@@ -2,9 +2,9 @@
  * functions that load a texture dictionary from a file and set the filter mode of the textures of a
  * dictionary. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/TextureManager.h"
-#include "Game/FileManager.h"
-#include "Game/RasterCache.h"
+#include "Game/System/TextureManager.h"
+#include "Game/System/FileManager.h"
+#include "Game/System/RasterCache.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include <cstddef>

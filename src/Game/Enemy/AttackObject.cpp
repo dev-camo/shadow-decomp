@@ -5,12 +5,12 @@
  * The callbacks it hands to the collision object's attack object are boost::function objects built
  * with boost::bind(&AttackObject::method, this, _1); their manager, invoker and copy functions come
  * from the boost headers. */
-#include "Game/AttackObject.h"
-#include "Game/CharInfo.h"
-#include "Game/GameState.h"
-#include "Game/CollisionManager.h"
-#include "Game/CharaColliManager.h"
-#include "Game/Geometry.h"
+#include "Game/Enemy/AttackObject.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Collision/CollisionManager.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Math/Geometry.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 

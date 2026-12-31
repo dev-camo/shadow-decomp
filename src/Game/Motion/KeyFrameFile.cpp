@@ -4,11 +4,11 @@
  * follow each other here and in the North American Xbox release (0x237D0-0x24A90), which links the
  * files of a folder in alphabetical order. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
-#include "Game/KeyFrameFile.h"
-#include "Game/KeyFrameCamera.h"
-#include "Game/KeyFrameLight.h"
-#include "Game/KeyFrameMotion.h"
-#include "Game/KeyFrameSwap.h"
+#include "Game/Motion/KeyFrameFile.h"
+#include "Game/Camera/KeyFrameCamera.h"
+#include "Game/Motion/KeyFrameLight.h"
+#include "Game/Motion/KeyFrameMotion.h"
+#include "Game/Motion/KeyFrameSwap.h"
 #include <cstring>
 
 int PrepareKeyFrameFile(KeyFrameFile *file) {

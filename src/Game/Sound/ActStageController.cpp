@@ -2,14 +2,14 @@
  * AudioController::ActStageController): the task that starts the stage's song, and the functions
  * that create it and set its flags. Names marked "(name inferred)" are not original. Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/ActStageController.h"
-#include "Game/Task.h"
-#include "Game/BitSet.h"
-#include "Game/FileManager.h"
-#include "Game/GameState.h"
-#include "Game/StageInfoTable.h"
-#include "Game/AudioManager.h"
-#include "Game/StageManager.h"
+#include "Game/Sound/ActStageController.h"
+#include "Game/System/Task.h"
+#include "Game/System/BitSet.h"
+#include "Game/System/FileManager.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Stage/StageInfoTable.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Stage/StageManager.h"
 #include "layout_check.h"
 #include <cstdio>
 #include <cstring>

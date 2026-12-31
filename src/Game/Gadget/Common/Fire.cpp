@@ -4,16 +4,16 @@
  * The character info's command handler and the attack object's two callbacks are boost::function
  * objects built with boost::bind(&Fire::method, this, _1); their managers, invokers and copy
  * functions come from the boost headers. */
-#include "Game/Fire.h"
-#include "Game/CharCommandUnit.h"
-#include "Game/CharInfo.h"
-#include "Game/CommonEffectId.h"
-#include "Game/GadgetCommand.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/MetersToUnits.h"
-#include "Game/TaskManager.h"
-#include "Game/CharaColliManager.h"
-#include "Game/ScoreData.h"
+#include "Game/Gadget/Common/Fire.h"
+#include "Game/Common/CharCommandUnit.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Common/CommonEffectId.h"
+#include "Game/Gadget/GadgetCommand.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Common/TaskManager.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Common/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 

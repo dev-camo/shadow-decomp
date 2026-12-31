@@ -1,8 +1,8 @@
 /* MariaSound.cpp (file name inferred): Maria's sound table and
  * Player::Npc::Maria::CreateSound (names inferred, matching CreateMotion; called from
  * NpcMaria.cpp). Table layout: see SoundBase.h. */
-#include "Game/NpcSound.h"
-#include "Game/SoundId.h"
+#include "Game/Player/Npc/NpcSound.h"
+#include "Game/Sound/SoundId.h"
 
 static const Player::SoundEntry s_motionSounds[11] = {
     /*  0 */ {1, 1, 0, 0, SE_MA03_, -1},

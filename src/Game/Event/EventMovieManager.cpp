@@ -5,12 +5,12 @@
  * EventMovieManager is at 0x226CB0..0x227418; in PS2 SLUS-21261 they are at 0x52CB60..0x52CDC4 and
  * 0x526480..). Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/StageSequenceManager.h"
-#include "Game/EventMovieManager.h"
-#include "Game/GameState.h"
-#include "Game/StageInfoTable.h"
-#include "Game/CharacterId.h"
-#include "Game/SaveData.h"
+#include "Game/Stage/StageSequenceManager.h"
+#include "Game/Event/EventMovieManager.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Stage/StageInfoTable.h"
+#include "Game/Common/CharacterId.h"
+#include "Game/Common/SaveData.h"
 
 static const EventMovie s_eventMovieBit0 = {1001, 0};
 static const EventMovie s_eventMovieBit1 = {1101, 904};

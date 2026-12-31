@@ -3,12 +3,12 @@
  * release links the file (0x227990) between those of TPjsEventActionData (0x227950) and
  * TPjsEventActionFade (0x228050), and the files of a folder in alphabetical order. Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/PjsEventActionEffect.h"
-#include "Game/CommonEffectId.h"
-#include "Game/EffectElement.h"
-#include "Game/EffectLauncher.h"
-#include "Game/Geometry.h"
-#include "Game/ToRwMatrix.h"
+#include "Game/Event/PjsEventActionEffect.h"
+#include "Game/Common/CommonEffectId.h"
+#include "Game/Effect/EffectElement.h"
+#include "Game/Effect/EffectLauncher.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Math/ToRwMatrix.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "rw/rphanim.h"

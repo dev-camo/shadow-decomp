@@ -2,14 +2,14 @@
  * as its only base): the factory that makes Boss Sonic's controls. File name inferred from the
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/BossSonic.h"
-#include "Game/BossSonicControlAI.h"
-#include "Game/BossSonicControlRestart.h"
-#include "Game/Npc.h"
-#include "Game/NpcControlNoControl.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerControl.h"
-#include "Game/PlayerControlBukuu.h"
+#include "Game/Player/BossSonic/BossSonic.h"
+#include "Game/Player/BossSonic/BossSonicControlAI.h"
+#include "Game/Player/BossSonic/BossSonicControlRestart.h"
+#include "Game/Player/Npc/Npc.h"
+#include "Game/Player/Npc/NpcControlNoControl.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerControl.h"
+#include "Game/Player/PlayerControlBukuu.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 

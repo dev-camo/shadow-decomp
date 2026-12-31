@@ -1,10 +1,10 @@
 /* Weapon::WeaponBase (class name from RTTI): base class of character-carried weapons. File name
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/WeaponBase.h"
-#include "Game/Bullet.h"
-#include "Game/WeaponModel.h"
-#include "Game/Weapon.h"
+#include "Game/Weapon/WeaponBase.h"
+#include "Game/Weapon/Bullet/Bullet.h"
+#include "Game/Weapon/WeaponModel.h"
+#include "Game/Weapon/Weapon.h"
 
 namespace Weapon {
 

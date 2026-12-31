@@ -1,15 +1,15 @@
 /* PJSCamera::AdjustLinerLocal (described in AdjustLinerLocal.h), USA (GUPE8P)
  * 0x801CF750-0x801CFB28. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/AdjustLinerLocal.h"
-#include "Game/CameraAdjust.h"
-#include "Game/CameraModeUser.h"
-#include "Game/PJSCameraIds.h"
-#include "Game/CharInfo.h"
-#include "Game/PJSCameraTargetInfo.h"
-#include "Game/CameraManager.h"
-#include "Game/Geometry.h"
-#include "Game/PlayerManager.h"
+#include "Game/Camera/AdjustLinerLocal.h"
+#include "Game/Camera/CameraAdjust.h"
+#include "Game/Camera/CameraModeUser.h"
+#include "Game/Camera/PJSCameraIds.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Camera/PJSCameraTargetInfo.h"
+#include "Game/Camera/CameraManager.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Player/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
 
 using PJSCamera::AdjustLinerLocal;

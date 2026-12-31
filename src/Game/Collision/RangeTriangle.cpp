@@ -4,11 +4,11 @@
  * Definitions are in reverse address order because MWCC with -inline deferred emits functions
  * last-defined first. */
 
-#include "Game/RangeTriangle.h"
+#include "Game/Collision/RangeTriangle.h"
 
-#include "Game/RangeSphere.h"
-#include "Game/AllocateMemory.h"
-#include "Game/ToRwV3d.h"
+#include "Game/Collision/RangeSphere.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/Math/ToRwV3d.h"
 #include "rw/rpcollis.h"
 
 using Sonicteam::System::Geometry::Line;

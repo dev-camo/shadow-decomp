@@ -1,12 +1,12 @@
 /* The GadgetCommonData set-object types and their hooks. The file name is inferred from the
  * record names and the file's place among the Gadget files. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/GadgetCommonData.h"
-#include "Game/GadgetCrash3D.h"
-#include "Game/GadgetModelInfo.h"
-#include "Game/ResourceOneFileReq.h"
-#include "Game/SwitchManager.h"
-#include "Game/ResourceManager.h"
+#include "Game/Gadget/GadgetCommonData.h"
+#include "Game/Gadget/GadgetCrash3D.h"
+#include "Game/Gadget/GadgetModelInfo.h"
+#include "Game/Resource/ResourceOneFileReq.h"
+#include "Game/Gadget/SwitchManager.h"
+#include "Game/Resource/ResourceManager.h"
 
 GadgetTypeInfo g_gadgetCommonDataStartGadgetTypeInfo = {
     "GadgetCommonDataStart",

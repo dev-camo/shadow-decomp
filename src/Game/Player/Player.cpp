@@ -1,9 +1,9 @@
 /* Player::Player implementation (class name from RTTI; filename inferred from Player::Player and
  * adjacent Player* units). */
-#include "Game/Player.h"
+#include "Game/Player/Player.h"
 
-#include "Game/PickupCharInfo.h"
-#include "Game/CharCommonCommand.h"
+#include "Game/Common/PickupCharInfo.h"
+#include "Game/Common/CharCommonCommand.h"
 
 namespace Player {
 

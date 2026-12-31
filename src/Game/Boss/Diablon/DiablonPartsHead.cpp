@@ -1,11 +1,11 @@
 /* The Boss::Diablon::Parts::Head part (behaviour in the class comment). File name inferred from
  * the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/DiablonPartsHead.h"
-#include "Game/BossEffectId.h"
-#include "Game/BossFile.h"
-#include "Game/CharInfo.h"
-#include "Game/DiablonEffect.h"
+#include "Game/Boss/Diablon/DiablonPartsHead.h"
+#include "Game/Boss/BossEffectId.h"
+#include "Game/Boss/BossFile.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Boss/Diablon/DiablonEffect.h"
 
 namespace Boss {
 namespace Diablon {

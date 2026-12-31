@@ -1,12 +1,12 @@
 /* Player::Shadow::Electric: the task that keeps Shadow's electric effect on the player while
  * Player::Effect requests it (file name from the class name; the original file name is unknown). */
-#include "Game/PlayerShadowElectric.h"
-#include "Game/CommonEffectId.h"
-#include "Game/EffectElement.h"
-#include "Game/MinMax.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerEffect.h"
-#include "Game/PlayerMotion.h"
+#include "Game/Player/PlayerShadowElectric.h"
+#include "Game/Common/CommonEffectId.h"
+#include "Game/Effect/EffectElement.h"
+#include "Game/Math/MinMax.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerEffect.h"
+#include "Game/Player/PlayerMotion.h"
 #include "boost/weak_ptr.hpp"
 
 namespace Player {

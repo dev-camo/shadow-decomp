@@ -1,5 +1,5 @@
-#include "Game/EnemyMotion.h"
-#include "Game/MotionUtility.h"
+#include "Game/Enemy/EnemyMotion.h"
+#include "Game/Motion/MotionUtility.h"
 
 EnemyMotion::EnemyMotion()
     : m_control(0), m_boneId(0), m_firstMotionId(0), m_enabled(true), m_matrices(), m_callback() {}

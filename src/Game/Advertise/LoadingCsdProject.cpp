@@ -1,9 +1,9 @@
 /* The loading screen's CSD project (class, member, method and file names inferred; see the
  * header). */
-#include "Game/LoadingCsdProject.h"
-#include "Game/GameState.h"
-#include "Game/RsFramework.h"
-#include "Game/TCsdSystem.h"
+#include "Game/Advertise/LoadingCsdProject.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/RsFramework.h"
+#include "Game/System/TCsdSystem.h"
 #include <cstdio>
 
 LoadingCsdProject::LoadingCsdProject() {

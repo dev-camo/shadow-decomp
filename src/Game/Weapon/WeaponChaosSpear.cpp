@@ -2,18 +2,18 @@
  * spear. File name inferred from the class. Method names marked "(name inferred)" in the header are
  * not original. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/WeaponChaosSpear.h"
-#include "Game/BulletChaosSpear.h"
-#include "Game/CharInfo.h"
-#include "Game/EffectLauncher.h"
-#include "Game/SuperShadowEffectId.h"
-#include "Game/VibrationRequest.h"
-#include "Game/MinMax.h"
-#include "Game/Bullet.h"
-#include "Game/AudioManager.h"
-#include "Game/SoundId.h"
-#include "Game/WeaponEffect.h"
-#include "Game/Geometry.h"
+#include "Game/Weapon/WeaponChaosSpear.h"
+#include "Game/Weapon/Bullet/BulletChaosSpear.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Effect/EffectLauncher.h"
+#include "Game/Player/SuperShadowEffectId.h"
+#include "Game/Peripheral/VibrationRequest.h"
+#include "Game/Math/MinMax.h"
+#include "Game/Weapon/Bullet/Bullet.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Sound/SoundId.h"
+#include "Game/Weapon/WeaponEffect.h"
+#include "Game/Math/Geometry.h"
 
 /* The longest charge in seconds (name inferred). */
 static const float kMaxCharge = 3.0f;

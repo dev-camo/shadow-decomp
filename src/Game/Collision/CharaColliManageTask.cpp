@@ -1,9 +1,9 @@
 /* CharaColliManageTask (class described in CharaColliManageTask.h). File name inferred from
  * the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/CharaColliManageTask.h"
-#include "Game/CharaColliManager.h"
-#include "Game/CullingGroup.h"
+#include "Game/Collision/CharaColliManageTask.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Common/CullingGroup.h"
 
 namespace SonicteamUSA {
 namespace System {

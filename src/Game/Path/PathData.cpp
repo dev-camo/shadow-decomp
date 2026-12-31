@@ -5,19 +5,19 @@
  * (0x8001BD24), and GC/2.7 emits them in the order in which the class templates are defined.
  * List's two member templates (0x8001B83C, 0x8001B960) stand in front of both. */
 #include <vector>
-#include "Game/PathCtrl.h"
-#include "Game/SharedConstants.h"
+#include "Game/Path/PathCtrl.h"
+#include "Game/Math/SharedConstants.h"
 #include <cmath>
 #include <cstring>
-#include "Game/ToRwV3d.h"
+#include "Game/Math/ToRwV3d.h"
 /* Matching workaround: no function of this file uses the next three headers. The file's .sbss has
  * the static pointers of their singletons, in the reverse of this order (USA (GUPE8P) 0x805EE014,
  * 0x805EE01C and 0x805EE020). The sound manager's pointer between the first two (0x805EE018), its
  * flag (0x805EE010) and its static object (.bss 0x80570B74) come with SaveData.h, which includes
  * LanguageSettings.h. Revisit if a header that brings the three is found. */
-#include "Game/StageStatus.h"
-#include "Game/StageInfoTable.h"
-#include "Game/SaveData.h"
+#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageInfoTable.h"
+#include "Game/Common/SaveData.h"
 
 Plane g_zeroPlane(g_zeroVector, g_zeroVector);
 

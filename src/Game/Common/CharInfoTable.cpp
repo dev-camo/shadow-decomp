@@ -2,7 +2,7 @@
  * has no RTTI; its name is inferred, and the file's name follows from it. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 
-#include "Game/CharInfoTable.h"
+#include "Game/Common/CharInfoTable.h"
 
 #include <cstring>
 

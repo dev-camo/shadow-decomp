@@ -2,18 +2,18 @@
  * in reverse address order (deferred inlining emits functions last-defined first). The helpers for
  * the updates do the same as those of Player::Shadow::ShadowMotion
  * (PlayerShadowMotion.cpp). */
-#include "Game/NpcMotion.h"
-#include "Game/MetersToUnits.h"
-#include "Game/Player.h"
-#include "Game/PlayerBase.h"
-#include "Game/SetClumpWorld.h"
-#include "Game/ResourceManager.h"
-#include "Game/MotionBinding.h"
-#include "Game/ClumpUtility.h"
-#include "Game/LandManager.h"
-#include "Game/ClumpAttribute.h"
-#include "Game/MotionControl.h"
-#include "Game/MotionUtility.h"
+#include "Game/Player/Npc/NpcMotion.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/System/SetClumpWorld.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/Motion/MotionBinding.h"
+#include "Game/System/ClumpUtility.h"
+#include "Game/System/LandManager.h"
+#include "Game/Gadget/ClumpAttribute.h"
+#include "Game/Motion/MotionControl.h"
+#include "Game/Motion/MotionUtility.h"
 
 namespace Player {
 namespace Npc {

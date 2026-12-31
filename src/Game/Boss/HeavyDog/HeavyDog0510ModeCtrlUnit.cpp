@@ -5,9 +5,9 @@
  * keeps this file's copies of the inline methods and vtables of the mode units and of
  * HeavyDog0510CtrlUnit. The methods below are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/BossCtrlUnit.h"
-#include "Game/HeavyDog0510CtrlUnit.h"
-#include "Game/HeavyDog0510ModeCtrlUnit.h"
+#include "Game/Boss/BossCtrlUnit.h"
+#include "Game/Boss/HeavyDog/HeavyDog0510CtrlUnit.h"
+#include "Game/Boss/HeavyDog/HeavyDog0510ModeCtrlUnit.h"
 
 BossCtrlUnit *HeavyDog0510ModeCtrlUnit::CreateUnit(int mode) {
     switch (mode) {

@@ -2,14 +2,14 @@
  * described in VacuumContainer.h), and CreateVacuumContainer, which creates it. File name
  * inferred from the class's namespace. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
-#include "Game/VacuumContainer.h"
-#include "Game/AngleConversion.h"
-#include "Game/CommonEffectId.h"
-#include "Game/GadgetModelInfo.h"
-#include "Game/MinMax.h"
-#include "Game/BitSet.h"
-#include "Game/ThrowContainer.h"
-#include "Game/Geometry.h"
+#include "Game/Gadget/Common/VacuumContainer.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Common/CommonEffectId.h"
+#include "Game/Gadget/GadgetModelInfo.h"
+#include "Game/Math/MinMax.h"
+#include "Game/System/BitSet.h"
+#include "Game/Gadget/Common/ThrowContainer.h"
+#include "Game/Math/Geometry.h"
 #include "boost/weak_ptr.hpp"
 #include <cmath>
 

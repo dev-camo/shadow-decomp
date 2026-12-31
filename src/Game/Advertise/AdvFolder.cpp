@@ -1,16 +1,16 @@
 /* AdvReal::AdvFolder, the task that runs the advertise-mode phases. The file name is inferred
  * from the class name. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/AdvFolder.h"
-#include "Game/Advertise.h"
-#include "Game/Singleton.h"
-#include "Game/StageSequenceManager.h"
-#include "Game/Fade.h"
-#include "Game/CsdProjectCache.h"
-#include "Game/AdvModeManager.h"
-#include "Game/AdvMessageManager.h"
-#include "Game/fn_802C8308.h"
-#include "Game/AdvDigitFontLoader.h"
+#include "Game/Advertise/AdvFolder.h"
+#include "Game/Advertise/Advertise.h"
+#include "Game/System/Singleton.h"
+#include "Game/Stage/StageSequenceManager.h"
+#include "Game/System/Fade.h"
+#include "Game/Advertise/CsdProjectCache.h"
+#include "Game/Advertise/AdvModeManager.h"
+#include "Game/Advertise/AdvMessageManager.h"
+#include "Game/Advertise/fn_802C8308.h"
+#include "Game/Advertise/AdvDigitFontLoader.h"
 
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;

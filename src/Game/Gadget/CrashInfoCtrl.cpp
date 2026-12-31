@@ -1,7 +1,7 @@
 /* GadgetBuilder::CrashInfoCtrl (file name inferred from the class name in RTTI). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/CrashInfoCtrl.h"
-#include "Game/GadgetData.h"
+#include "Game/Gadget/CrashInfoCtrl.h"
+#include "Game/Gadget/GadgetData.h"
 #include <cstring>
 
 namespace GadgetBuilder {

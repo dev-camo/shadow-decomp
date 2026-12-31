@@ -2,11 +2,11 @@
  * display, two CSD projects drawn through a draw layer. File name inferred from the class. Method
  * and member names are inferred. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
-#include "Game/TGiHdGage.h"
+#include "Game/GameInfo/TGiHdGage.h"
 #include "Game/CSD/csdmProject.h"
-#include "Game/GameState.h"
-#include "Game/StageStatus.h"
-#include "Game/TCsdSystem.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Stage/Status/StageStatus.h"
+#include "Game/System/TCsdSystem.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 

@@ -2,23 +2,23 @@
  * GiMissionTargetImpl (name from the RTTI name of its draw callback's binder). File name inferred
  * from the class. Function, member, static and local names are inferred. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
-#include "Game/GiMissionTarget.h"
+#include "Game/GameInfo/GiMissionTarget.h"
 /* ToRwV3d.h comes first: its zero templates start the original .rodata, before the axes of
  * FrameRotationAxes.h (USA (GUPE8P) 0x804FDD78 and 0x804FDD94).
  * Matching workaround: FrameRotationAxes.h is included only for its axes; nothing here calls its
  * functions. Revisit when the header from which the original has them is found. */
-#include "Game/CameraUtility.h"
-#include "Game/ToRwV3d.h"
-#include "Game/FrameRotationAxes.h"
-#include "Game/Render.h"
-#include "Game/Task.h"
-#include "Game/RsFramework.h"
-#include "Game/GameState.h"
-#include "Game/CameraManager.h"
-#include "Game/MissionManager.h"
-#include "Game/CameraScreenManager.h"
-#include "Game/MaterialParam.h"
-#include "Game/ClumpUtility.h"
+#include "Game/Camera/CameraUtility.h"
+#include "Game/Math/ToRwV3d.h"
+#include "Game/Math/FrameRotationAxes.h"
+#include "Game/System/Render.h"
+#include "Game/System/Task.h"
+#include "Game/System/RsFramework.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Camera/CameraManager.h"
+#include "Game/Mission/MissionManager.h"
+#include "Game/Camera/CameraScreenManager.h"
+#include "Game/System/MaterialParam.h"
+#include "Game/System/ClumpUtility.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "rw/rpworld.h"

@@ -3,19 +3,19 @@
  * the files of the camera, the center, the light, the objects and the players in the alphabetical
  * order of these words (0x22BA00-0x22CFF2). Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
-#include "Game/PjsEventPlayerList.h"
-#include "Game/TPjsEventActionScene.h"
-#include "Game/SetClumpWorld.h"
-#include "Game/EventPackList.h"
-#include "Game/GamePeripheral.h"
-#include "Game/TTextureChange.h"
-#include "Game/FileName.h"
-#include "Game/TOneFile.h"
-#include "Game/TGameDefaultParam.h"
-#include "Game/PjsEventUtility.h"
-#include "Game/EffectElement.h"
-#include "Game/AllocateMemory.h"
-#include "Game/StageStatus.h"
+#include "Game/Event/PjsEventPlayerList.h"
+#include "Game/Event/TPjsEventActionScene.h"
+#include "Game/System/SetClumpWorld.h"
+#include "Game/Event/EventPackList.h"
+#include "Game/Peripheral/GamePeripheral.h"
+#include "Game/System/TTextureChange.h"
+#include "Game/System/FileName.h"
+#include "Game/System/TOneFile.h"
+#include "Game/Common/TGameDefaultParam.h"
+#include "Game/Event/PjsEventUtility.h"
+#include "Game/Effect/EffectElement.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/Stage/Status/StageStatus.h"
 #include <cstring>
 
 /* A word that contains another one comes before it (SOLDIERS before SOLDIER), because

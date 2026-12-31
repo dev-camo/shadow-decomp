@@ -4,12 +4,12 @@
  * (0x27AC30), and from the names of its effects: common/CommonEffect.one, the file with the
  * effects, calls the six Bulletmark_GUN_m, Bulletmark_GUN_g, Bulletmark_BK, Bulletmark_GUNlaser,
  * Bulletmark_BKsplit and Bulletmark_BKrefract. */
-#include "Game/BulletMark.h"
+#include "Game/Weapon/Bullet/BulletMark.h"
 
-#include "Game/CharInfo.h"
-#include "Game/BulletHit.h"
-#include "Game/CommonEffectId.h"
-#include "Game/WeaponEffect.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Weapon/Bullet/BulletHit.h"
+#include "Game/Common/CommonEffectId.h"
+#include "Game/Weapon/WeaponEffect.h"
 #include "boost/weak_ptr.hpp"
 
 /* The marks of MarkKind::Gun by the kind of the surface (m_surfaceKind of the hit): only 1, 5 and 9

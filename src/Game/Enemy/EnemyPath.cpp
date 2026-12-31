@@ -1,8 +1,8 @@
 /* EnemyPath, the path of a flying enemy. The name of the file is that of the class. Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/EnemyPath.h"
-#include "Game/EnemyFile.h"
-#include "Game/ResourceManager.h"
+#include "Game/Enemy/EnemyPath.h"
+#include "Game/Enemy/EnemyFile.h"
+#include "Game/Resource/ResourceManager.h"
 
 EnemyPath::EnemyPath() : m_length(0.0f) {}
 

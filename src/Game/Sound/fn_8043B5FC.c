@@ -5,7 +5,7 @@
  * gcaxSndFindFreeNote, gcaxSndFreeNote, gcaxSndFindNoteRef and gcaxSndCountVoices have no copy in
  * retail. They are functions of their own in the RC1 prototype (disc ID GUPP8P), at 0x80438908,
  * 0x804386E8, 0x80438300 and 0x80438124; their names are inferred. */
-#include "Game/gcaxSnd.h"
+#include "Game/Sound/gcaxSnd.h"
 
 static GcaxNode *gcaxSndFindNoteRef(GcaxList *notes, GcaxNote *note);
 static int gcaxSndCountVoices(GcaxNote *note);

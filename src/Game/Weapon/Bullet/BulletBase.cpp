@@ -2,9 +2,9 @@
  * (USA (GUPE8P) 0x80052240..0x800524C4).
  * File name inferred from Weapon::Bullet::BulletBase (RTTI). Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/BulletBase.h"
-#include "Game/BulletManagerTask.h"
-#include "Game/CullingGroup.h"
+#include "Game/Weapon/Bullet/BulletBase.h"
+#include "Game/Weapon/Bullet/BulletManagerTask.h"
+#include "Game/Common/CullingGroup.h"
 
 namespace Weapon {
 namespace Bullet {

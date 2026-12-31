@@ -1,7 +1,7 @@
 /* VertexFormats (USA (GUPE8P) 0x802E2A2C..0x802E2B98). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/VertexFormats.h"
+#include "Game/System/VertexFormats.h"
 
 static RpAtomic *AttachFormat(RpAtomic *atomic, void *format);
 

@@ -1,8 +1,8 @@
 /* AmySound.cpp (file name inferred): Amy's sound table and Player::Npc::Amy::CreateSound
  * (names inferred, matching CreateMotion; called from NpcAmy.cpp).
  * Table layout: see SoundBase.h. */
-#include "Game/NpcSound.h"
-#include "Game/SoundId.h"
+#include "Game/Player/Npc/NpcSound.h"
+#include "Game/Sound/SoundId.h"
 
 static const Player::SoundEntry s_motionSounds[11] = {
     /*  0 */ {1, 1, 0, 0, SE_AM03_ATTACK, -1},

@@ -3,12 +3,12 @@
  * link order of the North American Xbox release (see Weapon.cpp), where the file stands
  * between WeaponDarkHammer.cpp and WeaponEffect.cpp (0x2659F0). Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/Weapon.h"
-#include "Game/WeaponEffect.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/ResourceOneFileReq.h"
-#include "Game/ResourceManager.h"
-#include "Game/WeaponSpecial.h"
+#include "Game/Weapon/Weapon.h"
+#include "Game/Weapon/WeaponEffect.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Resource/ResourceOneFileReq.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/Weapon/WeaponSpecial.h"
 
 /* The weapon types between the two entries add their files to the request list. The first entry
  * clears it and the second registers the archive with that list. The names of the hooks are

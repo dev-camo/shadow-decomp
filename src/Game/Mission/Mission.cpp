@@ -1,13 +1,13 @@
 /* Mission::Mission (class name from RTTI): the base of the mission classes. File name inferred from
  * the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/Mission.h"
-#include "Game/CsdOneShot.h"
-#include "Game/GameState.h"
-#include "Game/StageActionManager.h"
-#include "Game/MissionManager.h"
-#include "Game/AudioManager.h"
-#include "Game/SoundId.h"
+#include "Game/Mission/Mission.h"
+#include "Game/GameInfo/CsdOneShot.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Stage/Action/StageActionManager.h"
+#include "Game/Mission/MissionManager.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Sound/SoundId.h"
 #include <cstdio>
 #include <cstring>
 

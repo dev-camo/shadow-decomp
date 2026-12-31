@@ -1,9 +1,9 @@
 /* SoldierCommonBase waiting points. File and method names are inferred. */
-#include "Game/SoldierCommonBase.h"
-#include "Game/GunSoldierStateData.h"
-#include "Game/Random.h"
-#include "Game/SharedConstants.h"
-#include "Game/Geometry.h"
+#include "Game/Enemy/SoldierCommonBase.h"
+#include "Game/Enemy/GunSoldierStateData.h"
+#include "Game/Math/Random.h"
+#include "Game/Math/SharedConstants.h"
+#include "Game/Math/Geometry.h"
 
 /* A signed radius covers both sides of the half turn. */
 void SoldierCommonBase::SetRandomWaitPosition() {

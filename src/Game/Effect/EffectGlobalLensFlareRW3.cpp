@@ -1,10 +1,10 @@
 /* RW3 GlobalLensFlare and EffectLensFlareRW3 methods (file name inferred from GlobalLensFlare). */
 /* Matching workaround: <cmath> is included as in EffectBlurRW3.cpp. */
 #include <cmath>
-#include "Game/EffectGlobalLensFlareRW3.h"
-#include "Game/EffectLensFlareRW3.h"
-#include "Game/EffectSystemRW3.h"
-#include "Game/EffectFileData.h"
+#include "Game/Effect/EffectGlobalLensFlareRW3.h"
+#include "Game/Effect/EffectLensFlareRW3.h"
+#include "Game/Effect/EffectSystemRW3.h"
+#include "Game/Effect/EffectFileData.h"
 #include <cstdint>
 
 namespace Effect {

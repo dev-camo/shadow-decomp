@@ -3,15 +3,15 @@
  * (SHOOTING_PANEL). File name inferred from the class. Method names marked "(name inferred)" in
  * the header are not original. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/ShootingGameManagerTask.h"
-#include "Game/CharInfo.h"
-#include "Game/DebugMissionClearCollision.h"
-#include "Game/GadgetCharInfo.h"
-#include "Game/StageActionManager.h"
-#include "Game/AudioManager.h"
-#include "Game/Gong.h"
-#include "Game/TaskManager.h"
-#include "Game/SoundId.h"
+#include "Game/Gadget/Circus/ShootingGameManagerTask.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Gadget/Common/DebugMissionClearCollision.h"
+#include "Game/Gadget/GadgetCharInfo.h"
+#include "Game/Stage/Action/StageActionManager.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Gadget/Circus/Gong.h"
+#include "Game/Common/TaskManager.h"
+#include "Game/Sound/SoundId.h"
 #include "boost/shared_ptr.hpp"
 
 using Gong::CSD::GongCSD;

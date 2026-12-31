@@ -1,13 +1,13 @@
 /* PJSCamera::CameraModeFixLook (described in CameraModeFixLook.h), USA (GUPE8P)
  * 0x801C0FE0-0x801C1328. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/CameraModeFixLook.h"
-#include "Game/CameraRequest.h"
-#include "Game/PJSCameraCollision.h"
-#include "Game/PJSCameraMode.h"
-#include "Game/PJSCameraTargetInfo.h"
-#include "Game/CameraManager.h"
-#include "Game/Geometry.h"
+#include "Game/Camera/CameraModeFixLook.h"
+#include "Game/Camera/CameraRequest.h"
+#include "Game/Camera/PJSCameraCollision.h"
+#include "Game/Camera/PJSCameraMode.h"
+#include "Game/Camera/PJSCameraTargetInfo.h"
+#include "Game/Camera/CameraManager.h"
+#include "Game/Math/Geometry.h"
 
 using PJSCamera::CameraModeFixLook;
 using SonicteamUSA::System::Camera::CameraManager;

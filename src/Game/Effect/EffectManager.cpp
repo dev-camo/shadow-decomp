@@ -1,9 +1,9 @@
 /* The effect manager and the base class of the effects it holds. The class names come from RTTI,
  * the name of the file from the manager's class. One file defined both classes: the smart pointer
  * functions that the manager uses follow the functions of both (USA (GUPE8P) 0x80426070). */
-#include "Game/EffectManager.h"
-#include "Game/EffectLaunchInfo.h"
-#include "Game/EffectFileData.h"
+#include "Game/Effect/EffectManager.h"
+#include "Game/Effect/EffectLaunchInfo.h"
+#include "Game/Effect/EffectFileData.h"
 #include <cstring>
 
 namespace Effect {

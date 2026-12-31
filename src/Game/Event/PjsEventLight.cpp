@@ -1,14 +1,14 @@
 /* The light of the event scenes: PjsEventLight (USA (GUPE8P) 0x8022873C..0x802289D8). File name
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/PjsEventLight.h"
-#include "Game/FileName.h"
-#include "Game/TOneFile.h"
-#include "Game/KeyFrameFile.h"
-#include "Game/KeyFrameMotion.h"
-#include "Game/AllocateMemory.h"
-#include "Game/GameState.h"
-#include "Game/LightMotionPlayer.h"
+#include "Game/Event/PjsEventLight.h"
+#include "Game/System/FileName.h"
+#include "Game/System/TOneFile.h"
+#include "Game/Motion/KeyFrameFile.h"
+#include "Game/Motion/KeyFrameMotion.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Motion/LightMotionPlayer.h"
 #include <cstring>
 #include <dolphin/types.h>
 #include "layout_check.h"

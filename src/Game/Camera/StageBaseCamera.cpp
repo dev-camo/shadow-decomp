@@ -2,10 +2,10 @@
  * American Xbox release links the files of a folder in alphabetical order, and this one (0x160770)
  * stands between ExternalCameraRequest.cpp and StageCameraManager.cpp there. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/StageBaseCamera.h"
-#include "Game/CameraMode.h"
-#include "Game/PJSCameraIds.h"
-#include "Game/SetCameraData.h"
+#include "Game/Camera/StageBaseCamera.h"
+#include "Game/Camera/CameraMode.h"
+#include "Game/Camera/PJSCameraIds.h"
+#include "Game/Camera/SetCameraData.h"
 
 using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraMode;

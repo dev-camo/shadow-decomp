@@ -5,8 +5,8 @@
  * dispose and get_deleter. The reverse order emits clear first. Revisit when the original
  * include order is known. */
 #include <vector>
-#include "Game/CountMessage.h"
-#include "Game/MissionManager.h"
+#include "Game/Mission/CountMessage.h"
+#include "Game/Mission/MissionManager.h"
 #include <algorithm>
 #include <cmath>
 

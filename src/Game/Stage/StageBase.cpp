@@ -1,6 +1,6 @@
 /* StageBase::Base (file name inferred from the namespace/class name). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/StageManager.h"
+#include "Game/Stage/StageManager.h"
 
 namespace StageBase {
 

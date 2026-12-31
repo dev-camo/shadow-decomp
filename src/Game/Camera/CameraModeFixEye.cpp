@@ -1,10 +1,10 @@
 /* PJSCamera::CameraModeFixEye (described in CameraModeFixEye.h), USA (GUPE8P)
  * 0x801C0AE0-0x801C0C9C. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/CameraModeFixEye.h"
-#include "Game/PJSCameraMode.h"
-#include "Game/PJSCameraTargetInfo.h"
-#include "Game/CameraManager.h"
+#include "Game/Camera/CameraModeFixEye.h"
+#include "Game/Camera/PJSCameraMode.h"
+#include "Game/Camera/PJSCameraTargetInfo.h"
+#include "Game/Camera/CameraManager.h"
 
 using PJSCamera::CameraModeFixEye;
 using PJSCamera::PJSCameraMode;

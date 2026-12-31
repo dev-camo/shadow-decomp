@@ -1,7 +1,7 @@
 /* Default settings, dB to gain conversion and the list helpers of Sega's GameCube AX sound library.
  * The original file name is unknown. Definitions are in reverse address order (deferred
  * inlining). */
-#include "Game/gcaxSnd.h"
+#include "Game/Sound/gcaxSnd.h"
 #include "layout_check.h"
 
 /* dB to linear gain: the first entry whose threshold exceeds a dB value gives its gain. Entry i

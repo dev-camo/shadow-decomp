@@ -1,11 +1,11 @@
 /* Player::Behavior::Landing (class name from RTTI): the player lands. File name inferred from the
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/PlayerBehaviorLanding.h"
-#include "Game/Player.h"
-#include "Game/PlayerCharaColli.h"
-#include "Game/PlayerExecuter.h"
-#include "Game/PlayerMotion.h"
+#include "Game/Player/PlayerBehaviorLanding.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerCharaColli.h"
+#include "Game/Player/PlayerExecuter.h"
+#include "Game/Player/PlayerMotion.h"
 
 namespace Player {
 namespace Behavior {

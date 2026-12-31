@@ -1,17 +1,17 @@
 /* NpcControlRestartFollow.cpp (filename from RTTI
  * "@unnamed@NpcControlRestartFollow_cpp@::NpcRestartFollow"). The control Restart of the NPCs. The
  * names of the functions are inferred. */
-#include "Game/NpcControlRestartFollow.h"
-#include "Game/CharaColliBase.h"
-#include "Game/CharInfo.h"
-#include "Game/GroundRecord.h"
-#include "Game/Npc.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerCalc.h"
-#include "Game/PlayerController.h"
-#include "Game/MissionManager.h"
-#include "Game/CollisionManager.h"
-#include "Game/PlayerUtility.h"
+#include "Game/Player/Npc/NpcControlRestartFollow.h"
+#include "Game/Collision/CharaColliBase.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Player/GroundRecord.h"
+#include "Game/Player/Npc/Npc.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerCalc.h"
+#include "Game/Player/PlayerController.h"
+#include "Game/Mission/MissionManager.h"
+#include "Game/Collision/CollisionManager.h"
+#include "Game/Player/PlayerUtility.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 

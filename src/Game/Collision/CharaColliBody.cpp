@@ -1,10 +1,10 @@
 /* CharaColliBody (class described in CharaColliBody.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/CharaColliBody.h"
-#include "Game/DebugDisp.h"
-#include "Game/CharaColliManager.h"
-#include "Game/CollisionResultPool.h"
+#include "Game/Collision/CharaColliBody.h"
+#include "Game/Debug/DebugDisp.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Collision/CollisionResultPool.h"
 
 using Sonicteam::System::Geometry::Line;
 using Sonicteam::System::Geometry::Sphere;

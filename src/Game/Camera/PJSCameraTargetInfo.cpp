@@ -1,4 +1,4 @@
-#include "Game/PJSCameraTargetInfo.h"
+#include "Game/Camera/PJSCameraTargetInfo.h"
 
 namespace PJSCamera {
 

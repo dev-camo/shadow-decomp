@@ -2,8 +2,8 @@
  * functions the gadgets call (USA (GUPE8P) 0x8034DB60-0x8034EE18). File named after
  * Vibration::Request. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/Vibration.h"
-#include "Game/NearZero.h"
+#include "Game/Peripheral/Vibration.h"
+#include "Game/Math/NearZero.h"
 
 namespace Vibration {
 

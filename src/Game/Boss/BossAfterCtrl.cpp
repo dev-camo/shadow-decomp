@@ -2,11 +2,11 @@
  * nested Impl object (name inferred). File name inferred from the class. Method and member names
  * are inferred. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/BossAfterCtrl.h"
-#include "Game/BossCtrlUnit.h"
-#include "Game/BossVarParam.h"
-#include "Game/GameState.h"
-#include "Game/SharedList.h"
+#include "Game/Boss/BossAfterCtrl.h"
+#include "Game/Boss/BossCtrlUnit.h"
+#include "Game/Boss/BossVarParam.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/SharedList.h"
 #include "boost/shared_ptr.hpp"
 
 /* Update walks the variables' control unit list and updates the units whose m_phase is

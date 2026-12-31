@@ -1,6 +1,6 @@
 /* RW3 Arranger and launch-info methods (file name inferred from EffectArrangerRW3). */
-#include "Game/EffectArrangerRW3.h"
-#include "Game/EffectLaunchInfoRW3.h"
+#include "Game/Effect/EffectArrangerRW3.h"
+#include "Game/Effect/EffectLaunchInfoRW3.h"
 
 namespace Effect {
 namespace RW3 {

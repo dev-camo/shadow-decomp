@@ -4,14 +4,14 @@
  * follows the class; DefaultCallback and the Impl class and member names are inferred from what
  * they do, as in the player's file. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
-#include "Game/VehicleCharaColliMove.h"
+#include "Game/Vehicle/VehicleCharaColliMove.h"
 
-#include "Game/Callback.h"
-#include "Game/CharCommand.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/CharInfo.h"
-#include "Game/NearZero.h"
-#include "Game/TVehicleBase.h"
+#include "Game/System/Callback.h"
+#include "Game/Common/CharCommand.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Math/NearZero.h"
+#include "Game/Vehicle/TVehicleBase.h"
 #include "boost/bind.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"

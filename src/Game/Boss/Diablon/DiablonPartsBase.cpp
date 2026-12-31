@@ -1,5 +1,5 @@
-#include "Game/DiablonPartsBase.h"
-#include "Game/Diablon.h"
+#include "Game/Boss/Diablon/DiablonPartsBase.h"
+#include "Game/Boss/Diablon/Diablon.h"
 
 namespace Boss {
 namespace Diablon {

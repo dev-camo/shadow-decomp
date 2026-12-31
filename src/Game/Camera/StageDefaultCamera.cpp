@@ -2,10 +2,10 @@
  * North American Xbox release links the files of a folder in alphabetical order, and this one
  * (0x165420) stands behind StageCameraSystem.cpp there. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
-#include "Game/StageDefaultCamera.h"
-#include "Game/CameraAdjustParam.h"
-#include "Game/CameraMode.h"
-#include "Game/PJSCameraIds.h"
+#include "Game/Camera/StageDefaultCamera.h"
+#include "Game/Camera/CameraAdjustParam.h"
+#include "Game/Camera/CameraMode.h"
+#include "Game/Camera/PJSCameraIds.h"
 
 using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraModeParam;

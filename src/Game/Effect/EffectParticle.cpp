@@ -1,8 +1,8 @@
 /* EffectParticle methods; original filename unknown. */
-#include "Game/EffectParticle.h"
-#include "Game/EffectCommandExec.h"
-#include "Game/EffectFileData.h"
-#include "Game/EffectPool.h"
+#include "Game/Effect/EffectParticle.h"
+#include "Game/Effect/EffectCommandExec.h"
+#include "Game/Effect/EffectFileData.h"
+#include "Game/Effect/EffectPool.h"
 #include <cmath>
 
 namespace Effect {

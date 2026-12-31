@@ -6,10 +6,10 @@
  * functions last-defined first). */
 #include <cmath>
 
-#include "Game/SharedConstants.h"
-#include "Game/NearZero.h"
-#include "Game/SineCosine.h"
-#include "Game/Geometry.h"
+#include "Game/Math/SharedConstants.h"
+#include "Game/Math/NearZero.h"
+#include "Game/Math/SineCosine.h"
+#include "Game/Math/Geometry.h"
 
 using Sonicteam::System::Geometry::Line;
 

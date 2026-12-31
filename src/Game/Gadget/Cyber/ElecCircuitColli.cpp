@@ -8,14 +8,14 @@
  * The callbacks it hands to m_charCollision are boost::function objects built with
  * boost::bind(&ElecCircuitColli::method, this, _1); their manager, invoker and copy functions come
  * from the boost headers. */
-#include "Game/ElecCircuitColli.h"
-#include "Game/CharInfo.h"
-#include "Game/GadgetCallback.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/PlayerUtility.h"
-#include "Game/CharaColliManager.h"
-#include "Game/Geometry.h"
-#include "Game/TaskManager.h"
+#include "Game/Gadget/Cyber/ElecCircuitColli.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Gadget/GadgetCallback.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Player/PlayerUtility.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Common/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"

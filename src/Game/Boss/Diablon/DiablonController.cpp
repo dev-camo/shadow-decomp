@@ -1,12 +1,12 @@
 /* Boss::Diablon::Controller (class name from RTTI, with Task as its only base). File name,
  * nested Impl class name, method names, and member names are inferred. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
-#include "Game/DiablonController.h"
-#include "Game/Diablon.h"
-#include "Game/DiablonDesireBase.h"
-#include "Game/Task.h"
-#include "Game/BossDesireManager.h"
-#include "Game/GameState.h"
+#include "Game/Boss/Diablon/DiablonController.h"
+#include "Game/Boss/Diablon/Diablon.h"
+#include "Game/Boss/Diablon/DiablonDesireBase.h"
+#include "Game/System/Task.h"
+#include "Game/Boss/BossDesireManager.h"
+#include "Game/GameState/GameState.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>

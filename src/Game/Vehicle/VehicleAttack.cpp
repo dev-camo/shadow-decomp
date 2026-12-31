@@ -2,13 +2,13 @@
  * name comes from the type name of the boost::bind objects that its members make). File name
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). The names of the methods and members are inferred. */
-#include "Game/Callback.h"
-#include "Game/VehicleAttack.h"
+#include "Game/System/Callback.h"
+#include "Game/Vehicle/VehicleAttack.h"
 
-#include "Game/CharInfo.h"
-#include "Game/CharaColliAttack.h"
-#include "Game/CharaColliBase.h"
-#include "Game/CharaColliManager.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Collision/CharaColliAttack.h"
+#include "Game/Collision/CharaColliBase.h"
+#include "Game/Collision/CharaColliManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/scoped_ptr.hpp"

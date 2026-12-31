@@ -5,15 +5,15 @@
  * Mission::Type::Normal it creates a GiMissionTarget for the type, placed above the gadget
  * (behaviour inferred). File name inferred from the class. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
-#include "Game/MissionClearCollision.h"
-#include "Game/DebugDisp.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/MetersToUnits.h"
-#include "Game/GiMissionTarget.h"
-#include "Game/Geometry.h"
-#include "Game/MissionManager.h"
-#include "Game/PlayerManager.h"
-#include "Game/TaskManager.h"
+#include "Game/Gadget/Common/MissionClearCollision.h"
+#include "Game/Debug/DebugDisp.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/GameInfo/GiMissionTarget.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Mission/MissionManager.h"
+#include "Game/Player/PlayerManager.h"
+#include "Game/Common/TaskManager.h"
 
 const char *MissionClearCollision::s_name = "MissionClearCollision";
 

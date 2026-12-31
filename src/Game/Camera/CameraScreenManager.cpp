@@ -11,12 +11,12 @@
  * .rodata. Revisit if the original include order or container/shared_ptr headers change. */
 #include <vector>
 
-#include "Game/CameraScreenManager.h"
-#include "Game/CameraUtility.h"
-#include "Game/CameraView.h"
-#include "Game/NearZero.h"
-#include "Game/ToRwMatrix.h"
-#include "Game/CameraManager.h"
+#include "Game/Camera/CameraScreenManager.h"
+#include "Game/Camera/CameraUtility.h"
+#include "Game/Camera/CameraView.h"
+#include "Game/Math/NearZero.h"
+#include "Game/Math/ToRwMatrix.h"
+#include "Game/Camera/CameraManager.h"
 #include "rw/rwcore.h"
 
 namespace SonicteamUSA {

@@ -1,9 +1,9 @@
 /* EffectRayRW3 methods; class identity comes from RTTI, original filename unknown. */
-#include "Game/EffectRayRW3.h"
-#include "Game/EffectRayExecUnit.h"
-#include "Game/EffectCommandExec.h"
-#include "Game/EffectSystemRW3.h"
-#include "Game/EffectFileData.h"
+#include "Game/Effect/EffectRayRW3.h"
+#include "Game/Effect/EffectRayExecUnit.h"
+#include "Game/Effect/EffectCommandExec.h"
+#include "Game/Effect/EffectSystemRW3.h"
+#include "Game/Effect/EffectFileData.h"
 #include "rw/rwcore.h"
 /* Matching workaround: nothing here uses <cmath>, which the original probably included through one
  * of the library's headers. GC/2.7 shares one base address for a section's data only when the

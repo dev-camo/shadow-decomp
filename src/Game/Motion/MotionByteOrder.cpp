@@ -2,7 +2,7 @@
  * are inferred). */
 #include <cstring>
 
-#include "Game/MotionByteOrder.h"
+#include "Game/Motion/MotionByteOrder.h"
 
 static int s_byteOrderFlag;
 

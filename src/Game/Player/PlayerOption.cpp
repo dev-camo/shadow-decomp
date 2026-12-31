@@ -1,11 +1,11 @@
 /* PlayerOption.cpp (the file name is not known: it follows the names of the file's two
  * classes, Player::ExternalOption and Player::InternalOption). Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/PlayerOption.h"
-#include "Game/CharCommand.h"
-#include "Game/CharInfo.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerExecuter.h"
+#include "Game/Player/PlayerOption.h"
+#include "Game/Common/CharCommand.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerExecuter.h"
 #include "layout_check.h"
 
 namespace Player {

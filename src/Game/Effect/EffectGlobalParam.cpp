@@ -1,6 +1,6 @@
 /* EffectGlobalParam methods; original filename unknown. */
-#include "Game/EffectGlobalParam.h"
-#include "Game/EffectFileData.h"
+#include "Game/Effect/EffectGlobalParam.h"
+#include "Game/Effect/EffectFileData.h"
 
 namespace Effect {
 namespace System {

@@ -1,16 +1,16 @@
 /* StageSequence::Manager (file name inferred from the class name). Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
-#include "Game/StageSequenceManager.h"
-#include "Game/StageSequenceMovieTest.h"
-#include "Game/StageSequencePlay2POnce.h"
-#include "Game/StageSequencePlay2PThree.h"
-#include "Game/StageSequencePlayEvent.h"
-#include "Game/StageSequencePlayFlashback.h"
-#include "Game/StageSequencePlayHard.h"
-#include "Game/StageSequencePlayOnce.h"
-#include "Game/StageSequencePlayStory.h"
-#include "Game/GameState.h"
-#include "Game/SystemModeManager.h"
+#include "Game/Stage/StageSequenceManager.h"
+#include "Game/Stage/Sequence/StageSequenceMovieTest.h"
+#include "Game/Stage/Sequence/StageSequencePlay2POnce.h"
+#include "Game/Stage/Sequence/StageSequencePlay2PThree.h"
+#include "Game/Stage/Sequence/StageSequencePlayEvent.h"
+#include "Game/Stage/Sequence/StageSequencePlayFlashback.h"
+#include "Game/Stage/Sequence/StageSequencePlayHard.h"
+#include "Game/Stage/Sequence/StageSequencePlayOnce.h"
+#include "Game/Stage/Sequence/StageSequencePlayStory.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Common/SystemModeManager.h"
 
 StageSequenceArgs g_stageSequenceArgs;
 

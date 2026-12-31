@@ -1,12 +1,12 @@
 /* The original file name and both class names are preserved in RTTI. Method and member names,
  * parameter reference spellings and state type are inferred. */
-#include "Game/DiablonPartsCameraControl.h"
-#include "Game/AngleConversion.h"
-#include "Game/Diablon.h"
-#include "Game/LamborghiniCamera.h"
-#include "Game/MinMax.h"
-#include "Game/Task.h"
-#include "Game/TaskManager.h"
+#include "Game/Boss/Diablon/DiablonPartsCameraControl.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Boss/Diablon/Diablon.h"
+#include "Game/Boss/LamborghiniCamera.h"
+#include "Game/Math/MinMax.h"
+#include "Game/System/Task.h"
+#include "Game/Common/TaskManager.h"
 
 namespace {
 

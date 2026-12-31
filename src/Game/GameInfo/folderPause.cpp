@@ -1,15 +1,15 @@
 /* folderPause (class name from RTTI): the part of the pause screen with the mission icons, the
  * mission board and the pause text. File name inferred from the class. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
-#include "Game/folderPause.h"
-#include "Game/GameState.h"
-#include "Game/TMessageDisp.h"
-#include "Game/TCsdSystem.h"
-#include "Game/StageInfoTable.h"
-#include "Game/StageManager.h"
-#include "Game/StageSequenceManager.h"
-#include "Game/TPauseManager.h"
-#include "Game/PalSel.h"
+#include "Game/GameInfo/folderPause.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/TMessageDisp.h"
+#include "Game/System/TCsdSystem.h"
+#include "Game/Stage/StageInfoTable.h"
+#include "Game/Stage/StageManager.h"
+#include "Game/Stage/StageSequenceManager.h"
+#include "Game/Common/TPauseManager.h"
+#include "Game/Advertise/PalSel.h"
 
 using Chao::CSD::CNode;
 using Chao::CSD::CProject;

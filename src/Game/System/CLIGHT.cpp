@@ -2,11 +2,11 @@
  * file name unknown, named after its class). Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). The out-of-line copy of SetLightCurrent
  * (0x800477BC) follows SetLightDefault, the first function that calls it. */
-#include "Game/CLIGHT.h"
-#include "Game/CreateEmptyWorld.h"
-#include "Game/AllocateMemory.h"
-#include "Game/FileManager.h"
-#include "Game/ByteOrder.h"
+#include "Game/System/CLIGHT.h"
+#include "Game/System/CreateEmptyWorld.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/System/FileManager.h"
+#include "Game/System/ByteOrder.h"
 #include "rw/rpworld.h"
 #include <cstdio>
 #include <cstring>

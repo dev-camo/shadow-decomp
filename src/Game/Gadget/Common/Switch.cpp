@@ -4,16 +4,16 @@
  * The callbacks it hands to the model and to the attack object are boost::function objects built
  * with boost::bind(&Switch::method, this, _1); their manager, invoker and copy functions come from
  * the boost headers. */
-#include "Game/Switch.h"
-#include "Game/CharInfo.h"
-#include "Game/CommonGadgetFile.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/SwitchManager.h"
-#include "Game/AudioManager.h"
-#include "Game/ResourceRequest.h"
-#include "Game/Geometry.h"
-#include "Game/TaskManager.h"
-#include "Game/SoundId.h"
+#include "Game/Gadget/Common/Switch.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Gadget/Common/CommonGadgetFile.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Gadget/SwitchManager.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Resource/ResourceRequest.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Common/TaskManager.h"
+#include "Game/Sound/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 

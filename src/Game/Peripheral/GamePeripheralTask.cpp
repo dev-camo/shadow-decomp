@@ -1,9 +1,9 @@
-#include "Game/GamePeripheralTask.h"
-#include "Game/PeripheralManagerImp.h"
-#include "Game/GamePeripheral.h"
-#include "Game/KeyboardManager.h"
-#include "Game/MouseManager.h"
-#include "Game/PadManager.h"
+#include "Game/Peripheral/GamePeripheralTask.h"
+#include "Game/Peripheral/PeripheralManagerImp.h"
+#include "Game/Peripheral/GamePeripheral.h"
+#include "Game/Peripheral/KeyboardManager.h"
+#include "Game/Peripheral/MouseManager.h"
+#include "Game/Peripheral/PadManager.h"
 #include <cmath>
 #include <cstdlib>
 #include <cstring>

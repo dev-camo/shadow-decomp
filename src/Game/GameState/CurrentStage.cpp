@@ -1,7 +1,7 @@
 /* The functions of CurrentStage (file name from the class). Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/CurrentStage.h"
-#include "Game/StageInfoTable.h"
+#include "Game/GameState/CurrentStage.h"
+#include "Game/Stage/StageInfoTable.h"
 
 bool CurrentStage::IsTimeSlowed() const {
     return isChaosControlActive || isSlowMotionActive;

@@ -1,12 +1,12 @@
 /* Player::Npc::BossSonic::BossSonicWork (class name from RTTI) and the members of the objects it
  * holds. The file name is inferred from the class. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
-#include "Game/BossSonicControlRestart.h"
-#include "Game/CharInfo.h"
-#include "Game/Diablon.h"
-#include "Game/Npc.h"
-#include "Game/GameState.h"
-#include "Game/PlayerManager.h"
+#include "Game/Player/BossSonic/BossSonicControlRestart.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Boss/Diablon/Diablon.h"
+#include "Game/Player/Npc/Npc.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Player/PlayerManager.h"
 
 namespace Player {
 namespace Npc {

@@ -4,11 +4,11 @@
  * such as WeaponLaserRifle.cpp. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 
-#include "Game/Bullet.h"
-#include "Game/Weapon.h"
-#include "Game/WeaponBase.h"
-#include "Game/WeaponItem.h"
-#include "Game/WeaponUtility.h"
+#include "Game/Weapon/Bullet/Bullet.h"
+#include "Game/Weapon/Weapon.h"
+#include "Game/Weapon/WeaponBase.h"
+#include "Game/Weapon/WeaponItem.h"
+#include "Game/Weapon/WeaponUtility.h"
 #include "layout_check.h"
 
 namespace Weapon {

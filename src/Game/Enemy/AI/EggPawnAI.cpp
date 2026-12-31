@@ -2,14 +2,14 @@
  * original filename unknown. */
 
 /* First, because the order of the placeholders among the AI states matters. */
-#include "Game/UnkEnemyAIRecords.h"
+#include "Game/Enemy/AI/UnkEnemyAIRecords.h"
 
-#include "Game/EggPawnAI.h"
-#include "Game/EggPawn.h"
-#include "Game/Enemy.h"
-#include "Game/EnemyParaFunc.h"
-#include "Game/EnemyStatFunc.h"
-#include "Game/TEnemyAIState.h"
+#include "Game/Enemy/AI/EggPawnAI.h"
+#include "Game/Enemy/EggPawn.h"
+#include "Game/Enemy/Enemy.h"
+#include "Game/Enemy/EnemyParaFunc.h"
+#include "Game/Enemy/EnemyStatFunc.h"
+#include "Game/Enemy/AI/TEnemyAIState.h"
 #include "layout_check.h"
 
 class EnemyAIState_EggPawnAI_DashAttack : public TEnemyAIState {

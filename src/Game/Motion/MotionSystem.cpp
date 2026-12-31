@@ -1,12 +1,12 @@
 /* MotionSystem (file name inferred from the class). Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
-#include "Game/MotionSystem.h"
+#include "Game/Motion/MotionSystem.h"
 
-#include "Game/Bone.h"
-#include "Game/MotionMemory.h"
-#include "Game/MotionMatrix.h"
-#include "Game/MotionByteOrder.h"
-#include "Game/MotionLib.h"
+#include "Game/Motion/Bone.h"
+#include "Game/Motion/MotionMemory.h"
+#include "Game/Motion/MotionMatrix.h"
+#include "Game/Motion/MotionByteOrder.h"
+#include "Game/Motion/MotionLib.h"
 
 /* The memory functions for the library (names inferred). */
 static void *AllocateEventMemory(unsigned long size) {

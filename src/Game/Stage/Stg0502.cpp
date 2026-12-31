@@ -4,8 +4,8 @@
  * (0x2366E0-0x236A7F, .rdata marker 0x4705A0), separate from E_B_COLI (Create at 0x1DF890).
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/StageInfoTable.h"
-#include "Game/EggBalloon.h"
+#include "Game/Stage/StageInfoTable.h"
+#include "Game/Gadget/Castle/EggBalloon.h"
 
 bool OnJungleStageInitialize() {
     EggBalloon::CreateController();

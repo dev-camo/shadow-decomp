@@ -1,8 +1,8 @@
 /* The list of collision results with the pool of the results and the pool of the lists (USA
  * (GUPE8P) 0x800268B0 to 0x800273E4, end excluded). The file's name is inferred from the class. */
-#include "Game/CollisionResultPool.h"
+#include "Game/Collision/CollisionResultPool.h"
 
-#include "Game/AllocateMemory.h"
+#include "Game/System/AllocateMemory.h"
 #ifndef SHADOW_MATCHING
 #include <new>
 #endif

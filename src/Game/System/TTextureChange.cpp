@@ -1,10 +1,10 @@
 /* TTextureChange (class name from RTTI at USA (GUPE8P) 0x804ABE28; USA .text
  * 0x8004F0A4..0x8004F930). Definitions are in reverse address order because the compiler emits
  * them in reverse definition order. */
-#include "Game/TTextureChange.h"
-#include "Game/TTextureChangeManager.h"
-#include "Game/AllocateMemory.h"
-#include "Game/TaskManager.h"
+#include "Game/System/TTextureChange.h"
+#include "Game/System/TTextureChangeManager.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/Common/TaskManager.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include <cstdio>

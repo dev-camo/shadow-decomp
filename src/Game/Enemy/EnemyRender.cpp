@@ -1,11 +1,11 @@
 /* EnemyRender and EnemyRender::Impl (class names from RTTI in .rodata; file name inferred from
  * the class; USA (GUPE8P) .text 0x802CD21C..0x802CE0F4, 57 functions). Definitions are in reverse
  * address order (-inline deferred). */
-#include "Game/EnemyRender.h"
+#include "Game/Enemy/EnemyRender.h"
 
-#include "Game/GameState.h"
-#include "Game/EnemyModel.h"
-#include "Game/EnemyMotion.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Enemy/EnemyModel.h"
+#include "Game/Enemy/EnemyMotion.h"
 #include "layout_check.h"
 
 class EnemyRender::Impl {

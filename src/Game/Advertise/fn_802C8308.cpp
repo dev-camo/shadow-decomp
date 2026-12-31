@@ -5,10 +5,10 @@
  *   to "sng_sys05.adx") and passes it to AudioManager::PlayBGM. The classes are declared in
  *   fn_802C8308.h. Definitions are in reverse address order (deferred inlining emits
  *   functions last-defined first). */
-#include "Game/fn_802C8308.h"
-#include "Game/AudioManager.h"
-#include "Game/SaveData.h"
-#include "Game/StoryCheck.h"
+#include "Game/Advertise/fn_802C8308.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Common/SaveData.h"
+#include "Game/Common/StoryCheck.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 

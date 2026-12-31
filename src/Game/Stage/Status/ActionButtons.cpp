@@ -1,7 +1,7 @@
 /* The functions of ActionButtons (file name from the class; StageStatus.h says why each part has a
  * file of its own). Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/ActionButtons.h"
+#include "Game/Stage/Status/ActionButtons.h"
 
 void ActionButtons::Reset() {
     m_commandX = COMMAND_X_NONE;

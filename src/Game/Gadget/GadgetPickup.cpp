@@ -3,10 +3,10 @@
  * namespace and the place of this code among the Gadget files. Method names marked
  * "(name inferred)" are not original. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
-#include "Game/GadgetPickup.h"
-#include "Game/MetersToUnits.h"
-#include "Game/GadgetUtility.h"
-#include "Game/TaskManager.h"
+#include "Game/Gadget/GadgetPickup.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Gadget/GadgetUtility.h"
+#include "Game/Common/TaskManager.h"
 
 namespace GadgetPickup {
 

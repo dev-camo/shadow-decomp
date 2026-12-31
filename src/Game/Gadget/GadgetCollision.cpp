@@ -3,10 +3,10 @@
  * files stand in alphabetical order; this one lies between GadgetCharInfo.cpp and
  * GadgetCommand.cpp. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/GadgetCollision.h"
-#include "Game/CharaColliAttack.h"
-#include "Game/CharaColliManager.h"
-#include "Game/CollisionManager.h"
+#include "Game/Gadget/GadgetCollision.h"
+#include "Game/Collision/CharaColliAttack.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Collision/CollisionManager.h"
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;

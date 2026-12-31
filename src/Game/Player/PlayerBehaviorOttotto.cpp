@@ -1,12 +1,12 @@
 /* Player::Behavior::Ottotto (class name from RTTI): the player sways at the edge of a cliff. File
  * name inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/PlayerBehaviorOttotto.h"
-#include "Game/Player.h"
-#include "Game/PlayerCharaColli.h"
-#include "Game/PlayerExecuter.h"
-#include "Game/PlayerMotion.h"
-#include "Game/SoundBase.h"
+#include "Game/Player/PlayerBehaviorOttotto.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerCharaColli.h"
+#include "Game/Player/PlayerExecuter.h"
+#include "Game/Player/PlayerMotion.h"
+#include "Game/Player/SoundBase.h"
 
 namespace Player {
 namespace Behavior {

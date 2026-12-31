@@ -2,11 +2,11 @@
  * inferred from it): the object that passes the hits of a gadget's collision object to the gadget's
  * callbacks. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/GadgetCharCollision.h"
-#include "Game/CharaColliBase.h"
-#include "Game/CharInfo.h"
-#include "Game/CharaColliManager.h"
-#include "Game/CollisionResultList.h"
+#include "Game/Gadget/GadgetCharCollision.h"
+#include "Game/Collision/CharaColliBase.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Collision/CollisionResultList.h"
 #include "boost/weak_ptr.hpp"
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;

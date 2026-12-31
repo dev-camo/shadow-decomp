@@ -1,8 +1,8 @@
 /* RW3 VolumeShadow rendering routines (file name inferred from Effect::RW3::VolumeShadow). */
 /* Matching workaround: <cmath> is included as in EffectBlurRW3.cpp. */
 #include <cmath>
-#include "Game/EffectVolumeShadowRW3.h"
-#include "Game/EffectSystemRW3.h"
+#include "Game/Effect/EffectVolumeShadowRW3.h"
+#include "Game/Effect/EffectSystemRW3.h"
 #include <dolphin/gx/GXPixel.h>
 #include <cstdint>
 

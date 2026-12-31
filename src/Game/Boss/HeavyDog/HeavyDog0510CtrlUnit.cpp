@@ -2,16 +2,16 @@
  * HeavyDog0510CtrlUnit_Move, HeavyDog0510CtrlUnit_Bomb and
  * HeavyDog0510CtrlUnit_FixLookCharCamera. File name inferred from the classes. Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/BossCtrlUnit.h"
-#include "Game/HeavyDog0510.h"
-#include "Game/HeavyDog0510CtrlUnit.h"
-#include "Game/HeavyDog0510VarParam.h"
-#include "Game/HeavyDogCtrlUnit.h"
-#include "Game/SharedConstants.h"
-#include "Game/ThrowBomb.h"
-#include "Game/AudioManager.h"
-#include "Game/SoundId.h"
-#include "Game/Geometry.h"
+#include "Game/Boss/BossCtrlUnit.h"
+#include "Game/Boss/HeavyDog/HeavyDog0510.h"
+#include "Game/Boss/HeavyDog/HeavyDog0510CtrlUnit.h"
+#include "Game/Boss/HeavyDog/HeavyDog0510VarParam.h"
+#include "Game/Boss/HeavyDog/HeavyDogCtrlUnit.h"
+#include "Game/Math/SharedConstants.h"
+#include "Game/Common/ThrowBomb.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Sound/SoundId.h"
+#include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <cmath>

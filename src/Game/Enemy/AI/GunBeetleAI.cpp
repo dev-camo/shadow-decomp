@@ -1,9 +1,9 @@
 /* GunBeetleAI, the AI of the GUN_BEETLE enemy, and its Attack and Caution states (class names
  * from RTTI); original filename unknown. */
-#include "Game/GunBeetleAI.h"
-#include "Game/GunBeetle.h"
-#include "Game/Enemy.h"
-#include "Game/TEnemyAIState.h"
+#include "Game/Enemy/AI/GunBeetleAI.h"
+#include "Game/Enemy/GunBeetle.h"
+#include "Game/Enemy/Enemy.h"
+#include "Game/Enemy/AI/TEnemyAIState.h"
 #include "layout_check.h"
 
 class EnemyAIState_GunBeetleAI_Caution : public TEnemyAIState {

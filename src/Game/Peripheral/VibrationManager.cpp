@@ -1,8 +1,8 @@
-#include "Game/Vibration.h"
-#include "Game/GameState.h"
-#include "Game/GamePeripheral.h"
-#include "Game/StageInfoTable.h"
-#include "Game/TaskManager.h"
+#include "Game/Peripheral/Vibration.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Peripheral/GamePeripheral.h"
+#include "Game/Stage/StageInfoTable.h"
+#include "Game/Common/TaskManager.h"
 
 namespace Vibration {
 

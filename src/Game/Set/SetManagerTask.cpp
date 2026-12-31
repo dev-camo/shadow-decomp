@@ -6,18 +6,18 @@
  * of the set objects, SetDataControl::GetAdapters for example, which GC/2.7 would expand if they
  * were in this file. The PS2 release (SLUS-21261) has the function that follows here,
  * BuildSettings::Init, far from the manager (0x40D920 and 0x2DAFA0). */
-#include "Game/SetManagerTask.h"
-#include "Game/Gadget.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/SetDataControl.h"
-#include "Game/GameState.h"
-#include "Game/CameraManager.h"
-#include "Game/SwitchManager.h"
-#include "Game/SetManager.h"
-#include "Game/ResourceManager.h"
-#include "Game/SetFileName.h"
-#include "Game/StageManager.h"
-#include "Game/Geometry.h"
+#include "Game/Set/SetManagerTask.h"
+#include "Game/Gadget/Gadget.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Set/SetDataControl.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Camera/CameraManager.h"
+#include "Game/Gadget/SwitchManager.h"
+#include "Game/Set/SetManager.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/Set/SetFileName.h"
+#include "Game/Stage/StageManager.h"
+#include "Game/Math/Geometry.h"
 
 using SonicteamUSA::System::Camera::CameraManager;
 

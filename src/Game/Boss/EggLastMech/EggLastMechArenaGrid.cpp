@@ -1,11 +1,11 @@
 /* The grid cell tracker of EggLastMech::EggLastMech (ArenaGrid) and GetArenaCenter (class,
  * function and file names inferred; no RTTI record). Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
-#include "Game/CharInfo.h"
-#include "Game/EggLastMech.h"
-#include "Game/MetersToUnits.h"
-#include "Game/GameState.h"
-#include "Game/Geometry.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Boss/EggLastMech/EggLastMech.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>

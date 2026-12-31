@@ -1,15 +1,15 @@
 /* StageAction::SaveAction (file name inferred from the namespace/class name). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/Singleton.h"
-#include "Game/StageAction.h"
-#include "Game/StageManager.h"
-#include "Game/StageSequencePlayHard.h"
-#include "Game/Render.h"
-#include "Game/Fade.h"
-#include "Game/StageActionManager.h"
-#include "Game/SaveMessageManager.h"
-#include "Game/TMessageDisp.h"
-#include "Game/AudioManager.h"
+#include "Game/System/Singleton.h"
+#include "Game/Event/StageAction.h"
+#include "Game/Stage/StageManager.h"
+#include "Game/Stage/Sequence/StageSequencePlayHard.h"
+#include "Game/System/Render.h"
+#include "Game/System/Fade.h"
+#include "Game/Stage/Action/StageActionManager.h"
+#include "Game/SaveCycle/SaveMessageManager.h"
+#include "Game/System/TMessageDisp.h"
+#include "Game/Sound/AudioManager.h"
 #include "boost/shared_ptr.hpp"
 
 using SonicteamUSA::System::Fade::FadeManager;

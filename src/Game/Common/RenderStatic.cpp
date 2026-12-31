@@ -1,9 +1,9 @@
-#include "Game/CameraRender.h"
-#include "Game/Task.h"
-#include "Game/GameState.h"
-#include "Game/Render.h"
-#include "Game/CameraScreenManager.h"
-#include "Game/TaskManager.h"
+#include "Game/Camera/CameraRender.h"
+#include "Game/System/Task.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/Render.h"
+#include "Game/Camera/CameraScreenManager.h"
+#include "Game/Common/TaskManager.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 

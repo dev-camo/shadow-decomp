@@ -1,8 +1,8 @@
 /* EffectGlobalParamRW3 methods; original filename unknown. */
-#include "Game/EffectGlobalParamRW3.h"
-#include "Game/EffectManagerRW3.h"
-#include "Game/EffectGlobalParamData.h"
-#include "Game/EffectFileData.h"
+#include "Game/Effect/EffectGlobalParamRW3.h"
+#include "Game/Effect/EffectManagerRW3.h"
+#include "Game/Effect/EffectGlobalParamData.h"
+#include "Game/Effect/EffectFileData.h"
 
 namespace Effect {
 namespace RW3 {

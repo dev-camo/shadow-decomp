@@ -2,14 +2,14 @@
  * Player::Behavior::Factory as its only base): the behaviour factory of the flying NPCs. The file
  * name is inferred from the class. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
-#include "Game/NpcFlyType.h"
-#include "Game/Npc.h"
-#include "Game/NpcBehaviorTable.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerBehavior.h"
-#include "Game/PlayerBehaviorFirstMeet.h"
-#include "Game/PlayerBehaviorFly.h"
-#include "Game/PlayerBehaviorHide.h"
+#include "Game/Player/Npc/NpcFlyType.h"
+#include "Game/Player/Npc/Npc.h"
+#include "Game/Player/Npc/NpcBehaviorTable.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerBehavior.h"
+#include "Game/Player/Npc/PlayerBehaviorFirstMeet.h"
+#include "Game/Player/Npc/PlayerBehaviorFly.h"
+#include "Game/Player/Npc/PlayerBehaviorHide.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 

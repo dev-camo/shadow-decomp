@@ -2,7 +2,7 @@
  * StageAction::FlashbackAction (file name placeholder; original type and file name unknown).
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/StageSequenceManager.h"
+#include "Game/Stage/StageSequenceManager.h"
 
 void FlashbackQueue::Clear() {
     m_count = 0;

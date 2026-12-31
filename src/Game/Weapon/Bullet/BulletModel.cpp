@@ -2,15 +2,15 @@
  * American Xbox release (see Weapon.cpp), where the file stands between BulletMark.cpp and
  * BulletRing.cpp (0x27AD20). Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/BulletModel.h"
+#include "Game/Weapon/Bullet/BulletModel.h"
 
-#include "Game/BulletBase.h"
-#include "Game/SetClumpWorld.h"
-#include "Game/ToRwMatrix.h"
-#include "Game/ResourceManager.h"
-#include "Game/LandManager.h"
-#include "Game/ClumpAttribute.h"
-#include "Game/Geometry.h"
+#include "Game/Weapon/Bullet/BulletBase.h"
+#include "Game/System/SetClumpWorld.h"
+#include "Game/Math/ToRwMatrix.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/System/LandManager.h"
+#include "Game/Gadget/ClumpAttribute.h"
+#include "Game/Math/Geometry.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 

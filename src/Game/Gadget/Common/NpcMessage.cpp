@@ -3,12 +3,12 @@
  * 0x5E4F40, so they are a file of their own. The data of the two are apart in the Xbox release
  * (NA) as well: s_rows is at 0x44C1F0, the text "HINT CONTROLLER" at 0x4673FC. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/NpcMessage.h"
-#include "Game/MinMax.h"
-#include "Game/Npc.h"
-#include "Game/GameState.h"
-#include "Game/Random.h"
-#include "Game/MessageManager.h"
+#include "Game/Gadget/Common/NpcMessage.h"
+#include "Game/Math/MinMax.h"
+#include "Game/Player/Npc/Npc.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Math/Random.h"
+#include "Game/Common/MessageManager.h"
 
 /* The message ids of a stage (struct and member names inferred). CallMessageChangeNpc picks one of
  * changeNpc by the npc's GetMeetCount, CallMessageWaitTalkingNpc and CallMessageWaitTalking one of

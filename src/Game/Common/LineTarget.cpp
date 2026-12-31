@@ -1,5 +1,5 @@
-#include "Game/LineTarget.h"
-#include "Game/TargetManageTask.h"
+#include "Game/Common/LineTarget.h"
+#include "Game/Common/TargetManageTask.h"
 
 using Sonicteam::System::Geometry::Line;
 

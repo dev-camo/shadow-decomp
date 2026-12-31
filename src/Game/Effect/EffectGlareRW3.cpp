@@ -1,9 +1,9 @@
 /* RW3 Glare screen-effect methods (file name inferred from Effect::RW3::Glare). */
 /* Matching workaround: <cmath> is included as in EffectBlurRW3.cpp. */
 #include <cmath>
-#include "Game/EffectManagerRW3.h"
-#include "Game/EffectSystemRW3.h"
-#include "Game/EffectScreenParamsRW3.h"
+#include "Game/Effect/EffectManagerRW3.h"
+#include "Game/Effect/EffectSystemRW3.h"
+#include "Game/Effect/EffectScreenParamsRW3.h"
 #include "rw/rpworld.h"
 #include <cstdint>
 

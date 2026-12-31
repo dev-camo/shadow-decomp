@@ -3,7 +3,7 @@
  * own: the PS2 release (SLUS-21261) links the files in another order and has it at 0x457660, in
  * front of TGiPause.cpp's functions, while the path files are at 0x2A4420-0x2AE224 and its only
  * caller is at 0x3ADA30. */
-#include "Game/PathCtrl.h"
+#include "Game/Path/PathCtrl.h"
 
 using namespace SonicteamUSA::System;
 

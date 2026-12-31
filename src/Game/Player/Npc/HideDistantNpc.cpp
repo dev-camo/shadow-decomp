@@ -1,11 +1,11 @@
 /* HideDistantNpc.cpp (file name inferred from the contents; USA (GUPE8P)
  * 0x801F42C8..0x801F4498). The function is a file of its own: it follows EggGun's static
  * initialiser, which ends that file, and precedes ElecCoreProgram.cpp. */
-#include "Game/HideDistantNpc.h"
-#include "Game/Npc.h"
-#include "Game/PlayerControl.h"
-#include "Game/PlayerController.h"
-#include "Game/CameraManager.h"
+#include "Game/Player/Npc/HideDistantNpc.h"
+#include "Game/Player/Npc/Npc.h"
+#include "Game/Player/PlayerControl.h"
+#include "Game/Player/PlayerController.h"
+#include "Game/Camera/CameraManager.h"
 #include "boost/shared_ptr.hpp"
 
 using Player::PlayerBase;

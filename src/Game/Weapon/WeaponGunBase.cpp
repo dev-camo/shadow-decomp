@@ -1,7 +1,7 @@
 /* Weapon::WeaponGunBase (class name from RTTI, with Weapon::WeaponBase as its only base):
  * abstract base class of gun weapons. File name inferred from the class. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/WeaponGunBase.h"
+#include "Game/Weapon/WeaponGunBase.h"
 
 namespace Weapon {
 

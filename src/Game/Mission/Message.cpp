@@ -1,8 +1,8 @@
 /* Mission::Message and Mission::MessageManage (class names from RTTI): the bases of the mission
  * messages and their managers. File name inferred from the class. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
-#include "Game/Message.h"
-#include "Game/MessageManager.h"
+#include "Game/Mission/Message.h"
+#include "Game/Common/MessageManager.h"
 
 namespace Mission {
 

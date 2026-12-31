@@ -1,18 +1,18 @@
 /* StageSequence::MovieTest::Phase (file name inferred from the class name). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/StageSequenceMovieTest.h"
-#include "Game/StageManager.h"
-#include "Game/TMovieManager.h"
-#include "Game/Task.h"
-#include "Game/AllocateMemory.h"
-#include "Game/FileManager.h"
-#include "Game/Render.h"
-#include "Game/GamePeripheral.h"
+#include "Game/Stage/Sequence/StageSequenceMovieTest.h"
+#include "Game/Stage/StageManager.h"
+#include "Game/System/TMovieManager.h"
+#include "Game/System/Task.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/System/FileManager.h"
+#include "Game/System/Render.h"
+#include "Game/Peripheral/GamePeripheral.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
-#include "Game/StageMovie.h"
-#include "Game/RsFramework.h"
-#include "Game/main.h"
+#include "Game/Stage/StageMovie.h"
+#include "Game/System/RsFramework.h"
+#include "Game/System/main.h"
 #include <cstdio>
 #include <cstring>
 #include <dolphin/types.h>

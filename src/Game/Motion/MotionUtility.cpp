@@ -1,12 +1,12 @@
 /* Functions for the matrices of motions (file name inferred). Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/MotionUtility.h"
-#include "Game/SafeAcos.h"
+#include "Game/Motion/MotionUtility.h"
+#include "Game/Math/SafeAcos.h"
 
 #include <cmath>
 
-#include "Game/AngleConversion.h"
-#include "Game/SharedConstants.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Math/SharedConstants.h"
 #include "rw/rwcore.h"
 
 static float GetTriangleAngle(float a, float b, float c, int flip);

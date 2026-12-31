@@ -3,8 +3,8 @@
  * inlining emits functions last-defined first); the kept copies of the inline SelectSequence,
  * SelectDefaultSequence and IsLoopFinished follow Update, which calls SelectSequence directly and
  * the other two through the vtable. */
-#include "Game/MotionSequenceModule.h"
-#include "Game/MotionControl.h"
+#include "Game/Enemy/MotionSequenceModule.h"
+#include "Game/Motion/MotionControl.h"
 
 bool MotionSequenceModule::SetSequence(const MotionSequence *sequence) {
     bool selected = false;
