@@ -44,18 +44,24 @@ namespace Collision {
 class CollisionHitInfo {
   public:
     CollisionHitInfo();
-    /* 0x8001FF1C. */
-    CollisionHitInfo(const Vector3 &point, const Vector3 &normal, CollisionHitKind kind, int index,
-                     CollisionContact contact, const Vector3 &faceNormal, float distance,
-                     float separation);
+    /* 0x8001FF1C. The PS2 release expands the constructor and evaluates its arguments from the last
+     * to the first. There the two distances come after the normal and before the point
+     * (0x2BADA0-0x2BADBC), which gives their place among the parameters. */
+    CollisionHitInfo(const Vector3 &point, float distance, float separation, const Vector3 &normal,
+                     CollisionHitKind kind, int index, CollisionContact contact,
+                     const Vector3 &faceNormal);
 
     /* The original keeps out-of-line copies of the three vector setters, of GetDistance (USA
-     * (GUPE8P) 0x8002B24C-0x8002B2BC, in RangeBox's object) and of GetSeparation (0x8001E9E8). It
-     * calls GetDistance only in the statements that set the separation. This compiler does so for a
-     * getter in the argument of an inline call, not for one in a plain assignment, so SetSeparation
-     * is inferred. The remaining getters are those that CollisionDetail's accessors forward to; the
-     * PS2 release (SLUS-21261) has copies of GetKind, GetIndex and GetContact (0x2B7930, 0x2B7E40
-     * and 0x36EB30). The members without a setter are stored directly. */
+     * (GUPE8P) 0x8002B24C-0x8002B2BC, in RangeBox's object) and of GetSeparation (0x8001E9E8). The
+     * remaining getters are those that CollisionDetail's accessors forward to; the PS2 release has
+     * copies of GetNormal, GetKind, GetIndex and GetContact (0x295E70, 0x2B7930, 0x2B7E40 and
+     * 0x36EB30). The members without a setter are stored directly.
+     * Matching workaround: SetSeparation and SetDistance are inferred inline members (names
+     * inferred), of which no copy is known. The original calls GetDistance only in the statements
+     * that set the separation; this compiler does so for a getter in the argument of an inline
+     * call, not for one in a plain assignment. The PS2 release calls std::sqrt where the distance
+     * is stored (0x297960) and expands it elsewhere. Revisit when a release with a copy turns
+     * up. */
     const Vector3 &GetPoint() const {
         return m_point;
     }
@@ -65,11 +71,17 @@ class CollisionHitInfo {
     float GetDistance() const {
         return m_distance;
     }
+    void SetDistance(float distance) {
+        m_distance = distance;
+    }
     float GetSeparation() const {
         return m_separation;
     }
     void SetSeparation(float separation) {
         m_separation = separation;
+    }
+    const Vector3 &GetNormal() const {
+        return m_normal;
     }
     void SetNormal(const Vector3 &normal) {
         m_normal = normal;
@@ -135,6 +147,11 @@ class CollisionDetail {
      * AllocateMemory (an unchecked null from it is then written through); sets m_poolHeap to
      * whether the block came from the heap, clears the links and returns it (0x8001FC88). */
     static inline void *operator new(size_t size);
+    /* Marks a block that came from the heap (name inferred). The PS2 release keeps a copy
+     * (0x2B8FA0). */
+    void SetPoolHeap() {
+        m_poolHeap = true;
+    }
     /* The pool's blocks (0x8001FEB8). */
     CollisionDetail() : m_poolPrev(0), m_poolNext(0), m_sortKey(0.0f) {}
     /* The sort key is info's distance (0x8002686C). range is not used (its type comes from
@@ -213,10 +230,9 @@ namespace SonicteamUSA {
 namespace System {
 namespace Collision {
 
-inline CollisionHitInfo::CollisionHitInfo(const Vector3 &point, const Vector3 &normal,
-                                          CollisionHitKind kind, int index,
-                                          CollisionContact contact, const Vector3 &faceNormal,
-                                          float distance, float separation)
+inline CollisionHitInfo::CollisionHitInfo(const Vector3 &point, float distance, float separation,
+                                          const Vector3 &normal, CollisionHitKind kind, int index,
+                                          CollisionContact contact, const Vector3 &faceNormal)
     : m_point(point), m_distance(distance), m_separation(separation), m_normal(normal),
       m_faceNormal(faceNormal), m_kind(kind), m_index(index), m_contact(contact) {}
 

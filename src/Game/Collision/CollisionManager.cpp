@@ -47,12 +47,17 @@ static u32 s_nearestFlags;
 static CollisionFilter s_filter;
 static std::intptr_t s_filterContext;
 
-/* The user data flags of a world triangle (behaviour from the callbacks, which read them twice). */
-static inline u32 TriangleFlags(RpWorldSector *sector, const RpCollisionTriangle *triangle) {
+/* Stores the user data flags of a world triangle in flags, 0 for a sector without user data. An
+ * inferred helper (name inferred): the callbacks and AddTriangleHit have this code four times.
+ * Written out there it gives the same instructions. */
+static inline void GetTriangleFlags(RpWorldSector *sector, const RpCollisionTriangle *triangle,
+                                    u32 *flags) {
     if (fn_80452C04(sector) != 0) {
-        return static_cast<u32 *>(fn_80452C4C(sector, 0)->data)[triangle->index];
+        RpUserDataArray *array = fn_80452C4C(sector, 0);
+        *flags = static_cast<u32 *>(array->data)[triangle->index];
+    } else {
+        *flags = 0;
     }
-    return 0;
 }
 
 /* The unit vector along y (0x80570C00), built by the file's static initialiser. */
@@ -218,22 +223,16 @@ CollisionResult *CollisionManager::FindNearestHitInWorld(RpWorld *rpWorld, const
     if (nearest == 10000000.0f) {
         return 0;
     }
-    point.x = line.end.x - line.start.x;
-    point.y = line.end.y - line.start.y;
-    point.z = line.end.z - line.start.z;
-    point.x = point.x * nearest;
-    point.y = point.y * nearest;
-    point.z = point.z * nearest;
-    point.x = point.x + line.start.x;
-    point.y = point.y + line.start.y;
-    point.z = point.z + line.start.z;
+    RwV3dSub(&point, &line.end, &line.start);
+    RwV3dScale(&point, &point, nearest);
+    RwV3dAdd(&point, &point, &line.start);
     if (length == 0.0f) {
         length = Distance(segment->start, segment->end);
     }
     RangeTriangle *range = new RangeTriangle(&s_nearestTriangle, s_nearestFlags);
-    CollisionHitInfo info(ToVector3(&point), *range->GetNormal(), COLLISION_HIT_FACE, -1,
-                          COLLISION_CONTACT_OVERLAPPING, Vector3(0.0f, 0.0f, 0.0f),
-                          length * nearest, length * nearest);
+    CollisionHitInfo info(ToVector3(&point), length * nearest, length * nearest,
+                          *range->GetNormal(), COLLISION_HIT_FACE, -1,
+                          COLLISION_CONTACT_OVERLAPPING, Vector3(0.0f, 0.0f, 0.0f));
     CollisionDetail *detail = new CollisionDetail(range, info);
     CollisionResult *result = new CollisionResult(range, detail, 0);
     if (fraction) {
@@ -283,9 +282,8 @@ CollisionResultList *CollisionManager::FindHitsAlongMotionInWorld(
  * edges start at one corner and the point is relative to it. Two of the three coordinates are
  * enough for that: the function leaves out y, or z, or x, whichever is the first along which
  * normal, the triangle's unit normal, has a component above 0.001. */
-void GetBarycentricCoordsByUnitNormal(const Vector3 *edge1, const Vector3 *edge2,
-                                      const Vector3 *point, const RwV3d *normal, float *u,
-                                      float *v) {
+void GetBarycentricCoordsByUnitNormal(const RwV3d *edge1, const RwV3d *edge2, const RwV3d *point,
+                                      const RwV3d *normal, float *u, float *v) {
     float epsilon = 0.001f * (std::fabs(edge1->x) + std::fabs(edge1->y) + std::fabs(edge1->z));
     if (std::fabs(normal->y) > 0.001f ||
         (normal->y != 0.0f && normal->x == 0.0f && normal->z == 0.0f)) {
@@ -326,7 +324,7 @@ void GetBarycentricCoords(const Vector3 *edge1, const Vector3 *edge2, const Vect
     if (std::fabs(normal->y) > normalEpsilon ||
         (normal->y != 0.0f && normal->x == 0.0f && normal->z == 0.0f)) {
         *v = edge1->z * point->x - edge1->x * point->z;
-        *v = *v / normal->y;
+        *v /= normal->y;
         if (std::fabs(edge1->x) > edgeEpsilon || edge1->z == 0.0f) {
             *u = (point->x - edge2->x * *v) / edge1->x;
         } else {
@@ -355,17 +353,14 @@ static RpCollisionTriangle *OnLineTriangle(RpIntersection *intersection, RpWorld
                                            RpCollisionTriangle *triangle, RwReal distance,
                                            void *data) {
     float *nearest = static_cast<float *>(data);
-    u32 flags = TriangleFlags(sector, triangle);
+    u32 flags;
+    GetTriangleFlags(sector, triangle, &flags);
     CollisionFilterRecord record = {triangle->vertices, 0, 0, flags, s_filterContext};
     if (!s_filter || s_filter(&record)) {
         if (distance < *nearest) {
             *nearest = distance;
             s_nearestTriangle = *triangle;
-            if (fn_80452C04(sector) != 0) {
-                s_nearestFlags = static_cast<u32 *>(fn_80452C4C(sector, 0)->data)[triangle->index];
-            } else {
-                s_nearestFlags = 0;
-            }
+            GetTriangleFlags(sector, triangle, &s_nearestFlags);
         }
     }
     return triangle;
@@ -374,7 +369,8 @@ static RpCollisionTriangle *OnLineTriangle(RpIntersection *intersection, RpWorld
 static RpCollisionTriangle *OnSphereTriangle(RpIntersection *intersection, RpWorldSector *sector,
                                              RpCollisionTriangle *triangle, RwReal distance,
                                              void *data) {
-    u32 flags = TriangleFlags(sector, triangle);
+    u32 flags;
+    GetTriangleFlags(sector, triangle, &flags);
     CollisionFilterRecord record = {triangle->vertices, 0, 0, flags, s_filterContext};
     if (!s_filter || s_filter(&record)) {
         if (!s_negativeHits && distance < 0.0f) {
@@ -439,7 +435,8 @@ static float FindNearestPointOnEdge(const Vector3 *point, RwV3d start, RwV3d end
  * write through it unchecked themselves. */
 void CollisionManager::AddTriangleHit(RpIntersection *intersection, RpWorldSector *sector,
                                       RpCollisionTriangle *triangle, float distance) {
-    u32 flags = TriangleFlags(sector, triangle);
+    u32 flags;
+    GetTriangleFlags(sector, triangle, &flags);
     RangeTriangle *range = new RangeTriangle(triangle, flags);
     int index = 0;
     float u;
@@ -447,24 +444,14 @@ void CollisionManager::AddTriangleHit(RpIntersection *intersection, RpWorldSecto
     CollisionHitKind kind;
     float depth = intersection->t.sphere.radius * distance;
     RwV3d projected;
-    projected.x = triangle->normal.x * -depth;
-    projected.y = triangle->normal.y * -depth;
-    projected.z = triangle->normal.z * -depth;
-    projected.x += intersection->t.sphere.center.x;
-    projected.y += intersection->t.sphere.center.y;
-    projected.z += intersection->t.sphere.center.z;
-    Vector3 edge1;
-    Vector3 edge2;
-    Vector3 offset;
-    edge1.x = triangle->vertices[1]->x - triangle->vertices[0]->x;
-    edge1.y = triangle->vertices[1]->y - triangle->vertices[0]->y;
-    edge1.z = triangle->vertices[1]->z - triangle->vertices[0]->z;
-    edge2.x = triangle->vertices[2]->x - triangle->vertices[0]->x;
-    edge2.y = triangle->vertices[2]->y - triangle->vertices[0]->y;
-    edge2.z = triangle->vertices[2]->z - triangle->vertices[0]->z;
-    offset.x = projected.x - triangle->vertices[0]->x;
-    offset.y = projected.y - triangle->vertices[0]->y;
-    offset.z = projected.z - triangle->vertices[0]->z;
+    RwV3dScale(&projected, &triangle->normal, -depth);
+    RwV3dAdd(&projected, &projected, &intersection->t.sphere.center);
+    RwV3d edge1;
+    RwV3d edge2;
+    RwV3d offset;
+    RwV3dSub(&edge1, triangle->vertices[1], triangle->vertices[0]);
+    RwV3dSub(&edge2, triangle->vertices[2], triangle->vertices[0]);
+    RwV3dSub(&offset, &projected, triangle->vertices[0]);
     GetBarycentricCoordsByUnitNormal(&edge1, &edge2, &offset, &triangle->normal, &u, &v);
 
     Vector3 closest;
@@ -545,27 +532,26 @@ void CollisionManager::AddTriangleHit(RpIntersection *intersection, RpWorldSecto
         index = 2;
     } else {
         nearest = std::fabs(depth);
-        closest = point - ToVector3(&triangle->normal) * depth;
-        kind = depth == 0.0f ? COLLISION_HIT_COINCIDENT : COLLISION_HIT_FACE;
+        closest = point - depth * ToVector3(&triangle->normal);
+        if (depth == 0.0f) {
+            kind = COLLISION_HIT_COINCIDENT;
+        } else {
+            kind = COLLISION_HIT_FACE;
+        }
         index = 0;
     }
 
     CollisionResult *result;
     if (kind == COLLISION_HIT_EDGE || kind == COLLISION_HIT_CORNER) {
-        CollisionHitInfo info(closest, g_defaultHitNormal, kind, index,
-                              COLLISION_CONTACT_OVERLAPPING, *range->GetNormal(), nearest,
-                              nearest - intersection->t.sphere.radius);
+        CollisionHitInfo info(closest, nearest, nearest - intersection->t.sphere.radius,
+                              g_defaultHitNormal, kind, index, COLLISION_CONTACT_OVERLAPPING,
+                              *range->GetNormal());
         CollisionDetail *detail = new CollisionDetail(range, info);
         result = new CollisionResult(range, detail, 0);
     } else {
-        /* Matching workaround: the original builds the zero vector and fetches the normal before it
-         * reads kind and index for the constructor. Passing either expression directly reads kind
-         * first and changes two words (the edge branch above takes its normal directly). Revisit if
-         * the original form of this branch is found. */
-        const Vector3 &zero = Vector3(0.0f, 0.0f, 0.0f);
-        const Vector3 &normal = *range->GetNormal();
-        CollisionHitInfo info(closest, normal, kind, index, COLLISION_CONTACT_OVERLAPPING, zero,
-                              nearest, nearest - intersection->t.sphere.radius);
+        CollisionHitInfo info(closest, nearest, nearest - intersection->t.sphere.radius,
+                              *range->GetNormal(), kind, index, COLLISION_CONTACT_OVERLAPPING,
+                              Vector3(0.0f, 0.0f, 0.0f));
         CollisionDetail *detail = new CollisionDetail(range, info);
         result = new CollisionResult(range, detail, 0);
     }
@@ -640,16 +626,16 @@ CollisionResultList *CollisionManager::SweepSphereInWorld(
     CollisionResultList *hits, bool useObjectHits) {
     RwV3d startMotion = *motion;
     bool resting = false;
+    RpWorldSector *sector;
+    RpCollTree *tree;
     RwBBox box;
     CollWorldBoxIt worldIt;
     RpCollSectorBBoxIt treeIt;
 
     SweptSphereBBox(&box, &sphere->center, motion, radius);
-    CollWorldBoxItStartMacro(&worldIt, rpWorld, &box);
-    while (worldIt.top > worldIt.stack) {
-        RpWorldSector *sector;
-        RpCollTree *tree;
-
+    RwBBox *searchBox = &box;
+    CollWorldBoxItStartMacro(&worldIt, rpWorld, searchBox);
+    while (!CollWorldBoxItFinished(&worldIt)) {
         CollWorldBoxItNext(&worldIt);
         sector = (RpWorldSector *)*worldIt.top;
         tree = *RWPLUGINOFFSET(RpCollTree *, sector, _rpCollisionWorldSectorDataOffset);
@@ -661,8 +647,8 @@ CollisionResultList *CollisionManager::SweepSphereInWorld(
         bool hasFlags = fn_80452C04(sector) != 0;
         bool sectorHit = false;
 
-        CollTreeBoxItStartMacro(&treeIt, tree, &box, &box);
-        while (treeIt.curr > treeIt.stack) {
+        CollTreeBoxItStartMacro(&treeIt, tree, searchBox, searchBox);
+        while (!RpCollSectorBBoxItFinished(&treeIt)) {
             RwUInt16 start;
             RwUInt16 count;
             RwUInt16 i;
@@ -678,13 +664,19 @@ CollisionResultList *CollisionManager::SweepSphereInWorld(
                 float distance;
                 CollisionHitKind kind;
                 int index;
+                RpCollisionTriangle collTri;
 
                 corners[0] = &vertices[triangle->vertIndex[0]];
                 corners[1] = &vertices[triangle->vertIndex[1]];
                 corners[2] = &vertices[triangle->vertIndex[2]];
                 index = -1;
-                const u32 flags =
-                    hasFlags ? static_cast<u32 *>(fn_80452C4C(sector, 0)->data)[triIndex] : 0;
+                u32 flags;
+                if (hasFlags) {
+                    RpUserDataArray *array = fn_80452C4C(sector, 0);
+                    flags = static_cast<u32 *>(array->data)[triIndex];
+                } else {
+                    flags = 0;
+                }
                 CollisionFilterRecord record = {corners, 0, 0, flags, context};
                 if (filter && !filter(&record)) {
                     continue;
@@ -721,7 +713,6 @@ CollisionResultList *CollisionManager::SweepSphereInWorld(
                     }
                 }
 
-                RpCollisionTriangle collTri;
                 RwV3d a;
                 RwV3d b;
                 RwReal recipLength;
@@ -731,21 +722,10 @@ CollisionResultList *CollisionManager::SweepSphereInWorld(
                 collTri.vertices[0] = corners[0];
                 collTri.vertices[1] = corners[1];
                 collTri.vertices[2] = corners[2];
-                a.x = corners[1]->x - corners[0]->x;
-                a.y = corners[1]->y - corners[0]->y;
-                a.z = corners[1]->z - corners[0]->z;
-                b.x = corners[2]->x - corners[0]->x;
-                b.y = corners[2]->y - corners[0]->y;
-                b.z = corners[2]->z - corners[0]->z;
-                collTri.normal.x = a.y * b.z - a.z * b.y;
-                collTri.normal.y = a.z * b.x - a.x * b.z;
-                collTri.normal.z = a.x * b.y - a.y * b.x;
-                recipLength = _rwInvSqrt(collTri.normal.x * collTri.normal.x +
-                                         collTri.normal.y * collTri.normal.y +
-                                         collTri.normal.z * collTri.normal.z);
-                collTri.normal.x *= recipLength;
-                collTri.normal.y *= recipLength;
-                collTri.normal.z *= recipLength;
+                RwV3dSub(&a, corners[1], corners[0]);
+                RwV3dSub(&b, corners[2], corners[0]);
+                RwV3dCrossProduct(&collTri.normal, &a, &b);
+                RwV3dNormalizeRecip(recipLength, &collTri.normal, &collTri.normal);
 
                 CollisionContact contact;
                 if (radius - 0.001f <= distance && distance <= radius + 0.001f) {
@@ -761,13 +741,14 @@ CollisionResultList *CollisionManager::SweepSphereInWorld(
                     Vector3 end(sphere->center.x + motion->x, sphere->center.y + motion->y,
                                 sphere->center.z + motion->z);
                     /* the direction from the hit to that centre */
-                    CollisionHitInfo info(point, (end - point).Normalized(), kind, index, contact,
-                                          ToVector3(&collTri.normal), distance, distance - radius);
+                    CollisionHitInfo info(point, distance, distance - radius,
+                                          (end - point).Normalized(), kind, index, contact,
+                                          ToVector3(&collTri.normal));
                     detail = new CollisionDetail(range, SquaredLength(motion), info);
                 } else {
-                    CollisionHitInfo info(ToVector3(&contactPoint), ToVector3(&collTri.normal),
-                                          kind, index, contact, Vector3(0.0f, 0.0f, 0.0f), distance,
-                                          distance - radius);
+                    CollisionHitInfo info(ToVector3(&contactPoint), distance, distance - radius,
+                                          ToVector3(&collTri.normal), kind, index, contact,
+                                          Vector3(0.0f, 0.0f, 0.0f));
                     detail = new CollisionDetail(range, SquaredLength(motion), info);
                 }
                 CollisionResult *result = new CollisionResult(range, detail, 0);
@@ -876,8 +857,8 @@ Vector3 CollisionManager::GetPushOutVector(CollisionDetail *detail, const Vector
     const CollisionHitInfo *info = &detail->m_info;
     switch (detail->GetKind()) {
     case COLLISION_HIT_FACE:
-    case COLLISION_HIT_INSIDE:
     case COLLISION_HIT_COINCIDENT:
+    case COLLISION_HIT_INSIDE:
         return detail->GetFaceNormal() * -info->GetSeparation();
     case COLLISION_HIT_EDGE:
     case COLLISION_HIT_CORNER: {

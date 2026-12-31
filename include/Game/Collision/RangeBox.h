@@ -110,8 +110,8 @@ class RangeBox : public RangeBase {
     void SetHalfSize(const Vector3 *halfSize) {
         m_box.m_halfSize = ToRwV3d(*halfSize);
     }
-    /* Clamps value to -limit..limit and stores in side where it lay (Side). */
-    float ClampAxis(float value, float limit, int *side) {
+    /* Clamps value to -limit..limit and stores in side where it lay. */
+    float ClampAxis(float value, float limit, Side *side) {
         if (limit < value) {
             *side = SIDE_POSITIVE;
             return limit;
@@ -123,9 +123,12 @@ class RangeBox : public RangeBase {
         *side = SIDE_INSIDE;
         return value;
     }
-    /* Tells where point, in the box's own space, lies along each axis (Side) and in relation to the
-     * whole box (Region). */
-    void ClassifyPoint(const Vector3 *point, int *x, int *y, int *z, int *region);
+    /* Tells where point, in the box's own space, lies along each axis and in relation to the whole
+     * box (Region). The first form passes the box's half sizes to the second, which the PS2 release
+     * (SLUS-21261) keeps as a function of its own (0x292640) and the GameCube compiler expands. */
+    void ClassifyPoint(const Vector3 *point, Side *x, Side *y, Side *z, int *region);
+    void ClassifyPoint(const Vector3 *point, const Vector3 &halfSize, Side *x, Side *y, Side *z,
+                       int *region);
     /* The tests of a sphere and of a line in the box's own space, for the functions without
      * "Local", which turn the hit back. info may be null (see TestLine). radius comes second in the
      * North American Xbox release (0x37C00). */

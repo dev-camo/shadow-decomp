@@ -44,7 +44,7 @@ float DistanceSquaredToLine(const Vector3 *point, const Line *segment, Vector3 *
     Vector3 direction(segment->end - segment->start);
     Vector3 offset(*point - segment->start);
     float projection = Dot(offset, direction);
-    Vector3 nearest(segment->start + direction * (projection / Dot(direction, direction)));
+    Vector3 nearest(segment->start + direction * (projection / direction.Dot(direction)));
     if (closest) {
         *closest = nearest;
     }
@@ -174,7 +174,7 @@ float DistanceSquaredBetweenSegments(const Line *a, const Line *b, const Vector3
      * returns 0 with NaN closest points. The divisions are otherwise defined: non-parallel unit
      * directions give a non-zero normal, and neither segment has zero length. */
     normal.Normalize();
-    float distance = Dot(b->start - a->start, normal);
+    float distance = (b->start - a->start).Dot(normal);
     Vector3 offset(normal * distance);
     normal = Cross(offset, *directionA);
     float projectionB = Dot(normal, a->start - b->start);
@@ -186,8 +186,7 @@ float DistanceSquaredBetweenSegments(const Line *a, const Line *b, const Vector3
     float t = projectionA / Dot(vectorA, vectorA);
     if (t < 0.0f) {
         if (s < 0.0f) {
-            float distanceB = DistanceSquared(pointB, b->start);
-            if (DistanceSquared(pointA, a->start) < distanceB) {
+            if (DistanceSquared(pointA, a->start) < DistanceSquared(pointB, b->start)) {
                 if (closestA) {
                     *closestA = a->start;
                 }
@@ -199,8 +198,7 @@ float DistanceSquaredBetweenSegments(const Line *a, const Line *b, const Vector3
             return DistanceSquaredToSegment(&b->start, a, closestA);
         }
         if (s > 1.0f) {
-            float distanceB = DistanceSquared(pointB, b->end);
-            if (DistanceSquared(pointA, a->start) < distanceB) {
+            if (DistanceSquared(pointA, a->start) < DistanceSquared(pointB, b->end)) {
                 if (closestA) {
                     *closestA = a->start;
                 }
@@ -218,8 +216,7 @@ float DistanceSquaredBetweenSegments(const Line *a, const Line *b, const Vector3
     }
     if (t > 1.0f) {
         if (s < 0.0f) {
-            float distanceB = DistanceSquared(pointB, b->start);
-            if (DistanceSquared(pointA, a->end) < distanceB) {
+            if (DistanceSquared(pointA, a->end) < DistanceSquared(pointB, b->start)) {
                 if (closestA) {
                     *closestA = a->end;
                 }
@@ -231,8 +228,7 @@ float DistanceSquaredBetweenSegments(const Line *a, const Line *b, const Vector3
             return DistanceSquaredToSegment(&b->start, a, closestA);
         }
         if (s > 1.0f) {
-            float distanceB = DistanceSquared(pointB, b->end);
-            if (DistanceSquared(pointA, a->end) < distanceB) {
+            if (DistanceSquared(pointA, a->end) < DistanceSquared(pointB, b->end)) {
                 if (closestA) {
                     *closestA = a->end;
                 }
@@ -279,7 +275,7 @@ bool IntersectSegmentPlane(const Line *segment, const Plane *plane, Vector3 *hit
         if (hit) {
             float total = startDistance + std::fabs(plane->SignedDistance(segment->end));
             if (std::fabs(total) > 0.0001f) {
-                *hit = segment->start + (segment->end - segment->start) * (startDistance / total);
+                *hit = segment->start + (startDistance / total) * (segment->end - segment->start);
             } else {
                 *hit = segment->start;
             }
@@ -331,8 +327,8 @@ void GetAngleXZ(const Vector3 *direction, float *pitch, float *roll) {
  * code here a second time (a call of the static solver gives different code). */
 bool SolveQuadratic(float a, float b, float c, float *root0, float *root1) {
     if (std::fabs(a) > 0.0f) {
-        c /= a;
         b /= a;
+        c /= a;
         if (std::fabs(c) > 0.0f) {
             b *= 0.5f;
             float discriminant = b * b - c;

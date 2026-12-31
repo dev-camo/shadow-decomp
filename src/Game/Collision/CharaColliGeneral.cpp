@@ -118,14 +118,16 @@ void CharaColliGeneral::UpdateTransform() {
 }
 
 void CharaColliGeneral::UpdateRangeTransforms() {
-    if (m_transformChanged) {
-        std::list<RangeBase *>::iterator it;
-        for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
-            (*it)->SetTransform(&m_position, &m_rotation, m_rotateOrder);
-        }
-        m_rangesChanged = true;
-        m_transformChanged = false;
+    if (!m_transformChanged) {
+        return;
     }
+
+    std::list<RangeBase *>::iterator it;
+    for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
+        (*it)->SetTransform(&m_position, &m_rotation, m_rotateOrder);
+    }
+    m_rangesChanged = true;
+    m_transformChanged = false;
 }
 
 RangeBase *CharaColliGeneral::TestLine(const Line *segment, CollisionHitInfo *info,
@@ -376,19 +378,16 @@ bool CharaColliGeneral::DetectIntersection(CharaColliBase *other, RangeBase **ra
             bool wantHit;
             bool wantOtherHit;
 
-            int type = mine->m_type;
-            int otherType = theirs->m_type;
-
-            if (type >= otherType) {
+            if (mine->GetType() >= theirs->GetType()) {
                 first = mine;
                 second = theirs;
-                wantHit = m_wantsHitInfo && type == RANGE_SPHERE;
-                wantOtherHit = other->m_wantsHitInfo && otherType == RANGE_SPHERE;
+                wantHit = m_wantsHitInfo && mine->GetType() == RANGE_SPHERE;
+                wantOtherHit = other->m_wantsHitInfo && theirs->GetType() == RANGE_SPHERE;
             } else {
                 first = theirs;
                 second = mine;
-                wantHit = other->m_wantsHitInfo && otherType == RANGE_SPHERE;
-                wantOtherHit = m_wantsHitInfo && type == RANGE_SPHERE;
+                wantHit = other->m_wantsHitInfo && theirs->GetType() == RANGE_SPHERE;
+                wantOtherHit = m_wantsHitInfo && mine->GetType() == RANGE_SPHERE;
             }
 
             if (wantHit || wantOtherHit) {
@@ -407,14 +406,14 @@ bool CharaColliGeneral::DetectIntersection(CharaColliBase *other, RangeBase **ra
                     *range = mine;
                     *otherRange = theirs;
                     if (wantHit) {
-                        if (mine->m_type >= theirs->m_type) {
+                        if (mine->GetType() >= theirs->GetType()) {
                             *detail = new CollisionDetail(theirs, info);
                         } else {
                             *otherDetail = new CollisionDetail(mine, info);
                         }
                     }
                     if (wantOtherHit) {
-                        if (mine->m_type >= theirs->m_type) {
+                        if (mine->GetType() >= theirs->GetType()) {
                             *otherDetail = new CollisionDetail(mine, otherInfo);
                         } else {
                             *detail = new CollisionDetail(theirs, otherInfo);

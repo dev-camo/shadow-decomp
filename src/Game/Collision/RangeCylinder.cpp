@@ -101,7 +101,7 @@ bool RangeCylinder::TestLineCapsAndSide(const Line *segment, CollisionHitInfo *i
     Vector3 offset(segment->start - m_axis.start);
     Vector3 axis(m_axis.end - m_axis.start);
     float along = Dot(axis, offset);
-    float radius = m_cylinder.GetRadius();
+    float radius = GetRadius();
     if (along < 0.0f) {
         Plane cap(m_axis.start, -m_direction);
         Vector3 hit;
@@ -109,7 +109,7 @@ bool RangeCylinder::TestLineCapsAndSide(const Line *segment, CollisionHitInfo *i
             if (DistanceSquared(m_axis.start, hit) < radius * radius) {
                 if (info) {
                     info->SetPoint(hit);
-                    info->m_distance = Distance(segment->start, hit);
+                    info->SetDistance(Distance(segment->start, hit));
                     info->SetSeparation(info->GetDistance());
                     info->SetNormal(-m_direction);
                     info->m_kind = COLLISION_HIT_FACE;
@@ -127,7 +127,7 @@ bool RangeCylinder::TestLineCapsAndSide(const Line *segment, CollisionHitInfo *i
             if (DistanceSquared(m_axis.end, hit) < radius * radius) {
                 if (info) {
                     info->SetPoint(hit);
-                    info->m_distance = Distance(segment->start, hit);
+                    info->SetDistance(Distance(segment->start, hit));
                     info->SetSeparation(info->GetDistance());
                     info->SetNormal(m_direction);
                     info->m_kind = COLLISION_HIT_FACE;
@@ -149,7 +149,7 @@ bool RangeCylinder::TestSphere(const Sphere &sphere, CollisionHitInfo *info) {
     Vector3 offset(sphere.center - m_axis.start);
     Vector3 axis(m_axis.end - m_axis.start);
     float along = Dot(axis, offset);
-    float radius = m_cylinder.GetRadius();
+    float radius = GetRadius();
     if (along < 0.0f) {
         /* Beyond the start: test the start cap's plane, then its rim. */
         Plane cap(m_axis.start, -m_direction);
@@ -160,7 +160,7 @@ bool RangeCylinder::TestSphere(const Sphere &sphere, CollisionHitInfo *info) {
             if (fromAxis < radius) {
                 if (info) {
                     info->SetPoint(closest);
-                    info->m_distance = distance;
+                    info->SetDistance(distance);
                     info->SetSeparation(distance - sphere.radius);
                     info->m_kind = COLLISION_HIT_FACE;
                     info->SetNormal(-m_direction);
@@ -173,7 +173,7 @@ bool RangeCylinder::TestSphere(const Sphere &sphere, CollisionHitInfo *info) {
                 if (rimSquared < sphere.radius * sphere.radius) {
                     if (info) {
                         info->SetPoint(rim);
-                        info->m_distance = std::sqrt(rimSquared);
+                        info->SetDistance(std::sqrt(rimSquared));
                         info->SetSeparation(info->GetDistance() - sphere.radius);
                         info->m_kind = COLLISION_HIT_EDGE;
                         info->SetNormal((sphere.center - rim).Normalized());
@@ -201,7 +201,7 @@ bool RangeCylinder::TestSphere(const Sphere &sphere, CollisionHitInfo *info) {
             if (fromAxis < radius) {
                 if (info) {
                     info->SetPoint(closest);
-                    info->m_distance = distance;
+                    info->SetDistance(distance);
                     info->SetSeparation(distance - sphere.radius);
                     info->m_kind = COLLISION_HIT_FACE;
                     info->SetNormal(m_direction);
@@ -214,7 +214,7 @@ bool RangeCylinder::TestSphere(const Sphere &sphere, CollisionHitInfo *info) {
                 if (rimSquared < sphere.radius * sphere.radius) {
                     if (info) {
                         info->SetPoint(rim);
-                        info->m_distance = std::sqrt(rimSquared);
+                        info->SetDistance(std::sqrt(rimSquared));
                         info->SetSeparation(info->GetDistance() - sphere.radius);
                         info->m_kind = COLLISION_HIT_EDGE;
                         info->SetNormal((sphere.center - rim).Normalized());
@@ -233,14 +233,14 @@ bool RangeCylinder::TestSphere(const Sphere &sphere, CollisionHitInfo *info) {
         return false;
     }
     /* Alongside the axis: test against the side. */
-    Vector3 foot(m_axis.start + axis * (along / Dot(axis, axis)));
+    Vector3 foot(m_axis.start + axis * (along / axis.Dot(axis)));
     float footSquared = DistanceSquared(sphere.center, foot);
     float outer = radius + sphere.radius;
     if (footSquared < radius * radius) {
         /* The centre is inside the cylinder. */
         if (info) {
             info->SetPoint(sphere.center);
-            info->m_distance = 0.0f;
+            info->SetDistance(0.0f);
             info->SetSeparation(-sphere.radius - (radius - std::sqrt(footSquared)));
             if (0.0f == footSquared) {
                 info->m_kind = COLLISION_HIT_COINCIDENT;
@@ -257,7 +257,7 @@ bool RangeCylinder::TestSphere(const Sphere &sphere, CollisionHitInfo *info) {
             Vector3 normal((sphere.center - foot).Normalized());
             info->SetPoint(foot + normal * radius);
             info->SetNormal(normal);
-            info->m_distance = std::sqrt(footSquared) - radius;
+            info->SetDistance(std::sqrt(footSquared) - radius);
             info->SetSeparation(std::sqrt(footSquared) - radius - sphere.radius);
             info->m_kind = COLLISION_HIT_FACE;
         }
@@ -270,12 +270,12 @@ bool RangeCylinder::TestLineSide(const Line *segment, CollisionHitInfo *info) {
     Vector3 worldDelta(segment->end - segment->start);
     Vector3 start(m_inverseWorld * segment->start);
     Vector3 delta(m_inverseWorld.TransformDirection(worldDelta));
-    float radius = m_cylinder.GetRadius();
+    float radius = GetRadius();
     if (start.x * start.x + start.y * start.y <= 1.0001f * (radius * radius)) {
-        if (std::fabs(start.z) <= m_cylinder.GetHalfLength()) {
+        if (std::fabs(start.z) <= GetHalfLength()) {
             if (info) {
                 info->SetPoint(segment->start);
-                info->m_distance = 0.0f;
+                info->SetDistance(0.0f);
                 info->SetSeparation(0.0f);
                 Vector2 radial(start.x, start.y);
                 radial.Normalize();
@@ -308,10 +308,10 @@ bool RangeCylinder::TestLineSide(const Line *segment, CollisionHitInfo *info) {
                 return false;
             }
             Vector3 point(start + delta * t);
-            if (std::fabs(point.z) <= m_cylinder.GetHalfLength()) {
+            if (std::fabs(point.z) <= GetHalfLength()) {
                 if (info) {
-                    info->SetPoint(m_world * point);
-                    info->m_distance = t * delta.Length();
+                    info->SetPoint(m_world.TransformPoint(point));
+                    info->SetDistance(t * delta.Length());
                     info->SetSeparation(info->GetDistance());
                     Vector2 radial(point.x, point.y);
                     radial.Normalize();
@@ -340,10 +340,9 @@ static float DistanceSquaredOriginToSegment(const Vector2 *point, const Vector2 
     if (along > 0.0f) {
         float lengthSquared = direction->Dot(*direction);
         if (along >= lengthSquared) {
-            const Vector2 &end = *point + *direction;
-            return end.LengthSquared();
+            return (*point + *direction).LengthSquared();
         }
-        Vector2 nearest(*point + *direction * (along / lengthSquared));
+        Vector2 nearest = *point + *direction * (along / lengthSquared);
         return nearest.LengthSquared();
     }
     return point->LengthSquared();
@@ -374,7 +373,7 @@ bool RangeCylinder::SweepSphereRim(float capZ, const Sphere *sphere, Vector3 *mo
      * Substituting the line for y gives d^2 = slope^2 * z^2 + b * z + q, so the
      * left side is (a * z^2 + b * z + c)^2. */
     float a = slope * slope + 1.0f;
-    float radiusSquared = m_cylinder.GetRadius() * m_cylinder.GetRadius();
+    float radiusSquared = GetRadius() * GetRadius();
     float q = offset * offset + position.x * position.x;
     float c = radiusSquared + q - sphere->radius * sphere->radius;
     float fourRadiusSquared = 4.0f * radiusSquared;
@@ -408,11 +407,11 @@ bool RangeCylinder::SweepSphereRim(float capZ, const Sphere *sphere, Vector3 *mo
             if (info) {
                 Vector3 point(*delta * t + *start);
                 Vector3 rim(point.x, point.y, 0.0f);
-                rim = rim.Normalized() * m_cylinder.GetRadius();
+                rim = rim.Normalized() * GetRadius();
                 rim.z = capZ;
-                info->SetPoint(m_world * rim);
+                info->SetPoint(m_world.TransformPoint(rim));
                 info->SetNormal(m_world.TransformDirection((point - rim).Normalized()));
-                info->m_distance = sphere->radius;
+                info->SetDistance(sphere->radius);
                 info->SetSeparation(0.0f);
                 info->m_contact = COLLISION_CONTACT_TOUCHING;
                 info->m_kind = COLLISION_HIT_FACE;
@@ -427,8 +426,8 @@ bool RangeCylinder::SweepSphereRim(float capZ, const Sphere *sphere, Vector3 *mo
 bool RangeCylinder::SweepSphereEndCap(const Sphere *sphere, Vector3 *motion, const Vector3 *start,
                                       const Vector3 *end, const Vector3 *delta,
                                       CollisionHitInfo *info) {
-    float gap = m_cylinder.GetHalfLength() - (start->z - sphere->radius - 0.001f);
-    if (gap < 0.0f && end->z - sphere->radius - 0.001f < m_cylinder.GetHalfLength()) {
+    float gap = GetHalfLength() - (start->z - sphere->radius - 0.001f);
+    if (gap < 0.0f && end->z - sphere->radius - 0.001f < GetHalfLength()) {
         float t;
         if (0.0f != delta->z) {
             t = gap / delta->z;
@@ -436,7 +435,7 @@ bool RangeCylinder::SweepSphereEndCap(const Sphere *sphere, Vector3 *motion, con
             t = 0.0f;
         }
         Vector3 point(*start + *delta * t);
-        float reachSquared = 0.001f + m_cylinder.GetRadius();
+        float reachSquared = 0.001f + GetRadius();
         reachSquared *= reachSquared;
         if (point.x * point.x + point.y * point.y > reachSquared) {
             return false;
@@ -445,8 +444,8 @@ bool RangeCylinder::SweepSphereEndCap(const Sphere *sphere, Vector3 *motion, con
         if (info) {
             info->SetNormal(m_direction);
             point.z -= sphere->radius;
-            info->SetPoint(m_world * point);
-            info->m_distance = sphere->radius;
+            info->SetPoint(m_world.TransformPoint(point));
+            info->SetDistance(sphere->radius);
             info->SetSeparation(0.0f);
             info->m_contact = COLLISION_CONTACT_TOUCHING;
             info->m_kind = COLLISION_HIT_FACE;
@@ -459,8 +458,8 @@ bool RangeCylinder::SweepSphereEndCap(const Sphere *sphere, Vector3 *motion, con
 bool RangeCylinder::SweepSphereStartCap(const Sphere *sphere, Vector3 *motion, const Vector3 *start,
                                         const Vector3 *end, const Vector3 *delta,
                                         CollisionHitInfo *info) {
-    float gap = -m_cylinder.GetHalfLength() - (0.001f + (start->z + sphere->radius));
-    if (gap > 0.0f && -m_cylinder.GetHalfLength() < 0.001f + (end->z + sphere->radius)) {
+    float gap = -GetHalfLength() - (0.001f + (start->z + sphere->radius));
+    if (gap > 0.0f && -GetHalfLength() < 0.001f + (end->z + sphere->radius)) {
         float t;
         if (0.0f != delta->z) {
             t = gap / delta->z;
@@ -468,7 +467,7 @@ bool RangeCylinder::SweepSphereStartCap(const Sphere *sphere, Vector3 *motion, c
             t = 0.0f;
         }
         Vector3 point(*start + *delta * t);
-        float reachSquared = 0.001f + m_cylinder.GetRadius();
+        float reachSquared = 0.001f + GetRadius();
         reachSquared *= reachSquared;
         if (point.x * point.x + point.y * point.y > reachSquared) {
             return false;
@@ -477,8 +476,8 @@ bool RangeCylinder::SweepSphereStartCap(const Sphere *sphere, Vector3 *motion, c
         if (info) {
             info->SetNormal(-m_direction);
             point.z += sphere->radius;
-            info->SetPoint(m_world * point);
-            info->m_distance = sphere->radius;
+            info->SetPoint(m_world.TransformPoint(point));
+            info->SetDistance(sphere->radius);
             info->SetSeparation(0.0f);
             info->m_contact = COLLISION_CONTACT_TOUCHING;
             info->m_kind = COLLISION_HIT_FACE;
@@ -497,14 +496,14 @@ bool RangeCylinder::SweepSphere(const Sphere *sphere, Vector3 *motion, Collision
     Vector3 start(m_inverseWorld * sphere->center);
     Vector3 delta(m_inverseWorld.TransformDirection(*motion));
     Vector3 end(start + delta);
-    if ((0.001f + (start.z + sphere->radius) < -m_cylinder.GetHalfLength() &&
-         0.001f + (end.z + sphere->radius) < -m_cylinder.GetHalfLength()) ||
-        (m_cylinder.GetHalfLength() < start.z - sphere->radius - 0.001f &&
-         m_cylinder.GetHalfLength() < end.z - sphere->radius - 0.001f)) {
+    if ((0.001f + (start.z + sphere->radius) < -GetHalfLength() &&
+         0.001f + (end.z + sphere->radius) < -GetHalfLength()) ||
+        (GetHalfLength() < start.z - sphere->radius - 0.001f &&
+         GetHalfLength() < end.z - sphere->radius - 0.001f)) {
         return false;
     }
     Vector2 startAcross(start.x, start.y);
-    float sideReach = 0.001f + (sphere->radius + m_cylinder.GetRadius());
+    float sideReach = 0.001f + (sphere->radius + GetRadius());
     Vector2 deltaAcross(delta.x, delta.y);
     if (DistanceSquaredOriginToSegment(&startAcross, &deltaAcross) > sideReach * sideReach) {
         return false;
@@ -515,7 +514,7 @@ bool RangeCylinder::SweepSphere(const Sphere *sphere, Vector3 *motion, Collision
         motion->Clear();
         return true;
     }
-    float radiusSquared = m_cylinder.GetRadius() * m_cylinder.GetRadius();
+    float radiusSquared = GetRadius() * GetRadius();
     Vector2 startInside(start.x, start.y);
     if (startInside.LengthSquared() <= radiusSquared) {
         Vector2 endInside(end.x, end.y);
@@ -530,14 +529,13 @@ bool RangeCylinder::SweepSphere(const Sphere *sphere, Vector3 *motion, Collision
     if (std::fabs(delta.x) < 0.0001f && std::fabs(delta.y) < 0.0001f) {
         /* Moving along the axis: only a rim can be hit. */
         if (start.z > 0.0f && delta.z < 0.0f) {
-            return SweepSphereRim(m_cylinder.GetHalfLength(), sphere, motion, &start, &delta, info);
+            return SweepSphereRim(GetHalfLength(), sphere, motion, &start, &delta, info);
         }
         if (start.z < 0.0f && delta.z > 0.0f) {
-            return SweepSphereRim(-m_cylinder.GetHalfLength(), sphere, motion, &start, &delta,
-                                  info);
+            return SweepSphereRim(-GetHalfLength(), sphere, motion, &start, &delta, info);
         }
     } else {
-        float outerSquared = 0.001f + (sphere->radius + m_cylinder.GetRadius());
+        float outerSquared = 0.001f + (sphere->radius + GetRadius());
         outerSquared *= outerSquared;
         Vector2 startOutside(start.x, start.y);
         if (startOutside.LengthSquared() >= outerSquared) {
@@ -560,14 +558,14 @@ bool RangeCylinder::SweepSphere(const Sphere *sphere, Vector3 *motion, Collision
                         return false;
                     }
                     Vector3 point(start + delta * t);
-                    if (std::fabs(point.z) <= m_cylinder.GetHalfLength()) {
+                    if (std::fabs(point.z) <= GetHalfLength()) {
                         *motion *= t;
                         if (info) {
                             Vector3 normal(Vector3(point.x, point.y, 0.0f).Normalized());
-                            Vector3 contact(normal * m_cylinder.GetRadius());
+                            Vector3 contact(normal * GetRadius());
                             contact.z = point.z;
-                            info->SetPoint(m_world * contact);
-                            info->m_distance = sphere->radius;
+                            info->SetPoint(m_world.TransformPoint(contact));
+                            info->SetDistance(sphere->radius);
                             info->SetSeparation(0.0f);
                             info->SetNormal(m_world.TransformDirection(normal));
                             info->m_contact = COLLISION_CONTACT_TOUCHING;
@@ -589,21 +587,21 @@ bool RangeCylinder::SweepSphere(const Sphere *sphere, Vector3 *motion, Collision
 bool RangeCylinder::SweepSphereCaps(const Sphere *sphere, Vector3 *motion, const Vector3 *start,
                                     const Vector3 *end, const Vector3 *delta,
                                     CollisionHitInfo *info) {
-    if (m_cylinder.GetHalfLength() < 0.001f + (start->z + sphere->radius) &&
-        end->z - sphere->radius - 0.001f < m_cylinder.GetHalfLength()) {
-        if (m_cylinder.GetHalfLength() < start->z - sphere->radius - 0.001f && delta->z < 0.0f &&
+    if (GetHalfLength() < 0.001f + (start->z + sphere->radius) &&
+        end->z - sphere->radius - 0.001f < GetHalfLength()) {
+        if (GetHalfLength() < start->z - sphere->radius - 0.001f && delta->z < 0.0f &&
             SweepSphereEndCap(sphere, motion, start, end, delta, info)) {
             return true;
         }
-        return SweepSphereRim(m_cylinder.GetHalfLength(), sphere, motion, start, delta, info);
+        return SweepSphereRim(GetHalfLength(), sphere, motion, start, delta, info);
     }
-    if (-m_cylinder.GetHalfLength() > start->z - sphere->radius - 0.001f &&
-        -m_cylinder.GetHalfLength() < 0.001f + (end->z + sphere->radius)) {
-        if (-m_cylinder.GetHalfLength() > 0.001f + (start->z + sphere->radius) && delta->z > 0.0f &&
+    if (-GetHalfLength() > start->z - sphere->radius - 0.001f &&
+        -GetHalfLength() < 0.001f + (end->z + sphere->radius)) {
+        if (-GetHalfLength() > 0.001f + (start->z + sphere->radius) && delta->z > 0.0f &&
             SweepSphereStartCap(sphere, motion, start, end, delta, info)) {
             return true;
         }
-        return SweepSphereRim(-m_cylinder.GetHalfLength(), sphere, motion, start, delta, info);
+        return SweepSphereRim(-GetHalfLength(), sphere, motion, start, delta, info);
     }
     return false;
 }
@@ -640,8 +638,8 @@ void RangeCylinder::UpdateAxis() {
 }
 
 void RangeCylinder::UpdateBoundingRadius() {
-    float halfLength = m_cylinder.GetHalfLength();
-    float radius = m_cylinder.GetRadius();
+    float halfLength = GetHalfLength();
+    float radius = GetRadius();
     m_boundingRadius = std::sqrt(halfLength * halfLength + radius * radius);
 }
 
@@ -657,15 +655,15 @@ void RangeCylinder::Scale(const Vector3 *scale) {
     } else {
         UpdateAxis();
     }
-    SetSize(scale->x * m_cylinder.GetRadius(), 0.0f, scale->z * m_cylinder.GetHalfLength());
+    SetSize(scale->x * GetRadius(), 0.0f, scale->z * GetHalfLength());
 }
 
 void RangeCylinder::GetSize(float *x, float *y, float *z) {
     if (x) {
-        *x = m_cylinder.GetRadius();
+        *x = GetRadius();
     }
     if (z) {
-        *z = m_cylinder.GetHalfLength();
+        *z = GetHalfLength();
     }
 }
 
@@ -681,7 +679,7 @@ bool TestRangeSphere(const RangeBase *range, const RangeBase *other) {
     const RangeCylinder *cylinder = static_cast<const RangeCylinder *>(range);
     const RangeSphere *sphere = static_cast<const RangeSphere *>(other);
     if (cylinder->TestBoundingSpheres(sphere)) {
-        Sphere bounds(&sphere->m_position, sphere->GetRadius());
+        Sphere bounds(sphere->GetPosition(), sphere->GetRadius());
         /* Matching workaround: the table gets the mutable this of DetectIntersectionByMyMethods,
          * and this virtual test only reads the cylinder, but making TestSphere const changes two
          * instructions in RangeCapsule::TestSphere and four in RangeBox::TestLocalSphere. Revisit
@@ -708,18 +706,17 @@ bool RangeCylinder::TestRangeBox(const RangeBase *range, const RangeBase *other)
             angle = 0.0f;
         }
         Matrix34 rotation = Matrix34::RotationZ(-angle) * cylinder->m_inverseWorld;
-        offset = rotation.TransformDirection(box->m_position - cylinder->m_position);
+        offset = rotation.TransformDirection(*box->GetPosition() - cylinder->m_position);
         /* The box's axes in the turned space, then the separating axis test. */
         rotation *= *box->GetWorldMatrix();
         Vector3 axisX(rotation.values[0][0], rotation.values[1][0], rotation.values[2][0]);
         Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
         Vector3 axisZ(rotation.values[0][2], rotation.values[1][2], rotation.values[2][2]);
         Vector3 halfSize(box->GetHalfSize());
-        float h = cylinder->m_cylinder.GetHalfLength();
-        float r = cylinder->m_cylinder.GetRadius();
+        float h = cylinder->GetHalfLength();
+        float r = cylinder->GetRadius();
         float sine;
         float cosine;
-        float distance;
 
         if (std::fabs(offset.x) >
             0.001f + (r + halfSize.x * std::fabs(axisX.x) + halfSize.y * std::fabs(axisY.x) +
@@ -734,24 +731,21 @@ bool RangeCylinder::TestRangeBox(const RangeBase *range, const RangeBase *other)
         }
 
         GetDirectionSineCosine(&sine, &cosine, axisX.y, axisX.x);
-        distance = Dot(offset, axisX);
-        if (std::fabs(distance) >
+        if (std::fabs(Dot(offset, axisX)) >
             0.001f + (halfSize.x + r * (std::fabs(cosine * axisX.x) + std::fabs(sine * axisX.y)) +
                       h * std::fabs(axisX.z))) {
             return false;
         }
 
         GetDirectionSineCosine(&sine, &cosine, axisY.y, axisY.x);
-        distance = Dot(offset, axisY);
-        if (std::fabs(distance) >
+        if (std::fabs(Dot(offset, axisY)) >
             0.001f + (halfSize.y + r * (std::fabs(cosine * axisY.x) + std::fabs(sine * axisY.y)) +
                       h * std::fabs(axisY.z))) {
             return false;
         }
 
         GetDirectionSineCosine(&sine, &cosine, axisZ.y, axisZ.x);
-        distance = Dot(offset, axisZ);
-        if (std::fabs(distance) >
+        if (std::fabs(Dot(offset, axisZ)) >
             0.001f + (halfSize.z + r * (std::fabs(cosine * axisZ.x) + std::fabs(sine * axisZ.y)) +
                       h * std::fabs(axisZ.z))) {
             return false;
@@ -790,9 +784,12 @@ bool RangeCylinder::TestRangeBox(const RangeBase *range, const RangeBase *other)
         }
 
         GetDirectionSineCosine(&sine, &cosine, axisZ.x, -axisZ.y);
-        return !(std::fabs(-offset.x * axisZ.y + offset.y * axisZ.x) >
-                 0.001f + (r * (std::fabs(cosine * axisZ.y) + std::fabs(sine * axisZ.x)) +
-                           halfSize.x * std::fabs(axisY.z) + halfSize.y * std::fabs(axisX.z)));
+        if (std::fabs(-offset.x * axisZ.y + offset.y * axisZ.x) >
+            0.001f + (r * (std::fabs(cosine * axisZ.y) + std::fabs(sine * axisZ.x)) +
+                      halfSize.x * std::fabs(axisY.z) + halfSize.y * std::fabs(axisX.z))) {
+            return false;
+        }
+        return true;
     }
     return false;
 }
@@ -800,9 +797,6 @@ bool RangeCylinder::TestRangeBox(const RangeBase *range, const RangeBase *other)
 namespace {
 
 bool TestRangeCapsule(const RangeBase *range, const RangeBase *other) {
-    /* Declaring capsuleEnd at its first use swaps r30 and r31 in 15 instructions. */
-    const Vector3 *capsuleEnd;
-
     const RangeCylinder *cylinder = static_cast<const RangeCylinder *>(range);
     const RangeCapsule *capsule = static_cast<const RangeCapsule *>(other);
     if (cylinder->TestBoundingSpheres(capsule)) {
@@ -825,17 +819,17 @@ bool TestRangeCapsule(const RangeBase *range, const RangeBase *other) {
             otherAngle = 0.0f;
         }
         Matrix34 rotation = Matrix34::RotationZ(-angle) * cylinder->m_inverseWorld;
-        offset = rotation.TransformDirection(capsule->m_position - cylinder->m_position);
+        offset = rotation.TransformDirection(*capsule->GetPosition() - cylinder->m_position);
         /* The capsule's axes in the turned space, then the separating axis test of the
          * cylinder against the capsule's cylinder part (its segment widened by its radius). */
         rotation *= *capsule->GetWorldMatrix() * Matrix34::RotationZ(otherAngle);
         Vector3 axisX(rotation.values[0][0], rotation.values[1][0], rotation.values[2][0]);
         Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
         Vector3 axisZ(rotation.values[0][2], rotation.values[1][2], rotation.values[2][2]);
-        float h = cylinder->m_cylinder.GetHalfLength();
-        float r = cylinder->m_cylinder.GetRadius();
-        float otherH = capsule->m_capsule.GetHalfLength();
-        float otherR = capsule->m_capsule.GetRadius();
+        float h = cylinder->GetHalfLength();
+        float r = cylinder->GetRadius();
+        float otherH = capsule->GetHalfLength();
+        float otherR = capsule->GetRadius();
         float sine;
         float cosine;
         float length;
@@ -849,16 +843,14 @@ bool TestRangeCapsule(const RangeBase *range, const RangeBase *other) {
         }
 
         GetDirectionSineCosine(&sine, &cosine, axisX.y, axisX.x);
-        float distance = Dot(offset, axisX);
-        if (std::fabs(distance) >
+        if (std::fabs(Dot(offset, axisX)) >
             0.001f + (otherR + r * (std::fabs(cosine * axisX.x) + std::fabs(sine * axisX.y)) +
                       h * std::fabs(axisX.z))) {
             return false;
         }
 
         GetDirectionSineCosine(&sine, &cosine, axisZ.y, axisZ.x);
-        distance = Dot(offset, axisZ);
-        if (std::fabs(distance) >
+        if (std::fabs(Dot(offset, axisZ)) >
             0.001f +
                 (otherH + otherR + r * (std::fabs(cosine * axisZ.x) + std::fabs(sine * axisZ.y)) +
                  h * std::fabs(axisZ.z))) {
@@ -897,49 +889,40 @@ bool TestRangeCapsule(const RangeBase *range, const RangeBase *other) {
         /* The capsule's end spheres against the cylinder's nearer cap: the point of the cap's
          * rim nearest each end, and the end's offset from that point measured along the cap's
          * axis, the rim direction and the centre offset. */
-        offset = capsule->m_axis.start - cylinder->m_position;
-        float along = Dot(offset, cylinder->m_direction);
-        /* As with the radius below, the first end uses the getters and the second uses
-         * the saved dimensions. The negative arm copies the half length before negation. */
-        Vector3 capCenter =
-            cylinder->m_direction * (along > 0.0f ? cylinder->m_cylinder.GetHalfLength()
-                                                  : -cylinder->m_cylinder.GetHalfLength());
+        offset = capsule->GetAxis().start - cylinder->m_position;
+        Vector3 capCenter = cylinder->m_direction * (Dot(offset, cylinder->m_direction) > 0.0f
+                                                         ? cylinder->GetHalfLength()
+                                                         : -cylinder->GetHalfLength());
         Vector3 rim = Cross(capCenter, offset);
         /* The original tests whether the end lies on the cylinder's axis here but does nothing
          * with the result. */
         if (std::fabs(rim.x) < 0.001f && std::fabs(rim.y) < 0.001f && std::fabs(rim.z) < 0.001f) {
         }
-        rim = Cross(rim, capCenter).Normalized() * cylinder->m_cylinder.GetRadius();
+        rim = Cross(rim, capCenter).Normalized() * cylinder->GetRadius();
         Vector3 rimPoint = cylinder->m_position + capCenter + rim;
-        Vector3 toEnd = capsule->m_axis.start - rimPoint;
+        Vector3 toEnd = capsule->GetAxis().start - rimPoint;
         if (Dot(toEnd, capsule->m_direction) > -0.001f) {
             toEnd.Normalize();
-            float alongAxis = Dot(toEnd, capCenter);
-            float alongRim = Dot(toEnd, rim);
-            float alongOffset = Dot(toEnd, offset);
-            if (std::fabs(alongOffset) >
-                0.001f + (otherR + (std::fabs(alongRim) + std::fabs(alongAxis)))) {
+            if (std::fabs(Dot(toEnd, offset)) >
+                0.001f +
+                    (otherR + (std::fabs(Dot(toEnd, rim)) + std::fabs(Dot(toEnd, capCenter))))) {
                 return false;
             }
         }
 
-        capsuleEnd = &capsule->m_axis.end;
-        offset = *capsuleEnd - cylinder->m_position;
-        along = Dot(offset, cylinder->m_direction);
-        capCenter = cylinder->m_direction * (along > 0.0f ? h : -h);
+        offset = capsule->GetAxis().end - cylinder->m_position;
+        capCenter = cylinder->m_direction * (Dot(offset, cylinder->m_direction) > 0.0f ? h : -h);
         rim = Cross(capCenter, offset);
         if (std::fabs(rim.x) < 0.001f && std::fabs(rim.y) < 0.001f && std::fabs(rim.z) < 0.001f) {
         }
         rim = Cross(rim, capCenter).Normalized() * r;
         rimPoint = cylinder->m_position + capCenter + rim;
-        toEnd = *capsuleEnd - rimPoint;
+        toEnd = capsule->GetAxis().end - rimPoint;
         if (Dot(toEnd, capsule->m_direction) < 0.001f) {
             toEnd.Normalize();
-            float alongAxis = Dot(toEnd, capCenter);
-            float alongRim = Dot(toEnd, rim);
-            float alongOffset = Dot(toEnd, offset);
-            if (std::fabs(alongOffset) >
-                0.001f + (otherR + (std::fabs(alongRim) + std::fabs(alongAxis)))) {
+            if (std::fabs(Dot(toEnd, offset)) >
+                0.001f +
+                    (otherR + (std::fabs(Dot(toEnd, rim)) + std::fabs(Dot(toEnd, capCenter))))) {
                 return false;
             }
         }
@@ -960,9 +943,9 @@ void GetDirectionSineCosine(float *sine, float *cosine, float y, float x) {
     if (x == 0.0f) {
         *cosine = 0.0f;
         *sine = (y == 0.0f) ? 0.0f : 1.0f;
-        return;
+    } else {
+        GetSineCosine(sine, cosine, std::atan2(y, x));
     }
-    GetSineCosine(sine, cosine, std::atan2(y, x));
 }
 
 namespace SonicteamUSA {
@@ -994,7 +977,7 @@ bool TestRangeCylinder(const RangeBase *range, const RangeBase *other) {
             otherAngle = 0.0f;
         }
         Matrix34 rotation = Matrix34::RotationZ(-angle) * cylinder->m_inverseWorld;
-        offset = rotation.TransformDirection(otherCylinder->m_position - cylinder->m_position);
+        offset = rotation.TransformDirection(*otherCylinder->GetPosition() - cylinder->m_position);
         /* The other cylinder's axes in the turned space, then the separating axis test. A disc of
          * radius r reaches r * (|cosine * a| + |sine * b|) along an axis, with the sine and cosine
          * of the angle of the axis's components in the disc's plane (GetDirectionSineCosine). */
@@ -1002,10 +985,10 @@ bool TestRangeCylinder(const RangeBase *range, const RangeBase *other) {
         Vector3 axisX(rotation.values[0][0], rotation.values[1][0], rotation.values[2][0]);
         Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
         Vector3 axisZ(rotation.values[0][2], rotation.values[1][2], rotation.values[2][2]);
-        float h = cylinder->m_cylinder.GetHalfLength();
-        float r = cylinder->m_cylinder.GetRadius();
-        float otherH = otherCylinder->m_cylinder.GetHalfLength();
-        float otherR = otherCylinder->m_cylinder.GetRadius();
+        float h = cylinder->GetHalfLength();
+        float r = cylinder->GetRadius();
+        float otherH = otherCylinder->GetHalfLength();
+        float otherR = otherCylinder->GetRadius();
         float sine0;
         float cosine0;
         float sine1;
@@ -1026,16 +1009,14 @@ bool TestRangeCylinder(const RangeBase *range, const RangeBase *other) {
         }
 
         GetDirectionSineCosine(&sine1, &cosine1, axisX.y, axisX.x);
-        float distance = Dot(offset, axisX);
-        if (std::fabs(distance) >
+        if (std::fabs(Dot(offset, axisX)) >
             0.001f + (otherR + r * (std::fabs(cosine1 * axisX.x) + std::fabs(sine1 * axisX.y)) +
                       h * std::fabs(axisX.z))) {
             return false;
         }
 
         GetDirectionSineCosine(&sine1, &cosine1, axisZ.y, axisZ.x);
-        distance = Dot(offset, axisZ);
-        if (std::fabs(distance) >
+        if (std::fabs(Dot(offset, axisZ)) >
             0.001f + (otherH + r * (std::fabs(cosine1 * axisZ.x) + std::fabs(sine1 * axisZ.y)) +
                       h * std::fabs(axisZ.z))) {
             return false;
@@ -1068,10 +1049,13 @@ bool TestRangeCylinder(const RangeBase *range, const RangeBase *other) {
         GetDirectionSineCosine(&sine1, &cosine1, axisZ.x, -axisZ.y);
         GetDirectionSineCosine(&sine0, &cosine0, axisY.x * -axisZ.y + axisY.y * axisZ.x,
                                axisX.x * -axisZ.y + axisX.y * axisZ.x);
-        return !(std::fabs(-offset.x * axisZ.y + offset.y * axisZ.x) >
-                 0.001f + (r * (std::fabs(cosine1) * std::fabs(axisZ.y) +
-                                std::fabs(sine1) * std::fabs(axisZ.x)) +
-                           otherR * (std::fabs(cosine0 * axisY.z) + std::fabs(sine0 * axisX.z))));
+        if (std::fabs(-offset.x * axisZ.y + offset.y * axisZ.x) >
+            0.001f + (r * (std::fabs(cosine1) * std::fabs(axisZ.y) +
+                           std::fabs(sine1) * std::fabs(axisZ.x)) +
+                      otherR * (std::fabs(cosine0 * axisY.z) + std::fabs(sine0 * axisX.z)))) {
+            return false;
+        }
+        return true;
     }
     return false;
 }

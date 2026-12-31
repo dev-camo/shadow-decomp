@@ -65,6 +65,11 @@ class CollisionResultList {
     /* Takes a block from the pool of CollisionResultListPoolSingleton, or from AllocateMemory when
      * the pool has none left, the same way as CollisionDetail's (0x8001FADC). */
     static inline void *operator new(size_t size);
+    /* Marks a block that came from the heap (name inferred). The PS2 release (SLUS-21261) keeps a
+     * copy (0x2B8EF0). */
+    void SetPoolHeap() {
+        m_poolHeap = true;
+    }
     /* Delete unlinks the block and returns it to that pool or the heap (0x80027054). */
     static void operator delete(void *block);
     /* Makes a list containing just its end marker (0x800270CC). The allocation must succeed.

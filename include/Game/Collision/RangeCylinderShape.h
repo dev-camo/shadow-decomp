@@ -17,18 +17,6 @@ struct RangeCylinderShape {
     RangeCylinderShape(const Vector3 &center, const Angle3 &rotation, RotateOrder order,
                        float halfLength, float radius);
 
-    /* Matching workaround: no copy of these inline accessors is known; they are inferred from the
-     * code that they give. Reading the members directly makes RangeCylinder's SweepSphere and
-     * TestLineSide (USA (GUPE8P) 0x80032CB8 and 0x80033960) four words shorter each and changes
-     * SweepSphereStartCap; all three match through the accessors. Revisit if a release with a copy
-     * turns up. */
-    float GetHalfLength() const {
-        return m_halfLength;
-    }
-    float GetRadius() const {
-        return m_radius;
-    }
-
     /* 0x00 */ RwV3d m_center;
     /* 0x0C */ float m_halfLength;
     /* 0x10 */ float m_radius;

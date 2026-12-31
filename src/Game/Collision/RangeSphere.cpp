@@ -96,7 +96,7 @@ bool TestVerticalLineSphere(const Vector3 &center, float radius, const Line *seg
     if (hit && info) {
         if (DistanceSquared(center, segment->start) < radiusSq) {
             info->SetPoint(segment->start);
-            info->m_distance = 0.0f;
+            info->SetDistance(0.0f);
             info->SetSeparation(0.0f);
             info->SetNormal(segment->start.y > segment->end.y ? Vector3(0.0f, 1.0f, 0.0f)
                                                               : Vector3(0.0f, -1.0f, 0.0f));
@@ -111,7 +111,7 @@ bool TestVerticalLineSphere(const Vector3 &center, float radius, const Line *seg
             float back = std::sqrt((radiusSq - distanceSq) / (height * height));
             closest.y -= back * (segment->end.y - segment->start.y);
             info->SetPoint(closest);
-            info->m_distance = std::fabs(closest.y - segment->start.y);
+            info->SetDistance(std::fabs(closest.y - segment->start.y));
             info->SetSeparation(info->GetDistance());
             info->SetNormal((closest - center).Normalized());
             info->m_kind = COLLISION_HIT_FACE;
@@ -132,7 +132,7 @@ bool TestLineSphere(const Vector3 &center, float radius, const Line *segment,
     if (hit && info) {
         if (DistanceSquared(center, segment->start) < radiusSq) {
             info->SetPoint(segment->start);
-            info->m_distance = 0.0f;
+            info->SetDistance(0.0f);
             info->SetSeparation(0.0f);
             info->SetNormal((segment->start - segment->end).Normalized());
             info->m_kind = COLLISION_HIT_INSIDE;
@@ -144,7 +144,7 @@ bool TestLineSphere(const Vector3 &center, float radius, const Line *segment,
                                    DistanceSquared(segment->start, segment->end));
             closest -= (segment->end - segment->start) * back;
             info->SetPoint(closest);
-            info->m_distance = Distance(closest, segment->start);
+            info->SetDistance(Distance(closest, segment->start));
             info->SetSeparation(info->GetDistance());
             info->SetNormal((closest - center).Normalized());
             info->m_kind = COLLISION_HIT_FACE;
@@ -173,12 +173,12 @@ void RangeSphere::SetTransform(const Vector3 *position, const Angle3 *rotation, 
         Matrix34 matrix;
         matrix = Matrix34::Translation(*position);
         RotateMatrix(&matrix, rotation, order);
-        m_position = matrix * GetCenter();
+        m_position = matrix.TransformPoint(GetCenter());
     }
 }
 
 void RangeSphere::SetTransform(const Matrix34 *matrix) {
-    m_position = *matrix * GetCenter();
+    m_position = matrix->TransformPoint(GetCenter());
 }
 
 void RangeSphere::UpdateBoundingRadius() {
@@ -231,7 +231,7 @@ bool TestSphereSphere(const Vector3 &center, float radius, const Sphere &sphere,
     if (distanceSq < radius * radius) {
         if (info) {
             info->SetPoint(sphere.center);
-            info->m_distance = 0.0f;
+            info->SetDistance(0.0f);
             info->SetSeparation(-sphere.radius - (radius - std::sqrt(distanceSq)));
             if (center == sphere.center) {
                 info->m_kind = COLLISION_HIT_COINCIDENT;
@@ -247,7 +247,7 @@ bool TestSphereSphere(const Vector3 &center, float radius, const Sphere &sphere,
         Vector3 normal = (sphere.center - center).Normalized();
         if (info) {
             info->SetPoint(center + normal * radius);
-            info->m_distance = std::sqrt(distanceSq) - radius;
+            info->SetDistance(std::sqrt(distanceSq) - radius);
             info->SetSeparation(info->GetDistance() - sphere.radius);
             info->m_kind = COLLISION_HIT_FACE;
             info->SetNormal(normal);
@@ -270,7 +270,7 @@ bool SweepSphereSphere(const Vector3 &center, float radius, const Sphere *sphere
         motion->Clear();
         if (info) {
             info->SetPoint(sphere->center);
-            info->m_distance = 0.0f;
+            info->SetDistance(0.0f);
             info->SetSeparation(-sphere->radius - (radius - std::sqrt(distanceSq)));
             info->m_contact = COLLISION_CONTACT_OVERLAPPING;
             if (center == sphere->center) {
@@ -289,7 +289,7 @@ bool SweepSphereSphere(const Vector3 &center, float radius, const Sphere *sphere
         motion->Clear();
         if (info) {
             info->SetPoint(center + normal * radius);
-            info->m_distance = std::sqrt(distanceSq) - radius;
+            info->SetDistance(std::sqrt(distanceSq) - radius);
             info->SetSeparation(info->GetDistance() - sphere->radius);
             info->m_kind = COLLISION_HIT_FACE;
             info->m_contact = COLLISION_CONTACT_OVERLAPPING;
@@ -331,7 +331,7 @@ bool SweepSphereSphere(const Vector3 &center, float radius, const Sphere *sphere
         if (info) {
             Vector3 normal = (offset + *motion).Normalized();
             info->SetPoint(center + normal * radius);
-            info->m_distance = sphere->radius;
+            info->SetDistance(sphere->radius);
             info->SetSeparation(0.0f);
             info->m_kind = COLLISION_HIT_FACE;
             info->m_contact = COLLISION_CONTACT_TOUCHING;

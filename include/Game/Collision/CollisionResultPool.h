@@ -58,7 +58,7 @@ inline void *CollisionResultList::operator new(size_t size) {
     } else {
         block = static_cast<CollisionResultList *>(AllocateMemory(size, HEAP_ETC));
         if (block) {
-            block->m_poolHeap = true;
+            block->SetPoolHeap();
         }
     }
     block->m_poolNext = 0;

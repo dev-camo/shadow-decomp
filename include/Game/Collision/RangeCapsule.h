@@ -57,15 +57,26 @@ class RangeCapsule : public RangeBase {
     /* The test of a capsule, range, against a box. RangePlane uses it, too, so it is not local to
      * the file. The types of the two ranges are not checked. */
     static bool TestRangeBox(RangeBase *range, RangeBase *other);
-    /* These two are inline in the original too. The copy of GetWorldMatrix (USA (GUPE8P)
-     * 0x80031EE4) stands in RangeCylinder.cpp, behind the only function that calls it, the
-     * test of a cylinder against a capsule (const is inferred from there). That of GetHalfLength
-     * (0x8002F2C0) stands behind TestRangeBox, the first function that calls it. */
+    /* Inline functions of the original (names inferred). The copy of GetWorldMatrix (USA (GUPE8P)
+     * 0x80031EE4) stands in RangeCylinder.cpp, behind the only function that calls it, the test of
+     * a cylinder against a capsule (const is inferred from there). That of GetHalfLength
+     * (0x8002F2C0) stands behind TestRangeBox, the first function that calls it. The PS2 release
+     * (SLUS-21261) keeps one of GetAxis (0x29BAF0), behind the same test. */
     const Matrix34 *GetWorldMatrix() const {
         return &m_world;
     }
-    float GetHalfLength() {
-        return m_capsule.GetHalfLength();
+    float GetHalfLength() const {
+        return m_capsule.m_halfLength;
+    }
+    const Sonicteam::System::Geometry::Line &GetAxis() const {
+        return m_axis;
+    }
+    /* Matching workaround: no copy of this function is known. It is inferred from RangeCylinder's,
+     * of which the PS2 release has one, and from the code: with the member itself
+     * UpdateBoundingRadius, TestLine, the test against a sphere and the cylinder's against a
+     * capsule differ. Revisit if a release with a copy turns up. */
+    float GetRadius() const {
+        return m_capsule.m_radius;
     }
     /* Sets m_axis and m_direction from the world matrix and the half length. */
     void UpdateAxis();

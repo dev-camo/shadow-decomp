@@ -51,14 +51,10 @@ bool RangeBase::TestBoundingSpheres(const RangeBase *other) const {
 
 bool RangeBase::IsNearVerticalLine(const Vector3 *point, const Line *segment, float radius,
                                    Vector3 *closest, float *distanceSq) {
-    //! @bug Every caller passes the square of its radius already, which is squared again here.
-    float radiusSq = radius * radius;
-    float dx = point->x - segment->start.x;
-    float dz = point->z - segment->start.z;
-    float dxSq = dx * dx;
-    float dzSq = dz * dz;
-    float horizontalSq = dxSq + dzSq;
-    if (horizontalSq > radiusSq) {
+    //! @bug Every caller passes the square of its radius already, which is squared again below.
+    float horizontalSq = (point->x - segment->start.x) * (point->x - segment->start.x) +
+                         (point->z - segment->start.z) * (point->z - segment->start.z);
+    if (horizontalSq > radius * radius) {
         return false;
     }
 
@@ -74,10 +70,12 @@ bool RangeBase::IsNearVerticalLine(const Vector3 *point, const Line *segment, fl
             if (distanceSq) {
                 *distanceSq = endSq;
             }
-            return endSq <= radiusSq;
+            return endSq <= radius * radius;
         }
         if (closest) {
-            closest->Set(segment->start.x, point->y, segment->start.z);
+            closest->x = segment->start.x;
+            closest->y = point->y;
+            closest->z = segment->start.z;
         }
         if (distanceSq) {
             *distanceSq = horizontalSq;
@@ -92,7 +90,7 @@ bool RangeBase::IsNearVerticalLine(const Vector3 *point, const Line *segment, fl
     if (distanceSq) {
         *distanceSq = startSq;
     }
-    return startSq <= radiusSq;
+    return startSq <= radius * radius;
 }
 
 RotateOrder RangeBase::GetOwnerRotateOrder() {

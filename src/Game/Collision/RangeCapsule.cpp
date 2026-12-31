@@ -48,6 +48,14 @@ namespace {
  * (names inferred). */
 enum Region { REGION_START_CAP, REGION_SIDE, REGION_END_CAP };
 
+/* Matching workaround: an inferred inline function (its name, too). TestLine, TestVerticalLine and
+ * TestRangeBox call the copy of GetHalfLength for this test (USA (GUPE8P) 0x800303C0, 0x8002FAE8
+ * and 0x8002EC40) although it only loads a member, as for the argument of an inline function; a
+ * comparison written out in the three expands it. Revisit if a release with a copy turns up. */
+inline bool IsZeroLength(float length) {
+    return length < 0.0001f;
+}
+
 bool TestRangeSphere(RangeBase *range, RangeBase *other);
 bool TestRangeCapsule(RangeBase *range, RangeBase *other);
 
@@ -79,8 +87,8 @@ bool RangeCapsule::DetectIntersectionByMyMethods(RangeBase *other, CollisionHitI
 }
 
 bool RangeCapsule::TestLine(const Line *segment, CollisionHitInfo *info) {
-    if (GetHalfLength() < 0.0001f) {
-        return TestLineSphere(m_position, m_capsule.GetRadius(), segment, info);
+    if (IsZeroLength(GetHalfLength())) {
+        return TestLineSphere(m_position, GetRadius(), segment, info);
     }
     float reach = 0.001f + m_boundingRadius;
     if (DistanceSquaredToSegment(&m_position, segment, NULL) > reach * reach) {
@@ -90,14 +98,14 @@ bool RangeCapsule::TestLine(const Line *segment, CollisionHitInfo *info) {
     Vector3 axis = m_axis.end - m_axis.start;
     Vector3 toStart = segment->start - m_axis.start;
     float startAlong = Dot(axis, toStart);
-    float radius = m_capsule.GetRadius();
+    float radius = GetRadius();
     /* A segment that starts inside either cap is a hit. */
     int startRegion;
     if (startAlong < 0.0f) {
         if (DistanceSquared(m_axis.start, segment->start) < radius * radius) {
             if (info) {
                 info->SetPoint(segment->start);
-                info->m_distance = 0.0f;
+                info->SetDistance(0.0f);
                 info->SetSeparation(0.0f);
                 info->SetNormal((segment->start - m_axis.start).Normalized());
                 //! @bug Unlike the other cap, this one does not set m_kind to COLLISION_HIT_INSIDE.
@@ -109,7 +117,7 @@ bool RangeCapsule::TestLine(const Line *segment, CollisionHitInfo *info) {
         if (DistanceSquared(m_axis.end, segment->start) < radius * radius) {
             if (info) {
                 info->SetPoint(segment->start);
-                info->m_distance = 0.0f;
+                info->SetDistance(0.0f);
                 info->SetSeparation(0.0f);
                 //! @bug This normal runs from the axis's start to the segment's end. That of the
                 //! other cap runs from the cap's centre to the segment's start.
@@ -127,10 +135,8 @@ bool RangeCapsule::TestLine(const Line *segment, CollisionHitInfo *info) {
     int endRegion;
     if (endAlong < 0.0f) {
         endRegion = REGION_START_CAP;
-    } else if (endAlong > Dot(axis, axis)) {
-        endRegion = REGION_END_CAP;
     } else {
-        endRegion = REGION_SIDE;
+        endRegion = endAlong > Dot(axis, axis) ? REGION_END_CAP : REGION_SIDE;
     }
     bool inside = false;
     if (startRegion == REGION_START_CAP) {
@@ -186,7 +192,7 @@ bool RangeCapsule::TestLine(const Line *segment, CollisionHitInfo *info) {
 
 bool RangeCapsule::TestLineCap(const Vector3 &center, const Vector3 &direction, const Line *segment,
                                CollisionHitInfo *info) {
-    float radiusSq = m_capsule.GetRadius() * m_capsule.GetRadius();
+    float radiusSq = GetRadius() * GetRadius();
     Vector3 closest;
     bool hit = DistanceSquaredToSegment(&center, segment, &closest) < radiusSq;
     if (hit) {
@@ -199,7 +205,7 @@ bool RangeCapsule::TestLineCap(const Vector3 &center, const Vector3 &direction, 
         }
         if (info) {
             info->SetPoint(closest);
-            info->m_distance = Distance(closest, segment->start);
+            info->SetDistance(Distance(closest, segment->start));
             info->SetSeparation(info->GetDistance());
             info->SetNormal((closest - center).Normalized());
             info->m_kind = COLLISION_HIT_FACE;
@@ -213,12 +219,12 @@ bool RangeCapsule::TestLineSide(const Line *segment, bool *inside, CollisionHitI
     Vector3 worldDelta = segment->end - segment->start;
     Vector3 start = m_inverseWorld * segment->start;
     Vector3 delta = m_inverseWorld.TransformDirection(worldDelta);
-    float radius = m_capsule.GetRadius();
+    float radius = GetRadius();
     if (start.x * start.x + start.y * start.y <= 1.0001f * (radius * radius)) {
-        if (std::fabs(start.z) <= m_capsule.GetHalfLength()) {
+        if (std::fabs(start.z) <= GetHalfLength()) {
             if (info) {
                 info->SetPoint(segment->start);
-                info->m_distance = 0.0f;
+                info->SetDistance(0.0f);
                 info->SetSeparation(0.0f);
                 Vector2 radial(start.x, start.y);
                 radial.Normalize();
@@ -246,10 +252,10 @@ bool RangeCapsule::TestLineSide(const Line *segment, bool *inside, CollisionHitI
                 return false;
             }
             Vector3 point = start + delta * t;
-            if (std::fabs(point.z) <= m_capsule.GetHalfLength()) {
+            if (std::fabs(point.z) <= GetHalfLength()) {
                 if (info) {
-                    info->SetPoint(m_world * point);
-                    info->m_distance = t * delta.Length();
+                    info->SetPoint(m_world.TransformPoint(point));
+                    info->SetDistance(t * delta.Length());
                     Vector2 radial(point.x, point.y);
                     radial.Normalize();
                     point.Set(radial.x, radial.y, 0.0f);
@@ -266,8 +272,8 @@ bool RangeCapsule::TestLineSide(const Line *segment, bool *inside, CollisionHitI
 }
 
 bool RangeCapsule::TestVerticalLine(const Line *segment, CollisionHitInfo *info) {
-    if (GetHalfLength() < 0.0001f) {
-        return TestVerticalLineSphere(m_position, m_capsule.GetRadius(), segment, info);
+    if (IsZeroLength(GetHalfLength())) {
+        return TestVerticalLineSphere(m_position, GetRadius(), segment, info);
     }
     float reach = 0.001f + m_boundingRadius;
     if (!IsNearVerticalLine(&m_position, segment, reach * reach, NULL, NULL)) {
@@ -277,14 +283,14 @@ bool RangeCapsule::TestVerticalLine(const Line *segment, CollisionHitInfo *info)
     Vector3 axis = m_axis.end - m_axis.start;
     Vector3 toStart = segment->start - m_axis.start;
     float startAlong = Dot(axis, toStart);
-    float radius = m_capsule.GetRadius();
+    float radius = GetRadius();
     /* A segment that starts inside either cap is a hit. */
     int startRegion;
     if (startAlong < 0.0f) {
         if (DistanceSquared(m_axis.start, segment->start) < radius * radius) {
             if (info) {
                 info->SetPoint(segment->start);
-                info->m_distance = 0.0f;
+                info->SetDistance(0.0f);
                 info->SetSeparation(0.0f);
                 info->SetNormal((segment->start - m_axis.start).Normalized());
                 //! @bug Unlike the other cap, this one does not set m_kind to COLLISION_HIT_INSIDE.
@@ -296,7 +302,7 @@ bool RangeCapsule::TestVerticalLine(const Line *segment, CollisionHitInfo *info)
         if (DistanceSquared(m_axis.end, segment->start) < radius * radius) {
             if (info) {
                 info->SetPoint(segment->start);
-                info->m_distance = 0.0f;
+                info->SetDistance(0.0f);
                 info->SetSeparation(0.0f);
                 //! @bug This normal runs from the axis's start to the segment's end. That of the
                 //! other cap runs from the cap's centre to the segment's start.
@@ -314,10 +320,8 @@ bool RangeCapsule::TestVerticalLine(const Line *segment, CollisionHitInfo *info)
     int endRegion;
     if (endAlong < 0.0f) {
         endRegion = REGION_START_CAP;
-    } else if (endAlong > Dot(axis, axis)) {
-        endRegion = REGION_END_CAP;
     } else {
-        endRegion = REGION_SIDE;
+        endRegion = endAlong > Dot(axis, axis) ? REGION_END_CAP : REGION_SIDE;
     }
     bool inside = false;
     if (startRegion == REGION_START_CAP) {
@@ -373,7 +377,7 @@ bool RangeCapsule::TestVerticalLine(const Line *segment, CollisionHitInfo *info)
 
 bool RangeCapsule::TestVerticalLineCap(const Vector3 &center, const Vector3 &direction,
                                        const Line *segment, CollisionHitInfo *info) {
-    float radiusSq = m_capsule.GetRadius() * m_capsule.GetRadius();
+    float radiusSq = GetRadius() * GetRadius();
     Vector3 closest;
     float distanceSq;
     bool hit = IsNearVerticalLine(&center, segment, radiusSq, &closest, &distanceSq);
@@ -386,7 +390,7 @@ bool RangeCapsule::TestVerticalLineCap(const Vector3 &center, const Vector3 &dir
         }
         if (info) {
             info->SetPoint(closest);
-            info->m_distance = std::fabs(closest.y - segment->start.y);
+            info->SetDistance(std::fabs(closest.y - segment->start.y));
             info->SetSeparation(info->GetDistance());
             info->SetNormal((closest - center).Normalized());
             info->m_kind = COLLISION_HIT_FACE;
@@ -396,8 +400,7 @@ bool RangeCapsule::TestVerticalLineCap(const Vector3 &center, const Vector3 &dir
 }
 
 bool RangeCapsule::TestSphere(const Sphere &sphere, CollisionHitInfo *info) {
-    return TestSphereCapsule(&m_axis, m_capsule.GetRadius(), m_capsule.GetHalfLength(), &sphere,
-                             info);
+    return TestSphereCapsule(&m_axis, GetRadius(), GetHalfLength(), &sphere, info);
 }
 
 bool RangeCapsule::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitInfo *info) {
@@ -406,8 +409,7 @@ bool RangeCapsule::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionH
     if (DistanceSquaredToSegment(&m_position, &sweep, NULL) > reach * reach) {
         return false;
     }
-    return SweepSphereCapsule(&m_axis, m_capsule.GetRadius(), m_capsule.GetHalfLength(), sphere,
-                              motion, info);
+    return SweepSphereCapsule(&m_axis, GetRadius(), GetHalfLength(), sphere, motion, info);
 }
 
 void RangeCapsule::SetTransform(const Vector3 *position, const Angle3 *rotation,
@@ -442,7 +444,7 @@ void RangeCapsule::UpdateAxis() {
 }
 
 void RangeCapsule::UpdateBoundingRadius() {
-    m_boundingRadius = m_capsule.GetHalfLength() + m_capsule.GetRadius();
+    m_boundingRadius = GetHalfLength() + GetRadius();
 }
 
 void RangeCapsule::Scale(const Vector3 *scale) {
@@ -457,15 +459,15 @@ void RangeCapsule::Scale(const Vector3 *scale) {
     } else {
         UpdateAxis();
     }
-    SetSize(scale->x * m_capsule.GetRadius(), 0.0f, scale->z * m_capsule.GetHalfLength());
+    SetSize(scale->x * GetRadius(), 0.0f, scale->z * GetHalfLength());
 }
 
 void RangeCapsule::GetSize(float *x, float *y, float *z) {
     if (x) {
-        *x = m_capsule.GetRadius();
+        *x = GetRadius();
     }
     if (z) {
-        *z = m_capsule.GetHalfLength();
+        *z = GetHalfLength();
     }
 }
 
@@ -490,14 +492,12 @@ bool TestRangeSphere(RangeBase *range, RangeBase *other) {
      * gets the sphere test around its centre and a capsule of almost no length the test against its
      * axis. TestRangeBox, TestLine and TestVerticalLine do the reverse, so this looks like a slip
      * in the original; it is kept as the original behaves. */
-    if ((capsule->m_capsule.GetHalfLength() < 0.0001f) == 0.0f) {
-        float radius = capsule->m_capsule.GetRadius();
-        float otherRadius = sphere->GetRadius();
-        return TestSphereSphere(capsule->m_position, radius,
-                                Sphere(&sphere->m_position, otherRadius), NULL);
+    if ((capsule->GetHalfLength() < 0.0001f) == 0.0f) {
+        return TestSphereSphere(capsule->m_position, capsule->GetRadius(),
+                                Sphere(&sphere->m_position, sphere->GetRadius()), NULL);
     }
-    if (capsule->TestBoundingSpheres(sphere)) {
-        float radius = capsule->m_capsule.GetRadius();
+    if (capsule->TestBoundingSpheres(other)) {
+        float radius = capsule->GetRadius();
         float reach = 0.001f + (radius + sphere->GetRadius());
         return DistanceSquaredToSegment(&sphere->m_position, &capsule->m_axis, NULL) <
                reach * reach;
@@ -509,9 +509,8 @@ bool TestRangeSphere(RangeBase *range, RangeBase *other) {
 
 bool RangeCapsule::TestRangeBox(RangeBase *range, RangeBase *other) {
     RangeCapsule *capsule = static_cast<RangeCapsule *>(range);
-    if (capsule->GetHalfLength() < 0.0001f) {
-        return other->TestSphere(Sphere(&capsule->m_position, capsule->m_capsule.GetRadius()),
-                                 NULL);
+    if (IsZeroLength(capsule->GetHalfLength())) {
+        return other->TestSphere(Sphere(&capsule->m_position, capsule->GetRadius()), NULL);
     }
     RangeBox *box = static_cast<RangeBox *>(other);
     if (capsule->TestBoundingSpheres(box)) {
@@ -527,7 +526,7 @@ bool RangeCapsule::TestRangeBox(RangeBase *range, RangeBase *other) {
             angle = 0.0f;
         }
         Matrix34 rotation = Matrix34::RotationZ(-angle) * capsule->m_inverseWorld;
-        offset = rotation.TransformDirection(box->m_position - capsule->m_position);
+        offset = rotation.TransformDirection(*box->GetPosition() - capsule->m_position);
         /* The box's axes and centre in the turned space, then the separating axis test: the
          * capsule's x and z axes, the box's three axes and the cross products of each capsule
          * axis with each box axis. */
@@ -536,8 +535,8 @@ bool RangeCapsule::TestRangeBox(RangeBase *range, RangeBase *other) {
         Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
         Vector3 axisZ(rotation.values[0][2], rotation.values[1][2], rotation.values[2][2]);
         Vector3 b = box->GetHalfSize();
-        float h = capsule->m_capsule.GetHalfLength();
-        float r = capsule->m_capsule.GetRadius();
+        float h = capsule->GetHalfLength();
+        float r = capsule->GetRadius();
         if (std::fabs(offset.x) > 0.001f + (r + b.x * std::fabs(axisX.x) +
                                             b.y * std::fabs(axisY.x) + b.z * std::fabs(axisZ.x))) {
             return false;
@@ -548,18 +547,15 @@ bool RangeCapsule::TestRangeBox(RangeBase *range, RangeBase *other) {
             return false;
         }
 
-        float distance = Dot(offset, axisX);
-        if (std::fabs(distance) > 0.001f + ((b.x + r) + h * std::fabs(axisX.z))) {
+        if (std::fabs(Dot(offset, axisX)) > 0.001f + ((b.x + r) + h * std::fabs(axisX.z))) {
             return false;
         }
 
-        distance = Dot(offset, axisY);
-        if (std::fabs(distance) > 0.001f + ((b.y + r) + h * std::fabs(axisY.z))) {
+        if (std::fabs(Dot(offset, axisY)) > 0.001f + ((b.y + r) + h * std::fabs(axisY.z))) {
             return false;
         }
 
-        distance = Dot(offset, axisZ);
-        if (std::fabs(distance) > 0.001f + ((b.z + r) + h * std::fabs(axisZ.z))) {
+        if (std::fabs(Dot(offset, axisZ)) > 0.001f + ((b.z + r) + h * std::fabs(axisZ.z))) {
             return false;
         }
 
@@ -608,9 +604,12 @@ bool RangeCapsule::TestRangeBox(RangeBase *range, RangeBase *other) {
             return false;
         }
 
-        return !(std::fabs(-offset.z * axisZ.x + offset.x * axisZ.z) >
-                 0.001f + (r + h * std::fabs(axisZ.x) + b.x * std::fabs(axisY.y) +
-                           b.y * std::fabs(axisX.y)));
+        if (std::fabs(-offset.z * axisZ.x + offset.x * axisZ.z) >
+            0.001f + (r + h * std::fabs(axisZ.x) + b.x * std::fabs(axisY.y) +
+                      b.y * std::fabs(axisX.y))) {
+            return false;
+        }
+        return true;
     }
     return false;
 }
@@ -621,10 +620,9 @@ bool TestRangeCapsule(RangeBase *range, RangeBase *other) {
     RangeCapsule *capsule = static_cast<RangeCapsule *>(range);
     RangeCapsule *otherCapsule = static_cast<RangeCapsule *>(other);
     if (capsule->TestBoundingSpheres(otherCapsule)) {
-        float reach =
-            0.001f + (capsule->m_capsule.GetRadius() + otherCapsule->m_capsule.GetRadius());
-        bool point = capsule->m_capsule.GetHalfLength() < 0.0001f;
-        bool otherPoint = otherCapsule->m_capsule.GetHalfLength() < 0.0001f;
+        float reach = 0.001f + (capsule->GetRadius() + otherCapsule->GetRadius());
+        bool point = capsule->GetHalfLength() < 0.0001f;
+        bool otherPoint = otherCapsule->GetHalfLength() < 0.0001f;
         if (point || otherPoint) {
             if (point && otherPoint) {
                 return DistanceSquared(capsule->m_position, otherCapsule->m_position) <
@@ -670,7 +668,7 @@ bool TestSphereCapsule(const Line *segment, float radius, float halfLength, cons
         if (distanceSq < radius * radius) {
             if (info) {
                 info->SetPoint(sphere->center);
-                info->m_distance = 0.0f;
+                info->SetDistance(0.0f);
                 info->SetSeparation(-sphere->radius - (radius - std::sqrt(distanceSq)));
                 if (0.0f == distanceSq) {
                     info->m_kind = COLLISION_HIT_COINCIDENT;
@@ -687,7 +685,7 @@ bool TestSphereCapsule(const Line *segment, float radius, float halfLength, cons
                 Vector3 normal = (sphere->center - segment->start).Normalized();
                 info->SetPoint(segment->start + normal * radius);
                 info->SetNormal(normal);
-                info->m_distance = std::sqrt(distanceSq) - radius;
+                info->SetDistance(std::sqrt(distanceSq) - radius);
                 info->SetSeparation(std::sqrt(distanceSq) - radius - sphere->radius);
                 info->m_kind = COLLISION_HIT_FACE;
             }
@@ -701,7 +699,7 @@ bool TestSphereCapsule(const Line *segment, float radius, float halfLength, cons
         if (distanceSq < radius * radius) {
             if (info) {
                 info->SetPoint(sphere->center);
-                info->m_distance = 0.0f;
+                info->SetDistance(0.0f);
                 info->SetSeparation(-sphere->radius - (radius - std::sqrt(distanceSq)));
                 if (0.0f == distanceSq) {
                     info->m_kind = COLLISION_HIT_COINCIDENT;
@@ -718,7 +716,7 @@ bool TestSphereCapsule(const Line *segment, float radius, float halfLength, cons
                 Vector3 normal = (sphere->center - segment->end).Normalized();
                 info->SetPoint(segment->end + normal * radius);
                 info->SetNormal(normal);
-                info->m_distance = std::sqrt(distanceSq) - radius;
+                info->SetDistance(std::sqrt(distanceSq) - radius);
                 info->SetSeparation(std::sqrt(distanceSq) - radius - sphere->radius);
                 info->m_kind = COLLISION_HIT_FACE;
             }
@@ -726,13 +724,13 @@ bool TestSphereCapsule(const Line *segment, float radius, float halfLength, cons
         }
         return false;
     }
-    Vector3 nearest = segment->start + axis * (along / Dot(axis, axis));
+    Vector3 nearest = segment->start + axis * (along / axis.Dot(axis));
     float distanceSq = DistanceSquared(sphere->center, nearest);
     float outer = radius + sphere->radius;
     if (distanceSq < radius * radius) {
         if (info) {
             info->SetPoint(sphere->center);
-            info->m_distance = 0.0f;
+            info->SetDistance(0.0f);
             info->SetSeparation(-sphere->radius - (radius - std::sqrt(distanceSq)));
             if (0.0f == distanceSq) {
                 info->m_kind = COLLISION_HIT_COINCIDENT;
@@ -749,7 +747,7 @@ bool TestSphereCapsule(const Line *segment, float radius, float halfLength, cons
             Vector3 normal = (sphere->center - nearest).Normalized();
             info->SetPoint(nearest + normal * radius);
             info->SetNormal(normal);
-            info->m_distance = std::sqrt(distanceSq) - radius;
+            info->SetDistance(std::sqrt(distanceSq) - radius);
             info->SetSeparation(std::sqrt(distanceSq) - radius - sphere->radius);
             info->m_kind = COLLISION_HIT_FACE;
         }
@@ -804,8 +802,8 @@ bool SweepSphereCapsule(const Line *segment, float radius, float halfLength, con
             *motion = hitPoint - nearest;
             if (info) {
                 info->SetNormal(normal.Normalized());
-                info->SetPoint(hitPoint + info->m_normal * radius + segment->start);
-                info->m_distance = sphere->radius;
+                info->SetPoint(hitPoint + info->GetNormal() * radius + segment->start);
+                info->SetDistance(sphere->radius);
                 info->SetSeparation(0.0f);
                 info->m_contact = COLLISION_CONTACT_TOUCHING;
                 info->m_kind = COLLISION_HIT_FACE;
@@ -815,21 +813,21 @@ bool SweepSphereCapsule(const Line *segment, float radius, float halfLength, con
         return false;
     }
     float rest = reach * reach - distanceSq;
-    Vector3 foot = axis * (Dot(axis, nearest) / (4.0f * (halfLength * halfLength)));
+    Vector3 foot = Vector3::Product(axis, Dot(axis, nearest) / (4.0f * (halfLength * halfLength)));
     Vector3 offset = foot - nearest;
     float offsetSq = offset.LengthSquared();
     if (rest >= offsetSq) {
         tangent = true;
     }
-    offset *= std::sqrt(rest / offsetSq);
+    offset.Scale(std::sqrt(rest / offsetSq));
     Vector3 entry = nearest + offset;
     Vector3 hitPoint;
     if (!tangent && IntersectSegments(&entry, motion, &axis, &hitPoint)) {
         *motion = hitPoint - entry;
         if (info) {
             info->SetNormal((toCenter + *motion - hitPoint).Normalized());
-            info->SetPoint(hitPoint + info->m_normal * radius + segment->start);
-            info->m_distance = sphere->radius;
+            info->SetPoint(hitPoint + info->GetNormal() * radius + segment->start);
+            info->SetDistance(sphere->radius);
             info->SetSeparation(0.0f);
             info->m_contact = COLLISION_CONTACT_TOUCHING;
             info->m_kind = COLLISION_HIT_FACE;

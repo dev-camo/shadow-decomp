@@ -121,14 +121,14 @@ bool IntersectSegments(const Vector3 *point, const Vector3 *motion, const Vector
         std::max(std::max(std::fabs(motion->x), std::fabs(motion->y)), std::fabs(motion->z));
     float axisScale =
         std::max(std::max(std::fabs(axis->x), std::fabs(axis->y)), std::fabs(axis->z));
-    Vector3 cross = axis->Cross(*motion);
+    Vector3 cross = Cross(*axis, *motion);
 
     float tolerance = 0.0001f * (axisScale * motionScale);
     if (std::fabs(cross.x) <= tolerance && std::fabs(cross.y) <= tolerance &&
         std::fabs(cross.z) <= tolerance) {
         /* The motion runs along the axis: it meets the segment only when the point lies on the
          * axis line, and then the segment's part it reaches decides the result. */
-        cross = axis->Cross(*point);
+        cross = Cross(*axis, *point);
         tolerance = 0.0001f * (axisScale * pointScale);
         if (std::fabs(cross.x) <= tolerance && std::fabs(cross.y) <= tolerance &&
             std::fabs(cross.z) <= tolerance) {
@@ -168,12 +168,12 @@ bool IntersectSegments(const Vector3 *point, const Vector3 *motion, const Vector
         }
     }
 
-    Vector3 normal = axis->Cross(cross);
+    Vector3 normal = Cross(*axis, cross);
     float side = point->Dot(normal);
     if (side * end.Dot(normal) > 0.0f) {
         return false;
     }
-    normal = motion->Cross(cross);
+    normal = Cross(*motion, cross);
     Vector3 toAxis = *axis - *point;
     side = -point->Dot(normal);
     float after = toAxis.Dot(normal);
@@ -325,7 +325,7 @@ bool TestSphereTriangle(const RwSphere *sphere, float radius, RwV3d **corners, R
                          reinterpret_cast<const Vector3 *>(&edge2),
                          reinterpret_cast<const Vector3 *>(&inPlane),
                          reinterpret_cast<const Vector3 *>(&normal), &u, &v);
-    TriangleRegion region;
+    int region;
     if (u < 0.0f) {
         if (v < 0.0f) {
             if (RwV3dDotProduct(&edge1, &edge2) < 0.0f) {

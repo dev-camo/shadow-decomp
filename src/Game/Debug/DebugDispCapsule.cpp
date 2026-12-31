@@ -31,7 +31,7 @@ DebugDispCapsule::DebugDispCapsule(const Vector3 &center, float halfLength, floa
       m_order(order) {}
 
 void DebugDispCapsule::Draw() {
-    Render(ToVector3(&m_capsule.m_center), m_capsule.GetHalfLength(), m_capsule.GetRadius(),
+    Render(ToVector3(&m_capsule.m_center), m_capsule.m_halfLength, m_capsule.m_radius,
            m_capsule.m_rotation, m_color, m_order);
 }
 

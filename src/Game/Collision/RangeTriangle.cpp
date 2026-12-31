@@ -30,11 +30,7 @@ RangeTriangle::RangeTriangle(const RpCollisionTriangle *triangle, u32 flags)
     : RangeBase(RANGE_TRIANGLE, ToVector3(&triangle->point), flags, 0, g_emptyOwner),
       m_normal(ToVector3(&triangle->normal)), m_hasNormal(true) {
     for (int i = 0; i < 3; i++) {
-        /* Matching workaround: this local lets MWCC share the address for the three stores.
-         * Direct indexing adds two instructions and moving the pointer above the loop adds
-         * one. Revisit if a direct copy keeps the stores at offsets 0x38, 0x3C and 0x40. */
-        RwV3d *vertices = m_vertices;
-        vertices[i] = *triangle->vertices[i];
+        m_vertices[i] = *triangle->vertices[i];
     }
 }
 
