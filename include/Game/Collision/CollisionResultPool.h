@@ -66,6 +66,23 @@ inline void *CollisionResultList::operator new(size_t size) {
     return block;
 }
 
+inline void CollisionResultList::operator delete(void *pointer) {
+    CollisionResultList *block = static_cast<CollisionResultList *>(pointer);
+    if (block) {
+        if (block->m_poolPrev) {
+            block->m_poolPrev->m_poolNext = block->m_poolNext;
+        }
+        if (block->m_poolNext) {
+            block->m_poolNext->m_poolPrev = block->m_poolPrev;
+        }
+        if (!block->IsPoolHeap()) {
+            CollisionResultListPoolSingleton::Instance()->Free(block);
+        } else {
+            FreeMemory(block);
+        }
+    }
+}
+
 } // namespace Collision
 } // namespace System
 } // namespace SonicteamUSA

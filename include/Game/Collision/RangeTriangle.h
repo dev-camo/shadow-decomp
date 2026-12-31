@@ -34,6 +34,11 @@ class RangeTriangle : public RangeBase {
     void SetPoolHeap() {
         m_poolHeap = true;
     }
+    /* Whether the block came from the heap (name inferred). The PS2 release (SLUS-21261) keeps a
+     * copy (0x2A0830). */
+    bool IsPoolHeap() const {
+        return m_poolHeap;
+    }
     /* Unlinks the block from its neighbours and gives a pool block back to
      * RangeTrianglePoolSingleton's free list, or frees a heap block with FreeMemory
      * (0x80035FA0). */
@@ -112,6 +117,23 @@ inline void *RangeTriangle::operator new(size_t size) {
     block->m_poolNext = 0;
     block->m_poolPrev = 0;
     return block;
+}
+
+inline void RangeTriangle::operator delete(void *pointer) {
+    RangeTriangle *block = static_cast<RangeTriangle *>(pointer);
+    if (block) {
+        if (block->m_poolPrev) {
+            block->m_poolPrev->m_poolNext = block->m_poolNext;
+        }
+        if (block->m_poolNext) {
+            block->m_poolNext->m_poolPrev = block->m_poolPrev;
+        }
+        if (!block->IsPoolHeap()) {
+            RangeTrianglePoolSingleton::Instance()->Free(block);
+        } else {
+            FreeMemory(block);
+        }
+    }
 }
 
 } // namespace Range

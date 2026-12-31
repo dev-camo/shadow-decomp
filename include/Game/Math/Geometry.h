@@ -19,26 +19,21 @@ namespace Geometry {
  * (vtable at USA (GUPE8P) 0x80525328) names the type Sonicteam::System::Geometry::Line. The member
  * names are inferred from the constructor at 0x80020A20, which copies both points, and from the
  * closest-point code in Geometry.cpp; ArkLaser::OnHitBefore constructs one and passes it to
- * GetClosestPointOnSegment. The default constructor leaves both points as they are, and the copy
- * constructor and the assignment copy them one after the other with the vector's copy constructor
- * and assignment; all three are called out of line (their copies at 0x80029DA4, 0x80021DE4 and
- * 0x8002CCF0), as the weapon stick does for its array of lines and the debug marker of
- * DebugMissionClearCollision for the lines it copies.
+ * GetClosestPointOnSegment. The default constructor leaves both points as they are. The copy
+ * constructor and the assignment are those that the compiler makes, which copy the points one after
+ * the other with the vector's; that they are not written out is inferred. All three are called out
+ * of line (their copies at 0x80029DA4, 0x80021DE4 and 0x8002CCF0), as the weapon stick does for its
+ * array of lines and the debug marker of DebugMissionClearCollision for the lines it copies.
  *
- * All but the copy constructor are inline: each kept copy follows the first function in the link
- * that calls it, that of the constructor from two points in CollisionManager.cpp and the other
- * two in RangeBox.cpp. The North American Xbox release and the PS2 release (SLUS-21261) expand
- * the constructor from two points in other files, for example in ContainerBehavior::ProbeGround
- * (0x18FCF0 and 0x33A670). */
+ * Each kept copy follows the first function in the link that calls it: that of the constructor from
+ * two points in CollisionManager.cpp, those of the default constructor and of the assignment in
+ * RangeBox.cpp. The copy constructor's stands in CollisionManager.cpp behind a function that the
+ * linker removed (UnkDeadStripped_80021DE4). The North American Xbox release and the PS2 release
+ * (SLUS-21261) expand the constructor from two points in other files, for example in
+ * ContainerBehavior::ProbeGround (0x18FCF0 and 0x33A670). */
 struct Line {
     Line() {}
     Line(const Vector3 &start, const Vector3 &end) : start(start), end(end) {}
-    Line(const Line &other);
-    Line &operator=(const Line &other) {
-        start = other.start;
-        end = other.end;
-        return *this;
-    }
 
     /* 0x00 */ Vector3 start;
     /* 0x0C */ Vector3 end;

@@ -20,6 +20,7 @@
 #include "Game/Collision/RangeBase.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Collision/CharaColliWeakList.h"
+#include "Game/Collision/CollisionResultPool.h"
 
 using Sonicteam::System::Geometry::Line;
 using Sonicteam::System::Geometry::Sphere;
@@ -713,7 +714,7 @@ CollisionResult *CharaColliManager::FindNearestHit(const Line *segment, u32 grou
                     nearestRange = range;
                     nearest = target.lock();
                     nearestInfo = info;
-                    ray.end = info.m_point;
+                    ray.end = info.GetPoint();
                     /* A hit at the start: nothing nearer can follow in this group. */
                     if (ray.start == ray.end) {
                         break;
