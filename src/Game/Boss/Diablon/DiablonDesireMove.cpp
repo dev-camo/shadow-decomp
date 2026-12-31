@@ -30,14 +30,15 @@ Move::~Move() {}
  * m_params->moveDesireFillTime (fill time) must be nonzero on the in-cone, out-of-range branch
  * (divided by without a zero check). */
 void Move::Update(float dt) {
-    if (m_diablon->m_flags.Test(Diablon::FLAG_TO_UNDER)) {
-        if (IsTargetInCone()) {
-            if (IsTargetOutOfRange()) {
-                AddValue(dt / m_diablon->m_params->moveDesireFillTime);
-            }
-        } else if (m_value >= 1.0f) {
-            m_value = 0.98f;
+    if (!m_diablon->m_flags.Test(Diablon::FLAG_TO_UNDER)) {
+        return;
+    }
+    if (IsTargetInCone()) {
+        if (IsTargetOutOfRange()) {
+            AddValue(dt / m_diablon->m_params->moveDesireFillTime);
         }
+    } else if (m_value >= 1.0f) {
+        m_value = 0.98f;
     }
 }
 

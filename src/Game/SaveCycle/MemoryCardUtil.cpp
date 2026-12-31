@@ -20,7 +20,7 @@ void Crypt(SAVEDATA *save, int encrypt) {
         char out[8];
         TDes cipher;
         /* Whole 8-byte blocks only: the last 4 bytes stay as they are. */
-        u32 left = sizeof(SAVEDATA) & ~7;
+        int left = sizeof(SAVEDATA) & ~7;
         u8 *block = reinterpret_cast<u8 *>(save);
 
         cipher.MakeKey(DESKEY);

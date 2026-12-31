@@ -227,7 +227,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                 new BlackDoomCtrlUnit_Disk(m_blackDoomParam, &m_points[m_point], &velocity));
             m_remaining--;
             m_motionAttribute = 0;
-            m_point = m_point == 0 ? 1 : 0;
+            m_point = !m_point ? 1 : 0;
             if (m_remaining != 0) {
                 MotionRange range;
                 stMtnGetRange(m_playWork, 0, &range);

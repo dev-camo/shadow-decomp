@@ -167,8 +167,8 @@ void ElecFan::BlowCharacter() {
                  * starts there, so the distance is always 0 (kept as in the original). */
                 float distance = DistanceToSegment(&target->m_position, &segment, 0);
                 if (distance < 10.0f + m_params.radius) {
-                    /* At radius 25 and distance 0 the value is 317; storing it in s8 keeps its
-                     * low byte, 61 (USA (GUPE8P) 0x802669F4). */
+                    /* At radius 25 and distance 0 the value is 317; storing it in s8 keeps its low
+                     * byte, 61 (USA (GUPE8P) 0x802669F4). */
                     const s8 soundValue =
                         static_cast<int>(-127.0f * ((distance - m_params.radius) / 10.0f));
                     AudioManager::Instance()->Play(SE_Z2069_ELECWIND_LP, 0, this, SE_OPTION_RENEW,

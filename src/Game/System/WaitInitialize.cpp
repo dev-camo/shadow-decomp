@@ -17,9 +17,7 @@ bool WaitInitialize::Initialize() {
 int WaitInitialize::Update() {
     m_frameCount++;
     if (m_frameCount > 30) {
-        SystemModeManager::Mode mode = SystemModeManager::Instance()->GetStartMode(0);
-
-        SystemModeManager::Instance()->SetNextMode(mode);
+        SystemModeManager::Instance()->SetNextMode(SystemModeManager::Instance()->GetStartMode(0));
         return 1;
     }
     return 0;

@@ -170,45 +170,43 @@ void SetMagmaGuard::OnDamage(AttackCallbackParam &param) {
     if (m_recoveryTime > 0.0f) {
         return;
     }
-    if (m_state != STATE_WAITING) {
-        return;
-    }
+    if (m_state == STATE_WAITING) {
+        if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+            if ((attack->m_kindFlags &
+                 (ATTACK_KIND_BODY | ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_BULLET |
+                  ATTACK_KIND_STICK | ATTACK_KIND_LASER | ATTACK_KIND_EXPLOSION)) == 0) {
+                return;
+            }
 
-    if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-        if ((attack->m_kindFlags &
-             (ATTACK_KIND_BODY | ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_BULLET | ATTACK_KIND_STICK |
-              ATTACK_KIND_LASER | ATTACK_KIND_EXPLOSION)) == 0) {
-            return;
-        }
+            param.m_result = ATTACK_RESULT_DAMAGED;
+            m_health -= param.m_damage;
+            if (m_health <= 0.0f) {
+                m_state = STATE_ACTIVATING;
+                m_flags.Set(FLAG_ACTIVATED);
+                GadgetUtility::StartTimedVibrationWithPos(7, 2.0f, &m_charInfo->m_position);
+            } else {
+                m_model->RequestMotion(0, MOTION_SHAKE);
+                m_recoveryTime = 0.5f;
+            }
+            AudioManager::Instance()->Play(SE_Z8074_DEFMACHINE1, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
 
-        param.m_result = ATTACK_RESULT_DAMAGED;
-        m_health -= param.m_damage;
-        if (m_health <= 0.0f) {
-            m_state = STATE_ACTIVATING;
-            m_flags.Set(FLAG_ACTIVATED);
-            GadgetUtility::StartTimedVibrationWithPos(7, 2.0f, &m_charInfo->m_position);
-        } else {
-            m_model->RequestMotion(0, MOTION_SHAKE);
-            m_recoveryTime = 0.5f;
-        }
-        AudioManager::Instance()->Play(SE_Z8074_DEFMACHINE1, &m_charInfo->m_position, 0,
-                                       SE_OPTION_POSITION);
-
-        /* The products are computed in single precision: the first is stored as 0x412CCCCC, one
-         * unit below the nearest float to 10.8. */
-        if (!m_flags.Test(FLAG_DAMAGE_1) && m_health <= s_fullHealth * 0.9f) {
-            m_particleCtrl->PlayRefExternal(1);
-            m_flags.Set(FLAG_DAMAGE_1);
-        }
-        if (!m_flags.Test(FLAG_DAMAGE_2) && m_health <= s_fullHealth * 0.5f) {
-            m_particleCtrl->Deactivate(1);
-            m_particleCtrl->PlayRefExternal(2);
-            m_flags.Set(FLAG_DAMAGE_2);
-        }
-        if (!m_flags.Test(FLAG_DAMAGE_3) && m_health <= 0.0f) {
-            m_particleCtrl->Deactivate(2);
-            m_particleCtrl->PlayRefExternal(3);
-            m_flags.Set(FLAG_DAMAGE_3);
+            /* The products are computed in single precision: the first is stored as 0x412CCCCC, one
+             * unit below the nearest float to 10.8. */
+            if (!m_flags.Test(FLAG_DAMAGE_1) && m_health <= s_fullHealth * 0.9f) {
+                m_particleCtrl->PlayRefExternal(1);
+                m_flags.Set(FLAG_DAMAGE_1);
+            }
+            if (!m_flags.Test(FLAG_DAMAGE_2) && m_health <= s_fullHealth * 0.5f) {
+                m_particleCtrl->Deactivate(1);
+                m_particleCtrl->PlayRefExternal(2);
+                m_flags.Set(FLAG_DAMAGE_2);
+            }
+            if (!m_flags.Test(FLAG_DAMAGE_3) && m_health <= 0.0f) {
+                m_particleCtrl->Deactivate(2);
+                m_particleCtrl->PlayRefExternal(3);
+                m_flags.Set(FLAG_DAMAGE_3);
+            }
         }
     }
 }

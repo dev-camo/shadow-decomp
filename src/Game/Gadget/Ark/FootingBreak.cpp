@@ -208,7 +208,7 @@ void FootingBreak::UpdateBody(float dt) {
 
 void FootingBreak::ResetFromOwner(SetAdapter *owner) {
     FootingBreakParams previous = m_params;
-    u8 previousComId = m_comId;
+    u32 previousComId = m_comId;
 
     Vector3 previousPosition = m_charInfo->m_position;
     ReadOwner(owner);

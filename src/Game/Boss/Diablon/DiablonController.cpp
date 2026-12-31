@@ -64,9 +64,10 @@ Controller::~Controller() {
 void Controller::Update(float dt) {
     (void)dt;
     float step = m_impl->m_diablon->GetFrameTime()->time;
-    if (!g_gameState.currentStage.IsStopped()) {
-        m_impl->Update(step);
+    if (g_gameState.currentStage.IsStopped()) {
+        return;
     }
+    m_impl->Update(step);
 }
 
 } // namespace Diablon

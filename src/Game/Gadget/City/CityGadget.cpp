@@ -81,9 +81,8 @@ void CityGadget::UpdateBody(float dt) {
     switch (m_data->m_state) {
     case CityGadgetState::STATE_BREAKING: {
         EffectCrash3DRParams parameters(m_charInfo, 0);
-        GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(m_type->effectEntry);
-        parameters.clump = static_cast<RpClump *>(
-            ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
+        parameters.clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+            RESOURCE_STAGE_GADGET, m_model->GetPartInfo(m_type->effectEntry)->clumpFile));
         parameters.groundY = m_charInfo->m_position.y;
         parameters.speed = 1.0f;
         parameters.bounce = m_ownerFlag;

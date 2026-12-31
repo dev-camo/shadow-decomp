@@ -52,7 +52,7 @@ void SoundBase::PlayEntry(const SoundEntry *entry, int idOffset) {
         if (entry->soundId >= 0) {
             u16 id = entry->soundId + idOffset;
             if (entry->variantCount > 0) {
-                id = id + m_variantCounter++ % entry->variantCount;
+                id += m_variantCounter++ % entry->variantCount;
             }
             /* Matching workaround: the conversion of id, already a u16, stands in for an
              * unrecovered int-typed step (an inline parameter or another expression). The

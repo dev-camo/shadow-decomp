@@ -175,10 +175,8 @@ void Researcher::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_RECOVER:
         if (m_state == STATE_WAITING) {
-            Mission::Type::Id type = Mission::Type::Hero;
-            if (g_gameState.sequence.isHardMode) {
-                type = Mission::Type::Normal;
-            }
+            const Mission::Type::Id type =
+                g_gameState.sequence.isHardMode ? Mission::Type::Normal : Mission::Type::Hero;
 
             {
                 boost::shared_ptr<Mission::Mission> mission =

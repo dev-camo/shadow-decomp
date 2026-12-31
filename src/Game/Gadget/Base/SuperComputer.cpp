@@ -195,28 +195,26 @@ void SetSuperComputer::OnDamage(AttackCallbackParam &param) {
     if (m_recoveryTime > 0.0f) {
         return;
     }
-    if (!IsDamageable()) {
-        return;
-    }
-
-    if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-        if ((attack->m_kindFlags &
-             (ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_BULLET | ATTACK_KIND_STICK | ATTACK_KIND_LASER |
-              ATTACK_KIND_EXPLOSION)) == 0) {
-            return;
-        }
-
-        m_health -= param.m_damage;
-        m_recoveryTime = 0.2f;
-        if (m_health <= 0.0f) {
-            if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {
-                AddScore(attacker, SCORE_RING);
+    if (IsDamageable()) {
+        if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+            if ((attack->m_kindFlags &
+                 (ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_BULLET | ATTACK_KIND_STICK |
+                  ATTACK_KIND_LASER | ATTACK_KIND_EXPLOSION)) == 0) {
+                return;
             }
-            param.m_result = ATTACK_RESULT_DESTROYED;
-        } else {
-            AudioManager::Instance()->Play(SE_Z8065_SPCOMPUTER1, &m_charInfo->m_position, 0,
-                                           SE_OPTION_POSITION);
-            param.m_result = ATTACK_RESULT_DAMAGED;
+
+            m_health -= param.m_damage;
+            m_recoveryTime = 0.2f;
+            if (m_health <= 0.0f) {
+                if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {
+                    AddScore(attacker, SCORE_RING);
+                }
+                param.m_result = ATTACK_RESULT_DESTROYED;
+            } else {
+                AudioManager::Instance()->Play(SE_Z8065_SPCOMPUTER1, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
+                param.m_result = ATTACK_RESULT_DAMAGED;
+            }
         }
     }
 }
