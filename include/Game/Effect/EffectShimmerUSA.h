@@ -19,7 +19,7 @@ class EffectShimmerUSA : public ::Effect::RW3::EffectShimmerRW3 {
         : EffectShimmerRW3(definition, info, manager) {
         m_renderGroup = ::Effect::System::RENDER_GROUP_SHIMMER;
     }
-    virtual ~EffectShimmerUSA();
+    virtual ~EffectShimmerUSA() {}
 };
 CHECK_SIZEOF(EffectShimmerUSA, 0x1D8);
 

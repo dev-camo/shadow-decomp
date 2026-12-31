@@ -199,5 +199,3 @@ void FinalizeTaskSystem() {
     delete s_tickCounter;
     s_tickCounter = 0;
 }
-
-void Task::Update(float dt) {}

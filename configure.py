@@ -720,7 +720,6 @@ config.libs = [
             Object(Matching, "Game/System/CLIGHT.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Motion/LightMotionPlayer.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/System/main.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/Effect/EffectShimmerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Effect/EffectObjectUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Effect/EffectParticleUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Effect/EffectRayUSA.cpp", cflags=cflags_game_cpp),

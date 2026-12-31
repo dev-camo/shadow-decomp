@@ -88,8 +88,6 @@ void EffectObjectUSA::Update(float deltaTime) {
     }
 }
 
-EffectObjectUSA::~EffectObjectUSA() {}
-
 } // namespace Effect
 } // namespace System
 } // namespace SonicteamUSA

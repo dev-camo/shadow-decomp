@@ -70,8 +70,6 @@ void EffectRayUSA::Update(float dt) {
     }
 }
 
-EffectRayUSA::~EffectRayUSA() {}
-
 } // namespace Effect
 } // namespace System
 } // namespace SonicteamUSA
