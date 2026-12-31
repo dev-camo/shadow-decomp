@@ -63,58 +63,62 @@ BirdBase::~BirdBase() {
 }
 
 void BirdBase::OnCommand(CharCommand *command) {
-    if (!(command->m_flags & CharCommand::FLAG_RECEIVED)) {
-        switch (command->m_type) {
-        case CharCommand::TYPE_ACCELERATE_INPUT:
-            if (m_flags.Test(FLAG_CAN_STEER) && !m_flags.Test(FLAG_NO_INPUT)) {
-                m_steerInput += static_cast<AccelerateInputCommand *>(command)->m_input;
-                m_flags.Set(FLAG_HAS_STEER_INPUT);
-                m_flags.Reset(FLAG_AUTO_LEVEL);
-                command->m_flags |= CharCommand::FLAG_RECEIVED;
-            }
-            break;
-        case CharCommand::TYPE_CLR_VELOCITY:
-            m_pathVelocity.Clear();
-            command->m_flags |= CharCommand::FLAG_RECEIVED;
-            break;
-        case CharCommand::TYPE_SET_VELOCITY: /* the velocity is given in the path's frame */
-            m_pathVelocity =
-                GetInversePathFrame() * static_cast<SetVelocityCommand *>(command)->m_velocity;
-            command->m_flags |= CharCommand::FLAG_RECEIVED;
-            break;
-        case CharCommand::TYPE_DAMAGE: {
-            DamageCommand *damage = static_cast<DamageCommand *>(command);
-
-            ApplyDamage(damage->m_damage, &m_position, &damage->m_direction);
-            command->m_flags |= CharCommand::FLAG_RECEIVED;
-            break;
-        }
-        case CharCommand::TYPE_CONTROL_VEHICLE:
-            switch (static_cast<ControlVehicleCommand *>(command)->m_control) {
-            case ControlVehicleCommand::CONTROL_GET_OFF:
-                MakeDriverJump(0);
-                command->m_flags |= CharCommand::FLAG_RECEIVED;
-                break;
-            case ControlVehicleCommand::CONTROL_JUMP_PRESSED:
-                m_flags.Set(FLAG_BOOST);
-                command->m_flags |= CharCommand::FLAG_RECEIVED;
-                break;
-            case ControlVehicleCommand::CONTROL_JUMP_RELEASED:
-                m_flags.Reset(FLAG_BOOST);
-                command->m_flags |= CharCommand::FLAG_RECEIVED;
-                break;
-            case ControlVehicleCommand::CONTROL_ACTION_PRESSED:
-                MakeDriverJump(0);
-                command->m_flags |= CharCommand::FLAG_RECEIVED;
-                break;
-            }
-            break;
-        }
-
-        if (!(command->m_flags & CharCommand::FLAG_RECEIVED)) {
-            ForwardCommandToDriver(command);
-        }
+    if (command->m_flags & CharCommand::FLAG_RECEIVED) {
+        return;
     }
+
+    switch (command->m_type) {
+    case CharCommand::TYPE_ACCELERATE_INPUT:
+        if (m_flags.Test(FLAG_CAN_STEER) && !m_flags.Test(FLAG_NO_INPUT)) {
+            m_steerInput += static_cast<AccelerateInputCommand *>(command)->m_input;
+            m_flags.Set(FLAG_HAS_STEER_INPUT);
+            m_flags.Reset(FLAG_AUTO_LEVEL);
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
+        }
+        break;
+    case CharCommand::TYPE_CLR_VELOCITY:
+        m_pathVelocity.Clear();
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
+        break;
+    case CharCommand::TYPE_SET_VELOCITY: /* the velocity is given in the path's frame */
+        m_pathVelocity =
+            GetInversePathFrame() * static_cast<SetVelocityCommand *>(command)->m_velocity;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
+        break;
+    case CharCommand::TYPE_DAMAGE: {
+        DamageCommand *damage = static_cast<DamageCommand *>(command);
+
+        ApplyDamage(damage->m_damage, &m_position, &damage->m_direction);
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
+        break;
+    }
+    case CharCommand::TYPE_CONTROL_VEHICLE:
+        switch (static_cast<ControlVehicleCommand *>(command)->m_control) {
+        case ControlVehicleCommand::CONTROL_GET_OFF:
+            MakeDriverJump(0);
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
+            break;
+        case ControlVehicleCommand::CONTROL_JUMP_PRESSED:
+            m_flags.Set(FLAG_BOOST);
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
+            break;
+        case ControlVehicleCommand::CONTROL_JUMP_RELEASED:
+            m_flags.Reset(FLAG_BOOST);
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
+            break;
+        case ControlVehicleCommand::CONTROL_ACTION_PRESSED:
+            MakeDriverJump(0);
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
+            break;
+        }
+        break;
+    }
+
+    if (command->m_flags & CharCommand::FLAG_RECEIVED) {
+        return;
+    }
+
+    ForwardCommandToDriver(command);
 }
 
 void BirdBase::OnCollision(CollisionEventArgs &args) {
@@ -531,7 +535,8 @@ Matrix34 BirdBase::GetInversePathFrame() {
     Vector3 forward;
     Vector3 up;
     m_pathFollower.GetPose(&point, &forward, &up);
-    Angle3 rotation = ForwardUpToRotationZXY(forward, up);
+    Angle3 rotation;
+    rotation = ForwardUpToRotationZXY(forward, up);
     Matrix34 frame = g_identityMatrix;
     frame.RotateY(rotation.y);
     frame.RotateX(rotation.x);

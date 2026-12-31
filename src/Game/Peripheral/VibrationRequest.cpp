@@ -30,45 +30,43 @@ Request::Request(boost::shared_ptr<RequestHandle> handle, int unit, int type, in
 Request::~Request() {}
 
 void Request::Update(float dt) {
-    if (!m_active) {
-        return;
-    }
+    if (m_active) {
+        /* The strengths start to fall off after the first update (m_patternTimer starts at
+         * m_params.duration). */
+        if (!IsNearEqual(m_patternTimer, m_params.duration)) {
+            m_left -= m_params.leftDecay;
+            m_right -= m_params.rightDecay;
+        }
+        m_patternTimer -= dt;
 
-    /* The strengths start to fall off after the first update (m_patternTimer starts at
-     * m_params.duration). */
-    if (!IsNearEqual(m_patternTimer, m_params.duration)) {
-        m_left -= m_params.leftDecay;
-        m_right -= m_params.rightDecay;
-    }
-    m_patternTimer -= dt;
-
-    switch (m_mode) {
-    case MODE_ONCE:
-        /* Once: the request ends when the pattern timer runs out. */
-        if (m_patternTimer < 0.0f) {
-            Stop();
+        switch (m_mode) {
+        case MODE_ONCE:
+            /* Once: the request ends when the pattern timer runs out. */
+            if (m_patternTimer < 0.0f) {
+                Stop();
+            }
+            break;
+        case MODE_LOOP:
+            /* Repeats the pattern until stopped. */
+            if (m_patternTimer < 0.0f) {
+                m_left = m_params.leftStrength;
+                m_right = m_params.rightStrength;
+                m_patternTimer = m_params.duration;
+            }
+            break;
+        case MODE_LOOP_TIMED:
+            /* Repeats the pattern until m_totalTimer (from totalDuration) runs out. */
+            if (m_patternTimer < 0.0f) {
+                m_left = m_params.leftStrength;
+                m_right = m_params.rightStrength;
+                m_patternTimer = m_params.duration;
+            }
+            m_totalTimer -= dt;
+            if (m_totalTimer < 0.0f) {
+                Stop();
+            }
+            break;
         }
-        break;
-    case MODE_LOOP:
-        /* Repeats the pattern until stopped. */
-        if (m_patternTimer < 0.0f) {
-            m_left = m_params.leftStrength;
-            m_right = m_params.rightStrength;
-            m_patternTimer = m_params.duration;
-        }
-        break;
-    case MODE_LOOP_TIMED:
-        /* Repeats the pattern until m_totalTimer (from totalDuration) runs out. */
-        if (m_patternTimer < 0.0f) {
-            m_left = m_params.leftStrength;
-            m_right = m_params.rightStrength;
-            m_patternTimer = m_params.duration;
-        }
-        m_totalTimer -= dt;
-        if (m_totalTimer < 0.0f) {
-            Stop();
-        }
-        break;
     }
 }
 
@@ -81,38 +79,35 @@ RequestWithPos::RequestWithPos(boost::shared_ptr<RequestHandle> handle, int unit
 RequestWithPos::~RequestWithPos() {}
 
 boost::weak_ptr<RequestHandle> Start(int presetType, int pad) {
-    const Params &params = GetPreset(presetType);
-    return Manager::Instance()->StartRequest(presetType, params, Request::MODE_ONCE, 0.0f, 0, pad);
+    return Manager::Instance()->StartRequest(presetType, GetPreset(presetType), Request::MODE_ONCE,
+                                             0.0f, 0, pad);
 }
 
 boost::weak_ptr<RequestHandle> StartLoop(int presetType, int pad) {
-    const Params &params = GetPreset(presetType);
-    return Manager::Instance()->StartRequest(presetType, params, Request::MODE_LOOP, 0.0f, 0, pad);
+    return Manager::Instance()->StartRequest(presetType, GetPreset(presetType), Request::MODE_LOOP,
+                                             0.0f, 0, pad);
 }
 
 boost::weak_ptr<RequestHandle> StartTimed(int presetType, float totalDuration, int pad) {
-    const Params &params = GetPreset(presetType);
-    return Manager::Instance()->StartRequest(presetType, params, Request::MODE_LOOP_TIMED,
-                                             totalDuration, 0, pad);
+    return Manager::Instance()->StartRequest(presetType, GetPreset(presetType),
+                                             Request::MODE_LOOP_TIMED, totalDuration, 0, pad);
 }
 
 boost::weak_ptr<RequestHandle> StartWithPos(int presetType, const Vector3 *position, int pad) {
-    const Params &params = GetPreset(presetType);
-    return Manager::Instance()->StartRequestWithPos(presetType, params, *position,
+    return Manager::Instance()->StartRequestWithPos(presetType, GetPreset(presetType), *position,
                                                     Request::MODE_ONCE, 0.0f, 0, pad);
 }
 
 boost::weak_ptr<RequestHandle> StartLoopWithPos(int presetType, const Vector3 *position, int pad) {
-    const Params &params = GetPreset(presetType);
-    return Manager::Instance()->StartRequestWithPos(presetType, params, *position,
+    return Manager::Instance()->StartRequestWithPos(presetType, GetPreset(presetType), *position,
                                                     Request::MODE_LOOP, 0.0f, 0, pad);
 }
 
 boost::weak_ptr<RequestHandle> StartTimedWithPos(int presetType, float totalDuration,
                                                  const Vector3 *position, int pad) {
-    const Params &params = GetPreset(presetType);
-    return Manager::Instance()->StartRequestWithPos(
-        presetType, params, *position, Request::MODE_LOOP_TIMED, totalDuration, 0, pad);
+    return Manager::Instance()->StartRequestWithPos(presetType, GetPreset(presetType), *position,
+                                                    Request::MODE_LOOP_TIMED, totalDuration, 0,
+                                                    pad);
 }
 
 void Stop(boost::weak_ptr<RequestHandle> &handle) {

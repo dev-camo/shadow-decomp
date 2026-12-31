@@ -188,9 +188,10 @@ void BkChaosAI::OnWait() {
 void BkChaosAI::OnAttack() {
     if (m_chaos->IsTargetInRollingRange()) {
         m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_AttackRolling::Instance());
-    } else {
-        m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_AttackStrech::Instance());
+        return;
     }
+
+    m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_AttackStrech::Instance());
 }
 
 void BkChaosAI::OnCaution() {
@@ -328,6 +329,7 @@ void EnemyAIState_BkChaosAI_AttackRolling::Enter() {
 void EnemyAIState_BkChaosAI_AttackRolling::Update() {
     if (m_ai->m_enemy->m_status->IsSequenceFinished() || m_ai->m_chaos->m_combinedCount <= 0) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_Caution::Instance());
+        return;
     }
 }
 

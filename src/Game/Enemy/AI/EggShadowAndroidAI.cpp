@@ -170,17 +170,19 @@ void EggShadowAndroidAI::OnCommand(CharCommand &command) {
         m_target = static_cast<AnnounceAttackCommand &>(command).m_sender;
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         m_stateMachine.ChangeState(EnemyAIState_EggShadowAndroidAI_Jump::Instance());
-    } else {
-        EnemyBaseAI::OnCommand(command);
+        return;
     }
+
+    EnemyBaseAI::OnCommand(command);
 }
 
 void EggShadowAndroidAI::OnStart() {
     if (m_android->m_setData.appearType == EggShadowAndroid::APPEAR_STAND) {
         m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Wait::Instance());
-    } else {
-        m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_GoHome::Instance());
+        return;
     }
+
+    m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_GoHome::Instance());
 }
 
 void EggShadowAndroidAI::OnWait() {
@@ -372,8 +374,7 @@ void EnemyAIState_EggShadowAndroidAI_Falling::Update() {
         m_ai->m_enemy->m_status->IsMotionEnd()) {
         m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetFallMotion(), true);
     }
-    float ground = m_ai->m_enemy->m_movement->GetGroundHeight();
-    if (m_ai->m_enemy->GetPosition().y - ground < 10.0f) {
+    if (m_ai->m_enemy->GetPosition().y - m_ai->m_enemy->m_movement->GetGroundHeight() < 10.0f) {
         m_ai->m_android->m_damageFlags.Reset(EggShadowAndroid::DAMAGE_NO_HOMING);
         m_ai->m_android->StopFlightEffect();
     }
@@ -382,6 +383,7 @@ void EnemyAIState_EggShadowAndroidAI_Falling::Update() {
         m_ai->m_enemy->GetRotation().x = 0.0f;
         m_ai->m_enemy->GetRotation().z = 0.0f;
         m_ai->OnWait();
+        return;
     }
 }
 

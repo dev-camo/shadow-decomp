@@ -200,9 +200,7 @@ bool ElecFireWall::IsCharInfoInRange() {
 
     if (nearest) {
         float rangeSquared = m_params.searchRange * m_params.searchRange;
-
-        const Vector3 &offset = m_charInfo->m_position - nearest->m_position;
-        return offset.LengthSquared() <= rangeSquared;
+        return (m_charInfo->m_position - nearest->m_position).LengthSquared() <= rangeSquared;
     }
 
     return false;
@@ -255,9 +253,7 @@ void ElecFireWall::OnHitBefore(AttackCallbackParam &param) {
     param.m_direction.Normalize();
 
     if (param.m_speed == 0.0f) {
-        Vector3 up(0.0f, 1.0f, 0.0f);
-
-        param.m_direction = up;
+        param.m_direction = Vector3(0.0f, 1.0f, 0.0f);
         param.m_speed = 1.0f;
     }
 
