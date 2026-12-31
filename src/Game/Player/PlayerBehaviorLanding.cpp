@@ -60,6 +60,7 @@ void Landing::Update(float dt) {
         if ((m_timer <= 0.0f && m_player->m_velocity.LengthSquared() > 2500.0f) ||
             m_player->m_status.Test(PlayerStatus::HasInput)) {
             m_player->m_executer->ChangeBehavior(InitializeArgsGround(false));
+            return;
         }
     }
 }

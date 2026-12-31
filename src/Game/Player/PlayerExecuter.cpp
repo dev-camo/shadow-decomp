@@ -172,15 +172,15 @@ void Executer::OnCommand(CharCommand *command) {
         break;
     case CharCommand::TYPE_SET_ANGLE: {
         command->Execute(m_player);
+        Vector3 forward;
+        Vector3 up;
         Matrix34 matrix = g_identityMatrix;
         matrix.RotateY(m_player->m_rotation.y);
         matrix.RotateX(m_player->m_rotation.x);
         matrix.RotateZ(m_player->m_rotation.z);
         matrix = m_player->m_normalMatrix.Inverse() * matrix;
-        Vector3 forward;
-        Vector3 up;
-        forward = matrix * Vector3(0.0f, 0.0f, -1.0f);
-        up = matrix * Vector3(0.0f, 1.0f, 0.0f);
+        forward = matrix.TransformPoint(Vector3(0.0f, 0.0f, -1.0f));
+        up = matrix.TransformPoint(Vector3(0.0f, 1.0f, 0.0f));
         m_player->m_rotation = ForwardUpToRotationZXY(forward, up);
         break;
     }
@@ -281,8 +281,7 @@ void Executer::UpdateGravity() {
 void Executer::UpdateRotation(float dt) {
     if (!m_player->m_status.Test(PlayerStatus::KeepRotation)) {
         Angle3 target;
-        const Vector3 &direction = m_player->GetForward();
-        float dot = Dot(m_player->m_up, direction);
+        float dot = Dot(m_player->m_up, m_player->GetForward());
         if (std::fabs(dot) > 0.985f) {
             Matrix34 inverse = m_player->m_upMatrix.Inverse();
             Vector3 up(m_player->m_up);

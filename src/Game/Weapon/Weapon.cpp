@@ -227,11 +227,11 @@ void InitializeTable() {
 
 void FinalizeTable() {
     DeleteVariableGroup();
-    for (u32 i = 0; i < sizeof(s_weaponTable) / sizeof(s_weaponTable[0]); i++) {
+    for (int i = 0; i < sizeof(s_weaponTable) / sizeof(s_weaponTable[0]); i++) {
         s_weaponTable[i].available = false;
     }
     /* The loop above has cleared these four already; the original clears them again. */
-    for (u32 i = 0; i < sizeof(s_builtInKinds) / sizeof(s_builtInKinds[0]); i++) {
+    for (int i = 0; i < sizeof(s_builtInKinds) / sizeof(s_builtInKinds[0]); i++) {
         s_weaponTable[s_builtInKinds[i]].available = false;
     }
 }

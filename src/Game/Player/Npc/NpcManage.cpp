@@ -33,7 +33,7 @@ void NpcManager::Register(const boost::shared_ptr<Player::Npc::Npc> &npc) {
 }
 
 void NpcManager::Unregister(const boost::shared_ptr<Player::Npc::Npc> &npc) {
-    for (NpcManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+    for (NpcManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); it++) {
         boost::shared_ptr<Player::Npc::NpcManageUnit> unit(*it);
         if (unit->m_npc == npc) {
             m_units.erase(it);
@@ -57,7 +57,7 @@ void NpcManager::FinishForContinue() {
 
 void NpcManager::Continue() {
     Mission::Type::Id selected = MissionManager::Instance()->m_selected;
-    for (NpcManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+    for (NpcManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); it++) {
         boost::shared_ptr<Player::Npc::NpcManageUnit> unit(*it);
         if (unit->m_npc->GetMissionType() == selected) {
             unit->m_npc->ReceiveCommand(
@@ -67,7 +67,7 @@ void NpcManager::Continue() {
 }
 
 void NpcManager::Save() {
-    for (NpcManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+    for (NpcManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); it++) {
 #if defined(VERSION_GUPE8P)
         boost::shared_ptr<Player::Npc::NpcManageUnit> unit(*it);
         unit->m_npc->Save();
@@ -81,7 +81,7 @@ void NpcManager::Save() {
 }
 
 void NpcManager::ShowNpcs(Mission::Type::Id type) {
-    for (NpcManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+    for (NpcManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); it++) {
         boost::shared_ptr<Player::Npc::NpcManageUnit> unit(*it);
         boost::shared_ptr<Player::Npc::Npc> npc(unit->m_npc);
         if (npc->GetMissionType() == type) {
@@ -94,7 +94,7 @@ void NpcManager::ShowNpcs(Mission::Type::Id type) {
 }
 
 boost::weak_ptr<CharInfo> NpcManager::GetNpc(int character) {
-    for (NpcManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+    for (NpcManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); it++) {
         boost::shared_ptr<Player::Npc::NpcManageUnit> unit(*it);
         if (unit->m_npc->m_character == character) {
             return unit->m_npc;
@@ -105,7 +105,7 @@ boost::weak_ptr<CharInfo> NpcManager::GetNpc(int character) {
 
 int NpcManager::GetActiveCharacter() {
     Mission::Type::Id selected = MissionManager::Instance()->m_selected;
-    for (NpcManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+    for (NpcManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); it++) {
         boost::shared_ptr<Player::Npc::Npc> npc((*it)->m_npc);
         if (npc->IsActive() && npc->GetMissionType() == selected) {
             return npc->m_character;
@@ -115,7 +115,7 @@ int NpcManager::GetActiveCharacter() {
 }
 
 int NpcManager::GetMetCharacter(Mission::Type::Id type) {
-    for (NpcManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+    for (NpcManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); it++) {
         boost::shared_ptr<Player::Npc::Npc> npc((*it)->m_npc);
         if (npc->HasMetPlayer() && npc->GetMissionType() == type) {
             return npc->m_character;

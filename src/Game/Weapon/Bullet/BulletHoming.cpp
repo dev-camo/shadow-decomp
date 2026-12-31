@@ -92,7 +92,7 @@ static float s_airBoltRotateSpeedInc = 90.0f;
 
 /* The filter of TestTargetHit: rejects what has one of the flags 0x000C0018 (name inferred). */
 static bool IsHomingBulletTarget(const CollisionFilterRecord *record) {
-    return (record->flags & 0x000C0018) == 0;
+    return !(record->flags & 0x000C0018);
 }
 
 /* TestHit for a bullet that hits its target alone (name inferred): it goes through everything that
@@ -296,10 +296,9 @@ void Homing::Update(float dt) {
 
 void Homing::OnHit(const BulletHit &hit) {
     PlayEffect(hit.m_position, hit.m_normal, COMMON_EFFECT_HIT_MISSILE, m_owner);
-    int soundId = s_homingParams[m_kind].hitSoundId;
-    if (soundId >= 0) {
-        AudioManager::Instance()->Play(static_cast<u16>(soundId), &hit.m_position, 0,
-                                       SE_OPTION_POSITION);
+    if (s_homingParams[m_kind].hitSoundId >= 0) {
+        AudioManager::Instance()->Play(static_cast<u16>(s_homingParams[m_kind].hitSoundId),
+                                       &hit.m_position, 0, SE_OPTION_POSITION);
     }
 }
 

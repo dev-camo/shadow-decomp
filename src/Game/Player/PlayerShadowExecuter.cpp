@@ -164,26 +164,23 @@ void ShadowExecuter::UpdateAwake() {
  * the player's flags at 0x214 is set. When no ring is left, the player dies (Dead) while
  * SuperFlight is set, and otherwise loses Super (Effect::StopSuper). */
 void ShadowExecuter::UpdateSuper() {
-    if (!m_player->m_status.Test(PlayerStatus::Super)) {
-        return;
-    }
-    PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->GetUserID());
-    if (!playerStatus) {
-        return;
-    }
-
-    m_superTime += m_player->GetFrameTime()->time;
-    if (m_superTime >= 1.0f) {
-        m_superTime -= 1.0f;
-        if (!m_player->field_0x214.Test(1)) {
-            playerStatus->m_rings.Add(-1);
-        }
-    }
-    if (playerStatus->m_rings.Get() <= 0) {
-        if (m_player->m_status.Test(PlayerStatus::SuperFlight)) {
-            ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::Dead));
-        } else {
-            m_player->m_effect->StopSuper();
+    if (m_player->m_status.Test(PlayerStatus::Super)) {
+        PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->GetUserID());
+        if (playerStatus) {
+            m_superTime += m_player->GetFrameTime()->time;
+            if (m_superTime >= 1.0f) {
+                m_superTime -= 1.0f;
+                if (!m_player->field_0x214.Test(1)) {
+                    playerStatus->m_rings.Add(-1);
+                }
+            }
+            if (playerStatus->m_rings.Get() <= 0) {
+                if (m_player->m_status.Test(PlayerStatus::SuperFlight)) {
+                    ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::Dead));
+                } else {
+                    m_player->m_effect->StopSuper();
+                }
+            }
         }
     }
 }

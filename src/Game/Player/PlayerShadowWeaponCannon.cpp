@@ -139,31 +139,30 @@ void ControlCannon::UpdateAimEffect() {
     if (m_aimEffect.expired()) {
         CreateAimEffect();
     }
-    if (m_aimEffect.expired()) {
-        return;
-    }
+    if (!m_aimEffect.expired()) {
+        boost::shared_ptr<Effect::System::EffectElement> effect = m_aimEffect.lock();
+        effect->Hide();
 
-    boost::shared_ptr<Effect::System::EffectElement> effect = m_aimEffect.lock();
-    effect->Hide();
-
-    if (m_owner->m_owner->m_status.Test(Player::PlayerStatus::Drive)) {
-        boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_owner->m_owner->m_vehicle.lock();
-        if (vehicle && vehicle->HasWeapon()) {
+        if (m_owner->m_owner->m_status.Test(Player::PlayerStatus::Drive)) {
+            boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_owner->m_owner->m_vehicle.lock();
+            if (vehicle && vehicle->HasWeapon()) {
+                return;
+            }
+        }
+        if (m_owner->m_owner->IsHidden()) {
             return;
         }
-    }
-    if (m_owner->m_owner->IsHidden()) {
-        return;
-    }
 
-    if (m_owner->m_owner->m_motion->IsAimed()) {
-        Weapon::Bullet::BulletHit hit = m_weapon->EstimateHit();
-        if (hit.m_isHit) {
-            Angle2 angles = ForwardToAngles(hit.m_movement.Normalized());
-            Vector3 rotation(angles.x, angles.y, 0.0f);
-            effect->SetBasePosition(hit.m_position);
-            effect->SetBaseRotation(rotation);
-            effect->Show();
+        if (m_owner->m_owner->m_motion->IsAimed()) {
+            Weapon::Bullet::BulletHit hit = m_weapon->EstimateHit();
+            if (hit.m_isHit) {
+                Angle2 angles = ForwardToAngles(hit.m_movement.Normalized());
+                Vector3 rotation;
+                rotation.Set(angles.x, angles.y, 0.0f);
+                effect->SetBasePosition(hit.m_position);
+                effect->SetBaseRotation(rotation);
+                effect->Show();
+            }
         }
     }
 }

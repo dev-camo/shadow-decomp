@@ -126,7 +126,7 @@ void SomethingHang::Update(float dt) {
     }
     MoveToHangPosition(dt);
     if (!IsNearZero(dt)) {
-        m_player->m_velocity = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
+        m_player->m_velocity = (m_player->m_position - m_player->m_previousPosition) / dt;
     }
 }
 

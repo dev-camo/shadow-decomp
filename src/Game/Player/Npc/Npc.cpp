@@ -199,14 +199,9 @@ float Npc::GetDisappearRatio() {
 
 Matrix34 Npc::GetDisappearMatrix() {
     Matrix34 mat = Matrix34::Translation(m_position);
-    float z = 1.5f * m_impl->m_disappearRatio + 1.0f;
-    float y = 1.0f - powf(m_impl->m_disappearRatio, 0.4f);
-    float x = 1.5f * m_impl->m_disappearRatio + 1.0f;
-    Vector3 scale;
-    scale.z = z;
-    scale.y = y;
-    scale.x = x;
-    mat.Scale(scale);
+    mat.Scale(Vector3(1.5f * m_impl->m_disappearRatio + 1.0f,
+                      1.0f - powf(m_impl->m_disappearRatio, 0.4f),
+                      1.5f * m_impl->m_disappearRatio + 1.0f));
     mat.Translate(-m_position);
     return mat;
 }

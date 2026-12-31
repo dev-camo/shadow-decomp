@@ -79,34 +79,30 @@ void Effect::Impl::Update() {
 }
 
 void Effect::Impl::UpdateEffect() {
-    if (!m_flags.Test(FLAG_HAS_MATRIX)) {
-        return;
-    }
-
-    TVehicleBase *vehicle = m_vehicle.get();
-    float maxHealth = vehicle->GetMaxHealth();
-    float ratio = vehicle->GetHealth() / maxHealth;
-    int stage = 0;
-    if (ratio < 0.55f) {
-        stage = 1;
-        if (ratio < 0.3f) {
-            stage = 2;
+    if (m_flags.Test(FLAG_HAS_MATRIX)) {
+        TVehicleBase *vehicle = m_vehicle.get();
+        float ratio = vehicle->GetHealth() / vehicle->GetMaxHealth();
+        int stage = 0;
+        if (ratio < 0.55f) {
+            stage = 1;
+            if (ratio < 0.3f) {
+                stage = 2;
+            }
         }
-    }
 
-    if (m_stage == stage) {
-        return;
-    }
-    m_stage = stage;
-    if (!m_effect.expired()) {
-        m_effect.lock()->RequestStop();
-        m_effect.reset();
-    }
+        if (m_stage != stage) {
+            m_stage = stage;
+            if (!m_effect.expired()) {
+                m_effect.lock()->RequestStop();
+                m_effect.reset();
+            }
 
-    int id = s_effectIds[m_vehicle->GetKind()].damage[m_stage];
-    if (id >= 0) {
-        m_effect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, m_matrix, id,
-                                               &m_vehicle->GetFrameTime()->scale);
+            int id = s_effectIds[m_vehicle->GetKind()].damage[m_stage];
+            if (id >= 0) {
+                m_effect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, m_matrix, id,
+                                                       &m_vehicle->GetFrameTime()->scale);
+            }
+        }
     }
 }
 

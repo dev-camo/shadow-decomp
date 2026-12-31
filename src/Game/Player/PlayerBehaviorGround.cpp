@@ -48,28 +48,26 @@ Ground::Ground(const boost::shared_ptr<PlayerBase> &player)
 Ground::~Ground() {}
 
 void Ground::OnCommand(CharCommand *command) {
-    if (m_mode != MODE_RUN) {
-        return;
-    }
-
-    switch (command->m_type) {
-    case PlayerCommand::TYPE_SET_LOOP_PATH: {
-        SetLoopPathCommand *loopCmd = dynamic_cast<SetLoopPathCommand *>(command);
-        if (loopCmd) {
-            if (m_player->m_touchFlags.Test(PlayerTouch::Loop) &&
-                m_player->m_abilities.Test(PlayerAbility::StickToGround)) {
-                EnterLoopPath(loopCmd->m_path);
+    if (m_mode == MODE_RUN) {
+        switch (command->m_type) {
+        case PlayerCommand::TYPE_SET_LOOP_PATH: {
+            SetLoopPathCommand *loopCmd = dynamic_cast<SetLoopPathCommand *>(command);
+            if (loopCmd) {
+                if (m_player->m_touchFlags.Test(PlayerTouch::Loop) &&
+                    m_player->m_abilities.Test(PlayerAbility::StickToGround)) {
+                    EnterLoopPath(loopCmd->m_path);
+                }
             }
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
+            break;
         }
-        command->m_flags |= CharCommand::FLAG_RECEIVED;
-        break;
-    }
-    case PlayerCommand::TYPE_START_PARALLEL_MOVE:
-        m_player->m_motion->SetMotion(PlayerMotion::STATE_PARALLEL_MOVE, 15.0f);
-        break;
-    case PlayerCommand::TYPE_END_PARALLEL_MOVE:
-        m_player->m_motion->SetMotion(PlayerMotion::STATE_RUN, 15.0f);
-        break;
+        case PlayerCommand::TYPE_START_PARALLEL_MOVE:
+            m_player->m_motion->SetMotion(PlayerMotion::STATE_PARALLEL_MOVE, 15.0f);
+            break;
+        case PlayerCommand::TYPE_END_PARALLEL_MOVE:
+            m_player->m_motion->SetMotion(PlayerMotion::STATE_RUN, 15.0f);
+            break;
+        }
     }
 }
 
@@ -206,8 +204,7 @@ void Ground::UpdateRun(float dt) {
         if (m_player->m_abilities.Test(PlayerAbility::StickToGround) &&
             m_loopPath.MoveToPlayer(m_player)) {
             m_loopPath.GetTransform(&pathPos, &pathFwd, &pathUp);
-            float mag = inputDir.Length();
-            inputDir = pathFwd.Normalized() * mag;
+            inputDir = pathFwd.Normalized() * inputDir.Length();
         } else {
             LeaveLoopPath();
         }
@@ -394,18 +391,13 @@ void Ground::UpdateParallelMove(float dt) {
 
 void Ground::UpdateBrake(float) {
     switch (m_step) {
-    case 0: {
+    case 0:
         m_player->m_sound->PlaySound(7);
         m_player->m_status.Set(PlayerStatus::Brake);
-        PlayerMotion *motion = m_player->m_motion;
-        PlayerMotion::State motionState = PlayerMotion::STATE_BRAKE_2;
-        if (m_mode == MODE_BRAKE) {
-            motionState = PlayerMotion::STATE_BRAKE;
-        }
-        motion->SetMotion(motionState, 0.0f);
+        m_player->m_motion->SetMotion(
+            m_mode == MODE_BRAKE ? PlayerMotion::STATE_BRAKE : PlayerMotion::STATE_BRAKE_2, 0.0f);
         m_step++;
         break;
-    }
     case 1:
         if (IsMotionEnd(m_player)) {
             m_player->m_status.Reset(PlayerStatus::Brake);

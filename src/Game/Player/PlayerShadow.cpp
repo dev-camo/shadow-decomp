@@ -206,14 +206,16 @@ namespace Shadow {
 
 void AddRefResources(CharacterId character) {
     CharacterResourceManagerSingleton::Instance()->AddRef(CharacterResourceManager::KIND_SHADOW);
-    CharacterResourceManagerSingleton::Instance()->AddRef(
-        CharacterResourceManagerSingleton::Instance()->GetKind(character));
+    CharacterResourceManager::Kind kind =
+        CharacterResourceManagerSingleton::Instance()->GetKind(character);
+    CharacterResourceManagerSingleton::Instance()->AddRef(kind);
 }
 
 void ReleaseResources(CharacterId character) {
     CharacterResourceManagerSingleton::Instance()->Release(CharacterResourceManager::KIND_SHADOW);
-    CharacterResourceManagerSingleton::Instance()->Release(
-        CharacterResourceManagerSingleton::Instance()->GetKind(character));
+    CharacterResourceManager::Kind kind =
+        CharacterResourceManagerSingleton::Instance()->GetKind(character);
+    CharacterResourceManagerSingleton::Instance()->Release(kind);
 }
 
 void Spawn(CharacterId character, int user, int) {

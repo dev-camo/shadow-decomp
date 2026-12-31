@@ -590,9 +590,11 @@ void TVehicleCarMove::OnCommand(CharCommand *command) {
         break;
     }
 
-    if ((command->m_flags & CharCommand::FLAG_RECEIVED) == 0) {
-        m_car->ForwardCommandToDriver(command);
+    if ((command->m_flags & CharCommand::FLAG_RECEIVED) != 0) {
+        return;
     }
+
+    m_car->ForwardCommandToDriver(command);
 }
 
 /* Plays the car's looped sounds, and SE_WV48_CARBOUNCING once when a wheel has landed (behaviour
@@ -1327,18 +1329,18 @@ void TVehicleCarMove::MoveWithCollision(float dt) {
     UpdateWheelPositions();
 
     if (dt != 0.0f) {
-        body->m_velocity = (body->m_position - previous->m_position) * (1.0f / dt);
+        body->m_velocity = (body->m_position - previous->m_position) / dt;
         body->m_speed = body->m_velocity.Length();
         if (Dot(body->m_velocity, forward) < 0.0f) {
             body->m_speed *= -1.0f;
         }
         body->m_wheels[0].m_velocity =
             (body->m_wheels[0].m_velocity +
-             (body->m_wheels[0].m_position - previous->m_wheels[0].m_position) * (1.0f / dt)) *
+             (body->m_wheels[0].m_position - previous->m_wheels[0].m_position) / dt) *
             0.5f;
         body->m_wheels[1].m_velocity =
             (body->m_wheels[1].m_velocity +
-             (body->m_wheels[1].m_position - previous->m_wheels[1].m_position) * (1.0f / dt)) *
+             (body->m_wheels[1].m_position - previous->m_wheels[1].m_position) / dt) *
             0.5f;
     }
 
@@ -1663,9 +1665,9 @@ void TVehicleCarMove::UpdateWheelPositions() {
     matrix.RotateX(m_bodies[0].m_rotation.x);
     matrix.RotateY(m_bodies[0].m_rotation.y);
     m_bodies[0].m_wheels[0].m_position =
-        matrix * Vector3(0.0f, param->wheelRadius, -param->halfWheelbase);
+        matrix.TransformPoint(Vector3(0.0f, param->wheelRadius, -param->halfWheelbase));
     m_bodies[0].m_wheels[1].m_position =
-        matrix * Vector3(0.0f, param->wheelRadius, param->halfWheelbase);
+        matrix.TransformPoint(Vector3(0.0f, param->wheelRadius, param->halfWheelbase));
 }
 
 inline RpClump *TVehicleCarMove::GetPartClump(CarPart part) const {
@@ -1987,8 +1989,7 @@ bool TVehicleCarMove::IsWheelOnGround(const CarBody *body, const CarWheel *wheel
     const CarMoveParams *param = &s_params[m_carType];
 
     if (wheel->m_flags.Test(CarWheel::FLAG_GROUND)) {
-        float alignment = Dot(wheel->m_groundNormal, body->m_up);
-        if (alignment >= std::cos(param->maxSlope)) {
+        if (Dot(wheel->m_groundNormal, body->m_up) >= std::cos(param->maxSlope)) {
             return true;
         }
     }
@@ -2008,8 +2009,9 @@ bool TVehicleCarMove::FindGround(Line segment, Vector3 *point, u32 *surfaceKind)
         &segment, COLLISION_QUERY_ALL, CULLING_GROUP_1, IsVehicleObstacle,
         reinterpret_cast<std::intptr_t>(&filterParam));
     if (result) {
-        if (result->GetDetail() != 0) {
-            *point = result->GetDetail()->GetPoint();
+        CollisionDetail *detail = result->GetDetail();
+        if (detail != 0) {
+            *point = detail->GetPoint();
             *surfaceKind = result->m_range->m_flags >> 28;
         }
         delete result;

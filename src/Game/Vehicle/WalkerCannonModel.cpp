@@ -144,13 +144,13 @@ static Vector3 FindAimDirection(Matrix34 *matrix) {
     boost::shared_ptr<TargetSearchList> searchList;
     searchList.reset(TargetManager::Instance()->CreateSearchList());
     /* cos(60 degrees): within 60 degrees of the forward direction. */
-    searchList.get()->KeepInCone(position, forward, 0.5f);
+    searchList->KeepInCone(position, forward, 0.5f);
     /* Above the plane whose normal is the bone's (0, sin 60, cos 60) direction. */
     Vector3 tilted = matrix->TransformDirection(Vector3(0.0f, 0.8660254f, 0.5f));
-    searchList.get()->KeepInCone(position, tilted, 0.0f);
-    searchList.get()->KeepFacing(position);
-    searchList.get()->KeepFlags(Target::Status::Weapon);
-    boost::weak_ptr<Target> nearest = searchList.get()->FindNearest(position);
+    searchList->KeepInCone(position, tilted, 0.0f);
+    searchList->KeepFacing(position);
+    searchList->KeepFlags(Target::Status::Weapon);
+    boost::weak_ptr<Target> nearest = searchList->FindNearest(position);
     if (!nearest.expired()) {
         /* Locked after the expiry check and used without a null check. */
         boost::shared_ptr<Target> target = nearest.lock();

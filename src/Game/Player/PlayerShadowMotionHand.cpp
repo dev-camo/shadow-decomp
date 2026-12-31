@@ -279,33 +279,27 @@ MotionHandImpl::~MotionHandImpl() {
 }
 
 void MotionHandImpl::UpdateModels() {
-    if (m_activePair == 0) {
-        return;
-    }
+    if (m_activePair != 0 && m_owner->m_motion) {
+        PlayerMotion *motion = m_owner->m_motion;
+        bool finished = false;
+        PlayerMotionNode *nodes[2];
+        nodes[0] = motion->GetNode(PlayerMotion::NODE_LEFT_HAND);
+        nodes[1] = motion->GetNode(PlayerMotion::NODE_RIGHT_HAND);
 
-    if (!m_owner->m_motion) {
-        return;
-    }
+        ApplyPendingMotion();
 
-    PlayerMotion *motion = m_owner->m_motion;
-    bool finished = false;
-    PlayerMotionNode *nodes[2];
-    nodes[0] = motion->GetNode(PlayerMotion::NODE_LEFT_HAND);
-    nodes[1] = motion->GetNode(PlayerMotion::NODE_RIGHT_HAND);
-
-    ApplyPendingMotion();
-
-    for (int i = 0; i < 2; i++) {
-        HandPart &part = m_activePair[i];
-        if (m_requestedFrame >= 0.0f) {
-            stMtnRequestCurrentFrame(part.m_playWork, 0, m_requestedFrame);
+        for (int i = 0; i < 2; i++) {
+            HandPart &part = m_activePair[i];
+            if (m_requestedFrame >= 0.0f) {
+                stMtnRequestCurrentFrame(part.m_playWork, 0, m_requestedFrame);
+            }
+            finished |= part.Update(i, nodes[i], m_owner->GetFrameTime());
         }
-        finished |= part.Update(i, nodes[i], m_owner->GetFrameTime());
-    }
 
-    m_requestedFrame = -1.0f;
-    if (finished) {
-        m_nextState = s_handMotionStates[m_currentState].nextState;
+        m_requestedFrame = -1.0f;
+        if (finished) {
+            m_nextState = s_handMotionStates[m_currentState].nextState;
+        }
     }
 }
 
@@ -319,36 +313,34 @@ void MotionHandImpl::CollectClumps(std::vector<void *> &objects) {
 
 void MotionHandImpl::SelectPair(int pair) {
     HandPart *nextPair = m_pairs[pair];
-    if (m_activePair == nextPair) {
-        return;
-    }
+    if (m_activePair != nextPair) {
+        if (m_activePair != 0) {
+            m_activePair[0].DetachFromWorld();
+            m_activePair[1].DetachFromWorld();
+        }
 
-    if (m_activePair != 0) {
-        m_activePair[0].DetachFromWorld();
-        m_activePair[1].DetachFromWorld();
-    }
+        m_activePair = nextPair;
+        if (m_activePair != 0) {
+            m_activePair[0].AttachToWorld();
+            m_activePair[1].AttachToWorld();
 
-    m_activePair = nextPair;
-    if (m_activePair != 0) {
-        m_activePair[0].AttachToWorld();
-        m_activePair[1].AttachToWorld();
-
-        if (m_owner->m_motion) {
-            PlayerMotion *motion = m_owner->m_motion;
-            ScaledTime zero;
-            zero.time = 0.0f;
-            zero.scale = 0.0f;
-            PlayerMotionNode *nodes[2];
-            nodes[0] = motion->GetNode(PlayerMotion::NODE_LEFT_HAND);
-            nodes[1] = motion->GetNode(PlayerMotion::NODE_RIGHT_HAND);
-            for (int i = 0; i < 2; i++) {
-                m_activePair[i].Update(i, nodes[i], &zero);
+            if (m_owner->m_motion) {
+                PlayerMotion *motion = m_owner->m_motion;
+                ScaledTime zero;
+                zero.time = 0.0f;
+                zero.scale = 0.0f;
+                PlayerMotionNode *nodes[2];
+                nodes[0] = motion->GetNode(PlayerMotion::NODE_LEFT_HAND);
+                nodes[1] = motion->GetNode(PlayerMotion::NODE_RIGHT_HAND);
+                for (int i = 0; i < 2; i++) {
+                    m_activePair[i].Update(i, nodes[i], &zero);
+                }
             }
         }
-    }
 
-    if (m_owner->IsHidden()) {
-        Hide();
+        if (m_owner->IsHidden()) {
+            Hide();
+        }
     }
 }
 
@@ -371,30 +363,28 @@ void MotionHandImpl::Hide() {
 }
 
 void MotionHandImpl::ApplyPendingMotion() {
-    if (m_currentState == m_nextState) {
-        return;
-    }
+    if (m_currentState != m_nextState) {
+        for (int i = 0; i < 2; i++) {
+            HandPart &part = m_pairs[0][i];
+            if (part.m_playWork) {
+                if (m_blendFrames > 1.0f) {
+                    stMtnPrepareBlendWithTarget(part.m_playWork, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
+                    stMtnRequestBlendFrame(part.m_playWork, 0, m_blendFrames);
+                }
 
-    for (int i = 0; i < 2; i++) {
-        HandPart &part = m_pairs[0][i];
-        if (part.m_playWork) {
-            if (m_blendFrames > 1.0f) {
-                stMtnPrepareBlendWithTarget(part.m_playWork, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-                stMtnRequestBlendFrame(part.m_playWork, 0, m_blendFrames);
-            }
-
-            stMtnRequestSingleMotion(part.m_playWork,
-                                     GetMotionId(s_handMotionStates[m_nextState].motions[i]));
-            stMtnControlWorkFlag(part.m_playWork, 0, ST_MTN_FLG_NOTMOVE, ST_MTN_FLAG_CTRL_SET);
-            stMtnControlWorkFlag(part.m_playWork, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
-            if (m_nextState == s_handMotionStates[m_nextState].nextState) {
-                stMtnControlWorkFlag(part.m_playWork, 0, ST_MTN_FLG_LOOP, ST_MTN_FLAG_CTRL_SET);
+                stMtnRequestSingleMotion(part.m_playWork,
+                                         GetMotionId(s_handMotionStates[m_nextState].motions[i]));
+                stMtnControlWorkFlag(part.m_playWork, 0, ST_MTN_FLG_NOTMOVE, ST_MTN_FLAG_CTRL_SET);
+                stMtnControlWorkFlag(part.m_playWork, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
+                if (m_nextState == s_handMotionStates[m_nextState].nextState) {
+                    stMtnControlWorkFlag(part.m_playWork, 0, ST_MTN_FLG_LOOP, ST_MTN_FLAG_CTRL_SET);
+                }
             }
         }
-    }
 
-    m_currentState = m_nextState;
-    m_blendFrames = 0.0f;
+        m_currentState = m_nextState;
+        m_blendFrames = 0.0f;
+    }
 }
 
 void MotionHandImpl::LoadResources() {
@@ -498,7 +488,7 @@ void MotionHand::SetRequestedFrame(float frame) {
 }
 
 Matrix34 *MotionHand::FindNodeMatrix(int nodeId) {
-    return m_impl.get()->FindNodeMatrix(nodeId);
+    return m_impl->FindNodeMatrix(nodeId);
 }
 
 void MotionHand::GetPlayWorks(_stMtnPlayWork *&left, _stMtnPlayWork *&right) {

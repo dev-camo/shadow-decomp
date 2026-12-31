@@ -92,6 +92,7 @@ void Idle::Update(float) {
     if (m_player->m_velocity.LengthSquared() > 25.0f ||
         m_player->m_status.Test(PlayerStatus::HasInput)) {
         m_player->m_executer->ChangeBehavior(InitializeArgsGround(false));
+        return;
     }
 }
 

@@ -732,7 +732,7 @@ void NpcSonicType::RunWithPlayer(float dt) {
             float t = (dot - 0.26f) / 0.74f;
             t += 0.5f;
             t = Clamp(t, 0.0f, 1.0f);
-            t = pow(static_cast<double>(t), 0.5);
+            t = powf(t, 0.5f);
 
             Player::PlayerHistoryRecord *record = player->m_history->GetRecord(0);
             if (m_npc->m_status.Test(Player::PlayerStatus::OnGround) &&

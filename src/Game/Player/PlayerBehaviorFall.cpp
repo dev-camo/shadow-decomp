@@ -133,23 +133,27 @@ void Fall::UpdateEffectMatrix() {
 }
 
 void Fall::StartAttack() {
-    if (g_characterTable[m_player->GetCharacter()].attacksWhileFalling) {
-        m_player->m_status.Set(PlayerStatus::BehaviorAttack);
-        m_player->m_attack->Start(Attack::KIND_JUMP);
-        m_effect = m_player->m_effect->LaunchEffectFollowingMatrix(
-            &m_effectMatrix, g_characterTable[m_player->GetCharacter()].beltEffectId);
-        UpdateEffectMatrix();
+    if (!g_characterTable[m_player->GetCharacter()].attacksWhileFalling) {
+        return;
     }
+
+    m_player->m_status.Set(PlayerStatus::BehaviorAttack);
+    m_player->m_attack->Start(Attack::KIND_JUMP);
+    m_effect = m_player->m_effect->LaunchEffectFollowingMatrix(
+        &m_effectMatrix, g_characterTable[m_player->GetCharacter()].beltEffectId);
+    UpdateEffectMatrix();
 }
 
 void Fall::StopAttack() {
-    if (g_characterTable[m_player->GetCharacter()].attacksWhileFalling) {
-        m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
-        m_player->m_attack->End();
-        if (!m_effect.expired()) {
-            m_effect.lock()->Deactivate();
-            m_effect.reset();
-        }
+    if (!g_characterTable[m_player->GetCharacter()].attacksWhileFalling) {
+        return;
+    }
+
+    m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
+    m_player->m_attack->End();
+    if (!m_effect.expired()) {
+        m_effect.lock()->Deactivate();
+        m_effect.reset();
     }
 }
 

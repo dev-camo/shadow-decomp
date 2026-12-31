@@ -100,7 +100,7 @@ void JumpDash::OnCollision(CollisionEventArgs &event) {
     SonicteamUSA::System::Collision::CollisionResult *result = event.result;
     u32 attr = result->GetRangeAttr();
     if ((attr & g_noWallHangAttribute) == 0 && (attr & g_wallHangAttribute) != 0) {
-        Vector3 normal(result->GetDetail()->GetFaceNormal());
+        Vector3 normal(result->m_detail->GetFaceNormal());
         if (m_player->m_executer->ChangeBehavior(InitializeArgsWallHang(normal, event.charInfo))) {
             return;
         }

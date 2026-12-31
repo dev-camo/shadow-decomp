@@ -174,9 +174,11 @@ void Walker::OnCommand(CharCommand *command) {
         break;
     }
 
-    if (!(command->m_flags & CharCommand::FLAG_RECEIVED)) {
-        ForwardCommandToDriver(command);
+    if (command->m_flags & CharCommand::FLAG_RECEIVED) {
+        return;
     }
+
+    ForwardCommandToDriver(command);
 }
 
 void Walker::OnCollision(CollisionEventArgs &args) {}
@@ -400,7 +402,7 @@ void Walker::MoveWithCollision(float dt) {
 
     m_charaColli->Move(&position, &movement, true, 0);
     if (m_charaColli->IsOnGround() && !IsNearZero(dt)) {
-        m_velocity = movement * (1.0f / dt);
+        m_velocity = movement / dt;
     }
     m_position = position;
 }
@@ -501,9 +503,11 @@ void Walker::UpdateGround(float dt) {
         break;
     }
     m_inputAcceleration = 2400.0f;
-    if (!m_charaColli->IsOnGround()) {
-        ChangeState(STATE_FALL);
+    if (m_charaColli->IsOnGround()) {
+        return;
     }
+
+    ChangeState(STATE_FALL);
 }
 
 void Walker::UpdateJump(float dt) {
@@ -612,8 +616,7 @@ void Walker::IntegrateMotion(float dt) {
 
         /* Within 30 degrees of upright, the ground's normal becomes the up vector. */
         float maxTilt = DegreesToRadians(30.0f);
-        float cosine = Dot(m_charaColli->m_groundNormal, Vector3(0.0f, 1.0f, 0.0f));
-        if (cosine > std::cos(maxTilt)) {
+        if (Dot(m_charaColli->m_groundNormal, Vector3(0.0f, 1.0f, 0.0f)) > std::cos(maxTilt)) {
             up = m_charaColli->m_groundNormal;
         }
         m_acceleration += up * gravity;
@@ -655,22 +658,18 @@ void Walker::IntegrateMotion(float dt) {
 }
 
 void Walker::TurnTowardInput(float dt) {
-    if (IsNearZero(m_input)) {
-        return;
-    }
-
-    Angle2 angles = ZAxisToAngles(-m_input);
-    float turn = dt * DegreesToRadians(125.0f);
-    float rate = turn / std::fabs(NormalizeAngle(m_rotation.y - angles.y));
-    rate = Clamp(rate, 0.0f, 0.5f);
-    m_rotation.y = LerpAngle(m_rotation.y, angles.y, rate);
-    m_rotation.y = NormalizeAngle(m_rotation.y);
-
-    if (!GetDriver().expired()) {
-        boost::shared_ptr<CharInfo> driver(GetDriver().lock());
-        Vector3 lookAt = m_position + m_input.Normalized() * MetersToUnits(30.0f);
-
-        driver->ReceiveCommand(new SetLookAtPositionCommand(lookAt, 0.05f));
+    if (!IsNearZero(m_input)) {
+        Angle2 angles = ZAxisToAngles(-m_input);
+        float turn = dt * DegreesToRadians(125.0f);
+        float rate = turn / std::fabs(NormalizeAngle(m_rotation.y - angles.y));
+        rate = Clamp(rate, 0.0f, 0.5f);
+        m_rotation.y = LerpAngle(m_rotation.y, angles.y, rate);
+        m_rotation.y = NormalizeAngle(m_rotation.y);
+        if (!GetDriver().expired()) {
+            boost::shared_ptr<CharInfo> driver(GetDriver().lock());
+            Vector3 lookAt = m_position + m_input.Normalized() * MetersToUnits(30.0f);
+            driver->ReceiveCommand(new SetLookAtPositionCommand(lookAt, 0.05f));
+        }
     }
 }
 

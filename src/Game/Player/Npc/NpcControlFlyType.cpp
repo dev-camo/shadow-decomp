@@ -144,7 +144,7 @@ void NpcFlyType::SendMoveCommands() {
             if (facing > 0.26f) {
                 float scale = (facing - 0.26f) / 0.74f;
                 scale = Clamp(scale, 0.0f, 1.0f);
-                scale = pow(scale, 0.25);
+                scale = powf(scale, 0.25f);
                 Player::PlayerHistoryRecord *record = followed->m_history->GetRecord(0);
                 Vector3 delta = record->acceleration - followed->m_gravity;
                 m_player->ReceiveCommand(new AccelerateCommand(delta * scale, 4));

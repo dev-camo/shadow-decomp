@@ -26,25 +26,27 @@ bool MotionSequenceModule::SetSequence(const MotionSequence *sequence) {
 }
 
 void MotionSequenceModule::CheckMotionEnd(_stMtnPlayWork *motion) {
-    if (motion) {
-        /* Flag 3: the motion has reached its end (MOTION_PLAYER_ENDED). Flag 5: a blend is under
-         * way (MOTION_BLEND_ACTIVE). */
-        m_motionEnded = stMtnControlWorkFlag(motion, 0, 3, ST_MTN_FLAG_CTRL_READ) &&
-                        !stMtnControlWorkFlag(motion, 0, 5, ST_MTN_FLAG_CTRL_READ);
-        if (m_motionEnded) {
-            if (m_loop) {
-                m_loopCount++;
-            } else {
-                if (m_entryIndex + 1 >= m_sequence->count) {
-                    m_finished = true;
-                }
-                m_entryFinished = true;
+    if (!motion) {
+        return;
+    }
+
+    /* Flag 3: the motion has reached its end (MOTION_PLAYER_ENDED). Flag 5: a blend is under way
+     * (MOTION_BLEND_ACTIVE). */
+    m_motionEnded = stMtnControlWorkFlag(motion, 0, 3, ST_MTN_FLAG_CTRL_READ) &&
+                    stMtnControlWorkFlag(motion, 0, 5, ST_MTN_FLAG_CTRL_READ) == 0;
+    if (m_motionEnded) {
+        if (m_loop) {
+            m_loopCount++;
+        } else {
+            if (m_entryIndex + 1 >= m_sequence->count) {
+                m_finished = true;
             }
+            m_entryFinished = true;
         }
     }
 }
 
-void MotionSequenceModule::Update(_stMtnPlayWork *motion, int motionBase, float dt) {
+void MotionSequenceModule::Update(_stMtnPlayWork *motion, unsigned int motionBase, float dt) {
     if (!motion) {
         return;
     }

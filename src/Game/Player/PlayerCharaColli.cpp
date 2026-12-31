@@ -164,10 +164,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
             normalCount = 0.0f;
             Vector3 remaining(stepMotion - curMotion);
             Vector3 slideMotion(remaining);
-            Vector3 pushSum;
-            pushSum.x = 0.0f;
-            pushSum.y = 0.0f;
-            pushSum.z = 0.0f;
+            Vector3 pushSum(0.0f, 0.0f, 0.0f);
             float pushCount = 0.0f;
             for (CollisionResultIterator it(hits->Begin()); it != hits->End(); it++) {
                 CollisionResult *node = *it;
@@ -296,11 +293,11 @@ static void CheckGroundEffect(const boost::shared_ptr<Player::PlayerBase> &playe
                               const Vector3 &position) {
     u32 attr = 0;
     u32 kind = 0;
+    Vector3 hitPoint;
+    Vector3 hitNormal;
     Line seg;
     seg.start = position + player->m_normal * (player->GetRadius() - 0.1f);
     seg.end = position - player->m_normal * (player->GetRadius() - 0.1f);
-    Vector3 hitPoint;
-    Vector3 hitNormal;
     float dist = FindLineHit(player, &hitPoint, &hitNormal, NULL, &attr, &kind, seg, NULL, 0x24,
                              0x40000, CULLING_GROUP_PLAYER);
     if (dist <= 0.0f) {
@@ -336,7 +333,7 @@ static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &playe
     filterParam.player = player;
 
     Vector3 pos(position);
-    float radius = player->m_radius;
+    float radius = player->GetRadius();
     float probeRadius = radius;
     probeRadius += 1.0f;
     float pushRadius = radius + s_depeneMargin;
@@ -428,8 +425,7 @@ bool FindHangEdge(Vector3 *outPos, Vector3 *outNormal, boost::weak_ptr<CharInfo>
         }
         if (wallDist >= 0.0f) {
             dir = seg.start - seg.end;
-            float backLen = dir.Length() - wallDist;
-            dir = dir.Normalized() * backLen;
+            dir = dir.Normalized() * (dir.Length() - wallDist);
             *outPos = topPoint + dir;
             return true;
         }
@@ -501,10 +497,7 @@ void MoveWithCollision(const boost::shared_ptr<Player::PlayerBase> &player,
     Vector3 pos(player->m_previousPosition);
     Vector3 motion(player->m_position - player->m_previousPosition);
     Vector3 lastMotion;
-    Vector3 groundNormal;
-    groundNormal.x = 0.0f;
-    groundNormal.y = 0.0f;
-    groundNormal.z = 0.0f;
+    Vector3 groundNormal(0.0f, 0.0f, 0.0f);
     CharaColliMoveRecord moveRecord;
 
     /* Matching workaround: the original loads both masks from memory (USA (GUPE8P) 0x805F2A08 and
@@ -520,7 +513,7 @@ void MoveWithCollision(const boost::shared_ptr<Player::PlayerBase> &player,
         includeMask |= kSolidOnGround;
     }
     if (player->m_status.Test(Player::PlayerStatus::WallRun)) {
-        normalMask = Player::Behavior::g_wallHangAttribute | 1;
+        normalMask |= Player::Behavior::g_wallHangAttribute;
     }
 
     bool hit = SweepSphere(&groundNormal, normalMask, includeMask, 0x40000, player, &pos, motion,
@@ -540,8 +533,8 @@ void MoveWithCollision(const boost::shared_ptr<Player::PlayerBase> &player,
         /* Follow the wall below the player's feet. */
         Vector3 downOffset;
         downOffset = player->m_up * -(motion.Length() + 2.37f * player->GetRadius());
-        Line seg(pos, pos + downOffset);
         Vector3 hitPoint;
+        Line seg(pos, pos + downOffset);
         if (FindLineHit(player, &hitPoint, NULL, NULL, NULL, NULL, seg, NULL, includeMask, 0x40000,
                         CULLING_GROUP_PLAYER) >= 0.0f) {
             Vector3 snapPos(pos);

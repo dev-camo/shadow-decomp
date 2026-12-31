@@ -113,7 +113,7 @@ bool DarkSpin::MoveAlongPath(float dt) {
         return false;
     }
     if (!IsNearZero(dt)) {
-        m_player->m_velocity = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
+        m_player->m_velocity = (m_player->m_position - m_player->m_previousPosition) / dt;
     }
     return true;
 }

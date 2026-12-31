@@ -42,10 +42,12 @@ void WarpPlayer(int playerId, const Vector3 &position, const Angle3 &rotation) {
 }
 
 void ResetPlayer(const boost::weak_ptr<CharInfo> &target) {
-    if (!target.expired()) {
-        boost::shared_ptr<CharInfo> charInfo = target.lock();
-        charInfo->ReceiveCommand(new Player::ResetCommand());
+    if (target.expired()) {
+        return;
     }
+
+    boost::shared_ptr<CharInfo> charInfo = target.lock();
+    charInfo->ReceiveCommand(new Player::ResetCommand());
 }
 
 void ChangePlayerToSuper(int playerId) {

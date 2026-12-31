@@ -56,7 +56,7 @@ CHECK_SIZEOF(FeatherImpl, 0x10);
 
 FeatherImpl::FeatherImpl(const boost::shared_ptr<Npc> &owner) : m_owner(owner), m_model(0) {
     LoadModel();
-    m_nodeMatrix = m_owner.get()->m_motion->GetNode(PlayerMotion::NODE_EXTRA_1)->matrix;
+    m_nodeMatrix = m_owner->m_motion->GetNode(PlayerMotion::NODE_EXTRA_1)->matrix;
 }
 
 FeatherImpl::~FeatherImpl() {
@@ -79,7 +79,7 @@ void FeatherImpl::LoadModel() {
 void FeatherImpl::UpdateModel(float dt) {
     if (m_model) {
         Matrix34 matrix;
-        if (m_owner.get()->GetDisappearRatio() < 1.0f) {
+        if (m_owner->GetDisappearRatio() < 1.0f) {
             matrix = m_owner->GetDisappearMatrix() * *m_nodeMatrix;
         } else {
             matrix = *m_nodeMatrix;

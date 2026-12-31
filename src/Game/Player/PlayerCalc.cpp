@@ -136,14 +136,14 @@ void TurnToMoveDirection(const boost::shared_ptr<Player::PlayerBase> &player, fl
 void IntegrateDampedMotion(Vector3 *position, Vector3 *velocity, const Vector3 &acceleration,
                            float damping, float dt) {
     if (damping <= 0.0f) {
-        *position = (*position + *velocity * dt) + ((acceleration * dt) * dt) * 0.5f;
+        *position = (*position + *velocity * dt) + ((acceleration * dt) * dt) / 2.0f;
         *velocity = *velocity + acceleration * dt;
     } else {
         float decay = 1.0f / powf(2.7182817f, damping * dt);
         float invDamping = 1.0f / damping;
         *position =
             (*position + (acceleration * invDamping) * dt) +
-            (((*velocity * damping - acceleration) * invDamping) * invDamping) * (1.0f - decay);
+            (((damping * *velocity - acceleration) * invDamping) * invDamping) * (1.0f - decay);
         *velocity = acceleration * invDamping + (*velocity - acceleration * invDamping) * decay;
     }
 }

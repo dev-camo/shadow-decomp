@@ -82,8 +82,8 @@ PlayerBase::PlayerBase(Category category, CharacterId character, const char *nam
         m_ignoreCameraTransparentCounts[i] = 0;
         m_cameraAlphas[i] = 1.0f;
     }
-    CharacterResourceManagerSingleton::Instance()->AddRef(
-        CharacterResourceManager::GetKind(m_character));
+    CharacterResourceManager::Kind kind = CharacterResourceManager::GetKind(m_character);
+    CharacterResourceManagerSingleton::Instance()->AddRef(kind);
 }
 
 PlayerBase::~PlayerBase() {
@@ -100,8 +100,8 @@ PlayerBase::~PlayerBase() {
         delete field_0x244;
         field_0x244 = NULL;
     }
-    CharacterResourceManagerSingleton::Instance()->Release(
-        CharacterResourceManager::GetKind(m_character));
+    CharacterResourceManager::Kind kind = CharacterResourceManager::GetKind(m_character);
+    CharacterResourceManagerSingleton::Instance()->Release(kind);
 }
 
 void PlayerBase::Initialize() {
@@ -382,8 +382,8 @@ PlayerHistoryRecord *PlayerBase::GetHistoryRecord(int pos) {
 }
 
 int PlayerBase::GetResourceKey() {
-    return CharacterResourceManagerSingleton::Instance()->GetResourceKey(
-        CharacterResourceManager::GetKind(m_character));
+    CharacterResourceManager::Kind kind = CharacterResourceManager::GetKind(GetCharacter());
+    return CharacterResourceManagerSingleton::Instance()->GetResourceKey(kind);
 }
 
 void PlayerBase::Finalize() {

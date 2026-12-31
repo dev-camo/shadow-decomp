@@ -190,11 +190,13 @@ void MotionImpl::SetMotion(State state, float blendFrames) {
 /* The model is not checked. It has to exist once there is a motion control, because UpdateMotion
  * sets FLAG_UPDATED then. */
 void MotionImpl::CollectClumps(std::vector<void *> &objects) {
-    if (m_stateFlags.Test(FLAG_UPDATED)) {
-        objects.push_back(m_model->GetClump());
-        if (m_hand) {
-            m_hand->CollectClumps(objects);
-        }
+    if (!m_stateFlags.Test(FLAG_UPDATED)) {
+        return;
+    }
+
+    objects.push_back(m_model->GetClump());
+    if (m_hand) {
+        m_hand->CollectClumps(objects);
     }
 }
 
@@ -303,8 +305,8 @@ void MotionImpl::PreUpdateSpeedBlend() {
         first = s_speedBlendMotions[3][0];
         second = s_speedBlendMotions[3][1];
         m_blendRatio = m_blendRatio < 1.0f ? m_blendRatio : 1.0f;
-        phase = 4;
         m_speedFactor = 1.0f;
+        phase = 4;
     }
 
     m_requestedMotions[0] = first + (m_firstMotionId - 1);
