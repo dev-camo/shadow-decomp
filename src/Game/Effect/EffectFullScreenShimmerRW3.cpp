@@ -52,7 +52,20 @@ FullScreenShimmerParam EffectManagerRW3::GetFullScreenShimmerParam() {
 FullScreenShimmer::FullScreenShimmer(EffectManagerRW3 *manager,
                                      const FullScreenShimmerParam *parameters)
     : m_manager(manager) {
-    // The original leaves the remaining storage untouched when no camera is available.
+    //! @bug The original early returns at USA (GUPE8P) 0x80436DDC / 0x80436DFC (Japan (GUPJ8P)
+    //! 0x8043741C / 0x8043743C, PAL (GUPP8P) 0x80437E2C / 0x80437E4C) leave m_raster,
+    //! m_ownedRaster, m_dynamicVertices, m_grid, m_rowOffsets, and m_columnOffsets uninitialized;
+    //! ~FullScreenShimmer calls ReleaseGrid and checks m_ownedRaster, and Update/Draw check the
+    //! grid pointers and m_raster. Portable builds clear those pointers before checking system and
+    //! camera.
+#ifndef SHADOW_MATCHING
+    m_raster = 0;
+    m_ownedRaster = 0;
+    m_grid = 0;
+    m_dynamicVertices = 0;
+    m_rowOffsets = 0;
+    m_columnOffsets = 0;
+#endif
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     if (!system) {
         return;
@@ -84,10 +97,12 @@ FullScreenShimmer::FullScreenShimmer(EffectManagerRW3 *manager,
     }
     m_baseWidth = rect.w;
     m_baseHeight = rect.h;
+#ifdef SHADOW_MATCHING
     m_grid = 0;
     m_dynamicVertices = 0;
     m_rowOffsets = 0;
     m_columnOffsets = 0;
+#endif
     if (parameters) {
         SetParam(parameters);
     } else {

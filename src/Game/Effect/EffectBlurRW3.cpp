@@ -90,6 +90,14 @@ BlurParam EffectManagerRW3::GetBlurParam() {
 }
 
 Blur::Blur(EffectManagerRW3 *manager, const BlurParam *parameters) : m_manager(manager) {
+    //! @bug The original early returns at USA (GUPE8P) 0x8042DA60 / 0x8042DA80 (Japan (GUPJ8P)
+    //! 0x8042E0A0 / 0x8042E0C0, PAL (GUPP8P) 0x8042EAB0 / 0x8042EAD0) leave m_raster and
+    //! m_hasSavedScreen uninitialized; ~Blur reads m_raster and Draw checks m_hasSavedScreen.
+    //! Portable builds clear both fields before checking system and camera.
+#ifndef SHADOW_MATCHING
+    m_raster = 0;
+    m_hasSavedScreen = false;
+#endif
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     if (!system) {
         return;
@@ -98,7 +106,6 @@ Blur::Blur(EffectManagerRW3 *manager, const BlurParam *parameters) : m_manager(m
     if (!camera) {
         return;
     }
-    // The original early returns leave the remaining record storage untouched.
     float recipZ = 1.0f / camera->nearPlane;
     m_quad[0].z = RwIm2DGetNearScreenZ();
     RwIm2DVertexSetRecipCameraZ(&m_quad[0], recipZ);
@@ -112,8 +119,10 @@ Blur::Blur(EffectManagerRW3 *manager, const BlurParam *parameters) : m_manager(m
     m_quad[3].z = RwIm2DGetNearScreenZ();
     RwIm2DVertexSetRecipCameraZ(&m_quad[3], recipZ);
     RwIm2DVertexSetIntRGBA(&m_quad[3], 0xFF, 0xFF, 0xFF, 0xFF);
+#ifdef SHADOW_MATCHING
     m_raster = 0;
     m_hasSavedScreen = false;
+#endif
 
     RwRaster *cameraRaster = camera->frameBuffer;
     RwRaster *parent = cameraRaster->parent;

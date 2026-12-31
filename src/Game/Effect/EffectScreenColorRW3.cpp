@@ -41,7 +41,14 @@ ScreenColorParam EffectManagerRW3::GetScreenColorParam() {
 
 ScreenColor::ScreenColor(EffectManagerRW3 *manager, const ScreenColorParam *parameters)
     : m_manager(manager) {
-    // The original leaves raster and vertex storage untouched when no camera is available.
+    //! @bug The original early returns at USA (GUPE8P) 0x80438740 / 0x80438760 (Japan (GUPJ8P)
+    //! 0x80438D80 / 0x80438DA0, PAL (GUPP8P) 0x80439790 / 0x804397B0) leave m_raster and
+    //! m_ownedRaster uninitialized; ~ScreenColor reads m_ownedRaster and Draw checks m_raster.
+    //! Portable builds clear both pointers before checking system and camera.
+#ifndef SHADOW_MATCHING
+    m_raster = 0;
+    m_ownedRaster = 0;
+#endif
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     if (!system) {
         return;

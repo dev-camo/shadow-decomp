@@ -365,8 +365,9 @@ cflags_effect = [
 ]
 
 # Keep the original copy of the default shape's velocity, the two floats that BlurParam leaves
-# unset, the unset vertex storage in the blur, trails and rays, the wave-shimmer offset request,
-# and the lens-flare item reset in matching builds.
+# unset, the unset vertex storage in the blur, trails and rays, the early-exit unset owned pointers
+# in the screen effects, the wave-shimmer offset request, and the lens-flare item reset in matching
+# builds.
 cflags_effect_guarded = (
     cflags_effect if config.non_matching else [*cflags_effect, "-DSHADOW_MATCHING"]
 )
@@ -1878,7 +1879,7 @@ config.libs = [
             Object(Matching, "Game/Effect/EffectShimmer.cpp", cflags=cflags_effect_guarded),
             Object(Matching, "Game/Effect/EffectLocus.cpp", cflags=cflags_effect_guarded),
             Object(Matching, "Game/Effect/EffectRayRW3.cpp", cflags=cflags_effect_guarded),
-            Object(Matching, "Game/Effect/EffectGlareRW3.cpp", cflags=cflags_effect),
+            Object(Matching, "Game/Effect/EffectGlareRW3.cpp", cflags=cflags_effect_guarded),
             Object(Matching, "Game/Effect/EffectBlurRW3.cpp", cflags=cflags_effect_guarded),
             Object(
                 Matching, "Game/Effect/EffectGlobalLensFlareRW3.cpp", cflags=cflags_effect_guarded
@@ -1891,7 +1892,7 @@ config.libs = [
                 Matching, "Game/Effect/EffectFullScreenShimmerRW3.cpp", cflags=cflags_effect_guarded
             ),
             Object(Matching, "Game/Effect/EffectVolumeShadowRW3.cpp", cflags=cflags_effect),
-            Object(Matching, "Game/Effect/EffectScreenColorRW3.cpp", cflags=cflags_effect),
+            Object(Matching, "Game/Effect/EffectScreenColorRW3.cpp", cflags=cflags_effect_guarded),
             Object(Matching, "Game/Effect/EffectGlobalParamRW3.cpp", cflags=cflags_effect_guarded),
             Object(Matching, "Game/Effect/EffectLocusRW3.cpp", cflags=cflags_effect_guarded),
             Object(Matching, "Game/Camera/CameraModeMtnViewer.cpp", cflags=cflags_game_cpp),
