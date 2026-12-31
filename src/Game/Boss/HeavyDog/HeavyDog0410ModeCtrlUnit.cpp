@@ -152,15 +152,15 @@ bool HeavyDog0410ModeCtrlUnit_GET_ATK::Update(float arg) {
 HeavyDog0410ModeCtrlUnit_ESCAPE::~HeavyDog0410ModeCtrlUnit_ESCAPE() {}
 
 bool HeavyDog0410ModeCtrlUnit_ESCAPE::Update(float arg) {
+    Vector3 target;
+    Vector3 offset;
+    Vector3 cornerOffset;
     Vector3 corners[4] = {
         Vector3(300.0f, 0.0f, 300.0f),
         Vector3(300.0f, 0.0f, -300.0f),
         Vector3(-300.0f, 0.0f, -300.0f),
         Vector3(-300.0f, 0.0f, 300.0f),
     };
-    Vector3 target;
-    Vector3 offset;
-    Vector3 cornerOffset;
     int chosen = -1;
     int nearest = -1;
     float bestDot;

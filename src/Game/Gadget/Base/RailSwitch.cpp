@@ -146,7 +146,7 @@ void SetRailSwitch::OnDamage(AttackCallbackParam &param) {
             return;
         }
 
-        m_state = m_state != STATE_OFF ? STATE_OFF : STATE_ON;
+        m_state = m_state == STATE_OFF ? STATE_ON : STATE_OFF;
         if (m_state == STATE_ON) {
             m_model->RequestMotion(0, MOTION_ON);
             m_material->SetColor(s_colors[1]);

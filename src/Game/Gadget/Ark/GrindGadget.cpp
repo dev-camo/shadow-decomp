@@ -47,9 +47,13 @@ class GrindGadget : public Gadget {
 
     static const char *s_name;
 
+    /* Enumeration stored in field_0x40 (placeholder names; 4 bytes on GameCube, 1 byte stored with
+     * sb at 0x4F0094 in the PS2 release (SLUS-21261)). */
+    enum Field0x40 { FIELD_0X40_1 = 1 };
+
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ s32 field_0x40;
+    /* 0x40 */ Field0x40 field_0x40;
     /* 0x44 */ BitSet32 m_flags; /* Flag bits (hides Task::m_flags) */
     /* 0x48 */ SonicteamUSA::System::PathCtrl m_path;
 };
@@ -64,7 +68,7 @@ static const char *const *s_file = &s_fileA;
 const char *GrindGadget::s_name = "GrindGadget";
 
 GrindGadget::GrindGadget(Task *parent, SetAdapter *owner)
-    : Gadget(parent, owner), field_0x40(1), m_flags(0) {
+    : Gadget(parent, owner), field_0x40(FIELD_0X40_1), m_flags(0) {
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_GRIND_GADGET, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
@@ -83,7 +87,11 @@ GrindGadget::~GrindGadget() {
 
 void GrindGadget::Initialize() {
     const Stage::Id stage = g_gameState.currentStage.stage;
-    s_file = stage == Stage::ARKPast1 ? &s_fileB : &s_fileA;
+    if (stage == Stage::ARKPast1) {
+        s_file = &s_fileB;
+    } else {
+        s_file = &s_fileA;
+    }
 
     RequestResource("GRINDGADGET.BIN", REQUEST_BIN);
     RequestResource(*s_file, REQUEST_FILE);

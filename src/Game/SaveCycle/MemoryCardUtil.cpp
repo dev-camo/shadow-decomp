@@ -47,8 +47,8 @@ void MakeMD5(SAVEDATA *save) {
 }
 
 bool CheckMD5(SAVEDATA *save) {
-    u8 digest[16];
     TMD5 md5;
+    u8 digest[16];
 
     md5.Begin();
     md5.Update(reinterpret_cast<u8 *>(save) + sizeof(save->digest),

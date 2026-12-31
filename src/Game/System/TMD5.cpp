@@ -119,7 +119,7 @@ void TMD5::Begin() {
 }
 
 void TMD5::Update(const void *data, std::uint32_t size) {
-    const u8 *bytes = static_cast<const u8 *>(data);
+    const char *bytes = static_cast<const char *>(data);
     std::uint32_t block[16];
     int index = (m_bitCount[0] >> 3) & 0x3F;
 
@@ -134,7 +134,7 @@ void TMD5::Update(const void *data, std::uint32_t size) {
         m_buffer[index++] = *bytes++;
         if (index == 64) {
             /* The block's words are little-endian. */
-            for (int i = 0, j = 0; i < 16; i++, j += 4) {
+            for (std::uint32_t i = 0, j = 0; i < 16; i++, j += 4) {
                 block[i] = ((std::uint32_t)m_buffer[j + 3] << 24) |
                            ((std::uint32_t)m_buffer[j + 2] << 16) |
                            ((std::uint32_t)m_buffer[j + 1] << 8) | (std::uint32_t)m_buffer[j];
@@ -164,14 +164,14 @@ void TMD5::End(void *digest) {
     paddingSize = index < 56 ? 56 - index : 120 - index;
     Update(padding, paddingSize);
 
-    for (int i = 0, j = 0; i < 14; i++, j += 4) {
+    for (std::uint32_t i = 0, j = 0; i < 14; i++, j += 4) {
         block[i] = ((std::uint32_t)m_buffer[j + 3] << 24) | ((std::uint32_t)m_buffer[j + 2] << 16) |
                    ((std::uint32_t)m_buffer[j + 1] << 8) | (std::uint32_t)m_buffer[j];
     }
     Transform(m_state, block);
 
     /* The digest bytes are little-endian too. */
-    for (int i = 0, j = 0; i < 4; i++, j += 4) {
+    for (std::uint32_t i = 0, j = 0; i < 4; i++, j += 4) {
         out[j] = m_state[i] & 0xFF;
         out[j + 1] = (m_state[i] >> 8) & 0xFF;
         out[j + 2] = (m_state[i] >> 16) & 0xFF;

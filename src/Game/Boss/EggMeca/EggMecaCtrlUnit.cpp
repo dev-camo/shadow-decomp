@@ -614,7 +614,7 @@ static bool IsIronBallTarget(const CollisionFilterRecord *record) {
         CharaColliBaseCharInfo *colli = dynamic_cast<CharaColliBaseCharInfo *>(record->target);
         if (colli) {
             boost::shared_ptr<CharInfo> owner = colli->GetOwner().lock();
-            if (owner != 0) {
+            if (owner) {
                 CharInfo::Category category = owner->GetCategory();
                 if (category == CharInfo::CATEGORY_PLAYER || category == CharInfo::CATEGORY_NPC ||
                     (category == CharInfo::CATEGORY_GADGET &&
