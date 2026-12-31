@@ -9,14 +9,14 @@ static MotionReleaseHook s_releaseHook;
 
 /* The linker dropped this function, but its hook is still set. The North American Xbox release has
  * it at 0x369AF0. */
-void *MotionMalloc(unsigned long size) {
+void *MotionMalloc(size_t size) {
     if (s_allocateHook) {
         return s_allocateHook(size);
     }
     return std::malloc(size);
 }
 
-void *MotionCalloc(unsigned long count, unsigned long size) {
+void *MotionCalloc(size_t count, size_t size) {
     if (s_allocateClearedHook) {
         return s_allocateClearedHook(count, size);
     }

@@ -1,8 +1,10 @@
-/* The tables of strings with ids (the original file name is unknown; the names are inferred). */
+/* The string tables of the motion library: USA (GUPE8P) links them between MotionLib and
+ * MotionByteOrder (0x80420C74), and the PS2 release (SLUS-21261) has them in front of the code of
+ * MotionControl (0x17BF00). The original file name is unknown; the names are inferred. */
 #include <cstring>
 
 #include "Game/Motion/MotionMemory.h"
-#include "Game/System/StrIDTable.h"
+#include "Game/Motion/StrIDTable.h"
 #include "layout_check.h"
 
 struct StrIDTableEntry {
@@ -159,7 +161,7 @@ void StrIDTableRemovePair(StrIDTable *table, const char *string, unsigned int id
                 MotionFree(entry->string);
                 MotionFree(entry);
             }
-            return;
+            break;
         }
         previous = entry;
     }
