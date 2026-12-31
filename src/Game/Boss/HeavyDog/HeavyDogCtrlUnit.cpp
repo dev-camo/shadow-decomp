@@ -661,14 +661,15 @@ bool HeavyDogCtrlUnit_Engine::Update(float arg) {
 /* Motion callback of node m_node: while the variables' m_battleActive is set, keeps the node's
  * translation in m_position and resets the node's matrix to a pure translation there. */
 void HeavyDogCtrlUnit_Engine::OnPositionNode(_stMtnCallbackParam &param) {
-    if (m_heavyDogParam->m_battleActive) {
-        Matrix34 matrix;
-        MotionMatrixToMatrix34(&matrix, param.matrix);
-        m_position = GetTranslation(&matrix);
-        matrix = g_identityMatrix;
-        matrix.Translate(m_position);
-        Matrix34ToMotionMatrix(param.matrix, &matrix);
+    if (!m_heavyDogParam->m_battleActive) {
+        return;
     }
+    Matrix34 matrix;
+    MotionMatrixToMatrix34(&matrix, param.matrix);
+    m_position = GetTranslation(&matrix);
+    matrix = g_identityMatrix;
+    matrix.Translate(m_position);
+    Matrix34ToMotionMatrix(param.matrix, &matrix);
 }
 
 /* Motion callback of node m_node + 1: tilts the node about its x axis by m_angle, within 20

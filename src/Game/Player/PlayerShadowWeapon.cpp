@@ -70,10 +70,8 @@ void ShadowWeapon::Update(float) {
             Vibration::Start(vibration, m_owner->GetUserID());
         }
 
-        float maxLength = s_maxRecoil.LengthSquared();
-        if (m_recoil.LengthSquared() > maxLength) {
-            float length = s_maxRecoil.Length();
-            m_recoil = m_recoil.Normalized() * length;
+        if (m_recoil.LengthSquared() > s_maxRecoil.LengthSquared()) {
+            m_recoil = m_recoil.Normalized() * s_maxRecoil.Length();
         }
     }
     m_recoil *= 0.859375f;
@@ -227,18 +225,20 @@ void ShadowWeapon::DropWeapon() {
 }
 
 void ShadowWeapon::EnableWeaponIK() {
-    if (!m_weapon || !m_weapon->IsAlwaysAimed()) {
-        if (m_owner->m_motion) {
-            m_owner->m_motion->SetAiming(true);
-        }
+    if (m_weapon && m_weapon->IsAlwaysAimed()) {
+        return;
+    }
+    if (m_owner->m_motion) {
+        m_owner->m_motion->SetAiming(true);
     }
 }
 
 void ShadowWeapon::DisableWeaponIK() {
-    if (!m_weapon || !m_weapon->IsAlwaysAimed()) {
-        if (m_owner->m_motion) {
-            m_owner->m_motion->SetAiming(false);
-        }
+    if (m_weapon && m_weapon->IsAlwaysAimed()) {
+        return;
+    }
+    if (m_owner->m_motion) {
+        m_owner->m_motion->SetAiming(false);
     }
 }
 

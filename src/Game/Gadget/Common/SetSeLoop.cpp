@@ -51,8 +51,11 @@ void SetSeLoop::UpdateBody(float dt) {
                     if (m_params.rangeType == RANGE_SPHERE) {
                         float length = (charInfo->m_position - m_charInfo->m_position).Length();
 
-                        distance =
-                            IsNearZero(m_params.colliParam0) ? 1.0f : length / m_params.colliParam0;
+                        if (IsNearZero(m_params.colliParam0)) {
+                            distance = 1.0f;
+                        } else {
+                            distance = length / m_params.colliParam0;
+                        }
                         distance = Clamp(distance, 0.0f, 1.0f);
                     } else {
                         float fraction;

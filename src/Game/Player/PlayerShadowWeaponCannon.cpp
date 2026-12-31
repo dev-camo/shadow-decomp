@@ -108,9 +108,9 @@ void ControlCannon::Update(float dt) {
     m_owner->AddAmmo(-m_weapon->GetFiredCount());
     if (!m_owner->HasAmmo()) {
         m_owner->CastWeapon();
-    } else {
-        UpdateAimEffect();
+        return;
     }
+    UpdateAimEffect();
 }
 
 /* Creates the aiming effect of the weapon without an owner and hides it. */

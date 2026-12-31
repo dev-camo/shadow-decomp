@@ -17,7 +17,7 @@ void GameClock::Init() {
 
 void GameClock::Update(bool paused) {
     frameCount++;
-    if (!paused) {
+    if (paused == false) {
         playFrameCount++;
         stageFrameCount++;
     }

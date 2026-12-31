@@ -71,8 +71,12 @@ TPjsEventActionFade::TPjsEventActionFade(Task *parent, int kind)
 }
 
 TPjsEventActionFade::~TPjsEventActionFade() {
-    if (m_kind != KIND_TINT) {
+    switch (m_kind) {
+    case KIND_TINT:
+        break;
+    default:
         ResetFade();
+        break;
     }
 }
 
