@@ -264,13 +264,6 @@ Matrix34 AxisAngleToMatrix(const Vector3 &axis, float angle);
 Matrix34 GetAxisAngleMatrix(const Vector3 &axis, float angle);
 void SetAxisAngleMatrix(Matrix34 *matrix, const Vector3 &axis, float angle);
 
-typedef struct RwFrame RwFrame;
-/* Returns the frame's local-to-world matrix (RwFrameGetLTM) as a Matrix34 (name inferred alongside
- * ToMatrix34(const RwMatrix *) of ToRwMatrix.h; frame and its root must be non-null). The
- * North American Xbox release places it right after that function at 0x273F0 with the same cdecl
- * return-by-value convention (ret; callers clean the stack). */
-Matrix34 ToMatrix34(RwFrame *frame);
-
 /* Splits vector into its part along onto (parallel) and the remainder (perpendicular); either
  * output may be null (name inferred). onto is assumed to be of unit length; it is not normalised.
  * The const references are inferred: neither is checked for null, and VacuumEgg::Update passes the

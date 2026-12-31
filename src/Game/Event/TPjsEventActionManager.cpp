@@ -18,7 +18,7 @@
  * (0x805EF2C8). This file and PjsEventScript.cpp are linked between those two, so one of them
  * includes the class (see Singleton.h). That it is this one is inferred. Revisit if something
  * shows which file it is. */
-#include "Game/Common/DeltaMorphAnimManagerTask.h"
+#include "Game/Common/UnkObject_801DDE9C.h"
 #include "Game/System/Singleton.h"
 #include "Game/System/Fade.h"
 #include "Game/Event/EventPackList.h"

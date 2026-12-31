@@ -7,6 +7,7 @@
 #include "Game/Enemy/Enemy.h"
 #include "Game/Enemy/EnemyDispFunc.h"
 #include "Game/Math/SharedConstants.h"
+#include "Game/Math/ToRwMatrix.h"
 #include "Game/System/Task.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Enemy/EnemyModel.h"

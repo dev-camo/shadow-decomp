@@ -9,14 +9,9 @@
 #include "Game/Gadget/GadgetCharCollision.h"
 #include "Game/Math/Geometry.h"
 #include "Game/Common/TaskManager.h"
-#include "Game/Math/ToRwMatrix.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
-#include "rw/rwcore.h"
 #include "layout_check.h"
-
-/* ToMatrix34(RwFrame *) precedes ElecCircuitExit in this unit (USA (GUPE8P) 0x802C8068); the
- * original file boundary at that function is not certain. */
 
 class ElecCircuitExit : public Gadget {
   public:
@@ -106,10 +101,3 @@ GadgetTypeInfo g_elecCircuitExitGadgetTypeInfo = {
     10,
     0,
 };
-
-/* Returns the frame's local-to-world matrix as a Matrix34 (behaviour from the body; name inferred
- * alongside ToMatrix34(const RwMatrix *); frame and its root must be non-null). */
-Matrix34 ToMatrix34(RwFrame *frame) {
-    RwMatrix *ltm = RwFrameGetLTM(frame);
-    return ToMatrix34(ltm);
-}

@@ -92,4 +92,10 @@ inline Matrix34 ToMatrix34(const RwMatrix *matrix) {
     return dst;
 }
 
+/* Returns the frame's local-to-world matrix (RwFrameGetLTM) as a Matrix34. frame and its root must
+ * be non-null (unchecked). The name is inferred alongside the function above, and so is the result
+ * by value: the North American Xbox release places it right after that function, at 0x273F0, with
+ * the same convention. */
+Matrix34 ToMatrix34(RwFrame *frame);
+
 #endif
