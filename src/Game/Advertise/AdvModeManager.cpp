@@ -38,42 +38,41 @@ bool AdvModeManager::Draw() {
 }
 
 void AdvModeManager::ApplyModeChange() {
-    if (m_requestedMode == m_currentMode) {
-        return;
-    }
-    m_currentMode = m_requestedMode;
-    m_phase.reset();
+    if (m_requestedMode != m_currentMode) {
+        m_currentMode = m_requestedMode;
+        m_phase.reset();
 
-    switch (m_currentMode) {
-    case MODE_TITLE:
-        m_phase = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::Title::Phase());
-        break;
-    case MODE_OPTION:
-        m_phase = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::Option::Phase());
-        break;
-    case MODE_STORY_MODE:
-        m_phase = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::StoryLibrary::Phase(0));
-        break;
-    case MODE_LIBRARY:
-        m_phase = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::StoryLibrary::Phase(1));
-        break;
-    case MODE_SYNOPSIS:
-        m_phase = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::Synopsis::Phase());
-        break;
-    case MODE_SELECT_MODE:
-        m_phase = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::SelectMode::Phase());
-        break;
-    case MODE_BATTLE_MODE:
-        m_phase = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::BattleMode::Phase());
-        break;
-    case MODE_MOVIE:
-        m_phase = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::Movie::Phase());
-        break;
-    case MODE_MEMORY_CHECK:
-        m_phase = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::MemoryCheck::Phase());
-        break;
-    case MODE_LOGO:
-        m_phase = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::Logo::Phase());
-        break;
+        switch (m_currentMode) {
+        case MODE_TITLE:
+            m_phase = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::Title::Phase());
+            break;
+        case MODE_OPTION:
+            m_phase = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::Option::Phase());
+            break;
+        case MODE_STORY_MODE:
+            m_phase = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::StoryLibrary::Phase(0));
+            break;
+        case MODE_LIBRARY:
+            m_phase = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::StoryLibrary::Phase(1));
+            break;
+        case MODE_SYNOPSIS:
+            m_phase = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::Synopsis::Phase());
+            break;
+        case MODE_SELECT_MODE:
+            m_phase = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::SelectMode::Phase());
+            break;
+        case MODE_BATTLE_MODE:
+            m_phase = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::BattleMode::Phase());
+            break;
+        case MODE_MOVIE:
+            m_phase = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::Movie::Phase());
+            break;
+        case MODE_MEMORY_CHECK:
+            m_phase = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::MemoryCheck::Phase());
+            break;
+        case MODE_LOGO:
+            m_phase = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::Logo::Phase());
+            break;
+        }
     }
 }

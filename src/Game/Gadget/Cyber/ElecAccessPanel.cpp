@@ -145,8 +145,11 @@ void ElecAccessPanel::UpdateBody(float dt) {
             m_missionTarget.reset();
             m_state = STATE_ACTIVE;
         }
-        InterpolateMaterialColor(m_model->GetMaterialState("mat"), m_timer, 0.0f, 0.5f,
-                                 s_fadeColorStart, s_fadeColorEnd);
+        {
+            MaterialState *material = m_model->GetMaterialState("mat");
+            InterpolateMaterialColor(material, m_timer, 0.0f, 0.5f, s_fadeColorStart,
+                                     s_fadeColorEnd);
+        }
         break;
     case STATE_ACTIVE:
         AudioManager::Instance()->Play(SE_Z2073_ACCESSPANEL_LP, &m_charInfo->m_position, this,

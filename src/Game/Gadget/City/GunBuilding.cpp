@@ -42,7 +42,7 @@ GunBuilding::GunBuilding(Task *parent, SetAdapter *owner) : Gadget(parent, owner
                                   Target::Status::LookAt | Target::Status::GroupGun);
     Matrix34 matrix;
     m_charInfo->GetMatrix(&matrix);
-    Vector3 position = matrix * Vector3(60.0f, 55.0f, 0.0f);
+    Vector3 position = matrix.TransformPoint(Vector3(60.0f, 55.0f, 0.0f));
     m_target->SetPosition(position);
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();

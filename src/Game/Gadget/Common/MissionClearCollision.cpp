@@ -40,8 +40,7 @@ MissionClearCollision::MissionClearCollision(Task *parent, SetAdapter *owner)
 
         Vector3 offset(0.0f, s_missionTargetHeight, 0.0f);
 
-        const Vector3 &position = m_charInfo->m_position + offset;
-        m_missionTarget->SetPosition(position);
+        m_missionTarget->SetPosition(m_charInfo->m_position + offset);
     }
 }
 

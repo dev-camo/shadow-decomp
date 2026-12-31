@@ -167,14 +167,12 @@ void ThrowObjectImpl::Advance(float dt) {
 }
 
 void ThrowObjectImpl::SetDirection(const Vector3 &direction) {
-    if (IsNearZero(direction)) {
-        return;
+    if (!IsNearZero(direction)) {
+        Angle2 angles = ForwardToAngles(direction);
+
+        m_rotation.x = angles.x;
+        m_rotation.y = angles.y;
     }
-
-    Angle2 angles = ForwardToAngles(direction);
-
-    m_rotation.x = angles.x;
-    m_rotation.y = angles.y;
 }
 
 bool ThrowObjectImpl::Sweep(float dt) {

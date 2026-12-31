@@ -19,14 +19,14 @@ static void ClampStick(short *x, short *y, short range, short deadZone) {
     int dy = *y;
     if (-deadZone < dx && dx < deadZone) {
         dx = 0;
-    } else if (dx > 0) {
+    } else if (0 < dx) {
         dx -= deadZone;
     } else {
         dx += deadZone;
     }
     if (-deadZone < dy && dy < deadZone) {
         dy = 0;
-    } else if (dy > 0) {
+    } else if (0 < dy) {
         dy -= deadZone;
     } else {
         dy += deadZone;

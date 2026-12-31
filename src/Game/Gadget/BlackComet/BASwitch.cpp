@@ -154,20 +154,18 @@ void BASwitch::OnDamage(AttackCallbackParam &param) {
     if (m_recoveryTime > 0.0f) {
         return;
     }
-    if (m_state != STATE_RUN) {
-        return;
-    }
-
-    if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
-        if ((attack->m_kindFlags &
-             (ATTACK_KIND_BODY | ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_BULLET | ATTACK_KIND_STICK |
-              ATTACK_KIND_LASER | ATTACK_KIND_EXPLOSION)) == 0) {
-            return;
+    if (m_state == STATE_RUN) {
+        if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
+            if ((attack->m_kindFlags &
+                 (ATTACK_KIND_BODY | ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_BULLET |
+                  ATTACK_KIND_STICK | ATTACK_KIND_LASER | ATTACK_KIND_EXPLOSION)) == 0) {
+                return;
+            }
+            m_recoveryTime = 2.0f;
+            m_flags.Set(FLAG_RECOVERING);
+            param.m_result = ATTACK_RESULT_DAMAGED;
+            Toggle();
         }
-        m_recoveryTime = 2.0f;
-        m_flags.Set(FLAG_RECOVERING);
-        param.m_result = ATTACK_RESULT_DAMAGED;
-        Toggle();
     }
 }
 

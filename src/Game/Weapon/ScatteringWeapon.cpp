@@ -145,9 +145,10 @@ void Impl::Turn(float dt) {
 
 /* Requires m_item to be set (reads its m_ammo without a null check). */
 void Impl::PutDown() {
-    if (m_item->m_ammo != 0) {
-        SetWeapon::WeaponTask::PutDown(m_item, &m_landPosition, &m_landDirection);
+    if (m_item->m_ammo == 0) {
+        return;
     }
+    SetWeapon::WeaponTask::PutDown(m_item, &m_landPosition, &m_landDirection);
 }
 
 /* The filter of ClipToSurface: rejects what has one of the flags 0xC0018 (name inferred). */
