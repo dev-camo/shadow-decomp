@@ -17,7 +17,7 @@ class EffectRayUSA : public ::Effect::RW3::EffectRayRW3 {
     EffectRayUSA(::Effect::System::EffectElementDefinition *definition,
                  ::Effect::System::EffectLaunchInfo *info,
                  ::Effect::System::EffectManager *manager);
-    virtual ~EffectRayUSA();
+    virtual ~EffectRayUSA() {}
     virtual void Update(float dt);
 
     /* 0x138 */ int m_savedRenderGroup;

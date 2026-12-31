@@ -16,7 +16,7 @@ class EffectObjectUSA : public ::Effect::RW3::EffectObjectRW3 {
     EffectObjectUSA(::Effect::System::EffectElementDefinition *definition,
                     ::Effect::System::EffectLaunchInfo *info,
                     ::Effect::System::EffectManager *manager);
-    virtual ~EffectObjectUSA();
+    virtual ~EffectObjectUSA() {}
     virtual void Update(float deltaTime);
 
     /* Material parameters applied to m_clump with SetClumpMaterialParam. */

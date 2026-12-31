@@ -47,7 +47,7 @@ class Task {
      * delete"). */
     virtual ~Task();
     /* Does the task's work in a frame of dt seconds. */
-    virtual void Update(float dt);
+    virtual void Update(float dt) {}
     /* Ends the task: the next update of the tree that is not paused deletes it with everything
      * below it. An inline member in the original too: the PS2 release (SLUS-21261) has its copy at
      * 0x2FB030. Where the task is reached through a smart pointer, as in the destructor of
