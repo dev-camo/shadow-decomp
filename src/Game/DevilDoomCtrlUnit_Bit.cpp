@@ -375,7 +375,7 @@ bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
 
     Vector3 position(entry->m_position);
     if (blend < 1.0f) {
-        position = position * blend + m_previousPosition * (1.0f - blend);
+        position = blend * position + (1.0f - blend) * m_previousPosition;
     }
     m_position = position;
 
@@ -390,7 +390,7 @@ bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
 
     Vector3 scale(entry->m_scale);
     if (blend < 1.0f) {
-        scale = scale * blend + m_previousScale * (1.0f - blend);
+        scale = blend * scale + (1.0f - blend) * m_previousScale;
     }
     m_scale = scale;
 
@@ -641,7 +641,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
 
     Vector3 position(place->m_position);
     if (blend < 1.0f) {
-        position = position * blend + m_previousPosition * (1.0f - blend);
+        position = blend * position + (1.0f - blend) * m_previousPosition;
     }
     m_position = position;
 
