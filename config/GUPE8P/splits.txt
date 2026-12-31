@@ -2350,8 +2350,11 @@ Game/Gadget/GadgetCrash3D.cpp:
 	.sbss       start:0x805EF1E0 end:0x805EF208
 	.sdata2     start:0x805F4AA0 end:0x805F4B10
 
+Game/Gadget/GadgetDebug.cpp:
+	.text       start:0x8015F5D8 end:0x8015F6EC
+
 Game/Gadget/GadgetList.cpp:
-	.text       start:0x8015F5D8 end:0x8015F7BC
+	.text       start:0x8015F6EC end:0x8015F7BC
 	.data       start:0x8052B080 end:0x8052B500
 	.sbss       start:0x805EF208 end:0x805EF210
 

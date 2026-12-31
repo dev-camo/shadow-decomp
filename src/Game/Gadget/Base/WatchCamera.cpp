@@ -4,9 +4,9 @@
  * first). */
 #include "Game/Gadget/Base/WatchCamera.h"
 #include "Game/Common/CharInfo.h"
-#include "Game/Debug/DebugDisp.h"
 #include "Game/Effect/EffectElement.h"
 #include "Game/Gadget/GadgetCallback.h"
+#include "Game/Gadget/GadgetDebug.h"
 #include "Game/Gadget/GadgetStageData.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/Math/AngleConversion.h"
