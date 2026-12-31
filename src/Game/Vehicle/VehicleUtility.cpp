@@ -1,19 +1,18 @@
-/* The VehicleDataStart and VehicleDataEnd set-object types, their hooks and the vehicle helpers
- * that follow them. The file name is inferred from the record names and the resource
- * "common/vehicleResource.one". Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
-#include "Game/Vehicle/VehicleResource.h"
+/* Functions that the vehicles share. The file name is inferred: here the files are linked in
+ * alphabetical order, and this one is the last of the vehicles, behind VehicleData. That the two
+ * are separate files shows in the PS2 release (SLUS-21261): these functions stand behind the code
+ * of GadgetCommand (0x3FEC30), those of VehicleData behind the code of TVehicleBase (0x3E95F0).
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
+#include "Game/Vehicle/VehicleUtility.h"
 #include "Game/Common/CharInfo.h"
 #include "Game/Collision/CharaColliBase.h"
 #include "Game/Player/PlayerBase.h"
 #include "Game/Common/CharCommonCommand.h"
 #include "Game/Player/PlayerUtility.h"
-#include "Game/Resource/ResourceOneFileReq.h"
 #include "Game/Vehicle/TVehicleBase.h"
-#include "Game/Resource/ResourceManager.h"
 #include "Game/Collision/CollisionResultList.h"
 #include "Game/Collision/CharaColliManager.h"
-#include "Game/Vehicle/Vehicle.h"
 #include "Game/Weapon/Weapon.h"
 
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -21,41 +20,6 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
 using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
-
-/* The vehicle types between these entries add their files to the request list.
- * The first entry clears it and the last registers the archive with that list.
- * The hook names are inferred from the two slots in each descriptor. */
-void InitializeVehicleDataStart();
-void FinalizeVehicleDataStart();
-void InitializeVehicleDataEnd();
-void FinalizeVehicleDataEnd();
-
-GadgetTypeInfo g_vehicleDataStartGadgetTypeInfo = {
-    "VehicleDataStart",
-    InitializeVehicleDataStart,
-    FinalizeVehicleDataStart,
-    0,
-    0,
-    0x80,
-    0x258C,
-    1,
-    0,
-    0,
-    0,
-};
-GadgetTypeInfo g_vehicleDataEndGadgetTypeInfo = {
-    "VehicleDataEnd",
-    InitializeVehicleDataEnd,
-    FinalizeVehicleDataEnd,
-    0,
-    0,
-    0x80,
-    0x258D,
-    1,
-    0,
-    0,
-    0,
-};
 
 void fn_801C0ADC(void) {}
 
@@ -114,23 +78,4 @@ void PickUpWeapons(Vehicle::TVehicleBase *vehicle, boost::shared_ptr<CharaColliB
             }
         }
     }
-}
-
-void InitializeVehicleDataStart() {
-    ClearResourceRequests();
-    Vehicle::InitializeTable();
-}
-
-void FinalizeVehicleDataStart() {}
-
-/* If allocation fails, Register receives a null request. */
-void InitializeVehicleDataEnd() {
-    ResourceManager::Instance()->Register(
-        RESOURCE_VEHICLE,
-        new ResourceOneFileReq("common/vehicleResource.one", &g_resourceRequests));
-}
-
-void FinalizeVehicleDataEnd() {
-    ResourceManager::Instance()->Remove(RESOURCE_VEHICLE);
-    Vehicle::FinalizeTable();
 }

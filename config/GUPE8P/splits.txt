@@ -3226,10 +3226,13 @@ Game/Vehicle/VehicleCollision.cpp:
 	.sbss       start:0x805EF868 end:0x805EF870
 	.sdata2     start:0x805F5B20 end:0x805F5B48
 
-Game/Vehicle/VehicleResource.cpp:
-	.text       start:0x801C05CC end:0x801C0AE0
+Game/Vehicle/VehicleData.cpp:
+	.text       start:0x801C05CC end:0x801C067C
 	.rodata     start:0x804CE840 end:0x804CE880
 	.data       start:0x8053BF10 end:0x8053BF58
+
+Game/Vehicle/VehicleUtility.cpp:
+	.text       start:0x801C067C end:0x801C0AE0
 	.sbss       start:0x805EF870 end:0x805EF878
 	.sdata2     start:0x805F5B48 end:0x805F5B50
 

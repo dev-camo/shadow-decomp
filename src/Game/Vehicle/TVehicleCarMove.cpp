@@ -33,7 +33,7 @@
 #include "Game/Motion/MotionBinding.h"
 #include "Game/Vehicle/VehicleCollision.h"
 #include "Game/Motion/MotionControl.h"
-#include "Game/Vehicle/VehicleResource.h"
+#include "Game/Vehicle/VehicleUtility.h"
 #include "Game/Sound/SoundId.h"
 #include "rw/rpworld.h"
 #include "boost/bind.hpp"

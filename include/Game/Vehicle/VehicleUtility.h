@@ -1,8 +1,7 @@
-#ifndef GAME_VEHICLE_VEHICLERESOURCE_H
-#define GAME_VEHICLE_VEHICLERESOURCE_H
+#ifndef GAME_VEHICLE_VEHICLEUTILITY_H
+#define GAME_VEHICLE_VEHICLEUTILITY_H
 
 #include "Game/Collision/CharaColliAttack.h"
-#include "Game/Gadget/GadgetTypeInfo.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
@@ -26,11 +25,6 @@ int fn_801C0AD4(void);
 /* Empty. Vehicle::FinalizeTable calls it before clearing the flags of the vehicle kinds. */
 void fn_801C0ADC(void);
 }
-
-/* These entries bracket the vehicle types in g_gadgetTypeInfos (indices 0x107 and
- * 0x111). Their names follow the strings in the two descriptors. */
-extern GadgetTypeInfo g_vehicleDataStartGadgetTypeInfo;
-extern GadgetTypeInfo g_vehicleDataEndGadgetTypeInfo;
 
 /* The driver of the vehicle picks up every weapon on the ground that colli touches, if the weapon
  * is of a kind that a driver can take (Weapon::CanPickUpInVehicle) and the driver can take weapons
