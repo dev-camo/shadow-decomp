@@ -14,8 +14,7 @@ namespace Behavior {
 
 class Idle : public BehaviorBase {
   public:
-    explicit Idle(const boost::shared_ptr<Diablon> &diablon)
-        : BehaviorBase(diablon, "Idle", Type::Idle) {}
+    explicit Idle(const boost::shared_ptr<Diablon> &diablon);
     virtual ~Idle();
     virtual void Initialize(s32 previousId, const InitializeArgs &args);
     virtual void Exit(s32 nextId);
@@ -32,6 +31,8 @@ class Idle : public BehaviorBase {
     /* 0x1C */ float m_yawVel;
 };
 CHECK_SIZEOF(Boss::Diablon::Behavior::Idle, 0x20);
+
+Idle::Idle(const boost::shared_ptr<Diablon> &diablon) : BehaviorBase(diablon, "Idle", Type::Idle) {}
 
 Idle::~Idle() {}
 

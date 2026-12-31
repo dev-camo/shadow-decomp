@@ -22,8 +22,7 @@ namespace Desire {
  * IsPlayerOnGround is false for a null pointer, so CanAttack returns before using it. */
 class Attack : public BossSonicDesireBase {
   public:
-    explicit Attack(const boost::shared_ptr<BossSonicWork> &work)
-        : BossSonicDesireBase(work, "Attack", 1) {}
+    explicit Attack(const boost::shared_ptr<BossSonicWork> &work);
     virtual ~Attack();
     virtual void Update(float dt);
     virtual void OnSelect();
@@ -35,6 +34,9 @@ class Attack : public BossSonicDesireBase {
     bool CanAttack();
 };
 CHECK_SIZEOF(Attack, 0x1C);
+
+Attack::Attack(const boost::shared_ptr<BossSonicWork> &work)
+    : BossSonicDesireBase(work, "Attack", 1) {}
 
 Attack::~Attack() {}
 

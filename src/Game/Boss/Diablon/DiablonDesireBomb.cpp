@@ -11,8 +11,7 @@ namespace Desire {
 
 class Bomb : public DiablonDesireBase {
   public:
-    explicit Bomb(const boost::shared_ptr<Diablon> &diablon)
-        : DiablonDesireBase(diablon, "Bomb", 3) {}
+    explicit Bomb(const boost::shared_ptr<Diablon> &diablon);
     virtual ~Bomb();
     virtual void Update(float dt);
     virtual void OnSelect();
@@ -20,6 +19,8 @@ class Bomb : public DiablonDesireBase {
     bool IsTargetInRange();
 };
 CHECK_SIZEOF(Boss::Diablon::Desire::Bomb, 0x1C);
+
+Bomb::Bomb(const boost::shared_ptr<Diablon> &diablon) : DiablonDesireBase(diablon, "Bomb", 3) {}
 
 Bomb::~Bomb() {}
 

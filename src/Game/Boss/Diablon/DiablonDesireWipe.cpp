@@ -13,8 +13,7 @@ namespace Desire {
 
 class Wipe : public DiablonDesireBase {
   public:
-    explicit Wipe(const boost::shared_ptr<Diablon> &diablon)
-        : DiablonDesireBase(diablon, "Wipe", 1) {}
+    explicit Wipe(const boost::shared_ptr<Diablon> &diablon);
     virtual ~Wipe();
     virtual void Update(float dt);
     virtual void OnSelect();
@@ -22,6 +21,8 @@ class Wipe : public DiablonDesireBase {
     bool IsTargetInRangeAndCone();
 };
 CHECK_SIZEOF(Boss::Diablon::Desire::Wipe, 0x1C);
+
+Wipe::Wipe(const boost::shared_ptr<Diablon> &diablon) : DiablonDesireBase(diablon, "Wipe", 1) {}
 
 Wipe::~Wipe() {}
 

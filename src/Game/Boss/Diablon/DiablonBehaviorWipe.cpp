@@ -21,8 +21,7 @@ class Wipe : public BehaviorBase {
         STATE_WAIT_END = 101
     };
 
-    explicit Wipe(const boost::shared_ptr<Diablon> &diablon)
-        : BehaviorBase(diablon, "Wipe", Type::Wipe) {}
+    explicit Wipe(const boost::shared_ptr<Diablon> &diablon);
     virtual ~Wipe();
     virtual void Initialize(s32 previousId, const InitializeArgs &args);
     virtual void Exit(s32 nextId);
@@ -35,6 +34,8 @@ class Wipe : public BehaviorBase {
     /* 0x14 */ s32 m_state; /* a State value (102 after STATE_WAIT_END) */
 };
 CHECK_SIZEOF(Boss::Diablon::Behavior::Wipe, 0x18);
+
+Wipe::Wipe(const boost::shared_ptr<Diablon> &diablon) : BehaviorBase(diablon, "Wipe", Type::Wipe) {}
 
 Wipe::~Wipe() {}
 

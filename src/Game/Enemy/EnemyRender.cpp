@@ -10,7 +10,7 @@
 
 class EnemyRender::Impl {
   public:
-    Impl() : m_alpha(0.0f), m_speedScale(1.0f) {}
+    Impl();
     ~Impl() {
         m_motion.DestroyPlayWork();
         m_model.Release();
@@ -77,6 +77,8 @@ class EnemyRender::Impl {
     /* 0x38 */ float m_speedScale;
 };
 CHECK_SIZEOF(EnemyRender::Impl, 0x3C);
+
+EnemyRender::Impl::Impl() : m_alpha(0.0f), m_speedScale(1.0f) {}
 
 /* Setting m_alpha to its own value changes nothing. The PS2 release (SLUS-21261) has the load and
  * the store (0x5B4B84); on the GameCube only the object pointer saved for them is left. */

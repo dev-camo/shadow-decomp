@@ -621,6 +621,8 @@ void StonePole::DrawRange() {
 const u32 StonePoleFlat::s_stoneNodes[5] = {1020101, 1020102, 1020103, 1020104, 1020105};
 const Vector3 StonePoleFlat::s_rollVelocity = Vector3(0.0f, 0.0f, 0.0f);
 
+StonePoleFlat::StonePoleFlat(PoleHolder *holder, SetAdapter *owner) : StonePole(holder, owner) {}
+
 StonePoleFlat::~StonePoleFlat() {}
 
 void StonePoleFlat::UpdateSound(float dt) {
@@ -657,6 +659,10 @@ void StonePoleFlat::OnFallEnd() {
 const u32 StonePoleSlope::s_stoneNodes[5] = {1020113, 1020114, 1020115, 1020116, 1020117};
 const Vector3 StonePoleSlope::s_rollVelocity = Vector3(0.0f, -14.101201f, 68.6502f);
 
+StonePoleSlope::StonePoleSlope(PoleHolder *holder, SetAdapter *owner) : StonePole(holder, owner) {
+    UnkSlot5();
+}
+
 StonePoleSlope::~StonePoleSlope() {}
 
 void StonePoleSlope::UnkSlot5() {}
@@ -681,6 +687,10 @@ void StonePoleSlope::OnFallEnd() {
 
 const u32 StonePoleAir::s_stoneNodes[5] = {1040201, 1040202, 1040203, 1040204, 1040205};
 const Vector3 StonePoleAir::s_rollVelocity = Vector3(0.0f, -707.59344f, 0.0f);
+
+StonePoleAir::StonePoleAir(PoleHolder *holder, SetAdapter *owner) : StonePole(holder, owner) {
+    UnkSlot5();
+}
 
 StonePoleAir::~StonePoleAir() {}
 

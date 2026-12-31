@@ -16,6 +16,12 @@
 /* The path of the last event scene file, built by StageTriggerEvent::StartEvent. */
 static char s_eventPath[0x20];
 
+StageTriggerEventTask::StageTriggerEventTask(Task *parent, bool isEventOnly) : Task(parent) {
+    m_isEventOnly = isEventOnly;
+    m_fadeStarted = false;
+    m_name = "StageTriggerEventTask";
+}
+
 StageTriggerEventTask::~StageTriggerEventTask() {}
 
 void StageTriggerEventTask::Update(float dt) {

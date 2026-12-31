@@ -34,7 +34,7 @@ static const float s_stuckDist = MetersToUnits(0.1f);
 
 /* Whether a culling group is one of the two that the bodies of enemies and bosses have. The PS2
  * release (SLUS-21261) keeps this function (0x3927A0; name inferred). */
-static inline bool IsEnemyGroup(u32 group) {
+static bool IsEnemyGroup(u32 group) {
     return group == CULLING_GROUP_BOSS || group == CULLING_GROUP_ENEMY;
 }
 

@@ -13,13 +13,15 @@ namespace Desire {
  * names are inferred). Unchecked contract: m_work is never null. */
 class Dodge : public BossSonicDesireBase {
   public:
-    explicit Dodge(const boost::shared_ptr<BossSonicWork> &work)
-        : BossSonicDesireBase(work, "Dodge", 3) {}
+    explicit Dodge(const boost::shared_ptr<BossSonicWork> &work);
     virtual ~Dodge();
     virtual void Update(float dt);
     virtual void OnSelect();
 };
 CHECK_SIZEOF(Dodge, 0x1C);
+
+Dodge::Dodge(const boost::shared_ptr<BossSonicWork> &work)
+    : BossSonicDesireBase(work, "Dodge", 3) {}
 
 Dodge::~Dodge() {}
 

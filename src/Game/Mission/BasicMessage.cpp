@@ -10,6 +10,8 @@ namespace Mission {
 
 typedef boost::shared_ptr<BasicMessage> BasicMessagePtr;
 
+BasicMessage::BasicMessage(const MessageRecord *record) : Message(record) {}
+
 BasicMessage::~BasicMessage() {}
 
 /* Shows message if it belongs to event, and returns whether it does; OnEvent then removes it (name

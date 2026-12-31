@@ -21,22 +21,7 @@ class TimerMessage : public Message {
      * MESSAGE_TIME_NONE (-1) for any other value. Parameter and member names are inferred.
      * m_record->value is read through m_record (the member the base class stored), as the original
      * does; reading it through the parameter changes the code. */
-    TimerMessage(const MessageRecord *record, float time) : Message(record) {
-        switch (record->mode) {
-        case MessageRecord::TIMER_ELAPSED:
-            m_triggerTime = time - m_record->value;
-            break;
-        case MessageRecord::TIMER_RATIO:
-            m_triggerTime = time * m_record->value;
-            break;
-        case MessageRecord::TIMER_REMAINING:
-            m_triggerTime = m_record->value;
-            break;
-        default:
-            m_triggerTime = MESSAGE_TIME_NONE;
-            break;
-        }
-    }
+    TimerMessage(const MessageRecord *record, float time);
     virtual ~TimerMessage();
 
     /* 0x08 */ float m_triggerTime;

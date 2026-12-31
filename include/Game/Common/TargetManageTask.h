@@ -19,9 +19,7 @@ class TargetManageTask : public Task {
     /* Creates the task under parent (name inferred). */
     static TargetManageTask *Create(Task *parent);
 
-    TargetManageTask(Task *parent) : Task(parent) {
-        m_name = "TargetManager";
-    }
+    TargetManageTask(Task *parent);
     virtual ~TargetManageTask();
     /* Draws a sphere at every registered target while the manager's m_debugDraw is set; the
      * targets must be live (each one is locked and used without a null test). */

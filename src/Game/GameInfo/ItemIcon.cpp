@@ -29,9 +29,7 @@ class ManagerUnit;
  * (Manager::Finalize). */
 class ManagerTask : public Task {
   public:
-    ManagerTask(Task *parent) : Task(parent) {
-        m_name = "ItemIconManager";
-    }
+    ManagerTask(Task *parent);
     virtual ~ManagerTask();
     virtual void Update(float dt);
 };
@@ -194,6 +192,10 @@ void ManagerUnit::AddIcon(int type) {
 void ManagerUnit::Clear() {
     m_icons.clear();
     m_timer = 0.0f;
+}
+
+ManagerTask::ManagerTask(Task *parent) : Task(parent) {
+    m_name = "ItemIconManager";
 }
 
 ManagerTask::~ManagerTask() {

@@ -226,7 +226,7 @@ CHECK_SIZEOF(FallingStoneHard, 0x54);
  * roll velocity is zero; behaviour inferred). */
 class StonePoleFlat : public StonePole {
   public:
-    StonePoleFlat(PoleHolder *holder, SetAdapter *owner) : StonePole(holder, owner) {}
+    StonePoleFlat(PoleHolder *holder, SetAdapter *owner);
     virtual ~StonePoleFlat();
     virtual u32 GetStoneNode(u32 index) {
         return s_stoneNodes[index];
@@ -252,9 +252,7 @@ CHECK_SIZEOF(StonePoleFlat, 0x58);
  * roll down after the fall (behaviour inferred). */
 class StonePoleSlope : public StonePole {
   public:
-    StonePoleSlope(PoleHolder *holder, SetAdapter *owner) : StonePole(holder, owner) {
-        UnkSlot5();
-    }
+    StonePoleSlope(PoleHolder *holder, SetAdapter *owner);
     virtual ~StonePoleSlope();
     virtual u32 GetStoneNode(u32 index) {
         return s_stoneNodes[index];
@@ -277,9 +275,7 @@ CHECK_SIZEOF(StonePoleSlope, 0x58);
  * after the fall (behaviour inferred). */
 class StonePoleAir : public StonePole {
   public:
-    StonePoleAir(PoleHolder *holder, SetAdapter *owner) : StonePole(holder, owner) {
-        UnkSlot5();
-    }
+    StonePoleAir(PoleHolder *holder, SetAdapter *owner);
     virtual ~StonePoleAir();
     virtual u32 GetStoneNode(u32 index) {
         return s_stoneNodes[index];

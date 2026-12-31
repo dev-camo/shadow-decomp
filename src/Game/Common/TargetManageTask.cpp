@@ -211,6 +211,10 @@ TargetSearchList *TargetManager::CreateSearchList() {
     return list;
 }
 
+TargetManageTask::TargetManageTask(Task *parent) : Task(parent) {
+    m_name = "TargetManager";
+}
+
 TargetManageTask::~TargetManageTask() {}
 
 static void DrawTarget(boost::weak_ptr<Target> target) {

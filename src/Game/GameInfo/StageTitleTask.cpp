@@ -16,14 +16,16 @@
  * StageTitleManager::Update. */
 class StageTitleTask : public Task {
   public:
-    StageTitleTask(Task *parent) : Task(parent) {
-        m_name = "StageTitleTask";
-    }
+    StageTitleTask(Task *parent);
     virtual ~StageTitleTask();
     /* Updates the stage title singleton (StageTitleManager::Update); deltaTime is unused. */
     virtual void Update(f32 deltaTime);
 };
 CHECK_SIZEOF(StageTitleTask, 0x28);
+
+StageTitleTask::StageTitleTask(Task *parent) : Task(parent) {
+    m_name = "StageTitleTask";
+}
 
 bool StageTitleManager::Open(int stageNumber) {
     /* Room for the 30-character directory and base name, any int stageNumber, a three-character

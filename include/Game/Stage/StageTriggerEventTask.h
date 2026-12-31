@@ -11,11 +11,7 @@
  * from its body). */
 class StageTriggerEventTask : public Task {
   public:
-    StageTriggerEventTask(Task *parent, bool isEventOnly) : Task(parent) {
-        m_isEventOnly = isEventOnly;
-        m_fadeStarted = false;
-        m_name = "StageTriggerEventTask";
-    }
+    StageTriggerEventTask(Task *parent, bool isEventOnly);
     virtual ~StageTriggerEventTask();
     virtual void Update(float dt);
 
