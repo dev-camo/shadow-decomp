@@ -107,14 +107,18 @@ template <class T> class RCPtr : public CBase {
     }
 
     /* How a holder releases its object when the last pointer to it goes away. The switch over
-     * the holder's m_eDealloctor in RCPtr<CTexList>'s code has these five cases; the names are
-     * inferred from what each does. */
+     * the holder's m_eDealloctor in RCPtr<CTexList>'s code has the five modes 0 to 4, and the
+     * constructor initializes m_eDealloctor to -1 (names inferred from what each does and the
+     * "Not inititalized m_eDealloctor" text). The PS2 release (SLUS-21261) loads m_eDealloctor as
+     * a signed byte (lb) in game units (0x31780C, 0x459A7C, 0x459C2C, 0x45A4AC and 0x46114C) and
+     * as a word (lw) in the CSD library (0x16369C). */
     enum ReleaseMode {
-        RELEASE_FREE = 0,     /* Free the object's memory */
-        RELEASE_DELETE = 1,   /* delete the object */
-        RELEASE_NONE = 2,     /* leave the object alone */
-        RELEASE_FUNCTION = 3, /* call a function with the object */
-        RELEASE_RELEASER = 4  /* run the holder's functor object */
+        RELEASE_UNINITIALIZED = -1, /* initial value before SetRelease */
+        RELEASE_FREE = 0,           /* Free the object's memory */
+        RELEASE_DELETE = 1,         /* delete the object */
+        RELEASE_NONE = 2,           /* leave the object alone */
+        RELEASE_FUNCTION = 3,       /* call a function with the object */
+        RELEASE_RELEASER = 4        /* run the holder's functor object */
     };
 
     /* Holds object, released as the policy selects. */
@@ -131,7 +135,7 @@ template <class T> class RCPtr : public CBase {
 
         template <class Policy>
         RCObject(U *object, Policy release)
-            : m_pObject(object), m_refCount(0), m_custom(), m_eDealloctor(-1) {
+            : m_pObject(object), m_refCount(0), m_custom(), m_eDealloctor(RELEASE_UNINITIALIZED) {
             SetRelease(release);
         }
 
@@ -213,7 +217,7 @@ template <class T> class RCPtr : public CBase {
             void (*function)(U *);
             CFunctorBase *releaser;
         } m_custom;
-        /* 0x10 */ int m_eDealloctor;
+        /* 0x10 */ ReleaseMode m_eDealloctor;
     };
 
     /* Shares the other pointer's holder, taking a counted reference (the game's copy constructor

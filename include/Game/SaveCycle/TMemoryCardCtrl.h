@@ -157,8 +157,10 @@ class TMemoryCardCtrl : public Task {
     /* 0x0CC */ int m_result;
     /* The header block's size rounded up to 32 bytes. */
     /* 0x0D0 */ int m_headerSize;
-    /* The file size: the header block and the save data rounded up to 0x2000 bytes. */
-    /* 0x0D4 */ int m_fileSize;
+    /* The file size: the header block and the save data rounded up to 0x2000 bytes (unsigned in
+     * the PS2 release (SLUS-21261), where ExecCreate 0x577E80 and the other read/write steps order
+     * the m_fileSize and m_drive loads accordingly). */
+    /* 0x0D4 */ u32 m_fileSize;
     /* Slot states: SLOT_UNKNOWN at first, then SLOT_NONE (drive result RESULT_NO_FILE),
      * SLOT_VALID (data intact) or SLOT_BROKEN after ExecExistNum. */
     /* 0x0D8 */ SlotState m_slotStates[100];

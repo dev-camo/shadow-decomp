@@ -805,11 +805,12 @@ void Phase::phaseImpl::TintIconsAndLines(bool clearIcons, bool clearLines) {
     int j;
     for (i = 0; i < 6; i++) {
         for (j = 0; j < 5; j++) {
-            Stage::Id stage = GetRouteStage(i, j, false);
+            int stage = GetRouteStage(i, j, false);
             if (stage == Stage::None) {
                 continue;
             }
-            const StageInfo *record = StageInfoTable::Instance()->GetRecord(stage);
+            const StageInfo *record =
+                StageInfoTable::Instance()->GetRecord(static_cast<Stage::Id>(stage));
             if (!record) {
                 continue;
             }
@@ -825,11 +826,12 @@ void Phase::phaseImpl::TintIconsAndLines(bool clearIcons, bool clearLines) {
         }
     }
     for (i = 0; i < 10; i++) {
-        Stage::Id stage = GetFinalStage(i, false);
+        int stage = GetFinalStage(i, false);
         if (stage == Stage::None) {
             continue;
         }
-        const StageInfo *record = StageInfoTable::Instance()->GetRecord(stage);
+        const StageInfo *record =
+            StageInfoTable::Instance()->GetRecord(static_cast<Stage::Id>(stage));
         if (!record) {
             continue;
         }
@@ -1054,8 +1056,8 @@ void Phase::phaseImpl::UpdateStartStage() {
 /* Draws the scene tours once the textures are loaded; false while they are not. m_panel.idleFrames
  * counts frames while no tour runs, and after more than 10 of them DrawInfoPanel runs. */
 bool Phase::phaseImpl::Draw() {
-    if (!Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
-            m_project)) {
+    if (Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
+            m_project) == false) {
         return false;
     }
     if (m_project->GetTexList() == g_nullTexList) {

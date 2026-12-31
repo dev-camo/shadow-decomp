@@ -545,8 +545,8 @@ void Phase::phaseImpl::UpdateCheckBattle() {
  * false until then. */
 bool Phase::phaseImpl::Draw() {
     if (m_loaded) {
-        if (!Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
-                m_project)) {
+        if (Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
+                m_project) == false) {
             return false;
         }
         if (m_project->GetTexList() == g_nullTexList) {
