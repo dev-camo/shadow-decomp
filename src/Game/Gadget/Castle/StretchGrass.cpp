@@ -102,70 +102,69 @@ static RpAtomic *SetAtomicMorphWeight(RpAtomic *atomic, void *data) {
 static void CatchOrLaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     StretchGrassHitContext *context = static_cast<StretchGrassHitContext *>(arg);
 
-    if (!context) {
-        return;
-    }
+    if (context) {
+        boost::shared_ptr<GadgetCharInfo> grassInfo = context->m_charInfo.lock();
 
-    boost::shared_ptr<GadgetCharInfo> grassInfo = context->m_charInfo.lock();
-
-    if (!grassInfo) {
-        return;
-    }
-
-    if (context->m_state->m_mode == StretchGrass::StretchGrassState::MODE_WAITING) {
-        context->m_state->m_mode = StretchGrass::StretchGrassState::MODE_STRETCHING;
-        context->m_state->m_speed = 0.063f;
-        context->m_state->m_released = false;
-        s_activeState = context->m_state;
-        hit->ReceiveCommand(new Player::StartExternalControlCommand(
-            boost::weak_ptr<CharInfo>(context->m_charInfo), context->m_launchPosition,
-            context->m_launchAngles, Player::Behavior::ExternalControl::CONTROL_CAN_JUMP, 4));
-        hit->ReceiveCommand(
-            new Player::SetMotionCommand(Player::PlayerMotion::STATE_FALL, 0.0f, 4));
-    } else if (context->m_state->m_mode == StretchGrass::StretchGrassState::MODE_STRETCHING ||
-               context->m_state->m_mode == StretchGrass::StretchGrassState::MODE_HOLDING) {
-        /* Stretching or holding: the grass already carries a character. The original tests these
-         * two modes before MODE_SPRINGING_BACK although nothing happens for them. */
-    } else if (context->m_state->m_mode == StretchGrass::StretchGrassState::MODE_SPRINGING_BACK &&
-               !context->m_state->m_released) {
-        hit->ReceiveCommand(new Player::IgnoreInputCommand(Player::IgnoreInputCommand::KIND_INPUT,
-                                                           context->m_params->sec));
-        hit->ReceiveCommand(new ClrVelocityCommand(4));
-        hit->ReceiveCommand(new SetPositionCommand(grassInfo->m_position, 4));
-
-        float level = context->m_params->level;
-        int index = (int)level;
-        float speed = s_launchSpeeds[index];
-
-        if (index < 7) {
-            /* The step to the next entry is formed in a variable of its own in two statements
-             * (spelling inferred): the original keeps the entry and the step in one register while
-             * the index is converted, and reuses one stack slot for its conversions, which the step
-             * written inside the last expression does not give. */
-            float step = s_launchSpeeds[index + 1];
-            step -= speed;
-            speed += step * (level - index);
+        if (!grassInfo) {
+            return;
         }
 
-        Matrix34 matrix;
+        if (context->m_state->m_mode == StretchGrass::StretchGrassState::MODE_WAITING) {
+            context->m_state->m_mode = StretchGrass::StretchGrassState::MODE_STRETCHING;
+            context->m_state->m_speed = 0.063f;
+            context->m_state->m_released = false;
+            s_activeState = context->m_state;
+            hit->ReceiveCommand(new Player::StartExternalControlCommand(
+                boost::weak_ptr<CharInfo>(context->m_charInfo), context->m_launchPosition,
+                context->m_launchAngles, Player::Behavior::ExternalControl::CONTROL_CAN_JUMP, 4));
+            hit->ReceiveCommand(
+                new Player::SetMotionCommand(Player::PlayerMotion::STATE_FALL, 0.0f, 4));
+        } else if (context->m_state->m_mode == StretchGrass::StretchGrassState::MODE_STRETCHING ||
+                   context->m_state->m_mode == StretchGrass::StretchGrassState::MODE_HOLDING) {
+            /* Stretching or holding: the grass already carries a character. The original tests
+             * these two modes before MODE_SPRINGING_BACK although nothing happens for them. */
+        } else if (context->m_state->m_mode ==
+                       StretchGrass::StretchGrassState::MODE_SPRINGING_BACK &&
+                   !context->m_state->m_released) {
+            hit->ReceiveCommand(new Player::IgnoreInputCommand(
+                Player::IgnoreInputCommand::KIND_INPUT, context->m_params->sec));
+            hit->ReceiveCommand(new ClrVelocityCommand(4));
+            hit->ReceiveCommand(new SetPositionCommand(grassInfo->m_position, 4));
 
-        matrix = g_identityMatrix;
-        matrix.RotateY(grassInfo->m_rotation.y);
-        matrix.RotateX(grassInfo->m_rotation.x);
-        matrix.RotateZ(grassInfo->m_rotation.z);
-        matrix.RotateX(DegreesToRadians(context->m_params->angle));
+            float level = context->m_params->level;
+            int index = (int)level;
+            float speed = s_launchSpeeds[index];
 
-        Vector3 direction(0.0f, 0.0f, 1.0f);
+            if (index < 7) {
+                /* The step to the next entry is formed in a variable of its own in two statements
+                 * (spelling inferred): the original keeps the entry and the step in one register
+                 * while the index is converted, and reuses one stack slot for its conversions,
+                 * which the step written inside the last expression does not give. */
+                float step = s_launchSpeeds[index + 1];
+                step -= speed;
+                speed += step * (level - index);
+            }
 
-        direction = matrix * direction;
-        direction *= speed;
+            Matrix34 matrix;
 
-        hit->ReceiveCommand(new SetVelocityCommand(direction, 4));
-        hit->ReceiveCommand(new Player::LaunchCommand(0, 4));
+            matrix = g_identityMatrix;
+            matrix.RotateY(grassInfo->m_rotation.y);
+            matrix.RotateX(grassInfo->m_rotation.x);
+            matrix.RotateZ(grassInfo->m_rotation.z);
+            matrix.RotateX(DegreesToRadians(context->m_params->angle));
 
-        GadgetUtility::StartVibration(boost::weak_ptr<CharInfo>(hit), 5);
+            Vector3 direction(0.0f, 0.0f, 1.0f);
 
-        context->m_state->m_released = true;
+            direction = matrix.TransformPoint(direction);
+            direction *= speed;
+
+            hit->ReceiveCommand(new SetVelocityCommand(direction, 4));
+            hit->ReceiveCommand(new Player::LaunchCommand(0, 4));
+
+            GadgetUtility::StartVibration(boost::weak_ptr<CharInfo>(hit), 5);
+
+            context->m_state->m_released = true;
+        }
     }
 }
 
@@ -284,7 +283,7 @@ void SetStretchGrass::UpdateBody(float dt) {
 
         Vector3 launch(0.0f, 0.0f, -50.0f * m_state.m_stretch - 5.0f);
 
-        m_launchPosition = matrix * launch;
+        m_launchPosition = matrix.TransformPoint(launch);
 
         m_launchAngles = m_state.m_rotation;
         m_launchAngles.y += s_halfTurn;
@@ -328,9 +327,9 @@ void SetStretchGrass::ResetFromOwner(SetAdapter *owner) {
     matrix.RotateZ(m_state.m_rotation.z);
     matrix.RotateX(DegreesToRadians(m_params.angle));
 
-    start = matrix * start;
+    start = matrix.TransformPoint(start);
 
-    end = matrix * end;
+    end = matrix.TransformPoint(end);
     DrawDebugLine(Line(start, end), g_defaultDebugColor);
 
     if (m_colli) {

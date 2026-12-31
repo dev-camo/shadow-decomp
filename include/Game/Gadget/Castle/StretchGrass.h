@@ -50,7 +50,7 @@ struct StretchGrassState {
         MODE_HOLDING
     };
 
-    /* 0x00 */ s32 m_mode;      /* a Mode */
+    /* 0x00 */ Mode m_mode;
     /* 0x04 */ float m_stretch; /* scales the offset of the tip (by -50 along z) */
     /* 0x08 */ float m_speed;   /* the stretching speed */
     /* 0x0C */ Vector3 m_position;

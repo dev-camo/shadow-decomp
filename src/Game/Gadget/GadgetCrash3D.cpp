@@ -285,7 +285,7 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *orig
         random = s_random->NextFloat();
         matrix.RotateX(angle + 16384.0f * (180.0f * (random - 0.5f)));
         Vector3 offset(0.0f, radius, 0.0f);
-        m_position = matrix * offset;
+        m_position = matrix.TransformPoint(offset);
         break;
     }
     case EFF_CRASH3D_TYPE_0: {
@@ -301,7 +301,7 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *orig
         random = s_random->NextFloat();
         matrix.RotateX(360.0f * (2.0f * (random - 0.5f)) * (g_pi / 180.0f));
         Vector3 offset(0.0f, radius, 0.0f);
-        m_position = matrix * offset;
+        m_position = matrix.TransformPoint(offset);
         break;
     }
     }
@@ -592,7 +592,7 @@ TObjEffCrash3DRChildObj::TObjEffCrash3DRChildObj(Task *parent, const Vector3 *or
     matrix.Scale(m_scale);
     matrix *= ToMatrix34(&frame->modelling);
     Vector3 point(0.0f, 0.0f, 0.0f);
-    m_position = matrix * point;
+    m_position = matrix.TransformPoint(point);
     m_rotation = *rotation;
 
     Vector3 direction = m_position - *origin;

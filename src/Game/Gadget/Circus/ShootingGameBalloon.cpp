@@ -258,7 +258,7 @@ void BalloonGenerator::Generate(int count) {
     boost::shared_ptr<RandomSampling<float> > angles =
         boost::shared_ptr<RandomSampling<float> >(new RandomSampling<float>(count));
 
-    int countNormal = m_params.rate >> 24;
+    int countNormal = (m_params.rate >> 24) & 0xFF;
     int countBonus = (m_params.rate >> 16) & 0xFF;
     int countEgg = (m_params.rate >> 8) & 0xFF;
     int countGhost = m_params.rate & 0xFF;
@@ -277,9 +277,8 @@ void BalloonGenerator::Generate(int count) {
     }
 
     int angleCount = count + 6;
-    int roundIndex = m_roundCount++;
     float step = 360.0f / angleCount * (g_pi / 180.0f);
-    float offset = 13.0f * roundIndex * (g_pi / 180.0f);
+    float offset = 13.0f * m_roundCount++ * (g_pi / 180.0f);
 
     for (int i = 0; i < angleCount; i++) {
         angles->Add(step * i + offset);
@@ -287,13 +286,13 @@ void BalloonGenerator::Generate(int count) {
     angles->Shuffle();
 
     for (int i = 0; i < count; i++) {
-        Matrix34 matrix;
         Vector3 position(0.0f, 0.0f, m_params.radius);
+        Matrix34 matrix;
 
         matrix.SetIdentity();
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(angles->Pop());
-        position = matrix * position;
+        position = matrix.TransformPoint(position);
 
         BalloonParam param;
 

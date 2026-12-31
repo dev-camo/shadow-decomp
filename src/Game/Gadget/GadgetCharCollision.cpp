@@ -88,7 +88,7 @@ bool GadgetCharCollision::AreAllIgnored(CollisionResultList *hits) {
                 bool ignored = false;
                 std::vector<std::pair<CharInfo::Category, CharInfo::Id> >::iterator it =
                     m_ignoredCharTypes.begin();
-                for (; it != m_ignoredCharTypes.end(); it++) {
+                for (; it != m_ignoredCharTypes.end(); ++it) {
                     if (charInfo->GetCategory() == it->first && charInfo->GetId() == it->second) {
                         ignored = true;
                     }

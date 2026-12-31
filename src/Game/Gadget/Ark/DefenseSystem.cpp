@@ -210,7 +210,7 @@ void DefenseSystem::UpdateModelMatrix() {
     std::vector<boost::shared_ptr<Target> >::iterator it = m_targets.begin();
     const float step = DegreesToRadians(360.0f) / kTargetCount;
 
-    for (u32 i = 0; it != m_targets.end(); ++i, ++it) {
+    for (u32 i = 0; it != m_targets.end(); ++i, it++) {
         Vector3 offset(0.0f, s_targetDistance, 0.0f);
 
         offset = RotateZ(offset, step * i);

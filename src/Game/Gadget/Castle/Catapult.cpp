@@ -79,7 +79,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> user, CatapultLaunchContext *
 
     Vector3 direction(0.0f, 1.0f, 0.0f);
 
-    direction = matrix * direction;
+    direction = matrix.TransformPoint(direction);
     direction *= speed;
 
     user->ReceiveCommand(new SetVelocityCommand(direction, 4));
@@ -208,8 +208,8 @@ void Catapult::ResetFromOwner(SetAdapter *owner) {
         matrix.RotateX(DegreesToRadians(m_params.x));
         matrix.RotateZ(DegreesToRadians(m_params.z));
 
-        start = matrix * start;
-        end = matrix * end;
+        start = matrix.TransformPoint(start);
+        end = matrix.TransformPoint(end);
         DrawDebugLine(Line(start, end), g_defaultDebugColor);
     }
 }

@@ -129,37 +129,36 @@ void BreakWall::UpdateBody(float dt) {
 
 void BreakWall::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
-    if (!m_model) {
-        return;
-    }
+    if (m_model) {
+        if (m_modelIndex != m_loadedModelIndex) {
+            m_particleCtrl.reset();
+            m_model->DisableAllCollisionSettings();
+            m_model->DeleteAllModels();
+            m_crashInfo.reset();
+            if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_modelIndex)) {
+                return;
+            }
 
-    if (m_modelIndex != m_loadedModelIndex) {
-        m_particleCtrl.reset();
-        m_model->DisableAllCollisionSettings();
-        m_model->DeleteAllModels();
-        m_crashInfo.reset();
-        if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_modelIndex)) {
-            return;
+            m_crashInfo = GadgetBuilder::CreateCrashInfoCtrl(m_gadgetData, m_modelIndex);
+            m_loadedModelIndex = m_modelIndex;
+            m_model->CreateModel(m_crashInfo->GetModelName(), 0);
+
+            const char *collisionName = m_crashInfo->GetCollisionName();
+
+            m_model->EnableCollisionSetting(collisionName, boost::weak_ptr<CharInfo>(m_charInfo));
+
+            boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(collisionName);
+            if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
+                attack->m_attackEnabled = false;
+                attack->m_damageEnabled = true;
+                attack->m_damageCallback =
+                    AttackCallback(boost::bind(&BreakWall::OnDamage, this, _1));
+            }
         }
 
-        m_crashInfo = GadgetBuilder::CreateCrashInfoCtrl(m_gadgetData, m_modelIndex);
-        m_loadedModelIndex = m_modelIndex;
-        m_model->CreateModel(m_crashInfo->GetModelName(), 0);
-
-        const char *collisionName = m_crashInfo->GetCollisionName();
-
-        m_model->EnableCollisionSetting(collisionName, boost::weak_ptr<CharInfo>(m_charInfo));
-
-        boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(collisionName);
-        if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-            attack->m_attackEnabled = false;
-            attack->m_damageEnabled = true;
-            attack->m_damageCallback = AttackCallback(boost::bind(&BreakWall::OnDamage, this, _1));
-        }
+        UpdateModelMatrix();
+        m_model->DrawDebug();
     }
-
-    UpdateModelMatrix();
-    m_model->DrawDebug();
 }
 
 void BreakWall::ReadOwner(SetAdapter *owner) {

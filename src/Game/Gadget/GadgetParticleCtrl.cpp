@@ -7,6 +7,7 @@
 #include "Game/System/ClumpUtility.h"
 #include "Game/Gadget/GadgetCommand.h"
 #include "Game/Gadget/GadgetStageData.h"
+#include "Game/Math/ToRwMatrix.h"
 #include "rw/rpusrdat.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
@@ -18,24 +19,6 @@ static const char *const s_attrPtclFlag = "ATTR_PTCL.PTCLFLAG";
 static const char *const s_attrId = "ATTR_ID.ATTR_ID";
 
 namespace GadgetParticle {
-
-/* Copies the frame's local-to-world matrix into the emitter's matrix, transposed to rows (an inline
- * helper inferred from the identical copies in the callback, Play and Update). */
-static inline void copyFrameMatrix(Matrix34 &matrix, RwFrame *frame) {
-    const RwMatrix *ltm = RwFrameGetLTM(frame);
-    matrix.values[0][0] = ltm->right.x;
-    matrix.values[0][1] = ltm->up.x;
-    matrix.values[0][2] = ltm->at.x;
-    matrix.values[0][3] = ltm->pos.x;
-    matrix.values[1][0] = ltm->right.y;
-    matrix.values[1][1] = ltm->up.y;
-    matrix.values[1][2] = ltm->at.y;
-    matrix.values[1][3] = ltm->pos.y;
-    matrix.values[2][0] = ltm->right.z;
-    matrix.values[2][1] = ltm->up.z;
-    matrix.values[2][2] = ltm->at.z;
-    matrix.values[2][3] = ltm->pos.z;
-}
 
 /* Adds an emitter for atomic when its geometry has the category, id and flag user data, and hides
  * the atomic without EMITTER_VISIBLE (an RpAtomicCallBack; data is the vector of the emitters; name
@@ -74,7 +57,7 @@ static RpAtomic *AddEmitter(RpAtomic *atomic, void *data) {
                     RpAtomicSetFlags(atomic, flags);
                 }
                 RwFrame *frame = RpAtomicGetFrame(atomic);
-                copyFrameMatrix(emitter.matrix, frame);
+                ToMatrix34(&emitter.matrix, RwFrameGetLTM(frame));
                 emitter.frame = frame;
                 emitters->push_back(emitter);
             }
@@ -105,7 +88,8 @@ void GadgetParticleCtrl::Update(float dt) {
         }
         boost::shared_ptr<Effect::System::EffectElement> effect = it->element.lock();
         if (effect && it->frame) {
-            copyFrameMatrix(it->matrix, it->frame);
+            RwMatrix *ltm = RwFrameGetLTM(it->frame);
+            ToMatrix34(&it->matrix, ltm);
             effect->SetBaseMatrix(it->matrix);
         }
     }
@@ -133,7 +117,8 @@ void GadgetParticleCtrl::Play(int num) {
         }
         boost::shared_ptr<Effect::System::EffectElement> effect = element.lock();
         if (effect) {
-            copyFrameMatrix(it->matrix, it->frame);
+            RwMatrix *ltm = RwFrameGetLTM(it->frame);
+            ToMatrix34(&it->matrix, ltm);
             effect->SetBaseMatrix(it->matrix);
         } else {
             Effect::PJS::EffectManagerPJS::Instance();

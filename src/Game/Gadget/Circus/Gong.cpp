@@ -100,9 +100,8 @@ static void LaunchFromModel1(boost::shared_ptr<CharInfo> hit, void *arg) {
         hitPosition.y = 0.0f;
         Vector3 gongPosition = gongInfo->m_position;
         gongPosition.y = 0.0f;
-        const Vector3 &difference = hitPosition - gongPosition;
 
-        float distance = difference.Length();
+        float distance = (hitPosition - gongPosition).Length();
         float scale;
 
         if (distance <= 5.0f) {
@@ -133,7 +132,7 @@ static void LaunchFromModel1(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     Vector3 direction(0.0f, 1.0f, 0.0f);
 
-    direction = matrix * direction;
+    direction = matrix.TransformPoint(direction);
     direction *= speed;
     hit->ReceiveCommand(new SetVelocityCommand(direction, 4));
 

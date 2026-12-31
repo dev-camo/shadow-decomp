@@ -322,9 +322,8 @@ void Chao::Update(float dt) {
         m_timer -= dt;
 
         if (m_timer < 0.0f) {
-            u16 sound = s_idleSounds[RandomInt(2)];
-
-            AudioManager::Instance()->Play(sound, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(s_idleSounds[RandomInt(2)], &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
             m_timer = RandomRange(6.0f, 12.0f);
         }
         break;
@@ -390,8 +389,7 @@ void Chao::UpdateMovement(float dt) {
                 if (IsNearZero(dt)) {
                     speed = 0.0f;
                 } else {
-                    const Vector3 &moved = previous - m_data->m_position;
-                    speed = moved.Length() / dt;
+                    speed = (previous - m_data->m_position).Length() / dt;
                 }
 
                 stMtnRequestFrameSpeed(control.get(), 0,
@@ -447,8 +445,7 @@ void Chao::UpdateModelMatrix() {
     if (m_missionTarget) {
         Vector3 above(0.0f, s_missionTargetHeight, 0.0f);
 
-        const Vector3 &missionTargetPosition = above + m_charInfo->m_position;
-        m_missionTarget->SetPosition(missionTargetPosition);
+        m_missionTarget->SetPosition(above + m_charInfo->m_position);
     }
 }
 
