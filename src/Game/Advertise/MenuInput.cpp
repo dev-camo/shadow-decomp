@@ -16,17 +16,15 @@ static const ButtonSet s_sets[10] = {
 };
 
 bool IsMenuButtonPressed(MenuButton button, u32 pad) {
-    if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->IsHidden()) {
-        return IsButtonSetPressed(s_sets[button], pad);
-    }
-    return false;
+    return Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->IsHidden()
+               ? IsButtonSetPressed(s_sets[button], pad)
+               : false;
 }
 
 bool IsMenuButtonRepeated(MenuButton button, u32 pad) {
-    if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->IsHidden()) {
-        return IsButtonSetRepeated(s_sets[button], pad);
-    }
-    return false;
+    return Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->IsHidden()
+               ? IsButtonSetRepeated(s_sets[button], pad)
+               : false;
 }
 
 int GetLastDecidePad() {

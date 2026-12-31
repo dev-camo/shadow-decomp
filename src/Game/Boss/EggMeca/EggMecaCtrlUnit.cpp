@@ -853,8 +853,8 @@ bool EggMecaCtrlUnit_IronBall::CalcThrowVelocity(const Vector3 *start, const Vec
      * result of the subtraction to another temporary first (USA (GUPE8P) 0x802A3570). */
     float speed =
         Vector2(Vector2(start->x, start->z) - Vector2(target->x, target->z)).Length() / time;
-    ScaledSinCos(&velocity->x, &velocity->z, std::atan2(start->x - target->x, start->z - target->z),
-                 -speed);
+    float angle = std::atan2(start->x - target->x, start->z - target->z);
+    ScaledSinCos(&velocity->x, &velocity->z, angle, -speed);
     return true;
 }
 

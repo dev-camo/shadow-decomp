@@ -176,11 +176,13 @@ void EggPierrotAI::OnWait() {
 void EggPierrotAI::OnAttack() {
     if (m_pierrot->IsBallWeak()) {
         m_stateMachine.ChangeState(EnemyAIState_EggPierrotAI_Ottoto::Instance());
-    } else if (m_pierrot->m_isTargetInMoveRange) {
-        m_stateMachine.ChangeState(EnemyAIState_EggPierrotAI_DashAttack::Instance());
-    } else {
-        m_stateMachine.ChangeState(EnemyAIState_EggPierrotAI_BakudanAttack::Instance());
+        return;
     }
+    if (m_pierrot->m_isTargetInMoveRange) {
+        m_stateMachine.ChangeState(EnemyAIState_EggPierrotAI_DashAttack::Instance());
+        return;
+    }
+    m_stateMachine.ChangeState(EnemyAIState_EggPierrotAI_BakudanAttack::Instance());
 }
 
 void EnemyAIState_EggPierrotAI_Wait::Enter() {

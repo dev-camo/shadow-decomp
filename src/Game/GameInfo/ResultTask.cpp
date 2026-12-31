@@ -536,19 +536,19 @@ void ResultTask::Update(float dt) {
     }
 
     /* Whether either scene still plays a motion (TPjsSceneTour::Update gives 1 or 0 for each).
-     * Matching workaround: the two results in int locals added in that order. One expression calls
-     * the "Rank" scene first or swaps the add's operands, and bool locals keep a separate mask;
-     * with the int locals the code is the original's. Revisit when another build shows the form. */
-    int mainPlaying = m_main.Update(false);
-    int rankPlaying = m_rank.Update(false);
-    bool playing = (mainPlaying + rankPlaying) != 0;
+     * The running sum and explicit false test below match the PS2 release (SLUS-21261, 0x4C0460)
+     * as well as the GameCube releases. */
+    int count = 0;
+    count += m_main.Update(false);
+    count += m_rank.Update(false);
+    bool playing = count != 0;
     if (g_gameState.displayFlags.isShown[1]) {
         m_project.Draw();
     }
 
     switch (m_state) {
     case STATE_OPEN:
-        if (!playing) {
+        if (playing == false) {
             m_items = s_items[m_type];
             ComputeTotal();
             m_state = STATE_REVEAL;

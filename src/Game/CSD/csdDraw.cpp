@@ -80,10 +80,8 @@ void DrawElement(const Scene *scene, const Node *element, const RCPtr<CTexList> 
 }
 
 void TransformPoint(Vector2 *out, const Matrix *matrix, const Vector2 *point) {
-    f32 x = point->x;
-    f32 y = point->y;
-    f32 transformedX = matrix->m[2] + (matrix->m[0] * x + matrix->m[1] * y);
-    f32 transformedY = matrix->m[5] + (matrix->m[3] * x + matrix->m[4] * y);
+    f32 transformedX = matrix->m[2] + (matrix->m[0] * point->x + matrix->m[1] * point->y);
+    f32 transformedY = matrix->m[5] + (matrix->m[3] * point->x + matrix->m[4] * point->y);
 
     out->x = transformedX;
     out->y = transformedY;

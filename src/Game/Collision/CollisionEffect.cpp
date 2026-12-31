@@ -152,18 +152,18 @@ CollisionEffectImpl::~CollisionEffectImpl() {
 void CollisionEffectImpl::Update(float dt) {
     if (m_active && !m_requested) {
         Stop();
-    } else {
-        boost::shared_ptr<EffectElement> effect = m_effect.lock();
-        if (effect) {
-            float frameTime = g_gameState.frameTime.play.time;
-            if (frameTime == 0.0f) {
-                effect->SetTimeScale(0.0f);
-            } else {
-                effect->SetTimeScale(dt / frameTime);
-            }
-        }
-        m_requested = false;
+        return;
     }
+    boost::shared_ptr<EffectElement> effect = m_effect.lock();
+    if (effect) {
+        float frameTime = g_gameState.frameTime.play.time;
+        if (frameTime == 0.0f) {
+            effect->SetTimeScale(0.0f);
+        } else {
+            effect->SetTimeScale(dt / frameTime);
+        }
+    }
+    m_requested = false;
 }
 
 /* Starts the one-shot effect for the surface kind (stepEffect of its entry; none when it is -1) at

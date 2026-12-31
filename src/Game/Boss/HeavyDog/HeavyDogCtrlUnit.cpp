@@ -534,6 +534,7 @@ void HeavyDogCtrlUnit_RocketLauncher::OnDamage(AttackCallbackParam &param) {
 
     if (before / m_heavyDogParam->m_fullHp > 0.5f && after / m_heavyDogParam->m_fullHp <= 0.5f) {
         m_heavyDogParam->m_nextMode = HeavyDogCtrlUnit::MODE_BELOW_HALF;
+        return;
     }
 }
 

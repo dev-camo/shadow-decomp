@@ -45,7 +45,8 @@ void Move::Initialize(s32, const InitializeArgs &) {
     m_diablon->m_flags.Set(Diablon::FLAG_BARRIER_REQUESTED);
     m_diablon->m_flags.Set(Diablon::FLAG_PAUSE_DESIRE_SELECT);
     m_targetPos = m_diablon->m_target.lock()->m_position;
-    if (GetTargetProjection() > m_diablon->m_params->moveApproachDist) {
+    float projection = GetTargetProjection();
+    if (projection > m_diablon->m_params->moveApproachDist) {
         m_dir = 1.0f;
         Parts::ActionMove action(Parts::ActionMove::DIRECTION_APPROACH);
         m_diablon->m_executer->SendAction(action);

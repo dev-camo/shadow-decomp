@@ -72,15 +72,13 @@ static bool IsMeteorObstacle(const CollisionFilterRecord *record) {
 }
 
 MeteorsParams::MeteorsParams(const MeteorParams &params) {
-    m_range = MetersToUnits(params.range);
-    m_moveSpeed = MetersToUnits(params.moveSpeed);
+    m_range = params.range * 10.0f;
+    m_moveSpeed = params.moveSpeed * 10.0f;
     m_rotateSpeed.x = DegreesToRadians(params.rotateSpeedX);
     m_rotateSpeed.z = DegreesToRadians(params.rotateSpeedZ);
     m_rotateSpeed.y = DegreesToRadians(params.rotateSpeedY);
 
-    Vector3 forward(0.0f, 0.0f, 1.0f);
-
-    m_direction = forward;
+    m_direction = Vector3(0.0f, 0.0f, 1.0f);
     m_direction = RotateX(m_direction, DegreesToRadians(params.directionX));
     m_direction = RotateY(m_direction, DegreesToRadians(params.directionY));
 

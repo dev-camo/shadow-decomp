@@ -204,6 +204,7 @@ void EnemyAIState_EggShadowAndroidAI_MissileAttack::Update() {
             m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
         } else {
             m_ai->OnWait();
+            return;
         }
     }
 }

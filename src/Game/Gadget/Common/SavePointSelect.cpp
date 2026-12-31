@@ -432,14 +432,16 @@ void SavePointSelectImpl::OnDraw(RednerDrawArgs &args) {
 
 /* Whether saving cannot go on: the opposite of SavePoint::CanSave without its first test. */
 bool SavePointSelectImpl::IsSaveBlocked() {
-    if (!Singleton<ResultManager, CreateStatic<ResultManager> >::Instance()->IsFinished()) {
+    if (Singleton<ResultManager, CreateStatic<ResultManager> >::Instance()->IsFinished() == false) {
         return true;
     }
     if (StageActionManager::Instance()->m_actionId == StageAction::Goal) {
         return true;
     }
-    return !Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
-                ->IsHidden();
+    if (!Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->IsHidden()) {
+        return true;
+    }
+    return false;
 }
 
 /* The name of the task (name inferred). */

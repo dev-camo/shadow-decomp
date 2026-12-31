@@ -28,7 +28,7 @@ PlayerTargetBase::PlayerTargetBase(const boost::shared_ptr<PlayerBase> &owner) :
 PlayerTargetBase::~PlayerTargetBase() {}
 
 void PlayerTargetBase::Update() {
-    if (m_target != 0) {
+    if (m_target) {
         if (!m_owner->m_status.Test(PlayerStatus::KeepTargetPosition)) {
             Vector3 pos;
             if (m_owner->m_status.Test(PlayerStatus::Drive)) {
@@ -51,7 +51,8 @@ void PlayerTargetBase::Update() {
     if (m_owner->m_status.Test(PlayerStatus::AimToSide) &&
         m_owner->m_status.Test(PlayerStatus::HasInput)) {
         float speed = m_owner->m_inputVector.Length();
-        targetAngle = s_maxSideAngle * Min(speed, 1.0f);
+        float clamped = Min(speed, 1.0f);
+        targetAngle = s_maxSideAngle * clamped;
         //! @bug Input to the front or the back turns the aim to the left as well.
         switch (GetRelativeDirection(m_owner, m_owner->m_inputVector)) {
         case DIRECTION_RIGHT:

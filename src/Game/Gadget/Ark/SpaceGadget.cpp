@@ -61,10 +61,8 @@ void SpaceGadget::UpdateBody(float dt) {
                                        SE_OPTION_POSITION);
 
         EffectCrash3DRParams parameters(m_charInfo, 0);
-        GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(m_params.model + 1000);
-        ResourceManager *resources = ResourceManager::Instance();
-        parameters.clump =
-            static_cast<RpClump *>(resources->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
+        parameters.clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+            RESOURCE_STAGE_GADGET, m_model->GetPartInfo(m_params.model + 1000)->clumpFile));
         parameters.groundY = m_charInfo->m_position.y;
         parameters.speed = 1.0f;
         parameters.bounce = 0;

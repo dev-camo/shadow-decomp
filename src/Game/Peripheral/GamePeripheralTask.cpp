@@ -34,7 +34,7 @@ GamePeripheral::GamePeripheral() {
 
 GamePeripheral::~GamePeripheral() {
     memset(m_holdFrames, 0, sizeof(m_holdFrames));
-    for (int pad = 0; pad < 2; pad++) {
+    for (int pad = 0; pad < sizeof(m_entries) / sizeof(m_entries[0]); pad++) {
         m_entries[pad] = NULL;
     }
     m_initialized = false;

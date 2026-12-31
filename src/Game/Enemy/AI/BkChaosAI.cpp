@@ -286,6 +286,7 @@ void EnemyAIState_BkChaosAI_Caution::Update() {
     }
     if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_Wait::Instance());
+        return;
     }
 }
 

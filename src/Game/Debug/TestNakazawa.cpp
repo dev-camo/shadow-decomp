@@ -70,41 +70,45 @@ void TestNakazawa::Update(float dt) {
     /* The same two tests as in Gadget::IsFinished. */
     if (m_owner->MustFinish()) {
         Finish();
-    } else if (m_owner->IsOutOfRange()) {
-        Finish();
-    } else {
-        /* Probes 1000 units straight down from the character info for objects whose weak pointer
-         * is still alive. The hit point copied out of the first such object is not used. */
-        Vector3 start = m_charInfo->m_position;
-        Vector3 end = start;
-        end.y -= 1000.0f;
-        Vector3 lineEnd = start;
-
-        Line probe(start, end);
-        CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
-            &probe, COLLISION_QUERY_LAND, CULLING_GROUP_ALL, 0, 0);
-        if (hits) {
-            CollisionResultIterator iterator(hits->Begin());
-
-            while (iterator != hits->End()) {
-                CollisionResult *result = *iterator;
-
-                if (result) {
-                    boost::shared_ptr<CharaColliBase> target = result->GetTarget().lock();
-
-                    if (target) {
-                        Vector3 hitPoint = result->GetDetail()->GetPoint();
-                        break;
-                    }
-                }
-                ++iterator;
-            }
-        }
-        delete hits;
-
-        /* The debug line runs from the position to a copy of it, so it has no length. */
-        DrawDebugLine(Line(start, lineEnd), g_defaultDebugColor);
+        return;
     }
+    if (m_owner->IsOutOfRange()) {
+        Finish();
+        return;
+    }
+
+    /* Probes 1000 units straight down from the character info for objects whose weak pointer
+     * is still alive. The hit point copied out of the first such object is not used. */
+    Vector3 start = m_charInfo->m_position;
+    Vector3 end = start;
+    end.y -= 1000.0f;
+    Vector3 lineEnd = start;
+
+    Line probe(start, end);
+    CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
+        &probe, COLLISION_QUERY_LAND, CULLING_GROUP_ALL, 0, 0);
+    if (hits) {
+        CollisionResultIterator iterator(hits->Begin());
+
+        while (iterator != hits->End()) {
+            CollisionResult *result = *iterator;
+
+            if (result) {
+                boost::shared_ptr<CharaColliBase> target = result->GetTarget().lock();
+
+                if (target) {
+                    SonicteamUSA::System::Collision::CollisionDetail *detail = result->GetDetail();
+                    Vector3 hitPoint = detail->GetPoint();
+                    break;
+                }
+            }
+            ++iterator;
+        }
+    }
+    delete hits;
+
+    /* The debug line runs from the position to a copy of it, so it has no length. */
+    DrawDebugLine(Line(start, lineEnd), g_defaultDebugColor);
 }
 
 void TestNakazawa::Initialize() {}

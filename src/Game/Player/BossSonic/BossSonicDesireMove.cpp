@@ -126,54 +126,61 @@ void Move::UpdateGoal() {
 }
 
 void Move::SelectNormalGoal() {
-    if (!m_work->m_target.expired() && !m_work->m_partner.expired()) {
-        boost::shared_ptr<Npc> npc = m_work->m_npc.lock();
-        boost::shared_ptr<CharInfo> partner = m_work->m_partner.lock();
-        boost::shared_ptr<CharInfo> target = m_work->m_target.lock();
-        if (IsWithinAngleXZ(partner, target, 90.0f * (g_pi / 180.0f)) &&
-            DistanceXZ(partner, target) < m_work->m_params->sonicMoveNearPartnerDist) {
-            m_work->m_moveGoal =
-                TransformOffsetXZ(partner, Vector3(0.0f, 0.0f, MetersToUnits(-5.0f)));
-        } else {
-            Vector3 candidates[3];
-            int count = 0;
-            Vector3 midpoint;
-            midpoint = (partner->m_position + target->m_position) * 0.5f;
-            candidates[count++] =
-                target->m_position +
-                (npc->m_position - target->m_position).Normalized() * MetersToUnits(1.0f);
-            Vector3 side(Cross((candidates[0] - midpoint).Normalized(), Vector3(0.0f, 1.0f, 0.0f)));
-            side = side.Normalized() * m_work->m_params->sonicMoveMidpointSideOffset;
-            candidates[count++] = midpoint + side;
-            candidates[count++] = midpoint - side;
-            m_work->m_moveGoal = SelectForwardCandidate(npc, candidates, count);
-        }
+    if (m_work->m_target.expired()) {
+        return;
+    }
+    if (m_work->m_partner.expired()) {
+        return;
+    }
+    boost::shared_ptr<Npc> npc = m_work->m_npc.lock();
+    boost::shared_ptr<CharInfo> partner = m_work->m_partner.lock();
+    boost::shared_ptr<CharInfo> target = m_work->m_target.lock();
+    if (IsWithinAngleXZ(partner, target, 90.0f * (g_pi / 180.0f)) &&
+        DistanceXZ(partner, target) < m_work->m_params->sonicMoveNearPartnerDist) {
+        m_work->m_moveGoal = TransformOffsetXZ(partner, Vector3(0.0f, 0.0f, MetersToUnits(-5.0f)));
+    } else {
+        Vector3 candidates[3];
+        int count = 0;
+        Vector3 midpoint;
+        midpoint = (partner->m_position + target->m_position) * 0.5f;
+        candidates[count++] =
+            target->m_position +
+            (npc->m_position - target->m_position).Normalized() * MetersToUnits(1.0f);
+        Vector3 side(Cross((candidates[0] - midpoint).Normalized(), Vector3(0.0f, 1.0f, 0.0f)));
+        side = side.Normalized() * m_work->m_params->sonicMoveMidpointSideOffset;
+        candidates[count++] = midpoint + side;
+        candidates[count++] = midpoint - side;
+        m_work->m_moveGoal = SelectForwardCandidate(npc, candidates, count);
     }
 }
 
 void Move::SelectUnderGoal() {
-    if (!m_work->m_target.expired() && !m_work->m_partner.expired()) {
-        boost::shared_ptr<Npc> npc = m_work->m_npc.lock();
-        boost::shared_ptr<CharInfo> partner = m_work->m_partner.lock();
-        boost::shared_ptr<CharInfo> target = m_work->m_target.lock();
-        Vector3 candidates[3];
-        int count = 0;
-        Vector3 center;
-        center = TransformOffsetXZ(partner, Vector3(0.0f, 0.0f, MetersToUnits(-5.0f)));
-        Vector3 forward;
-        forward = Vector3(0.0f, 0.0f, -1.0f);
-        forward = RotateY(forward, partner->m_rotation.y);
-        Vector3 side(Cross(forward, Vector3(0.0f, 1.0f, 0.0f)));
-        forward.Normalize();
-        candidates[count++] = center + side * m_work->m_params->sonicMoveUnderSideOffset;
-        candidates[count++] = center - side * m_work->m_params->sonicMoveUnderSideOffset;
-        if (Dot(npc->m_position - partner->m_position, forward) > 0.0f) {
-            candidates[count++] =
-                target->m_position +
-                (npc->m_position - target->m_position).Normalized() * MetersToUnits(1.0f);
-        }
-        m_work->m_moveGoal = SelectForwardCandidate(npc, candidates, count);
+    if (m_work->m_target.expired()) {
+        return;
     }
+    if (m_work->m_partner.expired()) {
+        return;
+    }
+    boost::shared_ptr<Npc> npc = m_work->m_npc.lock();
+    boost::shared_ptr<CharInfo> partner = m_work->m_partner.lock();
+    boost::shared_ptr<CharInfo> target = m_work->m_target.lock();
+    Vector3 candidates[3];
+    int count = 0;
+    Vector3 center;
+    center = TransformOffsetXZ(partner, Vector3(0.0f, 0.0f, MetersToUnits(-5.0f)));
+    Vector3 forward;
+    forward = Vector3(0.0f, 0.0f, -1.0f);
+    forward = RotateY(forward, partner->m_rotation.y);
+    Vector3 side(Cross(forward, Vector3(0.0f, 1.0f, 0.0f)));
+    forward.Normalize();
+    candidates[count++] = center + side * m_work->m_params->sonicMoveUnderSideOffset;
+    candidates[count++] = center - side * m_work->m_params->sonicMoveUnderSideOffset;
+    if (Dot(npc->m_position - partner->m_position, forward) > 0.0f) {
+        candidates[count++] =
+            target->m_position +
+            (npc->m_position - target->m_position).Normalized() * MetersToUnits(1.0f);
+    }
+    m_work->m_moveGoal = SelectForwardCandidate(npc, candidates, count);
 }
 
 boost::shared_ptr<BossSonicDesireBase> CreateMove(const boost::shared_ptr<BossSonicWork> &work) {
