@@ -4,12 +4,14 @@
 #include "layout_check.h"
 
 /* The values of the ROM, REGION and AREA keys of the default parameter file, as TGameDefaultParam's
- * handlers set them (enumerator names after the strings that the handlers compare; type names
- * inferred). The original has enums here: the PS2 release (SLUS-21261), whose enums take only as
- * many bytes as their values need, keeps each of the three in a byte (Init is 0x40D920
- * there). */
+ * handlers set them (enumerator names after the strings that the handlers compare; type names and
+ * ROM_UNKNOWN inferred). The original has enums here: the PS2 release (SLUS-21261), whose enums
+ * take only as many bytes as their values need, keeps each of the three in a byte (Init is
+ * 0x40D920 there), loading RomKind as signed (lb at 0x320154, 0x4FAE50, 0x5FE2AC and 0x5FE31C) and
+ * SalesArea as unsigned (lbu at 0x64DC54). */
 enum RomKind {
-    ROM_DEVELOP,
+    ROM_UNKNOWN = -1,
+    ROM_DEVELOP = 0,
     ROM_TEST,
     ROM_1ST,
     ROM_E3_MEDIA,

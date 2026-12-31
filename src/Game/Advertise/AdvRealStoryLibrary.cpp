@@ -498,8 +498,8 @@ void Phase::phaseImpl::UpdateContinue() {
  * entry list in STATE_LIBRARY at step 2; returns false until then. Requires the first Update
  * step to have written m_project, which is passed to Contains before anything checks it. */
 bool Phase::phaseImpl::Draw() {
-    if (!Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
-            m_project)) {
+    if (Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
+            m_project) == false) {
         return false;
     }
     if (m_project->GetTexList() == g_nullTexList) {

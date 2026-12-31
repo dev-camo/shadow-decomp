@@ -72,7 +72,9 @@ Phase::Impl::Impl() : m_state(STATE_QUEUE_EVENTS), m_saveTask(0), m_skipNextFlag
         m_prevStageNumber = -1;
         SaveData *resetSave = SaveData::Instance();
         resetSave->m_current.game.progress.lives = 5;
-        for (int i = 0; i < 0x14; i++) {
+        for (int i = 0; i < sizeof(g_gameState.sequence.metCharacters) /
+                                sizeof(g_gameState.sequence.metCharacters[0]);
+             i++) {
             g_gameState.sequence.metCharacters[i] = 0;
         }
         break;
@@ -95,7 +97,9 @@ Phase::Impl::Impl() : m_state(STATE_QUEUE_EVENTS), m_saveTask(0), m_skipNextFlag
         m_prevStageNumber = -1;
         SaveData *resetSave = SaveData::Instance();
         resetSave->m_current.game.progress.lives = 5;
-        for (int i = 0; i < 0x14; i++) {
+        for (int i = 0; i < sizeof(g_gameState.sequence.metCharacters) /
+                                sizeof(g_gameState.sequence.metCharacters[0]);
+             i++) {
             g_gameState.sequence.metCharacters[i] = 1;
         }
         break;

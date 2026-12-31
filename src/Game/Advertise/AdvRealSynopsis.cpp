@@ -607,8 +607,8 @@ void Phase::phaseImpl::UpdatePlay() {
 }
 
 bool Phase::phaseImpl::Draw() {
-    if (!Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
-            m_project)) {
+    if (Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
+            m_project) == false) {
         return false;
     }
     if (m_project->GetTexList() == g_nullTexList) {

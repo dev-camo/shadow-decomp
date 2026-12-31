@@ -28,8 +28,9 @@ class StaffRollFont {
     /* Draws a line: the SEGA logo for KIND_SEGA_LOGO, else its text. */
     void DrawLine(const StaffRollLine *line);
     /* Draws the character c at (*x, y) and advances *x by the glyph's scaled width; characters
-     * outside the glyph table draw nothing. */
-    void DrawChar(int *x, int y, u8 c);
+     * outside the glyph table draw nothing. Takes plain char (unsigned on GameCube; loaded with lb
+     * in DrawLine at PS2 release (SLUS-21261) 0x64E0D4). */
+    void DrawChar(int *x, int y, char c);
     /* Draws the SEGA logo with its top left corner at (x, y). text (the line's text) is not
      * used. */
     void DrawSegaLogo(int x, int y, const char *text);

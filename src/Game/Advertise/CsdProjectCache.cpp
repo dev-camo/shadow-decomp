@@ -67,8 +67,8 @@ CProject *CsdProjectCache::Load(const char *name) {
     //! entry.project before the function returns null.
     entry.project = new CProject;
     TrimCache();
-    while (!entry.project->LoadFile(entry.name.c_str())) {
-        if (!Release(0)) {
+    while (entry.project->LoadFile(entry.name.c_str()) == 0) {
+        if (Release(0) == false) {
             return 0;
         }
     }
@@ -83,8 +83,8 @@ CProject *CsdProjectCache::Load(const char *name) {
          * body drops the entry branch (548 B). Revisit if the original loop or helper form is
          * recovered. */
         const char *txdPath;
-        while ((txdPath = GetLocalizedTxdFileName(name)), !texList->LoadFile(txdPath)) {
-            if (!Release(0)) {
+        while ((txdPath = GetLocalizedTxdFileName(name)), texList->LoadFile(txdPath) == 0) {
+            if (Release(0) == false) {
                 return 0;
             }
         }

@@ -72,8 +72,8 @@ void StaffRollFont::DrawLine(const StaffRollLine *line) {
     m_scale = m_baseScale;
     int x = line->x + m_x;
     if (line->kind != StaffRollLine::KIND_SEGA_LOGO) {
-        char *text = line->text;
         int y;
+        char *text = line->text;
         /* A space advances by the width of the ' ' glyph, which must exist (unchecked). */
         int space = m_spacing + (int)(m_scale * GetGlyph(this, ' ')->width);
         y = line->y + m_y;
@@ -94,7 +94,7 @@ void StaffRollFont::DrawLine(const StaffRollLine *line) {
     }
 }
 
-void StaffRollFont::DrawChar(int *x, int y, u8 c) {
+void StaffRollFont::DrawChar(int *x, int y, char c) {
     /* The caller passes the byte as loaded; the lookup sign-extends it, so bytes 0x80 to 0xFF
      * become large values that fail the range test and draw nothing. */
     const StaffRollGlyph *glyph = GetGlyph(this, static_cast<s8>(c));
