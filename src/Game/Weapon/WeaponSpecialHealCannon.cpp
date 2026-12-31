@@ -68,9 +68,6 @@ const int s_itemNodeIds[2] = {0x2328, 0x801};
 
 const WeaponModelDesc s_itemModel = {s_itemParts, 3, s_itemNodeIds, 2};
 
-const char *HealCannon::s_name01 = "HealCannon01";
-const char *HealCannon::s_name02 = "HealCannon02";
-
 /* inline: the original has no out-of-line constructor; Create01 and Create02 expand it. That the
  * weapon kind is a constructor parameter is inferred from the two factories, which differ only in
  * the kind they pass to WeaponCannonBase. */
@@ -108,19 +105,13 @@ void Finalize() {}
 
 namespace {
 
+const char *HealCannon::s_name01 = "HealCannon01";
+
 Weapon::WeaponBase *HealCannon::Create01(const boost::weak_ptr<CharInfo> &owner) {
     return new HealCannon(owner, Weapon::Kind::HealCannon01);
 }
 
 Weapon::Item *HealCannon::CreateItem01() {
-    return new Weapon::Item(&s_itemModel);
-}
-
-Weapon::WeaponBase *HealCannon::Create02(const boost::weak_ptr<CharInfo> &owner) {
-    return new HealCannon(owner, Weapon::Kind::HealCannon02);
-}
-
-Weapon::Item *HealCannon::CreateItem02() {
     return new Weapon::Item(&s_itemModel);
 }
 
@@ -141,6 +132,20 @@ Weapon::Description g_healCannon01Description = {
     1.0f,
     1.0f,
 };
+
+namespace {
+
+const char *HealCannon::s_name02 = "HealCannon02";
+
+Weapon::WeaponBase *HealCannon::Create02(const boost::weak_ptr<CharInfo> &owner) {
+    return new HealCannon(owner, Weapon::Kind::HealCannon02);
+}
+
+Weapon::Item *HealCannon::CreateItem02() {
+    return new Weapon::Item(&s_itemModel);
+}
+
+} // namespace
 
 Weapon::Description g_healCannon02Description = {
     HealCannon::s_name02,

@@ -64,9 +64,6 @@ const int s_itemNodeIds[2] = {0x2328, 0x801};
 
 const WeaponModelDesc s_itemModel = {s_itemParts, 2, s_itemNodeIds, 2};
 
-const char *SatelliteLaser::s_name01 = "SatelliteLaser01";
-const char *SatelliteLaser::s_name02 = "SatelliteLaser02";
-
 inline SatelliteLaser::SatelliteLaser(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind,
                                       int maxTargets, const WeaponModelDesc *modelDesc)
     : Weapon::WeaponLockonBase(owner, maxTargets, kind) {
@@ -117,19 +114,13 @@ void Finalize() {
     Weapon::Bullet::Finalize(Weapon::Kind::SatelliteLaser02);
 }
 
+const char *SatelliteLaser::s_name01 = "SatelliteLaser01";
+
 Weapon::WeaponBase *SatelliteLaser::Create01(const boost::weak_ptr<CharInfo> &owner) {
     return new SatelliteLaser(owner, Weapon::Kind::SatelliteLaser01, 1, &s_weaponModel);
 }
 
 Weapon::Item *SatelliteLaser::CreateItem01() {
-    return new Weapon::Item(&s_itemModel);
-}
-
-Weapon::WeaponBase *SatelliteLaser::Create02(const boost::weak_ptr<CharInfo> &owner) {
-    return new SatelliteLaser(owner, Weapon::Kind::SatelliteLaser02, 2, &s_weaponModel);
-}
-
-Weapon::Item *SatelliteLaser::CreateItem02() {
     return new Weapon::Item(&s_itemModel);
 }
 
@@ -149,6 +140,20 @@ Weapon::Description g_satelliteLaser01Description = {
     0.0f,
     0.0f,
 };
+
+namespace WeaponSpecialSatelliteLaser {
+
+const char *SatelliteLaser::s_name02 = "SatelliteLaser02";
+
+Weapon::WeaponBase *SatelliteLaser::Create02(const boost::weak_ptr<CharInfo> &owner) {
+    return new SatelliteLaser(owner, Weapon::Kind::SatelliteLaser02, 2, &s_weaponModel);
+}
+
+Weapon::Item *SatelliteLaser::CreateItem02() {
+    return new Weapon::Item(&s_itemModel);
+}
+
+} // namespace WeaponSpecialSatelliteLaser
 
 Weapon::Description g_satelliteLaser02Description = {
     WeaponSpecialSatelliteLaser::SatelliteLaser::s_name02,

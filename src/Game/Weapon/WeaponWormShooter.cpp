@@ -117,64 +117,6 @@ const int s_itemNodeIds[2] = {0x2328, 0x801};
 
 const WeaponModelDesc s_itemModel = {s_itemParts, 3, s_itemNodeIds, 2};
 
-const char *WormShooterBase::s_nameWide = "WideWormShooter";
-int WormShooterBase::s_ammoWide = 0x12;
-
-const WeaponModelPartDesc s_wormPartsWide[1] = {
-    {-1, -1, WeaponFile::BKWSPARTSS_DFF, -1, 0, 0},
-};
-
-const WeaponModelDesc s_wormModelWide = {s_wormPartsWide, 1, 0, 0};
-
-const WeaponModelPartDesc s_weaponPartsWide[3] = {
-    {-1, 0x2328, WeaponFile::BKWSHOOTER6_DFF, -1, 0, 0},
-    {0x238C, -1, WeaponFile::BKWHOOTER6LIGHTA_DFF, -1, 0, 0},
-    {0x238C, -1, WeaponFile::BKWHOOTER6LIGHTB_DFF, -1, 0, 0},
-};
-
-const int s_weaponNodeIdsWide[7] = {0x2329, 0x2329, 0x232A, 0x232B, 0x232C, 0x232D, 0x232E};
-
-const WeaponModelDesc s_weaponModelWide = {s_weaponPartsWide, 3, s_weaponNodeIdsWide, 7};
-
-const WeaponModelPartDesc s_itemPartsWide[3] = {
-    {-1, 0x801, WeaponFile::BKWSHOOTER6_DFF, -1, 0, 0},
-    {0x238C, -1, WeaponFile::BKWHOOTER6LIGHTA_DFF, -1, 0, 0},
-    {0x238C, -1, WeaponFile::BKWHOOTER6LIGHTB_DFF, -1, 0, 0},
-};
-
-const int s_itemNodeIdsWide[2] = {0x2328, 0x801};
-
-const WeaponModelDesc s_itemModelWide = {s_itemPartsWide, 3, s_itemNodeIdsWide, 2};
-
-const char *WormShooterBase::s_nameBig = "BigWormShooter";
-int WormShooterBase::s_ammoBig = 8;
-
-const WeaponModelPartDesc s_wormPartsBig[1] = {
-    {-1, -1, WeaponFile::BKWSPARTSL_DFF, -1, 0, 0},
-};
-
-const WeaponModelDesc s_wormModelBig = {s_wormPartsBig, 1, 0, 0};
-
-const WeaponModelPartDesc s_weaponPartsBig[3] = {
-    {-1, 0x2328, WeaponFile::BKWSHOOTERB_DFF, -1, 0, 0},
-    {0x238C, -1, WeaponFile::BKWHOOTERBLIGHTA_DFF, -1, 0, 0},
-    {0x238C, -1, WeaponFile::BKWHOOTERBLIGHTB_DFF, -1, 0, 0},
-};
-
-const int s_weaponNodeIdsBig[3] = {0x2329, 0x2329, 0x232A};
-
-const WeaponModelDesc s_weaponModelBig = {s_weaponPartsBig, 3, s_weaponNodeIdsBig, 3};
-
-const WeaponModelPartDesc s_itemPartsBig[3] = {
-    {-1, 0x801, WeaponFile::BKWSHOOTERB_DFF, -1, 0, 0},
-    {0x238C, -1, WeaponFile::BKWHOOTERBLIGHTA_DFF, -1, 0, 0},
-    {0x238C, -1, WeaponFile::BKWHOOTERBLIGHTB_DFF, -1, 0, 0},
-};
-
-const int s_itemNodeIdsBig[2] = {0x2328, 0x801};
-
-const WeaponModelDesc s_itemModelBig = {s_itemPartsBig, 3, s_itemNodeIdsBig, 2};
-
 WormShooterBase::WormShooterBase(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind,
                                  int maxTargets, const WeaponModelDesc *weaponModel,
                                  const WeaponModelDesc *wormModel)
@@ -278,6 +220,69 @@ void WormShooterBase::PlayShotSoundAt(const Matrix34 *matrix) {
     PlayShotSound(Weapon::Kind::WormShooter, matrix, g_noCharInfo);
 }
 
+} // namespace
+
+/* The gadget type descriptor for "WormShooter" (USA (GUPE8P) 0x8054D094). */
+GadgetTypeInfo g_wormShooterGadgetTypeInfo = {
+    WormShooterBase::s_name,
+    WormShooterBase::Initialize,
+    WormShooterBase::Finalize,
+    0,
+    0,
+    0x80,
+    0xE9,
+    4,
+    0,
+    0,
+    0,
+};
+
+Weapon::Description g_wormShooterDescription = {
+    WormShooterBase::s_name,
+    WormShooterBase::Create,
+    WormShooterBase::CreateItem,
+    WormShooterBase::PlayShotSoundAt,
+    MetersToUnits(0.1f),
+    MetersToUnits(0.5f),
+    WormShooterBase::s_ammo,
+    1,
+    SE_WV03_GETWEAPON4,
+    1.0f,
+    1.0f,
+    0.4f,
+};
+
+namespace {
+
+const char *WormShooterBase::s_nameWide = "WideWormShooter";
+int WormShooterBase::s_ammoWide = 0x12;
+
+const WeaponModelPartDesc s_wormPartsWide[1] = {
+    {-1, -1, WeaponFile::BKWSPARTSS_DFF, -1, 0, 0},
+};
+
+const WeaponModelDesc s_wormModelWide = {s_wormPartsWide, 1, 0, 0};
+
+const WeaponModelPartDesc s_weaponPartsWide[3] = {
+    {-1, 0x2328, WeaponFile::BKWSHOOTER6_DFF, -1, 0, 0},
+    {0x238C, -1, WeaponFile::BKWHOOTER6LIGHTA_DFF, -1, 0, 0},
+    {0x238C, -1, WeaponFile::BKWHOOTER6LIGHTB_DFF, -1, 0, 0},
+};
+
+const int s_weaponNodeIdsWide[7] = {0x2329, 0x2329, 0x232A, 0x232B, 0x232C, 0x232D, 0x232E};
+
+const WeaponModelDesc s_weaponModelWide = {s_weaponPartsWide, 3, s_weaponNodeIdsWide, 7};
+
+const WeaponModelPartDesc s_itemPartsWide[3] = {
+    {-1, 0x801, WeaponFile::BKWSHOOTER6_DFF, -1, 0, 0},
+    {0x238C, -1, WeaponFile::BKWHOOTER6LIGHTA_DFF, -1, 0, 0},
+    {0x238C, -1, WeaponFile::BKWHOOTER6LIGHTB_DFF, -1, 0, 0},
+};
+
+const int s_itemNodeIdsWide[2] = {0x2328, 0x801};
+
+const WeaponModelDesc s_itemModelWide = {s_itemPartsWide, 3, s_itemNodeIdsWide, 2};
+
 void WormShooterBase::InitializeWide() {
     printf("%s::Initialize\n", s_nameWide);
     RequestResourceByIndex(WeaponFile::BKWHOOTER6LIGHTA_DFF, REQUEST_FILE);
@@ -305,6 +310,69 @@ Weapon::Item *WormShooterBase::CreateItemWide() {
 void WormShooterBase::PlayShotSoundAtWide(const Matrix34 *matrix) {
     PlayShotSound(Weapon::Kind::WideWormShooter, matrix, g_noCharInfo);
 }
+
+} // namespace
+
+/* The gadget type descriptor for "WideWormShooter" (USA (GUPE8P) 0x8054D0E8). */
+GadgetTypeInfo g_wideWormShooterGadgetTypeInfo = {
+    WormShooterBase::s_nameWide,
+    WormShooterBase::InitializeWide,
+    WormShooterBase::FinalizeWide,
+    0,
+    0,
+    0x80,
+    0xEA,
+    4,
+    0,
+    0,
+    0,
+};
+
+Weapon::Description g_wideWormShooterDescription = {
+    WormShooterBase::s_nameWide,
+    WormShooterBase::CreateWide,
+    WormShooterBase::CreateItemWide,
+    WormShooterBase::PlayShotSoundAtWide,
+    MetersToUnits(0.1f),
+    MetersToUnits(0.5f),
+    WormShooterBase::s_ammoWide,
+    1,
+    SE_WV03_GETWEAPON4,
+    1.0f,
+    1.0f,
+    0.4f,
+};
+
+namespace {
+
+const char *WormShooterBase::s_nameBig = "BigWormShooter";
+int WormShooterBase::s_ammoBig = 8;
+
+const WeaponModelPartDesc s_wormPartsBig[1] = {
+    {-1, -1, WeaponFile::BKWSPARTSL_DFF, -1, 0, 0},
+};
+
+const WeaponModelDesc s_wormModelBig = {s_wormPartsBig, 1, 0, 0};
+
+const WeaponModelPartDesc s_weaponPartsBig[3] = {
+    {-1, 0x2328, WeaponFile::BKWSHOOTERB_DFF, -1, 0, 0},
+    {0x238C, -1, WeaponFile::BKWHOOTERBLIGHTA_DFF, -1, 0, 0},
+    {0x238C, -1, WeaponFile::BKWHOOTERBLIGHTB_DFF, -1, 0, 0},
+};
+
+const int s_weaponNodeIdsBig[3] = {0x2329, 0x2329, 0x232A};
+
+const WeaponModelDesc s_weaponModelBig = {s_weaponPartsBig, 3, s_weaponNodeIdsBig, 3};
+
+const WeaponModelPartDesc s_itemPartsBig[3] = {
+    {-1, 0x801, WeaponFile::BKWSHOOTERB_DFF, -1, 0, 0},
+    {0x238C, -1, WeaponFile::BKWHOOTERBLIGHTA_DFF, -1, 0, 0},
+    {0x238C, -1, WeaponFile::BKWHOOTERBLIGHTB_DFF, -1, 0, 0},
+};
+
+const int s_itemNodeIdsBig[2] = {0x2328, 0x801};
+
+const WeaponModelDesc s_itemModelBig = {s_itemPartsBig, 3, s_itemNodeIdsBig, 2};
 
 void WormShooterBase::InitializeBig() {
     printf("%s::Initialize\n", s_nameBig);
@@ -339,66 +407,6 @@ bool WormShooterBase::IsAlwaysAimed() {
 }
 
 } // namespace
-
-/* The gadget type descriptor for "WormShooter" (USA (GUPE8P) 0x8054D094). */
-GadgetTypeInfo g_wormShooterGadgetTypeInfo = {
-    WormShooterBase::s_name,
-    WormShooterBase::Initialize,
-    WormShooterBase::Finalize,
-    0,
-    0,
-    0x80,
-    0xE9,
-    4,
-    0,
-    0,
-    0,
-};
-
-Weapon::Description g_wormShooterDescription = {
-    WormShooterBase::s_name,
-    WormShooterBase::Create,
-    WormShooterBase::CreateItem,
-    WormShooterBase::PlayShotSoundAt,
-    MetersToUnits(0.1f),
-    MetersToUnits(0.5f),
-    WormShooterBase::s_ammo,
-    1,
-    SE_WV03_GETWEAPON4,
-    1.0f,
-    1.0f,
-    0.4f,
-};
-
-/* The gadget type descriptor for "WideWormShooter" (USA (GUPE8P) 0x8054D0E8). */
-GadgetTypeInfo g_wideWormShooterGadgetTypeInfo = {
-    WormShooterBase::s_nameWide,
-    WormShooterBase::InitializeWide,
-    WormShooterBase::FinalizeWide,
-    0,
-    0,
-    0x80,
-    0xEA,
-    4,
-    0,
-    0,
-    0,
-};
-
-Weapon::Description g_wideWormShooterDescription = {
-    WormShooterBase::s_nameWide,
-    WormShooterBase::CreateWide,
-    WormShooterBase::CreateItemWide,
-    WormShooterBase::PlayShotSoundAtWide,
-    MetersToUnits(0.1f),
-    MetersToUnits(0.5f),
-    WormShooterBase::s_ammoWide,
-    1,
-    SE_WV03_GETWEAPON4,
-    1.0f,
-    1.0f,
-    0.4f,
-};
 
 /* The gadget type descriptor for "BigWormShooter" (USA (GUPE8P) 0x8054D13C). */
 GadgetTypeInfo g_bigWormShooterGadgetTypeInfo = {

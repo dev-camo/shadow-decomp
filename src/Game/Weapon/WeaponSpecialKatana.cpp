@@ -30,6 +30,9 @@
 
 namespace {
 
+/* The colour that StartAttack passes to the trail. */
+const ColorARGB s_trailColor(0xA5, 0, 0xFF);
+
 /* The model descriptions of the weapon and of its item, shared by both weapon kinds. */
 const WeaponModelPartDesc s_weaponParts[2] = {
     {-1, 0x2328, WeaponFile::SPCLKATANA_DFF, -1, 0, 0},
@@ -48,13 +51,6 @@ const WeaponModelPartDesc s_itemParts[2] = {
 const int s_itemNodeIds[2] = {0x2328, 0x801};
 
 const WeaponModelDesc s_itemModel = {s_itemParts, 2, s_itemNodeIds, 2};
-
-/* The names of the two weapon kind descriptions. */
-const char *s_katana01Name = "Katana01";
-const char *s_katana02Name = "Katana02";
-
-/* The colour that StartAttack passes to the trail. */
-const ColorARGB s_trailColor(0xA5, 0, 0xFF);
 
 class Katana : public Weapon::WeaponStickBase {
   public:
@@ -225,6 +221,8 @@ void Finalize() {
 
 namespace {
 
+const char *s_katana01Name = "Katana01";
+
 /* Each description has its own pair of functions in the original. The two Create functions differ
  * in the kind and the float that they pass to the constructor; the two item functions have the same
  * body. */
@@ -233,14 +231,6 @@ Weapon::WeaponBase *Katana::CreateKatana01(const boost::weak_ptr<CharInfo> &owne
 }
 
 Weapon::Item *Katana::CreateKatana01Item() {
-    return new Weapon::Item(&s_itemModel);
-}
-
-Weapon::WeaponBase *Katana::CreateKatana02(const boost::weak_ptr<CharInfo> &owner) {
-    return new Katana(owner, Weapon::Kind::Katana02, 8.0f, &s_weaponModel);
-}
-
-Weapon::Item *Katana::CreateKatana02Item() {
     return new Weapon::Item(&s_itemModel);
 }
 
@@ -260,6 +250,20 @@ Weapon::Description g_katana01Description = {
     0.0f,
     0.0f,
 };
+
+namespace {
+
+const char *s_katana02Name = "Katana02";
+
+Weapon::WeaponBase *Katana::CreateKatana02(const boost::weak_ptr<CharInfo> &owner) {
+    return new Katana(owner, Weapon::Kind::Katana02, 8.0f, &s_weaponModel);
+}
+
+Weapon::Item *Katana::CreateKatana02Item() {
+    return new Weapon::Item(&s_itemModel);
+}
+
+} // namespace
 
 Weapon::Description g_katana02Description = {
     s_katana02Name,
