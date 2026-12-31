@@ -43,24 +43,24 @@ void AdvFolder::Initialize() {
     Singleton<AdvDigitFontLoader, CreateStatic<AdvDigitFontLoader> >::Instance()->Initialize();
 
     switch (StageSequence::Manager::GetCurrentMode()) {
-    case StageSequence::Manager::MODE_NONE:
+    case StageSequence::MODE_NONE:
         Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
             AdvModeManager::MODE_MEMORY_CHECK);
         break;
-    case StageSequence::Manager::MODE_2P_ONCE:
-    case StageSequence::Manager::MODE_2P_THREE:
+    case StageSequence::MODE_2P_ONCE:
+    case StageSequence::MODE_2P_THREE:
         Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
             AdvModeManager::MODE_BATTLE_MODE);
         break;
-    case StageSequence::Manager::MODE_STORY:
+    case StageSequence::MODE_STORY:
         Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
             AdvModeManager::MODE_STORY_MODE);
         break;
-    case StageSequence::Manager::MODE_ONCE:
+    case StageSequence::MODE_ONCE:
         Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
             AdvModeManager::MODE_SELECT_MODE);
         break;
-    case StageSequence::Manager::MODE_FLASHBACK:
+    case StageSequence::MODE_FLASHBACK:
         Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
             AdvModeManager::MODE_LIBRARY);
         break;

@@ -353,7 +353,7 @@ void GoalAction::Update() {
                 case Stage::BossBlack_0617:
                 case Stage::BossSonic_0618:
                 case Stage::BossLast:
-                    if (g_gameState.sequence.mode == StageSequence::Manager::MODE_STORY) {
+                    if (g_gameState.sequence.mode == StageSequence::MODE_STORY) {
                         StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
                     } else {
                         StageActionManager::Instance()->ChangeEntry(StageAction::Save, true);
@@ -419,7 +419,7 @@ void GoalAction::SaveResult() {
         return;
     }
     StoryProgress *progress = &save->m_current.game.progress;
-    if (g_gameState.sequence.mode == StageSequence::Manager::MODE_STORY) {
+    if (g_gameState.sequence.mode == StageSequence::MODE_STORY) {
         if ((StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_LAST_STORY) != 0) {
             g_gameState.sequence.lastStoryLives =
                 StageStatus::Instance()->GetPlayer(0)->m_lives.m_count;

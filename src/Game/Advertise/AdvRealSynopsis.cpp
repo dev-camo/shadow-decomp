@@ -637,7 +637,7 @@ bool Phase::phaseImpl::LoadProject() {
  * records (name inferred). */
 void Phase::phaseImpl::ContinueStory() {
     SystemModeManager::Instance()->SetNextMode(SystemModeManager::MODE_STAGESEQUENCE);
-    StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_STORY);
+    StageSequence::Manager::SetNextMode(StageSequence::MODE_STORY);
     g_stageSequenceArgs.m_storyStart = StageSequenceArgs::STORY_CONTINUE;
     g_gameState.sequence.Reset();
     Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);

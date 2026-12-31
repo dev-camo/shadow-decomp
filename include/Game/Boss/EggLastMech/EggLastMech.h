@@ -467,9 +467,10 @@ class EffectController {
     EffectController(EggLastMech *mech);
     /* Stops every slot's effect. */
     ~EffectController();
-    /* Plays sound id at the boss's position (AudioManager::Play). Takes SoundId (enum type name
-     * inferred; 32-bit on GameCube with clrlwi at USA (GUPE8P) 0x80336B78, 16-bit unsigned in the
-     * PS2 release (SLUS-21261) at 0x641380 without masking). */
+    /* Plays sound id at the boss's position (AudioManager::Play). The id is an enumeration: a word
+     * on the GameCube, cut to 16 bits for AudioManager::Play (USA (GUPE8P) 0x80336B78), and an
+     * unsigned 16-bit value in the PS2 release (SLUS-21261), which passes it on as it is
+     * (0x641380). */
     void PlaySoundAtMech(SoundId id);
     /* Starts sound id at the boss's position with this as its owner and returns its handle
      * (passes them to PlayLoopFollowingByTable). */

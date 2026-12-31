@@ -1,9 +1,11 @@
 #ifndef GAME_SOUND_SOUNDID_H
 #define GAME_SOUND_SOUNDID_H
 
-/* Sound effect IDs from the SE_TABLE records in sound/AudioData*.bin. The use of an enum and
- * the type name SoundId are inferred. The names keep the spelling in the files, even when they
- * end in an underscore. Records with ID zero or the name "none" are omitted.
+/* Sound effect IDs from the SE_TABLE records in sound/AudioData*.bin. The type name SoundId is
+ * inferred; the use of an enum is supported by EggLastMech::EffectController::PlaySoundAtMech,
+ * whose parameter is a word on the GameCube and 16 bits wide in the PS2 release (SLUS-21261)
+ * (0x641350). The names keep the spelling in the files, even when they end in an underscore.
+ * Records with ID zero or the name "none" are omitted.
  *
  * Several stage files can contain the same sound. */
 enum SoundId {

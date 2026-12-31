@@ -2,6 +2,7 @@
 #define GAME_GAMESTATE_SEQUENCESTATE_H
 
 #include "Game/Common/CharacterId.h"
+#include "Game/Stage/StageSequenceMode.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -15,9 +16,8 @@ struct SequenceState {
 
     /* The names of the members are inferred. */
 
-    /* The mode of the stage sequence (StageSequence::Manager::Mode), which the manager stores
-     * here. */
-    /* 0x00 */ s32 mode;
+    /* The mode of the stage sequence (StageSequence::Mode), which the manager stores here. */
+    /* 0x00 */ StageSequence::Mode mode;
     /* While it is set, the movies and events that belong between two stages are neither queued
      * (EventMovieManager::QueueStageMovies) nor handed out (EventMovieManager::GetNext). Nothing
      * sets it. */

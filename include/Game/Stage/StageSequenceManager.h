@@ -3,6 +3,7 @@
 
 #include "Game/Common/GameSystem.h"
 #include "Game/Stage/StageSequenceBase.h"
+#include "Game/Stage/StageSequenceMode.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -42,7 +43,7 @@ CHECK_SIZEOF(FlashbackQueue, 0x204);
  * it is at 0x9F87F0, between the variables of BirdBase.cpp (0x9F87E0) and of
  * StageMovie.cpp (0x9F8A18).
  *
- * The members stand in the order of StageSequence::Manager::Mode: PlayOnce reads m_onceStageNumber,
+ * The members stand in the order of StageSequence::Mode: PlayOnce reads m_onceStageNumber,
  * PlayStory reads m_storyStart, PlayEvent reads m_eventStageNumber, Play2POnce reads
  * m_battleOnceStageNumber, Play2PThree reads m_battleThreeStageNumbers[0..2], field_0x1C is the
  * slot of MODE_MOVIE_TEST, PlayHard switches on m_hardStart, and PlayFlashback uses
@@ -94,23 +95,6 @@ namespace StageSequence {
  * m_phase. */
 class Manager : public GameSystem {
   public:
-    /* The sequence modes. The North American Xbox release prints each change as "StageSequenceMode
-     * Change -> " with None, Once, Story, Event, 2POnce, 2PThree, MovieTest, Hard or Flashback
-     * (0x173550); the enumerators are named after these texts. In the PS2 release (SLUS-21261)
-     * the mode is one byte in all three places (constructor 0x5B5E90 and SetNextMode 0x5B5E00
-     * store with sb; GetCurrentMode 0x5B5DF0 loads with lb), matching an enumeration type. The
-     * name of the type is inferred. */
-    enum Mode {
-        MODE_NONE = -1,
-        MODE_ONCE,
-        MODE_STORY,
-        MODE_EVENT,
-        MODE_2P_ONCE,
-        MODE_2P_THREE,
-        MODE_MOVIE_TEST,
-        MODE_HARD,
-        MODE_FLASHBACK
-    };
     Manager();
     virtual ~Manager();
     /* Dispatches on s_nextMode and always returns true. For MODE_NONE, clears m_phase only and

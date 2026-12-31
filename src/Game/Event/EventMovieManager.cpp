@@ -326,8 +326,8 @@ void EventMovieManager::QueueStageMovies(Stage::Id prevStage, Stage::Id nextStag
     if (g_gameState.sequence.stageMoviesDisabled) {
         return;
     }
-    if (g_gameState.sequence.mode != StageSequence::Manager::MODE_STORY &&
-        g_gameState.sequence.mode != StageSequence::Manager::MODE_FLASHBACK) {
+    if (g_gameState.sequence.mode != StageSequence::MODE_STORY &&
+        g_gameState.sequence.mode != StageSequence::MODE_FLASHBACK) {
         return;
     }
     u32 index;
@@ -378,8 +378,8 @@ bool EventMovieManager::GetNext(EventMovieEntry *outEntry, EventMovieKind filter
     if (g_gameState.sequence.stageMoviesDisabled) {
         return false;
     }
-    if (g_gameState.sequence.mode == StageSequence::Manager::MODE_STORY ||
-        g_gameState.sequence.mode == StageSequence::Manager::MODE_FLASHBACK) {
+    if (g_gameState.sequence.mode == StageSequence::MODE_STORY ||
+        g_gameState.sequence.mode == StageSequence::MODE_FLASHBACK) {
         if (m_entries.empty()) {
             return false;
         }
