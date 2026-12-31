@@ -133,7 +133,10 @@ class EnemyStatFunc {
     // 0x70. EnemyCharaColliModule passes the damage callback argument here. A shield can
     // block the hit before TakeDamage runs. Name and pointer type inferred.
     virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam *param) {}
-    virtual DamageDirection GetDamageDirection() const { // 0x74
+    // 0x74. Returns int rather than DamageDirection: callers in the PS2 release (SLUS-21261)
+    // compare the full returned word without byte sign-extension (e.g. BkGiant::OnDeath 0x5588E0,
+    // BkNinja::GetDeadMotion 0x592520, EggPawnBase::OnDeath 0x48F850).
+    virtual int GetDamageDirection() const { // 0x74
         return DAMAGE_FRONT;
     }
     // Returns true if a positive hit leaves no HP.

@@ -175,7 +175,7 @@ static void EndEvent(EggLastMech *mech) {
 static void PlayEventCue(EggLastMech *mech) {
     const EventInfo *event = &s_events[mech->m_currentEvent];
     if (event->sound != 0xFFFF) {
-        mech->GetEffectController()->PlaySound2D(event->sound);
+        mech->GetEffectController()->PlaySound2D(static_cast<SoundId>(event->sound));
     }
     if (event->message != MESSAGE_NONE) {
         EggLastMech::ShowMessage(event->message);

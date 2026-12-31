@@ -171,10 +171,9 @@ void CameraScreenManager::CreateCamera() {
             RwCameraSetViewWindow(m_camera, &viewWindow);
             RwCameraSetFarClipPlane(m_camera, 30000.0f);
             RwCameraSetNearClipPlane(m_camera, 1.0f);
-            return;
+        } else {
+            ReleaseCamera();
         }
-
-        ReleaseCamera();
     }
 }
 

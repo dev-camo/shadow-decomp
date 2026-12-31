@@ -225,10 +225,9 @@ bool EnemyMoveCommon::IsTouchingWall() {
 void EnemyMoveCommon::StartKnockback() {
     m_knockbackActive = true;
     m_firstKnockbackFrame = true;
-    Vector3 direction(
+    m_knockbackVelocity = Vector3(
         0.0f, 0.0f,
         m_enemy->m_status->GetDamageDirection() == EnemyStatFunc::DAMAGE_FRONT ? 1.0f : -1.0f);
-    m_knockbackVelocity = direction;
     m_knockbackVelocity = RotateY(m_knockbackVelocity, m_enemy->GetRotation().y);
     m_knockbackVelocity *= m_enemy->m_parameter->GetKnockbackParams()->speed;
     m_knockbackVelocity.y = m_enemy->m_parameter->GetGravity() *

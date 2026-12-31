@@ -119,11 +119,11 @@ void EffectController::StopSlot(int slot) {
     }
 }
 
-void EffectController::PlaySoundAtMech(int id) {
+void EffectController::PlaySoundAtMech(SoundId id) {
     AudioManager::Instance()->Play(id, &m_mech->m_position, NULL, SE_OPTION_POSITION);
 }
 
-void EffectController::PlaySound2D(int id) {
+void EffectController::PlaySound2D(SoundId id) {
     AudioManager::Instance()->Play(id, 0, NULL);
 }
 
