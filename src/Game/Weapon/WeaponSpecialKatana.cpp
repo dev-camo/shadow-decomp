@@ -54,7 +54,7 @@ const char *s_katana01Name = "Katana01";
 const char *s_katana02Name = "Katana02";
 
 /* The colour that StartAttack passes to the trail. */
-ColorARGB s_trailColor(0xA5, 0, 0xFF);
+const ColorARGB s_trailColor(0xA5, 0, 0xFF);
 
 class Katana : public Weapon::WeaponStickBase {
   public:

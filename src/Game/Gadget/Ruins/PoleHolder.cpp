@@ -617,7 +617,7 @@ void StonePole::DrawRange() {
 /* Each s_rollVelocity is copied from a temporary, as the original's start-up function does. The
  * three follow the other classes: in the original's .bss they come after the records for the
  * destructors of the static objects of the four managers that those classes use. */
-Vector3 StonePoleFlat::s_rollVelocity = Vector3(0.0f, 0.0f, 0.0f);
+const Vector3 StonePoleFlat::s_rollVelocity = Vector3(0.0f, 0.0f, 0.0f);
 
 StonePoleFlat::~StonePoleFlat() {}
 
@@ -652,7 +652,7 @@ void StonePoleFlat::OnFallEnd() {
     m_model->Hide();
 }
 
-Vector3 StonePoleSlope::s_rollVelocity = Vector3(0.0f, -14.101201f, 68.6502f);
+const Vector3 StonePoleSlope::s_rollVelocity = Vector3(0.0f, -14.101201f, 68.6502f);
 
 StonePoleSlope::~StonePoleSlope() {}
 
@@ -676,7 +676,7 @@ void StonePoleSlope::OnFallEnd() {
     m_model->Hide();
 }
 
-Vector3 StonePoleAir::s_rollVelocity = Vector3(0.0f, -707.59344f, 0.0f);
+const Vector3 StonePoleAir::s_rollVelocity = Vector3(0.0f, -707.59344f, 0.0f);
 
 StonePoleAir::~StonePoleAir() {}
 

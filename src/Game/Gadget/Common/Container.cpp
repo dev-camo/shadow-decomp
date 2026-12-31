@@ -34,7 +34,7 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 /* 45 degrees in radians, set by the file's static initialiser; nothing in this file reads it. */
-static float s_angle = DegreesToRadians(45.0f);
+static const float s_angle = DegreesToRadians(45.0f);
 
 namespace Container {
 

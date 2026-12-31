@@ -166,11 +166,12 @@ void LongSpring::ResetFromOwner(SetAdapter *owner) {
         m_model->DrawDebug();
 
         /* Queues a debug line upwards from each launch point (behaviour inferred). */
-        static Vector3 s_lineStarts[3] = {Vector3(0.0f, 10.0f, 10.0f), Vector3(20.0f, 10.0f, 10.0f),
-                                          Vector3(-20.0f, 10.0f, 10.0f)};
-        static Vector3 s_lineEnds[3] = {Vector3(0.0f, 1000000.0f, 10.0f),
-                                        Vector3(20.0f, 1000000.0f, 10.0f),
-                                        Vector3(-20.0f, 1000000.0f, 10.0f)};
+        static const Vector3 s_lineStarts[3] = {Vector3(0.0f, 10.0f, 10.0f),
+                                                Vector3(20.0f, 10.0f, 10.0f),
+                                                Vector3(-20.0f, 10.0f, 10.0f)};
+        static const Vector3 s_lineEnds[3] = {Vector3(0.0f, 1000000.0f, 10.0f),
+                                              Vector3(20.0f, 1000000.0f, 10.0f),
+                                              Vector3(-20.0f, 1000000.0f, 10.0f)};
         Matrix34 matrix;
 
         matrix = g_identityMatrix;

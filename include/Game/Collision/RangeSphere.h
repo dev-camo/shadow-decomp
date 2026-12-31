@@ -90,6 +90,6 @@ bool SweepSphereSphere(const Vector3 &center, float radius,
 /* An empty shared pointer (USA (GUPE8P) 0x805EE0A0; name inferred). CharaColliBase::CreateRange and
  * RangeTriangle's constructors make the weak owner of their ranges from it, so those ranges have no
  * owner. */
-extern boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> g_emptyOwner;
+extern const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> g_emptyOwner;
 
 #endif

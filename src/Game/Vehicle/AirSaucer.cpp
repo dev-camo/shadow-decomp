@@ -892,5 +892,5 @@ GadgetTypeInfo g_airSaucerGadgetTypeInfo = {
 };
 
 /* The description of Vehicle::Kind::AirSaucer. */
-Vehicle::Description g_airSaucerDescription = {Vehicle::AirSaucer::s_name,
-                                               Vehicle::AirSaucer::Create};
+const Vehicle::Description g_airSaucerDescription = {Vehicle::AirSaucer::s_name,
+                                                     Vehicle::AirSaucer::Create};

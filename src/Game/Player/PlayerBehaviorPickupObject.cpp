@@ -21,7 +21,7 @@ static const char *s_name = "PickupObject";
 
 /* The place of the player's hands when they take hold of the object, along the player's own axes
  * (name inferred). */
-static Vector3 s_grabOffset(1.68f, 3.394f, 0.117f);
+static const Vector3 s_grabOffset(1.68f, 3.394f, 0.117f);
 
 PickupObject::PickupObject(const boost::shared_ptr<PlayerBase> &player)
     : Behavior(player, s_name, Type::PickupObject) {}

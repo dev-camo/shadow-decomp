@@ -41,7 +41,7 @@ static s32 s_frameIds[3] = {111, 222, 333};
 
 /* The offset that UpdateModelMatrix negates for the hangar model's matrix (name inferred). The
  * file's start-up function initialises it. */
-static Vector3 s_hangarOffset(0.186f, -59.141f, 6.969f);
+static const Vector3 s_hangarOffset(0.186f, -59.141f, 6.969f);
 
 /* The range that FindFrames gives each target, and what UpdateModelMatrix adds to the y of the
  * character info's position for m_missionTarget (names inferred). */

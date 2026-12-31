@@ -68,8 +68,8 @@ static const Vehicle::GunLiftSpeeds s_speeds[2] = {
 /* Points in the gun's space (names inferred): Update starts the shots at the first, and
  * OnCameraUpdate places the camera at the second and aims it at the first moved by (0, 1, 0)
  * turned by the gun's rotation. */
-static Vector3 s_muzzleOffset(0.0f, 2.92f, -55.491f);
-static Vector3 s_cameraOffset(0.0f, 13.039f, 0.3f);
+static const Vector3 s_muzzleOffset(0.0f, 2.92f, -55.491f);
+static const Vector3 s_cameraOffset(0.0f, 13.039f, 0.3f);
 
 namespace Vehicle {
 
@@ -610,5 +610,5 @@ GadgetTypeInfo g_gunLiftGadgetTypeInfo = {"GunLift",
                                           0};
 
 /* The static initialiser copies the names into the two gun lift descriptions. */
-Vehicle::Description g_gunLiftExpressDescription = {s_expressName, Vehicle::GunLift::CreateExpress};
-Vehicle::Description g_gunLiftLocalDescription = {s_localName, Vehicle::GunLift::CreateLocal};
+const Vehicle::Description g_gunLiftExpressDescription = {s_expressName, Vehicle::GunLift::CreateExpress};
+const Vehicle::Description g_gunLiftLocalDescription = {s_localName, Vehicle::GunLift::CreateLocal};

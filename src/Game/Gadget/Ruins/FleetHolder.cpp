@@ -63,8 +63,8 @@ static const float s_battleFleetHealth = 80.0f;
 static const float s_motherShipHealth = 120.0f;
 static const float s_battleFleetTargetOffsetZ = MetersToUnits(50.0f);
 static const float s_motherShipTargetOffsetZ = MetersToUnits(125.0f);
-static Vector3 s_battleFleetMissionTargetOffset(0.0f, 200.0f, -600.0f);
-static Vector3 s_motherShipMissionTargetOffset(0.0f, -200.0f, -1400.0f);
+static const Vector3 s_battleFleetMissionTargetOffset(0.0f, 200.0f, -600.0f);
+static const Vector3 s_motherShipMissionTargetOffset(0.0f, -200.0f, -1400.0f);
 static const float s_battleFleetMissionTargetFarDistance =
     MetersToUnits(100.0f) + std::fabs(s_battleFleetMissionTargetOffset.z);
 static const float s_motherShipMissionTargetFarDistance =
@@ -81,7 +81,7 @@ static const int s_motherShipBaseFrames[] = {0xFDF62, 0xFDF63, 0xFDF64, 0xFDF65,
                                              0xFDF66, 0xFDF67, 0xFDF68, 0xFDF69};
 static const int s_motherShipCannonEmitters[] = {1, 2, 3, 4, 5, 6, 7, 8};
 
-static EggFleetConfig s_battleFleetConfig = {
+static const EggFleetConfig s_battleFleetConfig = {
     &s_battleFleetHealth,
     s_battleFleetTargetOffsetZ,
     3,
@@ -97,7 +97,7 @@ static EggFleetConfig s_battleFleetConfig = {
     s_battleFleetMissionTargetFarDistance,
     GiMissionTarget::ORIENTATION_UPRIGHT,
 };
-static EggFleetConfig s_motherShipConfig = {
+static const EggFleetConfig s_motherShipConfig = {
     &s_motherShipHealth,
     s_motherShipTargetOffsetZ,
     8,
@@ -113,7 +113,7 @@ static EggFleetConfig s_motherShipConfig = {
     s_motherShipMissionTargetFarDistance,
     GiMissionTarget::ORIENTATION_UPSIDE_DOWN,
 };
-EggFleetConfig g_eggFleetConfigs[] = {s_battleFleetConfig, s_motherShipConfig};
+static const EggFleetConfig s_eggFleetConfigs[] = {s_battleFleetConfig, s_motherShipConfig};
 
 const char *EggCannonBullet::s_name = "EggCannonBullet";
 
@@ -487,7 +487,7 @@ void EggCannon::DamageCallback(SonicteamUSA::System::CharaColli::AttackCallbackP
 EggFleet::EggFleet(FleetHolder *holder, SetAdapter *owner)
     : m_holder(holder), m_owner(owner), m_state(STATE_WAIT), m_movedDistance(0.0f),
       m_blinkTime(0.0f) {
-    m_config = &g_eggFleetConfigs[m_holder->m_params.kind];
+    m_config = &s_eggFleetConfigs[m_holder->m_params.kind];
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_EGG_FLEET, CharInfo::CATEGORY_GADGET);
     m_charInfo->m_rotateOrder = ROTATE_ORDER_YXZ;
     ReadOwner(owner);

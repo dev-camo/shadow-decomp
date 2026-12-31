@@ -195,8 +195,8 @@ static float TimeInCycle(float time, float period);
 void ElecCoreProgram::UpdateIdle(float dt) {
     m_time += dt;
 
-    static ColorARGB s_pulseColor0(0xFE, 0x7F, 0x66, 0x00);
-    static ColorARGB s_pulseColor1(0xFE, 0xB2, 0xB2, 0xB2);
+    static const ColorARGB s_pulseColor0(0xFE, 0x7F, 0x66, 0x00);
+    static const ColorARGB s_pulseColor1(0xFE, 0xB2, 0xB2, 0xB2);
 
     float period = 1.0f / 3.0f;
     float phase = TimeInCycle(m_time, period);

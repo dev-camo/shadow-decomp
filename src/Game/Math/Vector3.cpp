@@ -4,7 +4,7 @@
 
 #include <cmath>
 
-Vector3 g_zeroVector(0.0f, 0.0f, 0.0f);
+const Vector3 g_zeroVector(0.0f, 0.0f, 0.0f);
 
 void Vector3::Add(const Vector3 &other) {
     x += other.x;

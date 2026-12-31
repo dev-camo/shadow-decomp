@@ -33,7 +33,7 @@ static const float s_modelLength = MetersToUnits(10.0f);
 static const float s_radius = MetersToUnits(5.0f);
 /* The direction that effect 0x27 is created with (name inferred). It is copy-constructed from a
  * temporary, as in the original (the call of the copy constructor at USA 0x8026EE80). */
-static Vector3 s_effectDirection = Vector3(0.0f, 0.0f, -1.0f);
+static const Vector3 s_effectDirection = Vector3(0.0f, 0.0f, -1.0f);
 /* What OnHitBefore stores in the callback parameter's m_speed, where the bullets store their speed
  * (name inferred). */
 static const float s_callbackSpeed = MetersToUnits(10.0f);

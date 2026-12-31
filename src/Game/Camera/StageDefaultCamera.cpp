@@ -21,9 +21,9 @@ namespace PJSCamera {
 const int g_defaultCameraModeId = Mode::General;
 int g_defaultCameraAdjustId = Adjust::LinerLocal;
 
-const CameraModeParam g_defaultCameraModeParam =
+CameraModeParam g_defaultCameraModeParam =
     CameraModeParam(g_defaultEye, g_defaultLook, g_defaultRoll, g_defaultViewAngles, 1);
-const CameraAdjustParam g_defaultCameraAdjustParam = CameraAdjustParam(0.2f);
+CameraAdjustParam g_defaultCameraAdjustParam = CameraAdjustParam(0.2f);
 
 StageDefaultCamera::StageDefaultCamera(int unitIndex) {
     m_mode = CreateCameraMode(g_defaultCameraModeId, &g_defaultCameraModeParam, unitIndex);

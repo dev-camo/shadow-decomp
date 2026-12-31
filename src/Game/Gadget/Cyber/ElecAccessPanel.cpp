@@ -33,8 +33,8 @@
 #include "boost/weak_ptr.hpp"
 
 /* The two colours of the fade (names inferred). */
-static ColorARGB s_fadeColorStart(0x00, 0x00, 0x00, 0x00);
-static ColorARGB s_fadeColorEnd(0xFF, 0xFF, 0xFF, 0xFF);
+static const ColorARGB s_fadeColorStart(0x00, 0x00, 0x00, 0x00);
+static const ColorARGB s_fadeColorEnd(0xFF, 0xFF, 0xFF, 0xFF);
 
 const char *ElecAccessPanel::s_name = "ElecAccessPanel";
 

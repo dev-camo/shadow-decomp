@@ -131,7 +131,7 @@ CHECK_SIZEOF(CollisionHitInfo, 0x38);
 
 /* The unit vector along y (USA (GUPE8P) 0x80570C00), defined in CollisionManager.cpp. The
  * range tests store it as the hit's normal when the two centres coincide. */
-extern Vector3 g_defaultHitNormal;
+extern const Vector3 g_defaultHitNormal;
 
 namespace SonicteamUSA {
 namespace System {

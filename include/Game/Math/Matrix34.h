@@ -116,7 +116,7 @@ inline Vector3 operator*(const Matrix34 &matrix, const Vector3 &point) {
 }
 
 /* The identity and the matrix of zeros, both built at startup (names inferred). */
-extern Matrix34 g_identityMatrix;
-extern Matrix34 g_zeroMatrix;
+extern const Matrix34 g_identityMatrix;
+extern const Matrix34 g_zeroMatrix;
 
 #endif

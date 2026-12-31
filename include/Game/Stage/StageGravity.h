@@ -45,7 +45,7 @@ extern "C" {
  * 0x80293B74) that fills the table of directions, whose first entry is a copy of it;
  * GravitySignBoard takes it as the reference direction its model faces when unturned (name and
  * purpose inferred). */
-extern Vector3 g_defaultGravityDirection;
+extern const Vector3 g_defaultGravityDirection;
 }
 
 #endif

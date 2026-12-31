@@ -15,11 +15,11 @@ namespace SonicteamUSA {
 namespace System {
 namespace Camera {
 
-Vector3 g_defaultEye(0.0f, 20.0f, 20.0f);
-Vector3 g_defaultLook(0.0f, 0.0f, 0.0f);
+const Vector3 g_defaultEye(0.0f, 20.0f, 20.0f);
+const Vector3 g_defaultLook(0.0f, 0.0f, 0.0f);
 const float g_defaultRoll = 0.0f;
-ViewAngles g_defaultViewAngles(ToRadians(63.25015f), ToRadians(53.130096f));
-Vector3 g_defaultUp(0.0f, 1.0f, 0.0f);
+const ViewAngles g_defaultViewAngles(ToRadians(63.25015f), ToRadians(53.130096f));
+const Vector3 g_defaultUp(0.0f, 1.0f, 0.0f);
 
 CameraView::CameraView()
     : m_eye(g_defaultEye), m_look(g_defaultLook), m_roll(0.0f), m_viewAngles(g_defaultViewAngles),

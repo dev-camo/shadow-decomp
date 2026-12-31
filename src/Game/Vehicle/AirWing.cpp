@@ -126,7 +126,7 @@ GadgetTypeInfo g_airWingGadgetTypeInfo = {
     0,
 };
 
-Vehicle::Description g_airWingDescription = {
+const Vehicle::Description g_airWingDescription = {
     Vehicle::BirdBase::AirWing::s_name,
     Vehicle::BirdBase::AirWing::Create,
 };

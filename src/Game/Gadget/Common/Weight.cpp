@@ -31,9 +31,9 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
  * ApplyScale and the static initialiser use the start of .bss (USA (GUPE8P) 0x8057FFA8) as their
  * base. The attack list pool's 0xC-byte registration record precedes the three vectors at offsets
  * 0xC, 0x18 and 0x24. */
-static Vector3 s_modelSize(30.0f, 15.0f, 20.0f);
-static Vector3 s_triggerSize(30.0f, 15.0f, 20.0f);
-static Vector3 s_pressSize(28.0f, 15.0f, 18.0f);
+static const Vector3 s_modelSize(30.0f, 15.0f, 20.0f);
+static const Vector3 s_triggerSize(30.0f, 15.0f, 20.0f);
+static const Vector3 s_pressSize(28.0f, 15.0f, 18.0f);
 
 /* The fall and rise steps per update, the full health (set by ReadOwner and again by OnDamage when
  * the pause starts) and how far above the owner's height a caught character is placed (names

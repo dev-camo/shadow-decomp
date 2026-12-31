@@ -84,7 +84,7 @@ const char *ElecCircuitEntrance::s_name = "ElecCircuitEntrance";
 
 /* The rotation of the collision cylinder: a quarter turn about x, which stands it upright (name
  * inferred). */
-static Angle3 s_colliRotation(0.5f * g_pi, 0.0f, 0.0f);
+static const Angle3 s_colliRotation(0.5f * g_pi, 0.0f, 0.0f);
 
 /* The touch of a player itself (ID_PLAYER), not of its option or vehicle (name inferred). A player
  * that m_ignoredPlayer holds is ignored, and one that is in an electric circuit is only stored

@@ -19,7 +19,7 @@ using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::Collision::CollisionHitInfo;
 using SonicteamUSA::System::Range::RangeBase;
 
-boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> g_emptyOwner;
+const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> g_emptyOwner;
 
 namespace SonicteamUSA {
 namespace System {

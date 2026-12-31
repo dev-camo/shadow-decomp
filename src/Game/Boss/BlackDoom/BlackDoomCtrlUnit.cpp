@@ -201,7 +201,7 @@ void BlackDoomCtrlUnit_AttackCallback::OnDamage(AttackCallbackParam &param) {
 }
 
 /* The four points the boss circles (name inferred). */
-static Vector3 s_waypoints[4] = {
+static const Vector3 s_waypoints[4] = {
     Vector3(175.0f, 0.0f, 175.0f),
     Vector3(-175.0f, 0.0f, 175.0f),
     Vector3(-175.0f, 0.0f, -175.0f),

@@ -45,7 +45,7 @@ const char *ElecFireWall::s_name = "ElecFireWall";
 
 /* Base collision size whose components ApplyScale multiplies by the "Scale" parameters before
  * passing them to m_model->SetCollisionSize (name inferred). */
-static Vector3 s_baseCollisionSize(86.5f, 195.0f, 86.5f);
+static const Vector3 s_baseCollisionSize(86.5f, 195.0f, 86.5f);
 
 ElecFireWall::ElecFireWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;

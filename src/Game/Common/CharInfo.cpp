@@ -2,7 +2,7 @@
 #include "Game/GameState/GameState.h"
 #include <cstring>
 
-boost::shared_ptr<CharInfo> g_noCharInfo;
+const boost::shared_ptr<CharInfo> g_noCharInfo;
 
 /* Definitions are in reverse address order for MWCC's -inline deferred emission. */
 

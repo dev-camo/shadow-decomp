@@ -341,10 +341,10 @@ CHECK_SIZEOF(CharInfo, 0x64);
 /* Two pointers that are always empty (names inferred). The owner of a collision that has none,
  * which the functions of CharaColliManager take and return (defined in
  * CharaColliBaseCharInfo.cpp): */
-extern boost::shared_ptr<CharInfo> g_noOwner;
+extern const boost::shared_ptr<CharInfo> g_noOwner;
 /* The owner that callers pass for a shot or an effect that belongs to no character (defined in
  * CharInfo.cpp): */
-extern boost::shared_ptr<CharInfo> g_noCharInfo;
+extern const boost::shared_ptr<CharInfo> g_noCharInfo;
 
 /* True when info has category CharInfo::CATEGORY_PLAYER and id ID_PLAYER, ID_INTERNAL_OPTION or
  * ID_EXTERNAL_OPTION (defined in Meteor.cpp; name and behaviour inferred; requires non-null

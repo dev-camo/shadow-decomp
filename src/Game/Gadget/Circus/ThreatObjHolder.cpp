@@ -165,7 +165,7 @@ static const ThreatObjModelTable s_modelTables[] = {
 };
 
 /* The highest model count of the two settings; the "MODEL_TYPE" parameter's limit is one less. */
-static unsigned s_maxModelCount = Max(kModelCountA, kModelCountB);
+static const unsigned s_maxModelCount = Max(kModelCountA, kModelCountB);
 
 ThreatObj::ThreatObj(ThreatObjHolder *holder, SetAdapter *owner) : m_holder(holder) {
     m_state = STATE_WAITING;

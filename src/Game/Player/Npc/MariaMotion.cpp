@@ -72,13 +72,13 @@ struct MotionState {
 };
 CHECK_SIZEOF(MotionState, 0x14);
 
-static StateFunctions s_defaultFunctions = {&MotionImpl::PreUpdateDefault,
-                                            &MotionImpl::PostUpdateDefault};
-static StateFunctions s_speedBlendFunctions = {&MotionImpl::PreUpdateSpeedBlend, 0};
+static const StateFunctions s_defaultFunctions = {&MotionImpl::PreUpdateDefault,
+                                                  &MotionImpl::PostUpdateDefault};
+static const StateFunctions s_speedBlendFunctions = {&MotionImpl::PreUpdateSpeedBlend, 0};
 /* Not used: Maria has no entry for STATE_SPIN. The original has these functions all the same (USA
  * (GUPE8P) 0x8054490C). */
-static StateFunctions s_spinFunctions = {0, &MotionImpl::PostUpdateSpin};
-static StateFunctions s_damageFunctions = {0, &MotionImpl::PostUpdateDamage};
+static const StateFunctions s_spinFunctions = {0, &MotionImpl::PostUpdateSpin};
+static const StateFunctions s_damageFunctions = {0, &MotionImpl::PostUpdateDamage};
 
 /* The models of the left and the right hand of each pair, as numbers of files in the character's
  * archive. */

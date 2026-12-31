@@ -19,7 +19,7 @@
 const char *ElecBlock::s_name = "ElecBlock";
 
 /* The half extents of the block's collision box at scale 1 (name inferred). */
-static Vector3 s_baseCollisionSize(86.5f, 195.0f, 86.5f);
+static const Vector3 s_baseCollisionSize(86.5f, 195.0f, 86.5f);
 
 ElecBlock::ElecBlock(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;

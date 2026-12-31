@@ -29,7 +29,7 @@ typedef std::list<DebugDispBase *> DebugDispList;
 /* The task name (the original string; the constructor reads it through this pointer). */
 static const char *s_taskName = "DebugDispDeleteList";
 
-ColorARGB g_defaultDebugColor(0xC0, 0xFF, 0xFF, 0xFF);
+const ColorARGB g_defaultDebugColor(0xC0, 0xFF, 0xFF, 0xFF);
 
 /* The shape lists (names inferred). The functions that create a shape queue it in the opaque queue
  * when its colour's alpha is 0xFF and in the translucent queue otherwise. The first are drawn in

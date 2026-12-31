@@ -31,7 +31,7 @@
 #include "rw/rpworld.h"
 
 /* The aim's turn rate, 300 degrees per second in radians (name inferred). */
-static float s_turnRate = DegreesToRadians(300.0f);
+static const float s_turnRate = DegreesToRadians(300.0f);
 
 namespace Vehicle {
 

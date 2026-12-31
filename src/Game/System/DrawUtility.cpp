@@ -12,7 +12,7 @@ using Sonicteam::System::Geometry::Line;
 
 /* Opaque white (name inferred from its value): the static initializer constructs it, and no code
  * reads it. */
-static ColorARGB s_white(0xFF, 0xFF, 0xFF, 0xFF);
+static const ColorARGB s_white(0xFF, 0xFF, 0xFF, 0xFF);
 
 /* The vertices of the line. DrawLine uses the first two of the eight. */
 static RwIm3DVertex s_lineVertices[8];

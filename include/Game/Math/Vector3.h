@@ -124,6 +124,6 @@ float Distance(const Vector3 &left, const Vector3 &right);
 float DistanceSquared(const Vector3 &left, const Vector3 &right);
 
 /* The vector (0, 0, 0), built at startup (name inferred). */
-extern Vector3 g_zeroVector;
+extern const Vector3 g_zeroVector;
 
 #endif

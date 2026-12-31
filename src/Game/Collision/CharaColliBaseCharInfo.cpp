@@ -6,8 +6,8 @@
 
 using namespace SonicteamUSA::System::CharaColli;
 
-boost::shared_ptr<CharInfo> g_noOwner;
-boost::shared_ptr<CharaColliAttack> g_noAttack;
+const boost::shared_ptr<CharInfo> g_noOwner;
+const boost::shared_ptr<CharaColliAttack> g_noAttack;
 
 CharaColliBaseCharInfo::CharaColliBaseCharInfo(u16 group, u16 id, boost::weak_ptr<CharInfo> owner)
     : CharaColliBase(group, id), m_owner(owner) {}

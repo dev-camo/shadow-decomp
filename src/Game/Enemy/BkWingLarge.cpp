@@ -89,8 +89,8 @@ CHECK_SIZEOF(BkWingLargeAirCutter, 0xE8);
 FlyingObjectParams g_bkWingLargeAirCutterFlight = {
     80.0f, {0}, 0.0f, FlyingObjectParams::CHECK_LAND, -1,
 };
-static Vector3 s_airCutterDefaultPosition(0.0f, 0.0f, 0.0f);
-static Angle3 s_airCutterDefaultRotation;
+static const Vector3 s_airCutterDefaultPosition(0.0f, 0.0f, 0.0f);
+static const Angle3 s_airCutterDefaultRotation;
 static AttackObjectParams s_airCutterAttack(5.0f, 0, ROTATE_ORDER_ZXY, CULLING_GROUP_ENEMY_ATTACK,
                                             1.0f, ATTACK_LEVEL_4, ATTACK_KIND_BULLET,
                                             ATTACK_LEVEL_6, s_airCutterDefaultPosition,

@@ -134,13 +134,13 @@ CHECK_SIZEOF(PowerDeviceNakedSetState, 0xC);
  * damage level, the height of m_missionTarget above the character info and the distance beyond
  * which it is not drawn (names inferred from their uses). */
 static const float s_targetHeight = MetersToUnits(3.5f);
-static ColorARGB s_part0Colors[4] = {
+static const ColorARGB s_part0Colors[4] = {
     ColorARGB(0xFF, 0x13, 0xFF, 0x68),
     ColorARGB(0xFF, 0xFF, 0xFC, 0x00),
     ColorARGB(0xFF, 0xFF, 0x71, 0x00),
     ColorARGB(0xFF, 0xFF, 0x00, 0x00),
 };
-static ColorARGB s_part1Colors[4] = {
+static const ColorARGB s_part1Colors[4] = {
     ColorARGB(0xFF, 0x08, 0x79, 0x32),
     ColorARGB(0xFF, 0x7E, 0x76, 0x05),
     ColorARGB(0xFF, 0x7E, 0x3B, 0x00),

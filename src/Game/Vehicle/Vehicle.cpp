@@ -13,7 +13,7 @@
 
 /* One vehicle kind and its availability in the current stage (names inferred). */
 struct VehicleKindEntry {
-    /* 0x0 */ Vehicle::Description *description;
+    /* 0x0 */ const Vehicle::Description *description;
     /* 0x4 */ bool available;
 };
 CHECK_SIZEOF(VehicleKindEntry, 0x8);
@@ -43,7 +43,7 @@ bool IsAvailable(Kind::Id kind) {
 }
 
 const char *GetName(Kind::Id kind) {
-    Description *description = s_vehicleKinds[kind].description;
+    const Description *description = s_vehicleKinds[kind].description;
 
     if (description) {
         return description->name;
@@ -52,7 +52,7 @@ const char *GetName(Kind::Id kind) {
 }
 
 VehicleTask *CreateVehicle(Kind::Id kind) {
-    Description *description = s_vehicleKinds[kind].description;
+    const Description *description = s_vehicleKinds[kind].description;
 
     if (s_vehicleKinds[kind].available && description && description->create) {
         Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Vehicle);

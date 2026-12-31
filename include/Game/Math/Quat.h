@@ -76,7 +76,7 @@ inline Quat operator*(const Quat &quat, float factor) {
 
 /* The quaternion whose four components are 0, which nothing uses, and the one of no rotation, both
  * built at startup (names inferred). */
-extern Quat g_zeroQuat;
-extern Quat g_identityQuat;
+extern const Quat g_zeroQuat;
+extern const Quat g_identityQuat;
 
 #endif

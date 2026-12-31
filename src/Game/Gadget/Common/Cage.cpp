@@ -22,11 +22,11 @@
 
 /* The size of the loaded entry's collision, before the constructor and ResetFromOwner multiply it
  * by the scale parameters (name inferred). */
-static Vector3 s_size(10.0f, 12.5f, 10.0f);
+static const Vector3 s_size(10.0f, 12.5f, 10.0f);
 
 /* The same for the collision of the open cage, which the update creates once the switch is on:
  * "bk_open" for entry 0 and "gun_open" for entry 1 (name inferred). */
-static Vector3 s_openSizes[2] = {Vector3(10.0f, 4.0f, 10.0f), Vector3(10.0f, 3.0f, 10.0f)};
+static const Vector3 s_openSizes[2] = {Vector3(10.0f, 4.0f, 10.0f), Vector3(10.0f, 3.0f, 10.0f)};
 
 /* What BindOrRelease needs (name inferred): the cage's character info and which command to send. */
 struct CageHitContext {

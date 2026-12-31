@@ -42,8 +42,8 @@ static const s32 s_partIds[3] = {1, 2, 3};
 /* The model colour at the start and at the end of the last second of the lifetime (names
  * inferred). The first byte is 0xFF in both and the update interpolates the other three, which
  * suggests alpha, red, green and blue (inferred). */
-static ColorARGB s_startColor(0xFF, 0x4B, 0x1B, 0x1B);
-static ColorARGB s_endColor(0xFF, 0xFF, 0x73, 0x00);
+static const ColorARGB s_startColor(0xFF, 0x4B, 0x1B, 0x1B);
+static const ColorARGB s_endColor(0xFF, 0xFF, 0x73, 0x00);
 
 /* The fragments' move speed (name and meaning inferred from Meteors' use of the setting). */
 static const float s_fragmentMoveSpeed = MetersToUnits(10.0f);

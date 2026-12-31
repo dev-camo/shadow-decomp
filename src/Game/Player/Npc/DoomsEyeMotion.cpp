@@ -65,8 +65,8 @@ struct MotionState {
 };
 CHECK_SIZEOF(MotionState, 0x14);
 
-static StateFunctions s_defaultFunctions = {&MotionImpl::PreUpdateDefault,
-                                            &MotionImpl::PostUpdateDefault};
+static const StateFunctions s_defaultFunctions = {&MotionImpl::PreUpdateDefault,
+                                                  &MotionImpl::PostUpdateDefault};
 
 /* Where the nodes of PlayerMotion::Node are (see SetNodes). */
 static const int s_nodeIds[PlayerMotion::NODE_MAX] = {

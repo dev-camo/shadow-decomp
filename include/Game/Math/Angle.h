@@ -58,9 +58,10 @@ struct Angle3 {
 };
 CHECK_SIZEOF(Angle3, 0xC);
 
-/* The rotation whose three angles are 0, built at startup (name inferred). Beside it lies the same
- * for two angles, g_zeroRotation2, which nothing uses. */
-extern Angle3 g_zeroRotation;
+/* The rotations whose angles are all 0, built at startup (names inferred). Nothing uses the one
+ * with two angles. */
+extern const Angle2 g_zeroRotation2;
+extern const Angle3 g_zeroRotation;
 
 /* Single angles in radians (names inferred). */
 

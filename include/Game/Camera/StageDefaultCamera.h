@@ -20,8 +20,8 @@ namespace PJSCamera {
  * and the camera after the player's death take values from here, too (names inferred). */
 extern const int g_defaultCameraModeId;
 extern int g_defaultCameraAdjustId;
-extern const SonicteamUSA::System::Camera::CameraModeParam g_defaultCameraModeParam;
-extern const SonicteamUSA::System::Camera::CameraAdjustParam g_defaultCameraAdjustParam;
+extern SonicteamUSA::System::Camera::CameraModeParam g_defaultCameraModeParam;
+extern SonicteamUSA::System::Camera::CameraAdjustParam g_defaultCameraAdjustParam;
 
 /* The default camera of a stage (names inferred). Its mode is the default one of
  * StageBaseCamera. */

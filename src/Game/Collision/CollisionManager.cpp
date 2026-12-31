@@ -61,7 +61,7 @@ static inline void GetTriangleFlags(RpWorldSector *sector, const RpCollisionTria
 }
 
 /* The unit vector along y (0x80570C00), built by the file's static initialiser. */
-Vector3 g_defaultHitNormal(0.0f, 1.0f, 0.0f);
+const Vector3 g_defaultHitNormal(0.0f, 1.0f, 0.0f);
 static RpCollisionTriangle s_nearestTriangle;
 
 /* The manager's destructor (USA (GUPE8P) 0x80022150) follows the file's last function, FindHits,

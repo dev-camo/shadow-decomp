@@ -240,7 +240,7 @@ GadgetTypeInfo g_airBoltGadgetTypeInfo = {
 };
 
 /* name inferred */
-Vehicle::Description g_airBoltDescription = {
+const Vehicle::Description g_airBoltDescription = {
     Vehicle::BirdBase::AirBolt::s_name,
     Vehicle::BirdBase::AirBolt::Create,
 };

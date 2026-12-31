@@ -29,7 +29,7 @@ using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* The colour that UpdateDebug hands to the collision object. */
-static ColorARGB s_debugColor(0xE0, 0xC0, 0xFF, 0xFF);
+static const ColorARGB s_debugColor(0xE0, 0xC0, 0xFF, 0xFF);
 
 const char *LightColli::s_name = "LightColli";
 

@@ -30,7 +30,7 @@ namespace GadgetParticle {
 class GadgetParticleCtrl;
 }
 class Target;
-/* One of the two fleet configurations (g_eggFleetConfigs, one per kind; names inferred). The static
+/* One of the two fleet configurations (s_eggFleetConfigs, one per kind; names inferred). The static
  * initialiser copies them from s_battleFleetConfig and s_motherShipConfig. */
 struct EggFleetConfig {
     /* 0x00 */ const float *m_health; /* starting health of the fleet */
@@ -175,7 +175,7 @@ class EggFleet {
     void AddDestroyedCannon(u32 index);
     bool IsCannonDestroyed(u32 index);
 
-    /* 0x00 */ EggFleetConfig *m_config;
+    /* 0x00 */ const EggFleetConfig *m_config;
     /* 0x04 */ FleetHolder *m_holder;
     /* 0x08 */ SetAdapter *m_owner;
     /* 0x0C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;

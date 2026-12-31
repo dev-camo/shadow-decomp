@@ -47,7 +47,7 @@ CHECK_SIZEOF(DebugDisp, 0x38);
 } // namespace SonicteamUSA
 
 /* The colour of the debug shapes whose caller gives none: a translucent white (name inferred). */
-extern ColorARGB g_defaultDebugColor;
+extern const ColorARGB g_defaultDebugColor;
 
 /* Each of these functions creates a debug shape and queues it. Their names are inferred from the
  * classes of the shapes, which are known from RTTI. Rotations are in radians and turn the shape in
