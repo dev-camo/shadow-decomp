@@ -50,12 +50,12 @@ static const float s_barHalfLength = 13.5f;
  * The static initialiser uses the start of .bss (USA (GUPE8P) 0x80584B78) as its base. The attack
  * list pool's 0xC-byte registration record precedes the centres at offsets 0xC and 0x18 and the
  * segments at 0x24 and 0x3C. */
-static Vector3 s_barCenterA(13.25f, -19.3f, 0.325f);
-static Vector3 s_barCenterB(-13.25f, -19.3f, 0.325f);
-static Line s_barA(s_barCenterA + Vector3(0.0f, 0.0f, s_barHalfLength),
-                   s_barCenterA + Vector3(0.0f, 0.0f, -s_barHalfLength));
-static Line s_barB(s_barCenterB + Vector3(0.0f, 0.0f, s_barHalfLength),
-                   s_barCenterB + Vector3(0.0f, 0.0f, -s_barHalfLength));
+static const Vector3 s_barCenterA(13.25f, -19.3f, 0.325f);
+static const Vector3 s_barCenterB(-13.25f, -19.3f, 0.325f);
+static const Line s_barA(s_barCenterA + Vector3(0.0f, 0.0f, s_barHalfLength),
+                         s_barCenterA + Vector3(0.0f, 0.0f, -s_barHalfLength));
+static const Line s_barB(s_barCenterB + Vector3(0.0f, 0.0f, s_barHalfLength),
+                         s_barCenterB + Vector3(0.0f, 0.0f, -s_barHalfLength));
 
 const char *Helicopter::s_name = "Helicopter";
 

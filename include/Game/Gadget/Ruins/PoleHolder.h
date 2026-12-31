@@ -244,7 +244,7 @@ class StonePoleFlat : public StonePole {
     virtual void OnFallEnd();
 
     static const u32 s_stoneNodes[5];
-    static Vector3 s_rollVelocity;
+    static const Vector3 s_rollVelocity;
 };
 CHECK_SIZEOF(StonePoleFlat, 0x58);
 
@@ -269,7 +269,7 @@ class StonePoleSlope : public StonePole {
     virtual void OnFallEnd();
 
     static const u32 s_stoneNodes[5];
-    static Vector3 s_rollVelocity;
+    static const Vector3 s_rollVelocity;
 };
 CHECK_SIZEOF(StonePoleSlope, 0x58);
 
@@ -291,7 +291,7 @@ class StonePoleAir : public StonePole {
     virtual void OnFallEnd();
 
     static const u32 s_stoneNodes[5];
-    static Vector3 s_rollVelocity;
+    static const Vector3 s_rollVelocity;
 };
 CHECK_SIZEOF(StonePoleAir, 0x58);
 

@@ -4,8 +4,8 @@
 #include "Game/Math/Geometry.h"
 #include <cmath>
 
-Quat g_zeroQuat(0.0f, 0.0f, 0.0f, 0.0f);
-Quat g_identityQuat(0.0f, 0.0f, 0.0f, 1.0f);
+const Quat g_zeroQuat(0.0f, 0.0f, 0.0f, 0.0f);
+const Quat g_identityQuat(0.0f, 0.0f, 0.0f, 1.0f);
 
 static const int nextIndex[3] = {1, 2, 0};
 

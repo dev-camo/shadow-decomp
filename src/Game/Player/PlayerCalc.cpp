@@ -35,8 +35,8 @@ float s_standStillMaxSlope = 30.0f;
 float s_turnMinSpeed = 10.0f;
 
 /* A player who falls at the speed s_landingSpeed is landing from this distance on. */
-const float s_landingDistance = MetersToUnits(1.5f);
-const float s_landingSpeed = MetersToUnits(10.0f);
+float s_landingDistance = MetersToUnits(1.5f);
+float s_landingSpeed = MetersToUnits(10.0f);
 
 } // namespace
 

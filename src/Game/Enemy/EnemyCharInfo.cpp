@@ -8,8 +8,8 @@
 
 /* Two angles that this file's static initialiser computes; no function in the game reads them
  * (placeholder names). */
-static float lbl_805EF708 = DegreesToRadians(240.0f);
-static float lbl_805EF70C = DegreesToRadians(120.0f);
+static const float lbl_805EF708 = DegreesToRadians(240.0f);
+static const float lbl_805EF70C = DegreesToRadians(120.0f);
 
 EnemyCharInfo::EnemyCharInfo(Id id)
     : CharInfo(id), m_previousPosition(m_position), field_0x78(0.0f, 0.0f, -1.0f),

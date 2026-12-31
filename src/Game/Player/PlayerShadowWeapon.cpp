@@ -29,7 +29,7 @@
 
 /* The largest recoil offset of the held weapon, along the player's facing direction (name
  * inferred). */
-static Vector3 s_maxRecoil(0.0f, 0.0f, 3.0f);
+static const Vector3 s_maxRecoil(0.0f, 0.0f, 3.0f);
 
 namespace Player {
 namespace Shadow {

@@ -17,7 +17,7 @@ const char *DarkSpinEntrance::s_name = "DarkSpinEntrance";
 
 /* The rotation of the collision cylinder: a quarter turn about x, which stands it upright (name
  * inferred). */
-static Angle3 s_colliRotation(0.5f * g_pi, 0.0f, 0.0f);
+static const Angle3 s_colliRotation(0.5f * g_pi, 0.0f, 0.0f);
 
 DarkSpinEntrance::DarkSpinEntrance(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;

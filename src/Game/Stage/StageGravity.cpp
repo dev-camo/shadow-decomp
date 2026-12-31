@@ -22,12 +22,12 @@ CHECK_SIZEOF(StageGravityState, 0x4);
 
 StageGravityState *g_stageGravityState;
 
-Vector3 g_defaultGravityDirection(0.0f, 1.0f, 0.0f);
+const Vector3 g_defaultGravityDirection(0.0f, 1.0f, 0.0f);
 
 /* The directions that an index selects (name inferred): +y, -y, +x, -x, +z and -z. The first is
  * a copy of g_defaultGravityDirection, as in the original's start-up function (USA (GUPE8P)
  * 0x80293BA4). */
-static Vector3 s_directions[6] = {
+static const Vector3 s_directions[6] = {
     g_defaultGravityDirection,  Vector3(0.0f, -1.0f, 0.0f), Vector3(1.0f, 0.0f, 0.0f),
     Vector3(-1.0f, 0.0f, 0.0f), Vector3(0.0f, 0.0f, 1.0f),  Vector3(0.0f, 0.0f, -1.0f),
 };

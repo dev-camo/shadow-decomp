@@ -48,7 +48,7 @@ struct CannonParams {
 };
 CHECK_SIZEOF(CannonParams, 0xC);
 
-static CannonParams s_cannonParams[Weapon::Bullet::CannonKind::Count] = {
+static const CannonParams s_cannonParams[Weapon::Bullet::CannonKind::Count] = {
     {4.0f, MetersToUnits(20.0f), COMMON_EFFECT_GUN_GR_SMOKE},
     {8.0f, MetersToUnits(30.0f), COMMON_EFFECT_GUN_BAZOOKA_SMOKE},
     {16.0f, MetersToUnits(30.0f), COMMON_EFFECT_GUN_TANK_SMOKE},

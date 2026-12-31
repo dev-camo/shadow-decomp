@@ -48,10 +48,10 @@ class CameraTask : public Task {
 CHECK_SIZEOF(CameraTask, 0x30);
 
 /* The offsets and limits of the Lamborghini camera's two targets (names inferred). */
-static Vector3 s_firstOffset = Vector3(0.0f, MetersToUnits(0.5f), 0.0f);
-static Vector2 s_firstLimits = Vector2(MetersToUnits(1.0f), MetersToUnits(2.0f));
-static Vector3 s_secondOffset = Vector3(0.0f, MetersToUnits(4.0f), 0.0f);
-static Vector2 s_secondLimits = Vector2(MetersToUnits(6.0f), MetersToUnits(1.0f));
+static const Vector3 s_firstOffset = Vector3(0.0f, MetersToUnits(0.5f), 0.0f);
+static const Vector2 s_firstLimits = Vector2(MetersToUnits(1.0f), MetersToUnits(2.0f));
+static const Vector3 s_secondOffset = Vector3(0.0f, MetersToUnits(4.0f), 0.0f);
+static const Vector2 s_secondLimits = Vector2(MetersToUnits(6.0f), MetersToUnits(1.0f));
 
 CameraTask::CameraTask(EggLastMechCamera *camera)
     : Task(TaskManager::Instance()->GetTaskRoot(TaskRoot::PostManager)), m_owner(0),
@@ -153,7 +153,7 @@ void EggLastMechCamera::Update(float dt) {
         }
     } else if (m_stopped) {
         m_stopped = false;
-        static CameraAdjustParam s_restartParams(1.0f);
+        static const CameraAdjustParam s_restartParams(1.0f);
         m_camera->Start(&s_restartParams);
     }
     m_camera->Update(dt);

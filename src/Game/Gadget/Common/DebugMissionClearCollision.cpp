@@ -34,31 +34,33 @@ static const float s_markHalfSize = MetersToUnits(0.5f);
 static const float s_lineWidth = MetersToUnits(0.1f);
 
 /* The four lines of an M in the gadget's x-y plane. */
-static Line s_markLine0(Vector3(-s_markHalfSize, -s_markHalfSize, 0.0f),
-                        Vector3(-s_markHalfSize, s_markHalfSize, 0.0f));
-static Line s_markLine1(Vector3(-s_markHalfSize, s_markHalfSize, 0.0f), Vector3(0.0f, 0.0f, 0.0f));
-static Line s_markLine2(Vector3(0.0f, 0.0f, 0.0f), Vector3(s_markHalfSize, s_markHalfSize, 0.0f));
-static Line s_markLine3(Vector3(s_markHalfSize, s_markHalfSize, 0.0f),
-                        Vector3(s_markHalfSize, -s_markHalfSize, 0.0f));
+static const Line s_markLine0(Vector3(-s_markHalfSize, -s_markHalfSize, 0.0f),
+                              Vector3(-s_markHalfSize, s_markHalfSize, 0.0f));
+static const Line s_markLine1(Vector3(-s_markHalfSize, s_markHalfSize, 0.0f),
+                              Vector3(0.0f, 0.0f, 0.0f));
+static const Line s_markLine2(Vector3(0.0f, 0.0f, 0.0f),
+                              Vector3(s_markHalfSize, s_markHalfSize, 0.0f));
+static const Line s_markLine3(Vector3(s_markHalfSize, s_markHalfSize, 0.0f),
+                              Vector3(s_markHalfSize, -s_markHalfSize, 0.0f));
 
 /* The debug colours of the four types, for the lines and for the sphere. */
-static ColorARGB s_lineColorDK(0xC0, 0xE0, 0x10, 0x00);
-static ColorARGB s_sphereColorDK(0x80, 0xE0, 0x10, 0x00);
-static ColorARGB s_lineColorNM(0xC0, 0xFF, 0xFF, 0x10);
-static ColorARGB s_sphereColorNM(0x80, 0xFF, 0xFF, 0x10);
-static ColorARGB s_lineColorHR(0xC0, 0x35, 0xAD, 0xFF);
-static ColorARGB s_sphereColorHR(0x80, 0x35, 0xAD, 0xFF);
-static ColorARGB s_lineColorBOSS(0xC0, 0xFF, 0xFF, 0xFF);
-static ColorARGB s_sphereColorBOSS(0x80, 0xFF, 0xFF, 0xFF);
+static const ColorARGB s_lineColorDK(0xC0, 0xE0, 0x10, 0x00);
+static const ColorARGB s_sphereColorDK(0x80, 0xE0, 0x10, 0x00);
+static const ColorARGB s_lineColorNM(0xC0, 0xFF, 0xFF, 0x10);
+static const ColorARGB s_sphereColorNM(0x80, 0xFF, 0xFF, 0x10);
+static const ColorARGB s_lineColorHR(0xC0, 0x35, 0xAD, 0xFF);
+static const ColorARGB s_sphereColorHR(0x80, 0x35, 0xAD, 0xFF);
+static const ColorARGB s_lineColorBOSS(0xC0, 0xFF, 0xFF, 0xFF);
+static const ColorARGB s_sphereColorBOSS(0x80, 0xFF, 0xFF, 0xFF);
 
-static Line *s_markLines[] = {&s_markLine0, &s_markLine1, &s_markLine2, &s_markLine3};
-static ColorARGB *s_sphereColors[] = {&s_sphereColorDK, &s_sphereColorNM, &s_sphereColorHR,
-                                      &s_sphereColorBOSS};
-static ColorARGB *s_lineColors[] = {&s_lineColorDK, &s_lineColorNM, &s_lineColorHR,
-                                    &s_lineColorBOSS};
+static const Line *s_markLines[] = {&s_markLine0, &s_markLine1, &s_markLine2, &s_markLine3};
+static const ColorARGB *s_sphereColors[] = {&s_sphereColorDK, &s_sphereColorNM, &s_sphereColorHR,
+                                            &s_sphereColorBOSS};
+static const ColorARGB *s_lineColors[] = {&s_lineColorDK, &s_lineColorNM, &s_lineColorHR,
+                                          &s_lineColorBOSS};
 
 /* Radians per unit of dt. */
-static float s_turnSpeed = DegreesToRadians(90.0f);
+static const float s_turnSpeed = DegreesToRadians(90.0f);
 
 DebugMissionClearCollision::DebugMissionClearCollision(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner) {

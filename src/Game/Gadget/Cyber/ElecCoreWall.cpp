@@ -48,7 +48,7 @@ CHECK_SIZEOF(ElecCoreWallHitContext, 0x4);
 const char *ElecCoreWall::s_name = "ElecCoreWall";
 
 /* The angle between neighbouring copies of a clump: a 32nd of a turn. */
-static float s_angleStep = 2.0f * g_pi / 32.0f;
+static const float s_angleStep = 2.0f * g_pi / 32.0f;
 
 /* The touch of a player: starts STATE_FORWARD (name inferred). */
 static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {

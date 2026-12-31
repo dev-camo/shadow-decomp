@@ -47,9 +47,9 @@ static const float s_launchSpeeds[16] = {150.0f,  300.0f,  450.0f,  600.0f,  750
                                          1950.0f, 2100.0f, 2250.0f, 2400.0f};
 
 /* The three colours that UpdateColor cycles through (names inferred). */
-static ColorARGB s_cycleColor0(0xFF, 0x33, 0x00, 0x00);
-static ColorARGB s_cycleColor1(0xFF, 0x7F, 0x00, 0x00);
-static ColorARGB s_cycleColor2(0xFF, 0x99, 0x33, 0x00);
+static const ColorARGB s_cycleColor0(0xFF, 0x33, 0x00, 0x00);
+static const ColorARGB s_cycleColor1(0xFF, 0x7F, 0x00, 0x00);
+static const ColorARGB s_cycleColor2(0xFF, 0x99, 0x33, 0x00);
 
 /* Launches a player that touches the panel (name inferred): unless the panel's character info has
  * expired, sends the player the commands that take its control for a time, place it, turn it and

@@ -19,7 +19,7 @@
 #include "Game/Stage/StageInfoTable.h"
 #include "Game/Common/SaveData.h"
 
-Plane g_zeroPlane(g_zeroVector, g_zeroVector);
+const Plane g_zeroPlane(g_zeroVector, g_zeroVector);
 
 SonicteamUSA::System::PathGroup::PathGroup(boost::shared_ptr<PathData> path)
     : length(path->pointList->length), boxHigh(path->boxHigh), boxLow(path->boxLow),

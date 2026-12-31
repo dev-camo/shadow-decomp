@@ -763,7 +763,7 @@ GadgetTypeInfo g_walkerGadgetTypeInfo = {
     0,
 };
 
-Vehicle::Description g_walkerDescription = {Vehicle::Walker::s_name, Vehicle::Walker::Create};
+const Vehicle::Description g_walkerDescription = {Vehicle::Walker::s_name, Vehicle::Walker::Create};
 
 const char *Vehicle::WalkerCannon::s_name = "WalkerCannon";
 
@@ -781,5 +781,5 @@ GadgetTypeInfo g_walkerCannonGadgetTypeInfo = {
     0,
 };
 
-Vehicle::Description g_walkerCannonDescription = {Vehicle::WalkerCannon::s_name,
-                                                  Vehicle::WalkerCannon::Create};
+const Vehicle::Description g_walkerCannonDescription = {Vehicle::WalkerCannon::s_name,
+                                                        Vehicle::WalkerCannon::Create};

@@ -19,9 +19,9 @@
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 /* The three colours of the fade (names inferred). */
-static ColorARGB s_fadeColorStart(0xFF, 0x4C, 0x47, 0x00);
-static ColorARGB s_fadeColorMiddle(0xFF, 0xFF, 0xFF, 0xFF);
-static ColorARGB s_fadeColorEnd(0xFF, 0x00, 0x00, 0x00);
+static const ColorARGB s_fadeColorStart(0xFF, 0x4C, 0x47, 0x00);
+static const ColorARGB s_fadeColorMiddle(0xFF, 0xFF, 0xFF, 0xFF);
+static const ColorARGB s_fadeColorEnd(0xFF, 0x00, 0x00, 0x00);
 
 const char *ElecBarrier::s_name = "ElecBarrier";
 

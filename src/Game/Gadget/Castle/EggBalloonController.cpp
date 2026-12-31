@@ -36,7 +36,7 @@ static const char *s_name = "EggBalloon::Controller";
 
 /* The angle (radians) by which the controller turns the object's character info about y on each
  * path update. */
-static float s_turnStep = DegreesToRadians(180.0f);
+static const float s_turnStep = DegreesToRadians(180.0f);
 
 /* The routes that the EGG_BALLOON object follows in turn: two path numbers each, switchedPath used
  * while switched is 1. A SwitchCommand toggles switched of the route it names. */

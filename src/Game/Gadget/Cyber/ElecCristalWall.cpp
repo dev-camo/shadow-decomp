@@ -32,10 +32,10 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
  * the appearance the colour is set along a fade from the first to the second, and while the flash
  * timer is not running its last three bytes are then overwritten with the health colour, which goes
  * from the second (6 health) through the third (3 health) towards the fourth. */
-static ColorARGB s_appearColorStart(0xFF, 0x00, 0x00, 0x00);
-static ColorARGB s_appearColorEnd(0xFF, 0x00, 0x33, 0x00);
-static ColorARGB s_damageColorMiddle(0xFF, 0x26, 0x26, 0x00);
-static ColorARGB s_damageColorEnd(0xFF, 0x33, 0x00, 0x00);
+static const ColorARGB s_appearColorStart(0xFF, 0x00, 0x00, 0x00);
+static const ColorARGB s_appearColorEnd(0xFF, 0x00, 0x33, 0x00);
+static const ColorARGB s_damageColorMiddle(0xFF, 0x26, 0x26, 0x00);
+static const ColorARGB s_damageColorEnd(0xFF, 0x33, 0x00, 0x00);
 
 const char *ElecCristalWall::s_name = "ElecCristalWall";
 

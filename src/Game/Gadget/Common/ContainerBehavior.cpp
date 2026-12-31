@@ -23,7 +23,7 @@ using SonicteamUSA::System::Collision::CollisionResult;
 
 /* The half extents of the collision box that the constructor creates (name inferred from that
  * call). */
-static Vector3 s_colliSize(10.0f, 10.0f, 10.0f);
+static const Vector3 s_colliSize(10.0f, 10.0f, 10.0f);
 
 ContainerBehavior::ContainerBehavior(const Vector3 *position,
                                      boost::shared_ptr<GadgetModelInfo> model) {

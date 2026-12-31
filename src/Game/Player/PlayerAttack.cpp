@@ -49,7 +49,7 @@ struct AttackParam {
 CHECK_SIZEOF(AttackParam, 0x14);
 
 /* The attacks in the order of Player::Attack::Kind (name inferred). */
-static AttackParam s_attackParams[Player::Attack::KIND_MAX] = {
+static const AttackParam s_attackParams[Player::Attack::KIND_MAX] = {
     {PlayerMotion::NODE_LEFT_HAND, MetersToUnits(0.5f), ATTACK_KIND_BODY, 1.0f,
      PlayerOptions::OPTION_INTERNAL},
     {PlayerMotion::NODE_RIGHT_HAND, MetersToUnits(0.5f), ATTACK_KIND_BODY, 1.0f,

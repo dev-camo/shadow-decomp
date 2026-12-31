@@ -39,14 +39,14 @@ VehicleTask *CreateVehicle(Kind::Id kind);
 
 /* Descriptions in table order (names inferred). The four car kinds keep their descriptions with
  * their gadget descriptors in TVehicleCar.cpp. */
-extern Vehicle::Description g_walkerDescription;
-extern Vehicle::Description g_walkerCannonDescription;
-extern Vehicle::Description g_airSaucerDescription;
-extern Vehicle::Description g_airWingDescription;
-extern Vehicle::Description g_airBoltDescription;
-extern Vehicle::Description g_batteryArmyDescription;
-extern Vehicle::Description g_batteryBlackKillerDescription;
-extern Vehicle::Description g_gunLiftExpressDescription;
-extern Vehicle::Description g_gunLiftLocalDescription;
+extern const Vehicle::Description g_walkerDescription;
+extern const Vehicle::Description g_walkerCannonDescription;
+extern const Vehicle::Description g_airSaucerDescription;
+extern const Vehicle::Description g_airWingDescription;
+extern const Vehicle::Description g_airBoltDescription;
+extern const Vehicle::Description g_batteryArmyDescription;
+extern const Vehicle::Description g_batteryBlackKillerDescription;
+extern const Vehicle::Description g_gunLiftExpressDescription;
+extern const Vehicle::Description g_gunLiftLocalDescription;
 
 #endif

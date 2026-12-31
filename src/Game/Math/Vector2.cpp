@@ -3,7 +3,7 @@
 #include "Game/Math/Vector2.h"
 #include <cmath>
 
-Vector2 g_zeroVector2(0.0f, 0.0f);
+const Vector2 g_zeroVector2(0.0f, 0.0f);
 
 void Vector2::Add(const Vector2 &other) {
     x += other.x;

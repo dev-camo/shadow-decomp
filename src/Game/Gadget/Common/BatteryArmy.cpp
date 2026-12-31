@@ -493,5 +493,5 @@ GadgetTypeInfo g_batteryArmyGadgetTypeInfo = {
 };
 
 /* The description of Vehicle::Kind::BatteryArmy. */
-Vehicle::Description g_batteryArmyDescription = {Vehicle::BatteryArmy::s_name,
-                                                 Vehicle::BatteryArmy::Create};
+const Vehicle::Description g_batteryArmyDescription = {Vehicle::BatteryArmy::s_name,
+                                                       Vehicle::BatteryArmy::Create};

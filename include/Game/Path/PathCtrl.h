@@ -488,6 +488,6 @@ CHECK_SIZEOF(PathManager, 0x10);
 
 /* A plane with a zero point and a zero normal (PathData.cpp; name inferred), for callers of
  * LoadTransformedPath whose path is not mirrored. */
-extern Plane g_zeroPlane;
+extern const Plane g_zeroPlane;
 
 #endif

@@ -501,5 +501,5 @@ GadgetTypeInfo g_batteryBlackKillerGadgetTypeInfo = {
 };
 
 /* The description of Vehicle::Kind::BatteryBlackKiller. */
-Vehicle::Description g_batteryBlackKillerDescription = {Vehicle::BatteryBlackKiller::s_name,
-                                                        Vehicle::BatteryBlackKiller::Create};
+const Vehicle::Description g_batteryBlackKillerDescription = {Vehicle::BatteryBlackKiller::s_name,
+                                                              Vehicle::BatteryBlackKiller::Create};

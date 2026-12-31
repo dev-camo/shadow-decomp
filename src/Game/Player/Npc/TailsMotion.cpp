@@ -77,11 +77,11 @@ struct MotionState {
 };
 CHECK_SIZEOF(MotionState, 0x18);
 
-static StateFunctions s_defaultFunctions = {&MotionImpl::PreUpdateDefault,
-                                            &MotionImpl::PostUpdateDefault};
-static StateFunctions s_speedBlendFunctions = {&MotionImpl::PreUpdateSpeedBlend, 0};
-static StateFunctions s_spinFunctions = {0, &MotionImpl::PostUpdateSpin};
-static StateFunctions s_damageFunctions = {0, &MotionImpl::PostUpdateDamage};
+static const StateFunctions s_defaultFunctions = {&MotionImpl::PreUpdateDefault,
+                                                  &MotionImpl::PostUpdateDefault};
+static const StateFunctions s_speedBlendFunctions = {&MotionImpl::PreUpdateSpeedBlend, 0};
+static const StateFunctions s_spinFunctions = {0, &MotionImpl::PostUpdateSpin};
+static const StateFunctions s_damageFunctions = {0, &MotionImpl::PostUpdateDamage};
 
 /* The models of the left and the right hand of each pair, as numbers of files in the character's
  * archive. */

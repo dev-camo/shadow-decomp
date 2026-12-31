@@ -37,10 +37,10 @@ static const int s_leftRightScreens[2] = {ScreenType::Left, ScreenType::Right};
 static const int s_upperLowerScreens[2] = {ScreenType::Upper, ScreenType::Lower};
 static const int *s_userScreens[4] = {s_singleScreens, s_leftRightScreens, s_upperLowerScreens, 0};
 
-static Size<int> s_screenSize = g_screenSize;
-static Size<int> s_draw2DSize = g_screenSize;
+static const Size<int> s_screenSize = g_screenSize;
+static const Size<int> s_draw2DSize = g_screenSize;
 /* 1.0714285 is 480/448. */
-static Vector2 s_viewAngleScale(1.0f, 1.0714285f);
+static const Vector2 s_viewAngleScale(1.0f, 1.0714285f);
 
 /* By ScreenType. */
 static ScreenInfo s_screens[5] = {

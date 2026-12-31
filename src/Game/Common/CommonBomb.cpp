@@ -43,7 +43,7 @@ CHECK_SIZEOF(BombTypeData, 0xC);
 /* The blast types, by CommonBombType. The task's m_type indexes the table without a range check
  * (USA (GUPE8P) loads it at 0x801DDC5C in the constructor, 0x801DDB04 in Update and 0x801DD3A8 in
  * UpdateColliSize). */
-BombTypeData s_types[COMMON_BOMB_TYPE_COUNT] = {
+const BombTypeData s_types[COMMON_BOMB_TYPE_COUNT] = {
     {MetersToUnits(2.5f), 0.5f, COMMON_EFFECT_BOMB_SMALL},
     {MetersToUnits(5.0f), 0.5f, COMMON_EFFECT_BOMB},
     {MetersToUnits(10.0f), 0.5f, COMMON_EFFECT_BOMB_BIG},

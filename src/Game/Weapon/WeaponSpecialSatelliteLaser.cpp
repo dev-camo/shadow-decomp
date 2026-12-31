@@ -20,7 +20,7 @@
 
 namespace WeaponSpecialSatelliteLaser {
 
-ColorARGB s_lockonColor(0xAF, 0x00, 0xFF, 0x32);
+static const ColorARGB s_lockonColor(0xAF, 0x00, 0xFF, 0x32);
 
 class SatelliteLaser : public Weapon::WeaponLockonBase {
   public:

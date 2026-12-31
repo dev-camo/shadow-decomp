@@ -26,15 +26,15 @@ CHECK_SIZEOF(ColorARGB, 0x4);
 
 /* Ten opaque colours (names inferred from their values). The game uses four of them: black, green,
  * magenta and red. */
-extern ColorARGB g_colorBlack;
-extern ColorARGB g_colorBlue;
-extern ColorARGB g_colorCyan;
-extern ColorARGB g_colorGray;
-extern ColorARGB g_colorGreen;
-extern ColorARGB g_colorLightGray;
-extern ColorARGB g_colorMagenta;
-extern ColorARGB g_colorRed;
-extern ColorARGB g_colorWhite;
-extern ColorARGB g_colorYellow;
+extern const ColorARGB g_colorBlack;
+extern const ColorARGB g_colorBlue;
+extern const ColorARGB g_colorCyan;
+extern const ColorARGB g_colorGray;
+extern const ColorARGB g_colorGreen;
+extern const ColorARGB g_colorLightGray;
+extern const ColorARGB g_colorMagenta;
+extern const ColorARGB g_colorRed;
+extern const ColorARGB g_colorWhite;
+extern const ColorARGB g_colorYellow;
 
 #endif

@@ -324,7 +324,7 @@ inline CharaColliBaseCharInfo *CastToCharaColliBaseCharInfo(CharaColliBase *coll
 
 /* Always empty: the attack of a collision that has none, which the functions of CharaColliManager
  * take and return (name inferred). It stands next to g_noOwner (CharInfo.h). */
-extern boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> g_noAttack;
+extern const boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> g_noAttack;
 
 /* The bit of a collision object's flags word (CharaColliBase::GetRangeFlags, SetRangeFlags) that
  * the Door gadgets and the FootingMovable gadget set while they are transparent; Door clears it

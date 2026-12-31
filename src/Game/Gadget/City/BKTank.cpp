@@ -53,7 +53,7 @@ static const char *s_fileName = "BKTANK.BIN";
 
 /* 0.05 degrees in radians, set by the file's static initialiser; nothing in this file reads it
  * (name inferred). */
-static float s_angle = DegreesToRadians(0.05f);
+static const float s_angle = DegreesToRadians(0.05f);
 
 namespace BKTank {
 

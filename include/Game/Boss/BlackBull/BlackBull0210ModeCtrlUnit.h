@@ -31,7 +31,7 @@
  * 45-degree steps starting from +z toward +x, -z and -x; defined in BlackBull0210ModeCtrlUnit.cpp
  * (name inferred). WAIT, CHASE and ESCAPE store the index in the variables' m_waypointIndex and
  * copy the point to m_goalPosition, with the height of m_homePosition. */
-extern Vector3 g_blackBull0210Waypoints[8];
+extern const Vector3 g_blackBull0210Waypoints[8];
 
 /* Above half health, rounds the boss's position angle around the origin (m_orbitAngle + g_pi,
  * starting from +z toward +x, since m_orbitAngle is the angle from the boss toward the origin) to

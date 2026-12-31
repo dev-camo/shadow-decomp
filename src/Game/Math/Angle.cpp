@@ -4,8 +4,8 @@
 #include "Game/Math/Geometry.h"
 #include <cmath>
 
-Angle2 g_zeroRotation2;
-Angle3 g_zeroRotation;
+const Angle2 g_zeroRotation2;
+const Angle3 g_zeroRotation;
 
 static float GetFractionalPart(float value) {
     float integral;

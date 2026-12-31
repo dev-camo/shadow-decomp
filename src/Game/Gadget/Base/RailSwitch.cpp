@@ -28,7 +28,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 static const char *s_modelFile = "RAILSWITCH.BIN";
 
 /* The colours of the material "mat": off (index 0) and on (index 1). */
-static ColorARGB s_colors[2] = {
+static const ColorARGB s_colors[2] = {
     ColorARGB(0xFF, 0x00, 0x88, 0x62),
     ColorARGB(0xFF, 0x88, 0x01, 0x00),
 };

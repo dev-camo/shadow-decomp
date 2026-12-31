@@ -56,7 +56,7 @@ CHECK_SIZEOF(MotionState, 0x10);
 static const float s_longFallHeight = MetersToUnits(4.0f);
 
 /* Where the right hand is while the player holds an object, from the shoulder on. */
-static Vector3 s_holdOffset(1.4375f, 3.0f, 0.28125f);
+static const Vector3 s_holdOffset(1.4375f, 3.0f, 0.28125f);
 
 /* Where the nodes of PlayerMotion::Node are: the nodes of the skeleton, or -1 for m_effectMatrix,
  * or -2 for m_playerMatrix. A node that the body does not have belongs to the hands, such as 53 and
@@ -71,33 +71,34 @@ static const int s_nodeIds[3][PlayerMotion::NODE_MAX] = {
     {-1, -2, 30, 24, 24, 28, 28, 44, 43, 48, 47, 40, 9001, -1},
 };
 
-static StateFunctions s_defaultFunctions = {&ShadowMotion::PreUpdateDefault,
-                                            &ShadowMotion::PostUpdateDefault};
-static StateFunctions s_idleFunctions = {&ShadowMotion::PreUpdateIdle, 0};
-static StateFunctions s_speedBlendFunctions = {&ShadowMotion::PreUpdateSpeedBlend, 0};
-static StateFunctions s_parallelMoveFunctions = {&ShadowMotion::PreUpdateParallelMove, 0};
-static StateFunctions s_jumpFunctions = {&ShadowMotion::PreUpdateJump, 0};
-static StateFunctions s_fallFunctions = {&ShadowMotion::PreUpdateFall, 0};
-static StateFunctions s_landingFunctions = {&ShadowMotion::PreUpdateLanding, 0};
-static StateFunctions s_directionalJumpFunctions = {&ShadowMotion::PreUpdateDirectionalJump, 0};
-static StateFunctions s_spinFunctions = {&ShadowMotion::PreUpdateSpin,
-                                         &ShadowMotion::PostUpdateSpin};
-static StateFunctions s_hangFunctions = {&ShadowMotion::PreUpdateHang, 0};
-static StateFunctions s_verticalHangFunctions = {&ShadowMotion::PreUpdateVerticalHang, 0};
-static StateFunctions s_grindFunctions = {&ShadowMotion::PreUpdateGrind, 0};
-static StateFunctions s_railSwitchFunctions = {&ShadowMotion::PreUpdateRailSwitch, 0};
-static StateFunctions s_throwFunctions = {&ShadowMotion::PreUpdateThrow, 0};
-static StateFunctions s_turnOverFunctions = {&ShadowMotion::PreUpdateTurnOver, 0};
-static StateFunctions s_homingJumpFunctions = {&ShadowMotion::PreUpdateHomingJump, 0};
-static StateFunctions s_grindAttackFunctions = {&ShadowMotion::PreUpdateGrindAttack, 0};
-static StateFunctions s_airShotFunctions = {&ShadowMotion::PreUpdateAirShot, 0};
-static StateFunctions s_damageFunctions = {&ShadowMotion::PreUpdateDamage,
-                                           &ShadowMotion::PostUpdateDamage};
-static StateFunctions s_deadFunctions = {&ShadowMotion::PreUpdateDead, 0};
-static StateFunctions s_superFunctions = {&ShadowMotion::PreUpdateSuper, 0};
-static StateFunctions s_superJumpDashFunctions = {&ShadowMotion::PreUpdateSuperJumpDash, 0};
-static StateFunctions s_superDamageFunctions = {&ShadowMotion::PreUpdateSuperDamage, 0};
-static StateFunctions s_noFunctions = {0, 0};
+static const StateFunctions s_defaultFunctions = {&ShadowMotion::PreUpdateDefault,
+                                                  &ShadowMotion::PostUpdateDefault};
+static const StateFunctions s_idleFunctions = {&ShadowMotion::PreUpdateIdle, 0};
+static const StateFunctions s_speedBlendFunctions = {&ShadowMotion::PreUpdateSpeedBlend, 0};
+static const StateFunctions s_parallelMoveFunctions = {&ShadowMotion::PreUpdateParallelMove, 0};
+static const StateFunctions s_jumpFunctions = {&ShadowMotion::PreUpdateJump, 0};
+static const StateFunctions s_fallFunctions = {&ShadowMotion::PreUpdateFall, 0};
+static const StateFunctions s_landingFunctions = {&ShadowMotion::PreUpdateLanding, 0};
+static const StateFunctions s_directionalJumpFunctions = {&ShadowMotion::PreUpdateDirectionalJump,
+                                                          0};
+static const StateFunctions s_spinFunctions = {&ShadowMotion::PreUpdateSpin,
+                                               &ShadowMotion::PostUpdateSpin};
+static const StateFunctions s_hangFunctions = {&ShadowMotion::PreUpdateHang, 0};
+static const StateFunctions s_verticalHangFunctions = {&ShadowMotion::PreUpdateVerticalHang, 0};
+static const StateFunctions s_grindFunctions = {&ShadowMotion::PreUpdateGrind, 0};
+static const StateFunctions s_railSwitchFunctions = {&ShadowMotion::PreUpdateRailSwitch, 0};
+static const StateFunctions s_throwFunctions = {&ShadowMotion::PreUpdateThrow, 0};
+static const StateFunctions s_turnOverFunctions = {&ShadowMotion::PreUpdateTurnOver, 0};
+static const StateFunctions s_homingJumpFunctions = {&ShadowMotion::PreUpdateHomingJump, 0};
+static const StateFunctions s_grindAttackFunctions = {&ShadowMotion::PreUpdateGrindAttack, 0};
+static const StateFunctions s_airShotFunctions = {&ShadowMotion::PreUpdateAirShot, 0};
+static const StateFunctions s_damageFunctions = {&ShadowMotion::PreUpdateDamage,
+                                                 &ShadowMotion::PostUpdateDamage};
+static const StateFunctions s_deadFunctions = {&ShadowMotion::PreUpdateDead, 0};
+static const StateFunctions s_superFunctions = {&ShadowMotion::PreUpdateSuper, 0};
+static const StateFunctions s_superJumpDashFunctions = {&ShadowMotion::PreUpdateSuperJumpDash, 0};
+static const StateFunctions s_superDamageFunctions = {&ShadowMotion::PreUpdateSuperDamage, 0};
+static const StateFunctions s_noFunctions = {0, 0};
 
 /* The rows are those of PlayerMotion::State. */
 static const MotionState s_motionStates[PlayerMotion::STATE_MAX] = {

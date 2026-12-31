@@ -14,11 +14,11 @@ namespace Camera {
  * (0, 20, 20), a look point at the origin, no roll, view angles of 63.25015 and 53.130096 degrees
  * (in radians) and y as the up direction. The parameters of the camera modes have the same
  * defaults. Defined in CameraView.cpp. */
-extern Vector3 g_defaultEye;
-extern Vector3 g_defaultLook;
+extern const Vector3 g_defaultEye;
+extern const Vector3 g_defaultLook;
 extern const float g_defaultRoll;
-extern ViewAngles g_defaultViewAngles;
-extern Vector3 g_defaultUp;
+extern const ViewAngles g_defaultViewAngles;
+extern const Vector3 g_defaultUp;
 
 /* The view of a camera: the point it is at (the eye) and the point it looks at (the look point),
  * its roll, its view angles and its up direction (name inferred). Every camera mode starts with

@@ -51,8 +51,8 @@ static const float s_sweepRadius = MetersToUnits(2.5f);
 
 /* The model colour at the start and at the end of the last second of the lifetime (names
  * inferred), the same values as Meteor's. */
-static ColorARGB s_startColor(0xFF, 0x4B, 0x1B, 0x1B);
-static ColorARGB s_endColor(0xFF, 0xFF, 0x73, 0x00);
+static const ColorARGB s_startColor(0xFF, 0x4B, 0x1B, 0x1B);
+static const ColorARGB s_endColor(0xFF, 0xFF, 0x73, 0x00);
 
 /* The flags of the objects that do not break the meteor up: the sweep's filter rejects what has any
  * of them, and the collision callback skips the objects whose flags word at 0x1C has any of them

@@ -48,11 +48,11 @@ RailRoute g_escapePlaneRoutes[ROUTE_COUNT] = {
 };
 
 /* Added to the yaw that the path gives: the plane faces backwards along it. */
-static float s_yawOffset = DegreesToRadians(180.0f);
+static const float s_yawOffset = DegreesToRadians(180.0f);
 /* Added to the character's position after each placement (meaning unknown). */
-static Vector3 s_offset(0.186f, -59.141f, 6.969f);
+static const Vector3 s_offset(0.186f, -59.141f, 6.969f);
 /* The smallest yaw change that starts a turn (see EscapePlaneController::PathControl::Update). */
-static float s_turnThreshold = DegreesToRadians(5.0f);
+static const float s_turnThreshold = DegreesToRadians(5.0f);
 
 namespace EscapePlaneController {
 
