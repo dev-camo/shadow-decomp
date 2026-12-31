@@ -395,7 +395,7 @@ TPjsSceneTour *TPjsSceneTourList::GetTour(const char *name) {
 
 void TPjsSceneTourList::Stop() {
     for (std::vector<Entry>::iterator entry = m_entries.begin(); entry != m_entries.end();
-         ++entry) {
+         entry++) {
         entry->tour->Stop();
     }
 }
@@ -403,7 +403,7 @@ void TPjsSceneTourList::Stop() {
 bool TPjsSceneTourList::Update() {
     int running = 0;
     for (std::vector<Entry>::iterator entry = m_entries.begin(); entry != m_entries.end();
-         ++entry) {
+         entry++) {
         running += entry->tour->Update(true);
     }
     return running != 0;
@@ -411,7 +411,7 @@ bool TPjsSceneTourList::Update() {
 
 bool TPjsSceneTourList::Draw(RCPtr<CTexList> textures) {
     for (std::vector<Entry>::iterator entry = m_entries.begin(); entry != m_entries.end();
-         ++entry) {
+         entry++) {
         if (entry->isVisible) {
             entry->tour->GetScene()->Draw(textures);
         }
@@ -430,7 +430,7 @@ bool TPjsSceneTourList::SetVisible(const char *name, bool isVisible) {
 
 std::vector<TPjsSceneTourList::Entry>::iterator TPjsSceneTourList::Find(const char *name) {
     std::vector<Entry>::iterator entry;
-    for (entry = m_entries.begin(); entry != m_entries.end(); ++entry) {
+    for (entry = m_entries.begin(); entry != m_entries.end(); entry++) {
         if (entry->name == name) {
             return entry;
         }

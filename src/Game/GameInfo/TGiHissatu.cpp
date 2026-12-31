@@ -103,9 +103,11 @@ void TGiHissatu::LoadProjects() {
 }
 
 void TGiHissatu::OnDraw(RednerDrawArgs &args) {
-    if (g_gameState.displayFlags.isShown[0]) {
-        for (int i = 0; i < 2; i++) {
-            m_displays[i].csd.Draw();
-        }
+    if (!g_gameState.displayFlags.isShown[0]) {
+        return;
+    }
+
+    for (int i = 0; i < 2; i++) {
+        m_displays[i].csd.Draw();
     }
 }

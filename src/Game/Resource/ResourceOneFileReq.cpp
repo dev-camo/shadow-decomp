@@ -138,9 +138,11 @@ void RequestResourceByIndex(int index, ResourceRequestKind kind) {
     req.kind = kind;
     ResourceRequestList::iterator it =
         std::find(g_resourceRequests.begin(), g_resourceRequests.end(), req);
-    if (it == g_resourceRequests.end()) {
-        g_resourceRequests.push_back(req);
+    if (it != g_resourceRequests.end()) {
+        return;
     }
+
+    g_resourceRequests.push_back(req);
 }
 
 void RequestResource(const char *fileName, ResourceRequestKind kind) {
@@ -151,9 +153,11 @@ void RequestResource(const char *fileName, ResourceRequestKind kind) {
     req.kind = kind;
     ResourceRequestList::iterator it =
         std::find(g_resourceRequests.begin(), g_resourceRequests.end(), req);
-    if (it == g_resourceRequests.end()) {
-        g_resourceRequests.push_back(req);
+    if (it != g_resourceRequests.end()) {
+        return;
     }
+
+    g_resourceRequests.push_back(req);
 }
 
 ResourceOneFileReq::ResourceOneFileReq(const char *name, ResourceRequestList *requests) {

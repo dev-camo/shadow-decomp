@@ -128,7 +128,7 @@ boost::weak_ptr<Target> TargetSearchList::FindNearest(const Vector3 &position) {
         nearestDistance = (target->GetClosestPoint(&position) - position).LengthSquared();
     }
 
-    for (++it; it != m_end; ++it) {
+    for (++it; it != m_end; it++) {
         target = (*it)->lock();
         if (target) {
             float distance = (target->GetClosestPoint(&position) - position).LengthSquared();

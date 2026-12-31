@@ -42,7 +42,7 @@ const char *AccelerateInputCommand::GetName() const {
 
 void SetPositionCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
-        info.get()->m_position = m_position;
+        info->m_position = m_position;
         m_flags |= FLAG_RECEIVED;
     }
 }
@@ -59,7 +59,7 @@ const char *SetPositionCommand::GetName() const {
 
 void SetAngleCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
-        if (m_order == info.get()->m_rotateOrder) {
+        if (m_order == info->m_rotateOrder) {
             info->m_rotation = m_angles;
         } else {
             /* Converts the angles from this command's rotate order to the character info's. */
@@ -83,7 +83,7 @@ const char *SetAngleCommand::GetName() const {
 
 void ClrVelocityCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
-        info.get()->m_velocity.Clear();
+        info->m_velocity.Clear();
         m_flags |= FLAG_RECEIVED;
     }
 }
@@ -257,7 +257,7 @@ const char *VacuumCommand::GetName() const {
 
 boost::weak_ptr<CharInfo> VacuumCommand::GetOwner() const {
     if (!m_weapon.expired()) {
-        return m_weapon.lock().get()->GetOwner();
+        return m_weapon.lock()->GetOwner();
     }
     if (!m_charInfo.expired()) {
         return m_charInfo;
@@ -285,14 +285,14 @@ AnnounceAttackCommand::AnnounceAttackCommand(const boost::weak_ptr<CharInfo> &se
 AnnounceAttackCommand::~AnnounceAttackCommand() {}
 
 std::string AnnounceAttackCommand::GetDescription() const {
+    char text[64];
     char name[16];
     name[0] = 0;
     boost::shared_ptr<CharInfo> sender = m_sender.lock();
     if (sender) {
-        strncpy(name, sender.get()->m_name, sizeof(name));
+        strncpy(name, sender->m_name, sizeof(name));
     }
     name[sizeof(name) - 1] = 0;
-    char text[64];
     sprintf(text, " %4d from %s", m_kind, name);
     return CharCommand::GetDescription() + text;
 }

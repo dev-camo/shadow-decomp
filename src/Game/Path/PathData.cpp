@@ -41,8 +41,8 @@ bool SonicteamUSA::System::PathGroup::TryJoinPath(boost::shared_ptr<PathData> pa
     const PathPointList *points = path->pointList;
     const RwV3d *first = &path->GetPoint(0)->position;
     const RwV3d *last = &path->GetPoint(points->count - 1)->position;
-    for (std::list<boost::shared_ptr<PathData> >::iterator it = paths.begin(); it != paths.end();
-         it++) {
+    std::list<boost::shared_ptr<PathData> >::iterator it;
+    for (it = paths.begin(); it != paths.end(); it++) {
         if (path.get() != it->get()) {
             boost::shared_ptr<PathData> other = *it;
             /* Matching workaround: the variable of the path's points serves for the other path's,
@@ -110,8 +110,8 @@ void SonicteamUSA::System::PathGroup::JoinPaths(boost::shared_ptr<PathData> from
                 }
                 length += other->length;
                 paths.merge(other->paths);
-                for (std::list<boost::shared_ptr<PathData> >::iterator it = paths.begin();
-                     it != paths.end(); it++) {
+                std::list<boost::shared_ptr<PathData> >::iterator it;
+                for (it = paths.begin(); it != paths.end(); it++) {
                     (*it)->group = this;
                 }
                 other->startPath.reset();
@@ -146,8 +146,8 @@ void SonicteamUSA::System::PathGroup::JoinPaths(boost::shared_ptr<PathData> from
                 }
                 length += other->length;
                 paths.merge(other->paths);
-                for (std::list<boost::shared_ptr<PathData> >::iterator it = paths.begin();
-                     it != paths.end(); it++) {
+                std::list<boost::shared_ptr<PathData> >::iterator it;
+                for (it = paths.begin(); it != paths.end(); it++) {
                     (*it)->group = this;
                 }
                 other->startPath.reset();
@@ -321,8 +321,8 @@ bool SonicteamUSA::System::PathGroup::FindNearestPoint(PathCtrl *path, const Vec
 
 void SonicteamUSA::System::PathGroup::UpdateStartDistances() {
     float distance = 0.0f;
-    for (std::list<boost::shared_ptr<PathData> >::iterator it = paths.begin(); it != paths.end();
-         it++) {
+    std::list<boost::shared_ptr<PathData> >::iterator it;
+    for (it = paths.begin(); it != paths.end(); it++) {
         PathData *data = it->get();
         data->startDistance = distance;
         distance += data->pointList->length;
@@ -330,8 +330,8 @@ void SonicteamUSA::System::PathGroup::UpdateStartDistances() {
 }
 
 void SonicteamUSA::System::PathGroup::UpdateJointRotations() {
-    for (std::list<boost::shared_ptr<PathData> >::iterator it = paths.begin(); it != paths.end();
-         it++) {
+    std::list<boost::shared_ptr<PathData> >::iterator it;
+    for (it = paths.begin(); it != paths.end(); it++) {
         boost::shared_ptr<PathData> data = *it;
         std::list<JointPathData>::iterator joint;
         for (joint = data->startJoints.begin(); joint != data->startJoints.end(); joint++) {
@@ -403,14 +403,15 @@ SonicteamUSA::System::PathData::~PathData() {
 
 SonicteamUSA::System::PathPoint *SonicteamUSA::System::PathData::GetPoint(int index) {
     int count = GetPointCount();
-    if (index >= 0 && index < count) {
+    if (0 <= index && index < count) {
         return &pointList->points[index];
     }
     return 0;
 }
 
 void SonicteamUSA::System::PathData::BuildCumulativeDistances() {
-    pointDistances.assign(GetPointCount(), 0.0f);
+    int count = GetPointCount();
+    pointDistances.assign(count, 0.0f);
     float distance = 0.0f;
     for (int i = 0; i < GetPointCount(); i++) {
         pointDistances[i] = distance;

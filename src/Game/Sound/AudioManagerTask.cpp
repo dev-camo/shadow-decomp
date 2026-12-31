@@ -86,7 +86,7 @@ void AudioManager::DestroyADXTask() {
 void AudioManager::SetStageSE(Stage::Id stage, int stageNumber, bool keepBgm) {
     StopAll();
     ResetSE();
-    if (!keepBgm) {
+    if (keepBgm == false) {
         IsndADX::BGM_Stop();
     }
     if (m_audio && stage != Stage::None) {
@@ -110,7 +110,7 @@ void AudioManager::EndStageSE(bool keepBgm) {
     m_flags.Clear();
     m_pauseMode = PAUSE_NONE;
     m_ringDelay = 0.0f;
-    if (!keepBgm) {
+    if (keepBgm == false) {
         IsndADX::BGM_Stop();
     }
     if (m_audio) {
@@ -201,7 +201,7 @@ void AudioManager::Exec() {
         }
 
         if (m_pauseMode == PAUSE_GAME) {
-            if (!isPauseTone(sound->m_id)) {
+            if (isPauseTone(sound->m_id) == false) {
                 sound++;
                 continue;
             }

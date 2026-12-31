@@ -158,10 +158,12 @@ bool TGiPause::LoadTextures(const char *path) {
 }
 
 void TGiPause::OnDraw(RednerDrawArgs &args) {
-    if (g_gameState.displayFlags.isShown[0]) {
-        m_projects.targetWindow.Draw();
-        m_targetWindow->Draw();
-        m_projects.pause.Draw();
-        m_pause->Draw();
+    if (!g_gameState.displayFlags.isShown[0]) {
+        return;
     }
+
+    m_projects.targetWindow.Draw();
+    m_targetWindow->Draw();
+    m_projects.pause.Draw();
+    m_pause->Draw();
 }

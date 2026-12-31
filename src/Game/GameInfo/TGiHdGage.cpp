@@ -102,9 +102,11 @@ void TGiHdGage::LoadProjects() {
 }
 
 void TGiHdGage::OnDraw(RednerDrawArgs &args) const {
-    if (g_gameState.displayFlags.isShown[0]) {
-        for (int i = 0; i < 2; i++) {
-            m_gauges[i].project->Draw();
-        }
+    if (!g_gameState.displayFlags.isShown[0]) {
+        return;
+    }
+
+    for (int i = 0; i < 2; i++) {
+        m_gauges[i].project->Draw();
     }
 }

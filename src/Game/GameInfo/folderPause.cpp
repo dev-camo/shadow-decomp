@@ -223,13 +223,13 @@ bool folderPause::Update() {
             m_state = STATE_OPEN;
         }
         break;
-    case STATE_OPEN: {
-        s32 last = m_status.selections.mission;
-
-        if (last != TPauseManager::Instance()->m_status.selections.mission) {
-            if (TPauseManager::Instance()->m_status.selections.mission < last) {
+    case STATE_OPEN:
+        if (m_status.selections.mission != TPauseManager::Instance()->m_status.selections.mission) {
+            if (TPauseManager::Instance()->m_status.selections.mission <
+                m_status.selections.mission) {
                 m_changeMission.AddMotion("arrowL", TPjsSceneTour::REPEAT_ONCE);
-            } else if (TPauseManager::Instance()->m_status.selections.mission > last) {
+            } else if (TPauseManager::Instance()->m_status.selections.mission >
+                       m_status.selections.mission) {
                 m_changeMission.AddMotion("arrowR", TPjsSceneTour::REPEAT_ONCE);
             }
             ShowSelectedMission();
@@ -257,7 +257,6 @@ bool folderPause::Update() {
             m_state = STATE_CLOSING;
         }
         break;
-    }
     case STATE_CLOSING:
         if (m_mission.IsFinished()) {
             m_status.state = TPauseManager::Instance()->m_status.state;

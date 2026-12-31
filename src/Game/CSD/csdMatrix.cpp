@@ -136,8 +136,8 @@ void TranslateMatrixX(f32 x, f32 y) {
 
 void RotateMatrix(f32 degrees) {
     f32 angle = degrees * 0.017453292f; /* pi / 180 */
-    f32 c = cos(angle);
-    f32 s = sin(angle);
+    f32 c = cosf(angle);
+    f32 s = sinf(angle);
     f32 negS = -1.0f * s; /* the original multiplies by a -1.0f constant rather than negating */
     /* Read before the target is written: the target may be the source. */
     f32 m0 = s_pSource->m[0];

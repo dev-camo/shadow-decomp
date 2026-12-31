@@ -177,7 +177,7 @@ class CLIGHT : public Sonicteam::System::Singleton<CLIGHT> {
      * (SLUS-21261) reads it first as well (0x46B234, 0x46B284 and 0x46B2C8), and in front of
      * GetLight Instance() stays a call there (0x46B214 and 0x46B2A0), as it does in front of an
      * expanded function only. Revisit when a release with copies turns up. */
-    RP_Light *GetLight(int index) {
+    RP_Light *GetLight(s8 index) {
         return m_lights[index];
     }
     REGLIGHT_STRUCT *GetRegTable(s8 index) {

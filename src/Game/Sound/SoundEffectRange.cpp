@@ -35,7 +35,10 @@ float GetDistanceFromOffsetVolume(const Vector3 *position) {
             }
         }
 
-        return distance0 < distance1 ? distance0 : distance1;
+        if (distance0 < distance1) {
+            return distance0;
+        }
+        return distance1;
     }
 
     boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);

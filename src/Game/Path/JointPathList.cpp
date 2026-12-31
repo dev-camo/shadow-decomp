@@ -11,7 +11,8 @@ JointPathData *JointPathList::SelectJoint(u32 mask, bool reversed) {
     /* Used when no path has a flag of mask: the last joint whose path is preferred, else the first
      * one. */
     JointPathData *fallback = 0;
-    for (std::list<JointPathData>::iterator it = begin(); it != end(); it++) {
+    std::list<JointPathData>::iterator it;
+    for (it = begin(); it != end(); it++) {
         /* The exclusive or is the original's (USA 0x8001C618; 0x47294 in the North American Xbox
          * release). */
         if (!(reversed ^ it->reversed)) {

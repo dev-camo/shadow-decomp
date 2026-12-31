@@ -120,7 +120,7 @@ void TPauseManager::Update(float dt) {
         break;
     }
     case PAUSE_STATE_CLOSING:
-        if (!IsButtonSetHeld(BUTTON_SET_DECIDE, m_menuPad)) {
+        if (IsButtonSetHeld(BUTTON_SET_DECIDE, m_menuPad) == false) {
             EndPause();
             m_status.state = PAUSE_STATE_READY;
             StageActionManager::Instance()->ChangeEntry(StageAction::Play, true);
@@ -302,8 +302,7 @@ TPauseManager::MenuResult TPauseManager::UpdateMenu() {
             AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, 0);
         }
     } else if (GamePeripheralSingleton::Instance()->IsPressed(pad, PadState::DIRECTION_LEFT)) {
-        int selection = m_status.selections.mission;
-        int next = selection - 1;
+        int next = m_status.selections.mission - 1;
         if (next < Mission::Type::Dark) {
             next = Mission::Type::Dark;
         }
@@ -313,17 +312,16 @@ TPauseManager::MenuResult TPauseManager::UpdateMenu() {
                 next = Mission::Type::Dark;
             }
             if (record->missions[next].missionId == -1) {
-                next = selection;
+                next = m_status.selections.mission;
             }
         }
-        if (next != selection) {
+        if (next != m_status.selections.mission) {
             m_status.selections.mission = next;
             m_status.selections.entry = PAUSE_ENTRY_RESUME;
             ShowMissionMessage();
         }
     } else if (GamePeripheralSingleton::Instance()->IsPressed(pad, PadState::DIRECTION_RIGHT)) {
-        int selection = m_status.selections.mission;
-        int next = selection + 1;
+        int next = m_status.selections.mission + 1;
         if (next >= Mission::Type::Count) {
             next = Mission::Type::Hero;
         }
@@ -333,10 +331,10 @@ TPauseManager::MenuResult TPauseManager::UpdateMenu() {
                 next = Mission::Type::Hero;
             }
             if (record->missions[next].missionId == -1) {
-                next = selection;
+                next = m_status.selections.mission;
             }
         }
-        if (next != selection) {
+        if (next != m_status.selections.mission) {
             m_status.selections.mission = next;
             m_status.selections.entry = PAUSE_ENTRY_RESUME;
             ShowMissionMessage();
@@ -476,7 +474,7 @@ void TPauseManager::CheckStepKey() {
         case 0x47: /* Scroll Lock (USB HID usage id) */
             m_request = REQUEST_RESUME;
             m_status.state = PAUSE_STATE_STEP;
-            break;
+            return;
         }
     }
 }
@@ -497,12 +495,11 @@ void TPauseManager::StartPause() {
      * used without a null test, and the selection from MissionManager must be 0 to 2: it indexes
      * the record's missions unchecked at 0x801E3014 (USA). */
     const StageInfo *record = StageInfoTable::Instance()->FindRecord(-1);
-    int selection = m_status.selections.mission;
-    if (record->missions[selection].missionId == -1) {
-        switch (selection) {
+    if (record->missions[m_status.selections.mission].missionId == -1) {
+        switch (m_status.selections.mission) {
         case Mission::Type::Dark:
         case Mission::Type::Normal:
-            m_status.selections.mission = selection + 1;
+            m_status.selections.mission++;
             break;
         default:
             m_status.selections.mission--;

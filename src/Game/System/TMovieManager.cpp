@@ -222,9 +222,10 @@ void TMovieManager::Update(float dt) {
     MwsfdStat stat = mwPlyGetStat(s_work.ply);
     if ((stat == MWSFD_STAT_PLAYEND || stat == MWSFD_STAT_ERROR) && m_finishAtEnd) {
         Finish();
-    } else {
-        s_work.stat = stat;
+        return;
     }
+
+    s_work.stat = stat;
 }
 
 /* The smallest power of two that is at least value, or 0 when value is not positive (name

@@ -89,7 +89,7 @@ bool TTextureChangeManager::ReleaseAdsFile(TextureChangeNode *node) {
 }
 
 bool TTextureChangeManager::MarkSeen(void *target) {
-    for (std::vector<SeenObject>::iterator it = m_seen.begin(); it != m_seen.end(); ++it) {
+    for (std::vector<SeenObject>::iterator it = m_seen.begin(); it != m_seen.end(); it++) {
         if (it->m_object == target) {
             return true;
         }
