@@ -519,9 +519,7 @@ void BirdBase::UpdatePathFlight(float dt) {
         m_position = point + offset;
         if (!attached) {
             MakeDriverJump(0);
-            return;
-        }
-        if (!IsNearZero(dt)) {
+        } else if (!IsNearZero(dt)) {
             m_velocity = (m_position - m_prevPosition) / dt;
         }
     }

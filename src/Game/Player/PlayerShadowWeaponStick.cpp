@@ -45,9 +45,10 @@ void ControlStick::Update(float dt) {
         Vibration::Start(1, m_owner->m_owner->GetUserID());
     }
 
-    if (!m_owner->HasAmmo()) {
-        m_owner->CastWeapon();
+    if (m_owner->HasAmmo()) {
+        return;
     }
+    m_owner->CastWeapon();
 }
 
 } // namespace

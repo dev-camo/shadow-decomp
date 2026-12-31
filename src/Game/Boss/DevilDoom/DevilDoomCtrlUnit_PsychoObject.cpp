@@ -50,7 +50,17 @@ using SonicteamUSA::System::CharaColli::CharaColliManager;
  * the size in s_categoryAngles and how the object breaks. The files are those of DevilDoomFile, and
  * -1 means none. */
 struct DevilDoomPsychoObjectKind {
-    /* 0x00 */ s32 m_category;
+    /* Object category (enumerator names inferred from the models, angles, health, and dark-gauge
+     * values in s_kinds). An enum type: one unsigned byte in the PS2 release (SLUS-21261: lbu at
+     * 0x62ED20), four bytes on GameCube. */
+    enum Category {
+        CATEGORY_BALLOON = 0,
+        CATEGORY_SMALL = 1,
+        CATEGORY_MEDIUM = 2,
+        CATEGORY_LARGE = 3
+    };
+
+    /* 0x00 */ Category m_category;
     /* The models, cloned and drawn together; the first -1 ends the list. */
     /* 0x04 */ s32 m_models[2];
     /* The model of the crash effect. */
@@ -90,46 +100,60 @@ static float s_categoryAngles[4] = {5.0f, 5.0f, 10.0f, 40.0f};
  * collision object, then the other values of a kind. */
 // clang-format off
 static DevilDoomPsychoObjectKind s_kinds[14] = {
-    {0, {DevilDoomFile::BALLOON00_DFF, DevilDoomFile::BALLOON01_DFF},
+    {DevilDoomPsychoObjectKind::CATEGORY_BALLOON,
+     {DevilDoomFile::BALLOON00_DFF, DevilDoomFile::BALLOON01_DFF},
      -1, DevilDoomFile::BALLOON_CCL,
      DevilDoomFile::BALLOON01_UVA, 1.0f, 0, 0x14, -1, -1, -1},
-    {1, {DevilDoomFile::CT0710RUBBLESMA_DFF, -1},
+    {DevilDoomPsychoObjectKind::CATEGORY_SMALL,
+     {DevilDoomFile::CT0710RUBBLESMA_DFF, -1},
      DevilDoomFile::CT0710RUBBLESMA_BRK_DFF, DevilDoomFile::CT0710RUBBLESMA_CCL,
      -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710RUBBLESM, -1},
-    {1, {DevilDoomFile::CT0710RUBBLESMB_DFF, -1},
+    {DevilDoomPsychoObjectKind::CATEGORY_SMALL,
+     {DevilDoomFile::CT0710RUBBLESMB_DFF, -1},
      DevilDoomFile::CT0710RUBBLESMB_BRK_DFF, DevilDoomFile::CT0710RUBBLESMB_CCL,
      -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710RUBBLESM, -1},
-    {1, {DevilDoomFile::CT0710RUBBLESMC_DFF, -1},
+    {DevilDoomPsychoObjectKind::CATEGORY_SMALL,
+     {DevilDoomFile::CT0710RUBBLESMC_DFF, -1},
      DevilDoomFile::CT0710RUBBLESMC_BRK_DFF, DevilDoomFile::CT0710RUBBLESMC_CCL,
      -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710RUBBLESM, -1},
-    {1, {DevilDoomFile::CT0710ADTOWER_DFF, -1},
+    {DevilDoomPsychoObjectKind::CATEGORY_SMALL,
+     {DevilDoomFile::CT0710ADTOWER_DFF, -1},
      DevilDoomFile::CT0710ADTOWER_BRK_DFF, DevilDoomFile::CT0710ADTOWER_CCL,
      -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710ADTOWER, SE_ZH058_BRKOBJECT3},
-    {1, {DevilDoomFile::CT0710BLOCK_DFF, -1},
+    {DevilDoomPsychoObjectKind::CATEGORY_SMALL,
+     {DevilDoomFile::CT0710BLOCK_DFF, -1},
      DevilDoomFile::CT0710BLOCK_BRK_DFF, DevilDoomFile::CT0710BLOCK_CCL,
      -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710BLOCK, SE_ZH059_BRKOBJECT4},
-    {1, {DevilDoomFile::CT0710CONCPILLARLG_DFF, -1},
+    {DevilDoomPsychoObjectKind::CATEGORY_SMALL,
+     {DevilDoomFile::CT0710CONCPILLARLG_DFF, -1},
      DevilDoomFile::CT0710CONCPILLARLG_BRK_DFF, DevilDoomFile::CT0710CONCPILLARLG_CCL,
      -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710CONCPILLARLG, SE_ZH056_BRKOBJECT1},
-    {1, {DevilDoomFile::CT0710SIGNPARK_DFF, -1},
+    {DevilDoomPsychoObjectKind::CATEGORY_SMALL,
+     {DevilDoomFile::CT0710SIGNPARK_DFF, -1},
      DevilDoomFile::CT0710SIGNPARK_BRK_DFF, DevilDoomFile::CT0710SIGNPARK_CCL,
      -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710SIGNPARK, SE_ZH060_BRKOBJECT5},
-    {1, {DevilDoomFile::CT0710TRAFFICSIGNAL_DFF, -1},
+    {DevilDoomPsychoObjectKind::CATEGORY_SMALL,
+     {DevilDoomFile::CT0710TRAFFICSIGNAL_DFF, -1},
      DevilDoomFile::CT0710TRAFFICSIGNAL_BRK_DFF, DevilDoomFile::CT0710TRAFFICSIGNAL_CCL,
      -1, 1.0f, 500, 0, -1, DEVIL_DOOM_EFFECT_CT0710TRAFFICSIGNAL, SE_ZH059_BRKOBJECT4},
-    {2, {DevilDoomFile::CT0710BLDGSML_DFF, -1},
+    {DevilDoomPsychoObjectKind::CATEGORY_MEDIUM,
+     {DevilDoomFile::CT0710BLDGSML_DFF, -1},
      DevilDoomFile::CT0710BLDGSML_BRK_DFF, DevilDoomFile::CT0710BLDGSML_CCL,
      -1, 6.0f, 1000, 0, -1, DEVIL_DOOM_EFFECT_CT0710BLDGSML, SE_ZH056_BRKOBJECT1},
-    {2, {DevilDoomFile::CT0710CAR_DFF, -1},
+    {DevilDoomPsychoObjectKind::CATEGORY_MEDIUM,
+     {DevilDoomFile::CT0710CAR_DFF, -1},
      DevilDoomFile::CT0710CAR_BRK_DFF, DevilDoomFile::CT0710CAR_CCL,
      -1, 6.0f, 1000, 0, -1, DEVIL_DOOM_EFFECT_CT0710CAR, SE_ZH057_BRKOBJECT2},
-    {2, {DevilDoomFile::CT0710CONCWALLLG_DFF, -1},
+    {DevilDoomPsychoObjectKind::CATEGORY_MEDIUM,
+     {DevilDoomFile::CT0710CONCWALLLG_DFF, -1},
      DevilDoomFile::CT0710CONCWALLLG_BRK_DFF, DevilDoomFile::CT0710CONCWALLLG_CCL,
      -1, 6.0f, 1000, 0, -1, DEVIL_DOOM_EFFECT_CT0710CONCWALLLG, SE_ZH056_BRKOBJECT1},
-    {3, {DevilDoomFile::CT0710BLDGLRG_DFF, -1},
+    {DevilDoomPsychoObjectKind::CATEGORY_LARGE,
+     {DevilDoomFile::CT0710BLDGLRG_DFF, -1},
      DevilDoomFile::CT0710BLDGLRG_BRK_DFF, DevilDoomFile::CT0710BLDGLRG_CCL,
      -1, 12.0f, 2000, 0, -1, DEVIL_DOOM_EFFECT_CT0710BLDGLRG, SE_ZH056_BRKOBJECT1},
-    {3, {DevilDoomFile::CT0710ROADBLOCK_DFF, -1},
+    {DevilDoomPsychoObjectKind::CATEGORY_LARGE,
+     {DevilDoomFile::CT0710ROADBLOCK_DFF, -1},
      DevilDoomFile::CT0710ROADBLOCK_BRK_DFF, DevilDoomFile::CT0710ROADBLOCK_CCL,
      -1, 12.0f, 2000, 0, -1, DEVIL_DOOM_EFFECT_CT0710ROADBLOCK, SE_ZH056_BRKOBJECT1},
 };
@@ -195,9 +219,6 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
     if (!m_created) {
         DevilDoomPsychoObjectLink *objects = 0;
 
-        /* Matching workaround: start the kind range at zero before counting objects.
-         * Declaring total first changes the registers across the creation loops.
-         * Revisit if the original category definitions are recovered. */
         int firstKind = 0;
         int total = 0;
 
@@ -205,7 +226,7 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
             int count = (int)(m_devilDoomParam->m_params.psychoRingObjectCount *
                               m_devilDoomParam->m_remainingTimeRatio) +
                         1;
-            total = count;
+            total += count;
             for (; count != 0; count--) {
                 m_devilDoomParam->AddCtrlUnit(
                     new DevilDoomCtrlUnit_PsychoObject(m_devilDoomParam, &objects, firstKind));
@@ -236,15 +257,11 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
                 m_devilDoomParam, &objects, firstKind + RANDOM_INDEX(s_kindCounts[3])));
         }
 
-        /* Matching workaround: declare the selected link before the two shuffle counters.
-         * Declaring it inside the loop changes their registers. Revisit if the original
-         * list operations are recovered. */
-        DevilDoomPsychoObjectLink *link;
         int remaining = total;
         int list = 0;
         while (remaining != 0) {
             int index = RANDOM_INDEX(remaining);
-            link = objects;
+            DevilDoomPsychoObjectLink *link = objects;
             for (int i = 0; link; i++) {
                 if (i == index) {
                     break;
@@ -262,12 +279,12 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
                 objects = link->m_next;
             }
 
-            DevilDoomPsychoObjectLink *last = m_devilDoomParam->m_psychoObjects[list];
-            if (!last) {
+            if (!m_devilDoomParam->m_psychoObjects[list]) {
                 m_devilDoomParam->m_psychoObjects[list] = link;
                 link->m_previous = 0;
                 link->m_next = 0;
             } else {
+                DevilDoomPsychoObjectLink *last = m_devilDoomParam->m_psychoObjects[list];
                 while (last->m_next) {
                     last = last->m_next;
                 }
@@ -310,7 +327,8 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
         while (links[0] || links[1]) {
             for (int i = 0; i < 2; i++) {
                 if (links[i]) {
-                    if (s_kinds[links[i]->m_kind].m_category >= 2) {
+                    if (s_kinds[links[i]->m_kind].m_category >=
+                        DevilDoomPsychoObjectKind::CATEGORY_MEDIUM) {
                         sent++;
                         links[i]->m_state = DevilDoomPsychoObjectLink::STATE_WINDUP;
                         if (sent >= 1) {
@@ -362,13 +380,12 @@ void DevilDoomCtrlUnit_PsychoObjectControl::ArrangeObjects() {
                 step = 0.5f * DegreesToRadians(s_categoryAngles[s_kinds[link->m_kind].m_category]);
             } else {
                 link->m_angle = previous->m_angle;
-                float size = DegreesToRadians(s_categoryAngles[s_kinds[link->m_kind].m_category]);
-                float previousSize =
-                    DegreesToRadians(s_categoryAngles[s_kinds[previous->m_kind].m_category]);
-                step = (size + previousSize) / 2.0f;
+                step = DegreesToRadians(s_categoryAngles[s_kinds[link->m_kind].m_category]);
+                step += DegreesToRadians(s_categoryAngles[s_kinds[previous->m_kind].m_category]);
+                step *= 0.5f;
             }
             link->m_angle += direction * step;
-            if (s_kinds[link->m_kind].m_category >= 2) {
+            if (s_kinds[link->m_kind].m_category >= DevilDoomPsychoObjectKind::CATEGORY_MEDIUM) {
                 m_devilDoomParam->m_psychoHasThrowable = 1;
             }
             previous = link;
@@ -411,7 +428,7 @@ DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam
     m_bobPhase = m_bobPeriod * RandomFloat();
 
     m_delay = 0.0f;
-    if (s_kinds[m_link.m_kind].m_category == 0) {
+    if (s_kinds[m_link.m_kind].m_category == DevilDoomPsychoObjectKind::CATEGORY_BALLOON) {
         m_delay = m_devilDoomParam->m_params.psychoRingFallDelay;
     }
 
@@ -614,7 +631,10 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
         if (!m_passChecked) {
             Vector3 offset(m_devilDoomParam->m_playerPosition - m_position);
             if (Dot(offset, m_velocity) < 0.0f) {
-                float distance = s_kinds[m_link.m_kind].m_category == 3 ? 250.0f : 100.0f;
+                float distance =
+                    s_kinds[m_link.m_kind].m_category == DevilDoomPsychoObjectKind::CATEGORY_LARGE
+                        ? 250.0f
+                        : 100.0f;
                 if (offset.Length() < distance) {
                     AudioManager::Instance()->Play(SE_ZH055_PASSING, &m_position, 0,
                                                    SE_OPTION_POSITION);
@@ -674,7 +694,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
             }
         }
 
-        if (s_kinds[m_link.m_kind].m_category == 0) {
+        if (s_kinds[m_link.m_kind].m_category == DevilDoomPsychoObjectKind::CATEGORY_BALLOON) {
             LaunchEffectAtRotation(EFFECT_LAUNCHER_COMMON, &m_position, &m_rotation,
                                    COMMON_EFFECT_OBJ_CRASH, &g_gameState.frameTime.character.scale);
             AudioManager::Instance()->Play(SE_ZH061_BALLOON, &m_position, 0, SE_OPTION_POSITION);

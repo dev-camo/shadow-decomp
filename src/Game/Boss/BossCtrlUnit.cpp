@@ -478,7 +478,7 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
         hits = collisionManager->FindHits(&toPlayer, COLLISION_QUERY_LAND,
                                           CULLING_GROUP_ENEMY_ATTACK, 0, 0);
         if (hits) {
-            Vector3 hitPosition(hits->GetFirst()->GetDetail()->GetPoint());
+            Vector3 hitPosition(hits->GetFirst()->m_detail->GetPoint());
             if ((hitPosition - m_position).Length() < m_radius) {
                 blocking = true;
             }
@@ -488,7 +488,7 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
             hits = collisionManager->FindHits(&toCamera, COLLISION_QUERY_LAND,
                                               CULLING_GROUP_ENEMY_ATTACK, 0, 0);
             if (hits) {
-                Vector3 hitPosition(hits->GetFirst()->GetDetail()->GetPoint());
+                Vector3 hitPosition(hits->GetFirst()->m_detail->GetPoint());
                 if ((hitPosition - m_position).Length() < m_radius) {
                     blocking = true;
                 }
