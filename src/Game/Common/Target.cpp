@@ -71,13 +71,11 @@ void Target::Release(boost::shared_ptr<Target> &target) {
 }
 
 bool Target::IsEnabled(const boost::weak_ptr<Target> &target) {
-    bool result;
     if (target.expired()) {
-        result = false;
-    } else if (!(target.lock()->m_flags & Status::Enabled)) {
-        result = false;
-    } else {
-        result = true;
+        return false;
     }
-    return result;
+    if (!target.lock()->IsEnabled()) {
+        return false;
+    }
+    return true;
 }

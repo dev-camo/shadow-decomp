@@ -155,7 +155,7 @@ void Ring::UpdateBody(float dt) {
             bool anyThere = false;
 
             for (int i = 0; i < m_count; i++) {
-                if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT)) {
+                if (!m_rings[i].IsTaken()) {
                     m_rings[i].UpdateSuspension(dt);
                     m_rings[i].m_phase += 0.01f;
                     m_rings[i].m_rotation.y += 0.05f * std::sin(m_rings[i].m_phase);
@@ -171,9 +171,10 @@ void Ring::UpdateBody(float dt) {
                 }
 
                 Finish();
-            } else {
-                CollectTouchedRings();
+                return;
             }
+
+            CollectTouchedRings();
         }
         break;
 
@@ -254,7 +255,7 @@ void Ring::CreateRings(const RingParams &params) {
     }
 
     for (int i = 0; i < m_count; i++) {
-        if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT)) {
+        if (!m_rings[i].IsTaken()) {
             if (m_rings[i].m_flags.Test(RingElement::FLAG_GHOST)) {
                 m_rings[i].m_target = Target::Create(m_charInfo, Target::Status::LightDash);
             } else {
@@ -303,7 +304,7 @@ void Ring::PlaceRings(const RingParams &params) {
     switch (params.type) {
     case TYPE_NORMAL:
         for (int i = 0; i < m_count; i++) {
-            if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT)) {
+            if (!m_rings[i].IsTaken()) {
                 m_rings[i].m_position = m_charInfo->m_position;
                 m_rings[i].m_rotation.y = m_charInfo->m_rotation.y;
             }
@@ -324,7 +325,7 @@ void Ring::PlaceRings(const RingParams &params) {
         Vector3 offset(0.0f, 0.0f, 0.0f);
 
         for (int i = 0; i < m_count; i++) {
-            if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT)) {
+            if (!m_rings[i].IsTaken()) {
                 offset.z = -spacing * i;
                 m_rings[i].m_position = matrix.TransformPoint(offset);
                 m_rings[i].m_rotation.y = m_charInfo->m_rotation.y;
@@ -345,7 +346,7 @@ void Ring::PlaceRings(const RingParams &params) {
         Vector3 offset(0.0f, 0.0f, radius);
 
         for (int i = 0; i < m_count; i++) {
-            if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT)) {
+            if (!m_rings[i].IsTaken()) {
                 matrix.SetIdentity();
                 matrix.Translate(m_charInfo->m_position);
                 matrix.RotateY(m_charInfo->m_rotation.y);
@@ -373,7 +374,7 @@ void Ring::PlaceRings(const RingParams &params) {
         Vector3 offset(0.0f, 0.0f, 0.0f);
 
         for (int i = 0; i < m_count; i++) {
-            if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT)) {
+            if (!m_rings[i].IsTaken()) {
                 offset.x = height * std::sin(angleStep * i);
                 offset.z = spacing * i;
                 matrix.SetIdentity();
@@ -454,7 +455,7 @@ void Ring::OnDraw(RednerDrawArgs &args) {
     CLIGHT::Instance()->SetLightCurrent();
 
     for (int i = 0; i < m_count; i++) {
-        if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT)) {
+        if (!m_rings[i].IsTaken()) {
             sphere.center.x = m_rings[i].m_position.x;
             sphere.center.y = m_rings[i].m_position.y;
             sphere.center.z = m_rings[i].m_position.z;
@@ -494,8 +495,7 @@ void Ring::OnCommand(CharCommand &command) {
         VacuumCommand &vac = static_cast<VacuumCommand &>(command);
 
         for (int i = 0; i < m_count; i++) {
-            if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT) &&
-                m_rings[i].m_target == vac.m_target.lock()) {
+            if (!m_rings[i].IsTaken() && m_rings[i].m_target == vac.m_target.lock()) {
                 if (m_params.ghost == GHOST_ON) {
                     m_rings[i].m_flags.Set(RingElement::FLAG_GHOST);
                     m_rings[i].Suspend(1.0f);
@@ -518,8 +518,7 @@ void Ring::OnCommand(CharCommand &command) {
         UseCommand &use = static_cast<UseCommand &>(command);
 
         for (int i = 0; i < m_count; i++) {
-            if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT) &&
-                m_rings[i].m_target == use.m_target.lock()) {
+            if (!m_rings[i].IsTaken() && m_rings[i].m_target == use.m_target.lock()) {
                 if (m_params.ghost == GHOST_ON) {
                     if (!m_rings[i].m_flags.Test(RingElement::FLAG_GHOST)) {
                         if (boost::shared_ptr<CharInfo> user = use.m_user.lock()) {
@@ -553,7 +552,7 @@ void Ring::OnCommand(CharCommand &command) {
 
 void Ring::SetTargetFlags() {
     for (int i = 0; i < m_count; i++) {
-        if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT) && m_rings[i].m_target) {
+        if (!m_rings[i].IsTaken() && m_rings[i].m_target) {
             m_rings[i].m_target->SetFlags(Target::Status::Enabled);
         }
     }
@@ -561,7 +560,7 @@ void Ring::SetTargetFlags() {
 
 void Ring::ClearTargetFlags() {
     for (int i = 0; i < m_count; i++) {
-        if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT) && m_rings[i].m_target) {
+        if (!m_rings[i].IsTaken() && m_rings[i].m_target) {
             m_rings[i].m_target->ClearFlags(Target::Status::Enabled);
         }
     }
@@ -614,8 +613,7 @@ RingState::RingState(const RingElement *rings, int count) {
     }
 
     for (int i = 0; i < count; i++) {
-        if (rings[i].m_flags.Test(RingElement::FLAG_PRESENT) &&
-            !rings[i].m_flags.Test(RingElement::FLAG_GHOST)) {
+        if (!rings[i].IsTaken() && !rings[i].m_flags.Test(RingElement::FLAG_GHOST)) {
             m_bits[i / 32].Set(i % 32);
         }
     }

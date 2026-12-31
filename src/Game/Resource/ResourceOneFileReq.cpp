@@ -638,7 +638,9 @@ void ResourceOneFileReq::AddIndexRequest(int index) {
     req.flags = 0;
     req.kind = REQUEST_FILE;
     ResourceRequestList::iterator it = std::find(m_requests.begin(), m_requests.end(), req);
-    if (it == m_requests.end()) {
+    /* Not written as it == m_requests.end(): the PS2 release (SLUS-21261) calls the iterators' ==
+     * and inverts its result (0x3147F8), as the library's != does. */
+    if (!(it != m_requests.end())) {
         m_requests.push_back(req);
     }
 }

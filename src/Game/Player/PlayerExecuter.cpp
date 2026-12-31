@@ -320,29 +320,28 @@ void Executer::UpdateWaitTalking(float dt) {
     if (!m_player->m_abilities.Test(PlayerAbility::WaitTalking) ||
         m_player->GetInput()->GetIdleTime() == 0.0f) {
         m_waitTalkingTime = 20.0f;
-        return;
-    }
-
-    m_waitTalkingTime -= dt;
-    if (m_waitTalkingTime <= 0.0f) {
-        Mission::Type::Id selected = MissionManager::Instance()->m_selected;
-        boost::shared_ptr<CharInfo> receiver(m_player);
-        switch (selected) {
-        case Mission::Type::Dark:
-        case Mission::Type::Hero:
-            if (!(RandomInt(0x7FFF) & 0x100)) {
-                NpcManager *manager = NpcManager::Instance();
-                boost::weak_ptr<CharInfo> character =
-                    manager->GetNpc(manager->GetActiveCharacter());
-                if (!character.expired()) {
-                    receiver = character.lock();
+    } else {
+        m_waitTalkingTime -= dt;
+        if (m_waitTalkingTime <= 0.0f) {
+            Mission::Type::Id selected = MissionManager::Instance()->m_selected;
+            boost::shared_ptr<CharInfo> receiver(m_player);
+            switch (selected) {
+            case Mission::Type::Dark:
+            case Mission::Type::Hero:
+                if (!(RandomInt(0x7FFF) & 0x100)) {
+                    NpcManager *manager = NpcManager::Instance();
+                    boost::weak_ptr<CharInfo> character =
+                        manager->GetNpc(manager->GetActiveCharacter());
+                    if (!character.expired()) {
+                        receiver = character.lock();
+                    }
                 }
+                break;
             }
-            break;
+            receiver->ReceiveCommand(new WaitTalkingCommand());
+            m_waitTalkingCount++;
+            m_waitTalkingTime = 20.0f;
         }
-        receiver->ReceiveCommand(new WaitTalkingCommand());
-        m_waitTalkingCount++;
-        m_waitTalkingTime = 20.0f;
     }
 }
 

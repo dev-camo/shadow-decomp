@@ -331,13 +331,13 @@ void ItemBox::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_BIND:
         m_flags.Reset(FLAG_ENABLED);
-        if (m_target->TestFlags(Target::Status::Enabled)) {
+        if (m_target->IsEnabled()) {
             m_target->ClearFlags(Target::Status::Enabled);
         }
         break;
     case CharCommand::TYPE_RELEASE:
         m_flags.Set(FLAG_ENABLED);
-        if (!m_target->TestFlags(Target::Status::Enabled)) {
+        if (!m_target->IsEnabled()) {
             m_target->SetFlags(Target::Status::Enabled);
         }
         break;

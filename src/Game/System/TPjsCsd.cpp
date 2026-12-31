@@ -174,7 +174,7 @@ bool TPjsCsd::Load(void *data, u32 size) {
 }
 
 void TPjsCsd::Unload() {
-    if (!m_project) {
+    if (!IsLoaded()) {
         return;
     }
     while (m_firstMotion) {

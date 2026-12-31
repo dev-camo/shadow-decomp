@@ -43,6 +43,13 @@ class EnemyShield::Impl {
         m_state = FINISHED;
         m_owner = 0;
     }
+    /* Matching workaround: an inferred inline member (name inferred). In EnemyShield::IsDetached
+     * the PS2 release (SLUS-21261) cuts the result of the comparison to a byte and compares it with
+     * false again (0x3C2C80), as for the result of a function. Revisit when a release with a copy
+     * turns up. */
+    bool IsDetached() const {
+        return m_state >= DETACHED;
+    }
 
     /* 0x00 */ Enemy *m_owner;
     /* 0x04 */ EnemyModel m_model;
@@ -201,7 +208,7 @@ void EnemyShield::AbsorbDamage(SonicteamUSA::System::CharaColli::AttackCallbackP
 }
 
 bool EnemyShield::IsDetached() const {
-    return m_impl->m_state >= Impl::DETACHED;
+    return m_impl->IsDetached() != false;
 }
 
 void EnemyShield::Detach() {

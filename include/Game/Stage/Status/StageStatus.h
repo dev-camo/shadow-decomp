@@ -56,6 +56,12 @@ class StageStatus : public Sonicteam::System::Singleton<StageStatus> {
      * false: it takes a life from player 0, or sets the count to 5 when there is none left. */
     void Reset(bool resetLives);
 
+    /* Name inferred, as that it returns a reference and not a pointer. SavePoint::OnSelect calls
+     * it: the PS2 release (SLUS-21261) keeps the copy (0x356940). */
+    SavePoints &GetSavePoints() {
+        return m_savePoints;
+    }
+
     /* 0x000 */ SavePoints m_savePoints;
     /* 0x70C */ HeroDarkGauges m_gauges;
     /* 0x724 */ KeyCount m_keys;

@@ -100,7 +100,7 @@ u16 SetAdapter::GetKind() {
 }
 
 bool SetAdapter::IsChanged() {
-    return (m_record->flags & FLAG_CHANGED) != 0;
+    return (m_record->flags & FLAG_CHANGED) == FLAG_CHANGED;
 }
 
 bool SetAdapter::IsEditing() {
@@ -207,7 +207,7 @@ bool SetAdapter::IsDeactivated() {
     if (m_record->flags & FLAG_REACTIVATE_OUT_OF_RANGE) {
         return false;
     }
-    return (m_record->flags & FLAG_ACTIVE) == 0;
+    return (m_record->flags & FLAG_ACTIVE) != FLAG_ACTIVE;
 }
 
 void SetAdapter::KeepState() {
