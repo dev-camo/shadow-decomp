@@ -137,6 +137,9 @@ CHECK_SIZEOF(RpCollSectorBBoxIt, 0x148);
         (it)->top = &(it)->stack[1];                                                               \
     } while (0)
 
+/* Nonzero once a walk of a world's sectors has no entries left (inferred, like the walk) */
+#define CollWorldBoxItFinished(it) ((it)->top <= (it)->stack)
+
 /* Moves to the next world sector the box may meet, pushing the left side of each split the box
  * crosses; call while there are entries left */
 static inline void CollWorldBoxItNext(CollWorldBoxIt *it) {
@@ -185,6 +188,10 @@ static inline void CollWorldBoxItNext(CollWorldBoxIt *it) {
             (it)->curr = (it)->stack;                                                              \
         }                                                                                          \
     } while (0)
+
+/* Nonzero once a walk of a collision tree has no entries left. In the debug build that rwcore.h
+ * names this is a function. */
+#define RpCollSectorBBoxItFinished(it) ((it)->curr <= (it)->stack)
 
 /* Moves to the next leaf the box may meet, or to a branch inside the clip box (the triangles of its
  * leaves are a single range), and gives its triangles and clip flags; use while there are entries

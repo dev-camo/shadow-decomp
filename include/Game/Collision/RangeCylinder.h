@@ -57,12 +57,16 @@ class RangeCylinder : public RangeBase {
     static bool TestRangeBox(const RangeBase *range, const RangeBase *other);
     /* Inline like those of RangeCapsule: the copies (USA (GUPE8P) 0x800314FC and 0x80032914) stand
      * behind the only function that calls each, the test of two cylinders and UpdateAxis. const is
-     * inferred: the former only reads the other cylinder. */
+     * inferred: the former only reads the other cylinder. The PS2 release (SLUS-21261) keeps the
+     * copy of GetRadius (0x29BAB0). */
     const Matrix34 *GetWorldMatrix() const {
         return &m_world;
     }
-    float GetHalfLength() {
-        return m_cylinder.GetHalfLength();
+    float GetHalfLength() const {
+        return m_cylinder.m_halfLength;
+    }
+    float GetRadius() const {
+        return m_cylinder.m_radius;
     }
     /* Sets m_axis and m_direction from the world matrix and the half length. */
     void UpdateAxis();

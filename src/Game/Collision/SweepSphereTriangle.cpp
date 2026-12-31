@@ -435,11 +435,9 @@ bool SweepSphereTriangle(const RwSphere *sphere, float radius, RwV3d *motion, Rw
         float low = sphere->center.y - (0.001f + radius);
         float high = sphere->center.y + (0.001f + radius);
         bool below = false;
-        bool backwards = motion->y < 0.0f;
-        if (backwards) {
+        if (motion->y < 0.0f) {
             low += motion->y;
-        }
-        if (!backwards) {
+        } else {
             high += motion->y;
         }
         if (corners[0]->y < low) {
@@ -481,11 +479,9 @@ checkX:
         low = sphere->center.x - (0.001f + radius);
         high = sphere->center.x + (0.001f + radius);
         bool below = false;
-        bool backwards = motion->x < 0.0f;
-        if (backwards) {
+        if (motion->x < 0.0f) {
             low += motion->x;
-        }
-        if (!backwards) {
+        } else {
             high += motion->x;
         }
         if (corners[0]->x < low) {
@@ -519,11 +515,9 @@ checkZ:
         float low = sphere->center.z - (0.001f + radius);
         float high = sphere->center.z + (0.001f + radius);
         bool below = false;
-        bool backwards = motion->z < 0.0f;
-        if (backwards) {
+        if (motion->z < 0.0f) {
             low += motion->z;
-        }
-        if (!backwards) {
+        } else {
             high += motion->z;
         }
         if (corners[0]->z < low) {
@@ -558,7 +552,8 @@ checked:
     RwV3dCrossProduct(&normal, &edge1, &edge2);
 
     if (planes) {
-        for (CollisionPlaneList::iterator it = planes->begin(); it != planes->end(); it++) {
+        CollisionPlaneList::iterator it;
+        for (it = planes->begin(); it != planes->end(); it++) {
             if (PlaneDistance(corners[0], it->point, it->normal) < 0.0001f &&
                 PlaneDistance(corners[1], it->point, it->normal) < 0.0001f &&
                 PlaneDistance(corners[2], it->point, it->normal) < 0.0001f) {
@@ -846,7 +841,7 @@ checked:
                 }
                 if (kind && index) {
                     if (*kind == COLLISION_HIT_CORNER) {
-                        *index = atStart != 0 ? 0 : 2;
+                        *index = atStart ? 0 : 2;
                     } else {
                         *index = 1;
                     }
@@ -949,7 +944,7 @@ checked:
                 }
                 if (kind && index) {
                     if (*kind == COLLISION_HIT_CORNER) {
-                        *index = atStart != 0 ? 0 : 1;
+                        *index = atStart ? 0 : 1;
                     } else {
                         *index = 0;
                     }
@@ -969,7 +964,7 @@ checked:
             }
             if (kind && index) {
                 if (*kind == COLLISION_HIT_CORNER) {
-                    *index = atStart != 0 ? 1 : 2;
+                    *index = atStart ? 1 : 2;
                 } else {
                     *index = 2;
                 }

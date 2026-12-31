@@ -74,7 +74,7 @@ void CharaColliMovePose::Sample(const CharaColliMoveRecord &record) {
     if (record.m_useRange) {
         if (!record.m_colli.expired()) {
             record.m_range->UpdateOwnerTransform();
-            m_position = record.m_range->m_position;
+            m_position = *record.m_range->GetPosition();
             m_rotation = record.m_range->GetWorldRotation();
             m_rotateOrder = record.m_range->GetOwnerRotateOrder();
         }

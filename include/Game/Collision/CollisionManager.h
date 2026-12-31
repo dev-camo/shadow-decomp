@@ -121,8 +121,7 @@ void RemoveSharedEdgeHits(SonicteamUSA::System::Collision::CollisionResultList *
  * second. */
 void GetBarycentricCoords(const Vector3 *edge1, const Vector3 *edge2, const Vector3 *point,
                           const Vector3 *normal, float *u, float *v);
-void GetBarycentricCoordsByUnitNormal(const Vector3 *edge1, const Vector3 *edge2,
-                                      const Vector3 *point, const RwV3d *normal, float *u,
-                                      float *v);
+void GetBarycentricCoordsByUnitNormal(const RwV3d *edge1, const RwV3d *edge2, const RwV3d *point,
+                                      const RwV3d *normal, float *u, float *v);
 
 #endif

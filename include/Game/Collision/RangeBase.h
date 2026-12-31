@@ -138,9 +138,12 @@ class RangeBase {
         m_owner = owner;
     }
 
-    /* The PS2 release (SLUS-21261) keeps a copy of it (0x33A830). */
+    /* The PS2 release (SLUS-21261) keeps copies of these two (0x33A830, 0x298720). */
     s32 GetType() const {
         return m_type;
+    }
+    const Vector3 *GetPosition() const {
+        return &m_position;
     }
 
     /* The centre of the shape in the world, and the radius of the sphere around it that holds the
@@ -174,23 +177,28 @@ CHECK_OFFSETOF(RangeBase, m_flags, 0x1C);
 CHECK_OFFSETOF(RangeBase, m_owner, 0x24);
 CHECK_SIZEOF(RangeBase, 0x2C);
 
-/* Returns the angles of the matrix's rotation for the given order (GetRotXYZ, GetRotYXZ or
- * GetRotZXY), and zero angles for any other value (name inferred). The range files call it out of
- * line: the copy is kept in RangeBox's object (USA (GUPE8P) 0x80029418), and RangeCapsule
- * (0x8002DCF0) and RangeCylinder (0x80030B44) call it too. matrix must be non-null, unchecked. */
-inline Angle3 MatrixToRotation(const Matrix34 *matrix, RotateOrder order) {
-    Angle3 angles;
+/* The angles of the matrix's rotation for the given order (GetRotXYZ, GetRotYXZ or GetRotZXY; name
+ * inferred). For any other value the first form leaves angles alone and the second returns zero
+ * angles. The original has both: the GameCube keeps a copy of the second in RangeBox's object (USA
+ * (GUPE8P) 0x80029418), which RangeCapsule (0x8002DCF0) and RangeCylinder (0x80030B44) call too,
+ * and the PS2 release (SLUS-21261) one of the first (0x291A70). angles and matrix must be non-null,
+ * unchecked. */
+inline void MatrixToRotation(Angle3 *angles, const Matrix34 *matrix, RotateOrder order) {
     switch (order) {
     case ROTATE_ORDER_XYZ:
-        GetRotXYZ(&angles, matrix);
+        GetRotXYZ(angles, matrix);
         break;
     case ROTATE_ORDER_YXZ:
-        GetRotYXZ(&angles, matrix);
+        GetRotYXZ(angles, matrix);
         break;
     case ROTATE_ORDER_ZXY:
-        GetRotZXY(&angles, matrix);
+        GetRotZXY(angles, matrix);
         break;
     }
+}
+inline Angle3 MatrixToRotation(const Matrix34 *matrix, RotateOrder order) {
+    Angle3 angles;
+    MatrixToRotation(&angles, matrix, order);
     return angles;
 }
 

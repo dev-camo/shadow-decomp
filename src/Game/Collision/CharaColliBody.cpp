@@ -47,11 +47,13 @@ void CharaColliBody::UpdateTransform() {
 }
 
 void CharaColliBody::UpdateRangeTransforms() {
-    if (m_transformChanged) {
-        GetRange(0)->SetTransform(&m_position, &m_rotation, m_rotateOrder);
-        m_rangesChanged = true;
-        m_transformChanged = false;
+    if (!m_transformChanged) {
+        return;
     }
+
+    GetRange(0)->SetTransform(&m_position, &m_rotation, m_rotateOrder);
+    m_rangesChanged = true;
+    m_transformChanged = false;
 }
 
 RangeBase *CharaColliBody::TestLine(const Line *segment, CollisionHitInfo *info,

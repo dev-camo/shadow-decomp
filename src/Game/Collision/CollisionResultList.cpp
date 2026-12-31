@@ -40,10 +40,7 @@ CollisionResultIterator CollisionResultIterator::operator++(int) {
 }
 
 CollisionResult *CollisionResultList::GetFirst() {
-    if (m_first->IsEndMarker()) {
-        return 0;
-    }
-    return m_first;
+    return m_first->IsEndMarker() ? 0 : m_first;
 }
 
 CollisionResultPool::CollisionResultPool(int count) {
@@ -182,16 +179,17 @@ void CollisionResultList::InsertNearest(CollisionResult *node) {
     }
     if (it == End()) {
         Insert(it, node);
-    } else {
-        /* Start at the displaced node. Advance before deleting so the next link
-         * still belongs to the result list when we read it. */
-        CollisionResultIterator current;
-        while (it != End()) {
-            current = it;
-            it++;
-            if (node->GetDetail()->m_sortKey + 0.001f < current.m_node->GetDetail()->m_sortKey) {
-                Erase(current);
-            }
+        return;
+    }
+
+    /* Start at the displaced node. Advance before deleting so the next link still belongs to the
+     * result list when we read it. */
+    CollisionResultIterator current;
+    while (it != End()) {
+        current = it;
+        it++;
+        if (node->GetDetail()->m_sortKey + 0.001f < current.m_node->GetDetail()->m_sortKey) {
+            Erase(current);
         }
     }
 }
@@ -305,11 +303,12 @@ void CollisionResultListPool::Take(CollisionResultList **out) {
     CollisionResultList *block = m_free;
     if (m_used == m_count - 1) {
         *out = 0;
-    } else {
-        block->m_poolNext->m_poolPrev = 0;
-        m_used++;
-        m_free = block->m_poolNext;
-        block->m_poolNext = 0;
-        *out = block;
+        return;
     }
+
+    block->m_poolNext->m_poolPrev = 0;
+    m_used++;
+    m_free = block->m_poolNext;
+    block->m_poolNext = 0;
+    *out = block;
 }

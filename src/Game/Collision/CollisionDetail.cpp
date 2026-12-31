@@ -36,5 +36,5 @@ void CollisionDetail::operator delete(void *pointer) {
 CollisionDetail::~CollisionDetail() {}
 
 const Vector3 &CollisionDetail::GetNormal() const {
-    return m_info.m_normal;
+    return m_info.GetNormal();
 }

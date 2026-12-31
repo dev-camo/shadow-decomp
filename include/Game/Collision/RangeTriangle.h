@@ -29,6 +29,11 @@ class RangeTriangle : public RangeBase {
     /* Takes a block from RangeTrianglePoolSingleton's pool, or from AllocateMemory when the pool
      * has none left, the same way as CollisionDetail's (0x8001FFA4). */
     static void *operator new(size_t size);
+    /* Marks a block that came from the heap (name inferred). The PS2 release (SLUS-21261) keeps a
+     * copy (0x2B9240). */
+    void SetPoolHeap() {
+        m_poolHeap = true;
+    }
     /* Unlinks the block from its neighbours and gives a pool block back to
      * RangeTrianglePoolSingleton's free list, or frees a heap block with FreeMemory
      * (0x80035FA0). */
@@ -101,7 +106,7 @@ inline void *RangeTriangle::operator new(size_t size) {
     } else {
         block = static_cast<RangeTriangle *>(AllocateMemory(size, HEAP_ETC));
         if (block) {
-            block->m_poolHeap = true;
+            block->SetPoolHeap();
         }
     }
     block->m_poolNext = 0;
