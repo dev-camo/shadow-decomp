@@ -104,9 +104,7 @@ void DebugMissionClearCollision::UpdateBody(float dt) {
         Vector3 distance = character->m_position - m_charInfo->m_position;
 
         if (distance.Length() < s_radius) {
-            u32 type = m_params.type;
-
-            if (type == DebugMissionClearCollisionParams::TYPE_BOSS) {
+            if (m_params.type == DebugMissionClearCollisionParams::TYPE_BOSS) {
                 StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
                 m_owner->Deactivate();
                 Finish();
@@ -114,7 +112,9 @@ void DebugMissionClearCollision::UpdateBody(float dt) {
             }
 
             boost::shared_ptr<Mission::Mission> mission =
-                MissionManager::Instance()->GetMission(static_cast<Mission::Type::Id>(type)).lock();
+                MissionManager::Instance()
+                    ->GetMission(static_cast<Mission::Type::Id>(m_params.type))
+                    .lock();
 
             if (mission && !mission->IsCompleted()) {
                 mission->SetInProgress(true);

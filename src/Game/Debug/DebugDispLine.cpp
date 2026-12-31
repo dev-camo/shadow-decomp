@@ -23,30 +23,29 @@ void DebugDispLine::Draw() {
 void DebugDispLine::Render(const Line &segment, float width, const ColorARGB &color) {
     if (width == 0.0f) {
         DrawLine(segment, color);
-        return;
+    } else {
+        RpClump *const clump = g_debugCylinderModel;
+        RwFrame *frame = static_cast<RwFrame *>(clump->object.parent);
+
+        Vector3 direction = segment.end - segment.start;
+        RwV3d scale;
+        scale.x = scale.y = width;
+        scale.z = Distance(segment.start, segment.end);
+        Vector3 midpoint = (segment.start + segment.end) * 0.5f;
+
+        RwV3d position = ToRwV3d(midpoint);
+        RwFrameTranslate(frame, &position, rwCOMBINEREPLACE);
+        float pitch;
+        float yaw;
+        GetAngleXY(direction, &pitch, &yaw);
+        RotateY(frame, rwCOMBINEPRECONCAT, yaw);
+        RotateX(frame, rwCOMBINEPRECONCAT, pitch);
+        RwFrameScale(frame, &scale, rwCOMBINEPRECONCAT);
+
+        RwRGBA rgba = ToRwRGBA(color);
+        SetClumpRenderColor(clump, &rgba);
+        RpClumpRender(clump);
     }
-
-    RpClump *const clump = g_debugCylinderModel;
-    RwFrame *frame = static_cast<RwFrame *>(clump->object.parent);
-
-    Vector3 direction = segment.end - segment.start;
-    RwV3d scale;
-    scale.x = scale.y = width;
-    scale.z = Distance(segment.start, segment.end);
-    Vector3 midpoint = (segment.start + segment.end) * 0.5f;
-
-    RwV3d position = ToRwV3d(midpoint);
-    RwFrameTranslate(frame, &position, rwCOMBINEREPLACE);
-    float pitch;
-    float yaw;
-    GetAngleXY(direction, &pitch, &yaw);
-    RotateY(frame, rwCOMBINEPRECONCAT, yaw);
-    RotateX(frame, rwCOMBINEPRECONCAT, pitch);
-    RwFrameScale(frame, &scale, rwCOMBINEPRECONCAT);
-
-    RwRGBA rgba = ToRwRGBA(color);
-    SetClumpRenderColor(clump, &rgba);
-    RpClumpRender(clump);
 }
 
 } // namespace System

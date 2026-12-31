@@ -276,11 +276,12 @@ void Start::Enter(EggLastMech *mech, std::intptr_t arg) {
 }
 
 void Start::Execute(EggLastMech *mech) {
-    if (StageActionManager::Instance()->m_actionId == StageAction::Play) {
-        CreateCsdOneShot("csdFiles/BChara_EDealer", "bchara", "open");
-        mech->ChangeState(Event::Instance(), EVENT_START);
-        EggLastMech::ShowMessage(MESSAGE_CLEAR);
+    if (StageActionManager::Instance()->m_actionId != StageAction::Play) {
+        return;
     }
+    CreateCsdOneShot("csdFiles/BChara_EDealer", "bchara", "open");
+    mech->ChangeState(Event::Instance(), EVENT_START);
+    EggLastMech::ShowMessage(MESSAGE_CLEAR);
 }
 
 void Start::Exit(EggLastMech *mech) {

@@ -438,10 +438,9 @@ void EggLastMech::ApplyDamage(AttackCallbackParam &param) {
     if (!m_playedEvents.Test(EVENT_HALF_HEALTH) && m_health < 75.0f) {
         Vibration::StartWithPos(12, &m_position, Vibration::PAD_ALL);
         ChangeState(AIState::Event::Instance(), EVENT_HALF_HEALTH);
-    } else {
-        CreateMaterialBlink(m_task, m_model->GetModel()->GetMaterialParam(0), 1.0f, 0.0f, 0.0f,
-                            1.0f);
+        return;
     }
+    CreateMaterialBlink(m_task, m_model->GetModel()->GetMaterialParam(0), 1.0f, 0.0f, 0.0f, 1.0f);
 }
 
 /* The slot goes to the player if player 0 has no lives left and to the boss

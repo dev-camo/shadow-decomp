@@ -63,6 +63,7 @@ void BossRootTask::Update(float dt) {
 
         if (m_owner->MustFinish()) {
             Finish();
+            return;
         }
     }
 }
