@@ -119,7 +119,7 @@ bool PjsEventScript::Update(int sceneId, float frame, float previousFrame) const
                 AudioManager::Instance()->PlayJingle(entries[i].songFileName);
             }
             if (entries[i].effectFrameId > 0) {
-                if (EventControl::Instance()->GetManager()) {
+                if (EventControl::Instance()->GetManager() != 0) {
                     TPjsEventActionScene *scene =
                         EventControl::Instance()->GetManager()->GetScene();
                     if (scene) {

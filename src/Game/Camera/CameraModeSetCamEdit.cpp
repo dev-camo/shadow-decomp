@@ -44,7 +44,7 @@ void CameraModeSetCamEdit::OnSwitchOff(CameraRequest *) {}
  * The eye then goes to its place by m_angles and m_distance. Without m_canMoveEye it stays, and
  * m_angles and m_distance are measured from the two points. */
 void CameraModeSetCamEdit::MoveCamera() {
-    Vector3 look(m_view.m_look);
+    Vector3 look(m_view.GetLook());
 
     if (m_canMoveLook != 0 &&
         GamePeripheralSingleton::Instance()->IsNotHeld(0, PadState::BUTTON_Y) &&
@@ -56,7 +56,8 @@ void CameraModeSetCamEdit::MoveCamera() {
         Vector3 view = m_view.GetDirection();
 
         const float halfTurn = 180.0f * (g_pi / 180.0f);
-        move = RotateY(move, std::atan2(view.x, view.z) - halfTurn);
+        float angle = std::atan2(view.x, view.z);
+        move = RotateY(move, angle - halfTurn);
         look.z += move.z * m_moveSpeed;
         look.x += move.x * m_moveSpeed;
     }
@@ -106,7 +107,7 @@ void CameraModeSetCamEdit::MoveCamera() {
  * DegreesToRadians. Calling the helper here puts the result in f30 instead of f28 across std::atan2
  * (0x801C5848), even with a named result. Revisit if the original angle conversion is recovered. */
 void CameraModeSetCamEdit::MoveEyeOrLook() {
-    Vector3 look(m_view.m_look);
+    Vector3 look(m_view.GetLook());
     int moveEye = 0;
     float moveX = GamePeripheralSingleton::Instance()->GetStickX(0);
     float moveZ = GamePeripheralSingleton::Instance()->GetStickY(0);
@@ -144,7 +145,8 @@ void CameraModeSetCamEdit::MoveEyeOrLook() {
             Vector3 view = m_view.GetDirection();
 
             const float halfTurn = 180.0f * (g_pi / 180.0f);
-            move = RotateY(move, std::atan2(view.x, view.z) - halfTurn);
+            float angle = std::atan2(view.x, view.z);
+            move = RotateY(move, angle - halfTurn);
             look.z += move.z * m_moveSpeed;
             look.x += move.x * m_moveSpeed;
         }

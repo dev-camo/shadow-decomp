@@ -262,12 +262,12 @@ void TPjsEventActionModelMotion::OnBoneLoaded(void *data, void *user) {
 void TPjsEventActionModelMotion::CreateMotionWorks(TPjsEventActionModelMotion *actor) {
     if (actor->m_motion.boneState == LOAD_STATE_LOADED) {
         MotionSystem::Instance()->SetMemoryHeap(HEAP_EVENT);
-        if (!actor->m_motion.playWork && actor->m_motion.boneState == LOAD_STATE_LOADED) {
+        if (actor->m_motion.playWork == 0 && actor->m_motion.boneState == LOAD_STATE_LOADED) {
             actor->m_motion.playWork = stMtnCreatePlayWork(actor->m_motion.boneId, 1);
             stMtnControlWorkFlag(actor->m_motion.playWork, 0, 15, ST_MTN_FLAG_CTRL_SET);
         }
         for (int i = 1; i < CLONE_MAX; i++) {
-            if (!actor->m_clones[i].playWork &&
+            if (actor->m_clones[i].playWork == 0 &&
                 actor->m_clones[i].motionStates[0] == LOAD_STATE_LOADED) {
                 actor->m_clones[i].playWork = stMtnCreatePlayWork(actor->m_motion.boneId, 1);
                 stMtnControlWorkFlag(actor->m_clones[i].playWork, 0, 15, ST_MTN_FLAG_CTRL_SET);
@@ -289,7 +289,7 @@ inline void StartMorph(RpClump *clump, RpDMorphAnimation *animation) {
 }
 
 void TPjsEventActionModelMotion::Relate(TPjsEventActionModelMotion *actor) {
-    if (!actor->m_motion.motionBinding && actor->m_model.state == LOAD_STATE_LOADED &&
+    if (actor->m_motion.motionBinding == 0 && actor->m_model.state == LOAD_STATE_LOADED &&
         actor->m_motion.playWork) {
         actor->m_motion.motionBinding =
             new MotionBinding(actor->m_model.clump, actor->m_motion.playWork);
@@ -321,7 +321,7 @@ bool TPjsEventActionModelMotion::IsLoading() {
             loading = true;
         }
     }
-    if (!loading) {
+    if (loading == false) {
         m_motion.state = LOAD_STATE_LOADED;
     }
     for (int i = 1; i < CLONE_MAX; i++) {
@@ -338,7 +338,7 @@ bool TPjsEventActionModelMotion::IsLoading() {
         if (m_clones[i].playWork && (!m_clones[i].motionBinding || !m_clones[i].clump)) {
             busy = true;
         }
-        if (empty != CUT_MAX && !busy) {
+        if (empty != CUT_MAX && busy == false) {
             m_clones[i].state = LOAD_STATE_LOADED;
         }
     }
@@ -443,7 +443,7 @@ void TPjsEventActionModelMotion::Update(float from, float to) {
             m_motion.motionBinding->Update();
         }
     }
-    if (!m_motion.playWork && !m_dmorph.animation) {
+    if (m_motion.playWork == 0 && m_dmorph.animation == 0) {
         RwFrameTranslate(static_cast<RwFrame *>(m_model.clump->object.parent),
                          &TPjsEventActionData::s_basePosition, rwCOMBINEREPLACE);
     }

@@ -182,7 +182,7 @@ bool MissionManager::CompleteGoalMission() {
     }
 
     for (std::vector<boost::shared_ptr<Mission::Mission> >::iterator it = goalMissions.begin();
-         it != goalMissions.end(); ++it) {
+         it != goalMissions.end(); it++) {
         if ((*it)->GetKind() == Mission::Kind::TimerGoal && !(*it)->IsFailed()) {
             (*it)->Complete();
             return true;
@@ -190,7 +190,7 @@ bool MissionManager::CompleteGoalMission() {
     }
 
     for (std::vector<boost::shared_ptr<Mission::Mission> >::iterator it = goalMissions.begin();
-         it != goalMissions.end(); ++it) {
+         it != goalMissions.end(); it++) {
         if ((*it)->GetKind() == Mission::Kind::Goal) {
             (*it)->Complete();
             return true;

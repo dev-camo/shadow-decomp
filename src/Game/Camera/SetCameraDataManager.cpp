@@ -93,7 +93,7 @@ bool SetCameraDataManager::ParseData(const void *data) {
 }
 
 void SetCameraDataManager::Clear() {
-    for (std::vector<SetCameraData *>::iterator it = m_data.begin(); it != m_data.end(); ++it) {
+    for (std::vector<SetCameraData *>::iterator it = m_data.begin(); it != m_data.end(); it++) {
         delete *it;
     }
     m_data.clear();

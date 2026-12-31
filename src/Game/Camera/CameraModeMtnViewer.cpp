@@ -71,8 +71,8 @@ void CameraModeMtnViewer::OnUpdate(float, CameraRequest *) {
     }
 
     Vector3 offset;
-    Vector3 eye(m_view.m_eye);
-    Vector3 look(m_view.m_look);
+    Vector3 eye(m_view.GetEye());
+    Vector3 look(m_view.GetLook());
 
     {
         float turnY = element->state.substick.x;

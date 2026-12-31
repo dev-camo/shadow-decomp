@@ -30,7 +30,7 @@ StageUtilityCamera::~StageUtilityCamera() {
 }
 
 void StageUtilityCamera::Activate() {
-    if (!HasRequest()) {
+    if (HasRequest() == false) {
         CameraAdjustParam params(s_adjustSec);
         m_request = CreateCameraRequest(m_mode, StageCameraManager::PRIORITY_UTILITY,
                                         g_defaultCameraAdjustId, &params, 0);

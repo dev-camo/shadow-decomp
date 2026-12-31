@@ -69,12 +69,12 @@ void CameraModeTestPlayer::OnUpdate(float, CameraRequest *) {
         }
 
         if (distance > MetersToUnits(12.0f)) {
-            flat = flat * MetersToUnits(12.0f) * (1.0f / distance);
+            flat = flat * MetersToUnits(12.0f) / distance;
             eye.x = flat.x + target.x;
             eye.z = flat.z + target.z;
         } else if (distance < MetersToUnits(2.5f)) {
             if (distance < MetersToUnits(1.5f)) {
-                flat = flat * MetersToUnits(1.5f) * (1.0f / distance);
+                flat = flat * MetersToUnits(1.5f) / distance;
                 eye.x = flat.x + target.x;
                 eye.z = flat.z + target.z;
                 distance = MetersToUnits(1.5f);

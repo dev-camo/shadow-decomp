@@ -32,7 +32,7 @@ CameraModeSetEditor::~CameraModeSetEditor() {}
  * - With Y down the first stick changes the distance.
  * The eye then goes to its place by m_angles and m_distance. */
 void CameraModeSetEditor::OnUpdate(float, CameraRequest *) {
-    Vector3 look(m_view.m_look);
+    Vector3 look(m_view.GetLook());
 
     if (GamePeripheralSingleton::Instance()->IsNotHeld(0, PadState::BUTTON_Y) &&
         GamePeripheralSingleton::Instance()->IsNotHeld(0, PadState::BUTTON_X)) {

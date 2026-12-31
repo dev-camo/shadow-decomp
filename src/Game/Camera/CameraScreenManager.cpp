@@ -104,19 +104,7 @@ void CameraScreenManager::Set2D() {
     SetCurrentScreen(ScreenType::Full);
 
     RwFrame *frame = RwCameraGetFrame(m_camera);
-    const RwMatrix *ltm = RwFrameGetLTM(frame);
-    m_savedMatrix.values[0][0] = ltm->right.x;
-    m_savedMatrix.values[0][1] = ltm->up.x;
-    m_savedMatrix.values[0][2] = ltm->at.x;
-    m_savedMatrix.values[0][3] = ltm->pos.x;
-    m_savedMatrix.values[1][0] = ltm->right.y;
-    m_savedMatrix.values[1][1] = ltm->up.y;
-    m_savedMatrix.values[1][2] = ltm->at.y;
-    m_savedMatrix.values[1][3] = ltm->pos.y;
-    m_savedMatrix.values[2][0] = ltm->right.z;
-    m_savedMatrix.values[2][1] = ltm->up.z;
-    m_savedMatrix.values[2][2] = ltm->at.z;
-    m_savedMatrix.values[2][3] = ltm->pos.z;
+    ToMatrix34(&m_savedMatrix, RwFrameGetLTM(frame));
     RwFrameSetIdentity(frame);
 
     RwCamera *camera = m_camera;

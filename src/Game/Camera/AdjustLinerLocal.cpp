@@ -25,10 +25,10 @@ AdjustLinerLocal::AdjustLinerLocal(const CameraAdjustParam &params) : CameraAdju
 AdjustLinerLocal::~AdjustLinerLocal() {}
 
 void AdjustLinerLocal::OnStart(const CameraView *, CameraMode *mode) {
-    const CameraSnapshot &snapshot = CameraManager::Instance()->GetSnapshot(mode->m_unitIndex);
+    const CameraSnapshot &snapshot = CameraManager::Instance()->GetSnapshot(mode->GetUnitIndex());
 
-    m_startOffset = m_startView.m_eye - snapshot.targetPosition;
-    m_direction = m_startView.m_look - m_startView.m_eye;
+    m_startOffset = m_startView.GetEye() - snapshot.targetPosition;
+    m_direction = m_startView.GetLook() - m_startView.GetEye();
     m_distance = m_direction.Length();
     m_direction.Normalize();
 }
@@ -39,15 +39,15 @@ void AdjustLinerLocal::OnStart(const CameraView *, CameraMode *mode) {
 void AdjustLinerLocal::AdjustPoints(CameraMode *mode, float) {
     Vector3 eye;
     Vector3 direction;
-    const Vector3 &modeEye = mode->m_view.m_eye;
-    const Vector3 &modeLook = mode->m_view.m_look;
+    const Vector3 &modeEye = mode->m_view.GetEye();
+    const Vector3 &modeLook = mode->m_view.GetLook();
     float roll = m_startView.m_roll + (mode->m_view.m_roll - m_startView.m_roll) * m_positionRate;
     boost::shared_ptr<CharInfo> character =
-        PlayerManager::Instance()->GetPlayerByUser(mode->m_unitIndex).lock();
+        PlayerManager::Instance()->GetPlayerByUser(mode->GetUnitIndex()).lock();
 
     if (character) {
         const SonicteamUSA::System::Camera::CameraTargetInfo *target =
-            CameraManager::Instance()->GetTargetInfo(mode->m_unitIndex);
+            CameraManager::Instance()->GetTargetInfo(mode->GetUnitIndex());
         Vector3 offset(modeEye - target->m_cameraTargetPos);
 
         eye = m_startOffset * (1.0f - m_positionRate) + offset * m_positionRate +

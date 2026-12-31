@@ -27,11 +27,7 @@ struct SetCameraRange {
         return Vector3(m_posX, m_posY, m_posZ);
     }
     Angle3 GetRot() const {
-        Angle3 rot;
-        rot.x = m_rotX;
-        rot.y = m_rotY;
-        rot.z = m_rotZ;
-        return rot;
+        return Angle3(m_rotX, m_rotY, m_rotZ);
     }
     /* Makes the collision object of the range (USA (GUPE8P) 0x801C8470). Returns an empty pointer
      * for a type that does not exist. A member in the North American Xbox release (0x165E40; name

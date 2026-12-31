@@ -83,17 +83,19 @@ void TStageInitalizeTask::Update(float dt) {
     }
     if (m_pendingSteps == 0) {
         m_waitFrames++;
-        if (m_waitFrames >= 3) {
-            StageManager *stageManager = GetStageManager();
-            if (stageManager) {
-                stageManager->m_isInitialized = true;
-                NowLoading::Hide();
-                PlayerManager::Instance()->HidePlayers();
-                PlayerManager::Instance()->ShowPlayers();
-            }
-            StageAction::InitAction::s_state = StageAction::InitAction::STATE_READY;
-            Finish();
+        if (m_waitFrames < 3) {
+            return;
         }
+
+        StageManager *stageManager = GetStageManager();
+        if (stageManager) {
+            stageManager->m_isInitialized = true;
+            NowLoading::Hide();
+            PlayerManager::Instance()->HidePlayers();
+            PlayerManager::Instance()->ShowPlayers();
+        }
+        StageAction::InitAction::s_state = StageAction::InitAction::STATE_READY;
+        Finish();
     }
 }
 
@@ -148,9 +150,9 @@ void PlacePlayers(bool useOffset) {
         WarpPlayer(g_player1Id, stageStatus->m_savePoints.GetCurrentPosition(g_player1Id),
                    stageStatus->m_savePoints.GetCurrentRotation(g_player1Id));
 
-        const Vector3 &besideStart =
-            stageStatus->m_savePoints.GetCurrentPosition(g_player2Id) + Vector3(10.0f, 0.0f, 0.0f);
-        WarpPlayer(g_player2Id, besideStart,
+        WarpPlayer(g_player2Id,
+                   stageStatus->m_savePoints.GetCurrentPosition(g_player2Id) +
+                       Vector3(10.0f, 0.0f, 0.0f),
                    stageStatus->m_savePoints.GetCurrentRotation(g_player2Id));
     } else {
         WarpPlayer(g_player1Id, stageStatus->m_savePoints.GetCurrentPosition(g_player1Id),

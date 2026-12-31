@@ -22,11 +22,11 @@ namespace PJSCamera {
 namespace Collision {
 
 bool IsObstacle(const CollisionFilterRecord *record) {
-    return (record->flags & 0x00100108) == 0;
+    return !(record->flags & 0x00100108);
 }
 
 bool IsOccluder(const CollisionFilterRecord *record) {
-    return (record->flags & 0x00050008) == 0;
+    return !(record->flags & 0x00050008);
 }
 
 CollisionResult *FindObstacle(const Vector3 &from, const Vector3 &to) {
@@ -52,7 +52,7 @@ bool PullEyeBeforeObstacle(CameraMode *mode, const Vector3 &headPoint,
         return false;
     }
 
-    const Vector3 *hitPos = &hit.get()->GetDetail()->GetPoint();
+    const Vector3 *hitPos = &hit->GetDetail()->GetPoint();
     float distance = offset.Length();
     Vector3 freePoint = -dir * margin + *hitPos;
     float freeDistance = (freePoint - headPoint).Length();
@@ -69,7 +69,7 @@ bool PullEyeBeforeObstacle(CameraMode *mode, const Vector3 &headPoint,
     {
         boost::shared_ptr<CollisionResult> secondHit(FindObstacle(freePoint, newEye));
         if (secondHit) {
-            newEye = secondHit.get()->GetDetail()->GetPoint();
+            newEye = secondHit->GetDetail()->GetPoint();
         }
     }
     mode->m_view.SetEye(newEye);
@@ -149,7 +149,7 @@ bool SlideAlongObstacles(const Vector3 &from, const Vector3 &to, float radius, V
                 CollisionManagerSingleton::Instance()->FindNearestHit(
                     &seg, COLLISION_QUERY_ALL, CULLING_GROUP_CAMERA, IsObstacle, 0));
             if (slideHit) {
-                CollisionDetail *detail = slideHit.get()->GetDetail();
+                CollisionDetail *detail = slideHit->GetDetail();
                 *result = detail->GetPoint() - slideDir * sphere.radius;
             } else {
                 *result = dest;

@@ -37,7 +37,7 @@ void CameraModeTestPlayerNoRot::OnUpdate(float, CameraRequest *) {
 
     character = PlayerManager::Instance()->GetPlayerByUser(m_unitIndex).lock();
     if (character) {
-        Vector3 eye(m_view.m_eye);
+        Vector3 eye(m_view.GetEye());
         Vector3 target(character->m_position);
 
         eye = target + m_eyeOffset;
@@ -90,7 +90,7 @@ void CameraModeTestPlayerNoRot::OnSwitchOn(CameraRequest *) {
 
     if (character) {
         m_view.SetPoints(CameraManager::Instance()->GetView(0));
-        m_eyeOffset = m_view.m_eye - character->m_position;
+        m_eyeOffset = m_view.GetEye() - character->m_position;
     }
 }
 

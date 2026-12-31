@@ -74,7 +74,7 @@ void CountMessageManage::Update(int count) {
 void CountMessageManage::Save() {
     m_savedMessages.clear();
     for (std::vector<CountMessagePtr>::iterator it = m_messages.begin(); it != m_messages.end();
-         ++it) {
+         it++) {
         CountMessagePtr message = *it;
         m_savedMessages.push_back(message);
     }
@@ -83,7 +83,7 @@ void CountMessageManage::Save() {
 void CountMessageManage::Restore() {
     m_messages.clear();
     for (std::vector<CountMessagePtr>::iterator it = m_savedMessages.begin();
-         it != m_savedMessages.end(); ++it) {
+         it != m_savedMessages.end(); it++) {
         CountMessagePtr message = *it;
         m_messages.push_back(message);
     }

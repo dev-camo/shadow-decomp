@@ -58,8 +58,8 @@ void CameraModeFree::OnUpdate(float, CameraRequest *) {
     if (moveX != 0.0f || moveZ != 0.0f) {
         float angle = -yaw;
 
-        cosine = cos(angle);
-        sine = sin(angle);
+        cosine = cosf(angle);
+        sine = sinf(angle);
 
         move.x += m_moveSpeed * (cosine * moveX - sine * moveZ);
         move.z += m_moveSpeed * (sine * moveX + cosine * moveZ);

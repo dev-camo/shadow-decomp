@@ -92,10 +92,12 @@ void Mission::Restart() {
 }
 
 void Mission::OnComplete() {
-    if (StageActionManager::Instance()->m_actionId != StageAction::Dead) {
-        m_basicMessages.OnEvent(BasicMessageManage::EVENT_COMPLETED);
-        StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
+    if (StageActionManager::Instance()->m_actionId == StageAction::Dead) {
+        return;
     }
+
+    m_basicMessages.OnEvent(BasicMessageManage::EVENT_COMPLETED);
+    StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
 }
 
 void Mission::OnFail() {

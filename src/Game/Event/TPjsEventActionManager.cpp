@@ -233,13 +233,12 @@ void TPjsEventActionManager::Update(float) {
     }
     case STATE_WAIT_FOR_SONG: {
         int status = IsndADX::BGM_GetStatus();
-        if ((status == ADXT_STAT_DECINFO || status == ADXT_STAT_PREP) && ++m_songWaitCount <= 100) {
-            break;
+        if ((status != ADXT_STAT_DECINFO && status != ADXT_STAT_PREP) || ++m_songWaitCount > 100) {
+            m_state = STATE_CREATE_NEXT_SCENE;
+            FadeIn(TRUE, 0.0f);
+            s_scenes[m_slot]->SetVisible(true);
+            s_scenes[m_slot]->m_isPaused = false;
         }
-        m_state = STATE_CREATE_NEXT_SCENE;
-        FadeIn(TRUE, 0.0f);
-        s_scenes[m_slot]->SetVisible(true);
-        s_scenes[m_slot]->m_isPaused = false;
         break;
     }
     case STATE_CREATE_NEXT_SCENE:
@@ -360,12 +359,11 @@ bool TPjsEventActionManager::IsBattleEvent() {
 
 void TPjsEventActionManager::SetScenePaused(bool paused) {
     TPjsEventActionScene *scene = s_scenes[m_slot];
-    if (!scene) {
-        return;
-    }
-    if (paused) {
-        scene->m_isPaused = true;
-    } else {
-        scene->m_isPaused = false;
+    if (scene) {
+        if (paused) {
+            scene->m_isPaused = true;
+        } else {
+            scene->m_isPaused = false;
+        }
     }
 }

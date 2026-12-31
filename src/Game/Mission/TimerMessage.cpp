@@ -58,7 +58,7 @@ void TimerMessageManage::Update(float time) {
 void TimerMessageManage::Save() {
     m_savedMessages.clear();
     for (std::vector<TimerMessagePtr>::iterator it = m_messages.begin(); it != m_messages.end();
-         ++it) {
+         it++) {
         TimerMessagePtr message = *it;
         m_savedMessages.push_back(message);
     }
@@ -67,7 +67,7 @@ void TimerMessageManage::Save() {
 void TimerMessageManage::Restore() {
     m_messages.clear();
     for (std::vector<TimerMessagePtr>::iterator it = m_savedMessages.begin();
-         it != m_savedMessages.end(); ++it) {
+         it != m_savedMessages.end(); it++) {
         TimerMessagePtr message = *it;
         m_messages.push_back(message);
     }

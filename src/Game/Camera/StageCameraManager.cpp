@@ -324,81 +324,80 @@ void StageCameraManagerImpl::ClearExternalBaseCamera(boost::shared_ptr<CameraMod
 }
 
 void StageCameraManagerImpl::UpdateUtilityCamera() {
-    if (!m_flags.Test(FLAG_USE_UTILITY)) {
-        return;
-    }
-    if (!m_utilityCamera.m_active) {
-        switch (m_state) {
-        case STATE_SET_CAMERA:
-            if (m_currentTrigger) {
-                if (m_currentTrigger->m_data->m_setFlag.Test(SetCameraData::FLAG_NO_UTILITY)) {
+    if (m_flags.Test(FLAG_USE_UTILITY)) {
+        if (!m_utilityCamera.m_active) {
+            switch (m_state) {
+            case STATE_SET_CAMERA:
+                if (m_currentTrigger) {
+                    if (m_currentTrigger->m_data->m_setFlag.Test(SetCameraData::FLAG_NO_UTILITY)) {
+                        return;
+                    }
+                    if (m_currentTrigger->m_data->m_mode == m_utilityCamera.m_mode->GetId()) {
+                        m_utilityCamera.m_active = true;
+                    } else {
+                        m_utilityCamera.Activate();
+                        m_flags.Set(FLAG_CHANGED);
+                    }
+                }
+                break;
+            case STATE_BASE:
+                /* When the base camera is a set camera, both comparisons run in the original: the
+                 * first one goes on at 0x801CAD1C instead of leaving the switch. */
+                if (m_baseCamera.m_kind == StageBaseCamera::KIND_SET_CAMERA) {
+                    const SetCameraData *data = m_baseCamera.GetData();
+                    if (data->m_setFlag.Test(SetCameraData::FLAG_NO_UTILITY)) {
+                        return;
+                    }
+                    if (data->m_mode == m_utilityCamera.m_mode->GetId()) {
+                        m_utilityCamera.m_active = true;
+                    } else {
+                        m_utilityCamera.Activate();
+                        m_flags.Set(FLAG_CHANGED);
+                    }
+                }
+                if (m_baseCamera.m_kind == StageBaseCamera::KIND_EXTERNAL &&
+                    (m_baseCamera.m_externalFlags & StageBaseCamera::EXTERNAL_FLAG_NO_UTILITY)) {
                     return;
                 }
-                if (m_currentTrigger->m_data->m_mode == m_utilityCamera.m_mode->GetId()) {
-                    m_utilityCamera.m_active = true;
-                } else {
-                    m_utilityCamera.Activate();
-                    m_flags.Set(FLAG_CHANGED);
+                {
+                    boost::shared_ptr<CameraMode> mode = m_baseCamera.GetMode();
+                    if (mode->GetId() == m_utilityCamera.m_mode->GetId()) {
+                        m_utilityCamera.m_active = true;
+                    } else {
+                        m_utilityCamera.Activate();
+                        m_flags.Set(FLAG_CHANGED);
+                    }
                 }
-            }
-            break;
-        case STATE_BASE:
-            /* When the base camera is a set camera, both comparisons run in the original: the first
-             * one goes on at 0x801CAD1C instead of leaving the switch. */
-            if (m_baseCamera.m_kind == StageBaseCamera::KIND_SET_CAMERA) {
-                const SetCameraData *data = m_baseCamera.GetData();
-                if (data->m_setFlag.Test(SetCameraData::FLAG_NO_UTILITY)) {
-                    return;
+                break;
+            case STATE_EXTERNAL: {
+                boost::shared_ptr<ExternalCameraRequest> request = m_externalRequests.front();
+                if (request && (request->m_flags & ExternalCameraRequest::FLAG_ALLOW_UTILITY)) {
+                    if (m_request->GetMode()->GetId() == m_utilityCamera.m_mode->GetId()) {
+                        m_utilityCamera.m_active = true;
+                    } else {
+                        m_utilityCamera.Activate();
+                        m_flags.Set(FLAG_CHANGED);
+                    }
                 }
-                if (data->m_mode == m_utilityCamera.m_mode->GetId()) {
-                    m_utilityCamera.m_active = true;
-                } else {
-                    m_utilityCamera.Activate();
-                    m_flags.Set(FLAG_CHANGED);
-                }
+                break;
             }
-            if (m_baseCamera.m_kind == StageBaseCamera::KIND_EXTERNAL &&
-                (m_baseCamera.m_externalFlags & StageBaseCamera::EXTERNAL_FLAG_NO_UTILITY)) {
-                return;
             }
-            {
-                boost::shared_ptr<CameraMode> mode = m_baseCamera.GetMode();
-                if (mode->GetId() == m_utilityCamera.m_mode->GetId()) {
-                    m_utilityCamera.m_active = true;
-                } else {
-                    m_utilityCamera.Activate();
-                    m_flags.Set(FLAG_CHANGED);
-                }
+        }
+        if (m_utilityCamera.m_active) {
+            int flags = 0;
+            if (m_flags.Test(FLAG_SUB_STICK)) {
+                flags |= CameraMode::INPUT_FLAG_SUB_STICK;
             }
-            break;
-        case STATE_EXTERNAL: {
-            boost::shared_ptr<ExternalCameraRequest> request = m_externalRequests.front();
-            if (request && (request->m_flags & ExternalCameraRequest::FLAG_ALLOW_UTILITY)) {
-                if (m_request->GetMode()->GetId() == m_utilityCamera.m_mode->GetId()) {
-                    m_utilityCamera.m_active = true;
-                } else {
-                    m_utilityCamera.Activate();
-                    m_flags.Set(FLAG_CHANGED);
-                }
+            if (m_flags.Test(FLAG_PARALLEL_MOVE)) {
+                flags |= CameraMode::INPUT_FLAG_PARALLEL_MOVE;
             }
-            break;
+            if (m_utilityCamera.HasRequest()) {
+                m_utilityCamera.m_mode->OnInput(flags);
+            } else {
+                m_request->GetMode()->OnInput(flags);
+            }
+            m_utilityTimer = 0.0f;
         }
-        }
-    }
-    if (m_utilityCamera.m_active) {
-        int flags = 0;
-        if (m_flags.Test(FLAG_SUB_STICK)) {
-            flags |= CameraMode::INPUT_FLAG_SUB_STICK;
-        }
-        if (m_flags.Test(FLAG_PARALLEL_MOVE)) {
-            flags |= CameraMode::INPUT_FLAG_PARALLEL_MOVE;
-        }
-        if (m_utilityCamera.HasRequest()) {
-            m_utilityCamera.m_mode->OnInput(flags);
-        } else {
-            m_request->GetMode()->OnInput(flags);
-        }
-        m_utilityTimer = 0.0f;
     }
 }
 
@@ -646,7 +645,7 @@ SetCameraTrigger *StageCameraManagerImpl::FindCameraTrigger(boost::shared_ptr<Ch
                                                             int minLevel, bool testPlanes) {
     std::vector<SetCameraTrigger *>::iterator it = m_cameraTriggers.begin();
     SetCameraTrigger *found = 0;
-    for (; it != m_cameraTriggers.end(); ++it) {
+    for (; it != m_cameraTriggers.end(); it++) {
         SetCameraTrigger *trigger = *it;
         if (trigger->m_data->m_level < minLevel) {
             break;
@@ -663,7 +662,7 @@ SetCameraTrigger *StageCameraManagerImpl::FindCommandTrigger(boost::shared_ptr<C
                                                              int command, bool testPlanes) {
     std::vector<SetCameraTrigger *>::iterator it = m_commandTriggers.begin();
     SetCameraTrigger *found = 0;
-    for (; it != m_commandTriggers.end(); ++it) {
+    for (; it != m_commandTriggers.end(); it++) {
         SetCameraTrigger *trigger = *it;
         if (trigger->m_data->m_command < command) {
             continue;
@@ -724,12 +723,12 @@ void StageCameraManagerImpl::Clear() {
     m_currentTrigger = 0;
     m_state = STATE_NONE;
     for (std::vector<SetCameraTrigger *>::iterator it = m_cameraTriggers.begin();
-         it != m_cameraTriggers.end(); ++it) {
+         it != m_cameraTriggers.end(); it++) {
         delete *it;
     }
     m_cameraTriggers.clear();
     for (std::vector<SetCameraTrigger *>::iterator it = m_commandTriggers.begin();
-         it != m_commandTriggers.end(); ++it) {
+         it != m_commandTriggers.end(); it++) {
         delete *it;
     }
     m_commandTriggers.clear();

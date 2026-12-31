@@ -31,7 +31,7 @@ class StageUtilityCamera {
     /* The linked copy (USA (GUPE8P) 0x801CA8A0) follows the stage camera manager's state change
      * (0x801C9EA4), its first caller; Activate also calls it out of line. */
     bool HasRequest() {
-        return m_request.get() != 0;
+        return m_request;
     }
 
     /* Also set while there is no request: the stage camera manager does so when the camera in use

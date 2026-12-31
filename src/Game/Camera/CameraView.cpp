@@ -33,17 +33,17 @@ CameraView::CameraView(const Vector3 &eye, const Vector3 &look, float roll,
 CameraView::~CameraView() {}
 
 void CameraView::GetAxes(Vector3 *side, Vector3 *up, Vector3 *forward) const {
-    Matrix34 roll;
     Vector3 upDirection(m_up);
     Vector3 forwardDirection(GetDirection());
     forwardDirection.Normalize();
-    Vector3 sideDirection(Cross(upDirection, forwardDirection));
+    Vector3 sideDirection(upDirection.Cross(forwardDirection));
     /* The original computes the side direction twice. */
-    sideDirection = Cross(upDirection, forwardDirection);
+    sideDirection = upDirection.Cross(forwardDirection);
     sideDirection.Normalize();
-    upDirection = Cross(forwardDirection, sideDirection);
+    upDirection = forwardDirection.Cross(sideDirection);
 
     if (!IsNearZero(GetRoll())) {
+        Matrix34 roll;
         GetRollMatrix(&roll, forwardDirection);
         sideDirection = roll * sideDirection;
         upDirection = roll * upDirection;
@@ -127,7 +127,7 @@ void CameraView::Move(const Vector3 &offset) {
 }
 
 void CameraView::SetDirection(const Vector3 &direction) {
-    SetLook(m_eye + direction);
+    SetLook(GetEye() + direction);
 }
 
 void CameraView::SetDistance(float distance) {
