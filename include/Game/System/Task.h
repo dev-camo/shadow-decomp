@@ -64,6 +64,16 @@ class Task {
     void SetUpdateWhilePaused() {
         m_flags |= FLAG_UPDATE_WHILE_PAUSED;
     }
+    /* Set and clear FLAG_SUSPENDED. Matching workaround: both are inferred inline members (names
+     * inferred). NowLoading::Update uses them for the root of the drawing tasks, and the PS2
+     * release (SLUS-21261) calls TaskManager::Instance() there (0x5ACCE0 and 0x5ACE48, see
+     * Singleton.h). Revisit when a release with a copy turns up. */
+    void Suspend() {
+        m_flags |= FLAG_SUSPENDED;
+    }
+    void Resume() {
+        m_flags &= ~FLAG_SUSPENDED;
+    }
 
     /* Returns whether neither the task nor any task above it has finished. */
     bool IsAlive();

@@ -19,8 +19,7 @@ BlackBull0210CtrlUnit_MoveMotion::BlackBull0210CtrlUnit_MoveMotion(BlackBull0210
 BlackBull0210CtrlUnit_MoveMotion::~BlackBull0210CtrlUnit_MoveMotion() {}
 
 bool BlackBull0210CtrlUnit_MoveMotion::Update(float arg) {
-    NpcManager *manager = NpcManager::Instance();
-    manager->m_canAttack = false;
+    NpcManager::Instance()->SetCanAttack(false);
 
     if (m_blackBull0210Param->m_moveStopped != 0 || m_blackBull0210Param->m_turnStopped != 0) {
         return false;

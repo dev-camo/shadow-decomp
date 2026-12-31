@@ -53,44 +53,42 @@ ShowAction::~ShowAction() {
     AudioManager::Instance()->PlayBGM("sng_stg0800.adx");
 }
 
+/* The event that introduces a player's character before the battle. Matching workaround: an
+ * inferred function (name inferred). Update runs its switch twice. The GameCube releases get the
+ * event control after it (USA (GUPE8P) 0x80348A3C and 0x80348C08), the PS2 release (SLUS-21261)
+ * before it (0x65A1A8 and 0x65A28C). With the switch written out in Update, one source does not
+ * give both. Revisit when a release with a copy turns up. */
+static int GetIntroEventId(int character) {
+    switch (character) {
+    case CHARACTER_SHADOW:
+        return 950;
+    case CHARACTER_2P_YELLOW:
+        return 978;
+    case CHARACTER_2P_GUN_PINK:
+        return 976;
+    case CHARACTER_2P_GUN_BLUE:
+        return 970;
+    case CHARACTER_2P_CANNON_ORANGE:
+        return 974;
+    case CHARACTER_2P_CANNON_GREEN:
+        return 972;
+    }
+    return 950;
+}
+
 void ShowAction::Update() {
     RCPtr<CScene> scene;
     switch (m_state) {
-    case STATE_START_P1: {
-        int eventId;
-        switch (g_gameState.sequence.characters[0]) {
-        case CHARACTER_SHADOW:
-            eventId = 950;
-            break;
-        case CHARACTER_2P_YELLOW:
-            eventId = 978;
-            break;
-        case CHARACTER_2P_GUN_PINK:
-            eventId = 976;
-            break;
-        case CHARACTER_2P_GUN_BLUE:
-            eventId = 970;
-            break;
-        case CHARACTER_2P_CANNON_ORANGE:
-            eventId = 974;
-            break;
-        case CHARACTER_2P_CANNON_GREEN:
-            eventId = 972;
-            break;
-        default:
-            eventId = 950;
-            break;
-        }
-        EventControl::Instance()->StartEvent(eventId);
+    case STATE_START_P1:
+        EventControl::Instance()->StartEvent(GetIntroEventId(g_gameState.sequence.characters[0]));
         EventControl::Instance()->GetManager()->SetPlayer(0);
         m_state = STATE_WAIT_P1;
         m_sceneStarted = false;
         PlayIntroVoice(0);
         break;
-    }
     case STATE_WAIT_P1:
         if (!m_sceneStarted) {
-            if (EventControl::Instance()->m_manager != 0 &&
+            if (EventControl::Instance()->HasManager() &&
                 GetFadeState() != FadeManager::STATE_CLEAR) {
                 break;
             }
@@ -102,32 +100,9 @@ void ShowAction::Update() {
                 scene->Resume();
             }
             m_sceneStarted = true;
-        } else if (EventControl::Instance()->m_manager == 0) {
-            int eventId;
-            switch (g_gameState.sequence.characters[1]) {
-            case CHARACTER_SHADOW:
-                eventId = 950;
-                break;
-            case CHARACTER_2P_YELLOW:
-                eventId = 978;
-                break;
-            case CHARACTER_2P_GUN_PINK:
-                eventId = 976;
-                break;
-            case CHARACTER_2P_GUN_BLUE:
-                eventId = 970;
-                break;
-            case CHARACTER_2P_CANNON_ORANGE:
-                eventId = 974;
-                break;
-            case CHARACTER_2P_CANNON_GREEN:
-                eventId = 972;
-                break;
-            default:
-                eventId = 950;
-                break;
-            }
-            EventControl::Instance()->StartEvent(eventId);
+        } else if (EventControl::Instance()->HasManager() == false) {
+            EventControl::Instance()->StartEvent(
+                GetIntroEventId(g_gameState.sequence.characters[1]));
             EventControl::Instance()->GetManager()->SetPlayer(1);
             m_state = STATE_WAIT_P2;
             m_sceneStarted = false;
@@ -136,7 +111,7 @@ void ShowAction::Update() {
         break;
     case STATE_WAIT_P2:
         if (!m_sceneStarted) {
-            if (EventControl::Instance()->m_manager != 0 &&
+            if (EventControl::Instance()->HasManager() &&
                 GetFadeState() != FadeManager::STATE_CLEAR) {
                 break;
             }
@@ -148,7 +123,7 @@ void ShowAction::Update() {
                 scene->Resume();
             }
             m_sceneStarted = true;
-        } else if (EventControl::Instance()->m_manager == 0) {
+        } else if (EventControl::Instance()->HasManager() == false) {
             FadeIn(TRUE, 0.0f);
             g_gameState.frameTime.play.scale = 1.0f;
             g_gameState.splitScreen.screenMode = ScreenMode::LeftRight;

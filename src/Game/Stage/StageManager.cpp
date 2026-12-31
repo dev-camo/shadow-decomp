@@ -115,8 +115,7 @@ void StageManager::allFinalize() {
 }
 
 void StageManager::RequestExit() {
-    StageActionManager *actionManager = StageActionManager::Instance();
-    actionManager->m_endMode = StageBase::EndMode::Exit;
+    StageActionManager::Instance()->SetEndMode(StageBase::EndMode::Exit);
     TPauseManager::Instance()->Disable();
     m_exitRequested = true;
 }
@@ -150,7 +149,7 @@ StageBase::EndMode::Id StageManager::Update() {
         break;
     case STATE_FINALIZE:
         stageFinalize();
-        return StageActionManager::Instance()->m_endMode;
+        return StageActionManager::Instance()->GetEndMode();
     }
     return StageBase::EndMode::Running;
 }
@@ -192,7 +191,8 @@ bool StageManager::stageInitialize() {
 
     float mipmapK =
         TGameDefaultParam::Instance()->m_stages[g_gameState.currentStage.GetStage()].mipmapK;
-    LandManager::Instance()->m_mipmapK = g_gameState.splitScreen.mipmapK = mipmapK;
+    g_gameState.splitScreen.mipmapK = mipmapK;
+    LandManager::Instance()->SetMipmapK(mipmapK);
     Effect::PJS::CreateEffectDrawFullScreenShimmerTask(
         LandManager::Instance()->s_worldTable[0].disp);
 
@@ -273,8 +273,7 @@ bool StageManager::stageFinalize() {
     Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
         ->ClearMessageDisp();
     MessageManager::Instance()->Close();
-    Singleton<TTextureChangeManager, CreateStatic<TTextureChangeManager> >::Instance()
-        ->ReleaseAll();
+    Singleton<TTextureChangeManager, CreateStatic<TTextureChangeManager> >::Instance()->Finalize();
     TGameInfomation::Close();
     EventControl::Instance()->Finalize();
     AudioManager::Instance()->EndStageSE(g_gameState.sequence.keepBgm);

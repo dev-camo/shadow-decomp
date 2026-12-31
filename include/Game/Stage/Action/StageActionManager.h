@@ -33,6 +33,19 @@ class StageActionManager : public Sonicteam::System::Singleton<StageActionManage
     void ChangeEntry(StageAction::ActionId id, bool force);
     /* Forgets which actions have started, unlocks the requests and requests StageAction::Init. */
     void Reset();
+    /* Matching workaround: GetEndMode, SetEndMode and SetLocked are inferred inline members (names
+     * inferred). The PS2 release (SLUS-21261) calls Instance() where they are used (see
+     * Singleton.h), for example in StageManager::Update (0x2FBD38), TPauseManager::ConfirmQuit
+     * (0x2CED28) and EndAction::Update (0x4CEC48). Revisit when a release with a copy turns up. */
+    StageBase::EndMode::Id GetEndMode() const {
+        return m_endMode;
+    }
+    void SetEndMode(StageBase::EndMode::Id mode) {
+        m_endMode = mode;
+    }
+    void SetLocked(bool locked) {
+        m_isLocked = locked;
+    }
     /* What the running action's IsStageReset returns, and true when there is no action. */
     bool IsStageReset() {
         if (m_action) {

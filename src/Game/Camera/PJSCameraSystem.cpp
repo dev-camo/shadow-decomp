@@ -54,11 +54,7 @@ PJSCameraPreTask::PJSCameraPreTask(Task *parent) : Task(parent) {
 }
 
 PJSCameraPreTask::~PJSCameraPreTask() {
-    PJSCameraSystem *system = PJSCameraSystem::Instance();
-
-    if (system->m_preTask) {
-        system->m_preTask = 0;
-    }
+    PJSCameraSystem::Instance()->ForgetPreTask();
 }
 
 void PJSCameraPreTask::Update(float dt) {}
@@ -69,12 +65,7 @@ PJSCameraPostTask::PJSCameraPostTask(Task *parent) : Task(parent) {
 }
 
 PJSCameraPostTask::~PJSCameraPostTask() {
-    PJSCameraSystem *system = PJSCameraSystem::Instance();
-
-    if (system->m_postTask) {
-        system->m_postTask = 0;
-    }
-    system->m_createCount = 0;
+    PJSCameraSystem::Instance()->ForgetPostTask();
     CameraManager::Instance()->StopShake(0);
 }
 

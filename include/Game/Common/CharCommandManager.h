@@ -49,6 +49,16 @@ class CharCommandManager {
      * CharCommandManagerTask's constructor sets it; its destructor and Reset clear it. */
     enum Flag { FLAG_ACCEPTS_COMMANDS = 0 };
 
+    /* Set and clear FLAG_ACCEPTS_COMMANDS. Matching workaround: both are inferred inline members
+     * (names inferred). The PS2 release (SLUS-21261) calls Instance() where they are used (see
+     * Singleton.h), in CharCommandManagerTask's constructor (0x2C4524) and destructor (0x2C4404).
+     * Revisit when a release with a copy turns up. */
+    void AcceptCommands() {
+        m_flags.Set(FLAG_ACCEPTS_COMMANDS);
+    }
+    void RefuseCommands() {
+        m_flags.Reset(FLAG_ACCEPTS_COMMANDS);
+    }
     /* Deletes the commands of the current set, then calls Reset. */
     void Finalize();
     /* Empties the queues of both sets without deleting their commands and clears

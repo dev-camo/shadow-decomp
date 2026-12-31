@@ -64,6 +64,14 @@ class NpcManager : public Sonicteam::System::Singleton<NpcManager> {
     void Unregister(const boost::shared_ptr<Player::Npc::Npc> &npc);
     void Register(const boost::shared_ptr<Player::Npc::Npc> &npc);
 
+    /* Matching workaround: an inferred inline member (name inferred). The PS2 release (SLUS-21261)
+     * calls Instance() where it is used (see Singleton.h), in NpcSonicType::Update (0x4A09A4) and
+     * in BlackBull0210CtrlUnit_MoveMotion::Update (0x4FA7E4). Revisit when a release with a copy
+     * turns up. */
+    void SetCanAttack(bool canAttack) {
+        m_canAttack = canAttack;
+    }
+
     /* The names of both members are inferred. */
     /* 0x00 */ UnitList m_units;
     /* Whether the NPCs may attack the enemies near them (inferred from NpcSonicType::UpdateTarget).

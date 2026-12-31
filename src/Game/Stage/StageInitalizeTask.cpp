@@ -110,8 +110,7 @@ bool TStageInitalizeTask::SetupPlayers(bool spawnPlayers) {
 #else
     TBlockManage *blockManager = TBlockManage::s_instances[0];
 #endif
-    if (blockManager && blockManager->m_loaded != 0 &&
-        (blockManager->m_loading | (blockManager->m_waitFrames != 0)) == 0) {
+    if (blockManager && blockManager->m_loaded != 0 && !blockManager->IsLoading()) {
         if (spawnPlayers == true) {
             const StageInfo *record =
                 StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.stageNumber);
@@ -183,8 +182,7 @@ void TStageKeyNoInput::Update(float dt) {
             0.0f == GamePeripheralSingleton::Instance()->GetStickY(4)) {
             m_elapsed += dt;
             if (m_elapsed >= m_timeout) {
-                StageActionManager *manager = StageActionManager::Instance();
-                manager->m_endMode = StageBase::EndMode::Exit;
+                StageActionManager::Instance()->SetEndMode(StageBase::EndMode::Exit);
                 StageActionManager::Instance()->ChangeEntry(StageAction::End, false);
                 Finish();
             }

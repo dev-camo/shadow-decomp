@@ -186,11 +186,9 @@ bool InitializeGame() {
     Sonicteam::System::Singleton<FilePathIndex,
                                  Sonicteam::System::CreateStatic<FilePathIndex> >::Instance();
 
-    FileManager *file_manager = FileManager::Instance();
-
-    file_manager->m_exists = FileExists;
+    FileManager::Instance()->SetExistenceCheck(FileExists);
     g_gameState.Init();
-    g_oneFileTaskParent = TaskManager::Instance()->GetTaskRoot(TaskRoot::System);
+    SetOneFileTaskParent(TaskManager::Instance()->GetTaskRoot(TaskRoot::System));
     GamePeripheralSingleton::Instance()->Initialize();
     new GamePeripheralTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::System));
     InitButtonSets();
@@ -219,9 +217,7 @@ bool InitializeGame() {
     TPauseManager::Create();
     MotionSystem::Instance();
 
-    ResourceManager *resourceManager = ResourceManager::Instance();
-
-    resourceManager->m_firstFreeKey = RESOURCE_KEY_COUNT;
+    ResourceManager::Instance()->SetFirstFreeKey(RESOURCE_KEY_COUNT);
     new ResourceManagerTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::System));
     new SonicteamUSA::System::DebugDisp;
     LandManager::Instance();

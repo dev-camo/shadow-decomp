@@ -29,7 +29,7 @@ void NowLoading::Show(int stageNumber) {
         s_instance->m_stageNumber = stageNumber;
         if (!s_instance->m_thread) {
             s_instance->m_requests |= NowLoading::REQUEST_SHOW;
-            s_instance->m_flags &= ~FLAG_SUSPENDED;
+            s_instance->Resume();
         } else if (s_instance->m_requests & NowLoading::REQUEST_HIDE) {
             s_instance->m_requests &= ~NowLoading::REQUEST_HIDE;
         }
@@ -42,7 +42,7 @@ void NowLoading::Hide() {
             s_instance->m_requests |= NowLoading::REQUEST_HIDE;
         } else if (s_instance->m_requests & NowLoading::REQUEST_SHOW) {
             s_instance->m_requests &= ~NowLoading::REQUEST_SHOW;
-            s_instance->m_flags |= FLAG_SUSPENDED;
+            s_instance->Suspend();
         }
     }
 }
@@ -58,7 +58,7 @@ NowLoading::NowLoading(Task *parent) : Task(parent), m_thread(NULL), m_requests(
     m_name = "NowLoadingTask";
     SetUpdateWhilePaused();
     s_instance = this;
-    m_flags |= FLAG_SUSPENDED;
+    Suspend();
 }
 
 NowLoading::~NowLoading() {
@@ -81,18 +81,18 @@ void NowLoading::Update(float dt) {
             m_thread = NULL;
         }
         m_requests &= ~REQUEST_HIDE;
-        TaskManager::Instance()->GetTaskRoot(TaskRoot::Render)->m_flags &= ~FLAG_SUSPENDED;
+        TaskManager::Instance()->GetTaskRoot(TaskRoot::Render)->Resume();
         g_yieldOnFrameUpdate = false;
         g_gameState.frameTime.noFrameWait = false;
         AudioManager::Instance()->ReleaseADX();
-        m_flags |= FLAG_SUSPENDED;
+        Suspend();
     } else if (m_requests & REQUEST_SHOW) {
         RwRaster *raster = CameraScreenManager::Instance()->m_displayFrameBuffer;
         m_requests &= ~REQUEST_SHOW;
         m_shownStageNumber = m_stageNumber;
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
             ->HideImmediate();
-        TaskManager::Instance()->GetTaskRoot(TaskRoot::Render)->m_flags |= FLAG_SUSPENDED;
+        TaskManager::Instance()->GetTaskRoot(TaskRoot::Render)->Suspend();
         g_yieldOnFrameUpdate = true;
         g_gameState.frameTime.noFrameWait = true;
         if (!g_gameState.sequence.keepBgm) {

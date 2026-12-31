@@ -47,7 +47,7 @@ void HintController::UpdateBody(float dt) {
             if (m_entry->branch >= 0) {
                 MessageManager::Instance()->EntryMessage(m_entry->messageId, m_entry->branch, 0, 0);
             } else {
-                switch (MissionManager::Instance()->m_selected) {
+                switch (MissionManager::Instance()->GetSelected()) {
                 case Mission::Type::Normal:
                     MessageManager::Instance()->EntryMessage(m_entry->messageId, 1, 0, 0);
                     break;

@@ -114,8 +114,7 @@ void TPjsEventActionManager::ScanScenes() {
     for (int i = 0; i < SCENE_MAX; i++) {
         char path[0x40];
         sprintf(path, "event\\event%04d_scene%c.one", s_eventId, (char)('A' + i));
-        FileManager *files = FileManager::Instance();
-        if (files->m_exists(path)) {
+        if (FileManager::Instance()->HasFile(path)) {
             m_sceneIds[m_sceneCount] = i;
             m_sceneCount++;
         }
@@ -203,7 +202,7 @@ void TPjsEventActionManager::Update(float) {
         TBlockManage *blockManager = TBlockManage::s_instances[0];
         s_scenes[m_slot]->m_isPaused = true;
         if (m_waitCount == 0) {
-            if (!(blockManager->m_loading | (blockManager->m_waitFrames != 0))) {
+            if (blockManager->IsLoading() == false) {
                 m_sceneEndFrame += s_scenes[m_slot]->m_endFrame;
                 s_sceneId = s_scenes[m_slot]->m_sceneId;
                 m_state = STATE_WAIT_FOR_SONG;

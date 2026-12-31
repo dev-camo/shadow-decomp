@@ -218,7 +218,7 @@ void SetHintCollision::OnCollision(ColliDetectArgs &args) {
             MessageManager::Instance()->EntryMessage(m_params.messageId, m_params.brunch, 0, 0);
         } else {
             /* The cases are in the order of the original's code. */
-            switch (MissionManager::Instance()->m_selected) {
+            switch (MissionManager::Instance()->GetSelected()) {
             case Mission::Type::Normal:
                 MessageManager::Instance()->EntryMessage(m_params.messageId, 1, 0, 0);
                 break;

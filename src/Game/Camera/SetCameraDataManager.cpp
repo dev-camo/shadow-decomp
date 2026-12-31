@@ -43,8 +43,7 @@ SetCameraDataManager::~SetCameraDataManager() {
 
 void SetCameraDataManager::RequestFileLoad() {
     void *data = 0;
-    FileManager *manager = FileManager::Instance();
-    if (manager->m_exists(m_path)) {
+    if (FileManager::Instance()->HasFile(m_path)) {
         u32 size;
         data = FileManager::Instance()->Load(m_path, &size);
         SwapWords(data, size);

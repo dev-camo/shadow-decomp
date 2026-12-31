@@ -37,8 +37,7 @@ Result2PAction::Result2PAction() {
     PlayerManager::Instance()->EndAwake();
     g_gameState.currentStage.SetStopped(true);
     m_savedCanSkipEvent = g_gameState.sequence.canSkipEvent;
-    StageActionManager *mgr = StageActionManager::Instance();
-    mgr->m_isLocked = true;
+    StageActionManager::Instance()->SetLocked(true);
     m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteFront));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&Result2PAction::OnDraw, this, _1));
     m_project = 0;
@@ -260,7 +259,7 @@ void Result2PAction::Update() {
         m_waitFrames++;
         if (m_waitFrames > 2) {
             TBlockManage *blockManager = TBlockManage::s_instances[0];
-            if ((blockManager->m_loading | (blockManager->m_waitFrames != 0)) == 0) {
+            if (blockManager->IsLoading() == false) {
                 TPjsEventActionManager *ev = EventControl::Instance()->GetManager();
                 if (ev) {
                     ev->SetScenePaused(false);
@@ -323,8 +322,7 @@ void Result2PAction::Update() {
                 if (m_result == RESULT_MATCH_WIN) {
                     StageActionManager::Instance()->ChangeEntry(StageAction::TryAgain, true);
                 } else {
-                    StageActionManager *mgr = StageActionManager::Instance();
-                    mgr->m_endMode = StageBase::EndMode::Normal;
+                    StageActionManager::Instance()->SetEndMode(StageBase::EndMode::Normal);
                     StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
                 }
             }

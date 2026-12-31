@@ -32,8 +32,11 @@ EventAction::EventAction() {
         pause->Disable();
     }
 
-    s_eventMute = (EventControl::Instance()->m_manager == 0) ? AudioManager::EVENT_MUTE_OFF
-                                                             : AudioManager::EVENT_MUTE_ON;
+    if (EventControl::Instance()->HasManager()) {
+        s_eventMute = AudioManager::EVENT_MUTE_ON;
+    } else {
+        s_eventMute = AudioManager::EVENT_MUTE_OFF;
+    }
     AudioManager::Instance()->SetMuteForEvent(s_eventMute);
     BulletManagerSingleton::Instance()->Clear();
     PlayerManager::Instance()->HidePlayers();
@@ -42,11 +45,9 @@ EventAction::EventAction() {
     gauges->Lock(HeroDarkGauges::HERO);
     gauges->Lock(HeroDarkGauges::DARK);
 
-    MessageManager *manager = MessageManager::Instance();
-    manager->m_drawEnabled = true;
+    MessageManager::Instance()->SetDrawEnabled(true);
     MessageManager::Instance()->Disable();
-    manager = MessageManager::Instance();
-    manager->m_useCutsceneLayout = true;
+    MessageManager::Instance()->SetUseCutsceneLayout(true);
 
     m_savedIsShown = g_gameState.displayFlags.isShown[0];
     g_gameState.displayFlags.isShown[0] = 0;
@@ -61,8 +62,7 @@ EventAction::~EventAction() {
     g_gameState.frameTime.play.scale = 1.0f;
     PlayerManager::Instance()->ShowPlayers();
     MessageManager::Instance()->Enable();
-    MessageManager *manager = MessageManager::Instance();
-    manager->m_useCutsceneLayout = false;
+    MessageManager::Instance()->SetUseCutsceneLayout(false);
     g_gameState.displayFlags.isShown[0] = m_savedIsShown;
 }
 

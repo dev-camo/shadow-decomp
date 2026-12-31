@@ -22,8 +22,7 @@ MessageTask::MessageTask(Task *parent)
     : Task(parent), m_elapsed(0.0f), m_idChanged(false), m_entry(0) {
     m_name = "MessageTask";
     MessageManager::Instance()->Clear();
-    MessageManager *manager = MessageManager::Instance();
-    manager->m_drawEnabled = true;
+    MessageManager::Instance()->SetDrawEnabled(true);
     SetUpdateWhilePaused();
 }
 
@@ -171,7 +170,7 @@ void MessageManager::Close() {
 }
 
 int MessageManager::EntryMessage(int id, int branch, int unused, int index) {
-    if (m_disableCount != 0) {
+    if (IsEnabled() == false) {
         return -1;
     }
 
@@ -200,7 +199,7 @@ int MessageManager::EntryMessage(int id, int branch, int unused, int index) {
 }
 
 int MessageManager::EntryMessageRandom(int id, int unused) {
-    if (m_disableCount != 0) {
+    if (IsEnabled() == false) {
         return -1;
     }
 

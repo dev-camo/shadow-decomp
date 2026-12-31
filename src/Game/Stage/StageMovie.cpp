@@ -80,16 +80,14 @@ StageMovie::StageMovie(const char *path)
       m_subtitles(new SubtitlePlayer(path)) {
     NowLoading::Hide();
     strcpy(m_filename, path);
-    MessageManager *manager = MessageManager::Instance();
-    manager->m_useCutsceneLayout = true;
+    MessageManager::Instance()->SetUseCutsceneLayout(true);
 }
 
 StageMovie::~StageMovie() {
     if (g_movieManager) {
         GetMovieManager()->Finish();
     }
-    MessageManager *manager = MessageManager::Instance();
-    manager->m_useCutsceneLayout = false;
+    MessageManager::Instance()->SetUseCutsceneLayout(false);
 }
 
 /* Name inferred; original 8-byte helper at USA 0x802D2D38 called by ~StageMovie and Update. */

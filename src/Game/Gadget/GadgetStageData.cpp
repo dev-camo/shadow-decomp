@@ -60,8 +60,7 @@ void InitializeGadgetStageDataEnd() {
     sprintf(gadgetPath, "stg%04d/stg%04d_gdt.one", g_gameState.currentStage.stageNumber,
             g_gameState.currentStage.stageNumber);
 
-    FileManager *files = FileManager::Instance();
-    if (files->m_exists(gadgetPath)) {
+    if (FileManager::Instance()->HasFile(gadgetPath)) {
         ResourceManager::Instance()->Register(
             RESOURCE_STAGE_GADGET, new ResourceOneFileReq(gadgetPath, &g_resourceRequests));
     }
@@ -69,8 +68,7 @@ void InitializeGadgetStageDataEnd() {
     sprintf(effectPath, "stg%04d/stg%04d_fx.one", g_gameState.currentStage.stageNumber,
             g_gameState.currentStage.stageNumber);
 
-    files = FileManager::Instance();
-    if (files->m_exists(effectPath)) {
+    if (FileManager::Instance()->HasFile(effectPath)) {
         s_stageLaunchInfo = Effect::PJS::Launcher::Create(effectPath);
     }
 }

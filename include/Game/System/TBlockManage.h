@@ -107,6 +107,14 @@ class TBlockManage : public Task, public HandleUser {
     /* Whether the part of block is loaded, or still loading. */
     bool IsLoaded(int block);
     bool IsLoading(int block);
+    /* Whether the manager still counts as loading: a block of the current row is loading, or the
+     * wait of m_waitFrames is not over. Matching workaround: an inferred inline member (name
+     * inferred). In StageAction::GoalAction::Update the PS2 release (SLUS-21261) makes a bool of
+     * the result before it tests it (0x4CFA88), as for the result of a function. Revisit when a
+     * release with a copy turns up. */
+    bool IsLoading() const {
+        return m_loading | (m_waitFrames != 0);
+    }
     /* Stores in *blocks a new array (AllocateMemory) of the blocks whose boxes contain position, in
      * increasing order, and returns their number; stores null and returns 0 when there are none.
      * Requires a table. Const, and with it IsInsideBox: the original reads m_file once in front of
@@ -140,9 +148,9 @@ class TBlockManage : public Task, public HandleUser {
     /* 0x038 */ bool m_forceUpdate; /* set by ForceUpdate for one update */
     /* 0x03C */ const Vector3 *m_position;
     /* The number of updates for which the manager still counts as loading. A warp hole and the end
-     * of an event store 2 here. What waits for the blocks tests this and m_loading together, with a
-     * bitwise or: the PS2 and the North American Xbox release have it as well (0x2F9728 and
-     * 0x16F80A in TStageInitalizeTask's test, for example). */
+     * of an event store 2 here. IsLoading tests this and m_loading together, with a bitwise or: the
+     * PS2 and the North American Xbox release have it as well (0x2F9728 and 0x16F80A in
+     * TStageInitalizeTask's test, for example). */
     /* 0x040 */ s32 m_waitFrames;
     /* The row of m_inside that UpdateInside wrote last. */
     /* 0x044 */ s32 m_currentRow;

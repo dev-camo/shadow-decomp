@@ -12,8 +12,7 @@ using SonicteamUSA::System::Fade::FadeManager;
 namespace StageAction {
 
 DeadAction::DeadAction() : m_state(STATE_COUNTDOWN) {
-    StageActionManager *manager = StageActionManager::Instance();
-    manager->m_isLocked = true;
+    StageActionManager::Instance()->SetLocked(true);
     m_timer = 30;
 }
 
