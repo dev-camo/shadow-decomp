@@ -2,16 +2,16 @@
  * parts tree. Its state lives in a separately allocated object that only this file defines. Method
  * names marked "(name inferred)" are not original. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
-#include "Game/DiablonExecuter.h"
-#include "Game/Diablon.h"
-#include "Game/DiablonBehaviorBase.h"
-#include "Game/DiablonPartsBase.h"
-#include "Game/DiablonPartsBody.h"
-#include "Game/DiablonPartsCameraControl.h"
-#include "Game/DiablonPartsHPGauge.h"
-#include "Game/Task.h"
-#include "Game/Geometry.h"
-#include "Game/PlayerManager.h"
+#include "Game/Boss/Diablon/DiablonExecuter.h"
+#include "Game/Boss/Diablon/Diablon.h"
+#include "Game/Boss/Diablon/DiablonBehaviorBase.h"
+#include "Game/Boss/Diablon/DiablonPartsBase.h"
+#include "Game/Boss/Diablon/DiablonPartsBody.h"
+#include "Game/Boss/Diablon/DiablonPartsCameraControl.h"
+#include "Game/Boss/Diablon/DiablonPartsHPGauge.h"
+#include "Game/System/Task.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Player/PlayerManager.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 

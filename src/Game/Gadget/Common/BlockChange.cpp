@@ -1,14 +1,14 @@
 /* The BlockChange gadget (class described in BlockChange.h). File name inferred from the
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/BlockChange.h"
-#include "Game/CharInfo.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/Player.h"
-#include "Game/TBlockManage.h"
-#include "Game/TaskManager.h"
-#include "Game/CharaColliManager.h"
-#include "Game/CollisionResultList.h"
+#include "Game/Gadget/Common/BlockChange.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Player/Player.h"
+#include "Game/System/TBlockManage.h"
+#include "Game/Common/TaskManager.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Collision/CollisionResultList.h"
 #include "boost/weak_ptr.hpp"
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;

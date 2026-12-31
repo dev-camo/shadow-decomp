@@ -17,10 +17,10 @@
  * text (0x801DAAFC) fits when m_alpha prints with at most 30 integer digits (magnitude below about
  * 1e30). The texts of SwitchCommand (0x801DB7AC), ControlVehicleCommand (0x801DAD74) and
  * AnnounceAttackCommand (0x801DAC2C, whose name it cuts to at most 15 characters) always fit. */
-#include "Game/AngleConversion.h"
-#include "Game/CharInfo.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/WeaponVacuumBase.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Weapon/WeaponVacuumBase.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <cstdio>

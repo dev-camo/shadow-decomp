@@ -2,8 +2,8 @@
  * (deferred inlining emits functions last-defined first). */
 #include <cstdio>
 
-#include "Game/BitSet.h"
-#include "Game/SwitchManager.h"
+#include "Game/System/BitSet.h"
+#include "Game/Gadget/SwitchManager.h"
 
 void SwitchManager::Initialize() {
     m_entries = new Entry[ENTRY_MAX];

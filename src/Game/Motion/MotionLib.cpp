@@ -1,8 +1,8 @@
 /* Start and end of the motion library (the original file name is unknown; the names are
  * inferred). */
-#include "Game/MotionAram.h"
-#include "Game/MotionCurve.h"
-#include "Game/MotionLib.h"
+#include "Game/Motion/MotionAram.h"
+#include "Game/Motion/MotionCurve.h"
+#include "Game/Motion/MotionLib.h"
 
 void MotionLibStartup() {
     MotionPlaybackInit();

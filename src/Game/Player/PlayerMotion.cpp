@@ -1,19 +1,19 @@
 /* Player::PlayerMotion (class name from RTTI). File name inferred from the class. The task owns
  * its player reference and weak effect handles; its motion control is supplied by derived tasks.
  * Definitions follow reverse address order for deferred inlining. */
-#include "Game/PlayerMotion.h"
-#include "Game/EffectElement.h"
-#include "Game/MinMax.h"
-#include "Game/NearZero.h"
-#include "Game/Player.h"
-#include "Game/PlayerAttack.h"
-#include "Game/PlayerEffect.h"
-#include "Game/PlayerMotionEventArgs.h"
-#include "Game/PlayerWeaponBase.h"
-#include "Game/SoundBase.h"
-#include "Game/WeaponBase.h"
-#include "Game/MotionPack.h"
-#include "Game/MotionControl.h"
+#include "Game/Player/PlayerMotion.h"
+#include "Game/Effect/EffectElement.h"
+#include "Game/Math/MinMax.h"
+#include "Game/Math/NearZero.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerAttack.h"
+#include "Game/Player/PlayerEffect.h"
+#include "Game/Player/PlayerMotionEventArgs.h"
+#include "Game/Player/PlayerWeaponBase.h"
+#include "Game/Player/SoundBase.h"
+#include "Game/Weapon/WeaponBase.h"
+#include "Game/Motion/MotionPack.h"
+#include "Game/Motion/MotionControl.h"
 #include <cstring>
 
 namespace Player {

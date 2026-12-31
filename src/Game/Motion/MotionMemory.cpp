@@ -1,7 +1,7 @@
 /* The memory of the motion library (the original file name is unknown; the names are inferred). */
 #include <cstdlib>
 
-#include "Game/MotionMemory.h"
+#include "Game/Motion/MotionMemory.h"
 
 static MotionAllocateHook s_allocateHook;
 static MotionAllocateClearedHook s_allocateClearedHook;

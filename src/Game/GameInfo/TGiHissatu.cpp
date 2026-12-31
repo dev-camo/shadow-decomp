@@ -2,9 +2,9 @@
  * the in-game display, two CSD projects held by TPjsCsd objects and drawn through a draw layer.
  * File name inferred from the class. Method and member names are inferred. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/TGiHissatu.h"
-#include "Game/GameState.h"
-#include "Game/StageStatus.h"
+#include "Game/GameInfo/TGiHissatu.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Stage/Status/StageStatus.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 

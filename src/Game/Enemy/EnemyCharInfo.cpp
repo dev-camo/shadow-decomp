@@ -1,10 +1,10 @@
 /* EnemyCharInfo (class described in EnemyCharInfo.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/EnemyCharInfo.h"
-#include "Game/AngleConversion.h"
-#include "Game/CharCommand.h"
-#include "Game/GameState.h"
+#include "Game/Enemy/EnemyCharInfo.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Common/CharCommand.h"
+#include "Game/GameState/GameState.h"
 
 /* Two angles that this file's static initialiser computes; no function in the game reads them
  * (placeholder names). */

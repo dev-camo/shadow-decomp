@@ -1,22 +1,22 @@
 /* Player::Shadow::PlayerTarget (class name from RTTI). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/PlayerShadowTarget.h"
+#include "Game/Player/PlayerShadowTarget.h"
 
-#include "Game/AngleConversion.h"
-#include "Game/MetersToUnits.h"
-#include "Game/MinMax.h"
-#include "Game/Player.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerMotion.h"
-#include "Game/PlayerWeaponBase.h"
-#include "Game/Target.h"
-#include "Game/TargetManageTask.h"
-#include "Game/BitSet.h"
-#include "Game/GameState.h"
-#include "Game/StageInfoTable.h"
-#include "Game/RsFramework.h"
-#include "Game/Geometry.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Math/MinMax.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerMotion.h"
+#include "Game/Player/PlayerWeaponBase.h"
+#include "Game/Common/Target.h"
+#include "Game/Common/TargetManageTask.h"
+#include "Game/System/BitSet.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Stage/StageInfoTable.h"
+#include "Game/System/RsFramework.h"
+#include "Game/Math/Geometry.h"
 #include <cmath>
 #include "layout_check.h"
 

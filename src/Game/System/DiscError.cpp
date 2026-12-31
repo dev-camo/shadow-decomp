@@ -8,19 +8,19 @@
  * ShutdownDiscErrorDisplay, PresentDiscErrorFrame or InvalidateDiscErrorCache and picks the
  * message language from the console settings. */
 
-#include "Game/DiscError.h"
-#include "Game/AdvRealStaffRoll.h"
-#include "Game/TMovieManager.h"
-#include "Game/TPauseManager.h"
-#include "Game/EventControl.h"
-#include "Game/Task.h"
-#include "Game/Thread.h"
-#include "Game/GameState.h"
-#include "Game/GameSystem.h"
-#include "Game/AudioManager.h"
-#include "Game/RsFramework.h"
-#include "Game/TaskManager.h"
-#include "Game/Vibration.h"
+#include "Game/System/DiscError.h"
+#include "Game/Advertise/AdvRealStaffRoll.h"
+#include "Game/System/TMovieManager.h"
+#include "Game/Common/TPauseManager.h"
+#include "Game/Event/EventControl.h"
+#include "Game/System/Task.h"
+#include "Game/System/Thread.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Common/GameSystem.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/System/RsFramework.h"
+#include "Game/Common/TaskManager.h"
+#include "Game/Peripheral/Vibration.h"
 #include "rw/rwcore.h"
 #include <cstdint>
 #include <cstring>

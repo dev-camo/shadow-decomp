@@ -1,5 +1,5 @@
-#include "Game/EnemyDataFile.h"
-#include "Game/EnemyFile.h"
+#include "Game/Enemy/EnemyDataFile.h"
+#include "Game/Enemy/EnemyFile.h"
 
 /* Default names in EnemyKind order. Some differ from the files on disc. GunSoldier and
  * EggPierrot add suffixes to their archive names, and BkNinja uses NINJABK.BON. */

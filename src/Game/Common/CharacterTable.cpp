@@ -7,9 +7,9 @@
  * table (0x83D110-0x83D47F) are followed by eight zero bytes and the "SetCloseWall" literal at
  * 0x83D488 (pointed to by 0x7CB4E0) while "EffectLocusUSA" is at 0x80782E. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/CharacterTable.h"
-#include "Game/CommonEffectId.h"
-#include "Game/GameState.h"
+#include "Game/Common/CharacterTable.h"
+#include "Game/Common/CommonEffectId.h"
+#include "Game/GameState/GameState.h"
 
 /* The character names, indexed like g_characterTable (name inferred from the strings and from the
  * SET_CHARACTOR gadget, which shows them as its "Characotr" choices). */

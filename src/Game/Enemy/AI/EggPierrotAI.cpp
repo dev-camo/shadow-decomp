@@ -1,10 +1,10 @@
 /* EggPierrot::EggPierrotAI and its states (class names from RTTI); original filename unknown. */
-#include "Game/EggPierrot.h"
-#include "Game/Enemy.h"
-#include "Game/EnemyDispFunc.h"
-#include "Game/EnemyParaFunc.h"
-#include "Game/EnemyStatFunc.h"
-#include "Game/Geometry.h"
+#include "Game/Enemy/EggPierrot.h"
+#include "Game/Enemy/Enemy.h"
+#include "Game/Enemy/EnemyDispFunc.h"
+#include "Game/Enemy/EnemyParaFunc.h"
+#include "Game/Enemy/EnemyStatFunc.h"
+#include "Game/Math/Geometry.h"
 #include "layout_check.h"
 
 namespace EggPierrot {

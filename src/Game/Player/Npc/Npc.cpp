@@ -5,17 +5,17 @@
  * copy of its class's instance pointer (USA 0x805EE340), directly behind that of StageActionManager
  * (0x805EE33C); the compiler lays them out in the reverse of the order in which the headers bring
  * them. Revisit if a header that brings it is found. */
-#include "Game/SaveCycleCardTaskOwner.h"
-#include "Game/Npc.h"
-#include "Game/Mission.h"
-#include "Game/PlayerBehavior.h"
-#include "Game/PlayerExecuter.h"
-#include "Game/GameState.h"
-#include "Game/MissionManager.h"
-#include "Game/PlayerManager.h"
-#include "Game/StageActionManager.h"
-#include "Game/NpcMessage.h"
-#include "Game/Geometry.h"
+#include "Game/SaveCycle/SaveCycleCardTaskOwner.h"
+#include "Game/Player/Npc/Npc.h"
+#include "Game/Mission/Mission.h"
+#include "Game/Player/PlayerBehavior.h"
+#include "Game/Player/PlayerExecuter.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Mission/MissionManager.h"
+#include "Game/Player/PlayerManager.h"
+#include "Game/Stage/Action/StageActionManager.h"
+#include "Game/Gadget/Common/NpcMessage.h"
+#include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <cmath>

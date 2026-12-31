@@ -1,12 +1,12 @@
 /* The collision processes of the camera modes (PJSCamera::Collision), USA (GUPE8P)
  * 0x801C68E8-0x801C72B8. File name inferred from the namespace. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/PJSCameraCollision.h"
-#include "Game/CameraMode.h"
-#include "Game/CollisionResult.h"
-#include "Game/MetersToUnits.h"
-#include "Game/PJSCameraObstacle.h"
-#include "Game/Geometry.h"
+#include "Game/Camera/PJSCameraCollision.h"
+#include "Game/Camera/CameraMode.h"
+#include "Game/Collision/CollisionResult.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Camera/PJSCameraObstacle.h"
+#include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"
 
 using SonicteamUSA::System::Camera::CameraMode;

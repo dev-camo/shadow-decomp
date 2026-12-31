@@ -5,9 +5,9 @@
  * another place (0x401730-0x401B94) than the functions of the key frame files (0x3CB3E0) and the
  * motions (0x3CB520). Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/KeyFrameLight.h"
-#include "Game/KeyFrameMotion.h"
-#include "Game/KeyFrameSwap.h"
+#include "Game/Motion/KeyFrameLight.h"
+#include "Game/Motion/KeyFrameMotion.h"
+#include "Game/Motion/KeyFrameSwap.h"
 
 /* Stores the values of a point light in its record. The North American Xbox release has it as a
  * function of its own (0x24190); here and in the PS2 release (SLUS-21261) the compiler expands

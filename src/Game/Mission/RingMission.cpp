@@ -1,8 +1,8 @@
 /* Mission::RingMission (class name from RTTI): a mission that counts the rings of player 0. File
  * name inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/RingMission.h"
-#include "Game/StageStatus.h"
+#include "Game/Mission/RingMission.h"
+#include "Game/Stage/Status/StageStatus.h"
 
 namespace Mission {
 

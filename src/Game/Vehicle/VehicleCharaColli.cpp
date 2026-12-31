@@ -5,17 +5,17 @@
  * at 0x24F975 and 0x24FA3D, separate from CharaColliMovePose::Sample at 0x157040). The names of
  * the helpers in the unnamed namespace are inferred from the player's versions. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/MetersToUnits.h"
-#include "Game/VehicleCharaColli.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Vehicle/VehicleCharaColli.h"
 
-#include "Game/CharInfo.h"
-#include "Game/CharaColliBase.h"
-#include "Game/CharaColliMoveRecord.h"
-#include "Game/NearZero.h"
-#include "Game/RangeBase.h"
-#include "Game/CollisionManager.h"
-#include "Game/CharaColliManager.h"
-#include "Game/VehicleCollision.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Collision/CharaColliBase.h"
+#include "Game/Collision/CharaColliMoveRecord.h"
+#include "Game/Math/NearZero.h"
+#include "Game/Collision/RangeBase.h"
+#include "Game/Collision/CollisionManager.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Vehicle/VehicleCollision.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"

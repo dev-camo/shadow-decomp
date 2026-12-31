@@ -2,12 +2,12 @@
  * Except for EffCmdLaunchExec's, the commands' destructors are implicit. The compiler emits them in
  * two places: that of EffCmdRequestStopExec, the last class with functions in this file, before all
  * other functions (USA (GUPE8P) 0x80422070) and the others after them. */
-#include "Game/EffectCommandExec.h"
-#include "Game/EffectElement.h"
-#include "Game/EffectSystem.h"
-#include "Game/EffectManager.h"
-#include "Game/EffectArranger.h"
-#include "Game/EffectFileData.h"
+#include "Game/Effect/EffectCommandExec.h"
+#include "Game/Effect/EffectElement.h"
+#include "Game/Effect/EffectSystem.h"
+#include "Game/Effect/EffectManager.h"
+#include "Game/Effect/EffectArranger.h"
+#include "Game/Effect/EffectFileData.h"
 /* Matching workaround: <cmath> is included as in EffectRayRW3.cpp. The constructors of the vector,
  * scale and color commands address each of their .rodata constants separately. */
 #include <cmath>

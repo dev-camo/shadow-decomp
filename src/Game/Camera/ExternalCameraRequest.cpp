@@ -3,8 +3,8 @@
  * the files of a folder in alphabetical order, and this one (0x160640) stands in front of
  * StageBaseCamera.cpp there. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/ExternalCameraRequest.h"
-#include "Game/CameraMode.h"
+#include "Game/Camera/ExternalCameraRequest.h"
+#include "Game/Camera/CameraMode.h"
 
 using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraMode;

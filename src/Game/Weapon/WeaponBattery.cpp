@@ -3,13 +3,13 @@
  * Xbox release (see Weapon.cpp), where the file stands between WeaponBase.cpp and
  * WeaponBazooka.cpp (0x2639A0). Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/MetersToUnits.h"
-#include "Game/CommonEffectId.h"
-#include "Game/Weapon.h"
-#include "Game/CharInfo.h"
-#include "Game/AudioManager.h"
-#include "Game/SoundId.h"
-#include "Game/WeaponEffect.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Common/CommonEffectId.h"
+#include "Game/Weapon/Weapon.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Sound/SoundId.h"
+#include "Game/Weapon/WeaponEffect.h"
 #include "boost/weak_ptr.hpp"
 
 /* Each plays a sound and creates an effect at the matrix (names inferred; free functions in the

@@ -4,11 +4,11 @@
  * GetChildFrameHierarchy, pSkipAtomic and pSkipFrame are from there, unless a comment here or in
  * the header says that a name is inferred. All other names are inferred. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
-#include "Game/RpAtomicMCC.h"
-#include "Game/CLIGHT.h"
-#include "Game/CameraScreenManager.h"
-#include "Game/MaterialParam.h"
-#include "Game/ClumpUtility.h"
+#include "Game/System/RpAtomicMCC.h"
+#include "Game/System/CLIGHT.h"
+#include "Game/Camera/CameraScreenManager.h"
+#include "Game/System/MaterialParam.h"
+#include "Game/System/ClumpUtility.h"
 #include "rw/rphanim.h"
 #include "rw/rpmatfx.h"
 #include "rw/rpskin.h"

@@ -5,7 +5,7 @@
  * weak copy of the inline OnInput; the link keeps the copy in CameraModeMtnViewer's object
  * (0x80008D48). The object ends with the implicit assignment of the parameter block, which the
  * constructor uses; the block's own functions follow in CameraModeParam.cpp. */
-#include "Game/CameraMode.h"
+#include "Game/Camera/CameraMode.h"
 
 namespace SonicteamUSA {
 namespace System {

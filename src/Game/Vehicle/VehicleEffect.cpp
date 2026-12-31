@@ -2,13 +2,13 @@
  * named after the task's name "VehicleEffect". Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first); the state's functions come first and are emitted
  * after the task's. */
-#include "Game/VehicleEffect.h"
-#include "Game/BirdBase.h"
-#include "Game/CommonEffectId.h"
-#include "Game/EffectElement.h"
-#include "Game/EffectLauncher.h"
-#include "Game/TVehicleBase.h"
-#include "Game/BitSet.h"
+#include "Game/Vehicle/VehicleEffect.h"
+#include "Game/Vehicle/BirdBase.h"
+#include "Game/Common/CommonEffectId.h"
+#include "Game/Effect/EffectElement.h"
+#include "Game/Effect/EffectLauncher.h"
+#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/System/BitSet.h"
 #include "boost/weak_ptr.hpp"
 
 namespace Vehicle {

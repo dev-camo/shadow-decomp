@@ -3,14 +3,14 @@
  * member names (other than m_vacuumingObjectCount) are inferred from their bodies and callers.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/WeaponVacuumBase.h"
-#include "Game/CharInfo.h"
-#include "Game/MetersToUnits.h"
-#include "Game/Target.h"
-#include "Game/TargetManageTask.h"
-#include "Game/WeaponModel.h"
-#include "Game/VacuumObject.h"
-#include "Game/Geometry.h"
+#include "Game/Weapon/WeaponVacuumBase.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Common/Target.h"
+#include "Game/Common/TargetManageTask.h"
+#include "Game/Weapon/WeaponModel.h"
+#include "Game/Common/VacuumObject.h"
+#include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 

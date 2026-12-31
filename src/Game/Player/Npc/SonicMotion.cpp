@@ -1,13 +1,13 @@
 /* Player::Npc::Sonic::MotionImpl (class name from RTTI): the motion of Sonic, who has one model and
  * hands (NpcHand). The names of the file, the functions and the tables are inferred. Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/CharacterFile.h"
-#include "Game/NpcMotion.h"
-#include "Game/NpcMotionId.h"
-#include "Game/NpcHand.h"
-#include "Game/Player.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerCalc.h"
+#include "Game/Common/CharacterFile.h"
+#include "Game/Player/Npc/NpcMotion.h"
+#include "Game/Player/Npc/NpcMotionId.h"
+#include "Game/Player/Npc/NpcHand.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerCalc.h"
 /* Matching workaround: nothing in this file uses the player manager. The first copy of its instance
  * pointer (USA (GUPE8P) 0x805EE2E8) and that of the default parameters (0x805EE2F0, see
  * NpcControlNoControl.cpp) stand between the .sbss of WeaponStickBase.cpp and that of
@@ -16,12 +16,12 @@
  * include the classes (see Singleton.h). That this file has the first pointer is inferred: it
  * is the first of the NPC files, and Npc.cpp uses the manager. Revisit if something shows
  * which file it is. */
-#include "Game/PlayerManager.h"
-#include "Game/ResourceManager.h"
-#include "Game/MotionBinding.h"
-#include "Game/ClumpUtility.h"
-#include "Game/Geometry.h"
-#include "Game/MotionControl.h"
+#include "Game/Player/PlayerManager.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/Motion/MotionBinding.h"
+#include "Game/System/ClumpUtility.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Motion/MotionControl.h"
 
 namespace Player {
 namespace Npc {

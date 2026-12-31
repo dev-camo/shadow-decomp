@@ -11,6 +11,6 @@
  * between the strings "HeavyDogCtrlUnit" (0x840FC0) and "HeavyDogCtrlUnit_AttackCallback"
  * (0x841020), and HeavyDogCtrlUnit_RocketLauncher's constructor loads it at 0x51CCAC and 0x51CCC8
  * for the signed limit check (0x51CCC0) and equality check (0x51CD74). */
-#include "Game/SharedConstants.h"
+#include "Game/Math/SharedConstants.h"
 
 const s32 g_heavyDogMaxLaunchers = 7;

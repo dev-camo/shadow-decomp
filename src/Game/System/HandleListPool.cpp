@@ -2,7 +2,7 @@
  * .text 0x80045AD0..0x80045C7C; file name inferred from the class). The link keeps these copies
  * from this file. Its .bss (0x80573200) holds the pool's destructor registration and static object,
  * its .sbss (0x805EE150) the creation flag and the instance pointer. */
-#include "Game/HandleTable.h"
+#include "Game/System/HandleTable.h"
 
 /* Matching workaround: stand-in for code the linker stripped from the game (inferred; its body is
  * not the original's). The compiler emits the pool's accessor and the functions it calls only

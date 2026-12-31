@@ -1,8 +1,8 @@
 /* The functions of ScoreCounters (file name from the class; StageStatus.h says why each part has a
  * file of its own). Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/ScoreCounters.h"
-#include "Game/GameState.h"
+#include "Game/Stage/Status/ScoreCounters.h"
+#include "Game/GameState/GameState.h"
 #include <cstring>
 
 void ScoreCounters::Reset() {

@@ -9,9 +9,9 @@
  * passes to 0xE53B0 there (0x42C4C4), directly before CharCommandManagerTask (0x42C4E0). Thread's
  * functions stand in front of the bank's on both consoles, although the Xbox release has the
  * functions of one file in the opposite order. */
-#include "Game/ThreadBank.h"
+#include "Game/System/ThreadBank.h"
 #include <cstring>
-#include "Game/Thread.h"
+#include "Game/System/Thread.h"
 #include <dolphin/os.h>
 
 int ThreadBank::Register(SonicteamUSA::System::Thread *thread) {

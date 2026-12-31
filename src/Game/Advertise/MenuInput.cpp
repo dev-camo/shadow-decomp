@@ -1,9 +1,9 @@
 /* Button helpers of the AdvReal phases (file and function names inferred). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/MenuInput.h"
-#include "Game/Singleton.h"
-#include "Game/SaveMessageManager.h"
-#include "Game/PadButtonSet.h"
+#include "Game/Advertise/MenuInput.h"
+#include "Game/System/Singleton.h"
+#include "Game/SaveCycle/SaveMessageManager.h"
+#include "Game/Peripheral/PadButtonSet.h"
 #include <dolphin/types.h>
 
 using Sonicteam::System::CreateStatic;

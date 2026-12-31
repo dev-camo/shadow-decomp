@@ -4,9 +4,9 @@
  * order, and this one (0x2CC20) stands between CameraRequest.cpp and CameraShake.cpp there.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/CameraScreen.h"
-#include "Game/CameraScreenManager.h"
-#include "Game/Geometry.h"
+#include "Game/Camera/CameraScreen.h"
+#include "Game/Camera/CameraScreenManager.h"
+#include "Game/Math/Geometry.h"
 #include "rw/rwcore.h"
 #include "layout_check.h"
 

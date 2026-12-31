@@ -17,7 +17,7 @@
 #include <dolphin/os.h>
 #include <dolphin/types.h>
 
-#include "Game/MemoryFunctions.h"
+#include "Game/System/MemoryFunctions.h"
 #include "rw/rwcore.h"
 
 static OSHeapHandle s_heap;

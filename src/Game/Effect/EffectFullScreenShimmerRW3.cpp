@@ -2,11 +2,11 @@
  * FullScreenShimmer). */
 /* Matching workaround: <cmath> stands before the headers as in EffectBlurRW3.cpp. */
 #include <cmath>
-#include "Game/EffectFullScreenShimmerRW3.h"
-#include "Game/EffectShimmerRW3.h"
-#include "Game/EffectSystemRW3.h"
-#include "Game/EffectFileData.h"
-#include "Game/SharedConstants.h"
+#include "Game/Effect/EffectFullScreenShimmerRW3.h"
+#include "Game/Effect/EffectShimmerRW3.h"
+#include "Game/Effect/EffectSystemRW3.h"
+#include "Game/Effect/EffectFileData.h"
+#include "Game/Math/SharedConstants.h"
 #include <cstdint>
 
 namespace Effect {

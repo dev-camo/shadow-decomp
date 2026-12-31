@@ -1,15 +1,15 @@
 /* SaveCycle::Check::Phase and the memory-card check it runs (classes described in
  * SaveCycle.h and SaveCycleCheckImpl.h). File name inferred from the class. Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/SaveCycle.h"
-#include "Game/Singleton.h"
-#include "Game/TMemoryCardCtrl.h"
-#include "Game/GameState.h"
-#include "Game/SaveMessageManager.h"
-#include "Game/SaveCycleCheckImpl.h"
-#include "Game/SaveData.h"
-#include "Game/SaveCycleCardTaskOwner.h"
-#include "Game/TGameDefaultParam.h"
+#include "Game/SaveCycle/SaveCycle.h"
+#include "Game/System/Singleton.h"
+#include "Game/SaveCycle/TMemoryCardCtrl.h"
+#include "Game/GameState/GameState.h"
+#include "Game/SaveCycle/SaveMessageManager.h"
+#include "Game/SaveCycle/SaveCycleCheckImpl.h"
+#include "Game/Common/SaveData.h"
+#include "Game/SaveCycle/SaveCycleCardTaskOwner.h"
+#include "Game/Common/TGameDefaultParam.h"
 #include <dolphin/os.h>
 
 using Sonicteam::System::CreateStatic;

@@ -3,14 +3,14 @@
  * File name inferred from the class. Method, member, static and local names are inferred.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/GiHPGaugeEnemy.h"
+#include "Game/GameInfo/GiHPGaugeEnemy.h"
 #include "Game/CSD/csdmProject.h"
-#include "Game/CameraUtility.h"
-#include "Game/GameState.h"
-#include "Game/Render.h"
-#include "Game/TCsdSystem.h"
-#include "Game/CameraScreen.h"
-#include "Game/CameraScreenManager.h"
+#include "Game/Camera/CameraUtility.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/Render.h"
+#include "Game/System/TCsdSystem.h"
+#include "Game/Camera/CameraScreen.h"
+#include "Game/Camera/CameraScreenManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"

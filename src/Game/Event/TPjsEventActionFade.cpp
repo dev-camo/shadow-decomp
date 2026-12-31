@@ -6,12 +6,12 @@
  * The draw layer's callback is a boost::function object built with
  * boost::bind(&TPjsEventActionFade::OnDraw, this, _1); its manager, invoker and copy functions come
  * from the boost headers. */
-#include "Game/TPjsEventActionFade.h"
-#include "Game/EventControl.h"
-#include "Game/TPjsEventActionManager.h"
-#include "Game/GameState.h"
-#include "Game/Fade.h"
-#include "Game/DrawUtility.h"
+#include "Game/Event/TPjsEventActionFade.h"
+#include "Game/Event/EventControl.h"
+#include "Game/Event/TPjsEventActionManager.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/Fade.h"
+#include "Game/System/DrawUtility.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 

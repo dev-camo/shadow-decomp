@@ -1,0 +1,45 @@
+#ifndef GAME_STAGE_STAGEGADGETFILE_H
+#define GAME_STAGE_STAGEGADGETFILE_H
+
+/* The files of the stages' own gadget archives (stg0100/stg0100_gdt.one and so on,
+ * RESOURCE_STAGE_GADGET) that the code asks for by index, not by name: a file's place in the
+ * archive, counted from 2. The three GameCube releases have these files at the same places. The
+ * names are made of the stage's number and the file's name; that the original has an enumeration
+ * for them is inferred. */
+namespace StageGadgetFile {
+enum Id {
+    STG0100_CT0100STICK_DFF = 0x3B,
+    STG0200_DE0000STICK_DFF = 0x2F,
+    STG0200_DE0000STICK_BASE_G_DFF = 0x30,
+    STG0201_CN0000STICK_DFF = 0x24,
+    STG0202_CT0202STICK_DFF = 0x4D,
+    STG0300_PR0300STICK_DFF = 0x26,
+    STG0301_JG0301STICK_DFF = 0x32,
+    STG0301_JG0301STICKLEAF_DFF = 0x33,
+    STG0302_PR0302STICK_DFF = 0x42,
+    STG0400_CT0400STICK_DFF = 0x4E,
+    STG0401_A20000STICK_DFF = 0x35,
+    STG0401_A20000STICKGLARE_DFF = 0x36,
+    STG0402_CN0000STICK_DFF = 0x24,
+    STG0403_DE0000STICK_DFF = 0x2F,
+    STG0403_DE0000STICK_BASE_G_DFF = 0x30,
+    STG0404_JG0404STICK_DFF = 0x34,
+    STG0404_JG0404STICKLEAF_DFF = 0x35,
+    STG0501_BS0000STICK_DFF = 0x34,
+    STG0502_JG0502STICK_DFF = 0x2A,
+    STG0503_A10503STICK_DFF = 0x4D,
+    STG0503_A10503STICKGLARE_DFF = 0x4E,
+    STG0504_A20000STICK_DFF = 0x34,
+    STG0504_A20000STICKGLARE_DFF = 0x35,
+    STG0504_A20504GUNLIFT_RIDE_CCL = 0x79,
+    STG0600_BS0000STICK_DFF = 0x35,
+    STG0601_DM0000STICK_DFF = 0x4C,
+    STG0602_BS0602STICK_DFF = 0x4E,
+    STG0603_A10603STICK_DFF = 0x4B,
+    STG0603_A10603STICKGLARE_DFF = 0x4C,
+    STG0604_DM0000STICK_DFF = 0x4C,
+    STG0700_DM0000STICK_DFF = 0x4C
+};
+} // namespace StageGadgetFile
+
+#endif

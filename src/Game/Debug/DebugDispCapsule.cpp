@@ -7,11 +7,11 @@
  * 0x80505A00), and Render addresses its vector templates from the start of the section, so the
  * unreferenced axes are kept, as in the other files that include the header. The zero templates of
  * ToRwV3d.h follow them (0x80505A24). */
-#include "Game/DebugDispCapsule.h"
-#include "Game/FrameRotationAxes.h"
-#include "Game/ToRwMatrix.h"
-#include "Game/ToRwV3d.h"
-#include "Game/RpAtomicMCC.h"
+#include "Game/Debug/DebugDispCapsule.h"
+#include "Game/Math/FrameRotationAxes.h"
+#include "Game/Math/ToRwMatrix.h"
+#include "Game/Math/ToRwV3d.h"
+#include "Game/System/RpAtomicMCC.h"
 #include <rw/rpworld.h>
 
 /* The shape's name (the original string, USA (GUPE8P) 0x80505A40). Nothing reads it in any region;

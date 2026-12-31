@@ -2,19 +2,19 @@
  * that follow them. The file name is inferred from the record names and the resource
  * "common/vehicleResource.one". Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/VehicleResource.h"
-#include "Game/CharInfo.h"
-#include "Game/CharaColliBase.h"
-#include "Game/PlayerBase.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/PlayerUtility.h"
-#include "Game/ResourceOneFileReq.h"
-#include "Game/TVehicleBase.h"
-#include "Game/ResourceManager.h"
-#include "Game/CollisionResultList.h"
-#include "Game/CharaColliManager.h"
-#include "Game/Vehicle.h"
-#include "Game/Weapon.h"
+#include "Game/Vehicle/VehicleResource.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Collision/CharaColliBase.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Player/PlayerUtility.h"
+#include "Game/Resource/ResourceOneFileReq.h"
+#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/Collision/CollisionResultList.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Vehicle/Vehicle.h"
+#include "Game/Weapon/Weapon.h"
 
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;

@@ -4,8 +4,8 @@
  * Register), where InitManager is its own translation unit separate from
  * EventMovieManager.cpp. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/InitManager.h"
-#include "Game/MemoryFunctions.h"
+#include "Game/System/InitManager.h"
+#include "Game/System/MemoryFunctions.h"
 #include <cstring>
 
 /* Set while Register or Unregister searches the records (name inferred; nothing in the GameCube

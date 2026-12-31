@@ -2,12 +2,12 @@
  * BlackBull0412CtrlUnit_MoveMotion and BlackBull0412CtrlUnit_FixLookCharCamera. File name
  * inferred from the classes. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/BlackBull0412CtrlUnit.h"
-#include "Game/BossMotionId.h"
-#include "Game/Random.h"
-#include "Game/SharedConstants.h"
-#include "Game/Geometry.h"
-#include "Game/MotionControl.h"
+#include "Game/Boss/BlackBull/BlackBull0412CtrlUnit.h"
+#include "Game/Boss/BossMotionId.h"
+#include "Game/Math/Random.h"
+#include "Game/Math/SharedConstants.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Motion/MotionControl.h"
 #include <cmath>
 
 BlackBull0412CtrlUnit_MoveMotion::BlackBull0412CtrlUnit_MoveMotion(BlackBull0412VarParam *param)

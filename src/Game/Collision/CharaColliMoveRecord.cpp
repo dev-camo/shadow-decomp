@@ -5,12 +5,12 @@
  * separate from SweepSphere at 0x24E780 and ResolveOverlap at 0x24F430).
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/CharaColliMoveRecord.h"
+#include "Game/Collision/CharaColliMoveRecord.h"
 
-#include "Game/CharInfo.h"
-#include "Game/CharaColliBase.h"
-#include "Game/CharaColliMoveArgs.h"
-#include "Game/RangeBase.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Collision/CharaColliBase.h"
+#include "Game/Collision/CharaColliMoveArgs.h"
+#include "Game/Collision/RangeBase.h"
 #include "boost/shared_ptr.hpp"
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;

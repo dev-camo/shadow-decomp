@@ -1,15 +1,15 @@
 /* The "Advertise" message data and its text drawing (class, member, method and file names
  * inferred; see the header). */
-#include "Game/AdvMessageManager.h"
+#include "Game/Advertise/AdvMessageManager.h"
 #include "Game/CSD/csdm.h"
 #include "Game/CSD/csdRCObject.h"
-#include "Game/GameState.h"
-#include "Game/Singleton.h"
-#include "Game/TCsdSystem.h"
-#include "Game/TMessageDisp.h"
-#include "Game/MessageManager.h"
-#include "Game/SaveMessageManager.h"
-#include "Game/PalSel.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/Singleton.h"
+#include "Game/System/TCsdSystem.h"
+#include "Game/System/TMessageDisp.h"
+#include "Game/Common/MessageManager.h"
+#include "Game/SaveCycle/SaveMessageManager.h"
+#include "Game/Advertise/PalSel.h"
 #include "boost/weak_ptr.hpp"
 #include "rw/rt2d.h"
 

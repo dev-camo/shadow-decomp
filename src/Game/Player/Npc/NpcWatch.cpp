@@ -1,10 +1,10 @@
 /* NpcWatch.cpp (file name inferred from NpcWatch::Watch RTTI; USA (GUPE8P)
  * 0x80075E30..0x80076218). Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/NpcWatch.h"
-#include "Game/Npc.h"
-#include "Game/NpcManage.h"
-#include "Game/Task.h"
+#include "Game/Player/Npc/NpcWatch.h"
+#include "Game/Player/Npc/Npc.h"
+#include "Game/Player/Npc/NpcManage.h"
+#include "Game/System/Task.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"

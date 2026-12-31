@@ -1,12 +1,12 @@
-#include "Game/TMemoryCardCtrl.h"
+#include "Game/SaveCycle/TMemoryCardCtrl.h"
 
-#include "Game/TMemoryCardDrive.h"
-#include "Game/TMemoryCardHeader.h"
-#include "Game/AllocateMemory.h"
-#include "Game/FileManager.h"
-#include "Game/GameState.h"
-#include "Game/SaveData.h"
-#include "Game/gcn.h"
+#include "Game/SaveCycle/TMemoryCardDrive.h"
+#include "Game/SaveCycle/TMemoryCardHeader.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/System/FileManager.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Common/SaveData.h"
+#include "Game/System/gcn.h"
 #include <cstdio>
 #include <cstring>
 

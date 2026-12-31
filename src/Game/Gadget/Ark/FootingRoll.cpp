@@ -4,17 +4,17 @@
  * Method names marked "(name inferred)" are not original. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include <cmath>
-#include "Game/FootingRoll.h"
-#include "Game/CharCommandUnit.h"
-#include "Game/DebugDisp.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/NearZero.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/SharedConstants.h"
-#include "Game/SwitchManager.h"
-#include "Game/ResourceRequest.h"
-#include "Game/Geometry.h"
-#include "Game/TaskManager.h"
+#include "Game/Gadget/Ark/FootingRoll.h"
+#include "Game/Common/CharCommandUnit.h"
+#include "Game/Debug/DebugDisp.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Math/NearZero.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Math/SharedConstants.h"
+#include "Game/Gadget/SwitchManager.h"
+#include "Game/Resource/ResourceRequest.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Common/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 

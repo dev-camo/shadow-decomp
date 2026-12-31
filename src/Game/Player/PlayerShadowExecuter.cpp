@@ -5,16 +5,16 @@
  * The player's command handler is a boost::function object built with
  * boost::bind(&ShadowExecuter::OnCommand, this, _1); its manager, invoker and copy functions come
  * from the boost headers. */
-#include "Game/PlayerShadowExecuter.h"
-#include "Game/CharCommand.h"
-#include "Game/CharCommandUnit.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/Player.h"
-#include "Game/PlayerBehavior.h"
-#include "Game/PlayerCommand.h"
-#include "Game/PlayerEffect.h"
-#include "Game/PlayerWeaponBase.h"
-#include "Game/StageStatus.h"
+#include "Game/Player/PlayerShadowExecuter.h"
+#include "Game/Common/CharCommand.h"
+#include "Game/Common/CharCommandUnit.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerBehavior.h"
+#include "Game/Player/PlayerCommand.h"
+#include "Game/Player/PlayerEffect.h"
+#include "Game/Player/PlayerWeaponBase.h"
+#include "Game/Stage/Status/StageStatus.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 

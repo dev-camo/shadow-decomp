@@ -2,14 +2,14 @@
  * object FeatherImpl. File name inferred from the class. It has the shape of
  * TailsTail.cpp without the model parameters. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
-#include "Game/BeeFeather.h"
-#include "Game/CharacterFile.h"
-#include "Game/Npc.h"
-#include "Game/NpcMotionId.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerMotion.h"
-#include "Game/WeaponModel.h"
-#include "Game/Geometry.h"
+#include "Game/Player/Npc/BeeFeather.h"
+#include "Game/Common/CharacterFile.h"
+#include "Game/Player/Npc/Npc.h"
+#include "Game/Player/Npc/NpcMotionId.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerMotion.h"
+#include "Game/Weapon/WeaponModel.h"
+#include "Game/Math/Geometry.h"
 
 namespace Player {
 namespace Npc {

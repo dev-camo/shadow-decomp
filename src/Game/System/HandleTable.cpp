@@ -6,8 +6,8 @@
  * .sbss of this range is three groups (0x805EE140, 0x805EE150, 0x805EE158), and each of the first
  * two ends with its singleton's static pointer, which the compiler emits after the rest of a file's
  * data. The node pool's .bss also starts 8-aligned after the table's (0x80573200). */
-#include "Game/HandleTable.h"
-#include "Game/Rect.h"
+#include "Game/System/HandleTable.h"
+#include "Game/Math/Rect.h"
 
 /* A point and a size that only the static constructor touches in the game (placeholder names).
  * They would make the rectangle from (0, 340) to (640, 460). */

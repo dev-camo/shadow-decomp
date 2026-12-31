@@ -1,7 +1,7 @@
 /* AttackHitList (described in AttackHitList.h), USA (GUPE8P) 0x8035511C-0x80355D0C. File name
  * inferred from the class name. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/AttackHitList.h"
+#include "Game/Common/AttackHitList.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <list>

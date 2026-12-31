@@ -12,12 +12,12 @@
  *
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/EventControl.h"
-#include "Game/TPjsEventActionManager.h"
-#include "Game/TPjsEventFolder.h"
-#include "Game/EventMovieManager.h"
-#include "Game/SaveData.h"
-#include "Game/TaskManager.h"
+#include "Game/Event/EventControl.h"
+#include "Game/Event/TPjsEventActionManager.h"
+#include "Game/Event/TPjsEventFolder.h"
+#include "Game/Event/EventMovieManager.h"
+#include "Game/Common/SaveData.h"
+#include "Game/Common/TaskManager.h"
 #include <cstdarg>
 #include <cstdio>
 

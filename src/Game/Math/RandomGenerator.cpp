@@ -1,7 +1,7 @@
 /* The functions of RandomGenerator (file name inferred from the class; it fits the alphabetical
  * order, see Matrix34.cpp). Definitions are in reverse address order, because deferred inlining
  * emits the last one first. */
-#include "Game/RandomGenerator.h"
+#include "Game/Math/RandomGenerator.h"
 
 float RandomGenerator::NextFloat() {
     u32 next = m_state[1];

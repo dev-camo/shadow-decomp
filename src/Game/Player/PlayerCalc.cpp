@@ -1,18 +1,18 @@
 /* Functions that move and turn the player and look for the ground below (file name inferred from
  * the contents; it stands between PlayerBehaviorWallJump.cpp and PlayerCharaColliMove.cpp in the
  * alphabetical link order). */
-#include "Game/PlayerCalc.h"
-#include "Game/GroundRecord.h"
-#include "Game/MetersToUnits.h"
-#include "Game/MinMax.h"
-#include "Game/NearZero.h"
-#include "Game/Player.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerCharaColli.h"
-#include "Game/SharedConstants.h"
-#include "Game/CameraManager.h"
-#include "Game/SafeAcos.h"
-#include "Game/Geometry.h"
+#include "Game/Player/PlayerCalc.h"
+#include "Game/Player/GroundRecord.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Math/MinMax.h"
+#include "Game/Math/NearZero.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerCharaColli.h"
+#include "Game/Math/SharedConstants.h"
+#include "Game/Camera/CameraManager.h"
+#include "Game/Math/SafeAcos.h"
+#include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include <cmath>
 #include <dolphin/types.h>

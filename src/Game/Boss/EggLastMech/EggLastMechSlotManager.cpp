@@ -4,9 +4,9 @@
  * initializer of the file before (it is listed in .ctors), which MWCC places at the end of that
  * file's code. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/EggLastMech.h"
-#include "Game/Random.h"
-#include "Game/SoundId.h"
+#include "Game/Boss/EggLastMech/EggLastMech.h"
+#include "Game/Math/Random.h"
+#include "Game/Sound/SoundId.h"
 
 namespace EggLastMech {
 

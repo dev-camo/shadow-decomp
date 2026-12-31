@@ -1,9 +1,9 @@
 /* SonicteamUSA::System::PathCtrl: a position on a path (class name from RTTI, file name inferred
  * from it) and the two functions that search for the joints ahead of one. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/PathCtrl.h"
-#include "Game/SharedConstants.h"
-#include "Game/ToRwV3d.h"
+#include "Game/Path/PathCtrl.h"
+#include "Game/Math/SharedConstants.h"
+#include "Game/Math/ToRwV3d.h"
 #include <cmath>
 
 namespace SonicteamUSA {

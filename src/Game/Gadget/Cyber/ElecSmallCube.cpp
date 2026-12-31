@@ -1,13 +1,13 @@
 /* ElecSmallCube (class name from RTTI); original filename unknown. */
-#include "Game/ElecSmallCube.h"
-#include "Game/GadgetCrash3D.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/ResourceManager.h"
-#include "Game/GadgetData.h"
-#include "Game/Random.h"
-#include "Game/SharedConstants.h"
-#include "Game/ResourceRequest.h"
-#include "Game/TaskManager.h"
+#include "Game/Gadget/Cyber/ElecSmallCube.h"
+#include "Game/Gadget/GadgetCrash3D.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/Gadget/GadgetData.h"
+#include "Game/Math/Random.h"
+#include "Game/Math/SharedConstants.h"
+#include "Game/Resource/ResourceRequest.h"
+#include "Game/Common/TaskManager.h"
 #include "boost/bind.hpp"
 
 using SonicteamUSA::System::CharaColli::CharaColliAttack;

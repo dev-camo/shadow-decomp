@@ -1,9 +1,9 @@
 /* The table of the stages and the functions that look something up in it (file name inferred from
  * the class). Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/BASwitch.h"
-#include "Game/GameState.h"
-#include "Game/StageInfoTable.h"
+#include "Game/Gadget/BlackComet/BASwitch.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Stage/StageInfoTable.h"
 
 /* The records, laid out by hand to keep each stage together: stageNumber, name, flags; the stage's
  * own functions (initialize, resume, startOver, finish); {nextStage, missionId, goalMessage} of the

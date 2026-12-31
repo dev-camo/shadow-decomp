@@ -1,7 +1,7 @@
 /* The functions that swap the bytes of the game's files. They are defined in reverse address order
  * because the compiler emits them in reverse definition order. It turns the shifts and masks into
  * byte-reversed stores (sthbrx, stwbrx). */
-#include "Game/ByteOrder.h"
+#include "Game/System/ByteOrder.h"
 #include <dolphin/types.h>
 #include <cstdint>
 

@@ -4,8 +4,8 @@
  * 0x5186A0), and the callbacks call EscapePlane.cpp's EscapePlane::ResumeController and
  * EscapePlane::DestroyController, which the compiler would expand within one file. Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/StageInfoTable.h"
-#include "Game/EscapePlane.h"
+#include "Game/Stage/StageInfoTable.h"
+#include "Game/Gadget/Base/EscapePlane.h"
 
 bool OnSkyStageInitialize() {
     EscapePlane::CreateController();

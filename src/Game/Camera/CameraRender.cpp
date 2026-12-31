@@ -1,14 +1,14 @@
 /* The camera render tasks CameraMatrixChangeFor2D, RenderStop, RenderStart, CameraRenderClose and
  * CameraRender (file name inferred from the class names). Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
-#include "Game/CameraRender.h"
+#include "Game/Camera/CameraRender.h"
 #include "CRI/crimwsfd.h"
-#include "Game/TMovieManager.h"
-#include "Game/TPerfomance.h"
-#include "Game/GameState.h"
-#include "Game/CLIGHT.h"
-#include "Game/CameraScreenManager.h"
-#include "Game/LandManager.h"
+#include "Game/System/TMovieManager.h"
+#include "Game/System/TPerfomance.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/CLIGHT.h"
+#include "Game/Camera/CameraScreenManager.h"
+#include "Game/System/LandManager.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include <dolphin/os.h>

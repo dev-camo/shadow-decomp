@@ -3,11 +3,11 @@
  * callback's binder). File name inferred from the class. Method and member names are inferred.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/TGiHPGaugeBoss.h"
+#include "Game/GameInfo/TGiHPGaugeBoss.h"
 #include "Game/CSD/csdmProject.h"
-#include "Game/GameState.h"
-#include "Game/Render.h"
-#include "Game/TCsdSystem.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/Render.h"
+#include "Game/System/TCsdSystem.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"

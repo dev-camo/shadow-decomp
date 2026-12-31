@@ -1,7 +1,7 @@
 /* Gadget (class described in Gadget.h). File name inferred from the class. Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/Gadget.h"
-#include "Game/SetAdapter.h"
+#include "Game/Gadget/Gadget.h"
+#include "Game/Set/SetAdapter.h"
 
 const char *Gadget::s_name = "Gadget";
 

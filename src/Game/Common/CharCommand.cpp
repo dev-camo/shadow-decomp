@@ -1,9 +1,9 @@
 /* CharCommand and its queueing function.
  * File name inferred from CharCommand (class name from RTTI). */
-#include "Game/CharCommand.h"
-#include "Game/CharCommandUnit.h"
-#include "Game/CharCommandManager.h"
-#include "Game/AllocateMemory.h"
+#include "Game/Common/CharCommand.h"
+#include "Game/Common/CharCommandUnit.h"
+#include "Game/Common/CharCommandManager.h"
+#include "Game/System/AllocateMemory.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 

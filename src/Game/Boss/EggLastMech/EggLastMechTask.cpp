@@ -2,8 +2,8 @@
  * the task that owns the EggLastMech boss (EggLastMech.cpp). File name inferred from the
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/EggLastMechTask.h"
-#include "Game/Gadget.h"
+#include "Game/Boss/EggLastMech/EggLastMechTask.h"
+#include "Game/Gadget/Gadget.h"
 
 namespace EggLastMech {
 

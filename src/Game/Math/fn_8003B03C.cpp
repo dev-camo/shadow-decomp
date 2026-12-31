@@ -5,10 +5,10 @@
  * (see Geometry.h). */
 #include <cmath>
 
-#include "Game/CubeRoot.h"
-#include "Game/SharedConstants.h"
-#include "Game/SafeAcos.h"
-#include "Game/Geometry.h"
+#include "Game/Math/CubeRoot.h"
+#include "Game/Math/SharedConstants.h"
+#include "Game/Math/SafeAcos.h"
+#include "Game/Math/Geometry.h"
 
 using Sonicteam::System::Geometry::Line;
 

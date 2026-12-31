@@ -1,16 +1,16 @@
 /* EnemyShieldTask and EnemyShield are named by RTTI. The state names are inferred from
  * the owner's calls and the task's update. The file name is inferred. MWCC emits the
  * out-of-line bodies in reverse definition order here. */
-#include "Game/EnemyShield.h"
-#include "Game/AngleConversion.h"
-#include "Game/CharaColliAttack.h"
-#include "Game/Enemy.h"
-#include "Game/EnemyDispFunc.h"
-#include "Game/SharedConstants.h"
-#include "Game/Task.h"
-#include "Game/GameState.h"
-#include "Game/EnemyModel.h"
-#include "Game/TaskManager.h"
+#include "Game/Enemy/EnemyShield.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Collision/CharaColliAttack.h"
+#include "Game/Enemy/Enemy.h"
+#include "Game/Enemy/EnemyDispFunc.h"
+#include "Game/Math/SharedConstants.h"
+#include "Game/System/Task.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Enemy/EnemyModel.h"
+#include "Game/Common/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 #include <cmath>

@@ -9,16 +9,16 @@
  * order swaps both. Recheck when the container or shared pointer headers change. */
 #include <vector>
 
-#include "Game/ExternalCameraRequest.h"
+#include "Game/Camera/ExternalCameraRequest.h"
 
-#include "Game/CameraMode.h"
-#include "Game/PJSCameraSystem.h"
-#include "Game/SetCameraDataManager.h"
-#include "Game/StageCameraManager.h"
-#include "Game/Task.h"
-#include "Game/StageCameraSystem.h"
-#include "Game/CameraManager.h"
-#include "Game/StageInfoTable.h"
+#include "Game/Camera/CameraMode.h"
+#include "Game/Camera/PJSCameraSystem.h"
+#include "Game/Camera/SetCameraDataManager.h"
+#include "Game/Camera/StageCameraManager.h"
+#include "Game/System/Task.h"
+#include "Game/Camera/StageCameraSystem.h"
+#include "Game/Camera/CameraManager.h"
+#include "Game/Stage/StageInfoTable.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"

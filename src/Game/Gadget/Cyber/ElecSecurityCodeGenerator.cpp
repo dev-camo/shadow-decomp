@@ -2,18 +2,18 @@
  * gadget that starts the ElecSecurityCode objects of the electric circuit area. File name inferred
  * from the class. Method names marked "(name inferred)" are not original. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/ElecSecurityCodeGenerator.h"
-#include "Game/DebugDisp.h"
-#include "Game/ElecSecurityCode.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/GameState.h"
-#include "Game/SwitchManager.h"
-#include "Game/OwnerSet.h"
-#include "Game/ResourceRequest.h"
-#include "Game/Geometry.h"
-#include "Game/PlayerManager.h"
-#include "Game/TaskManager.h"
-#include "Game/ScoreData.h"
+#include "Game/Gadget/Cyber/ElecSecurityCodeGenerator.h"
+#include "Game/Debug/DebugDisp.h"
+#include "Game/Gadget/Cyber/ElecSecurityCode.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Gadget/SwitchManager.h"
+#include "Game/Set/OwnerSet.h"
+#include "Game/Resource/ResourceRequest.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Player/PlayerManager.h"
+#include "Game/Common/TaskManager.h"
+#include "Game/Common/ScoreData.h"
 #include "boost/weak_ptr.hpp"
 
 const char *ElecSecurityCodeGenerator::s_name = "ElecSecurityCodeGenerator";

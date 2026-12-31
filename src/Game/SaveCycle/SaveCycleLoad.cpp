@@ -1,16 +1,16 @@
 /* SaveCycle::Load::Phase and the load it runs (classes described in SaveCycle.h and
  * SaveCycleLoadImpl.h). File name inferred from the class. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
-#include "Game/SaveCycle.h"
-#include "Game/Singleton.h"
-#include "Game/TGameDefaultParam.h"
-#include "Game/TMemoryCardCtrl.h"
-#include "Game/GameState.h"
-#include "Game/SaveMessageManager.h"
-#include "Game/SaveData.h"
-#include "Game/SaveCycleCardTaskOwner.h"
-#include "Game/SaveCycleLoadImpl.h"
-#include "Game/AudioManager.h"
+#include "Game/SaveCycle/SaveCycle.h"
+#include "Game/System/Singleton.h"
+#include "Game/Common/TGameDefaultParam.h"
+#include "Game/SaveCycle/TMemoryCardCtrl.h"
+#include "Game/GameState/GameState.h"
+#include "Game/SaveCycle/SaveMessageManager.h"
+#include "Game/Common/SaveData.h"
+#include "Game/SaveCycle/SaveCycleCardTaskOwner.h"
+#include "Game/SaveCycle/SaveCycleLoadImpl.h"
+#include "Game/Sound/AudioManager.h"
 #include <dolphin/os.h>
 #include <cstring>
 

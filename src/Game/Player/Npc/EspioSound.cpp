@@ -1,8 +1,8 @@
 /* EspioSound.cpp (file name inferred): Espio's sound table and
  * Player::Npc::Espio::CreateSound (names inferred, matching CreateMotion; called from
  * NpcEspio.cpp). Table layout: see SoundBase.h. */
-#include "Game/NpcSound.h"
-#include "Game/SoundId.h"
+#include "Game/Player/Npc/NpcSound.h"
+#include "Game/Sound/SoundId.h"
 
 static const Player::SoundEntry s_motionSounds[11] = {
     /*  0 */ {1, 1, 0, 0, SE_ES03_ATTACK, -1},

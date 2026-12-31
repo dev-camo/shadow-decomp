@@ -2,16 +2,16 @@
  * AudioManagerTask): the audio manager with its sound slots and the task that updates it every
  * frame. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/AudioGCN.h"
-#include "Game/AudioManager.h"
-#include "Game/AudioManagerTask.h"
-#include "Game/AudioTableUnit.h"
-#include "Game/IAudio.h"
-#include "Game/IsndADX.h"
-#include "Game/IsndCallSE.h"
-#include "Game/SoundEffectRange.h"
-#include "Game/SoundId.h"
-#include "Game/SaveData.h"
+#include "Game/Sound/AudioGCN.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Sound/AudioManagerTask.h"
+#include "Game/Sound/AudioTableUnit.h"
+#include "Game/Sound/IAudio.h"
+#include "Game/Sound/IsndADX.h"
+#include "Game/Sound/IsndCallSE.h"
+#include "Game/Sound/SoundEffectRange.h"
+#include "Game/Sound/SoundId.h"
+#include "Game/Common/SaveData.h"
 
 /* The system sounds that play during a pause. The names of this table, the next one and ringPan
  * are those of Sonic Heroes' tables (see AudioManager). */

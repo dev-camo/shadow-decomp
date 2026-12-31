@@ -1,8 +1,8 @@
 /* CharaColliBaseCharInfo (class described in CharaColliBase.h). File name inferred from the
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/CharInfo.h"
-#include "Game/CharaColliManager.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Collision/CharaColliManager.h"
 
 using namespace SonicteamUSA::System::CharaColli;
 

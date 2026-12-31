@@ -1,9 +1,9 @@
 /* Boss::Diablon::Behavior::Bomb (class name from RTTI). File name, method names, and member
  * names are inferred. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/DiablonBehaviorBase.h"
-#include "Game/DiablonExecuter.h"
-#include "Game/MessageManager.h"
+#include "Game/Boss/Diablon/DiablonBehaviorBase.h"
+#include "Game/Boss/Diablon/DiablonExecuter.h"
+#include "Game/Common/MessageManager.h"
 
 namespace Boss {
 namespace Diablon {

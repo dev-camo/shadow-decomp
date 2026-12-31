@@ -14,14 +14,14 @@
  *
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/IsndADX.h"
+#include "Game/Sound/IsndADX.h"
 #include "CRI/adx.h"
 #include "CRI/adx_f.h"
 #include "CRI/adx_t.h"
-#include "Game/Task.h"
-#include "Game/AllocateMemory.h"
-#include "Game/GameState.h"
-#include "Game/TaskManager.h"
+#include "Game/System/Task.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Common/TaskManager.h"
 #include "layout_check.h"
 #include <cstring>
 

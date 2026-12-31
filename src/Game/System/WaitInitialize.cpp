@@ -1,8 +1,8 @@
 /* WaitInitialize (base GameSystem; class and base names from RTTI; file name inferred from the
  * class). Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/WaitInitialize.h"
-#include "Game/SystemModeManager.h"
+#include "Game/System/WaitInitialize.h"
+#include "Game/Common/SystemModeManager.h"
 
 WaitInitialize::WaitInitialize() {
     m_frameCount = 0;

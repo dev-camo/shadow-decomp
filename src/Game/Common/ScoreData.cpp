@@ -1,13 +1,13 @@
 /* The table of common/ScoreData.bin, which says how many points everything is worth, and the
  * function that gives them (file name inferred from the data file). Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
-#include "Game/ScoreData.h"
-#include "Game/CharInfo.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/SharedConstants.h"
-#include "Game/AllocateMemory.h"
-#include "Game/FileManager.h"
-#include "Game/RelocatableFile.h"
+#include "Game/Common/ScoreData.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Math/SharedConstants.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/System/FileManager.h"
+#include "Game/System/RelocatableFile.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 

@@ -1,11 +1,11 @@
 /* Weapon::WeaponCannonBase (class name from RTTI, with Weapon::WeaponBase as its only base):
  * abstract base class of cannon weapons. File name inferred from the class. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/WeaponCannonBase.h"
-#include "Game/Bullet.h"
-#include "Game/BulletHit.h"
-#include "Game/WeaponModel.h"
-#include "Game/WeaponUtility.h"
+#include "Game/Weapon/WeaponCannonBase.h"
+#include "Game/Weapon/Bullet/Bullet.h"
+#include "Game/Weapon/Bullet/BulletHit.h"
+#include "Game/Weapon/WeaponModel.h"
+#include "Game/Weapon/WeaponUtility.h"
 
 namespace Weapon {
 

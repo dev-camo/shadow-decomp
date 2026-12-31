@@ -2,12 +2,12 @@
  * class name in RTTI). It follows Player::Npc::NpcTarget (NpcTarget.cpp) with a different
  * target kind and search mask. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/BossSonic.h"
-#include "Game/Npc.h"
-#include "Game/Target.h"
-#include "Game/TargetManageTask.h"
-#include "Game/RsFramework.h"
-#include "Game/Geometry.h"
+#include "Game/Player/BossSonic/BossSonic.h"
+#include "Game/Player/Npc/Npc.h"
+#include "Game/Common/Target.h"
+#include "Game/Common/TargetManageTask.h"
+#include "Game/System/RsFramework.h"
+#include "Game/Math/Geometry.h"
 #include "layout_check.h"
 
 namespace Player {

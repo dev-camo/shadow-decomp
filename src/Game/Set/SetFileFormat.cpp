@@ -7,8 +7,8 @@
  * directly behind the zero that the constructor of SetAdapterRecord loads (0x805F30C8).
  * That the two functions for setid.bin belong here and not to the paths is inferred from what they
  * do. */
-#include "Game/SetFileFormat.h"
-#include "Game/ByteOrder.h"
+#include "Game/Set/SetFileFormat.h"
+#include "Game/System/ByteOrder.h"
 
 const char *const g_setFileMagic = "sky2";
 

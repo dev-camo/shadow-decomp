@@ -1,7 +1,7 @@
-#include "Game/StaffRollMovies.h"
-#include "Game/TMovieManager.h"
-#include "Game/EventMovieManager.h"
-#include "Game/SaveData.h"
+#include "Game/Advertise/StaffRollMovies.h"
+#include "Game/System/TMovieManager.h"
+#include "Game/Event/EventMovieManager.h"
+#include "Game/Common/SaveData.h"
 #include "rw/rwcore.h"
 
 namespace AdvReal {

@@ -1,29 +1,29 @@
 /* The control units shared by the BlackBull bosses (class names from RTTI). File name inferred
  * from the classes. Definitions are in address order. */
-#include "Game/BlackBullCtrlUnit.h"
-#include "Game/BossEffectId.h"
-#include "Game/CharaColliAttack.h"
-#include "Game/CharaColliBase.h"
-#include "Game/CharInfo.h"
-#include "Game/CommonEffectId.h"
-#include "Game/EffectElement.h"
-#include "Game/EffectManagerPJS.h"
-#include "Game/EnemyEffect.h"
-#include "Game/EnemyMotionEventArg.h"
-#include "Game/MotionUtility.h"
-#include "Game/PlayerManage.h"
-#include "Game/BossCtrlUnit.h"
-#include "Game/PlayerUtility.h"
-#include "Game/BossCharaColliImpl.h"
-#include "Game/GameState.h"
-#include "Game/StageStatus.h"
-#include "Game/SharedList.h"
-#include "Game/SafeAcos.h"
-#include "Game/MotionControl.h"
-#include "Game/CollisionManager.h"
-#include "Game/CharaColliManager.h"
-#include "Game/Geometry.h"
-#include "Game/PlayerManager.h"
+#include "Game/Boss/BlackBull/BlackBullCtrlUnit.h"
+#include "Game/Boss/BossEffectId.h"
+#include "Game/Collision/CharaColliAttack.h"
+#include "Game/Collision/CharaColliBase.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Common/CommonEffectId.h"
+#include "Game/Effect/EffectElement.h"
+#include "Game/Effect/EffectManagerPJS.h"
+#include "Game/Enemy/EnemyEffect.h"
+#include "Game/Enemy/EnemyMotionEventArg.h"
+#include "Game/Motion/MotionUtility.h"
+#include "Game/Player/PlayerManage.h"
+#include "Game/Boss/BossCtrlUnit.h"
+#include "Game/Player/PlayerUtility.h"
+#include "Game/Boss/BossCharaColliImpl.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Stage/Status/StageStatus.h"
+#include "Game/System/SharedList.h"
+#include "Game/Math/SafeAcos.h"
+#include "Game/Motion/MotionControl.h"
+#include "Game/Collision/CollisionManager.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Player/PlayerManager.h"
 #include <cmath>
 
 using Effect::System::EffectElement;
@@ -33,8 +33,8 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
 using SonicteamUSA::System::Collision::CollisionResultList;
-#include "Game/AudioManager.h"
-#include "Game/SoundId.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Sound/SoundId.h"
 
 using Sonicteam::System::Geometry::Line;
 

@@ -3,12 +3,12 @@
  * the North American Xbox release links the files of a folder in alphabetical order, and there this
  * one (0x2A0D20) stands between ResourceOneFileReq.cpp and WaitInitialize.cpp. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/StoryCheck.h"
+#include "Game/Common/StoryCheck.h"
 
 #include <cstdio>
 #include <cstring>
-#include "Game/StageInfoTable.h"
-#include "Game/SaveData.h"
+#include "Game/Stage/StageInfoTable.h"
+#include "Game/Common/SaveData.h"
 
 static char s_lineBuf[0x20];
 

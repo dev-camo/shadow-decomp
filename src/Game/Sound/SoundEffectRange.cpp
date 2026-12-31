@@ -1,12 +1,12 @@
 /* Distance and range for positional sound effects. The compiler emits the definitions in
  * reverse order with deferred inlining. */
-#include "Game/CharInfo.h"
-#include "Game/PlayerManage.h"
-#include "Game/GameState.h"
-#include "Game/AudioTableUnit.h"
-#include "Game/SoundEffectRange.h"
-#include "Game/Geometry.h"
-#include "Game/PlayerManager.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Player/PlayerManage.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Sound/AudioTableUnit.h"
+#include "Game/Sound/SoundEffectRange.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Player/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 

@@ -1,9 +1,9 @@
 /* The background file reader: TBGReadManager starts a TBGRead thread for each queued request, and
  * the thread hands the finished read to a TFileControlAsycManager task. The functions are defined
  * in reverse address order because the compiler emits them in reverse definition order. */
-#include "Game/TBGReadManager.h"
-#include "Game/AllocateMemory.h"
-#include "Game/InitManager.h"
+#include "Game/System/TBGReadManager.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/System/InitManager.h"
 #include "rw/rtfsyst.h"
 #include <cstdio>
 #include <cstring>

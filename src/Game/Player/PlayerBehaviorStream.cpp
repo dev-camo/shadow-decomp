@@ -1,13 +1,13 @@
 /* Player::Behavior::Stream (class name from RTTI): the player floats in the air stream of a fan.
  * File name inferred from the class. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
-#include "Game/PlayerBehaviorStream.h"
-#include "Game/Player.h"
-#include "Game/PlayerCharaColli.h"
-#include "Game/PlayerCommand.h"
-#include "Game/PlayerExecuter.h"
-#include "Game/PlayerMotion.h"
-#include "Game/Geometry.h"
+#include "Game/Player/PlayerBehaviorStream.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerCharaColli.h"
+#include "Game/Player/PlayerCommand.h"
+#include "Game/Player/PlayerExecuter.h"
+#include "Game/Player/PlayerMotion.h"
+#include "Game/Math/Geometry.h"
 
 namespace Player {
 namespace Behavior {

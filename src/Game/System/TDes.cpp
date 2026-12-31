@@ -3,7 +3,7 @@
  * nine static DES tables (DesIP_L through DesShift) come from an unstripped PS2 binary of Sonic
  * Heroes; local names are inferred from the standard DES algorithm. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
-#include "Game/TDes.h"
+#include "Game/System/TDes.h"
 #include <cstring>
 
 /* The standard DES tables, with bit numbers counted from 0. */

@@ -3,15 +3,15 @@
  * (BKTankColi.cpp). File name inferred from the gadget's name, matching EggBalloonColi.cpp and
  * BKTankColi.cpp. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/CharInfo.h"
-#include "Game/CharInfoTable.h"
-#include "Game/CommandCollision.h"
-#include "Game/GadgetCallback.h"
-#include "Game/GadgetCommand.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/Geometry.h"
-#include "Game/TaskManager.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Common/CharInfoTable.h"
+#include "Game/Gadget/Common/CommandCollision.h"
+#include "Game/Gadget/GadgetCallback.h"
+#include "Game/Gadget/GadgetCommand.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Common/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
 

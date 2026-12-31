@@ -1,11 +1,11 @@
 /* FlyerCommonBase (class described in FlyerCommonBase.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/FlyerCommonBase.h"
-#include "Game/EnemyCharInfo.h"
-#include "Game/EnemyCtrlFunc.h"
-#include "Game/EnemyParaFunc.h"
-#include "Game/EnemyStatFunc.h"
+#include "Game/Enemy/FlyerCommonBase.h"
+#include "Game/Enemy/EnemyCharInfo.h"
+#include "Game/Enemy/EnemyCtrlFunc.h"
+#include "Game/Enemy/EnemyParaFunc.h"
+#include "Game/Enemy/EnemyStatFunc.h"
 
 void FlyerCommonBase::CheckAppearance() {
     if (FollowsPath()) {

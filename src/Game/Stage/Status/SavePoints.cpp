@@ -1,10 +1,10 @@
 /* The functions of SavePoints (file name from the class; StageStatus.h says why each part has a
  * file of its own). Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/SavePoints.h"
-#include "Game/GameState.h"
-#include "Game/TGameDefaultParam.h"
-#include "Game/StageInfoTable.h"
+#include "Game/Stage/Status/SavePoints.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Common/TGameDefaultParam.h"
+#include "Game/Stage/StageInfoTable.h"
 
 void SavePoints::Reset() {
     m_currentIndex = 0;

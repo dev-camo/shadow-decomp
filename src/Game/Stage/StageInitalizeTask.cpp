@@ -3,18 +3,18 @@
  * order, in the North American Xbox release too: StageAction.cpp (0x16DB80), StageInfoTable.cpp
  * (0x16F520), this file (0x16F5B0) and StageManager.cpp (0x16FCE0). Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
-#include "Game/HandleUser.h"
-#include "Game/PlayerManage.h"
-#include "Game/PlayerShadow.h"
-#include "Game/StageInitalizeTask.h"
-#include "Game/Task.h"
-#include "Game/PlayerUtility.h"
-#include "Game/NowLoading.h"
-#include "Game/GameState.h"
-#include "Game/StageAction.h"
-#include "Game/StageActionManager.h"
-#include "Game/StageManager.h"
-#include "Game/StageStatus.h"
+#include "Game/System/HandleUser.h"
+#include "Game/Player/PlayerManage.h"
+#include "Game/Player/PlayerShadow.h"
+#include "Game/Stage/StageInitalizeTask.h"
+#include "Game/System/Task.h"
+#include "Game/Player/PlayerUtility.h"
+#include "Game/Common/NowLoading.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Event/StageAction.h"
+#include "Game/Stage/Action/StageActionManager.h"
+#include "Game/Stage/StageManager.h"
+#include "Game/Stage/Status/StageStatus.h"
 /* Matching workaround: nothing in this file uses the next two headers. The first copies of the
  * instance pointers of StageTriggerEvent and StageTitleManager (USA (GUPE8P) 0x805EF310 and
  * 0x805EF314) stand between the .sbss of StageAction.cpp and that of StageManager.cpp.
@@ -22,14 +22,14 @@
  * includes both classes (see Singleton.h). That it is this one is inferred. Revisit if
  * something shows which file it is. The compiler emits these pointers in reverse order of the
  * classes' declarations, so StageTitleTask.h, which declares StageTitleManager, comes first. */
-#include "Game/StageTitleTask.h"
-#include "Game/StageTriggerEvent.h"
-#include "Game/TBGReadManager.h"
-#include "Game/TBlockManage.h"
-#include "Game/GamePeripheral.h"
-#include "Game/StageInfoTable.h"
-#include "Game/Geometry.h"
-#include "Game/PlayerManager.h"
+#include "Game/GameInfo/StageTitleTask.h"
+#include "Game/Stage/StageTriggerEvent.h"
+#include "Game/System/TBGReadManager.h"
+#include "Game/System/TBlockManage.h"
+#include "Game/Peripheral/GamePeripheral.h"
+#include "Game/Stage/StageInfoTable.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Player/PlayerManager.h"
 #include "layout_check.h"
 
 using Sonicteam::System::Peripheral::PadState;

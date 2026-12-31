@@ -1,10 +1,10 @@
 /* AudioTableUnit.cpp (file name inferred from the class): the sound records of the audio data
  * files. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/AllocateMemory.h"
-#include "Game/FileManager.h"
-#include "Game/AudioTableUnit.h"
-#include "Game/RelocatableFile.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/System/FileManager.h"
+#include "Game/Sound/AudioTableUnit.h"
+#include "Game/System/RelocatableFile.h"
 
 /* The sound file of a stage (names inferred). */
 struct StageAudioTable {

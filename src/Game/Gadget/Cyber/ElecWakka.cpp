@@ -2,13 +2,13 @@
  * model turning about its vertical axis by half a turn per unit of dt. File name inferred from the
  * class. Method names marked "(name inferred)" are not original. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/Gadget.h"
-#include "Game/GadgetCharInfo.h"
-#include "Game/GadgetModelInfo.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/SharedConstants.h"
-#include "Game/ResourceRequest.h"
-#include "Game/TaskManager.h"
+#include "Game/Gadget/Gadget.h"
+#include "Game/Gadget/GadgetCharInfo.h"
+#include "Game/Gadget/GadgetModelInfo.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Math/SharedConstants.h"
+#include "Game/Resource/ResourceRequest.h"
+#include "Game/Common/TaskManager.h"
 #include "layout_check.h"
 
 class ElecWakka : public Gadget {

@@ -1,10 +1,10 @@
 /* The Boss::Diablon::Parts::ChargeMeter part (behaviour in the class comment). File name inferred
  * from the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/DiablonPartsChargeMeter.h"
-#include "Game/BossEffectId.h"
-#include "Game/BossFile.h"
-#include "Game/DiablonEffect.h"
+#include "Game/Boss/Diablon/DiablonPartsChargeMeter.h"
+#include "Game/Boss/BossEffectId.h"
+#include "Game/Boss/BossFile.h"
+#include "Game/Boss/Diablon/DiablonEffect.h"
 
 namespace Boss {
 namespace Diablon {

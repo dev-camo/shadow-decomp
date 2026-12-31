@@ -1,13 +1,13 @@
 /* The BAShield gadget (class name from RTTI; file name inferred from the class). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/BAShield.h"
-#include "Game/BASwitch.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/GadgetUtility.h"
-#include "Game/AudioManager.h"
-#include "Game/ResourceRequest.h"
-#include "Game/TaskManager.h"
-#include "Game/SoundId.h"
+#include "Game/Gadget/BlackComet/BAShield.h"
+#include "Game/Gadget/BlackComet/BASwitch.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Gadget/GadgetUtility.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Resource/ResourceRequest.h"
+#include "Game/Common/TaskManager.h"
+#include "Game/Sound/SoundId.h"
 
 static const char *s_modelFile = "BASHIELD.BIN";
 

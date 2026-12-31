@@ -1,6 +1,6 @@
 /* GameCube pad implementation (file and member names inferred). */
-#include "Game/PeripheralManagerImp.h"
-#include "Game/PadState.h"
+#include "Game/Peripheral/PeripheralManagerImp.h"
+#include "Game/Peripheral/PadState.h"
 #include <dolphin/pad.h>
 
 using Sonicteam::System::Peripheral::PadLimits;

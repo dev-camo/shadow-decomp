@@ -1,11 +1,11 @@
 /* Player::Npc::NpcTarget (file name inferred from the class name in RTTI). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/NpcTarget.h"
-#include "Game/Npc.h"
-#include "Game/Target.h"
-#include "Game/TargetManageTask.h"
-#include "Game/RsFramework.h"
-#include "Game/Geometry.h"
+#include "Game/Player/Npc/NpcTarget.h"
+#include "Game/Player/Npc/Npc.h"
+#include "Game/Common/Target.h"
+#include "Game/Common/TargetManageTask.h"
+#include "Game/System/RsFramework.h"
+#include "Game/Math/Geometry.h"
 #include "layout_check.h"
 
 namespace Player {

@@ -3,8 +3,8 @@
  * stay calls (see cflags_library in configure.py). The file name is inferred from the class: in the
  * GameCube releases the files of the library are in alphabetical order here, and the names of the
  * classes fit (Heap, Matrix34, MatrixStack, Plane, Quat, Vector2, Vector3). */
-#include "Game/SineCosine.h"
-#include "Game/Geometry.h"
+#include "Game/Math/SineCosine.h"
+#include "Game/Math/Geometry.h"
 
 /* Matching workaround: the original indexes all twelve floats as a single array. Using two
  * indices changes both accessors and the inlined copies. Portable builds keep each access

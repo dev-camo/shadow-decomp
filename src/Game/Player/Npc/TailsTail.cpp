@@ -1,14 +1,14 @@
 /* Player::Npc::Tails::Tail (class name and Task base from RTTI) and its private implementation
  * object TailImpl. File name inferred from the class. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
-#include "Game/TailsTail.h"
-#include "Game/CharacterFile.h"
-#include "Game/Npc.h"
-#include "Game/NpcMotionId.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerMotion.h"
-#include "Game/WeaponModel.h"
-#include "Game/Geometry.h"
+#include "Game/Player/Npc/TailsTail.h"
+#include "Game/Common/CharacterFile.h"
+#include "Game/Player/Npc/Npc.h"
+#include "Game/Player/Npc/NpcMotionId.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerMotion.h"
+#include "Game/Weapon/WeaponModel.h"
+#include "Game/Math/Geometry.h"
 
 namespace Player {
 namespace Npc {

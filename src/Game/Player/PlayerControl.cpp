@@ -3,7 +3,7 @@
  * to the code before it, and Approach::Create, the first function of Player::Control::Approach's
  * file. It is taken to be a file of its own (inferred: the bytes would be the same with the
  * constructor defined last in Approach's file). The file name is inferred from the namespace. */
-#include "Game/PlayerControl.h"
+#include "Game/Player/PlayerControl.h"
 
 namespace Player {
 namespace Control {

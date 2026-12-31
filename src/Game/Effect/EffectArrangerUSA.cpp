@@ -1,8 +1,8 @@
 /* SonicteamUSA::System::Effect::EffectArrangerUSA (class name from RTTI). File name inferred from
  * the class name. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/EffectArrangerUSA.h"
-#include "Game/EffectLaunchInfoUSA.h"
+#include "Game/Effect/EffectArrangerUSA.h"
+#include "Game/Effect/EffectLaunchInfoUSA.h"
 
 namespace SonicteamUSA {
 namespace System {

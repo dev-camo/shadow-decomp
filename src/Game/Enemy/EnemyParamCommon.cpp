@@ -1,12 +1,12 @@
 /* EnemyParamCommon and its parameter tables; original filename unknown. */
-#include "Game/EnemyParamCommon.h"
-#include "Game/Enemy.h"
-#include "Game/EnemyFile.h"
-#include "Game/ResourceManager.h"
-#include "Game/EnemyDataFile.h"
-#include "Game/EnemyMotionId.h"
-#include "Game/EnemyNode.h"
-#include "Game/Target.h"
+#include "Game/Enemy/EnemyParamCommon.h"
+#include "Game/Enemy/Enemy.h"
+#include "Game/Enemy/EnemyFile.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/Enemy/EnemyDataFile.h"
+#include "Game/Enemy/EnemyMotionId.h"
+#include "Game/Enemy/EnemyNode.h"
+#include "Game/Common/Target.h"
 
 /* Indexed by the enemy kind, in the order of s_enemyNames (table name inferred). */
 const EnemyGroup s_enemyGroups[15] = {

@@ -3,9 +3,9 @@
  * ScreenColorParam's inline constructor also uses constants. The functions below address each of
  * their .rodata constants separately. */
 #include <cmath>
-#include "Game/EffectManagerRW3.h"
-#include "Game/EffectSystemRW3.h"
-#include "Game/EffectScreenParamsRW3.h"
+#include "Game/Effect/EffectManagerRW3.h"
+#include "Game/Effect/EffectSystemRW3.h"
+#include "Game/Effect/EffectScreenParamsRW3.h"
 #include <cstdint>
 
 namespace Effect {

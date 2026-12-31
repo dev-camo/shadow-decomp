@@ -2,14 +2,14 @@
  * File name inferred from the class. Method names marked "(name inferred)" are not original.
  * Definitions are in reverse address order: game C++ is compiled with deferred inlining, which
  * emits a file's functions last-defined first. */
-#include "Game/Gadget.h"
-#include "Game/GadgetCharInfo.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/SharedConstants.h"
-#include "Game/GadgetCharCollision.h"
-#include "Game/Geometry.h"
-#include "Game/TaskManager.h"
-#include "Game/ToRwMatrix.h"
+#include "Game/Gadget/Gadget.h"
+#include "Game/Gadget/GadgetCharInfo.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Math/SharedConstants.h"
+#include "Game/Gadget/GadgetCharCollision.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Common/TaskManager.h"
+#include "Game/Math/ToRwMatrix.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "rw/rwcore.h"

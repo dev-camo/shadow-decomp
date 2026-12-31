@@ -3,8 +3,8 @@
  * (SLUS-21261) has them at 0x4C0BE0 to 0x4C0F6C and the members of the class at 0x4D2B50. File name
  * inferred from the data. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/CrashInfoCtrl.h"
-#include "Game/GadgetData.h"
+#include "Game/Gadget/CrashInfoCtrl.h"
+#include "Game/Gadget/GadgetData.h"
 #include "boost/shared_ptr.hpp"
 #include <cstring>
 

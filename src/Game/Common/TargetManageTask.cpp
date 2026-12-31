@@ -4,9 +4,9 @@
  * last-defined first). The predicates below are the functions that the TargetSearchList filters
  * bind; std::remove_if removes the entries for which they return true. Their names are inferred
  * from what they do. */
-#include "Game/TargetManageTask.h"
-#include "Game/DebugDisp.h"
-#include "Game/CharaColliManager.h"
+#include "Game/Common/TargetManageTask.h"
+#include "Game/Debug/DebugDisp.h"
+#include "Game/Collision/CharaColliManager.h"
 #include "boost/bind.hpp"
 #include <algorithm>
 

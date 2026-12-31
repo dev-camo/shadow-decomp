@@ -6,7 +6,7 @@
  * on, and the North American Xbox release has them from 0x549F0 on: there the creating function
  * keeps the new checker in s_firstChecker or, when that is in use, in s_secondChecker, and the
  * destructor clears the pointer again. */
-#include "Game/PadStatusChecker.h"
+#include "Game/Peripheral/PadStatusChecker.h"
 
 #if !defined(VERSION_GUPE8P)
 

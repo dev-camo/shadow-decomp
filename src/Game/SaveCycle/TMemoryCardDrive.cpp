@@ -1,6 +1,6 @@
-#include "Game/TMemoryCardDrive.h"
+#include "Game/SaveCycle/TMemoryCardDrive.h"
 
-#include "Game/TMemoryCardHeader.h"
+#include "Game/SaveCycle/TMemoryCardHeader.h"
 
 #include <cstring>
 

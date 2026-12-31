@@ -3,14 +3,14 @@
  * release (see Weapon.cpp), where the files of the bullets follow those of the weapons and
  * this one comes first (0x2746F0). Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
-#include "Game/CharInfo.h"
+#include "Game/Common/CharInfo.h"
 /* Nothing here uses TargetManageTask.h. The file's .sbss is the instance pointer of its manager
  * class (USA (GUPE8P) 0x805EE200), so the original file includes the class (see
  * Singleton.h). */
-#include "Game/TargetManageTask.h"
-#include "Game/Bullet.h"
-#include "Game/BulletHit.h"
-#include "Game/Geometry.h"
+#include "Game/Common/TargetManageTask.h"
+#include "Game/Weapon/Bullet/Bullet.h"
+#include "Game/Weapon/Bullet/BulletHit.h"
+#include "Game/Math/Geometry.h"
 
 namespace Weapon {
 namespace Bullet {

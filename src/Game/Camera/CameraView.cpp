@@ -3,12 +3,12 @@
  * links the files of a folder in alphabetical order, and this one (0x274A0) stands right before
  * CameraAdjust.cpp (0x27D70) there. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
-#include "Game/CameraUtility.h"
-#include "Game/CameraView.h"
-#include "Game/AngleConversion.h"
-#include "Game/NearZero.h"
-#include "Game/BitSet.h"
-#include "Game/Geometry.h"
+#include "Game/Camera/CameraUtility.h"
+#include "Game/Camera/CameraView.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Math/NearZero.h"
+#include "Game/System/BitSet.h"
+#include "Game/Math/Geometry.h"
 #include <dolphin/types.h>
 
 namespace SonicteamUSA {

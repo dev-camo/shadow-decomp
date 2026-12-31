@@ -1,15 +1,15 @@
 /* The Magma gadget (class described in Magma.h; the gadget's descriptor is "MAGMA"). File
  * name inferred from the namespace. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
-#include "Game/Magma.h"
-#include "Game/CharInfo.h"
-#include "Game/DebugDisp.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/GadgetUtility.h"
-#include "Game/SwitchManager.h"
-#include "Game/ResourceRequest.h"
-#include "Game/Geometry.h"
-#include "Game/TaskManager.h"
+#include "Game/Gadget/Base/Magma.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Debug/DebugDisp.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Gadget/GadgetUtility.h"
+#include "Game/Gadget/SwitchManager.h"
+#include "Game/Resource/ResourceRequest.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Common/TaskManager.h"
 #include "boost/weak_ptr.hpp"
 
 using Sonicteam::System::Geometry::Line;

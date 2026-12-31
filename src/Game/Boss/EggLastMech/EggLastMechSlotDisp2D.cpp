@@ -6,11 +6,11 @@
  *
  * The draw callback is a boost::function built with boost::bind(&Impl::OnDraw, this, _1);
  * its manager, invoker and copy functions come from the boost headers. */
-#include "Game/EggLastMechSlotDisp2D.h"
+#include "Game/Boss/EggLastMech/EggLastMechSlotDisp2D.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
-#include "Game/Render.h"
-#include "Game/TCsdSystem.h"
+#include "Game/System/Render.h"
+#include "Game/System/TCsdSystem.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/scoped_ptr.hpp"

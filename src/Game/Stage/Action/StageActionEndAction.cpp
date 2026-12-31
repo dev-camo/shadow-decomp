@@ -1,16 +1,16 @@
 /* StageAction::EndAction (file name inferred from the class name). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/StageAction.h"
-#include "Game/StageManager.h"
-#include "Game/TOneFileAsyncManager.h"
-#include "Game/TPauseManager.h"
-#include "Game/GameState.h"
-#include "Game/TOneFile.h"
-#include "Game/InitManager.h"
-#include "Game/Fade.h"
-#include "Game/StageActionManager.h"
-#include "Game/AudioManager.h"
-#include "Game/LandManager.h"
+#include "Game/Event/StageAction.h"
+#include "Game/Stage/StageManager.h"
+#include "Game/System/TOneFileAsyncManager.h"
+#include "Game/Common/TPauseManager.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/TOneFile.h"
+#include "Game/System/InitManager.h"
+#include "Game/System/Fade.h"
+#include "Game/Stage/Action/StageActionManager.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/System/LandManager.h"
 #include <dolphin/types.h>
 
 using SonicteamUSA::System::Fade::FadeManager;

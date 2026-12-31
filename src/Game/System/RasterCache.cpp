@@ -2,8 +2,8 @@
  * rasters that the textures of loaded texture dictionaries share by name. The original file name
  * is unknown. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/RasterCache.h"
-#include "Game/Singleton.h"
+#include "Game/System/RasterCache.h"
+#include "Game/System/Singleton.h"
 #include "layout_check.h"
 #include <cstring>
 #include <rw/rwcore.h>

@@ -2,8 +2,8 @@
  * header): draws strings of digits with 2D immediate mode quads cut from one texture. File name
  * inferred from the class (the file holds no strings). Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
-#include "Game/TGiNumberDisplay.h"
-#include "Game/TPjsCsd.h"
+#include "Game/GameInfo/TGiNumberDisplay.h"
+#include "Game/System/TPjsCsd.h"
 #include <cstring>
 #include <cstdint>
 

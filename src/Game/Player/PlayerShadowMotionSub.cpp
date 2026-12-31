@@ -1,16 +1,16 @@
 /* Player::Shadow::MotionSub (USA (GUPE8P) 0x8034F66C-0x8034FD04). File named after the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first); the state's functions come first and are emitted after the task's. */
-#include "Game/PlayerShadowMotionSub.h"
-#include "Game/CharacterFile.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerMotion.h"
-#include "Game/SetClumpWorld.h"
-#include "Game/ToRwMatrix.h"
-#include "Game/ResourceManager.h"
-#include "Game/ClumpUtility.h"
-#include "Game/LandManager.h"
-#include "Game/ClumpAttribute.h"
+#include "Game/Player/PlayerShadowMotionSub.h"
+#include "Game/Common/CharacterFile.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerMotion.h"
+#include "Game/System/SetClumpWorld.h"
+#include "Game/Math/ToRwMatrix.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/System/ClumpUtility.h"
+#include "Game/System/LandManager.h"
+#include "Game/Gadget/ClumpAttribute.h"
 #include "rw/rpworld.h"
 
 namespace Player {

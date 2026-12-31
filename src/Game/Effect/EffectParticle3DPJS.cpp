@@ -1,9 +1,9 @@
 /* Effect::PJS::EffectParticle3DPJS constructor and destructor (file name inferred from the class
  * name). Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/EffectParticle3DPJS.h"
-#include "Game/LandManager.h"
-#include "Game/ClumpAttribute.h"
+#include "Game/Effect/EffectParticle3DPJS.h"
+#include "Game/System/LandManager.h"
+#include "Game/Gadget/ClumpAttribute.h"
 
 namespace Effect {
 namespace PJS {

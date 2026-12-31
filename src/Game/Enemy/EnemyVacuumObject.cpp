@@ -4,13 +4,13 @@
  * an EnemyVacuumBullet. File name from the class's RTTI name. It follows VacuumContainer's
  * Container closely. Method and member names are inferred. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/EnemyVacuumObject.h"
-#include "Game/CommonEffectId.h"
-#include "Game/EnemyVacuumBullet.h"
-#include "Game/EnemyRender.h"
-#include "Game/BitSet.h"
-#include "Game/VacuumObject.h"
-#include "Game/Geometry.h"
+#include "Game/Enemy/EnemyVacuumObject.h"
+#include "Game/Common/CommonEffectId.h"
+#include "Game/Enemy/EnemyVacuumBullet.h"
+#include "Game/Enemy/EnemyRender.h"
+#include "Game/System/BitSet.h"
+#include "Game/Common/VacuumObject.h"
+#include "Game/Math/Geometry.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 

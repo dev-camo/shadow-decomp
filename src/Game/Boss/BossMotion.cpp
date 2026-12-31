@@ -1,12 +1,12 @@
 /* BossMotion (RTTI name). The file, method and member names are inferred.
  * The definitions run in reverse address order because MWCC defers inlining. */
-#include "Game/BossMotion.h"
-#include "Game/BossVarParam.h"
-#include "Game/GameState.h"
-#include "Game/ResourceManager.h"
-#include "Game/MotionBinding.h"
-#include "Game/MotionControl.h"
-#include "Game/Geometry.h"
+#include "Game/Boss/BossMotion.h"
+#include "Game/Boss/BossVarParam.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/Motion/MotionBinding.h"
+#include "Game/Motion/MotionControl.h"
+#include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"
 
 /* The boss's motion. The constructor creates it from the bone id that the boss resource gives for

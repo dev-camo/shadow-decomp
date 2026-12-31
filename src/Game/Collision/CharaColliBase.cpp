@@ -5,16 +5,16 @@
  * Definitions are in reverse address order because MWCC with -inline deferred emits functions
  * last-defined first. */
 
-#include "Game/CharaColliBase.h"
+#include "Game/Collision/CharaColliBase.h"
 
-#include "Game/RangeBase.h"
-#include "Game/RangeBox.h"
-#include "Game/RangeCapsule.h"
-#include "Game/RangeCylinder.h"
-#include "Game/RangePlane.h"
-#include "Game/RangeSphere.h"
-#include "Game/RangeDesc.h"
-#include "Game/Geometry.h"
+#include "Game/Collision/RangeBase.h"
+#include "Game/Collision/RangeBox.h"
+#include "Game/Collision/RangeCapsule.h"
+#include "Game/Collision/RangeCylinder.h"
+#include "Game/Collision/RangePlane.h"
+#include "Game/Collision/RangeSphere.h"
+#include "Game/Collision/RangeDesc.h"
+#include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 

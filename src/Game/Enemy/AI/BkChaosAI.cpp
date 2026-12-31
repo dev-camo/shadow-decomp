@@ -5,16 +5,16 @@
  * The states' Instance functions are defined in their classes, which are declared in the order
  * of the original's guard and instance statics (WaitChibi, Wait, Caution, AttackStrech,
  * AttackRolling). */
-#include "Game/BkChaosAI.h"
-#include "Game/BkChaos.h"
-#include "Game/CharCommand.h"
-#include "Game/Enemy.h"
-#include "Game/EnemyDispFunc.h"
-#include "Game/EnemyParaFunc.h"
-#include "Game/EnemySetFunc.h"
-#include "Game/EnemyStatFunc.h"
-#include "Game/TEnemyAIState.h"
-#include "Game/Geometry.h"
+#include "Game/Enemy/AI/BkChaosAI.h"
+#include "Game/Enemy/BkChaos.h"
+#include "Game/Common/CharCommand.h"
+#include "Game/Enemy/Enemy.h"
+#include "Game/Enemy/EnemyDispFunc.h"
+#include "Game/Enemy/EnemyParaFunc.h"
+#include "Game/Enemy/EnemySetFunc.h"
+#include "Game/Enemy/EnemyStatFunc.h"
+#include "Game/Enemy/AI/TEnemyAIState.h"
+#include "Game/Math/Geometry.h"
 #include "layout_check.h"
 
 namespace BkChaos {

@@ -1,7 +1,7 @@
 /* Sonicteam::System::Diagnostics::DefaultDebugListener (class name from RTTI; file name inferred
  * from the class). Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/DefaultDebugListener.h"
+#include "Game/Debug/DefaultDebugListener.h"
 
 #include <cstdio>
 

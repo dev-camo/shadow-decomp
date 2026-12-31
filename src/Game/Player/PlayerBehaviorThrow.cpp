@@ -1,11 +1,11 @@
 /* Player::Behavior::Throw (class name from RTTI): the player throws the object that it holds. File
  * name inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/PlayerBehaviorThrow.h"
-#include "Game/Player.h"
-#include "Game/PlayerExecuter.h"
-#include "Game/PlayerMotion.h"
-#include "Game/PlayerUtility.h"
+#include "Game/Player/PlayerBehaviorThrow.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerExecuter.h"
+#include "Game/Player/PlayerMotion.h"
+#include "Game/Player/PlayerUtility.h"
 #include "boost/bind.hpp"
 
 namespace Player {

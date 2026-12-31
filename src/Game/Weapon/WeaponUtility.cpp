@@ -3,11 +3,11 @@
  * (see Weapon.cpp), where the file stands between WeaponTorch.cpp and WeaponVacuumBase.cpp
  * (0x2722F0), and from the namespace GadgetUtility of the RTTI strings. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
-#include "Game/WeaponUtility.h"
+#include "Game/Weapon/WeaponUtility.h"
 
-#include "Game/CharInfo.h"
-#include "Game/Bullet.h"
-#include "Game/WeaponBase.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Weapon/Bullet/Bullet.h"
+#include "Game/Weapon/WeaponBase.h"
 
 namespace Weapon {
 

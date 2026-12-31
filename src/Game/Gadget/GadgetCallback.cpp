@@ -9,11 +9,11 @@
  *
  * Each function takes the collision object of every hit and the character info that
  * CharaColliManager::GetOwner finds for it. */
-#include "Game/GadgetCallback.h"
-#include "Game/CharInfo.h"
-#include "Game/GadgetCharCollision.h"
-#include "Game/CharaColliManager.h"
-#include "Game/CollisionResultList.h"
+#include "Game/Gadget/GadgetCallback.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Gadget/GadgetCharCollision.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Collision/CollisionResultList.h"
 #include "boost/weak_ptr.hpp"
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;

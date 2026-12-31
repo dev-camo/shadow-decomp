@@ -1,16 +1,16 @@
 /* Player::PlayerTargetBase (class name from RTTI). File name inferred from the class. Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/PlayerTargetBase.h"
+#include "Game/Player/PlayerTargetBase.h"
 
-#include "Game/AngleConversion.h"
-#include "Game/MetersToUnits.h"
-#include "Game/MinMax.h"
-#include "Game/Player.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerCalc.h"
-#include "Game/TVehicleBase.h"
-#include "Game/Target.h"
-#include "Game/TargetManageTask.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Math/MinMax.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerCalc.h"
+#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Common/Target.h"
+#include "Game/Common/TargetManageTask.h"
 #include <cmath>
 
 /* The range of the search for homing targets (name inferred). */

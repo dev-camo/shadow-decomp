@@ -13,7 +13,7 @@
  * (0x9C5300-0x9C5368), which gives the order of their definitions. s_viewAngles stands between the
  * names of TPjsEventFolder and TPjsEventActionManager there (0x7BF2E0), as Reset does between the
  * functions of these two. */
-#include "Game/TPjsEventActionData.h"
+#include "Game/Event/TPjsEventActionData.h"
 #include <cstring>
 
 int TPjsEventActionData::s_eventId;

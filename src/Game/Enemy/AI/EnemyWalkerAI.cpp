@@ -1,11 +1,11 @@
 /* EnemyWalkerAI, the AI that the walking enemies' AI classes share, and its five states (class
  * names from RTTI); original filename unknown. */
-#include "Game/EnemyWalkerAI.h"
-#include "Game/Enemy.h"
-#include "Game/EnemyParaFunc.h"
-#include "Game/EnemyStatFunc.h"
-#include "Game/EnemyWalker.h"
-#include "Game/Geometry.h"
+#include "Game/Enemy/AI/EnemyWalkerAI.h"
+#include "Game/Enemy/Enemy.h"
+#include "Game/Enemy/EnemyParaFunc.h"
+#include "Game/Enemy/EnemyStatFunc.h"
+#include "Game/Enemy/EnemyWalker.h"
+#include "Game/Math/Geometry.h"
 
 EnemyAIState_EnemyWalkerAI_ReturnHome::EnemyAIState_EnemyWalkerAI_ReturnHome() : m_ai(0) {}
 

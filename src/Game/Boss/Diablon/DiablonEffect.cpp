@@ -1,9 +1,9 @@
 /* Boss::Diablon::Effect (class name from RTTI): the diablon's effect task. File name inferred
  * from the class. The methods below are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/DiablonEffect.h"
-#include "Game/EffectLauncher.h"
-#include "Game/PJSLauncher.h"
+#include "Game/Boss/Diablon/DiablonEffect.h"
+#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/PJSLauncher.h"
 
 namespace Boss {
 namespace Diablon {

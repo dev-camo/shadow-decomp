@@ -1,7 +1,7 @@
-#include "Game/PickupCharInfo.h"
+#include "Game/Common/PickupCharInfo.h"
 
-#include "Game/CharCommandUnit.h"
-#include "Game/Target.h"
+#include "Game/Common/CharCommandUnit.h"
+#include "Game/Common/Target.h"
 
 PickupCharInfo::PickupCharInfo(Id id) : CharInfo(id) {
     m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit());

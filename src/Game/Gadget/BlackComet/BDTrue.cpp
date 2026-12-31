@@ -3,15 +3,15 @@
  * the camera's view. File name inferred from the class. Method names marked "(name inferred)" are
  * not original. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/Gadget.h"
-#include "Game/GadgetCharInfo.h"
-#include "Game/GadgetModelInfo.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/GadgetUtility.h"
-#include "Game/CameraManager.h"
-#include "Game/GadgetParticleCtrl.h"
-#include "Game/ResourceRequest.h"
-#include "Game/TaskManager.h"
+#include "Game/Gadget/Gadget.h"
+#include "Game/Gadget/GadgetCharInfo.h"
+#include "Game/Gadget/GadgetModelInfo.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Gadget/GadgetUtility.h"
+#include "Game/Camera/CameraManager.h"
+#include "Game/Gadget/GadgetParticleCtrl.h"
+#include "Game/Resource/ResourceRequest.h"
+#include "Game/Common/TaskManager.h"
 #include "layout_check.h"
 
 using SonicteamUSA::System::Camera::CameraManager;

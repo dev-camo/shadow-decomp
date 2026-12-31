@@ -1,15 +1,15 @@
 /* BkWingSmallAI, the AI of the BK_WINGSMALL enemy, and its Caution, Attack and MoveOnPath states
  * (class names from RTTI); original filename unknown. */
-#include "Game/BkWingSmallAI.h"
-#include "Game/BkWingSmall.h"
-#include "Game/Enemy.h"
-#include "Game/EnemyParaFunc.h"
-#include "Game/EnemyStatFunc.h"
-#include "Game/SoundId.h"
-#include "Game/FlyerCommonBase.h"
-#include "Game/MinMax.h"
-#include "Game/TEnemyAIState.h"
-#include "Game/Geometry.h"
+#include "Game/Enemy/AI/BkWingSmallAI.h"
+#include "Game/Enemy/BkWingSmall.h"
+#include "Game/Enemy/Enemy.h"
+#include "Game/Enemy/EnemyParaFunc.h"
+#include "Game/Enemy/EnemyStatFunc.h"
+#include "Game/Sound/SoundId.h"
+#include "Game/Enemy/FlyerCommonBase.h"
+#include "Game/Math/MinMax.h"
+#include "Game/Enemy/AI/TEnemyAIState.h"
+#include "Game/Math/Geometry.h"
 #include "layout_check.h"
 
 class EnemyAIState_BkWingSmallAI_Caution : public TEnemyAIState {

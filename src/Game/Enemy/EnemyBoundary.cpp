@@ -1,8 +1,8 @@
 /* The enemy's movement limits and search cylinder. Names are inferred from
  * the placement tables and the tests below. The compiler emits the last definition first. */
-#include "Game/EnemyBoundary.h"
-#include "Game/AngleConversion.h"
-#include "Game/Geometry.h"
+#include "Game/Enemy/EnemyBoundary.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Math/Geometry.h"
 #include <cmath>
 
 /* With zero rotation and SearchAngle, the search offset points along -Z.

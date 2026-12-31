@@ -6,7 +6,7 @@
  * American Xbox release those of CameraScreenManager (from 0x2BE60) stand between the two.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/CameraModeParam.h"
+#include "Game/Camera/CameraModeParam.h"
 
 #include <cstring>
 

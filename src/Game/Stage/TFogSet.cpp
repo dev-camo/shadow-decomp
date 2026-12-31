@@ -1,11 +1,11 @@
 /* TFogSet, which applies the stage's fog records to the camera. The file name is inferred from the
  * class name in RTTI. */
-#include "Game/TFogSet.h"
-#include "Game/FogData.h"
-#include "Game/GameState.h"
-#include "Game/TBlockManage.h"
-#include "Game/CameraScreenManager.h"
-#include "Game/LandManager.h"
+#include "Game/Stage/TFogSet.h"
+#include "Game/Stage/FogData.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/TBlockManage.h"
+#include "Game/Camera/CameraScreenManager.h"
+#include "Game/System/LandManager.h"
 #include "rw/rwcore.h"
 #include <cstdint>
 #include <cstring>

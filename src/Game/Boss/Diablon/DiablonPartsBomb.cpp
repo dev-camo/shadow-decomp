@@ -5,17 +5,17 @@
  * The two callbacks of the attack object are boost::function objects built with
  * boost::bind(&Bomb::..., this, _1); their manager, invoker and copy functions come from the boost
  * headers. */
-#include "Game/DiablonPartsBomb.h"
-#include "Game/BossEffectId.h"
-#include "Game/CharInfo.h"
-#include "Game/DiablonEffect.h"
-#include "Game/MetersToUnits.h"
-#include "Game/VibrationRequest.h"
-#include "Game/MinMax.h"
-#include "Game/AudioManager.h"
-#include "Game/SoundId.h"
-#include "Game/CharaColliManager.h"
-#include "Game/Geometry.h"
+#include "Game/Boss/Diablon/DiablonPartsBomb.h"
+#include "Game/Boss/BossEffectId.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Boss/Diablon/DiablonEffect.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Peripheral/VibrationRequest.h"
+#include "Game/Math/MinMax.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Sound/SoundId.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Math/Geometry.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 

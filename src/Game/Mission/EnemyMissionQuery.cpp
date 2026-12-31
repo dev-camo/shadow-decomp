@@ -2,9 +2,9 @@
  * and the Knuckles NPC's motion code. In the North American Xbox release they lie between
  * MissionManager::CompleteGoalMission (0x230540) and the RingMission constructor (0x230AA0).
  * With deferred inlining the compiler emits the last definition first. */
-#include "Game/EnemyMissionQuery.h"
-#include "Game/Mission.h"
-#include "Game/MissionManager.h"
+#include "Game/Mission/EnemyMissionQuery.h"
+#include "Game/Mission/Mission.h"
+#include "Game/Mission/MissionManager.h"
 #include "boost/shared_ptr.hpp"
 
 int GetRemainingEnemyCount(Mission::Type::Id missionType) {

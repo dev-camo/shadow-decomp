@@ -2,9 +2,9 @@
  * (GUPE8P) 0x80044148..0x80044E34). File name inferred from the namespace of the two tasks
  * (RTTI). Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/Fade.h"
-#include "Game/RsFramework.h"
-#include "Game/NowLoading.h"
+#include "Game/System/Fade.h"
+#include "Game/System/RsFramework.h"
+#include "Game/Common/NowLoading.h"
 #include "rw/rtfsyst.h"
 #include <cstdint>
 

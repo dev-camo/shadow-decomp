@@ -1,16 +1,16 @@
 /* BkWingSmall, the BK_WINGSMALL enemy (class names from RTTI); original filename unknown. */
-#include "Game/BkWingSmall.h"
-#include "Game/EnemyFile.h"
-#include "Game/EnemyRender.h"
-#include "Game/Gadget.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/Random.h"
-#include "Game/ResourceOneFile.h"
-#include "Game/ResourceManager.h"
-#include "Game/SoundId.h"
-#include "Game/EnemyModel.h"
-#include "Game/EnemyMotionId.h"
-#include "Game/TaskManager.h"
+#include "Game/Enemy/BkWingSmall.h"
+#include "Game/Enemy/EnemyFile.h"
+#include "Game/Enemy/EnemyRender.h"
+#include "Game/Gadget/Gadget.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Math/Random.h"
+#include "Game/Resource/ResourceOneFile.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/Sound/SoundId.h"
+#include "Game/Enemy/EnemyModel.h"
+#include "Game/Enemy/EnemyMotionId.h"
+#include "Game/Common/TaskManager.h"
 
 /* The motion sequences of the enemy, in the order of its MOTION_ constants (names inferred). */
 const MotionSequenceEntry s_waitMotions[2] = {

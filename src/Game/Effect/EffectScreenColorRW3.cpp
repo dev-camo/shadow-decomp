@@ -1,8 +1,8 @@
 /* RW3 ScreenColor screen-effect methods (file name inferred from Effect::RW3::ScreenColor). */
 /* Matching workaround: <cmath> is included as in EffectBlurRW3.cpp. */
 #include <cmath>
-#include "Game/EffectScreenColorRW3.h"
-#include "Game/EffectSystemRW3.h"
+#include "Game/Effect/EffectScreenColorRW3.h"
+#include "Game/Effect/EffectSystemRW3.h"
 #include <cstdint>
 
 namespace Effect {

@@ -1,8 +1,8 @@
 /* Task is the class name from RTTI; the original source filename is unknown. */
-#include "Game/Task.h"
-#include "Game/TickCounter.h"
+#include "Game/System/Task.h"
+#include "Game/System/TickCounter.h"
 #ifndef VERSION_GUPE8P
-#include "Game/MemoryFunctions.h"
+#include "Game/System/MemoryFunctions.h"
 #endif
 
 /* How deep the calls of UpdateDescendants are nested. Nothing else reads it. */

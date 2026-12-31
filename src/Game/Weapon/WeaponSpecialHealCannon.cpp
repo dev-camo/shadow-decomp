@@ -4,17 +4,17 @@
  * The names of the static methods and of the static members are inferred from the code. Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first), except
  * IsAlwaysAimed, whose in-class definition is emitted before all of them. */
-#include "Game/MetersToUnits.h"
-#include "Game/AudioManager.h"
-#include "Game/SoundId.h"
-#include "Game/WeaponFile.h"
-#include "Game/WeaponModel.h"
-#include "Game/WeaponCannonBase.h"
-#include "Game/Weapon.h"
-#include "Game/WeaponItem.h"
-#include "Game/ResourceRequest.h"
-#include "Game/WeaponSpecial.h"
-#include "Game/Geometry.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Sound/SoundId.h"
+#include "Game/Weapon/WeaponFile.h"
+#include "Game/Weapon/WeaponModel.h"
+#include "Game/Weapon/WeaponCannonBase.h"
+#include "Game/Weapon/Weapon.h"
+#include "Game/Weapon/WeaponItem.h"
+#include "Game/Resource/ResourceRequest.h"
+#include "Game/Weapon/WeaponSpecial.h"
+#include "Game/Math/Geometry.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 

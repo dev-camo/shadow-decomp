@@ -1,8 +1,8 @@
 /* The tables of strings with ids (the original file name is unknown; the names are inferred). */
 #include <cstring>
 
-#include "Game/MotionMemory.h"
-#include "Game/StrIDTable.h"
+#include "Game/Motion/MotionMemory.h"
+#include "Game/System/StrIDTable.h"
 #include "layout_check.h"
 
 struct StrIDTableEntry {

@@ -1,11 +1,11 @@
 /* CharaColliGeneral (class described in CharaColliGeneral.h). File name inferred from the
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/CharaColliGeneral.h"
-#include "Game/DebugDisp.h"
-#include "Game/RangeDesc.h"
-#include "Game/CharaColliManager.h"
-#include "Game/CollisionResultPool.h"
+#include "Game/Collision/CharaColliGeneral.h"
+#include "Game/Debug/DebugDisp.h"
+#include "Game/Collision/RangeDesc.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Collision/CollisionResultPool.h"
 
 using Sonicteam::System::Geometry::Line;
 using Sonicteam::System::Geometry::Sphere;

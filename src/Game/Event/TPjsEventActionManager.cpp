@@ -7,35 +7,35 @@
  * here reads: .rodata starts with the zero templates of ToRwV3d.h and of EffectLauncher.h, which
  * includes it (0x28 bytes at USA 0x804C3C90), and the axes. The type names of TNumEdit.h, which
  * come with SetManager.h, follow them. Revisit when the source of this data is known. */
-#include "Game/EffectLauncher.h"
-#include "Game/FrameRotationAxes.h"
-#include "Game/TPjsEventActionManager.h"
-#include "Game/EventControl.h"
-#include "Game/TPjsEventActionScene.h"
+#include "Game/Effect/EffectLauncher.h"
+#include "Game/Math/FrameRotationAxes.h"
+#include "Game/Event/TPjsEventActionManager.h"
+#include "Game/Event/EventControl.h"
+#include "Game/Event/TPjsEventActionScene.h"
 /* Matching workaround: nothing in this file uses the next header. The first copy of its class's
  * instance pointer (UnkObject_801DDE9C, USA (GUPE8P) 0x805EF2C0) stands behind the .sbss of
  * TPjsEventActionData.cpp and in front of the pointer that EventControl.cpp has
  * (0x805EF2C8). This file and PjsEventScript.cpp are linked between those two, so one of them
  * includes the class (see Singleton.h). That it is this one is inferred. Revisit if something
  * shows which file it is. */
-#include "Game/DeltaMorphAnimManagerTask.h"
-#include "Game/Singleton.h"
-#include "Game/Fade.h"
-#include "Game/EventPackList.h"
-#include "Game/FileManager.h"
-#include "Game/GameState.h"
-#include "Game/PjsEventScript.h"
-#include "Game/PjsEventActionEffect.h"
-#include "Game/TPjsEventActionFade.h"
-#include "Game/InitManager.h"
-#include "Game/SetManager.h"
-#include "Game/AudioManager.h"
-#include "Game/MotionBinding.h"
-#include "Game/CameraRender.h"
-#include "Game/TBlockManage.h"
-#include "Game/IsndADX.h"
-#include "Game/PlayerManager.h"
-#include "Game/GamePeripheral.h"
+#include "Game/Common/DeltaMorphAnimManagerTask.h"
+#include "Game/System/Singleton.h"
+#include "Game/System/Fade.h"
+#include "Game/Event/EventPackList.h"
+#include "Game/System/FileManager.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Event/PjsEventScript.h"
+#include "Game/Event/PjsEventActionEffect.h"
+#include "Game/Event/TPjsEventActionFade.h"
+#include "Game/System/InitManager.h"
+#include "Game/Set/SetManager.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Motion/MotionBinding.h"
+#include "Game/Camera/CameraRender.h"
+#include "Game/System/TBlockManage.h"
+#include "Game/Sound/IsndADX.h"
+#include "Game/Player/PlayerManager.h"
+#include "Game/Peripheral/GamePeripheral.h"
 #include "CRI/adx_t.h"
 #include <cstdio>
 

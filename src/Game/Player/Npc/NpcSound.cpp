@@ -4,7 +4,7 @@
  * used; otherwise the slot that returns a handle returns a default-constructed one. File name
  * inferred from the class. The methods below are in reverse address order (deferred inlining
  * emits functions last-defined first). */
-#include "Game/NpcSound.h"
+#include "Game/Player/Npc/NpcSound.h"
 
 namespace Player {
 namespace Npc {

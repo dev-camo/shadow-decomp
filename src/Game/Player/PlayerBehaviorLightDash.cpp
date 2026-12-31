@@ -1,21 +1,21 @@
 /* Player::Behavior::LightDash (class name from RTTI): the player dashes along a row of rings. File
  * name inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/PlayerBehaviorLightDash.h"
-#include "Game/CharaColliBase.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/MetersToUnits.h"
-#include "Game/Player.h"
-#include "Game/PlayerAttack.h"
-#include "Game/PlayerCalc.h"
-#include "Game/PlayerCharaColli.h"
-#include "Game/PlayerEffect.h"
-#include "Game/PlayerExecuter.h"
-#include "Game/PlayerMotion.h"
-#include "Game/PlayerTargetBase.h"
-#include "Game/SharedConstants.h"
-#include "Game/SoundBase.h"
-#include "Game/Target.h"
+#include "Game/Player/PlayerBehaviorLightDash.h"
+#include "Game/Collision/CharaColliBase.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerAttack.h"
+#include "Game/Player/PlayerCalc.h"
+#include "Game/Player/PlayerCharaColli.h"
+#include "Game/Player/PlayerEffect.h"
+#include "Game/Player/PlayerExecuter.h"
+#include "Game/Player/PlayerMotion.h"
+#include "Game/Player/PlayerTargetBase.h"
+#include "Game/Math/SharedConstants.h"
+#include "Game/Player/SoundBase.h"
+#include "Game/Common/Target.h"
 #include <cmath>
 
 using Sonicteam::System::Geometry::Line;

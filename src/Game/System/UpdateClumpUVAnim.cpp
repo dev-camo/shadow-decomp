@@ -1,7 +1,7 @@
 /* Advances the UV animations of every material of a clump (USA (GUPE8P) 0x80039B94..0x80039CA0;
  * the names of the functions and of the file are inferred). Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/UpdateClumpUVAnim.h"
+#include "Game/System/UpdateClumpUVAnim.h"
 #include "rw/rpmatfx.h"
 #include "rw/rpuvanim.h"
 #include "rw/rpworld.h"

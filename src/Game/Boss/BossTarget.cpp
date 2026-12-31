@@ -1,14 +1,14 @@
 /* BossTarget (RTTI name). The file, method and member names are inferred.
  * The definitions run in reverse address order because MWCC defers inlining. */
-#include "Game/BossTarget.h"
-#include "Game/BossTargetImpl.h"
-#include "Game/BossVarParam.h"
-#include "Game/MotionUtility.h"
-#include "Game/Target.h"
-#include "Game/GameState.h"
-#include "Game/SharedList.h"
-#include "Game/MotionControl.h"
-#include "Game/Geometry.h"
+#include "Game/Boss/BossTarget.h"
+#include "Game/Boss/BossTargetImpl.h"
+#include "Game/Boss/BossVarParam.h"
+#include "Game/Motion/MotionUtility.h"
+#include "Game/Common/Target.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/SharedList.h"
+#include "Game/Motion/MotionControl.h"
+#include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 

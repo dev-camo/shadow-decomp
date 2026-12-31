@@ -6,11 +6,11 @@
  * belong to another file: the compiler expands an empty function of the same file. That the
  * functions for the effects go with the two and not with their callers is inferred. Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/WeaponEffect.h"
-#include "Game/CharInfo.h"
-#include "Game/EffectElement.h"
-#include "Game/EffectLauncher.h"
-#include "Game/GameState.h"
+#include "Game/Weapon/WeaponEffect.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Effect/EffectElement.h"
+#include "Game/Effect/EffectLauncher.h"
+#include "Game/GameState/GameState.h"
 
 namespace Weapon {
 

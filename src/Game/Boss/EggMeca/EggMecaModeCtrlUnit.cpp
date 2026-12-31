@@ -4,10 +4,10 @@
  * (see BossVarParam). File name inferred from the class. The linker keeps this file's copies of
  * the mode units' inline methods and vtables. The methods below are in reverse address order
  * (deferred inlining emits functions last-defined first). */
-#include "Game/EggMecaModeCtrlUnit.h"
-#include "Game/BossCtrlUnit.h"
-#include "Game/EggMecaCtrlUnit.h"
-#include "Game/EggMecaVarParam.h"
+#include "Game/Boss/EggMeca/EggMecaModeCtrlUnit.h"
+#include "Game/Boss/BossCtrlUnit.h"
+#include "Game/Boss/EggMeca/EggMecaCtrlUnit.h"
+#include "Game/Boss/EggMeca/EggMecaVarParam.h"
 
 BossCtrlUnit *EggMecaModeCtrlUnit::CreateUnit(int mode) {
     switch (mode) {

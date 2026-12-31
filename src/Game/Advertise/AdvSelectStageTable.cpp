@@ -1,8 +1,8 @@
 /* Stage lookup tables for the select menus (file, table and function names inferred; see
  * AdvSelectStageTable.h). Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/AdvSelectStageTable.h"
-#include "Game/SaveData.h"
+#include "Game/Advertise/AdvSelectStageTable.h"
+#include "Game/Common/SaveData.h"
 
 /* The stages of the story's six steps, which are the columns of the select menu, with up to five
  * stages each; Stage::None where a column has no stage in that row (name inferred). */

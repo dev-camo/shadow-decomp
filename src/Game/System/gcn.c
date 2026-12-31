@@ -9,10 +9,10 @@
 #include <dolphin/types.h>
 #include <dolphin/vi.h>
 
-#include "Game/MemoryFunctions.h"
-#include "Game/RsFramework.h"
-#include "Game/DiscError.h"
-#include "Game/gcn.h"
+#include "Game/System/MemoryFunctions.h"
+#include "Game/System/RsFramework.h"
+#include "Game/System/DiscError.h"
+#include "Game/System/gcn.h"
 #include "rw/rtfsyst.h"
 #include "rw/rtgcnfs.h"
 #include "rw/rwcore.h"

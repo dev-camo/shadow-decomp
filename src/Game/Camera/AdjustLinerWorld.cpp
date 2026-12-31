@@ -1,12 +1,12 @@
 /* PJSCamera::AdjustLinerWorld (described in AdjustLinerWorld.h), USA (GUPE8P)
  * 0x801CFB28-0x801CFCCC. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/AdjustLinerWorld.h"
-#include "Game/CameraAdjust.h"
-#include "Game/CameraModeUser.h"
-#include "Game/PJSCameraIds.h"
-#include "Game/CameraManager.h"
-#include "Game/Geometry.h"
+#include "Game/Camera/AdjustLinerWorld.h"
+#include "Game/Camera/CameraAdjust.h"
+#include "Game/Camera/CameraModeUser.h"
+#include "Game/Camera/PJSCameraIds.h"
+#include "Game/Camera/CameraManager.h"
+#include "Game/Math/Geometry.h"
 
 using PJSCamera::AdjustLinerWorld;
 using SonicteamUSA::System::Camera::CameraAdjust;

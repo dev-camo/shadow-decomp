@@ -1,18 +1,18 @@
 /* StageAction::TryAgainAction (file name inferred from the namespace/class name). Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/GiGameOver.h"
-#include "Game/Singleton.h"
-#include "Game/StageAction.h"
-#include "Game/GameState.h"
-#include "Game/StageActionManager.h"
-#include "Game/SaveMessageManager.h"
-#include "Game/StageInfoTable.h"
-#include "Game/SaveData.h"
-#include "Game/AudioManager.h"
-#include "Game/SoundId.h"
-#include "Game/PadButtonSet.h"
-#include "Game/PlayerManager.h"
-#include "Game/MessageManager.h"
+#include "Game/GameInfo/GiGameOver.h"
+#include "Game/System/Singleton.h"
+#include "Game/Event/StageAction.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Stage/Action/StageActionManager.h"
+#include "Game/SaveCycle/SaveMessageManager.h"
+#include "Game/Stage/StageInfoTable.h"
+#include "Game/Common/SaveData.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Sound/SoundId.h"
+#include "Game/Peripheral/PadButtonSet.h"
+#include "Game/Player/PlayerManager.h"
+#include "Game/Common/MessageManager.h"
 
 namespace StageAction {
 

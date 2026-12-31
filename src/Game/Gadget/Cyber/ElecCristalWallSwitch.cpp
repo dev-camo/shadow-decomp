@@ -3,14 +3,14 @@
  * within its range. File name inferred from the class. Method names marked "(name inferred)" are
  * not original. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/CharInfo.h"
-#include "Game/DebugDisp.h"
-#include "Game/Gadget.h"
-#include "Game/GadgetCharInfo.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/PlayerManager.h"
-#include "Game/SwitchManager.h"
-#include "Game/TaskManager.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Debug/DebugDisp.h"
+#include "Game/Gadget/Gadget.h"
+#include "Game/Gadget/GadgetCharInfo.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Player/PlayerManager.h"
+#include "Game/Gadget/SwitchManager.h"
+#include "Game/Common/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"

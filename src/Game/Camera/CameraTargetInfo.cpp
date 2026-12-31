@@ -2,7 +2,7 @@
  * original filename unknown). The constructor only installs the vtable: the five vectors are
  * left for the derived class to assign. Definitions are in reverse address order (deferred
  * inlining emits the last definition first). */
-#include "Game/PJSCameraTargetInfo.h"
+#include "Game/Camera/PJSCameraTargetInfo.h"
 
 namespace SonicteamUSA {
 namespace System {

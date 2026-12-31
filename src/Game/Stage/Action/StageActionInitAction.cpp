@@ -1,10 +1,10 @@
 /* StageAction::InitAction (file name inferred from the class name). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/StageAction.h"
-#include "Game/GameState.h"
-#include "Game/Fade.h"
-#include "Game/StageActionManager.h"
-#include "Game/StageTriggerEvent.h"
+#include "Game/Event/StageAction.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/Fade.h"
+#include "Game/Stage/Action/StageActionManager.h"
+#include "Game/Stage/StageTriggerEvent.h"
 #include <dolphin/types.h>
 
 namespace ScreenMode = SonicteamUSA::System::Camera::ScreenMode;

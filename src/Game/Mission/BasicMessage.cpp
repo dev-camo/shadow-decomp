@@ -1,8 +1,8 @@
 /* Mission::BasicMessageManage and Mission::BasicMessage (class names from RTTI): the message
  * manager of a plain mission and its messages. File name inferred from the classes. Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/BasicMessage.h"
-#include "Game/MissionManager.h"
+#include "Game/Mission/BasicMessage.h"
+#include "Game/Mission/MissionManager.h"
 #include "boost/bind.hpp"
 #include <algorithm>
 

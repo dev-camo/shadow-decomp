@@ -3,9 +3,9 @@
  * classes. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). The boost::shared_ptr constructors, counters and deleters for the fifteen action classes
  * come from the boost headers. */
-#include "Game/StageActionManager.h"
-#include "Game/StageActionResult2PAction.h"
-#include "Game/StageActionShowAction.h"
+#include "Game/Stage/Action/StageActionManager.h"
+#include "Game/Stage/Action/StageActionResult2PAction.h"
+#include "Game/Stage/Action/StageActionShowAction.h"
 #include <cstring>
 
 using namespace StageAction;

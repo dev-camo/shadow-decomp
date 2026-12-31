@@ -2,17 +2,17 @@
  * inferred from the class. Member names and non-virtual method names are inferred from the bodies.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/BulletCannonBomb.h"
-#include "Game/CharaColliAttack.h"
-#include "Game/CharaColliBase.h"
-#include "Game/CommonEffectId.h"
-#include "Game/MetersToUnits.h"
-#include "Game/AttackWeakList.h"
-#include "Game/AudioManager.h"
-#include "Game/CharaColliManager.h"
-#include "Game/WeaponEffect.h"
-#include "Game/Geometry.h"
-#include "Game/SoundId.h"
+#include "Game/Weapon/Bullet/BulletCannonBomb.h"
+#include "Game/Collision/CharaColliAttack.h"
+#include "Game/Collision/CharaColliBase.h"
+#include "Game/Common/CommonEffectId.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Common/AttackWeakList.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Weapon/WeaponEffect.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Sound/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 

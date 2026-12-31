@@ -1,20 +1,20 @@
 /* The objects of the event scenes, PjsEventObjectList (USA (GUPE8P) 0x80171FE0..0x80172560). File
  * name inferred from the class (see PjsEventPlayerList.cpp). Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/PjsEventObjectList.h"
-#include "Game/EventControl.h"
-#include "Game/TPjsEventActionScene.h"
-#include "Game/SetClumpWorld.h"
-#include "Game/EventPackList.h"
-#include "Game/GamePeripheral.h"
-#include "Game/TTextureChange.h"
-#include "Game/FileName.h"
-#include "Game/TOneFile.h"
-#include "Game/TGameDefaultParam.h"
-#include "Game/PjsEventUtility.h"
-#include "Game/EffectElement.h"
-#include "Game/AllocateMemory.h"
-#include "Game/StageStatus.h"
+#include "Game/Event/PjsEventObjectList.h"
+#include "Game/Event/EventControl.h"
+#include "Game/Event/TPjsEventActionScene.h"
+#include "Game/System/SetClumpWorld.h"
+#include "Game/Event/EventPackList.h"
+#include "Game/Peripheral/GamePeripheral.h"
+#include "Game/System/TTextureChange.h"
+#include "Game/System/FileName.h"
+#include "Game/System/TOneFile.h"
+#include "Game/Common/TGameDefaultParam.h"
+#include "Game/Event/PjsEventUtility.h"
+#include "Game/Effect/EffectElement.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/Stage/Status/StageStatus.h"
 #include <cstring>
 
 PjsEventObjectList::PjsEventObjectList() {

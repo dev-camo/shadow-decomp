@@ -1,5 +1,5 @@
-#include "Game/StaffRollFont.h"
-#include "Game/GameState.h"
+#include "Game/Advertise/StaffRollFont.h"
+#include "Game/GameState/GameState.h"
 
 namespace AdvReal {
 namespace StaffRoll {

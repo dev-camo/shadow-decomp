@@ -1,17 +1,17 @@
 /* SetSeLoop (class name from RTTI; the gadget's descriptor is "SET_SE_LOOP"). File name inferred
  * from the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/SetSeLoop.h"
-#include "Game/CharInfo.h"
-#include "Game/DebugDisp.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/MinMax.h"
-#include "Game/AudioManager.h"
-#include "Game/NearZero.h"
-#include "Game/CharaColliManager.h"
-#include "Game/CollisionResultList.h"
-#include "Game/Geometry.h"
-#include "Game/TaskManager.h"
+#include "Game/Gadget/Common/SetSeLoop.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Debug/DebugDisp.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Math/MinMax.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Math/NearZero.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Collision/CollisionResultList.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Common/TaskManager.h"
 #include "boost/weak_ptr.hpp"
 #include <cmath>
 

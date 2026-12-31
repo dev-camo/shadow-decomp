@@ -12,18 +12,18 @@
  * (0x804C3C90-0x804C3DB0). The compiler writes the name into every file that uses
  * MessageManager::Instance, as EntryMessage does, because the accessor's static object has a
  * weak_ptr to destroy. */
-#include "Game/PjsEventScript.h"
-#include "Game/FogData.h"
-#include "Game/TPjsEventActionFade.h"
-#include "Game/EventControl.h"
-#include "Game/TPjsEventActionManager.h"
-#include "Game/TPjsEventActionScene.h"
-#include "Game/AllocateMemory.h"
-#include "Game/FileManager.h"
-#include "Game/MessageManager.h"
-#include "Game/CameraScreenManager.h"
-#include "Game/AudioManager.h"
-#include "Game/ByteOrder.h"
+#include "Game/Event/PjsEventScript.h"
+#include "Game/Stage/FogData.h"
+#include "Game/Event/TPjsEventActionFade.h"
+#include "Game/Event/EventControl.h"
+#include "Game/Event/TPjsEventActionManager.h"
+#include "Game/Event/TPjsEventActionScene.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/System/FileManager.h"
+#include "Game/Common/MessageManager.h"
+#include "Game/Camera/CameraScreenManager.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/System/ByteOrder.h"
 #include <cstdio>
 
 using SonicteamUSA::System::Camera::CameraScreenManager;

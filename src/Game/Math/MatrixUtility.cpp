@@ -4,8 +4,8 @@
  * last one first. */
 #include <cmath>
 
-#include "Game/NearZero.h"
-#include "Game/Geometry.h"
+#include "Game/Math/NearZero.h"
+#include "Game/Math/Geometry.h"
 
 void SetAxisAngleMatrix(Matrix34 *matrix, const Vector3 &axis, float angle) {
     float x = axis.x;

@@ -1,12 +1,12 @@
 /* SonicteamUSA::System::Effect::EffectObjectUSA (class name from RTTI). File name inferred
  * from the class name. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/EffectObjectUSA.h"
-#include "Game/EffectCommandExec.h"
-#include "Game/EffectLaunchInfoUSA.h"
-#include "Game/ResourceOneFile.h"
-#include "Game/EffectFileData.h"
-#include "Game/ClumpUtility.h"
+#include "Game/Effect/EffectObjectUSA.h"
+#include "Game/Effect/EffectCommandExec.h"
+#include "Game/Effect/EffectLaunchInfoUSA.h"
+#include "Game/Resource/ResourceOneFile.h"
+#include "Game/Effect/EffectFileData.h"
+#include "Game/System/ClumpUtility.h"
 #include "rw/rpworld.h"
 #include <cstring>
 #include <extras.h>

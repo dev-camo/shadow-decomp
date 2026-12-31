@@ -1,9 +1,9 @@
 /* Puts objects of the set data to sleep and wakes them up. File name inferred from the namespace,
  * which is known from the RTTI name of WakeupByRangeEventArgs. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/SetControl.h"
-#include "Game/Gadget.h"
-#include "Game/SetManager.h"
+#include "Game/Gadget/Common/SetControl.h"
+#include "Game/Gadget/Gadget.h"
+#include "Game/Set/SetManager.h"
 
 namespace SetControl {
 

@@ -11,26 +11,26 @@
  * - The movement and search methods require the character info and the components they
  *   use. CheckNearestPlayer requires a live PlayerManager. GetRandomPositionNearHome
  *   requires a non-null output pointer. */
-#include "Game/Enemy.h"
+#include "Game/Enemy/Enemy.h"
 
-#include "Game/AdjustAngle.h"
-#include "Game/AngleConversion.h"
-#include "Game/EnemyCtrlFunc.h"
-#include "Game/EnemyDispFunc.h"
-#include "Game/EnemyMoveFunc.h"
-#include "Game/EnemyParaFunc.h"
-#include "Game/EnemySetFunc.h"
-#include "Game/EnemyStatFunc.h"
-#include "Game/Singleton.h"
-#include "Game/GameState.h"
-#include "Game/ResourceManager.h"
-#include "Game/AudioLoopHandle.h"
-#include "Game/AudioManager.h"
-#include "Game/EnemyManager.h"
-#include "Game/Random.h"
-#include "Game/Geometry.h"
-#include "Game/NearZero.h"
-#include "Game/RangeDesc.h"
+#include "Game/Math/AdjustAngle.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Enemy/EnemyCtrlFunc.h"
+#include "Game/Enemy/EnemyDispFunc.h"
+#include "Game/Enemy/EnemyMoveFunc.h"
+#include "Game/Enemy/EnemyParaFunc.h"
+#include "Game/Enemy/EnemySetFunc.h"
+#include "Game/Enemy/EnemyStatFunc.h"
+#include "Game/System/Singleton.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/Sound/AudioLoopHandle.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Enemy/EnemyManager.h"
+#include "Game/Math/Random.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Math/NearZero.h"
+#include "Game/Collision/RangeDesc.h"
 
 static const u32 DEFAULT_COLLISION_FLAGS = 0x202;
 const u32 g_enemyCollisionFlags[2] = {DEFAULT_COLLISION_FLAGS, 0};
@@ -41,7 +41,7 @@ static const char *s_enemyNames[16] = {
     "EGG_PAWN",     "EGG_PIERROT",  "EGG_SHADOWANDROID", 0,
 };
 
-#include "Game/PlayerManager.h"
+#include "Game/Player/PlayerManager.h"
 #include <cmath>
 
 using SonicteamUSA::System::Range::RangeDesc;

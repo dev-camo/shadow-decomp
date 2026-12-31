@@ -4,7 +4,7 @@
  * 0x8029A658 and 0x8029A6C0), which the compiler would expand if they were in the same file.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/TMemoryCardHeader.h"
+#include "Game/SaveCycle/TMemoryCardHeader.h"
 #include <cstring>
 #include <dolphin/card.h>
 

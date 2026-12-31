@@ -6,7 +6,7 @@
  * gcaxSndApplyVolumeFade and gcaxSndApplyPitchFade have no copy in retail. They are functions of
  * their own in the RC1 prototype (disc ID GUPP8P), at 0x8043B104, 0x8043B078, 0x8043AE44,
  * 0x8043ADE8, 0x8043ADC8, 0x8043AC44 and 0x8043AB18; their names are inferred. */
-#include "Game/gcaxSnd.h"
+#include "Game/Sound/gcaxSnd.h"
 #include <string.h>
 
 static void gcaxSndNoteOff(GcaxPlayer *player, u8 channel, u8 key, u8 velocity);

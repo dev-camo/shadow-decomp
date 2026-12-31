@@ -1,19 +1,19 @@
 /* Player::Behavior::ElectricCircuit (class name from RTTI): the player travels through an electric
  * circuit. File name inferred from the class. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
-#include "Game/PlayerBehaviorElectricCircuit.h"
-#include "Game/AngleConversion.h"
-#include "Game/CharCommand.h"
-#include "Game/MetersToUnits.h"
-#include "Game/NearZero.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerEffect.h"
-#include "Game/PlayerExecuter.h"
-#include "Game/PlayerMotion.h"
-#include "Game/PlayerUtility.h"
-#include "Game/VibrationRequest.h"
-#include "Game/AudioManager.h"
-#include "Game/SoundId.h"
+#include "Game/Player/PlayerBehaviorElectricCircuit.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Common/CharCommand.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Math/NearZero.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerEffect.h"
+#include "Game/Player/PlayerExecuter.h"
+#include "Game/Player/PlayerMotion.h"
+#include "Game/Player/PlayerUtility.h"
+#include "Game/Peripheral/VibrationRequest.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Sound/SoundId.h"
 
 namespace {
 

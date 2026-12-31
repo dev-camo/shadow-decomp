@@ -2,12 +2,12 @@
  * that registers with an owner and probes the world below its character info. File name inferred
  * from the class. Method names marked "(name inferred)" are not original. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
-#include "Game/CharInfo.h"
-#include "Game/CollisionManager.h"
-#include "Game/DebugDisp.h"
-#include "Game/Gadget.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/TaskManager.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Collision/CollisionManager.h"
+#include "Game/Debug/DebugDisp.h"
+#include "Game/Gadget/Gadget.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Common/TaskManager.h"
 #include "layout_check.h"
 
 using Sonicteam::System::Geometry::Line;

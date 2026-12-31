@@ -7,11 +7,11 @@
 #include <dolphin/ax.h>
 #include <dolphin/mix.h>
 #include <dolphin/os.h>
-#include "Game/AudioGCN.h"
-#include "Game/AllocateMemory.h"
-#include "Game/FileManager.h"
-#include "Game/GameState.h"
-#include "Game/gcaxSnd.h"
+#include "Game/Sound/AudioGCN.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/System/FileManager.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Sound/gcaxSnd.h"
 #include <cstdint>
 
 /* The key of every note that players 0 to 2 start and stop. */

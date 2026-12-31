@@ -2,15 +2,15 @@
  * requests the messages of the stage's hint file in turn (behaviour in the header). File name
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/HintController.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/AllocateMemory.h"
-#include "Game/FileManager.h"
-#include "Game/GameState.h"
-#include "Game/MissionManager.h"
-#include "Game/RelocatableFile.h"
-#include "Game/MessageManager.h"
-#include "Game/TaskManager.h"
+#include "Game/Gadget/Common/HintController.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/System/FileManager.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Mission/MissionManager.h"
+#include "Game/System/RelocatableFile.h"
+#include "Game/Common/MessageManager.h"
+#include "Game/Common/TaskManager.h"
 #include <cstdio>
 
 /* The loaded hint file, the object that converts it and its entries (names inferred). */

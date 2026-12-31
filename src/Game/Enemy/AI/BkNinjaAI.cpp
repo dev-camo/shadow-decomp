@@ -2,16 +2,16 @@
  * and WaitWarp states (class names from RTTI); original filename unknown. The ninja warps between
  * the two placement points of its set data: WaitWarp shows it at the current point, MoveDisappear
  * hides it, and AppearHome brings it home when the target is inside the boundary. */
-#include "Game/BkNinjaAI.h"
-#include "Game/AngleConversion.h"
-#include "Game/BkNinja.h"
-#include "Game/Enemy.h"
-#include "Game/EnemyDispFunc.h"
-#include "Game/EnemyParaFunc.h"
-#include "Game/EnemyStatFunc.h"
-#include "Game/SoundId.h"
-#include "Game/TEnemyAIState.h"
-#include "Game/Geometry.h"
+#include "Game/Enemy/AI/BkNinjaAI.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Enemy/BkNinja.h"
+#include "Game/Enemy/Enemy.h"
+#include "Game/Enemy/EnemyDispFunc.h"
+#include "Game/Enemy/EnemyParaFunc.h"
+#include "Game/Enemy/EnemyStatFunc.h"
+#include "Game/Sound/SoundId.h"
+#include "Game/Enemy/AI/TEnemyAIState.h"
+#include "Game/Math/Geometry.h"
 #include "layout_check.h"
 #include <cmath>
 

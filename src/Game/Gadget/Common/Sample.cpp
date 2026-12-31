@@ -3,9 +3,9 @@
  * Single, Hex and Uint32 parameter and thirteen Sint32 ones. File name inferred from the class. Method names marked
  * "(name inferred)" are not original. Definitions are in reverse address order (the compiler
  * emits functions last-defined first). */
-#include "Game/Gadget.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/TaskManager.h"
+#include "Game/Gadget/Gadget.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Common/TaskManager.h"
 #include "layout_check.h"
 
 class Sample : public Task {

@@ -1,11 +1,11 @@
 /* OwnerSet (class, file, method and member names inferred; the class has no RTTI record).
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/OwnerSet.h"
+#include "Game/Set/OwnerSet.h"
 
-#include "Game/Gadget.h"
-#include "Game/SetAdapter.h"
-#include "Game/SetManager.h"
+#include "Game/Gadget/Gadget.h"
+#include "Game/Set/SetAdapter.h"
+#include "Game/Set/SetManager.h"
 #include <utility>
 
 OwnerSet::OwnerSet(u16 kind) {

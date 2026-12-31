@@ -2,10 +2,10 @@
  * SaveCycle::CardTaskOwner (classes described in SaveCycle.h, SaveCycleController.h and
  * SaveCycleCardTaskOwner.h). File name inferred from the namespace. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/SaveCycle.h"
-#include "Game/SaveCycleCardTaskOwner.h"
-#include "Game/TMemoryCardCtrl.h"
-#include "Game/TaskManager.h"
+#include "Game/SaveCycle/SaveCycle.h"
+#include "Game/SaveCycle/SaveCycleCardTaskOwner.h"
+#include "Game/SaveCycle/TMemoryCardCtrl.h"
+#include "Game/Common/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 
 /* Success flag of the cycle and result of CheckModule, accessed through the SaveCycle helpers below

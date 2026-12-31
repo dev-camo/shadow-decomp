@@ -1,14 +1,14 @@
 /* FlyerCommonAI, the AI base of the flying enemies, and its MoveOnPath and WaitFloating states
  * (class names from RTTI); original filename unknown. */
-#include "Game/FlyerCommonAI.h"
-#include "Game/Enemy.h"
-#include "Game/EnemyDispFunc.h"
-#include "Game/EnemyParaFunc.h"
-#include "Game/EnemySetFunc.h"
-#include "Game/EnemyStatFunc.h"
-#include "Game/FlyerCommonBase.h"
-#include "Game/SharedConstants.h"
-#include "Game/Geometry.h"
+#include "Game/Enemy/AI/FlyerCommonAI.h"
+#include "Game/Enemy/Enemy.h"
+#include "Game/Enemy/EnemyDispFunc.h"
+#include "Game/Enemy/EnemyParaFunc.h"
+#include "Game/Enemy/EnemySetFunc.h"
+#include "Game/Enemy/EnemyStatFunc.h"
+#include "Game/Enemy/FlyerCommonBase.h"
+#include "Game/Math/SharedConstants.h"
+#include "Game/Math/Geometry.h"
 #include <cmath>
 
 EnemyAIState_FlyerCommonAI_WaitFloating::EnemyAIState_FlyerCommonAI_WaitFloating() : m_ai(0) {}

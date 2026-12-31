@@ -1,11 +1,11 @@
 /* NpcCommand.cpp (file name inferred from Player::Npc::NpcCommand, HideCommand, ShowCommand,
  * and EnemyDeadByPlayerCommand from RTTI; USA (GUPE8P) 0x80072E68..0x800735D0). */
-#include "Game/Npc.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/NpcCommand.h"
-#include "Game/PlayerControl.h"
-#include "Game/PlayerController.h"
-#include "Game/NpcMessage.h"
+#include "Game/Player/Npc/Npc.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Player/Npc/NpcCommand.h"
+#include "Game/Player/PlayerControl.h"
+#include "Game/Player/PlayerController.h"
+#include "Game/Gadget/Common/NpcMessage.h"
 #include <cstdio>
 
 namespace Player {

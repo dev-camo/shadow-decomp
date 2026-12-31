@@ -1,17 +1,17 @@
 /* Player::Behavior::Idle (class name from RTTI): the player stands and waits. File name inferred
  * from the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/PlayerBehaviorIdle.h"
-#include "Game/CharCommand.h"
-#include "Game/NearZero.h"
-#include "Game/Player.h"
-#include "Game/PlayerBehaviorLanding.h"
-#include "Game/PlayerCalc.h"
-#include "Game/PlayerCharaColli.h"
-#include "Game/PlayerCommand.h"
-#include "Game/PlayerExecuter.h"
-#include "Game/PlayerMotion.h"
-#include "Game/Geometry.h"
+#include "Game/Player/PlayerBehaviorIdle.h"
+#include "Game/Common/CharCommand.h"
+#include "Game/Math/NearZero.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerBehaviorLanding.h"
+#include "Game/Player/PlayerCalc.h"
+#include "Game/Player/PlayerCharaColli.h"
+#include "Game/Player/PlayerCommand.h"
+#include "Game/Player/PlayerExecuter.h"
+#include "Game/Player/PlayerMotion.h"
+#include "Game/Math/Geometry.h"
 
 namespace Player {
 namespace Behavior {

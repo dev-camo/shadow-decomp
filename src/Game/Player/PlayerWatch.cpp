@@ -1,10 +1,10 @@
 /* PlayerWatch.cpp (file name from the type names of its two classes,
  * "@unnamed@PlayerWatch_cpp@::WaitTask" and "@unnamed@PlayerWatch_cpp@::Watch"). Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/PlayerWatch.h"
-#include "Game/CharInfo.h"
-#include "Game/InitManager.h"
-#include "Game/PlayerManager.h"
+#include "Game/Player/PlayerWatch.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/System/InitManager.h"
+#include "Game/Player/PlayerManager.h"
 #include "layout_check.h"
 
 namespace {

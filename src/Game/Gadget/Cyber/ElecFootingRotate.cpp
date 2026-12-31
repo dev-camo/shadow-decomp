@@ -3,16 +3,16 @@
  * Method names marked "(name inferred)" are not original; they follow the RollCircle gadget, whose
  * objects move the same way. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/Gadget.h"
-#include "Game/CharInfo.h"
-#include "Game/GadgetCharInfo.h"
-#include "Game/GadgetModelInfo.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/AngleConversion.h"
-#include "Game/MetersToUnits.h"
-#include "Game/ResourceRequest.h"
-#include "Game/Geometry.h"
-#include "Game/TaskManager.h"
+#include "Game/Gadget/Gadget.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Gadget/GadgetCharInfo.h"
+#include "Game/Gadget/GadgetModelInfo.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Resource/ResourceRequest.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Common/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <list>

@@ -1,15 +1,15 @@
 /* The BK_TANK_COLI gadget: a CommandCollision whose callback sends a command to the character info
  * of the BK_TANK gadget's controller. File name inferred from the gadget's name. Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/CharInfo.h"
-#include "Game/CharInfoTable.h"
-#include "Game/CommandCollision.h"
-#include "Game/GadgetCallback.h"
-#include "Game/GadgetCommand.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/Geometry.h"
-#include "Game/TaskManager.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Common/CharInfoTable.h"
+#include "Game/Gadget/Common/CommandCollision.h"
+#include "Game/Gadget/GadgetCallback.h"
+#include "Game/Gadget/GadgetCommand.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Common/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
 

@@ -1,13 +1,13 @@
 /* How the vehicles and the gadgets that fall or are thrown meet the collision of the world (see
  * VehicleCollision.h; the file name is inferred, the original one is unknown). Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/MetersToUnits.h"
-#include "Game/PlayerCharaColli.h"
-#include "Game/VehicleCollision.h"
-#include "Game/CharInfo.h"
-#include "Game/TVehicleBase.h"
-#include "Game/CollisionManager.h"
-#include "Game/CharaColliManager.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Player/PlayerCharaColli.h"
+#include "Game/Vehicle/VehicleCollision.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Collision/CollisionManager.h"
+#include "Game/Collision/CharaColliManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 

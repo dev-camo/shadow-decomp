@@ -1,11 +1,11 @@
 /* PJSCamera::CameraModeSetCamEdit (described in CameraModeSetCamEdit.h), USA (GUPE8P)
  * 0x801C55D4-0x801C5D50. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/CameraModeSetCamEdit.h"
-#include "Game/AngleConversion.h"
-#include "Game/PJSCameraMode.h"
-#include "Game/GamePeripheral.h"
-#include "Game/Geometry.h"
+#include "Game/Camera/CameraModeSetCamEdit.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Camera/PJSCameraMode.h"
+#include "Game/Peripheral/GamePeripheral.h"
+#include "Game/Math/Geometry.h"
 #include <cmath>
 
 using PJSCamera::CameraModeSetCamEdit;

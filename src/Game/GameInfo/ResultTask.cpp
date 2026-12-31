@@ -1,21 +1,21 @@
 /* ResultTask (class name from RTTI): the stage result screen. File name inferred from the class.
  * Method and member names are inferred. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
-#include "Game/ResultTask.h"
+#include "Game/GameInfo/ResultTask.h"
 #include "Game/CSD/csdmScene.h"
-#include "Game/TGameDefaultParam.h"
-#include "Game/TGameInfomation.h"
-#include "Game/AllocateMemory.h"
-#include "Game/FileManager.h"
-#include "Game/PlayTime.h"
-#include "Game/GameState.h"
-#include "Game/Render.h"
-#include "Game/StageStatus.h"
-#include "Game/ResultManager.h"
-#include "Game/TCsdSystem.h"
-#include "Game/AudioManager.h"
-#include "Game/SoundId.h"
-#include "Game/PadButtonSet.h"
+#include "Game/Common/TGameDefaultParam.h"
+#include "Game/GameInfo/TGameInfomation.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/System/FileManager.h"
+#include "Game/Common/PlayTime.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/Render.h"
+#include "Game/Stage/Status/StageStatus.h"
+#include "Game/GameInfo/ResultManager.h"
+#include "Game/System/TCsdSystem.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Sound/SoundId.h"
+#include "Game/Peripheral/PadButtonSet.h"
 #include <cstdio>
 #include <dolphin/types.h>
 

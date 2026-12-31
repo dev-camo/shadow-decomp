@@ -4,17 +4,17 @@
  * second and finishes (behaviour inferred). File name inferred from the class. Method names marked
  * "(name inferred)" are not original. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
-#include "Game/ElecBarrier.h"
-#include "Game/ColorARGB.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/SwitchManager.h"
-#include "Game/MaterialState.h"
-#include "Game/CharaColliManager.h"
-#include "Game/AudioManager.h"
-#include "Game/SoundId.h"
-#include "Game/ResourceRequest.h"
-#include "Game/Geometry.h"
-#include "Game/TaskManager.h"
+#include "Game/Gadget/Cyber/ElecBarrier.h"
+#include "Game/Math/ColorARGB.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Gadget/SwitchManager.h"
+#include "Game/System/MaterialState.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Sound/SoundId.h"
+#include "Game/Resource/ResourceRequest.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Common/TaskManager.h"
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 

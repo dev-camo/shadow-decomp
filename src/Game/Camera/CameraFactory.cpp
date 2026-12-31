@@ -4,10 +4,10 @@
  * link that inserts into a map. Both maps call the same insertion fix-up at 0x8000CD64. Its
  * colour and rotation helpers follow it here and are also used by tree removal in
  * ResourceManagerTask. The file boundary is inferred from that emission order. */
-#include "Game/CameraFactory.h"
-#include "Game/CameraModeMtnViewer.h"
-#include "Game/CameraModeStop.h"
-#include "Game/CameraModeUser.h"
+#include "Game/Camera/CameraFactory.h"
+#include "Game/Camera/CameraModeMtnViewer.h"
+#include "Game/Camera/CameraModeStop.h"
+#include "Game/Camera/CameraModeUser.h"
 
 namespace SonicteamUSA {
 namespace System {

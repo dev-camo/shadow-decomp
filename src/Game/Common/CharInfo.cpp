@@ -1,5 +1,5 @@
-#include "Game/CharInfo.h"
-#include "Game/GameState.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/GameState/GameState.h"
 #include <cstring>
 
 boost::shared_ptr<CharInfo> g_noCharInfo;

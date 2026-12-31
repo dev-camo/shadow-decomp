@@ -1,14 +1,14 @@
 /* EnemyTarget (class name from the RTTI name strings of its shared pointer's counter): the Target
  * objects of an enemy. File name inferred from the class. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
-#include "Game/EnemyTarget.h"
-#include "Game/CharInfo.h"
-#include "Game/Enemy.h"
-#include "Game/EnemyCharInfo.h"
-#include "Game/EnemyDispFunc.h"
-#include "Game/EnemyParaFunc.h"
-#include "Game/Target.h"
-#include "Game/Geometry.h"
+#include "Game/Enemy/EnemyTarget.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Enemy/Enemy.h"
+#include "Game/Enemy/EnemyCharInfo.h"
+#include "Game/Enemy/EnemyDispFunc.h"
+#include "Game/Enemy/EnemyParaFunc.h"
+#include "Game/Common/Target.h"
+#include "Game/Math/Geometry.h"
 #include "boost/weak_ptr.hpp"
 
 boost::shared_ptr<EnemyTarget> EnemyTarget::Create(Enemy *enemy, const EnemyTargetDesc *descs) {

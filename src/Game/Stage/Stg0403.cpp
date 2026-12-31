@@ -4,11 +4,11 @@
  * (0x470514-0x47057C), separated from stage 200 by stages 202 through 402 and from stage 710 by
  * stages 501 through 602. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/PlayerEffect.h"
-#include "Game/CharacterResourceManager.h"
-#include "Game/CommonEffectId.h"
-#include "Game/StageInfoTable.h"
-#include "Game/SoundId.h"
+#include "Game/Player/PlayerEffect.h"
+#include "Game/Common/CharacterResourceManager.h"
+#include "Game/Common/CommonEffectId.h"
+#include "Game/Stage/StageInfoTable.h"
+#include "Game/Sound/SoundId.h"
 
 /* Precondition: CharacterResourceManagerSingleton::Instance() must return a non-null manager. */
 bool OnEWorldStageInitialize() {

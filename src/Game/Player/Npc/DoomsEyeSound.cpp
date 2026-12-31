@@ -1,8 +1,8 @@
 /* DoomsEyeSound.cpp (file name inferred): DoomsEye's sound table and
  * Player::Npc::DoomsEye::CreateSound (names inferred, matching CreateMotion; called from
  * NpcDoomsEye.cpp). Table layout: see SoundBase.h. */
-#include "Game/NpcSound.h"
-#include "Game/SoundId.h"
+#include "Game/Player/Npc/NpcSound.h"
+#include "Game/Sound/SoundId.h"
 
 static const Player::SoundEntry s_motionSounds[11] = {
     /*  0 */ {1, 1, 0, 0, SE_BD03_, -1},

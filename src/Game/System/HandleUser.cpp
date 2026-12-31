@@ -2,8 +2,8 @@
  * (file name inferred). USA (GUPE8P) .text 0x800459CC..0x80045AD0, with the handle table's accessor
  * (0x80045A00), whose copy the link keeps from this file. Definitions are in reverse address order:
  * the compiler emits the last definition first. */
-#include "Game/HandleUser.h"
-#include "Game/HandleTable.h"
+#include "Game/System/HandleUser.h"
+#include "Game/System/HandleTable.h"
 
 HandleUser *FindHandleUser(const Handle &handle) {
     return HandleTableSingleton::Instance()->Find(handle);

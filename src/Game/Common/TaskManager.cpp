@@ -1,5 +1,5 @@
-#include "Game/TaskManager.h"
-#include "Game/Task.h"
+#include "Game/Common/TaskManager.h"
+#include "Game/System/Task.h"
 #include <dolphin/types.h>
 
 /* The names of the task roots and the orders in which TaskManager creates them (USA .data

@@ -1,8 +1,8 @@
 /* Player list management. The filename is inferred from Player::PlayerManageUnit's RTTI;
  * the original filename is unknown. */
-#include "Game/PlayerManage.h"
-#include "Game/Player.h"
-#include "Game/PlayerManager.h"
+#include "Game/Player/PlayerManage.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerManager.h"
 #include <vector>
 #include "layout_check.h"
 

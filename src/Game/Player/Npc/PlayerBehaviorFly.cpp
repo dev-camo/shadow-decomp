@@ -1,12 +1,12 @@
 /* Player::Behavior::Fly (class name from RTTI): an NPC flies. File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/PlayerBehaviorFly.h"
-#include "Game/Npc.h"
-#include "Game/Player.h"
-#include "Game/PlayerCharaColli.h"
-#include "Game/PlayerMotion.h"
-#include "Game/Geometry.h"
+#include "Game/Player/Npc/PlayerBehaviorFly.h"
+#include "Game/Player/Npc/Npc.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerCharaColli.h"
+#include "Game/Player/PlayerMotion.h"
+#include "Game/Math/Geometry.h"
 
 namespace Player {
 namespace Behavior {

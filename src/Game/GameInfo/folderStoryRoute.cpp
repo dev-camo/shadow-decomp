@@ -1,11 +1,11 @@
 /* folderStoryRoute (class name from RTTI): the story route chart of the pause screen. File name
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/folderStoryRoute.h"
+#include "Game/GameInfo/folderStoryRoute.h"
 #include <cstdio>
-#include "Game/GameState.h"
-#include "Game/StageInfoTable.h"
-#include "Game/SaveData.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Stage/StageInfoTable.h"
+#include "Game/Common/SaveData.h"
 
 using Chao::CSD::CNode;
 using Chao::CSD::CProject;

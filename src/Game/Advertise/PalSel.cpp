@@ -1,4 +1,4 @@
-#include "Game/PalSel.h"
+#include "Game/Advertise/PalSel.h"
 
 /* Whether the PAL (GUPP8P) selection screen ended with 50 Hz (name inferred): Execute stores Run's
  * result, or 50 Hz when the screen cannot be allocated. Only PAL writes it. */
@@ -9,10 +9,10 @@ int IsPal50Hz(void) {
 }
 
 #if defined(VERSION_GUPP8P)
-#include "Game/DrawUtility.h"
-#include "Game/RsFramework.h"
-#include "Game/DiscError.h"
-#include "Game/PadManager.h"
+#include "Game/System/DrawUtility.h"
+#include "Game/System/RsFramework.h"
+#include "Game/System/DiscError.h"
+#include "Game/Peripheral/PadManager.h"
 #include "rw/rtfsyst.h"
 #include <cstdint>
 #include <cstdio>

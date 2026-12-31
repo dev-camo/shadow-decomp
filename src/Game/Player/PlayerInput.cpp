@@ -1,8 +1,8 @@
 /* Player::PlayerInput: the sticks and buttons of a user's pad (class and file name inferred). */
-#include "Game/PlayerInput.h"
-#include "Game/MinMax.h"
-#include "Game/GamePeripheral.h"
-#include "Game/PadManager.h"
+#include "Game/Player/PlayerInput.h"
+#include "Game/Math/MinMax.h"
+#include "Game/Peripheral/GamePeripheral.h"
+#include "Game/Peripheral/PadManager.h"
 
 using Sonicteam::System::Peripheral::PadEntry;
 using Sonicteam::System::Peripheral::PadState;

@@ -3,8 +3,8 @@
  * here, so its functions are gone. File name inferred from the class: in the PS2 release its
  * functions (0x467580-0x4681B8) stand between HandleTable.cpp's and LandManager.cpp's, as this file
  * does. */
-#include "Game/AlignUp.h"
-#include "Game/Heap.h"
+#include "Game/System/AlignUp.h"
+#include "Game/System/Heap.h"
 
 /* Matching workaround: HeapSystem's functions call AlignUp (eight times in the PS2 release,
  * 0x467A88-0x467EC4), so the original file held this copy. The explicit instantiation stands for

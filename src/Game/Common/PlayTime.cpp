@@ -4,8 +4,8 @@
  * address order (deferred inlining emits functions last-defined first). */
 #include <dolphin/types.h>
 #include <cstdio>
-#include "Game/PlayTime.h"
-#include "Game/Singleton.h"
+#include "Game/Common/PlayTime.h"
+#include "Game/System/Singleton.h"
 
 /* Matching workaround: the build-date singleton pointer precedes the startup file's .sbss
  * by eight bytes. Instantiating the template beside the constructor puts the four-byte

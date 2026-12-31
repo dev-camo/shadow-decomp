@@ -1,13 +1,13 @@
 /* PJSCamera::CameraModeFixLookChar (described in CameraModeFixLookChar.h), USA (GUPE8P)
  * 0x801FA710-0x801FAAA4. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/CameraModeFixLookChar.h"
-#include "Game/CameraRequest.h"
-#include "Game/CharInfo.h"
-#include "Game/PJSCameraCollision.h"
-#include "Game/PJSCameraMode.h"
-#include "Game/Geometry.h"
-#include "Game/PlayerManager.h"
+#include "Game/Camera/CameraModeFixLookChar.h"
+#include "Game/Camera/CameraRequest.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Camera/PJSCameraCollision.h"
+#include "Game/Camera/PJSCameraMode.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Player/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 

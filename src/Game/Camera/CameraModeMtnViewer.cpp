@@ -5,9 +5,9 @@
  * the other inline functions follow the function that first calls them: the vector's three-float
  * constructor (0x80008E1C) after OnSwitchOn, and the vector's scaling operator, assignment and copy
  * constructor and GetPadManager (0x80009208) after OnUpdate, in reverse order of first use. */
-#include "Game/AngleConversion.h"
-#include "Game/CameraMode.h"
-#include "Game/Singleton.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Camera/CameraMode.h"
+#include "Game/System/Singleton.h"
 /* Matching workaround: the headers DefaultDebugListener.h, KeyboardManager.h and MouseManager.h,
  * which this file does not use otherwise, stand in this order before PadManager.h for the start of
  * the file's .sbss (USA 0x805EDF80-0x805EDF91). It begins with the static pointers of the inline
@@ -26,16 +26,16 @@
  * Singleton would come after the guard (measured), so GetDefaultDebugListener is written as a free
  * function; how the original declares that pointer is not established. Revisit when the original
  * headers or names are found. */
-#include "Game/DefaultDebugListener.h"
-#include "Game/KeyboardManager.h"
-#include "Game/MouseManager.h"
-#include "Game/PadManager.h"
-#include "Game/Geometry.h"
+#include "Game/Debug/DefaultDebugListener.h"
+#include "Game/Peripheral/KeyboardManager.h"
+#include "Game/Peripheral/MouseManager.h"
+#include "Game/Peripheral/PadManager.h"
+#include "Game/Math/Geometry.h"
 /* Matching workaround: the manager's declaration supplies the last pointer in this file's
  * .sbss (USA 0x805EDF94). Without it the first copy comes from CameraModeStop, after the guard
  * at 0x805EDF98. Revisit when the original camera header dependencies are known. */
-#include "Game/CameraManager.h"
-#include "Game/CameraModeMtnViewer.h"
+#include "Game/Camera/CameraManager.h"
+#include "Game/Camera/CameraModeMtnViewer.h"
 
 namespace SonicteamUSA {
 namespace System {

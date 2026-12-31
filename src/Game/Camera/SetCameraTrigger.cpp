@@ -2,16 +2,16 @@
  * North American Xbox release links the files of a folder in alphabetical order, and this one
  * (0x166320) stands behind SetCameraRange.cpp there. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
-#include "Game/SetCameraTrigger.h"
-#include "Game/PJSCameraTargetInfo.h"
-#include "Game/Player.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerHistory.h"
-#include "Game/SetCameraData.h"
-#include "Game/StageGravity.h"
-#include "Game/SwitchManager.h"
-#include "Game/CharaColliManager.h"
-#include "Game/NearZero.h"
+#include "Game/Camera/SetCameraTrigger.h"
+#include "Game/Camera/PJSCameraTargetInfo.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerHistory.h"
+#include "Game/Camera/SetCameraData.h"
+#include "Game/Stage/StageGravity.h"
+#include "Game/Gadget/SwitchManager.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Math/NearZero.h"
 
 using Sonicteam::System::Geometry::Line;
 using Sonicteam::System::Geometry::Sphere;

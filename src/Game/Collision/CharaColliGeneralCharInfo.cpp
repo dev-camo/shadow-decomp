@@ -1,8 +1,8 @@
 /* CharaColliGeneralCharInfo (class described in CharaColliGeneralCharInfo.h). File name
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/CharaColliGeneralCharInfo.h"
-#include "Game/CharInfo.h"
+#include "Game/Collision/CharaColliGeneralCharInfo.h"
+#include "Game/Common/CharInfo.h"
 
 using SonicteamUSA::System::Range::RangeDesc;
 

@@ -1,9 +1,9 @@
 /* EffectRay methods; class identities come from RTTI, original filename unknown. */
-#include "Game/EffectRay.h"
-#include "Game/EffectCommandExec.h"
-#include "Game/EffectRayExecUnit.h"
-#include "Game/EffectFileData.h"
-#include "Game/EffectPool.h"
+#include "Game/Effect/EffectRay.h"
+#include "Game/Effect/EffectCommandExec.h"
+#include "Game/Effect/EffectRayExecUnit.h"
+#include "Game/Effect/EffectFileData.h"
+#include "Game/Effect/EffectPool.h"
 #include <cmath>
 
 namespace Effect {

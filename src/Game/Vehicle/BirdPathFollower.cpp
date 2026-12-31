@@ -1,7 +1,7 @@
 /* The path follower of the birds (BirdPathFollower; file, class and function names inferred, no
  * RTTI record). Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/BirdPathFollower.h"
+#include "Game/Vehicle/BirdPathFollower.h"
 #include <dolphin/types.h>
 
 /* The path filter of the birds (name inferred). */

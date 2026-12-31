@@ -2,8 +2,8 @@
  * nothing reads (USA (GUPE8P) 0x800396D0..0x80039B94). File name inferred from the contents.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/DrawUtility.h"
-#include "Game/DebugDispBase.h"
+#include "Game/System/DrawUtility.h"
+#include "Game/Debug/DebugDispBase.h"
 #include "rw/rwcore.h"
 #include <cstddef>
 #include <cstdint>

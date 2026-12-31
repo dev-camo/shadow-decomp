@@ -1,15 +1,15 @@
 /* Player::Behavior::TurnOver (class name from RTTI): the player takes hold of an object and turns
  * it over. File name inferred from the class. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
-#include "Game/PlayerBehaviorTurnOver.h"
-#include "Game/CharCommand.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/CharInfo.h"
-#include "Game/Player.h"
-#include "Game/PlayerCommand.h"
-#include "Game/PlayerExecuter.h"
-#include "Game/PlayerMotion.h"
-#include "Game/Target.h"
+#include "Game/Player/PlayerBehaviorTurnOver.h"
+#include "Game/Common/CharCommand.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerCommand.h"
+#include "Game/Player/PlayerExecuter.h"
+#include "Game/Player/PlayerMotion.h"
+#include "Game/Common/Target.h"
 #include "boost/bind.hpp"
 
 namespace Player {

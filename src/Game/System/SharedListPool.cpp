@@ -1,7 +1,7 @@
 /* The pool of the nodes of all lists with shared pointers (file name inferred from the class; USA
  * (GUPE8P) .text 0x8004E870..0x8004EA3C). Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
-#include "Game/SharedList.h"
+#include "Game/System/SharedList.h"
 
 SharedListPool::SharedListPool(s32 capacity) {
     if ((m_nodes = new SharedListPoolNode[capacity]) == 0) {

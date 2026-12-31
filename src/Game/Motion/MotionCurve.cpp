@@ -6,7 +6,7 @@
  * them, among others for an array of keys. */
 #include <cstring>
 
-#include "Game/MotionCurve.h"
+#include "Game/Motion/MotionCurve.h"
 
 /* Bits of the header of a key; the other 14 bits hold the time. */
 #define KEY_SHARED_TANGENT 0x8000 /* tangentOut is not stored: it is the same as tangentIn */

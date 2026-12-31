@@ -2,9 +2,9 @@
  * event scenes (USA (GUPE8P) 0x8016F67C..0x80170C58). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/TPjsEventActionModelMotion.h"
-#include "Game/PjsEventPlayerList.h"
-#include "Game/TPjsEventActionScene.h"
+#include "Game/Event/TPjsEventActionModelMotion.h"
+#include "Game/Event/PjsEventPlayerList.h"
+#include "Game/Event/TPjsEventActionScene.h"
 /* Matching workaround: nothing in this file uses the next header. The first copy of its class's
  * instance pointer (EventControl, USA (GUPE8P) 0x805EF294) stands directly behind this file's own
  * pointers, and the .sbss of TPjsEventActionScene.cpp follows at the next multiple of 8
@@ -13,26 +13,26 @@
  *
  * The next three headers stand in the order that the pointers need: the compiler places them in
  * reverse order, EventPackList's at 0x805EF290 and PjsEventActionEffect's at 0x805EF28C. */
-#include "Game/EventControl.h"
-#include "Game/EventPackList.h"
-#include "Game/PjsEventActionEffect.h"
-#include "Game/SetClumpWorld.h"
-#include "Game/MotionPack.h"
-#include "Game/MotionSystem.h"
-#include "Game/GamePeripheral.h"
-#include "Game/TTextureChange.h"
-#include "Game/TTextureChangeManager.h"
-#include "Game/TOneFile.h"
-#include "Game/TGameDefaultParam.h"
-#include "Game/LandManager.h"
-#include "Game/MotionUtility.h"
-#include "Game/MotionBinding.h"
-#include "Game/ClumpUtility.h"
+#include "Game/Event/EventControl.h"
+#include "Game/Event/EventPackList.h"
+#include "Game/Event/PjsEventActionEffect.h"
+#include "Game/System/SetClumpWorld.h"
+#include "Game/Motion/MotionPack.h"
+#include "Game/Motion/MotionSystem.h"
+#include "Game/Peripheral/GamePeripheral.h"
+#include "Game/System/TTextureChange.h"
+#include "Game/System/TTextureChangeManager.h"
+#include "Game/System/TOneFile.h"
+#include "Game/Common/TGameDefaultParam.h"
+#include "Game/System/LandManager.h"
+#include "Game/Motion/MotionUtility.h"
+#include "Game/Motion/MotionBinding.h"
+#include "Game/System/ClumpUtility.h"
 #include "rw/rpworld.h"
-#include "Game/EffectElement.h"
-#include "Game/RpAtomicMCC.h"
-#include "Game/AllocateMemory.h"
-#include "Game/StageStatus.h"
+#include "Game/Effect/EffectElement.h"
+#include "Game/System/RpAtomicMCC.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/Stage/Status/StageStatus.h"
 #include "rw/rpdmorph.h"
 #include <cstring>
 

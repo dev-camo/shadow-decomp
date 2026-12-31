@@ -1,7 +1,7 @@
 /* AdvReal::AdvCsdEffect: see AdvCsdEffect.h. File name inferred from the class. Definitions
  * are in reverse address order (the compiler emits functions last-defined first). */
-#include "Game/AdvCsdEffect.h"
-#include "Game/TCsdSystem.h"
+#include "Game/Advertise/AdvCsdEffect.h"
+#include "Game/System/TCsdSystem.h"
 
 namespace AdvReal {
 

@@ -1,12 +1,12 @@
-#include "Game/CameraAdjust.h"
-#include "Game/CameraFactory.h"
-#include "Game/CameraMode.h"
-#include "Game/CameraRequest.h"
-#include "Game/PJSCameraTargetInfo.h"
-#include "Game/CameraShake.h"
-#include "Game/NearZero.h"
-#include "Game/Task.h"
-#include "Game/CameraManager.h"
+#include "Game/Camera/CameraAdjust.h"
+#include "Game/Camera/CameraFactory.h"
+#include "Game/Camera/CameraMode.h"
+#include "Game/Camera/CameraRequest.h"
+#include "Game/Camera/PJSCameraTargetInfo.h"
+#include "Game/Camera/CameraShake.h"
+#include "Game/Math/NearZero.h"
+#include "Game/System/Task.h"
+#include "Game/Camera/CameraManager.h"
 
 namespace SonicteamUSA {
 namespace System {

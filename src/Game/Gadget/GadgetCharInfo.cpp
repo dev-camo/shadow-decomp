@@ -1,9 +1,9 @@
 /* GadgetCharInfo (class name from RTTI) and gadget character info helpers. File name inferred from
  * GadgetCharInfo. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/GadgetCharInfo.h"
-#include "Game/CharCommand.h"
-#include "Game/CharCommandUnit.h"
+#include "Game/Gadget/GadgetCharInfo.h"
+#include "Game/Common/CharCommand.h"
+#include "Game/Common/CharCommandUnit.h"
 
 GadgetCharInfo::GadgetCharInfo(Id id) : CharInfo(id), m_commandUnit() {
     m_rotateOrder = ROTATE_ORDER_ZXY;

@@ -2,15 +2,15 @@
  * name "@unnamed@NpcControlFlyType_cpp@::NpcFlyType". Method names marked "(name inferred)" are
  * not original. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/NpcControlFlyType.h"
-#include "Game/MetersToUnits.h"
-#include "Game/MinMax.h"
-#include "Game/Npc.h"
-#include "Game/CharCommonCommand.h"
-#include "Game/PlayerHistory.h"
-#include "Game/HideDistantNpc.h"
-#include "Game/CharacterTable.h"
-#include "Game/Geometry.h"
+#include "Game/Player/Npc/NpcControlFlyType.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Math/MinMax.h"
+#include "Game/Player/Npc/Npc.h"
+#include "Game/Common/CharCommonCommand.h"
+#include "Game/Player/PlayerHistory.h"
+#include "Game/Player/Npc/HideDistantNpc.h"
+#include "Game/Common/CharacterTable.h"
+#include "Game/Math/Geometry.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 #include <math.h>

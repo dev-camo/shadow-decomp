@@ -1,10 +1,10 @@
 /* PJSCamera::AdjustOnlyAov (described in AdjustOnlyAov.h), USA (GUPE8P)
  * 0x801CFCCC-0x801CFDA4. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/AdjustOnlyAov.h"
-#include "Game/CameraAdjust.h"
-#include "Game/CameraModeUser.h"
-#include "Game/PJSCameraIds.h"
+#include "Game/Camera/AdjustOnlyAov.h"
+#include "Game/Camera/CameraAdjust.h"
+#include "Game/Camera/CameraModeUser.h"
+#include "Game/Camera/PJSCameraIds.h"
 
 using PJSCamera::AdjustOnlyAov;
 using SonicteamUSA::System::Camera::CameraAdjust;

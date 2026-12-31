@@ -3,7 +3,7 @@
  * two classes have files of their own. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
 #include <dolphin/os.h>
-#include "Game/TickCounter.h"
+#include "Game/System/TickCounter.h"
 
 TickCounter::TickCounter() {}
 

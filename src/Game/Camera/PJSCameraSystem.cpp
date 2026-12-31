@@ -3,12 +3,12 @@
  * order, and this one (0x157B20) stands between PJSCameraMode.cpp and PJSCameraTargetInfo.cpp
  * there. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/PJSCameraTask.h"
-#include "Game/PJSCameraSystem.h"
-#include "Game/PJSCameraFactory.h"
-#include "Game/StageCameraSystem.h"
-#include "Game/CameraManager.h"
-#include "Game/TaskManager.h"
+#include "Game/Camera/PJSCameraTask.h"
+#include "Game/Camera/PJSCameraSystem.h"
+#include "Game/Camera/PJSCameraFactory.h"
+#include "Game/Camera/StageCameraSystem.h"
+#include "Game/Camera/CameraManager.h"
+#include "Game/Common/TaskManager.h"
 
 using SonicteamUSA::System::Camera::CameraManager;
 

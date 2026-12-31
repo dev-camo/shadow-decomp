@@ -1,12 +1,12 @@
 /* GadgetParticle::GadgetParticleCtrl, the particle emitters of a gadget model (USA (GUPE8P)
  * 0x8016690C-0x80168584). Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/GadgetParticleCtrl.h"
-#include "Game/EffectElement.h"
-#include "Game/EffectManagerPJS.h"
-#include "Game/ClumpUtility.h"
-#include "Game/GadgetCommand.h"
-#include "Game/GadgetStageData.h"
+#include "Game/Gadget/GadgetParticleCtrl.h"
+#include "Game/Effect/EffectElement.h"
+#include "Game/Effect/EffectManagerPJS.h"
+#include "Game/System/ClumpUtility.h"
+#include "Game/Gadget/GadgetCommand.h"
+#include "Game/Gadget/GadgetStageData.h"
 #include "rw/rpusrdat.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"

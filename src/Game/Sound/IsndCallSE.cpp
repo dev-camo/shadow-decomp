@@ -1,16 +1,16 @@
 /* IsndCallSE.cpp (file name inferred from the class): the sound effect slots of the audio
  * manager. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/CharInfo.h"
-#include "Game/PlayerManage.h"
-#include "Game/GameState.h"
-#include "Game/CameraManager.h"
-#include "Game/AudioTableUnit.h"
-#include "Game/AudioManager.h"
-#include "Game/IsndCallSE.h"
-#include "Game/SoundEffectRange.h"
-#include "Game/Geometry.h"
-#include "Game/PlayerManager.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Player/PlayerManage.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Camera/CameraManager.h"
+#include "Game/Sound/AudioTableUnit.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Sound/IsndCallSE.h"
+#include "Game/Sound/SoundEffectRange.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Player/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <cmath>

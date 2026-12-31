@@ -5,15 +5,15 @@
  *
  * The attack object's callback is a boost::function object built with boost::bind(&Score::OnDamage,
  * this, _1); its manager, invoker and copy functions come from the boost headers. */
-#include "Game/ShootingGameScore.h"
-#include "Game/CharaColliAttack.h"
-#include "Game/ColorARGB.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/ShootingGameManagerTask.h"
-#include "Game/MotionControl.h"
-#include "Game/ResourceRequest.h"
-#include "Game/Geometry.h"
-#include "Game/TaskManager.h"
+#include "Game/Gadget/Circus/ShootingGameScore.h"
+#include "Game/Collision/CharaColliAttack.h"
+#include "Game/Math/ColorARGB.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Gadget/Circus/ShootingGameManagerTask.h"
+#include "Game/Motion/MotionControl.h"
+#include "Game/Resource/ResourceRequest.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Common/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 

@@ -1,10 +1,10 @@
 /* DebugDispCylinder (class name from RTTI): see DebugDispCylinder.h. File name inferred from
  * the class. Definitions are in reverse address order (the compiler emits functions last-defined
  * first). */
-#include "Game/DebugDispCylinder.h"
-#include "Game/ToRwMatrix.h"
-#include "Game/ToRwV3d.h"
-#include "Game/RpAtomicMCC.h"
+#include "Game/Debug/DebugDispCylinder.h"
+#include "Game/Math/ToRwMatrix.h"
+#include "Game/Math/ToRwV3d.h"
+#include "Game/System/RpAtomicMCC.h"
 #include <rw/rpworld.h>
 
 namespace SonicteamUSA {

@@ -1,14 +1,14 @@
 /* Vehicle::BirdBase::AirWing (file name inferred from the class name). Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include <cstdio>
-#include "Game/AirWing.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/MetersToUnits.h"
-#include "Game/ResourceManager.h"
-#include "Game/VehicleEffect.h"
-#include "Game/Vehicle.h"
-#include "Game/ResourceRequest.h"
-#include "Game/VehicleFile.h"
+#include "Game/Vehicle/AirWing.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/Vehicle/VehicleEffect.h"
+#include "Game/Vehicle/Vehicle.h"
+#include "Game/Resource/ResourceRequest.h"
+#include "Game/Vehicle/VehicleFile.h"
 
 /* AirWing parameters for the BirdBase constructor (name inferred). */
 static Vehicle::BirdBase::BirdBaseParams s_params = {

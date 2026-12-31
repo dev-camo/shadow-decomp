@@ -5,7 +5,7 @@
  * That they are a file of their own is inferred from the North American Xbox release, which
  * repeats the constant 0.0001f among the data of each source file: one copy stands in front of the
  * four paths (0x4726D0), the next one in front of the set files' tag (0x472734). */
-#include "Game/SetFileName.h"
+#include "Game/Set/SetFileName.h"
 #include <cstdio>
 
 extern "C" {

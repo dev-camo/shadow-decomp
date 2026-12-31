@@ -1,8 +1,8 @@
 /* EffectObject methods; original filename unknown. */
-#include "Game/EffectObject.h"
-#include "Game/EffectCommandExec.h"
-#include "Game/EffectFileData.h"
-#include "Game/EffectPool.h"
+#include "Game/Effect/EffectObject.h"
+#include "Game/Effect/EffectCommandExec.h"
+#include "Game/Effect/EffectFileData.h"
+#include "Game/Effect/EffectPool.h"
 
 namespace Effect {
 namespace System {

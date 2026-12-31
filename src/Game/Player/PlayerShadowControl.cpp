@@ -1,10 +1,10 @@
 /* Player::Shadow::ShadowControl (class name from RTTI): the factory of Shadow's controls. The file
  * name is inferred from the class. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
-#include "Game/PlayerShadowControl.h"
-#include "Game/PlayerControlApproach.h"
-#include "Game/PlayerControlBukuu.h"
-#include "Game/PlayerControlUserInput.h"
+#include "Game/Player/PlayerShadowControl.h"
+#include "Game/Player/PlayerControlApproach.h"
+#include "Game/Player/PlayerControlBukuu.h"
+#include "Game/Player/PlayerControlUserInput.h"
 
 namespace Player {
 namespace Shadow {

@@ -1,19 +1,19 @@
 /* EnemyManager and the hooks of EnemyEntryStart and EnemyEntryEnd (names inferred).
  * The compiler emits the functions in reverse definition order with deferred inlining. */
-#include "Game/EnemyManager.h"
-#include "Game/CharInfo.h"
-#include "Game/Gadget.h"
-#include "Game/GadgetTypeInfo.h"
-#include "Game/GunSoldierStateData.h"
-#include "Game/NpcManage.h"
-#include "Game/NpcCommand.h"
-#include "Game/ResourceOneFile.h"
-#include "Game/SBkLarvaStateData.h"
-#include "Game/SetAdapter.h"
-#include "Game/GameState.h"
-#include "Game/SwitchManager.h"
-#include "Game/SetManager.h"
-#include "Game/ResourceManager.h"
+#include "Game/Enemy/EnemyManager.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Gadget/Gadget.h"
+#include "Game/Gadget/GadgetTypeInfo.h"
+#include "Game/Enemy/GunSoldierStateData.h"
+#include "Game/Player/Npc/NpcManage.h"
+#include "Game/Player/Npc/NpcCommand.h"
+#include "Game/Resource/ResourceOneFile.h"
+#include "Game/Enemy/SBkLarvaStateData.h"
+#include "Game/Set/SetAdapter.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Gadget/SwitchManager.h"
+#include "Game/Set/SetManager.h"
+#include "Game/Resource/ResourceManager.h"
 #include <cstring>
 
 EnemyManager::EnemyManager() {

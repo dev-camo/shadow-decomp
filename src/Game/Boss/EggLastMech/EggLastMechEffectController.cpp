@@ -1,13 +1,13 @@
 /* The members of EggLastMech::EffectController, the boss's effect and sound helper (class,
  * method and file names inferred; no RTTI). Its code and read-only data follow
  * MaterialBlink.cpp's (USA (GUPE8P) 0x80336AE4 and 0x8050FD68). */
-#include "Game/EffectElement.h"
-#include "Game/BossEffectId.h"
-#include "Game/CommonEffectId.h"
-#include "Game/EffectLauncher.h"
-#include "Game/EggLastMech.h"
-#include "Game/EffectFileData.h"
-#include "Game/AudioManager.h"
+#include "Game/Effect/EffectElement.h"
+#include "Game/Boss/BossEffectId.h"
+#include "Game/Common/CommonEffectId.h"
+#include "Game/Effect/EffectLauncher.h"
+#include "Game/Boss/EggLastMech/EggLastMech.h"
+#include "Game/Effect/EffectFileData.h"
+#include "Game/Sound/AudioManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 

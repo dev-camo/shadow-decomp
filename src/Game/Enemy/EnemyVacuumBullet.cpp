@@ -3,14 +3,14 @@
  * CreateEnemyVacuumBullet, which creates it. File name from the class's RTTI name. Function,
  * method and member names are inferred. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
-#include "Game/EnemyVacuumBullet.h"
-#include "Game/CommonEffectId.h"
-#include "Game/EffectLauncher.h"
-#include "Game/EnemyVacuumObject.h"
-#include "Game/MetersToUnits.h"
-#include "Game/ThrowObject.h"
-#include "Game/EnemyRender.h"
-#include "Game/VacuumObject.h"
+#include "Game/Enemy/EnemyVacuumBullet.h"
+#include "Game/Common/CommonEffectId.h"
+#include "Game/Effect/EffectLauncher.h"
+#include "Game/Enemy/EnemyVacuumObject.h"
+#include "Game/Math/MetersToUnits.h"
+#include "Game/Common/ThrowObject.h"
+#include "Game/Enemy/EnemyRender.h"
+#include "Game/Common/VacuumObject.h"
 #include "layout_check.h"
 
 /* The radius of the bullet's swept sphere and its range (names inferred from what ThrowObject does

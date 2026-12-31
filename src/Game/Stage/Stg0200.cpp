@@ -3,11 +3,11 @@
  * release these four callbacks stand at 0x2367C0-0x23686F with "stg0200" step messages
  * (0x470470-0x4704D8), separated from stage 403 by stages 202 through 402. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/PlayerEffect.h"
-#include "Game/CharacterResourceManager.h"
-#include "Game/CommonEffectId.h"
-#include "Game/StageInfoTable.h"
-#include "Game/SoundId.h"
+#include "Game/Player/PlayerEffect.h"
+#include "Game/Common/CharacterResourceManager.h"
+#include "Game/Common/CommonEffectId.h"
+#include "Game/Stage/StageInfoTable.h"
+#include "Game/Sound/SoundId.h"
 
 /* Precondition: CharacterResourceManagerSingleton::Instance() must return a non-null manager. */
 bool OnCircuitStageInitialize() {

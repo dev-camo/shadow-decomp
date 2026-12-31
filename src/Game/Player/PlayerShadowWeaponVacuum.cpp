@@ -1,8 +1,8 @@
-#include "Game/PlayerShadowWeapon.h"
-#include "Game/Player.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerMotion.h"
-#include "Game/WeaponVacuumBase.h"
+#include "Game/Player/PlayerShadowWeapon.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerMotion.h"
+#include "Game/Weapon/WeaponVacuumBase.h"
 #include "boost/shared_ptr.hpp"
 
 namespace {

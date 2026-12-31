@@ -4,23 +4,23 @@
  * folderTargetWindow are defined in files of their own. Method, member and nested type names are
  * inferred. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/TGiPause.h"
-#include "Game/TGameInfomation.h"
-#include "Game/AllocateMemory.h"
-#include "Game/FileManager.h"
-#include "Game/RsFramework.h"
-#include "Game/GameState.h"
-#include "Game/TCsdSystem.h"
-#include "Game/StageInfoTable.h"
+#include "Game/GameInfo/TGiPause.h"
+#include "Game/GameInfo/TGameInfomation.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/System/FileManager.h"
+#include "Game/System/RsFramework.h"
+#include "Game/GameState/GameState.h"
+#include "Game/System/TCsdSystem.h"
+#include "Game/Stage/StageInfoTable.h"
 /* Matching workaround: this file appears to supply the singleton's cached pointer
  * (USA (GUPE8P) 0x805EE624), just after the last one-byte local. Including the class here
  * emits the pointer without the accessor. The next file would place it four bytes later.
  * Revisit if the original header or the file that owns this pointer is identified. */
-#include "Game/UnkObject_801E68A4.h"
-#include "Game/TPauseManager.h"
-#include "Game/folderPause.h"
-#include "Game/folderStoryRoute.h"
-#include "Game/folderTargetWindow.h"
+#include "Game/Common/UnkObject_801E68A4.h"
+#include "Game/Common/TPauseManager.h"
+#include "Game/GameInfo/folderPause.h"
+#include "Game/GameInfo/folderStoryRoute.h"
+#include "Game/GameInfo/folderTargetWindow.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "rw/rwcore.h"

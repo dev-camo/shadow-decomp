@@ -1,8 +1,8 @@
 /* Boss::Desire::DesireManager (file, class, nested Impl, namespace placement, and method/member
  * names inferred). DiablonController and BossSonicWork each keep one manager. */
-#include "Game/BossDesireManager.h"
-#include "Game/DiablonDesireBase.h"
-#include "Game/BitSet.h"
+#include "Game/Boss/BossDesireManager.h"
+#include "Game/Boss/Diablon/DiablonDesireBase.h"
+#include "Game/System/BitSet.h"
 #include "boost/scoped_array.hpp"
 
 /* Definitions are in reverse address order because MWCC with -inline deferred emits functions

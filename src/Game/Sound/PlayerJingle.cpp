@@ -6,10 +6,10 @@
  * stands between the names of the jingles and the string "ActStageController" (0x4728A8).
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/PlayerJingle.h"
-#include "Game/ActStageController.h"
-#include "Game/GameState.h"
-#include "Game/AudioManager.h"
+#include "Game/Sound/PlayerJingle.h"
+#include "Game/Sound/ActStageController.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Sound/AudioManager.h"
 
 /* The "_j" and the "_e" file of each PlayerJingle; the last three have one file for both (name
  * inferred). */

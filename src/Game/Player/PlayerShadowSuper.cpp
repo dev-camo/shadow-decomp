@@ -1,27 +1,27 @@
 /* Player::Shadow::Super (class name from RTTI) and its implementation object Super::Impl.
  * Definitions are in reverse address order (deferred inlining emits a file's functions last-defined
  * first). Super::Impl and its member names are inferred from their bodies. */
-#include "Game/PlayerShadowSuper.h"
-#include "Game/CharacterFile.h"
-#include "Game/EffectLauncher.h"
-#include "Game/MinMax.h"
-#include "Game/WeaponGunBase.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerMotion.h"
-#include "Game/PlayerOption.h"
-#include "Game/PlayerWeaponBase.h"
-#include "Game/SetClumpWorld.h"
-#include "Game/ToRwMatrix.h"
-#include "Game/GameState.h"
-#include "Game/CharacterResourceManager.h"
-#include "Game/ResourceManager.h"
-#include "Game/MotionBinding.h"
-#include "Game/MaterialParam.h"
-#include "Game/ClumpUtility.h"
-#include "Game/UpdateClumpUVAnim.h"
-#include "Game/LandManager.h"
-#include "Game/ClumpAttribute.h"
-#include "Game/Geometry.h"
+#include "Game/Player/PlayerShadowSuper.h"
+#include "Game/Common/CharacterFile.h"
+#include "Game/Effect/EffectLauncher.h"
+#include "Game/Math/MinMax.h"
+#include "Game/Weapon/WeaponGunBase.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerMotion.h"
+#include "Game/Player/PlayerOption.h"
+#include "Game/Player/PlayerWeaponBase.h"
+#include "Game/System/SetClumpWorld.h"
+#include "Game/Math/ToRwMatrix.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Common/CharacterResourceManager.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/Motion/MotionBinding.h"
+#include "Game/System/MaterialParam.h"
+#include "Game/System/ClumpUtility.h"
+#include "Game/System/UpdateClumpUVAnim.h"
+#include "Game/System/LandManager.h"
+#include "Game/Gadget/ClumpAttribute.h"
+#include "Game/Math/Geometry.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include "layout_check.h"
@@ -37,7 +37,7 @@
  * convert its result. Revisit if the factory's original declaration is found. */
 boost::shared_ptr<Weapon::WeaponGunBase> CreateChaosSpear(const boost::weak_ptr<CharInfo> &owner);
 #else
-#include "Game/WeaponChaosSpear.h"
+#include "Game/Weapon/WeaponChaosSpear.h"
 #endif
 
 namespace Player {

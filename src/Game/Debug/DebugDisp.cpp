@@ -5,18 +5,18 @@
  * this order, for the zero templates of the one (USA (GUPE8P) 0x805058E0) and the axes of the other
  * (0x805058FC), which the original has in .rodata. Revisit when the headers from which the original
  * has them are found. */
-#include "Game/DebugDisp.h"
-#include "Game/DebugDispBase.h"
-#include "Game/DebugDispBox.h"
-#include "Game/DebugDispCapsule.h"
-#include "Game/DebugDispCylinder.h"
-#include "Game/DebugDispLine.h"
-#include "Game/DebugDispSphere.h"
-#include "Game/TOneFile.h"
-#include "Game/Render.h"
-#include "Game/TaskManager.h"
-#include "Game/ToRwV3d.h"
-#include "Game/FrameRotationAxes.h"
+#include "Game/Debug/DebugDisp.h"
+#include "Game/Debug/DebugDispBase.h"
+#include "Game/Debug/DebugDispBox.h"
+#include "Game/Debug/DebugDispCapsule.h"
+#include "Game/Debug/DebugDispCylinder.h"
+#include "Game/Debug/DebugDispLine.h"
+#include "Game/Debug/DebugDispSphere.h"
+#include "Game/System/TOneFile.h"
+#include "Game/System/Render.h"
+#include "Game/Common/TaskManager.h"
+#include "Game/Math/ToRwV3d.h"
+#include "Game/Math/FrameRotationAxes.h"
 #include <list>
 #include <rw/rpworld.h>
 

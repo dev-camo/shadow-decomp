@@ -13,13 +13,13 @@
 /* First: GC/2.7 emits the members of class templates that are not inline in the order in which the
  * templates are declared, and the original has those of <string> and <vector>, which this header
  * includes, before those of <list> and of the CSD library. */
-#include "Game/TPjsSceneTour.h"
+#include "Game/Event/TPjsSceneTour.h"
 
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
-#include "Game/TCsdSystem.h"
-#include "Game/TPjsCsd.h"
-#include "Game/AllocateMemory.h"
+#include "Game/System/TCsdSystem.h"
+#include "Game/System/TPjsCsd.h"
+#include "Game/System/AllocateMemory.h"
 #include <cstring>
 
 using Chao::CSD::CNode;

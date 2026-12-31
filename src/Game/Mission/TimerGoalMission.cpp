@@ -1,7 +1,7 @@
 /* Mission::TimerGoalMission (class name from RTTI, file name inferred): the mission that the goal
  * ring completes when it is reached in time. Definitions are in reverse address order (deferred
  * inlining emits last-defined first). */
-#include "Game/TimerGoalMission.h"
+#include "Game/Mission/TimerGoalMission.h"
 
 namespace Mission {
 

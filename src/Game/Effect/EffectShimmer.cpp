@@ -1,8 +1,8 @@
 /* EffectShimmer methods; original filename unknown. */
-#include "Game/EffectShimmer.h"
-#include "Game/EffectCommandExec.h"
-#include "Game/EffectFileData.h"
-#include "Game/EffectPool.h"
+#include "Game/Effect/EffectShimmer.h"
+#include "Game/Effect/EffectCommandExec.h"
+#include "Game/Effect/EffectFileData.h"
+#include "Game/Effect/EffectPool.h"
 
 namespace Effect {
 namespace System {

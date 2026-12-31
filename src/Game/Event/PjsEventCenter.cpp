@@ -1,17 +1,17 @@
 /* The centers of the event scenes' cuts: PjsEventCenter (USA (GUPE8P) 0x80328F30..0x80329524). File
  * name inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/PjsEventCenter.h"
+#include "Game/Event/PjsEventCenter.h"
 #include <cstring>
-#include "Game/DebugMissionClearCollision.h"
-#include "Game/FileName.h"
-#include "Game/TOneFile.h"
-#include "Game/AllocateMemory.h"
-#include "Game/GameState.h"
-#include "Game/StageActionManager.h"
-#include "Game/TGameDefaultParam.h"
-#include "Game/TPjsEventActionData.h"
-#include "Game/PjsEventScript.h"
+#include "Game/Gadget/Common/DebugMissionClearCollision.h"
+#include "Game/System/FileName.h"
+#include "Game/System/TOneFile.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Stage/Action/StageActionManager.h"
+#include "Game/Common/TGameDefaultParam.h"
+#include "Game/Event/TPjsEventActionData.h"
+#include "Game/Event/PjsEventScript.h"
 
 const char g_cenExtension[] = ".CEN";
 

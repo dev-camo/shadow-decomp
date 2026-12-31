@@ -1,7 +1,7 @@
 /* Player::Npc::BossSonic::Desire::BossSonicDesireBase (class name from RTTI). The file name is
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/BossSonicDesireBase.h"
+#include "Game/Player/BossSonic/BossSonicDesireBase.h"
 
 namespace Player {
 namespace Npc {

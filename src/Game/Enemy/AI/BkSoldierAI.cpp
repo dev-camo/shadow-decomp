@@ -1,14 +1,14 @@
 /* BkSoldierAI and its states (class names from RTTI); original filename unknown. Each state has one
  * instance, constructed on first use by its accessor Instance (name inferred). */
-#include "Game/BkSoldierAI.h"
-#include "Game/AngleConversion.h"
-#include "Game/BkSoldier.h"
-#include "Game/Enemy.h"
-#include "Game/EnemyDispFunc.h"
-#include "Game/EnemyParaFunc.h"
-#include "Game/EnemyStatFunc.h"
-#include "Game/GameState.h"
-#include "Game/Geometry.h"
+#include "Game/Enemy/AI/BkSoldierAI.h"
+#include "Game/Math/AngleConversion.h"
+#include "Game/Enemy/BkSoldier.h"
+#include "Game/Enemy/Enemy.h"
+#include "Game/Enemy/EnemyDispFunc.h"
+#include "Game/Enemy/EnemyParaFunc.h"
+#include "Game/Enemy/EnemyStatFunc.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Math/Geometry.h"
 #include "layout_check.h"
 #include <cmath>
 

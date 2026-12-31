@@ -1,16 +1,16 @@
 /* Player::Behavior::WallJump (class name from RTTI): the player jumps off a wall. File name
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/PlayerBehaviorWallJump.h"
-#include "Game/CollisionResult.h"
-#include "Game/Player.h"
-#include "Game/PlayerBehaviorWallHang.h"
-#include "Game/PlayerCalc.h"
-#include "Game/PlayerCharaColli.h"
-#include "Game/PlayerEffect.h"
-#include "Game/PlayerExecuter.h"
-#include "Game/PlayerMotion.h"
-#include "Game/SoundBase.h"
+#include "Game/Player/PlayerBehaviorWallJump.h"
+#include "Game/Collision/CollisionResult.h"
+#include "Game/Player/Player.h"
+#include "Game/Player/PlayerBehaviorWallHang.h"
+#include "Game/Player/PlayerCalc.h"
+#include "Game/Player/PlayerCharaColli.h"
+#include "Game/Player/PlayerEffect.h"
+#include "Game/Player/PlayerExecuter.h"
+#include "Game/Player/PlayerMotion.h"
+#include "Game/Player/SoundBase.h"
 #include "boost/bind.hpp"
 
 using Sonicteam::System::Geometry::Line;

@@ -1,11 +1,11 @@
 /* The stage's gravity direction: its table of directions, the state object that holds the current
  * index and the function that changes it (the original file name is unknown). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/StageGravity.h"
-#include "Game/CharInfo.h"
-#include "Game/NpcManage.h"
-#include "Game/PlayerCommand.h"
-#include "Game/PlayerManager.h"
+#include "Game/Stage/StageGravity.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Player/Npc/NpcManage.h"
+#include "Game/Player/PlayerCommand.h"
+#include "Game/Player/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"

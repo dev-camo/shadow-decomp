@@ -1,9 +1,9 @@
 /* The functions of HeroDarkGauges (file name from the class; StageStatus.h says why each part has a
  * file of its own). Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/HeroDarkGauges.h"
-#include "Game/GameState.h"
-#include "Game/MinMax.h"
+#include "Game/Stage/Status/HeroDarkGauges.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Math/MinMax.h"
 #include <cstring>
 
 void HeroDarkGauges::Reset(int max) {

@@ -1,16 +1,16 @@
 /* StageAction::FlashbackAction (file name inferred from the namespace/class name). Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/BulletManagerTask.h"
-#include "Game/StageAction.h"
-#include "Game/StageManager.h"
-#include "Game/TPauseManager.h"
-#include "Game/EventControl.h"
-#include "Game/GameState.h"
-#include "Game/StageSequenceManager.h"
-#include "Game/PlayerManager.h"
-#include "Game/StageActionManager.h"
-#include "Game/MessageManager.h"
-#include "Game/AudioManager.h"
+#include "Game/Weapon/Bullet/BulletManagerTask.h"
+#include "Game/Event/StageAction.h"
+#include "Game/Stage/StageManager.h"
+#include "Game/Common/TPauseManager.h"
+#include "Game/Event/EventControl.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Stage/StageSequenceManager.h"
+#include "Game/Player/PlayerManager.h"
+#include "Game/Stage/Action/StageActionManager.h"
+#include "Game/Common/MessageManager.h"
+#include "Game/Sound/AudioManager.h"
 
 namespace ScreenMode = SonicteamUSA::System::Camera::ScreenMode;
 

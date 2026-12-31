@@ -6,9 +6,9 @@
  * Definitions are in reverse address order because MWCC with -inline deferred emits functions
  * last-defined first. */
 
-#include "Game/RangeBase.h"
+#include "Game/Collision/RangeBase.h"
 
-#include "Game/CharaColliBase.h"
+#include "Game/Collision/CharaColliBase.h"
 #include "boost/shared_ptr.hpp"
 
 using Sonicteam::System::Geometry::Line;

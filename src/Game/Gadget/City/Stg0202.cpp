@@ -4,8 +4,8 @@
  * the tank's (from 0x625880), and the callbacks call BKTank.cpp's BKTank::ResumeController
  * and BKTank::DestroyController, which the compiler would expand within one file. Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/StageInfoTable.h"
-#include "Game/BKTank.h"
+#include "Game/Stage/StageInfoTable.h"
+#include "Game/Gadget/City/BKTank.h"
 
 bool OnHighwayStageInitialize() {
     BKTank::CreateController();

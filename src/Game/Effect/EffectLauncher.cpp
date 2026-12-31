@@ -2,9 +2,9 @@
  * Effect::PJS::Launcher). Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). All table accessors assume index is in [0, 3] without bounds
  * checking, matching the original 4-entry tables. */
-#include "Game/EffectLauncher.h"
-#include "Game/PJSLauncher.h"
-#include "Game/GameState.h"
+#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/PJSLauncher.h"
+#include "Game/GameState/GameState.h"
 
 /* Layout and member names inferred from s_launcherEntries and LoadEffectLauncher. */
 struct LauncherArchiveEntry {

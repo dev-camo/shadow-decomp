@@ -1,11 +1,11 @@
 /* EffectLocusRW3 methods; original filename unknown. */
 #include <cmath>
 
-#include "Game/EffectLocusRW3.h"
-#include "Game/EffectLocusExecUnit.h"
-#include "Game/EffectSystemRW3.h"
-#include "Game/EffectCommandExec.h"
-#include "Game/EffectFileData.h"
+#include "Game/Effect/EffectLocusRW3.h"
+#include "Game/Effect/EffectLocusExecUnit.h"
+#include "Game/Effect/EffectSystemRW3.h"
+#include "Game/Effect/EffectCommandExec.h"
+#include "Game/Effect/EffectFileData.h"
 #include <cstdint>
 
 namespace Effect {

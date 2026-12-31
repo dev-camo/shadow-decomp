@@ -2,8 +2,8 @@
  * The original file name is unknown. The North American Xbox release links the files of an event
  * scene's parts in alphabetical order, and there the function stands behind those of the players
  * (0x22D000) and the tag behind the players' data (0x51B0D0). */
-#include "Game/PjsEventUtility.h"
-#include "Game/AllocateMemory.h"
+#include "Game/Event/PjsEventUtility.h"
+#include "Game/System/AllocateMemory.h"
 #include <cstring>
 
 const char *g_eventCutTag = "_CT";

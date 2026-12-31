@@ -1,10 +1,10 @@
 /* MotionBinding (file name inferred from the class). Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
-#include "Game/MotionBinding.h"
+#include "Game/Motion/MotionBinding.h"
 
-#include "Game/MotionControl.h"
-#include "Game/MotionUtility.h"
-#include "Game/ToRwMatrix.h"
+#include "Game/Motion/MotionControl.h"
+#include "Game/Motion/MotionUtility.h"
+#include "Game/Math/ToRwMatrix.h"
 #include "rw/rphanim.h"
 #include "rw/rpskin.h"
 #include "rw/rwcore.h"

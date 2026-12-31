@@ -2,10 +2,10 @@
  * texture-animation assets and spawns TTextureChange tasks for clumps and worlds. The file is named
  * after its class. Definitions are in reverse address order because the compiler emits them in
  * reverse definition order. */
-#include "Game/TTextureChangeManager.h"
-#include "Game/TTextureChange.h"
-#include "Game/AllocateMemory.h"
-#include "Game/ByteOrder.h"
+#include "Game/System/TTextureChangeManager.h"
+#include "Game/System/TTextureChange.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/System/ByteOrder.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include <cstring>

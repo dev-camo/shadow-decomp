@@ -1,12 +1,12 @@
 /* Mission::MissionManagerTask and MissionManager. Definitions are ordered to match the original
  * translation unit (deferred inlining emits last-defined first). */
-#include "Game/MissionManagerTask.h"
-#include "Game/MinMax.h"
-#include "Game/GameState.h"
-#include "Game/MissionManager.h"
-#include "Game/StageActionManager.h"
-#include "Game/StageInfoTable.h"
-#include "Game/NpcManage.h"
+#include "Game/Mission/MissionManagerTask.h"
+#include "Game/Math/MinMax.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Mission/MissionManager.h"
+#include "Game/Stage/Action/StageActionManager.h"
+#include "Game/Stage/StageInfoTable.h"
+#include "Game/Player/Npc/NpcManage.h"
 #include <vector>
 
 namespace Mission {

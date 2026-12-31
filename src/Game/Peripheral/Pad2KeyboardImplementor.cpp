@@ -1,5 +1,5 @@
-#include "Game/PeripheralManagerImp.h"
-#include "Game/PadManager.h"
+#include "Game/Peripheral/PeripheralManagerImp.h"
+#include "Game/Peripheral/PadManager.h"
 
 #include <cstring>
 

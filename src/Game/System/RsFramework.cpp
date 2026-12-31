@@ -16,18 +16,18 @@
 #endif
 
 #ifdef VERSION_GUPP8P
-#include "Game/LanguageSettings.h"
+#include "Game/GameState/LanguageSettings.h"
 #endif
-#include "Game/RsFramework.h"
-#include "Game/Singleton.h"
-#include "Game/GamePeripheral.h"
+#include "Game/System/RsFramework.h"
+#include "Game/System/Singleton.h"
+#include "Game/Peripheral/GamePeripheral.h"
 #ifdef VERSION_GUPP8P
-#include "Game/PalSel.h"
+#include "Game/Advertise/PalSel.h"
 #else
-#include "Game/ProgressiveSel.h"
+#include "Game/Advertise/ProgressiveSel.h"
 #endif
-#include "Game/gcn.h"
-#include "Game/main.h"
+#include "Game/System/gcn.h"
+#include "Game/System/main.h"
 #include "rw/rtcharset.h"
 #include "rw/rtfsyst.h"
 #include "rw/rwcore.h"

@@ -2,21 +2,21 @@
  * start, pause, resume and draw a movie (USA (GUPE8P) 0x800361D8-0x80037358; Japan (GUPJ8P) and
  * PAL (GUPP8P) 0x800361D8-0x80037380, where the constructor and destructor also save and restore
  * the frame-wait flag). Definitions are in reverse address order (-inline deferred). */
-#include "Game/TMovieManager.h"
+#include "Game/System/TMovieManager.h"
 #include "CRI/crimwsfd.h"
 /* Matching workaround: nothing here uses these two headers; they are included for the three axes
  * and the zero templates that the original has at the start of this file's .rodata (USA (GUPE8P)
  * 0x804AB0F8 and 0x804AB11C). The header the original file got them from is not known. Revisit
  * when it is found. */
-#include "Game/FrameRotationAxes.h"
-#include "Game/ToRwV3d.h"
-#include "Game/AdvRealStaffRoll.h"
-#include "Game/Task.h"
-#include "Game/AllocateMemory.h"
-#include "Game/FileManager.h"
-#include "Game/GameState.h"
-#include "Game/CameraScreenManager.h"
-#include "Game/PalSel.h"
+#include "Game/Math/FrameRotationAxes.h"
+#include "Game/Math/ToRwV3d.h"
+#include "Game/Advertise/AdvRealStaffRoll.h"
+#include "Game/System/Task.h"
+#include "Game/System/AllocateMemory.h"
+#include "Game/System/FileManager.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Camera/CameraScreenManager.h"
+#include "Game/Advertise/PalSel.h"
 #include "rw/rwcore.h"
 #include <cstring>
 #include <dolphin/types.h>

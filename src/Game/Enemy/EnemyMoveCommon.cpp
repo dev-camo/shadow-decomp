@@ -1,12 +1,12 @@
 /* EnemyMoveCommon is the original RTTI name. The file and helper names are inferred. */
-#include "Game/EnemyMoveCommon.h"
-#include "Game/CollisionManager.h"
-#include "Game/Enemy.h"
-#include "Game/EnemyParaFunc.h"
-#include "Game/EnemyStatFunc.h"
-#include "Game/EnemyDispFunc.h"
-#include "Game/GameState.h"
-#include "Game/NearZero.h"
+#include "Game/Enemy/EnemyMoveCommon.h"
+#include "Game/Collision/CollisionManager.h"
+#include "Game/Enemy/Enemy.h"
+#include "Game/Enemy/EnemyParaFunc.h"
+#include "Game/Enemy/EnemyStatFunc.h"
+#include "Game/Enemy/EnemyDispFunc.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Math/NearZero.h"
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Collision::CollisionDetail;

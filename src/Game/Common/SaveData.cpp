@@ -1,6 +1,6 @@
 #include <cstring>
-#include "Game/GameState.h"
-#include "Game/SaveData.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Common/SaveData.h"
 
 /* The save data: the player's progress, results and options, with the tables of the routes through
  * the story and of the sound list (USA (GUPE8P) 0x801E4F70 to 0x801E5840). File name inferred from

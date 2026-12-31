@@ -1,15 +1,15 @@
 /* Player::Npc::BossSonic::SubControlJump (class name from RTTI): the task through which Boss
  * Sonic's controls make him jump and, with a target, home in on it. The file name is a
  * placeholder after the class. */
-#include "Game/BossSonic.h"
-#include "Game/BossSonicControlRestart.h"
-#include "Game/Npc.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerCommand.h"
-#include "Game/PlayerController.h"
-#include "Game/PlayerUtility.h"
-#include "Game/Task.h"
-#include "Game/Target.h"
+#include "Game/Player/BossSonic/BossSonic.h"
+#include "Game/Player/BossSonic/BossSonicControlRestart.h"
+#include "Game/Player/Npc/Npc.h"
+#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerCommand.h"
+#include "Game/Player/PlayerController.h"
+#include "Game/Player/PlayerUtility.h"
+#include "Game/System/Task.h"
+#include "Game/Common/Target.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 

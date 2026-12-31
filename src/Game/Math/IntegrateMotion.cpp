@@ -2,7 +2,7 @@
  * inferred. */
 #include <cmath>
 
-#include "Game/Geometry.h"
+#include "Game/Math/Geometry.h"
 
 /* Advances a position and a velocity by duration under a constant acceleration and a drag
  * coefficient. When drag is not positive (drag <= 0) the motion is the plain constant-acceleration

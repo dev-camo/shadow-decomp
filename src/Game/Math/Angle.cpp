@@ -1,7 +1,7 @@
 /* The functions of Angle2 and Angle3, one zero value of each and angles wrapped by whole turns
  * (file name inferred from the types). The startup routine constructs both zero values. */
-#include "Game/SharedConstants.h"
-#include "Game/Geometry.h"
+#include "Game/Math/SharedConstants.h"
+#include "Game/Math/Geometry.h"
 #include <cmath>
 
 Angle2 g_zeroRotation2;

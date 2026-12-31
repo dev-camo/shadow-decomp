@@ -1,7 +1,7 @@
 /* The vibration pattern table and its getter (USA (GUPE8P) 0x8034DAF0-0x8034DB60). File named
  * after Vibration::Params. Its static initializer follows the getter, so the table and getter are
  * a translation unit of their own, before the request code. */
-#include "Game/Vibration.h"
+#include "Game/Peripheral/Vibration.h"
 
 namespace Vibration {
 

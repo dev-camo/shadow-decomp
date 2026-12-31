@@ -4,17 +4,17 @@
  * deleter members for Boss::Diablon::Diablon and CharCommandUnit that it uses. Method names marked
  * "(name inferred)" are not original. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
-#include "Game/CharCommand.h"
-#include "Game/CharCommandUnit.h"
-#include "Game/CharInfo.h"
-#include "Game/Diablon.h"
-#include "Game/DiablonController.h"
-#include "Game/DiablonEffect.h"
-#include "Game/DiablonExecuter.h"
-#include "Game/MinMax.h"
-#include "Game/Task.h"
-#include "Game/Geometry.h"
-#include "Game/TaskManager.h"
+#include "Game/Common/CharCommand.h"
+#include "Game/Common/CharCommandUnit.h"
+#include "Game/Common/CharInfo.h"
+#include "Game/Boss/Diablon/Diablon.h"
+#include "Game/Boss/Diablon/DiablonController.h"
+#include "Game/Boss/Diablon/DiablonEffect.h"
+#include "Game/Boss/Diablon/DiablonExecuter.h"
+#include "Game/Math/MinMax.h"
+#include "Game/System/Task.h"
+#include "Game/Math/Geometry.h"
+#include "Game/Common/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 

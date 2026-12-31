@@ -3,10 +3,10 @@
  * 0x8002483C: from there on the code uses constants of its own (from 0x805F1948), five of which are
  * among this file's. The North American Xbox release has two copies of 0.0001f as well: this
  * file's functions use the one at 0x42B500, the next file's the one at 0x42B530. */
-#include "Game/RangeTriangle.h"
-#include "Game/CharaColliManager.h"
-#include "Game/CollisionManager.h"
-#include "Game/SphereTriangle.h"
+#include "Game/Collision/RangeTriangle.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Collision/CollisionManager.h"
+#include "Game/Collision/SphereTriangle.h"
 #include "rw/rwmath.h"
 #include <algorithm>
 #include <cmath>

@@ -1,11 +1,11 @@
 /* The tests of a resting sphere against a triangle and of a moving point against a segment
  * (behaviour from the bodies; the original file name is unknown). Addresses in comments are USA
  * (GUPE8P) ones. */
-#include "Game/RangeCapsule.h"
-#include "Game/RangeTriangle.h"
-#include "Game/CharaColliManager.h"
-#include "Game/CollisionManager.h"
-#include "Game/SphereTriangle.h"
+#include "Game/Collision/RangeCapsule.h"
+#include "Game/Collision/RangeTriangle.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Collision/CollisionManager.h"
+#include "Game/Collision/SphereTriangle.h"
 #include "rw/rwmath.h"
 #include <algorithm>
 #include <cmath>

@@ -1,13 +1,13 @@
 /* The Boss::Diablon::Parts::Shoulder part (behaviour in the class comment). File name inferred
  * from the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-#include "Game/DiablonPartsShoulder.h"
-#include "Game/BossEffectId.h"
-#include "Game/BossFile.h"
-#include "Game/BossMotionId.h"
-#include "Game/DiablonEffect.h"
-#include "Game/AudioManager.h"
-#include "Game/SoundId.h"
+#include "Game/Boss/Diablon/DiablonPartsShoulder.h"
+#include "Game/Boss/BossEffectId.h"
+#include "Game/Boss/BossFile.h"
+#include "Game/Boss/BossMotionId.h"
+#include "Game/Boss/Diablon/DiablonEffect.h"
+#include "Game/Sound/AudioManager.h"
+#include "Game/Sound/SoundId.h"
 
 namespace Boss {
 namespace Diablon {

@@ -5,7 +5,7 @@
  * gcaxSndFindFreeVoice, gcaxSndFreeVoice, gcaxSndGetPitch and gcaxSndGetBendRatio have no copy in
  * retail. They are functions of their own in the RC1 prototype (disc ID GUPP8P), at 0x8043A790,
  * 0x8043A714, 0x8043A4F0 and 0x8043A11C; their names are inferred. */
-#include "Game/gcaxSnd.h"
+#include "Game/Sound/gcaxSnd.h"
 #include <dolphin/mix.h>
 #include <math.h>
 #include <string.h>

@@ -1,10 +1,10 @@
 /* Moves a sphere along the land and the collision objects (behaviour inferred; the functions are
  * described in fn_8026EE9C.h). The original file name is unknown. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
-#include "Game/fn_8026EE9C.h"
-#include "Game/CharaColliManager.h"
-#include "Game/CollisionManager.h"
-#include "Game/NearZero.h"
+#include "Game/Collision/fn_8026EE9C.h"
+#include "Game/Collision/CharaColliManager.h"
+#include "Game/Collision/CollisionManager.h"
+#include "Game/Math/NearZero.h"
 
 using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::Collision::CollisionDetail;

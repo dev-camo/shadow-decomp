@@ -1,8 +1,8 @@
 /* Player::Behavior::Hide (class name from RTTI): an NPC is hidden. File name inferred from the
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/PlayerBehaviorHide.h"
-#include "Game/Player.h"
+#include "Game/Player/Npc/PlayerBehaviorHide.h"
+#include "Game/Player/Player.h"
 
 namespace Player {
 namespace Behavior {

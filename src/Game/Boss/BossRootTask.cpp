@@ -1,14 +1,14 @@
 /* BossRootTask (class described in BossRootTask.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/BossRootTask.h"
-#include "Game/BossVarParam.h"
-#include "Game/DebugMissionClearCollision.h"
-#include "Game/Gadget.h"
-#include "Game/GameState.h"
-#include "Game/StageActionManager.h"
-#include "Game/ResourceManager.h"
-#include "Game/Geometry.h"
+#include "Game/Boss/BossRootTask.h"
+#include "Game/Boss/BossVarParam.h"
+#include "Game/Gadget/Common/DebugMissionClearCollision.h"
+#include "Game/Gadget/Gadget.h"
+#include "Game/GameState/GameState.h"
+#include "Game/Stage/Action/StageActionManager.h"
+#include "Game/Resource/ResourceManager.h"
+#include "Game/Math/Geometry.h"
 
 const char *BossRootTask::s_name = "BossRootTask";
 

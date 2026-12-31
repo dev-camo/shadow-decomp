@@ -5,9 +5,9 @@
  * begin with: LandManager (the name in the game's own string), main, this file, MatrixUtility, and
  * further on TMessageDisp, TOneFile, TPerfomance, Task and TTextureChange. So the name begins with
  * letters between "ma" and "me". */
-#include "Game/SharedConstants.h"
-#include "Game/SineCosine.h"
-#include "Game/Geometry.h"
+#include "Game/Math/SharedConstants.h"
+#include "Game/Math/SineCosine.h"
+#include "Game/Math/Geometry.h"
 #include <cmath>
 
 void GetRotZXY(Angle3 *angles, const Matrix34 *matrix) {

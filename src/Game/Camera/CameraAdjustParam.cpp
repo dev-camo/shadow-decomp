@@ -7,9 +7,9 @@
  * first). */
 #include <cstring>
 
-#include "Game/CameraAdjustParam.h"
-#include "Game/CameraModeParam.h"
-#include "Game/CameraView.h"
+#include "Game/Camera/CameraAdjustParam.h"
+#include "Game/Camera/CameraModeParam.h"
+#include "Game/Camera/CameraView.h"
 
 using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraView;

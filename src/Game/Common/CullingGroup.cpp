@@ -3,9 +3,9 @@
  * the class name string of DeltaMorphAnimManagerTask.cpp starts at that boundary instead of
  * right after the table, as the .rodata of a new file does; so the table and this function are a
  * file of their own. */
-#include "Game/CullingGroup.h"
-#include "Game/BitTable.h"
-#include "Game/CharaColliManager.h"
+#include "Game/Common/CullingGroup.h"
+#include "Game/System/BitTable.h"
+#include "Game/Collision/CharaColliManager.h"
 
 /* Which groups meet: row x has a 1 in column y when group x is tested against group y. The table is
  * symmetric but for one pair: GROUND_SEARCH is tested against 9, but not 9 against
