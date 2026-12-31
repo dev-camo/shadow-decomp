@@ -5,7 +5,7 @@
 #include "Game/Motion/Bone.h"
 #include "Game/Motion/MotionByteOrder.h"
 #include "Game/Motion/MotionMemory.h"
-#include "Game/System/StrIDTable.h"
+#include "Game/Motion/StrIDTable.h"
 
 /* The loaded packs form a list. */
 static BonePack *s_bonePacks;

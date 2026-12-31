@@ -8829,7 +8829,7 @@ Game/Motion/MotionLib.cpp:
 	extabindex  start:0x800081C8 end:0x800081E0
 	.text       start:0x80420C30 end:0x80420C74
 
-Game/System/StrIDTable.cpp:
+Game/Motion/StrIDTable.cpp:
 	extab       start:0x8000601C end:0x8000604C
 	extabindex  start:0x800081E0 end:0x80008228
 	.text       start:0x80420C74 end:0x804210E4

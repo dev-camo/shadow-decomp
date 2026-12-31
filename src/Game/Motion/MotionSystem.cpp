@@ -9,19 +9,19 @@
 #include "Game/Motion/MotionLib.h"
 
 /* The memory functions for the library (names inferred). */
-static void *AllocateEventMemory(unsigned long size) {
+static void *AllocateEventMemory(size_t size) {
     return AllocateMemory(size, HEAP_EVENT);
 }
 
-static void *AllocateClearedEventMemory(unsigned long count, unsigned long size) {
+static void *AllocateClearedEventMemory(size_t count, size_t size) {
     return AllocateClearedMemory(count, size, HEAP_EVENT);
 }
 
-static void *AllocateEtcMemory(unsigned long size) {
+static void *AllocateEtcMemory(size_t size) {
     return AllocateMemory(size, HEAP_ETC);
 }
 
-static void *AllocateClearedEtcMemory(unsigned long count, unsigned long size) {
+static void *AllocateClearedEtcMemory(size_t count, size_t size) {
     return AllocateClearedMemory(count, size, HEAP_ETC);
 }
 

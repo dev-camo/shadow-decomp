@@ -1,9 +1,9 @@
-#ifndef GAME_SYSTEM_STRIDTABLE_H
-#define GAME_SYSTEM_STRIDTABLE_H
+#ifndef GAME_MOTION_STRIDTABLE_H
+#define GAME_MOTION_STRIDTABLE_H
 
-/* A table of strings with an id for each (StrIDTable.cpp). The motion library has one for the names
- * of the bones of all models and one for the names of their nodes. An entry counts how often it was
- * added.
+/* A table of strings with an id for each (StrIDTable.cpp). The motion library, which this file is
+ * part of, has one for the names of the bones of all models and one for the names of their nodes.
+ * An entry counts how often it was added.
  *
  * All names here are inferred. The words "StrIDTable" and "pair" are the library's own: the North
  * American Xbox release also has tables of a fixed size, with the messages of the functions
