@@ -55,7 +55,7 @@ bool EnemyPath::GetPose(float distance, Vector3 *position, Angle3 *rotation) {
         }
         finished = PathManager::Instance()->AdvanceAlongPath(&m_path, distance, m_direction,
                                                              position, rotation, true);
-        if (rotation != 0) {
+        if (rotation) {
             Matrix34 matrix;
             matrix.SetIdentity();
             RotateMatrix(&matrix, rotation, ROTATE_ORDER_YXZ);

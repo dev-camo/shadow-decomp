@@ -20,7 +20,7 @@ int GetEventCutNumber(const char *fileName);
  * PjsEventPlayerList::GetCloneNumber and FindOrCreateEntry of both lists call it there and expand
  * it here. */
 inline char *CopyNameWithoutExtension(const char *name) {
-    if (name != NULL) {
+    if (name) {
         size_t length = strlen(name);
         char *copy = static_cast<char *>(AllocateMemory(length + 1, HEAP_ETC));
         strcpy(copy, name);

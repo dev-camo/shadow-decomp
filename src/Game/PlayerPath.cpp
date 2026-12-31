@@ -129,9 +129,9 @@ bool PathImpl::SearchChaosControlPath() {
         }
         SonicteamUSA::System::JointPathList *joints =
             m_path.CollectBranchJoints(s_jointSearchDistance, PATH_DIRECTION_BACKWARD, 0);
-        if (joints != 0) {
+        if (joints) {
             SonicteamUSA::System::JointPathData *chosen = SelectJointByMission(joints, true);
-            if (chosen != 0) {
+            if (chosen) {
                 chosen->AttachPath(&m_path, &m_direction);
             }
             delete joints;
@@ -193,13 +193,13 @@ bool PathImpl::Move(float distance) {
 
 void PathImpl::GetTransform(Vector3 *position, Vector3 *forward, Vector3 *up) {
     if (m_path.IsValid()) {
-        if (position != 0) {
+        if (position) {
             *position = m_position;
         }
-        if (up != 0) {
+        if (up) {
             *up = m_up;
         }
-        if (forward != 0) {
+        if (forward) {
             *forward = m_forward;
         }
     }
@@ -284,7 +284,7 @@ PathImpl::OnBranch(SonicteamUSA::System::BranchCallBackParam &param) {
     } else {
         chosen = SelectJointByInput(param.joints);
     }
-    if (chosen == 0 && param.joints->size() != 0) {
+    if (!chosen && param.joints->size() != 0) {
         chosen = &param.joints->front();
     }
     return chosen;

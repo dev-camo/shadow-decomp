@@ -21,7 +21,7 @@
 inline void SetClumpWorld(RpWorld *world, RpClump *clump) {
     RpWorld *current = RpClumpGetWorld(clump);
     if (current != world) {
-        if (current != 0) {
+        if (current) {
             RpWorldRemoveClump(current, clump);
         }
         RpWorldAddClump(world, clump);

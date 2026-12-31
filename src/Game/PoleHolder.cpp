@@ -157,8 +157,7 @@ void FallingStoneHard::UpdateAttachments() {
         m_target->SetPosition(m_charInfo->m_position);
     }
 
-    if (m_pole->m_holder->GetParams()->type == PoleHolderParams::TYPE_SLOPE &&
-        m_sound.m_owner != 0) {
+    if (m_pole->m_holder->GetParams()->type == PoleHolderParams::TYPE_SLOPE && m_sound.m_owner) {
         m_sound.SetPosition(&m_charInfo->m_position);
     }
 }
@@ -396,7 +395,7 @@ void StonePole::Update(float dt) {
                     if (m_holder->GetParams()->steps[i] == PoleHolderParams::STEP_SOFT) {
                         FallingStone *stone = FindStone(i);
 
-                        if (stone != 0) {
+                        if (stone) {
                             stone->Break();
                             QueueStoneRemoval(i);
                         }

@@ -55,14 +55,14 @@ BreakObj::BreakObj(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 }
 
 BreakObj::~BreakObj() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
 }
 
 void BreakObj::UpdateBody(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -84,7 +84,7 @@ void BreakObj::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model != 0) {
+    if (m_model) {
         if (m_kind != m_loadedKind) {
             if (!m_model->HasModel(m_kind)) {
                 return;
@@ -118,7 +118,7 @@ void BreakObj::ReadOwner(SetAdapter *owner) {
 }
 
 void BreakObj::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -157,10 +157,10 @@ void BreakObj::OnDamage(AttackCallbackParam &param) {
 }
 
 void BreakObj::StartBreakEffect() {
-    if (m_model != 0) {
+    if (m_model) {
         GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(m_kind + 1000);
 
-        if (partInfo != 0) {
+        if (partInfo) {
             EffectCrash3DRParams parameters(m_charInfo, 0);
 
             parameters.speed = 1.3f;

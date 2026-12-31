@@ -114,7 +114,7 @@ void SpaceGadget::ReadOwner(SetAdapter *owner) {
 void SpaceGadget::SetupModel() {
     m_model->CreateModel(m_params.model, 0);
     m_model->EnableCollisionSetting(m_params.model, m_charInfo);
-    if (m_model->GetPartInfo(m_params.model + 1000) != 0) {
+    if (m_model->GetPartInfo(m_params.model + 1000)) {
         boost::shared_ptr<CharaColliAttack> attack(m_model->CreateAttack(m_params.model).lock());
 
         if (attack) {

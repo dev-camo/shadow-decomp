@@ -51,7 +51,7 @@ TestNakazawa::TestNakazawa(Task *parent, SetAdapter *owner) : Task(parent) {
 }
 
 TestNakazawa::~TestNakazawa() {
-    if (m_charInfo != 0) {
+    if (m_charInfo) {
         delete m_charInfo;
         m_charInfo = 0;
     }
@@ -83,13 +83,13 @@ void TestNakazawa::Update(float dt) {
         Line probe(start, end);
         CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
             &probe, COLLISION_QUERY_LAND, CULLING_GROUP_ALL, 0, 0);
-        if (hits != 0) {
+        if (hits) {
             CollisionResultIterator iterator(hits->Begin());
 
             while (iterator != hits->End()) {
                 CollisionResult *result = *iterator;
 
-                if (result != 0) {
+                if (result) {
                     boost::shared_ptr<CharaColliBase> target = result->GetTarget().lock();
 
                     if (target) {

@@ -341,7 +341,7 @@ void folderStoryRoute::SetupMarkers() {
                                           ? StageInfoTable::Instance()->GetRecord(next)
                                           : 0;
 
-            if (target != 0 && (target->flags & StageInfo::FLAG_BOSS)) {
+            if (target && (target->flags & StageInfo::FLAG_BOSS)) {
                 next = target->missions[i].nextStage;
                 target = (next >= 0 && next < Stage::Count)
                              ? StageInfoTable::Instance()->GetRecord(next)
@@ -349,7 +349,7 @@ void folderStoryRoute::SetupMarkers() {
             }
 #endif
 
-            if (target != 0) {
+            if (target) {
                 char name[0x18];
 
                 sprintf(name, "%04d", static_cast<int>(target->stageNumber));

@@ -264,7 +264,7 @@ void Monster::ResetFromOwner(SetAdapter *owner) {
 }
 
 bool Monster::IsFinished() {
-    if (m_owner != 0) {
+    if (m_owner) {
         if (m_owner->MustFinish()) {
             Finish();
             return true;

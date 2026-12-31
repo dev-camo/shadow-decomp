@@ -87,14 +87,14 @@ ElecCube::ElecCube(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 }
 
 ElecCube::~ElecCube() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
 }
 
 void ElecCube::UpdateBody(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
     UpdateRotation(dt);
@@ -104,7 +104,7 @@ void ElecCube::UpdateBody(float dt) {
 void ElecCube::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
-    if (m_model != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
         ApplyScale();
         m_model->DrawDebug();
@@ -118,7 +118,7 @@ void ElecCube::CopyFromOwner(SetAdapter *owner) {
 }
 
 void ElecCube::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;

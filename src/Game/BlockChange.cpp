@@ -27,7 +27,7 @@ void BlockChange::Create(SetAdapter *owner) {
 
 BlockChange::BlockChange(Task *parent, SetAdapter *owner) : Task(parent) {
     m_name = s_name;
-    if (owner != 0) {
+    if (owner) {
         m_owner = owner;
         m_owner->AttachTask(this);
     }
@@ -40,7 +40,7 @@ BlockChange::~BlockChange() {
     if (m_colli) {
         CharaColliManagerSingleton::Instance()->Release(&m_colli);
     }
-    if (m_owner != 0) {
+    if (m_owner) {
         m_owner->DetachTask();
         m_owner = 0;
     }
@@ -62,13 +62,13 @@ void BlockChange::ProcessHits(float) {
                  * lock's own test. */
                 CharInfo *info = charInfo.get();
 
-                if (info != 0 && info->GetCategory() == CharInfo::CATEGORY_PLAYER) {
+                if (info && info->GetCategory() == CharInfo::CATEGORY_PLAYER) {
                     Player::Player *player = dynamic_cast<Player::Player *>(info);
 
-                    if (player != 0 && player->GetUserID() >= 0) {
+                    if (player && player->GetUserID() >= 0) {
                         TBlockManage *blockManager = TBlockManage::s_instances[player->GetUserID()];
 
-                        if (blockManager != 0) {
+                        if (blockManager) {
                             for (int i = 0; i < 4; i++) {
                                 if (m_params.blocks[i] >= 0) {
                                     if (m_params.onOff != 0) {
@@ -89,7 +89,7 @@ void BlockChange::ProcessHits(float) {
 }
 
 void BlockChange::Update(float dt) {
-    if (m_owner != 0) {
+    if (m_owner) {
         if (m_owner->IsEditing() && m_owner->IsChanged()) {
             /* The original reads the position twice: here and again in ReadOwner (0x800ED490,
              * 0x800ED4A0). */

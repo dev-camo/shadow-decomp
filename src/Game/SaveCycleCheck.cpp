@@ -69,7 +69,7 @@ void phaseImpl::PollConfirmMessage(SaveMessageId id, State state) {
 
 bool phaseImpl::Update() {
     TMemoryCardCtrl *card = static_cast<TMemoryCardCtrl *>(CardTaskOwner::Instance()->m_task);
-    if (card == 0) {
+    if (!card) {
         return false;
     }
 
@@ -84,7 +84,7 @@ bool phaseImpl::Update() {
             SetState(STATE_PROMPT_NO_CARD);
             break;
         }
-        if (m_cycle != 0) {
+        if (m_cycle) {
             delete m_cycle;
         }
         m_cycle = 0;
@@ -99,7 +99,7 @@ bool phaseImpl::Update() {
         break;
     case STATE_START_CHECK:
         SetState(STATE_WAIT_CHECK);
-        if (m_cycle != 0) {
+        if (m_cycle) {
             delete m_cycle;
         }
         m_cycle = new CycleController(MODE_CHECK_MODULE);
@@ -311,7 +311,7 @@ bool phaseImpl::Update() {
 
 void phaseImpl::ApplyLoadedOptions() {
     SaveData *saveData = SaveData::Instance();
-    if (saveData != 0) {
+    if (saveData) {
         const SYSTEM_DATA &options = saveData->m_current.system;
         g_gameState.clock.playFrameCount = options.playFrameCount;
         g_gameState.languageSettings.language = options.language;

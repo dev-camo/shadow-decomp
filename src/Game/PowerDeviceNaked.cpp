@@ -394,13 +394,13 @@ void PowerDeviceNaked::ApplyDamageLevel() {
     u32 level = GetDamageLevel(state->m_health);
     MaterialState *material = m_coreModel->GetMaterialState(0);
 
-    if (material != 0) {
+    if (material) {
         material->SetColor(s_part0Colors[level]);
     }
 
     material = m_coreModel->GetMaterialState(1);
 
-    if (material != 0) {
+    if (material) {
         material->SetColor(s_part1Colors[level]);
     }
 

@@ -14,7 +14,7 @@ EnemyAIState_SoldierCommonAI_WaitAction_Standing::EnemyAIState_SoldierCommonAI_W
 
 void EnemyAIState_SoldierCommonAI_WaitAction_Standing::SetOwner(EnemyBaseAI *ai) {
     SoldierCommonAI *owner = dynamic_cast<SoldierCommonAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -24,7 +24,7 @@ EnemyAIState_SoldierCommonAI_WaitAction_Moving::EnemyAIState_SoldierCommonAI_Wai
 
 void EnemyAIState_SoldierCommonAI_WaitAction_Moving::SetOwner(EnemyBaseAI *ai) {
     SoldierCommonAI *owner = dynamic_cast<SoldierCommonAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }

@@ -130,7 +130,7 @@ void BuildEntry(MotionPattern *entry, const Node *element, const Scene *scene,
 }
 
 static void BuildQuadEntry(MotionPattern *entry, const Node *element) {
-    if (entry->textures != NULL) {
+    if (entry->textures) {
         if (entry->ownsVertices) {
             Free(entry->vertices);
         } else {
@@ -170,15 +170,15 @@ static inline int IsShiftJisLeadByte(u8 c) {
 
 static void BuildTextEntry(MotionPattern *entry, const Node *element, const Scene *scene,
                            const FontCollection *fonts) {
-    if (fonts == NULL) {
+    if (!fonts) {
         return;
     }
-    if (fonts->fonts == NULL) {
+    if (!fonts->fonts) {
         return;
     }
-    if (entry->textures != NULL) {
+    if (entry->textures) {
         if (entry->ownsVertices) {
-            if (entry->vertices != NULL) {
+            if (entry->vertices) {
                 Free(entry->vertices);
                 entry->vertices = NULL;
             }
@@ -191,10 +191,10 @@ static void BuildTextEntry(MotionPattern *entry, const Node *element, const Scen
 
     const char *text = element->text;
     const char *fontName = element->fontName;
-    if (entry->text != NULL) {
+    if (entry->text) {
         text = entry->text;
     }
-    if (entry->fontName != NULL) {
+    if (entry->fontName) {
         fontName = entry->fontName;
     }
     int fontIndex = FindNameIndex(fonts->names, fonts->count, fontName);
@@ -248,7 +248,7 @@ static void BuildTextEntry(MotionPattern *entry, const Node *element, const Scen
         FontCharacter *found =
             static_cast<FontCharacter *>(bsearch(&key, font->characters, font->characterCount,
                                                  sizeof(FontCharacter), CompareCharacterCode));
-        int glyph = found != NULL ? found->glyph : -1;
+        int glyph = found ? found->glyph : -1;
 
         if (glyph < 0) {
             /* No glyph: an untextured quad of the default size. */
@@ -354,7 +354,7 @@ static void BuildEntries(MotionPaletteLayer *layer, int index, const LayerData *
     if (src->links[index].child >= 0) {
         BuildEntries(layer, src->links[index].child, src, entry, scene, fonts);
     }
-    if (parent != NULL && entry->matrix.sub0 != NULL) {
+    if (parent && entry->matrix.sub0) {
         AllocEntryMatrices(parent);
     }
     if (src->links[index].next >= 0) {
@@ -370,7 +370,7 @@ static inline MatrixValue *TakePoolMatrix() {
 }
 
 void AllocEntryMatrices(MotionPattern *entry) {
-    if (entry->matrix.sub1 == NULL || entry->matrix.sub0 == NULL) {
+    if (!entry->matrix.sub1 || !entry->matrix.sub0) {
         entry->matrix.sub0 = TakePoolMatrix();
         entry->matrix.sub1 = TakePoolMatrix();
     }
@@ -382,17 +382,17 @@ void ReleasePalette(MotionPalette *palette) {
             MotionPattern *entry = &palette->layers[i].entries[j];
             entry->matrix.sub1 = NULL;
             entry->matrix.sub0 = NULL;
-            if (entry->overrides != NULL) {
+            if (entry->overrides) {
                 Free(entry->overrides);
                 entry->overrides = NULL;
             }
-            if (entry->ownsVertices && entry->vertices != NULL) {
+            if (entry->ownsVertices && entry->vertices) {
                 Free(entry->vertices);
                 entry->vertices = NULL;
             }
         }
     }
-    if (palette->matrixPool != NULL) {
+    if (palette->matrixPool) {
         Free(palette->matrixPool);
         palette->matrixPool = NULL;
     }
@@ -401,11 +401,11 @@ void ReleasePalette(MotionPalette *palette) {
 void ReleaseEntry(MotionPattern *entry) {
     entry->matrix.sub1 = NULL;
     entry->matrix.sub0 = NULL;
-    if (entry->overrides != NULL) {
+    if (entry->overrides) {
         Free(entry->overrides);
         entry->overrides = NULL;
     }
-    if (entry->ownsVertices && entry->vertices != NULL) {
+    if (entry->ownsVertices && entry->vertices) {
         Free(entry->vertices);
         entry->vertices = NULL;
     }
@@ -415,7 +415,7 @@ void ReleaseEntry(MotionPattern *entry) {
  * and palette for an update. */
 void MarkEntryDirty(MotionPattern *entry) {
     entry->flags &= ~ENTRY_SUBTREE_SET;
-    if (entry->parent != NULL) {
+    if (entry->parent) {
         MarkEntryDirty(entry->parent);
     } else {
         MotionPaletteLayer *layer = entry->layer;
@@ -446,7 +446,7 @@ int CountPaletteMatrices(MotionPalette *palette, const Scene *scene) {
     int matrixCount = 0;
     for (int i = 0; i < palette->layerCount; i++) {
         for (int j = 0; j < palette->layers[i].entryCount; j++) {
-            if (palette->layers[i].entries[j].matrix.sub0 != NULL) {
+            if (palette->layers[i].entries[j].matrix.sub0) {
                 matrixCount += 2;
             }
         }
@@ -479,7 +479,7 @@ static void MarkMatrixUsers(MotionPaletteLayer *layer, int index, const LayerDat
     if (src->links[index].child >= 0) {
         MarkMatrixUsers(layer, src->links[index].child, src, entry);
     }
-    if (parent != NULL && entry->matrix.sub0 != NULL) {
+    if (parent && entry->matrix.sub0) {
         parent->matrix.sub0 = reinterpret_cast<MatrixValue *>(1);
     }
     if (src->links[index].next >= 0) {

@@ -93,7 +93,7 @@ DiablonSet::DiablonSet(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
 
 /* Releases the owner without clearing m_owner, so Gadget's destructor releases it again. */
 DiablonSet::~DiablonSet() {
-    if (m_owner != 0) {
+    if (m_owner) {
         m_owner->DetachTask();
     }
     FinishDiablon();
@@ -161,7 +161,7 @@ void DiablonSet::CreateDiablon() {
         diablon->SetName(g_diablonName);
         m_diablon = diablon;
 
-        if (m_owner != 0) {
+        if (m_owner) {
             Vector3 position;
             Angle3 rotation;
             m_owner->GetPosition(&position);
@@ -175,10 +175,10 @@ void DiablonSet::CreateDiablon() {
 void DiablonSet::FinishDiablon() {
     if (!m_diablon.expired()) {
         boost::shared_ptr<Boss::Diablon::Diablon> diablon = m_diablon.lock();
-        if (diablon->m_controller != 0) {
+        if (diablon->m_controller) {
             diablon->m_controller->Finish();
         }
-        if (diablon->m_executer != 0) {
+        if (diablon->m_executer) {
             diablon->m_executer->Finish();
         }
         m_diablon.reset();

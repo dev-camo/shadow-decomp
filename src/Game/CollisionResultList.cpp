@@ -29,13 +29,13 @@ void CollisionResultListPool::Free(CollisionResultList *block) {
 #pragma auto_inline reset
 
 CollisionResultIterator &CollisionResultIterator::operator++() {
-    m_node = m_node != 0 ? m_node->m_next : 0;
+    m_node = m_node ? m_node->m_next : 0;
     return *this;
 }
 
 CollisionResultIterator CollisionResultIterator::operator++(int) {
     CollisionResultIterator previous = *this;
-    m_node = m_node != 0 ? m_node->m_next : 0;
+    m_node = m_node ? m_node->m_next : 0;
     return previous;
 }
 
@@ -81,7 +81,7 @@ CollisionResultPool::CollisionResultPool(int count) {
 }
 
 CollisionResultPool::~CollisionResultPool() {
-    if (m_blocks != 0) {
+    if (m_blocks) {
         delete[] m_blocks;
         m_blocks = 0;
     }
@@ -126,11 +126,11 @@ CollisionResultList::CollisionResultList() {
 
 void CollisionResultList::operator delete(void *pointer) {
     CollisionResultList *block = static_cast<CollisionResultList *>(pointer);
-    if (block != 0) {
-        if (block->m_poolPrev != 0) {
+    if (block) {
+        if (block->m_poolPrev) {
             block->m_poolPrev->m_poolNext = block->m_poolNext;
         }
-        if (block->m_poolNext != 0) {
+        if (block->m_poolNext) {
             block->m_poolNext->m_poolPrev = block->m_poolPrev;
         }
         if (!block->m_poolHeap) {
@@ -202,7 +202,7 @@ void CollisionResultList::PushFront(CollisionResult *node) {
     //! @bug On a nonempty list this makes the old head's successor point back to the
     //! new head. Unlinking that successor can then skip the old head. The three calls
     //! in CollisionManager.cpp use fresh lists, but the call at 0x800C539C can reuse one.
-    if (m_first->m_next != 0) {
+    if (m_first->m_next) {
         m_first->m_next->m_prev = node;
     }
     m_first->m_prev = node;
@@ -213,7 +213,7 @@ void CollisionResultList::PushFront(CollisionResult *node) {
 void CollisionResultList::PushBack(CollisionResult *node) {
     node->m_prev = m_end->m_prev;
     node->m_next = m_end;
-    if (m_end->m_prev != 0) {
+    if (m_end->m_prev) {
         m_end->m_prev->m_next = node;
     }
     m_end->m_prev = node;
@@ -226,10 +226,10 @@ void CollisionResultList::PushBack(CollisionResult *node) {
 /* The end marker is a node too, so inserting before it appends to the list. */
 void CollisionResultList::Insert(const CollisionResultIterator &it, CollisionResult *node) {
     CollisionResult *at = it.m_node;
-    if (at != 0) {
+    if (at) {
         node->m_prev = at->m_prev;
         node->m_next = at;
-        if (at->m_prev != 0) {
+        if (at->m_prev) {
             at->m_prev->m_next = node;
         } else {
             m_first = node;
@@ -241,11 +241,11 @@ void CollisionResultList::Insert(const CollisionResultIterator &it, CollisionRes
 
 void CollisionResultList::Erase(const CollisionResultIterator &iterator) {
     CollisionResult *node = *iterator;
-    if (node != 0) {
-        if (node->m_prev == 0) {
+    if (node) {
+        if (!node->m_prev) {
             m_first = node->m_next;
         }
-        if (node->m_next == 0) {
+        if (!node->m_next) {
             m_end = node->m_prev;
         }
         delete node;
@@ -260,7 +260,7 @@ void CollisionResultList::Clear() {
         delete node;
         node = next;
     }
-    if (m_end != 0) {
+    if (m_end) {
         m_end->m_prev = 0;
     }
     m_first = m_end;
@@ -295,7 +295,7 @@ CollisionResultListPool::CollisionResultListPool(int count) {
 }
 
 CollisionResultListPool::~CollisionResultListPool() {
-    if (m_blocks != 0) {
+    if (m_blocks) {
         delete[] m_blocks;
         m_blocks = 0;
     }

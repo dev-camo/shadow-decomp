@@ -16,17 +16,17 @@ using SonicteamUSA::System::Range::RangeBase;
 CollisionResult::~CollisionResult() {
     /* Recheck ownership after deleting the range. An end marker owns neither object. */
     RangeBase *range = m_range;
-    if (!IsEndMarker() && m_targetPointer == 0 && range != 0 && range->m_type == RANGE_TRIANGLE) {
+    if (!IsEndMarker() && !m_targetPointer && range && range->m_type == RANGE_TRIANGLE) {
         delete range;
     }
-    if (!IsEndMarker() && m_detail != 0) {
+    if (!IsEndMarker() && m_detail) {
         delete m_detail;
     }
     m_target.reset();
 }
 
 u32 CollisionResult::GetRangeFlags() const {
-    if (m_range != 0) {
+    if (m_range) {
         return m_range->m_flags;
     }
     return 0;
@@ -34,11 +34,11 @@ u32 CollisionResult::GetRangeFlags() const {
 
 void *CollisionResult::operator new(size_t size) {
     CollisionResult *node = CollisionResultPoolSingleton::Instance()->Take();
-    if (node != 0) {
+    if (node) {
         node->m_flags = 0;
     } else {
         node = static_cast<CollisionResult *>(AllocateMemory(size, HEAP_ETC));
-        if (node != 0) {
+        if (node) {
             node->m_flags = FROM_HEAP;
         }
     }
@@ -50,11 +50,11 @@ void *CollisionResult::operator new(size_t size) {
 
 void CollisionResult::operator delete(void *pointer) {
     CollisionResult *node = static_cast<CollisionResult *>(pointer);
-    if (node != 0) {
-        if (node->m_prev != 0) {
+    if (node) {
+        if (node->m_prev) {
             node->m_prev->m_next = node->m_next;
         }
-        if (node->m_next != 0) {
+        if (node->m_next) {
             node->m_next->m_prev = node->m_prev;
         }
         if (!(node->m_flags & FROM_HEAP)) {

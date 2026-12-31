@@ -27,7 +27,7 @@ SonicteamUSA::System::PathGroup::PathGroup(boost::shared_ptr<PathData> path)
     hasBranch = false;
     path->group = this;
     paths.push_back(path);
-    if (path->pointList->name != 0) {
+    if (path->pointList->name) {
         strncpy(name, path->pointList->name, sizeof(name) - 1);
         name[sizeof(name) - 1] = 0;
     }
@@ -195,7 +195,7 @@ bool SonicteamUSA::System::PathGroup::FindNearestPoint(PathCtrl *path, const Vec
     if (limit == 0.0f) {
         limit = -1.0f;
     }
-    if (group != 0) {
+    if (group) {
         if (limit == -1.0f ||
             (group->boxLow.x - radius <= pos->x && group->boxLow.y - radius <= pos->y &&
              group->boxLow.z - radius <= pos->z && pos->x <= group->boxHigh.x + radius &&
@@ -300,7 +300,7 @@ bool SonicteamUSA::System::PathGroup::FindNearestPoint(PathCtrl *path, const Vec
             path->m_fraction = bestFraction;
             bool hasDirection =
                 dir->x != g_zeroVector.x || dir->y != g_zeroVector.y || dir->z != g_zeroVector.z;
-            if (hasDirection && outDir != 0) {
+            if (hasDirection && outDir) {
                 PathPoint *start = &best->pointList->points[bestSegment];
                 PathPoint *end = &best->pointList->points[bestSegment + 1];
                 Vector3 segment(end->position.x - start->position.x,

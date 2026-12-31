@@ -59,11 +59,11 @@ Walker::Walker(Kind::Id kind) : TVehicleBase(kind), m_cannon(0), m_model(0) {
 }
 
 inline void Walker::ReleaseModel() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
-    if (m_cannon != 0) {
+    if (m_cannon) {
         delete m_cannon;
         m_cannon = 0;
     }
@@ -71,19 +71,19 @@ inline void Walker::ReleaseModel() {
 
 Walker::~Walker() {
     ReleaseModel();
-    if (m_charaColli != 0) {
+    if (m_charaColli) {
         delete m_charaColli;
     }
 }
 
 void Walker::GetSeatTransform(Vector3 *position, Angle3 *rotation) {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 *frame = m_model->GetFrameMatrix(1);
 
-        if (position != 0) {
+        if (position) {
             *position = GetTranslation(frame);
         }
-        if (rotation != 0) {
+        if (rotation) {
             Vector3 up = frame->TransformDirection(Vector3(0.0f, 1.0f, 0.0f));
             Vector3 forward = frame->TransformDirection(Vector3(0.0f, 0.0f, 1.0f));
 
@@ -161,12 +161,12 @@ void Walker::OnCommand(CharCommand *command) {
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case ControlVehicleCommand::CONTROL_ATTACK_PRESSED:
-            if (m_cannon != 0) {
+            if (m_cannon) {
                 m_cannon->StartFire();
             }
             break;
         case ControlVehicleCommand::CONTROL_ATTACK_RELEASED:
-            if (m_cannon != 0) {
+            if (m_cannon) {
                 m_cannon->StopFire();
             }
             break;
@@ -191,20 +191,20 @@ void Walker::SetTransform(const Vector3 *position, const Angle3 *rotation) {
 void Walker::Update(float dt) {
     if (m_damageTimer > 0.0f) {
         m_model->StartBlink();
-        if (m_cannon != 0) {
+        if (m_cannon) {
             m_cannon->StartBlink();
         }
         m_damageTimer -= dt;
         if (m_damageTimer <= 0.0f) {
             m_damageTimer = 0.0f;
             m_model->StopBlink();
-            if (m_cannon != 0) {
+            if (m_cannon) {
                 m_cannon->StopBlink();
             }
         }
     }
 
-    if (m_charaColli != 0) {
+    if (m_charaColli) {
         m_charaColli->UpdateEffect(dt);
     }
 
@@ -274,7 +274,7 @@ void Walker::Update(float dt) {
 
     if (GetHealth() <= 0.0f) {
         AudioManager::Instance()->Play(SE_WV83_JVBROKEN, 0, 0);
-        if (m_vehicleEffect != 0) {
+        if (m_vehicleEffect) {
             /* m_vehicleEffect always holds the Vehicle::Effect task (see TVehicleBase). */
             static_cast<Effect *>(m_vehicleEffect)->PlayDestroyedEffect(m_model->GetFrameMatrix(0));
         }
@@ -310,7 +310,7 @@ void Walker::StartDriving(const boost::weak_ptr<CharInfo> &character) {
     }
 
     AudioManager::Instance()->Play(SE_WV74_JVENGINE, 0, 0);
-    if (m_cannon != 0) {
+    if (m_cannon) {
         m_cannon->StartAim();
     }
     CreateDrivenColli();
@@ -322,7 +322,7 @@ void Walker::StopDriving() {
     m_moveFlags.Reset(FLAG_HOVER);
     m_vehicleAttack.ClearDamageCallback();
     m_vehicleAttack.ReleaseCollision();
-    if (m_cannon != 0) {
+    if (m_cannon) {
         m_cannon->StopAim();
         m_cannon->StopFire();
     }
@@ -339,14 +339,14 @@ float Walker::GetDriverMotionFrame() {
 
 void Walker::StartBlink() {
     m_model->StartBlink();
-    if (m_cannon != 0) {
+    if (m_cannon) {
         m_cannon->StartBlink();
     }
 }
 
 void Walker::StopBlink() {
     m_model->StopBlink();
-    if (m_cannon != 0) {
+    if (m_cannon) {
         m_cannon->StopBlink();
     }
 }
@@ -357,21 +357,21 @@ bool Walker::IsBlinking() {
 
 void Walker::Hide() {
     m_model->Hide();
-    if (m_cannon != 0) {
+    if (m_cannon) {
         m_cannon->Hide();
     }
 }
 
 void Walker::Show() {
     m_model->Show();
-    if (m_cannon != 0) {
+    if (m_cannon) {
         m_cannon->Show();
     }
 }
 
 void Walker::SetMaterialParam(const MaterialParam *parameters) {
     m_model->SetMaterialParam(parameters);
-    if (m_cannon != 0) {
+    if (m_cannon) {
         m_cannon->SetMaterialParam(parameters);
     }
 }
@@ -423,7 +423,7 @@ void Walker::OnMoveWithSurface(CharaColliMoveArgs &args) {
     Vector3 position = m_previousPosition;
     CharaColliList ignored;
 
-    if (args.m_record != 0 && args.m_record->IsValid() && !args.m_record->m_colli.expired()) {
+    if (args.m_record && args.m_record->IsValid() && !args.m_record->m_colli.expired()) {
         ignored.push_back(args.m_record->m_colli.lock());
     }
     m_charaColli->Move(&position, &movement, false, &ignored);
@@ -675,7 +675,7 @@ void Walker::TurnTowardInput(float dt) {
 }
 
 void Walker::CreateModel() {
-    if (m_model != 0) {
+    if (m_model) {
         ReleaseModel();
     }
 
@@ -684,7 +684,7 @@ void Walker::CreateModel() {
         Matrix34 *frame = m_model->GetFrameMatrix(3);
         m_cannon = new WalkerCannonModel(this, frame);
     }
-    if (m_vehicleEffect != 0) {
+    if (m_vehicleEffect) {
         static_cast<Effect *>(m_vehicleEffect)->SetMatrix(m_model->GetFrameMatrix(0));
     }
 }
@@ -700,7 +700,7 @@ void Walker::UpdateModel(float dt) {
 
     m_model->SetTransform(&position, &m_rotation);
     m_model->Update(dt);
-    if (m_cannon != 0) {
+    if (m_cannon) {
         m_cannon->Update(dt);
     }
 }

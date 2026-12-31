@@ -139,9 +139,9 @@ EffLocusMultiVtxImpl::EffLocusMultiVtxImpl(int capacity, int pointCount, const V
 EffLocusMultiVtxImpl::~EffLocusMultiVtxImpl() {}
 
 bool EffLocusMultiVtxImpl::Update() {
-    if (m_points != 0) {
+    if (m_points) {
         int pointCount = m_samples.GetPointCount();
-        if (m_matrix != 0) {
+        if (m_matrix) {
             for (int i = 0; i < pointCount; i++) {
                 m_transformed[i] = m_matrix->TransformPoint(m_points[i]);
             }
@@ -214,7 +214,7 @@ void EffLocusMultiVtxImpl::Draw() {
             }
             if (point > 0) {
                 if (RwIm3DTransform(vertices, count * 2, NULL,
-                                    rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA) != NULL) {
+                                    rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA)) {
                     RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
                 }
             }

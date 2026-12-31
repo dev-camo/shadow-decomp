@@ -138,7 +138,7 @@ void RingShot::Initialize() {
 void UnkDeadStripped_8006480C(Sonicteam::Gindows::Utility::VariableEditor::VariableGroup *weapons) {
     using namespace Sonicteam::Gindows::Utility::VariableEditor;
     VariableGroup *group = new VariableGroup(RingShot::s_name);
-    if (group != 0) {
+    if (group) {
         weapons->Add(group);
         group->Add(new VariableBasic<float>("ShootReaction", &g_ringShotDescription.shootReaction,
                                             0.0f, 1.0f, 0.0625f));

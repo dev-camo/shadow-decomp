@@ -594,7 +594,7 @@ TObjBGM::TObjBGM(Task *parent, s8 index, void *work) : Task(parent) {
     m_adxt = ADXT_Create(2, m_work, BGM_WORK_SIZE);
     /* On failure the task only finishes, which CreateTask finds out with IsAlive: m_index and the
      * state that ResetParameter sets stay unset. */
-    if (m_adxt == 0) {
+    if (!m_adxt) {
         Finish();
         return;
     }
@@ -926,7 +926,7 @@ TObjSERIF::TObjSERIF(Task *parent, s8 index, void *work, void *arg4) : Task(pare
     m_adxt = ADXT_Create(1, m_work, SERIF_WORK_SIZE);
     /* On failure the task only finishes, which CreateTask finds out with IsAlive: m_index and the
      * state that ResetParameter sets stay unset. */
-    if (m_adxt == 0) {
+    if (!m_adxt) {
         Finish();
         return;
     }

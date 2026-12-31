@@ -119,7 +119,7 @@ Torch::Torch(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, floa
 }
 
 Torch::~Torch() {
-    if (m_trail != 0) {
+    if (m_trail) {
         m_trail->DetachPoints();
         m_trail = 0;
     }
@@ -140,10 +140,10 @@ void Torch::Update(float dt) {
 }
 
 void Torch::Show() {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Show();
     }
-    if (m_trail != 0) {
+    if (m_trail) {
         m_trail->Show();
     }
     if (!m_flame.expired()) {
@@ -153,10 +153,10 @@ void Torch::Show() {
 }
 
 void Torch::Hide() {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Hide();
     }
-    if (m_trail != 0) {
+    if (m_trail) {
         m_trail->Hide();
     }
     if (!m_flame.expired()) {
@@ -166,7 +166,7 @@ void Torch::Hide() {
 }
 
 void Torch::StartAttack() {
-    if (m_trail == 0 && !m_hidden) {
+    if (!m_trail && !m_hidden) {
         ColorARGB color(0x80, 0x20, 0x0);
         m_trail = new Test::EffLocusMultiVtx(10, 2, m_points, 0, color);
         UpdateLine();
@@ -175,7 +175,7 @@ void Torch::StartAttack() {
 }
 
 void Torch::EndAttack() {
-    if (m_trail != 0) {
+    if (m_trail) {
         m_trail->DetachPoints();
         m_trail = 0;
     }
@@ -191,7 +191,7 @@ void Torch::UpdateLine() {
 
     SetLine(start, end);
 
-    if (m_trail != 0) {
+    if (m_trail) {
         if (!m_trail->IsAlive()) {
             m_trail = 0;
         } else {
@@ -316,7 +316,7 @@ void TorchItem::Update(float dt) {
 
 /* Moves the flame to model frame 2 (when the model exists). */
 void TorchItem::UpdateEffect() {
-    if (m_model != 0) {
+    if (m_model) {
         m_flamePosition = GetTranslation(m_model->GetFrameMatrix(2));
     }
     if (!m_flame.expired()) {

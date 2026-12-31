@@ -121,7 +121,7 @@ struct OptionValues {
      * result: the getter is the object expression of an inline call. Revisit when a release with a
      * copy turns up. */
     void FreeSoundChoices() {
-        if (s_rows[kRowSound].choices != NULL) {
+        if (s_rows[kRowSound].choices) {
             delete[] s_rows[kRowSound].choices;
             s_rows[kRowSound].choices = NULL;
         }
@@ -650,7 +650,7 @@ void Phase::phaseImpl::DrawChoices(RowId row, bool editing) {
 bool Phase::phaseImpl::LoadProject() {
     m_project =
         Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Load(s_projectName);
-    if (m_project != NULL) {
+    if (m_project) {
         RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
         m_tours.AddScenes(scenes, s_sceneNames, SCENE_COUNT);
         m_tours.SetVisible(s_sceneNames[SCENE_BACKGROUND], true);
@@ -734,7 +734,7 @@ void Phase::phaseImpl::ApplySettings() {
     }
 
     SaveData *save = SaveData::Instance();
-    if (save != NULL) {
+    if (save) {
         save->m_current.system.language = g_gameState.languageSettings.language;
         save->m_current.system.voiceLanguage = g_gameState.languageSettings.voiceLanguage;
         save->m_current.system.soundMode = g_gameState.soundMode.mode;

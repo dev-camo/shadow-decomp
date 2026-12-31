@@ -52,16 +52,16 @@ TGiHPGaugeBossImpl::TGiHPGaugeBossImpl() {
 }
 
 TGiHPGaugeBossImpl::~TGiHPGaugeBossImpl() {
-    if (m_project != 0) {
+    if (m_project) {
         delete m_project;
     }
 }
 
 void TGiHPGaugeBossImpl::Update(float) {
-    if (m_project != 0 && s_enabled) {
+    if (m_project && s_enabled) {
         RCPtr<CScene> scene = m_project->GetScene("Scene_0000");
 
-        if (scene != NULL) {
+        if (scene) {
             float frame = scene->GetMotionEnd() - 1.0f;
 
             frame *= 1.0f - s_value;

@@ -105,14 +105,14 @@ bool TPjsEventActionScene::StartLoadArchive() {
         SetMemoryAlignment(0x40);
         buffer = AllocateMemory(m_bufferSize, HEAP_ETC);
         ResetMemoryAlignment();
-        if (buffer == 0) {
+        if (!buffer) {
             m_allocationFailures++;
             if (m_allocationFailures < 30) {
                 printf("[%s]わお、マロックできない\n", m_archivePath);
                 return false;
             }
             buffer = AllocateMemory(m_bufferSize, HEAP_EVENT);
-            if (buffer == 0) {
+            if (!buffer) {
                 return false;
             }
             printf("[%s]でも、がんばった\n", m_archivePath);
@@ -127,14 +127,14 @@ bool TPjsEventActionScene::StartLoadArchive() {
 void TPjsEventActionScene::UnloadResources() {
     SetVisible(false);
     TextureChangeNode *node = m_textureChange;
-    if (node != 0) {
+    if (node) {
         TTextureChangeManagerSingleton::Instance()->ReleaseAdsFile(node);
         m_textureChange = 0;
     }
-    if (m_txd != 0) {
+    if (m_txd) {
         RasterCacheDestroyTexDictionary(m_txd);
     }
-    if (m_archive != 0) {
+    if (m_archive) {
         delete m_archive;
         m_archive = 0;
     }
@@ -173,7 +173,7 @@ void TPjsEventActionScene::OnTexturesLoaded(void *data, void *user) {
     TPjsEventActionScene *scene = static_cast<TPjsEventActionScene *>(user);
     scene->m_txd = dictionary;
     scene->m_loadState = LOAD_STATE_LOAD_TXD_FINISH;
-    if (dictionary != 0) {
+    if (dictionary) {
         TextureManagerSingleton::Instance()->ChangeTextureFilterMode(dictionary,
                                                                      rwFILTERLINEARMIPLINEAR);
     }
@@ -191,7 +191,7 @@ bool TPjsEventActionScene::LoadSceneEntries() {
     }
     int i;
     int entryCount = m_archive->GetHeader()->entryCount;
-    if (m_txd != 0) {
+    if (m_txd) {
         RwTexDictionarySetCurrent(m_txd);
     }
     for (i = TOneFile::FIRST_FILE; i < entryCount + TOneFile::FIRST_FILE; i++) {
@@ -300,7 +300,7 @@ void TPjsEventActionScene::UpdateLoad() {
             m_asobi.IsLoading()) {
             break;
         }
-        if (m_archive != 0) {
+        if (m_archive) {
             if (m_archive->m_loadCount != 0) {
                 break;
             }
@@ -320,7 +320,7 @@ void TPjsEventActionScene::UpdateLoad() {
 }
 
 bool TPjsEventActionScene::IsAsobiFile(const char *name) {
-    if (strstr(name, s_asobiTag) != 0) {
+    if (strstr(name, s_asobiTag)) {
         return true;
     }
     return false;
@@ -375,20 +375,20 @@ PjsEventScript *UnkDeadStripped_80170D8C() {
 
 void TPjsEventActionScene::SpawnFrameEffect(int frameId, bool start, u32 effectId) {
     for (u32 i = 0; i < PjsEventPlayerList::ENTRY_MAX; i++) {
-        if (m_player.m_entries[i].actor != 0) {
+        if (m_player.m_entries[i].actor) {
             TPjsEventActionModelMotion::FrameRef found =
                 m_player.m_entries[i].actor->FindFrame(frameId);
-            if (found.frame != 0 && start) {
+            if (found.frame && start) {
                 Matrix34 matrix(ToMatrix34(&found.frame->modelling));
                 LaunchEffectAtMatrix(EFFECT_LAUNCHER_COMMON, &matrix, effectId, 0);
             }
         }
     }
     for (u32 i = 0; i < PjsEventObjectList::ENTRY_MAX; i++) {
-        if (m_object.m_entries[i].actor != 0) {
+        if (m_object.m_entries[i].actor) {
             TPjsEventActionModelMotion::FrameRef found =
                 m_object.m_entries[i].actor->FindFrame(frameId);
-            if (found.frame != 0 && start) {
+            if (found.frame && start) {
                 Matrix34 matrix(ToMatrix34(&found.frame->modelling));
                 LaunchEffectAtMatrix(EFFECT_LAUNCHER_COMMON, &matrix, effectId, 0);
             }

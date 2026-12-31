@@ -62,7 +62,7 @@ void TStageInitalizeTask::Update(float dt) {
         TBGReadManager::SetPaused(false);
     }
     if (!m_blocksRequested && (m_pendingSteps & (STEP_SPAWN_PLAYERS | STEP_KEEP_PLAYERS)) != 0) {
-        if (TBlockManage::s_instances[0] != 0) {
+        if (TBlockManage::s_instances[0]) {
             m_startPosition = StageStatus::Instance()->m_savePoints.GetCurrentPosition(0);
             TBlockManage::s_instances[0]->SetPosition(&m_startPosition);
             TBlockManage::s_instances[0]->ForceUpdate();
@@ -85,7 +85,7 @@ void TStageInitalizeTask::Update(float dt) {
         m_waitFrames++;
         if (m_waitFrames >= 3) {
             StageManager *stageManager = GetStageManager();
-            if (stageManager != 0) {
+            if (stageManager) {
                 stageManager->m_isInitialized = true;
                 NowLoading::Hide();
                 PlayerManager::Instance()->HidePlayers();
@@ -108,7 +108,7 @@ bool TStageInitalizeTask::SetupPlayers(bool spawnPlayers) {
 #else
     TBlockManage *blockManager = TBlockManage::s_instances[0];
 #endif
-    if (blockManager != 0 && blockManager->m_loaded != 0 &&
+    if (blockManager && blockManager->m_loaded != 0 &&
         (blockManager->m_loading | (blockManager->m_waitFrames != 0)) == 0) {
         if (spawnPlayers == true) {
             const StageInfo *record =
@@ -130,7 +130,7 @@ bool TStageInitalizeTask::SetupPlayers(bool spawnPlayers) {
             PlacePlayers(spawnPlayers);
         }
         const StageInfo *current = StageInfoTable::Instance()->FindRecord(-1);
-        if (current != 0 && (current->flags & StageInfo::FLAG_LAST_BOSS) != 0) {
+        if (current && (current->flags & StageInfo::FLAG_LAST_BOSS) != 0) {
             ChangePlayerToSuper(g_player1Id);
         }
         TBlockManage::s_instances[0]->SetPosition(0);

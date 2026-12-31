@@ -62,7 +62,7 @@ static MotionPackEntry *FindEntry(unsigned short id) {
         return 0;
     }
     pack = s_motionPacks;
-    while (pack != 0) {
+    while (pack) {
         index = pack->firstId;
         if (index <= id && index + pack->count > id) {
             index = id - index;
@@ -70,7 +70,7 @@ static MotionPackEntry *FindEntry(unsigned short id) {
                 MotionAramPack *aramPack = reinterpret_cast<MotionAramPack *>(pack);
                 MotionCopy *copy;
 
-                for (copy = aramPack->copies; copy != 0; copy = copy->next) {
+                for (copy = aramPack->copies; copy; copy = copy->next) {
                     if (copy->id == id) {
                         return &copy->entry;
                     }
@@ -98,7 +98,7 @@ static int FixByteOrder(MotionData *data) {
             MotionSwapBytes16(&data->endFrame, &data->endFrame, 1);
 
             curve = &data->firstCurve;
-            while (curve != 0) {
+            while (curve) {
                 MotionSwapBytes32(&curve->size, &curve->size, 1);
                 MotionSwapBytes16(&curve->keyCount, &curve->keyCount, 1);
                 keyBytes = curve->size - sizeof(MotionCurve);
@@ -199,7 +199,7 @@ static MotionPack *MotionMovePackToAram(MotionPack *pack) {
 
         AlignTransferStart(start);
         for (index = 0, end = 0; index < pack->count; index++) {
-            if (pack->entries[index].name != 0) {
+            if (pack->entries[index].name) {
                 aramEntries[index].nameSize = std::strlen(pack->entries[index].name) + 1;
                 aramEntries[index].nameAddress = pack->entries[index].name - start;
                 if (end < reinterpret_cast<std::uintptr_t>(pack->entries[index].name) +
@@ -208,7 +208,7 @@ static MotionPack *MotionMovePackToAram(MotionPack *pack) {
                           aramEntries[index].nameSize;
                 }
             }
-            if (pack->entries[index].data != 0) {
+            if (pack->entries[index].data) {
                 aramEntries[index].dataSize = pack->entries[index].data->size;
                 aramEntries[index].dataAddress =
                     reinterpret_cast<char *>(pack->entries[index].data) - start;
@@ -218,7 +218,7 @@ static MotionPack *MotionMovePackToAram(MotionPack *pack) {
                           aramEntries[index].dataSize;
                 }
             }
-            if (pack->entries[index].events != 0) {
+            if (pack->entries[index].events) {
                 MotionEventRecord *event = pack->entries[index].events;
 
                 aramEntries[index].eventsSize = EVENT_SIZE;
@@ -261,7 +261,7 @@ static MotionPack *MotionMovePackToAram(MotionPack *pack) {
         }
     }
 
-    for (other = s_motionPacks; other != 0; other = other->next) {
+    for (other = s_motionPacks; other; other = other->next) {
         if (other->next == pack) {
             other->next = &aramPack->header;
             break;
@@ -273,11 +273,11 @@ static MotionPack *MotionMovePackToAram(MotionPack *pack) {
 
     release = pack->release;
     if (pack->ownsHeader) {
-        if (release != 0) {
+        if (release) {
             release(pack->entries->data);
         }
         MotionFree(pack);
-    } else if (release != 0) {
+    } else if (release) {
         release(pack);
     }
     return &aramPack->header;
@@ -290,7 +290,7 @@ void MotionAcquireCopy(unsigned short id) {
     if (id == 0) {
         return;
     }
-    for (; pack != 0; pack = pack->next) {
+    for (; pack; pack = pack->next) {
         if (pack->firstId > id || id >= pack->firstId + pack->count) {
             continue;
         }
@@ -303,7 +303,7 @@ void MotionAcquireCopy(unsigned short id) {
         MotionCopy *previous = 0;
         const MotionAramEntry *entries = reinterpret_cast<const MotionAramEntry *>(aramPack + 1);
         MotionCopy *copy = aramPack->copies;
-        for (; copy != 0; copy = copy->next) {
+        for (; copy; copy = copy->next) {
             if (copy->id == id) {
                 copy->referenceCount++;
                 return;
@@ -366,7 +366,7 @@ void MotionAcquireCopy(unsigned short id) {
             copy->entry.events = reinterpret_cast<MotionEventRecord *>(part + eventsOffset);
         }
 
-        if (previous != 0) {
+        if (previous) {
             previous->next = copy;
         } else {
             aramPack->copies = copy;
@@ -381,7 +381,7 @@ void MotionReleaseCopy(unsigned short id) {
     if (id == 0) {
         return;
     }
-    for (; pack != 0; pack = pack->next) {
+    for (; pack; pack = pack->next) {
         if (pack->firstId <= id && id < pack->firstId + pack->count) {
             MotionCopy *copy;
             MotionCopy *previous;
@@ -391,10 +391,10 @@ void MotionReleaseCopy(unsigned short id) {
             }
             MotionAramPack *aramPack = reinterpret_cast<MotionAramPack *>(pack);
             previous = 0;
-            for (copy = aramPack->copies; copy != 0; copy = copy->next) {
+            for (copy = aramPack->copies; copy; copy = copy->next) {
                 if (copy->id == id) {
                     if (--copy->referenceCount == 0) {
-                        if (previous != 0) {
+                        if (previous) {
                             previous->next = copy->next;
                         } else {
                             aramPack->copies = copy->next;
@@ -420,9 +420,9 @@ static unsigned short MotionRegisterPack(MotionPack *pack) {
     unsigned short firstId;
     unsigned short end;
 
-    if (s_motionPacks != 0) {
+    if (s_motionPacks) {
         last = s_motionPacks;
-        while (last != 0) {
+        while (last) {
             if (last == pack) {
                 return 0;
             }
@@ -431,10 +431,10 @@ static unsigned short MotionRegisterPack(MotionPack *pack) {
     }
 
     if (pack->firstId != 0) {
-        if (s_motionPacks != 0) {
+        if (s_motionPacks) {
             other = s_motionPacks;
             last = other;
-            while (other != 0) {
+            while (other) {
                 last = other;
                 if (last->firstId > pack->firstId && last->firstId - pack->count < pack->firstId) {
                     return 0;
@@ -449,10 +449,10 @@ static unsigned short MotionRegisterPack(MotionPack *pack) {
             s_motionPacks = pack;
         }
     } else {
-        if (s_motionPacks != 0) {
+        if (s_motionPacks) {
             for (index = 1, end = 0;; index++) {
                 last = s_motionPacks;
-                while (last != 0) {
+                while (last) {
                     firstId = last->firstId;
                     if (firstId <= index && firstId + last->count > index) {
                         end = firstId + last->count - 1;
@@ -470,7 +470,7 @@ static unsigned short MotionRegisterPack(MotionPack *pack) {
                 }
             }
             last = s_motionPacks;
-            while (last->next != 0) {
+            while (last->next) {
                 last = last->next;
             }
             last->next = pack;
@@ -534,7 +534,7 @@ static void MotionRelocatePack(MotionPack *pack) {
             reinterpret_cast<std::uintptr_t>(pack->entries[index].data) +
             reinterpret_cast<std::uintptr_t>(pack));
         FixByteOrder(pack->entries[index].data);
-        if (pack->entries[index].events != 0) {
+        if (pack->entries[index].events) {
             pack->entries[index].events = reinterpret_cast<MotionEventRecord *>(
                 reinterpret_cast<std::uintptr_t>(pack->entries[index].events) +
                 reinterpret_cast<std::uintptr_t>(pack));
@@ -555,7 +555,7 @@ unsigned short MotionLoadData(void *data, const char *path, void (*release)(void
     unsigned short id;
 
     if (!MotionValidateData(static_cast<MotionData *>(data))) {
-        if (release != 0) {
+        if (release) {
             release(data);
         }
         return 0;
@@ -563,13 +563,13 @@ unsigned short MotionLoadData(void *data, const char *path, void (*release)(void
 
     name = path;
     position = strstr(name, separator);
-    while (position != 0) {
+    while (position) {
         name = position + std::strlen(separator);
         position = strstr(name, separator);
     }
 
     position = strstr(name, ".");
-    if (position != 0) {
+    if (position) {
         size = position - name + 1;
     } else {
         size = std::strlen(name) + 1;
@@ -592,7 +592,7 @@ unsigned short MotionLoadData(void *data, const char *path, void (*release)(void
 
     id = MotionRegisterPack(pack);
     if (id == 0) {
-        if (release != 0) {
+        if (release) {
             release(data);
         }
         MotionFree(pack);
@@ -615,7 +615,7 @@ unsigned short MotionLoadPack(void *file, void (*release)(void *), int assignId)
     }
 
     id = MotionRegisterPack(pack);
-    if (id == 0 && release != 0) {
+    if (id == 0 && release) {
         release(file);
     }
     return id;
@@ -631,9 +631,9 @@ void MotionUnload(unsigned short id) {
     }
     pack = s_motionPacks;
     previous = 0;
-    while (pack != 0) {
+    while (pack) {
         if (pack->firstId == id) {
-            if (previous != 0) {
+            if (previous) {
                 previous->next = pack->next;
             } else {
                 s_motionPacks = pack->next;
@@ -645,7 +645,7 @@ void MotionUnload(unsigned short id) {
                 MotionCopy *copy = aramPack->copies;
 
                 MotionAramFree(aramPack->address);
-                while (copy != 0) {
+                while (copy) {
                     MotionCopy *next = copy->next;
 
                     MotionFree(copy);
@@ -670,11 +670,11 @@ void MotionUnload(unsigned short id) {
             }
 
             if (pack->ownsHeader) {
-                if (release != 0) {
+                if (release) {
                     release(pack->entries->data);
                 }
                 MotionFree(pack);
-            } else if (release != 0) {
+            } else if (release) {
                 release(pack);
             }
             return;
@@ -687,7 +687,7 @@ void MotionUnload(unsigned short id) {
 static MotionData *MotionGetData(unsigned short id) {
     MotionPackEntry *entry = FindEntry(id);
 
-    if (entry != 0) {
+    if (entry) {
         return entry->data;
     }
     return 0;
@@ -701,10 +701,10 @@ const char *MotionGetName(unsigned short id) {
 
     MotionAcquireCopy(id);
     entry = FindEntry(id);
-    if (entry != 0) {
+    if (entry) {
         name = entry->name;
     }
-    if (name != 0) {
+    if (name) {
         std::strcpy(nameBuffer, name);
         name = nameBuffer;
     }
@@ -722,7 +722,7 @@ unsigned short MotionFindIdByName(const char *name) {
         return 0;
     }
     pack = s_motionPacks;
-    while (pack != 0) {
+    while (pack) {
         for (index = 0; index < pack->count; index++) {
             if (pack->inAram) {
                 if (std::strcmp(name, MotionGetName(pack->firstId + index)) == 0) {
@@ -745,7 +745,7 @@ int MotionGetRange(MotionRange *range, unsigned short id) {
 
     MotionAcquireCopy(id);
     data = MotionGetData(id);
-    if (data != 0) {
+    if (data) {
         range->startFrame = range->currentFrame = data->startFrame;
         range->endFrame = data->endFrame;
         found = 1;
@@ -762,13 +762,13 @@ MotionCurve *MotionNextCurve(unsigned short id) {
 
     if (id != 0) {
         entry = FindEntry(id);
-        if (entry != 0) {
+        if (entry) {
             data = entry->data;
             curve = &data->firstCurve;
         } else {
             curve = 0;
         }
-    } else if (curve != 0) {
+    } else if (curve) {
         if (curve->hasNext) {
             curve = CURVE_BEHIND(curve, curve->size);
         } else {
@@ -784,7 +784,7 @@ unsigned int MotionGetBoneId(unsigned short id) {
 
     MotionAcquireCopy(id);
     data = MotionGetData(id);
-    if (data != 0) {
+    if (data) {
         boneId = data->boneId;
     }
     MotionReleaseCopy(id);
@@ -810,7 +810,7 @@ int MotionFindEvent(unsigned short motionId, unsigned short eventId, const Motio
         nextEvent = 0;
         MotionAcquireCopy(motionId);
         entry = FindEntry(motionId);
-        if (entry != 0) {
+        if (entry) {
             MotionGetRange(&motionRange, motionId);
             nextEvent = entry->events;
             MotionReleaseCopy(s_findEventMotionId);
@@ -840,7 +840,7 @@ int MotionFindEvent(unsigned short motionId, unsigned short eventId, const Motio
                     end = frames[1];
                 }
                 if (range->currentFrame >= start && range->currentFrame <= end) {
-                    if (event->size != WINDOW_EVENT_SIZE && data != 0) {
+                    if (event->size != WINDOW_EVENT_SIZE && data) {
                         std::memcpy(data, reinterpret_cast<char *>(nextEvent) + WINDOW_EVENT_SIZE,
                                     event->size - WINDOW_EVENT_SIZE);
                     }
@@ -906,7 +906,7 @@ int MotionFindEvent(unsigned short motionId, unsigned short eventId, const Motio
                     }
                 }
                 if (hit) {
-                    if (event->size != FRAME_EVENT_SIZE && data != 0) {
+                    if (event->size != FRAME_EVENT_SIZE && data) {
                         std::memcpy(data, reinterpret_cast<char *>(nextEvent) + FRAME_EVENT_SIZE,
                                     event->size - FRAME_EVENT_SIZE);
                     }
@@ -916,7 +916,7 @@ int MotionFindEvent(unsigned short motionId, unsigned short eventId, const Motio
                     break;
                 }
             } else {
-                if (event->size != EVENT_SIZE && data != 0) {
+                if (event->size != EVENT_SIZE && data) {
                     std::memcpy(data, reinterpret_cast<char *>(nextEvent) + EVENT_SIZE,
                                 event->size - EVENT_SIZE);
                 }
@@ -957,7 +957,7 @@ int MotionNextEvent(unsigned short motionId, unsigned short *eventId, const Moti
         nextEvent = 0;
         MotionAcquireCopy(motionId);
         entry = FindEntry(motionId);
-        if (entry != 0) {
+        if (entry) {
             MotionGetRange(&motionRange, motionId);
             nextEvent = entry->events;
             MotionReleaseCopy(s_nextEventMotionId);
@@ -1102,7 +1102,7 @@ int MotionFindEventFrames(unsigned short motionId, unsigned short eventId, Motio
         nextEvent = 0;
         MotionAcquireCopy(motionId);
         entry = FindEntry(motionId);
-        if (entry != 0) {
+        if (entry) {
             MotionGetRange(&motionRange, motionId);
             nextEvent = entry->events;
             MotionReleaseCopy(s_findEventFramesMotionId);
@@ -1174,7 +1174,7 @@ int MotionNextEventFrames(unsigned short motionId, unsigned short *eventId, Moti
         nextEvent = 0;
         MotionAcquireCopy(motionId);
         entry = FindEntry(motionId);
-        if (entry != 0) {
+        if (entry) {
             MotionGetRange(&motionRange, motionId);
             nextEvent = entry->events;
             MotionReleaseCopy(s_nextEventFramesMotionId);
@@ -1235,14 +1235,14 @@ int MotionNextEventFrames(unsigned short motionId, unsigned short *eventId, Moti
 void MotionReleaseAllCopies() {
     MotionPack *pack;
 
-    for (pack = s_motionPacks; pack != 0; pack = pack->next) {
+    for (pack = s_motionPacks; pack; pack = pack->next) {
         MotionCopy *copy;
 
         if (!pack->inAram) {
             continue;
         }
         MotionAramPack *aramPack = reinterpret_cast<MotionAramPack *>(pack);
-        for (copy = aramPack->copies; copy != 0;) {
+        for (copy = aramPack->copies; copy;) {
             MotionCopy *next = copy->next;
 
             MotionFree(copy);

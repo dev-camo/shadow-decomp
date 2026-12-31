@@ -38,7 +38,7 @@ class EnemyModelPart {
      * from the same null check and search in EnemyModel::Create and EnemyModel::FindFrame.
      * Both sites also match with a local frame pointer and the check written out. */
     RwFrame *FindFrame(int id) const {
-        return m_frame != 0 ? nRenderWare::SearchFrameFromFrameID(m_frame, id) : 0;
+        return m_frame ? nRenderWare::SearchFrameFromFrameID(m_frame, id) : 0;
     }
 
     MaterialParam *GetMaterialParam() {
@@ -47,35 +47,35 @@ class EnemyModelPart {
 
     /* Makes the part's frame a child of parent (either may be null). */
     void AttachTo(RwFrame *parent) {
-        if (parent != 0 && m_frame != 0) {
+        if (parent && m_frame) {
             RwFrameAddChildNoUpdate(parent, m_frame);
         }
     }
 
     /* Takes the part's frame from its parent, if it has one. */
     void Detach() {
-        if (m_frame != 0 && m_frame->object.parent != 0) {
+        if (m_frame && m_frame->object.parent) {
             RwFrameRemoveChild(m_frame);
         }
     }
 
     /* Set (Show) or clear (Hide) the render flag of the clump's atomics. */
     void Show() {
-        if (m_clump != 0) {
+        if (m_clump) {
             objRpClumpForAllAtomicsToRender(m_clump);
         }
     }
 
     void Hide() {
-        if (m_clump != 0) {
+        if (m_clump) {
             objRpClumpForAllAtomicsToHide(m_clump);
         }
     }
 
     /* Updates the frames, through m_motionBinding when it is set. */
     void UpdateFrames() {
-        if (m_frame != 0) {
-            if (m_motionBinding != 0) {
+        if (m_frame) {
+            if (m_motionBinding) {
                 m_motionBinding->Update();
             } else {
                 RwFrameUpdateObjects(m_frame);
@@ -85,8 +85,8 @@ class EnemyModelPart {
 
     /* Only MotionBinding uses the transform. */
     void UpdateFrames(const Matrix34 *transform) {
-        if (m_frame != 0) {
-            if (m_motionBinding != 0) {
+        if (m_frame) {
+            if (m_motionBinding) {
                 m_motionBinding->Update(transform);
             } else {
                 RwFrameUpdateObjects(m_frame);
@@ -97,7 +97,7 @@ class EnemyModelPart {
     /* BindMotion also checks the pointer before calling ReleaseMotion. The two checks
      * account for consecutive branches in USA at 0x801A3F40 and 0x801A3F44. */
     void ReleaseMotion() {
-        if (m_motionBinding != 0) {
+        if (m_motionBinding) {
             delete m_motionBinding;
             m_motionBinding = 0;
         }

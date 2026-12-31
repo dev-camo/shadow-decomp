@@ -27,7 +27,7 @@ void GadgetCharInfo::PrepareReceiveCommand() {
 }
 
 void GadgetCharInfo::GetMatrix(Matrix34 *matrix) const {
-    if (matrix != 0) {
+    if (matrix) {
         matrix->SetIdentity();
         matrix->Translate(m_position);
         switch (m_rotateOrder) {

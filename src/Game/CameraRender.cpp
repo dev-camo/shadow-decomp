@@ -41,13 +41,13 @@ void CameraRender::SetRenderState() {
 void CameraRender::Update(float dt) {
     RpWorld *world = CLIGHT::Instance()->m_world;
 
-    if (world != 0) {
+    if (world) {
         RpWorldAddCamera(world, CameraScreenManager::Instance()->m_camera);
     }
     RwCameraBeginUpdate(CameraScreenManager::Instance()->m_camera);
     SetRenderState();
 
-    if (world != 0) {
+    if (world) {
         world->flags |= rpWORLDNORMALS | rpWORLDLIGHT;
         CLIGHT::Instance()->ChangeWorld(world);
     }
@@ -66,7 +66,7 @@ void CameraRenderClose::Update(float dt) {
     RwCameraEndUpdate(CameraScreenManager::Instance()->m_camera);
 
     RpWorld *world = CLIGHT::Instance()->m_world;
-    if (world != 0) {
+    if (world) {
         RpWorldRemoveCamera(world, CameraScreenManager::Instance()->m_camera);
     }
 }
@@ -81,7 +81,7 @@ RenderStart::RenderStart(Task *parent) : Task(parent) {
  * the image and Z buffer of CameraScreenManager's camera to g_gameState.backgroundColor. */
 void RenderStart::Update(float dt) {
     OSYieldThread();
-    if (g_movieManager != 0) {
+    if (g_movieManager) {
         mwPlySwitchToIdle();
     }
     /* The clear reads the four bytes as an RwRGBA, although TFogSet stores blue first (see

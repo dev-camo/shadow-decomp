@@ -60,7 +60,7 @@ class GadgetParamCursor {
      * function does not. Revisit if a build with a call of it turns up. */
     void SetEditRange(float value, float min, float max) {
         const GadgetParamInfo &param = m_params[m_index];
-        if (param.numEdit == 0 || param.type != PARAM_SINGLE) {
+        if (!param.numEdit || param.type != PARAM_SINGLE) {
             return;
         }
         if (TNumEditFloat *edit = dynamic_cast<TNumEditFloat *>(param.numEdit)) {
@@ -69,7 +69,7 @@ class GadgetParamCursor {
     }
     void SetEditRange(int value, int min, int max) {
         const GadgetParamInfo &param = m_params[m_index];
-        if (param.numEdit == 0) {
+        if (!param.numEdit) {
             return;
         }
         switch (param.type) {

@@ -47,14 +47,14 @@ ElecBlock::ElecBlock(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 }
 
 ElecBlock::~ElecBlock() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
 }
 
 void ElecBlock::UpdateBody(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -105,7 +105,7 @@ void ElecBlock::ResetFromOwner(SetAdapter *owner) {
     m_height = m_params.initialY;
     UpdateModelMatrix();
 
-    if (m_model != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
 
         if (m_params.blockType != m_loadedBlockType) {
@@ -181,7 +181,7 @@ void ElecBlock::CopyFromOwner(SetAdapter *owner) {
 }
 
 void ElecBlock::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;

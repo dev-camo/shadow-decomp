@@ -44,7 +44,7 @@ static bool IsVehicleObstacle(const CollisionFilterRecord *record) {
     const VehicleFilterParam *param = reinterpret_cast<const VehicleFilterParam *>(record->context);
     u32 mask = param->mask;
 
-    if (record->target != 0) {
+    if (record->target) {
         if (record->target == param->ignored2.get()) {
             return false;
         }
@@ -99,7 +99,7 @@ static bool SweepSphere(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
     VehicleFilterParam filterParam;
 
     filterParam.mask = mask;
-    if (vehicle != 0) {
+    if (vehicle) {
         filterParam.ignored1 = vehicle->GetRideColli();
         filterParam.ignored2 = vehicle->GetHitColli();
     }
@@ -114,16 +114,16 @@ static bool SweepSphere(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
         hits = collisionManager->FindHitsAlongMotion(
             &sphere, &motion, COLLISION_QUERY_ALL, CULLING_GROUP_1, previousHits, IsVehicleObstacle,
             reinterpret_cast<std::intptr_t>(&filterParam), false);
-        if (previousHits != 0) {
+        if (previousHits) {
             delete previousHits;
             previousHits = 0;
         }
         sphere.center += motion;
-        if (hitOwner != 0) {
+        if (hitOwner) {
             hitOwner->reset();
         }
 
-        if (hits != 0) {
+        if (hits) {
             hit = true;
             Vector3 remaining = start - motion;
             Vector3 push(0.0f, 0.0f, 0.0f);
@@ -147,7 +147,7 @@ static bool SweepSphere(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
                     Vector3 across;
 
                     SplitVector(&along, &across, *movement, normal);
-                    if (vehicle != 0) {
+                    if (vehicle) {
                         Vehicle::CollisionEventArgs args;
                         args.result = node;
                         vehicle->OnCollision(args);
@@ -191,7 +191,7 @@ static bool SweepSphere(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
 
                     owner = info->GetOwner();
                 }
-                if (hitOwner != 0) {
+                if (hitOwner) {
                     *hitOwner = owner;
                 }
             }
@@ -213,10 +213,10 @@ static bool SweepSphere(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
         }
     } while (again && maxHits > 0);
 
-    if (hits != 0) {
+    if (hits) {
         delete hits;
     }
-    if (previousHits != 0) {
+    if (previousHits) {
         delete previousHits;
     }
     *position = sphere.center;
@@ -235,7 +235,7 @@ static float FindLineHit(Vehicle::TVehicleBase *vehicle, Vector3 *hitPoint, Vect
     VehicleFilterParam filterParam;
 
     filterParam.mask = mask;
-    if (vehicle != 0) {
+    if (vehicle) {
         filterParam.ignored1 = vehicle->GetRideColli();
         filterParam.ignored2 = vehicle->GetHitColli();
     }
@@ -243,17 +243,17 @@ static float FindLineHit(Vehicle::TVehicleBase *vehicle, Vector3 *hitPoint, Vect
     CollisionResultList *hits =
         collisionManager->FindHits(segment, COLLISION_QUERY_ALL, group, IsVehicleObstacle,
                                    reinterpret_cast<std::intptr_t>(&filterParam));
-    if (hits != 0) {
+    if (hits) {
         CollisionDetail *detail = hits->GetFirst()->GetDetail();
         float distance = detail->GetDistance();
 
         if (distance <= 0.0f) {
             distance = -1.0f;
         } else {
-            if (hitPoint != 0) {
+            if (hitPoint) {
                 *hitPoint = detail->GetPoint();
             }
-            if (hitNormal != 0) {
+            if (hitNormal) {
                 *hitNormal = detail->GetNormal();
             }
         }

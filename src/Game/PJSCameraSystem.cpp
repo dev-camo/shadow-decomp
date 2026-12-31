@@ -30,18 +30,18 @@ PJSCameraSystem::PJSCameraSystem() {
 }
 
 PJSCameraSystem::~PJSCameraSystem() {
-    if (m_preTask != 0) {
+    if (m_preTask) {
         m_preTask->Finish();
         m_preTask = 0;
     }
-    if (m_postTask != 0) {
+    if (m_postTask) {
         m_postTask->Finish();
         m_postTask = 0;
     }
 }
 
 void PJSCameraSystem::CreateTasks() {
-    if (m_createCount == 0 && m_preTask == 0 && m_postTask == 0) {
+    if (m_createCount == 0 && !m_preTask && !m_postTask) {
         m_preTask = new PJSCameraPreTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Camera));
         m_postTask = new PJSCameraPostTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Camera));
     }
@@ -56,7 +56,7 @@ PJSCameraPreTask::PJSCameraPreTask(Task *parent) : Task(parent) {
 PJSCameraPreTask::~PJSCameraPreTask() {
     PJSCameraSystem *system = PJSCameraSystem::Instance();
 
-    if (system->m_preTask != 0) {
+    if (system->m_preTask) {
         system->m_preTask = 0;
     }
 }
@@ -71,7 +71,7 @@ PJSCameraPostTask::PJSCameraPostTask(Task *parent) : Task(parent) {
 PJSCameraPostTask::~PJSCameraPostTask() {
     PJSCameraSystem *system = PJSCameraSystem::Instance();
 
-    if (system->m_postTask != 0) {
+    if (system->m_postTask) {
         system->m_postTask = 0;
     }
     system->m_createCount = 0;

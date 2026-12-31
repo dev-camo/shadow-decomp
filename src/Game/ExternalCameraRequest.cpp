@@ -19,10 +19,10 @@ ExternalCameraRequest::ExternalCameraRequest(boost::shared_ptr<CameraMode> mode,
                                              int returnFlags)
     : m_mode(mode), m_flags(flags), m_adjustId(adjustId), m_returnAdjustId(returnAdjustId),
       m_returnFlags(returnFlags) {
-    if (adjustParams != 0) {
+    if (adjustParams) {
         m_adjustParams = *adjustParams;
     }
-    if (returnAdjustParams != 0) {
+    if (returnAdjustParams) {
         m_returnAdjustParams = *returnAdjustParams;
     }
 }

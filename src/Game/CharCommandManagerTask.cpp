@@ -32,7 +32,7 @@ void CharCommandManager::Update(float) {
              it != m_queues[m_currentSet][priority].end();) {
             CharCommand *command = *it;
             ++it;
-            if (command != 0) {
+            if (command) {
                 if (!(command->m_flags & CharCommand::FLAG_THROUGH_HANDLE)) {
                     if (command->m_flags & CharCommand::FLAG_TO_UNIT) {
                         if (boost::shared_ptr<CharCommandUnit> unit = command->m_unit.lock()) {
@@ -42,7 +42,7 @@ void CharCommandManager::Update(float) {
                         /* Original behaviour: the loop has no effect in this build. */
                         for (SetAdapter *owner =
                                  SetManager::Instance()->GetAdapters(command->m_comId);
-                             owner != 0; owner = owner->m_next) {
+                             owner; owner = owner->m_next) {
                         }
                     }
                 }

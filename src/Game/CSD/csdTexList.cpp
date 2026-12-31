@@ -19,7 +19,7 @@ void InitTexLists() {
 }
 
 void TermTexLists() {
-    if (s_pTexLists != NULL) {
+    if (s_pTexLists) {
         delete s_pTexLists;
         s_pTexLists = NULL;
     }
@@ -50,10 +50,10 @@ int CTexList::LoadFile(const char *path) {
     char saved[256];
     GetDirectory(saved, sizeof(saved));
     const char *slash = strrchr(path, '/');
-    if (slash == NULL) {
+    if (!slash) {
         slash = strrchr(path, '\\');
     }
-    if (slash != NULL) {
+    if (slash) {
         char directory[256];
         int length = slash - path;
         strncpy(directory, path, length);
@@ -69,7 +69,7 @@ int CTexList::LoadFile(const char *path) {
 int CTexList::LoadInDirectory(const void *data, u32 size, const char *directory) {
     char saved[256];
     GetDirectory(saved, sizeof(saved));
-    if (directory != NULL) {
+    if (directory) {
         SetDirectory(directory);
     }
     int result = Load(data, size);

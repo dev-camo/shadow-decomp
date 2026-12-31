@@ -46,7 +46,7 @@ void PlayerInput::Update(float dt) {
     m_previousButtons = m_buttons;
     m_buttons = 0;
     PadEntry *entry = m_pad;
-    if (entry != 0) {
+    if (entry) {
         u32 flags = entry->state.held;
         const u32 *mask = m_buttonMasks;
         u32 bit = 1;

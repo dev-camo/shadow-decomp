@@ -13,7 +13,7 @@ const char *EggLastMechTask::s_name = "EggLastMech";
  * the boss, whose Init runs when the allocation succeeded. */
 EggLastMechTask::EggLastMechTask(Task *parent, SetAdapter *owner) : Task(parent), m_owner(0) {
     m_name = s_name;
-    if (owner != 0) {
+    if (owner) {
         m_owner = owner;
         m_owner->AttachTask(this);
         m_mech = EggLastMech::Create(this);
@@ -24,7 +24,7 @@ EggLastMechTask::EggLastMechTask(Task *parent, SetAdapter *owner) : Task(parent)
 }
 
 EggLastMechTask::~EggLastMechTask() {
-    if (m_owner != 0) {
+    if (m_owner) {
         m_owner->Deactivate();
         m_owner = 0;
     }
@@ -34,7 +34,7 @@ EggLastMechTask::~EggLastMechTask() {
  * the boss otherwise. Nothing happens without a boss. */
 void EggLastMechTask::Update(float dt) {
     if (m_mech) {
-        if (m_owner != 0 && m_owner->MustFinish()) {
+        if (m_owner && m_owner->MustFinish()) {
             Finish();
         } else {
             m_mech->Update(dt);

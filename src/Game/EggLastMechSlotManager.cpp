@@ -143,7 +143,7 @@ void SlotManager::Update() {
         m_state = STATE_SPIN;
         /* Falls through to STATE_SPIN in the same call (the original has no break here). */
     case STATE_SPIN:
-        if (m_spinSound.m_owner == 0) {
+        if (!m_spinSound.m_owner) {
             m_spinSound = m_mech->GetEffectController()->PlayLoopSound(SE_ZF049_SLOTROLL_LP);
         }
         if (m_spinningMask == 0) {

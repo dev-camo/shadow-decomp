@@ -150,11 +150,11 @@ void CameraScreenManager::Reset2D() {
 }
 
 void CameraScreenManager::CreateCamera() {
-    if (m_camera != NULL) {
+    if (m_camera) {
         return;
     }
     m_camera = RwCameraCreate();
-    if (m_camera == NULL) {
+    if (!m_camera) {
         return;
     }
 
@@ -166,7 +166,7 @@ void CameraScreenManager::CreateCamera() {
     m_camera->zBuffer = m_zBuffer;
 
     RwFrame *frame = RwCameraGetFrame(m_camera);
-    if (frame != NULL && m_camera->frameBuffer != NULL && m_camera->zBuffer != NULL) {
+    if (frame && m_camera->frameBuffer && m_camera->zBuffer) {
         RwV2d viewWindow;
         viewWindow.x = g_defaultViewWindow.x;
         viewWindow.y = g_defaultViewWindow.y;
@@ -180,23 +180,23 @@ void CameraScreenManager::CreateCamera() {
 }
 
 void CameraScreenManager::ReleaseCamera() {
-    if (m_camera != NULL) {
+    if (m_camera) {
         RwFrame *frame = RwCameraGetFrame(m_camera);
-        if (frame != NULL) {
+        if (frame) {
             _rwObjectHasFrameSetFrame(m_camera, NULL);
             RwFrameDestroy(frame);
         }
         m_camera->frameBuffer = NULL;
         m_camera->zBuffer = NULL;
-        if (m_displayFrameBuffer != NULL) {
+        if (m_displayFrameBuffer) {
             RwRasterDestroy(m_displayFrameBuffer);
             m_displayFrameBuffer = NULL;
         }
-        if (m_zBuffer != NULL) {
+        if (m_zBuffer) {
             RwRasterDestroy(m_zBuffer);
             m_zBuffer = NULL;
         }
-        if (m_frameBuffer != NULL) {
+        if (m_frameBuffer) {
             m_frameBuffer = m_parentFrameBuffer = NULL;
         }
         RwCameraDestroy(m_camera);

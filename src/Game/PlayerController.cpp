@@ -159,7 +159,7 @@ bool ControllerImpl::SearchPath() {
 bool ControllerImpl::HasShootingWeapon() {
     WeaponBase *weapon = m_player->m_weapon;
 
-    if (weapon != 0) {
+    if (weapon) {
         switch (weapon->GetType()) {
         case Weapon::Type::Gun:
         case Weapon::Type::Lockon:
@@ -302,7 +302,7 @@ void Controller::Update(float dt) {
 }
 
 void Controller::CancelActing() {
-    for (Task *task = m_child; task != 0; task = task->m_next) {
+    for (Task *task = m_child; task; task = task->m_next) {
         CancelAccelerateInput(task);
     }
 }

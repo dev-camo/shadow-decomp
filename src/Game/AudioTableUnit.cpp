@@ -76,13 +76,13 @@ bool AudioTableUnit::LoadTable(const char *path, Group index) {
     }
 
     AudioTableGroup *group = &m_groups[index];
-    if (group->m_data != 0) {
+    if (group->m_data) {
         ReleaseTable(index);
     }
 
     u32 size;
     void *data = FileManager::Instance()->Load(path, &size);
-    if (data == 0) {
+    if (!data) {
         return false;
     }
 
@@ -127,7 +127,7 @@ bool AudioTableUnit::ReleaseTable(Group index) {
     }
 
     AudioTableGroup *group = &m_groups[index];
-    if (group->m_data != 0) {
+    if (group->m_data) {
         delete group->m_relocatableFile;
         group->m_relocatableFile = 0;
         FreeMemory(group->m_data);
@@ -140,7 +140,7 @@ bool AudioTableUnit::ReleaseTable(Group index) {
 
 SE_TABLE *AudioTableUnit::GetDataFromID(u16 id) {
     AudioTableGroup *group = GetTblFromID(id);
-    if (group == 0) {
+    if (!group) {
         return 0;
     }
 
@@ -155,7 +155,7 @@ SE_TABLE *AudioTableUnit::GetDataFromID(u16 id) {
         }
     }
 
-    if (entry == 0) {
+    if (!entry) {
         return 0;
     }
     if (entry->number < 0) {

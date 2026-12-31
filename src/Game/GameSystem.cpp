@@ -363,7 +363,7 @@ void UpdateFrameTime() {
     now = RsMicroTimer();
     u64 elapsed = RoundUpToPeriod(now, period) - start;
 
-    if (g_movieManager != 0) {
+    if (g_movieManager) {
         mwPlySwitchToIdle();
     }
 

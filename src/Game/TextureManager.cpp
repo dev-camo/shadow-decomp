@@ -16,7 +16,7 @@ static RwTexture *CallbackChangeTextureFilterMode(RwTexture *texture, void *data
 
 RwTexDictionary *TextureManager::LoadTexDictionaryMemory(RwStream *stream) {
     RwTexDictionary *dictionary = NULL;
-    if (stream != NULL && RwStreamFindChunk(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
+    if (stream && RwStreamFindChunk(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
         dictionary = RwTexDictionaryStreamRead(stream);
         //! @bug A chunk whose read fails gives RasterCacheAddTexDictionary a null dictionary,
         //! which it passes to RwTexDictionaryForAllTextures without a check.
@@ -28,7 +28,7 @@ RwTexDictionary *TextureManager::LoadTexDictionaryMemory(RwStream *stream) {
 RwTexDictionary *TextureManager::LoadTexDictionaryFile(const char *name) {
     RwTexDictionary *dictionary = NULL;
     RwStream *stream = FileManager::Instance()->OpenStream(name);
-    if (stream != NULL) {
+    if (stream) {
         dictionary = LoadTexDictionaryMemory(stream);
         RwStreamClose(stream, NULL);
     }

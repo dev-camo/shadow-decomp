@@ -209,7 +209,7 @@ void SetEscapePlane::UpdateModelMatrix() {
     }
 
     for (int i = 0; i < 3; i++) {
-        if (m_frames[i] != 0) {
+        if (m_frames[i]) {
             RwMatrix *ltm = RwFrameGetLTM(m_frames[i]);
             m_targets[i]->SetPosition(Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z));
         }
@@ -262,7 +262,7 @@ void SetEscapePlane::OnDamage(AttackCallbackParam &param) {
         m_health -= param.m_damage;
         m_hitTimer = 0.5f;
 
-        if (param.m_defenderRange != 0) {
+        if (param.m_defenderRange) {
             m_hitRangeId = param.m_defenderRange->m_id;
         } else {
             m_hitRangeId = 0;
@@ -397,20 +397,20 @@ void CreateController() {
 }
 
 void DestroyController() {
-    if (s_controller != 0) {
+    if (s_controller) {
         delete s_controller;
         s_controller = 0;
     }
 }
 
 void ResumeController() {
-    if (s_controller != 0) {
+    if (s_controller) {
         s_controller->Resume();
     }
 }
 
 void RestartController() {
-    if (s_controller != 0) {
+    if (s_controller) {
         delete s_controller;
         s_controller = 0;
     }

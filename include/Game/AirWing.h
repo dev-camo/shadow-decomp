@@ -62,7 +62,7 @@ class AirWing : public BirdBase {
 
   private:
     void DeleteModel() {
-        if (m_model != 0) {
+        if (m_model) {
             delete m_model;
             m_model = 0;
         }

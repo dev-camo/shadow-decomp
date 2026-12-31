@@ -168,16 +168,16 @@ static ColorARGB s_beltColor = ColorARGB(0x7F, 0x40, 0);
 Belt::Belt(Task *parent, EggShadowAndroid *owner, float width) : Task(parent), m_owner(owner) {
     m_name = "Android Belt";
     m_belt = new Test::EffBelt(60, width, s_beltColor);
-    if (m_owner != NULL) {
+    if (m_owner) {
         m_owner->StartFlightEffect();
     }
 }
 
 Belt::~Belt() {
-    if (m_belt != NULL) {
+    if (m_belt) {
         m_belt->Finish();
     }
-    if (m_owner != NULL) {
+    if (m_owner) {
         m_owner->StopFlightEffect();
     }
 }
@@ -188,12 +188,12 @@ Belt::~Belt() {
  * this path only runs while the owner exists. The original tests the belt a second time on the else
  * path. */
 void Belt::Update(float dt) {
-    if (m_belt != NULL && !m_belt->IsAlive()) {
+    if (m_belt && !m_belt->IsAlive()) {
         m_belt = NULL;
     }
-    if (m_belt == NULL) {
+    if (!m_belt) {
         Finish();
-    } else if (m_belt != NULL) {
+    } else if (m_belt) {
         m_belt->AddPoint(GetTranslation(m_owner->GetNodeMatrix(EggShadowAndroidNode::SH_ROOT)));
     }
 }
@@ -204,11 +204,11 @@ void Belt::Update(float dt) {
  * ~EggShadowAndroidTask detaches owned Belt siblings in portable builds so that call cannot reach
  * a destroyed owner. */
 void Belt::Stop() {
-    if (m_belt != NULL) {
+    if (m_belt) {
         m_belt->Stop();
         m_belt = NULL;
     }
-    if (m_owner != NULL) {
+    if (m_owner) {
         m_owner->StopFlightEffect();
     }
 }
@@ -340,7 +340,7 @@ void EggShadowAndroid::CreateLockonTarget() {
             boost::shared_ptr<CharInfo> character = target.lock();
             boost::shared_ptr<Player::PlayerBase> player =
                 boost::dynamic_pointer_cast<Player::PlayerBase>(character);
-            if (player && player->m_target != 0) {
+            if (player && player->m_target) {
                 m_lockonTarget->SetTarget(player->m_target->GetTarget());
                 m_lockonTarget->CreateMark();
                 PlaySound(SE_EN093_SDLOCKON);
@@ -440,13 +440,13 @@ ScoreId EggShadowAndroid::GetScoreId() {
 }
 
 void EggShadowAndroid::StartBelt() {
-    if (m_beltTask == NULL) {
+    if (!m_beltTask) {
         m_beltTask = new Belt(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), this, 5.0f);
     }
 }
 
 void EggShadowAndroid::StopBelt() {
-    if (m_beltTask != NULL) {
+    if (m_beltTask) {
         m_beltTask->Stop();
         m_beltTask = NULL;
     }
@@ -523,13 +523,13 @@ EggShadowAndroidTask::~EggShadowAndroidTask() {
     //! unchanged.
 #ifndef SHADOW_MATCHING
     StopBelt();
-    if (m_parent != NULL) {
-        for (Task *sibling = m_parent->m_child; sibling != NULL; sibling = sibling->m_next) {
+    if (m_parent) {
+        for (Task *sibling = m_parent->m_child; sibling; sibling = sibling->m_next) {
             if (sibling == static_cast<Task *>(this)) {
                 continue;
             }
             Belt *belt = dynamic_cast<Belt *>(sibling);
-            if (belt != NULL && belt->m_owner == static_cast<EggShadowAndroid *>(this)) {
+            if (belt && belt->m_owner == static_cast<EggShadowAndroid *>(this)) {
                 belt->m_owner = NULL;
             }
         }

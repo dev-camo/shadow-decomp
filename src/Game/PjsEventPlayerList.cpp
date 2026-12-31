@@ -66,10 +66,10 @@ PjsEventPlayerId GetEventPlayerId(const char *fileName) {
     int i;
     const char *name = EventPackListSingleton::Instance()->SkipEbn(fileName);
     for (i = 0; i < EVENT_PLAYER_COUNT; i++) {
-        if (strstr(fileName, g_eventPlayers[i].name) != NULL) {
+        if (strstr(fileName, g_eventPlayers[i].name)) {
             return static_cast<PjsEventPlayerId>(i);
         }
-        if (strstr(name, g_eventPlayers[i].name) != NULL) {
+        if (strstr(name, g_eventPlayers[i].name)) {
             return static_cast<PjsEventPlayerId>(i);
         }
     }
@@ -80,10 +80,10 @@ PjsEventFacePart PjsEventPlayerList::GetFacePart(const char *fileName) {
     int i;
     const char *name = EventPackListSingleton::Instance()->SkipEbn(fileName);
     for (i = FACE_PART_CHEEK; i < FACE_PART_COUNT; i++) {
-        if (strstr(fileName, g_eventFacePartTags[i]) != NULL) {
+        if (strstr(fileName, g_eventFacePartTags[i])) {
             return static_cast<PjsEventFacePart>(i);
         }
-        if (strstr(name, g_eventFacePartTags[i]) != NULL) {
+        if (strstr(name, g_eventFacePartTags[i])) {
             return static_cast<PjsEventFacePart>(i);
         }
     }
@@ -108,7 +108,7 @@ void PjsEventPlayerList::Release() {
 
 bool PjsEventPlayerList::IsLoading() {
     for (int i = 0; i < ENTRY_MAX; i++) {
-        if (m_entries[i].actor != 0 && m_entries[i].actor->IsLoading()) {
+        if (m_entries[i].actor && m_entries[i].actor->IsLoading()) {
             return true;
         }
     }
@@ -141,9 +141,9 @@ void PjsEventPlayerList::AttachFaceParts() {
             Entry *entry = &m_entries[i];
             /* The original tests the entry's address (USA (GUPE8P) 0x8017295C; also the North
              * American Xbox release, 0x22CB15). */
-            if (entry != 0) {
+            if (entry) {
                 TPjsEventActionModelMotion *body = FindBodyActor(entry);
-                if (body != 0) {
+                if (body) {
                     entry->actor->AttachTo(body, 0x1E);
                 }
             }
@@ -155,7 +155,7 @@ int PjsEventPlayerList::GetCloneNumber(const char *fileName) {
     int number = 0;
     char *copy = CopyNameWithoutExtension(fileName);
     char *found = strstr(copy, g_eventCloneTag);
-    if (found != NULL) {
+    if (found) {
         /* The digits follow the five characters of "CLONE". */
         number = (found[5] - '0') * 10 + found[6] - '0';
     }
@@ -171,15 +171,15 @@ PjsEventPlayerList::Entry *PjsEventPlayerList::FindOrCreateEntry(const char *fil
      * character and before "!LOCATOR", "CLONE" and "_CT". */
     char *actorName = CopyNameWithoutExtension(name);
     char *tag = strstr(actorName, "!LOCATOR");
-    if (tag != NULL) {
+    if (tag) {
         *tag = '\0';
     }
     tag = strstr(actorName, g_eventCloneTag);
-    if (tag != NULL) {
+    if (tag) {
         *tag = '\0';
     }
     tag = strstr(actorName, g_eventCutTag);
-    if (tag != NULL) {
+    if (tag) {
         *tag = '\0';
     }
     for (i = 0; i < ENTRY_MAX; i++) {
@@ -206,7 +206,7 @@ PjsEventPlayerList::Entry *PjsEventPlayerList::FindOrCreateEntry(const char *fil
 
 void PjsEventPlayerList::SetVisible(bool visible) {
     for (int i = 0; i < ENTRY_MAX; i++) {
-        if (m_entries[i].name[0] != 0 && m_entries[i].actor != 0) {
+        if (m_entries[i].name[0] != 0 && m_entries[i].actor) {
             if (visible) {
                 m_entries[i].actor->Show();
             } else {
@@ -221,13 +221,13 @@ void PjsEventPlayerList::Update(float frame) {
     m_frame = frame;
     /* The parts of the faces follow the bodies that they are attached to. */
     for (int i = 0; i < ENTRY_MAX; i++) {
-        if (m_entries[i].name[0] != 0 && m_entries[i].actor != 0 &&
+        if (m_entries[i].name[0] != 0 && m_entries[i].actor &&
             m_entries[i].facePart == FACE_PART_NONE) {
             m_entries[i].actor->Update(m_previousFrame, m_frame);
         }
     }
     for (int i = 0; i < ENTRY_MAX; i++) {
-        if (m_entries[i].name[0] != 0 && m_entries[i].actor != 0 &&
+        if (m_entries[i].name[0] != 0 && m_entries[i].actor &&
             m_entries[i].facePart != FACE_PART_NONE) {
             m_entries[i].actor->Update(m_previousFrame, m_frame);
         }

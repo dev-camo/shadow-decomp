@@ -177,7 +177,7 @@ BkNinja::~BkNinja() {
     if (!m_enemy->m_set->IsFinishRequested()) {
         DestroyVehicle();
     }
-    if (m_weapon != 0) {
+    if (m_weapon) {
         delete m_weapon;
         m_weapon = 0;
     }
@@ -275,10 +275,10 @@ Vector3 BkNinja::FindPositionAround(const Vector3 &center, float radius) {
                      point + Vector3(0.0f, MetersToUnits(-100.0f), 0.0f));
         CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
             &segment, COLLISION_QUERY_LAND, CULLING_GROUP_BOSS, IsGround, 0);
-        if (hits != 0) {
+        if (hits) {
             /* An empty list begins with its end marker, which has no detail. */
             CollisionResult *result = hits->Begin();
-            if (result != 0 && result->GetDetail() != 0) {
+            if (result && result->GetDetail() != 0) {
                 point.y = result->GetDetail()->GetPoint().y;
                 delete hits;
                 return point;
@@ -309,13 +309,13 @@ void BkNinja::CheckAppearance() {
     if (m_setData.appearType == APPEAR_OFFSET && !IsInBoundary(m_control->GetTargetPosition())) {
         SetHidden(true);
         SetAppeared(false);
-        if (m_weapon != 0) {
+        if (m_weapon) {
             m_weapon->Hide();
         }
     } else {
         SetHidden(false);
         SetAppeared(true);
-        if (m_weapon != 0) {
+        if (m_weapon) {
             m_weapon->Show();
         }
     }
@@ -328,14 +328,14 @@ void BkNinja::CreateRender() {
     u32 motionId = resources->GetMotionId(key, BkNinjaFile::BKNINJA_MTP);
     m_render = EnemyRender::Create(key, EnemyModelDesc(s_ninjaModelParts, 1), boneId, motionId);
     _stMtnPlayWork *motion = m_render->GetPlayWork();
-    if (motion != 0) {
+    if (motion) {
         stMtnSetNodeCallback(motion, BkNinjaNode::RIGHT_UPPER_ARM, AimNinjaArm, this);
     }
 }
 
 void BkNinja::SetupDisplay() {
     EnemyDispCommon::SetupDisplay();
-    if (m_weapon != 0) {
+    if (m_weapon) {
         delete m_weapon;
         m_weapon = 0;
     }
@@ -343,7 +343,7 @@ void BkNinja::SetupDisplay() {
     if (m_vehicle.expired() && m_setData.appearType == APPEAR_AIR_SAUCER &&
         Vehicle::IsAvailable(Vehicle::Kind::AirSaucer)) {
         Vehicle::VehicleTask *task = Vehicle::CreateVehicle(Vehicle::Kind::AirSaucer);
-        if (task != 0) {
+        if (task) {
             task->SetRemovalRange(m_set->GetSetAdapter()->GetRangeWithMargin());
             task->SetTransform(&GetPosition(), &GetRotation());
             m_vehicle = task->GetVehicle();
@@ -393,7 +393,7 @@ void BkNinja::UpdateDisplay(float dt) {
         m_disappearRatio = Approach(m_disappearRatio, 1.0f, dt / 0.1f);
         if (m_disappearRatio >= 1.0f && !IsHidden()) {
             SetHidden(true);
-            if (m_weapon != 0) {
+            if (m_weapon) {
                 m_weapon->Hide();
             }
             if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock()) {
@@ -423,7 +423,7 @@ void BkNinja::UpdateDisplay(float dt) {
             PlayVoice(SE_EN105_NJVOICE1);
         }
     }
-    if (m_weapon != 0) {
+    if (m_weapon) {
         Matrix34 *matrix = GetMotion()->GetNodeMatrix(BkNinjaNode::RIGHT_HAND);
         m_weapon->SetInvertedMountPose(matrix);
         m_weapon->SetAlpha((1.0f - m_disappearRatio) * GetAlpha());
@@ -442,7 +442,7 @@ float BkNinja::GetKnockbackThreshold() {
 void BkNinja::OnMotionEvent(EnemyMotionEventArg &event) {
     EnemyDispCommon::OnMotionEvent(event);
     EnemyWeapon *weapon = m_weapon;
-    if (weapon != 0 && event.eventId == MOTION_EVENT_ATTRIBUTE &&
+    if (weapon && event.eventId == MOTION_EVENT_ATTRIBUTE &&
         static_cast<const EnemyMotionAttribute *>(event.payload)->kind ==
             EnemyMotionAttribute::ATTACK) {
         weapon->m_aimAtPlayer = false;
@@ -514,7 +514,7 @@ void BkNinja::OnDamage(AttackCallbackParam *param) {
 
 void BkNinja::PlayAppearEffect() {
     const Matrix34 *matrix = GetNodeMatrix(GetCenterNodeId());
-    if (matrix != 0) {
+    if (matrix) {
         Matrix34 raised;
         if (!m_vehicle.expired()) {
             raised = Matrix34::Translation(Vector3(0.0f, 7.02f, 0.0f));
@@ -550,7 +550,7 @@ void BkNinja::LeaveVehicle() {
 void BkNinja::OnDeath() {
     EnemyStatusCommon::OnDeath();
     PlayVoice(SE_EN108_NJVOICE4);
-    if (m_weapon != 0) {
+    if (m_weapon) {
         float yaw = GetRotation().y;
         if (GetDamageDirection() == DAMAGE_BACK) {
             yaw = -yaw;
@@ -589,7 +589,7 @@ void BkNinja::StartAppear() {
     SetAlpha(1.0f);
     SetCollisionEnabled(true);
     SetTargetsEnabled(true);
-    if (m_weapon != 0) {
+    if (m_weapon) {
         m_weapon->Show();
     }
     if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock()) {

@@ -36,7 +36,7 @@ class CharaColliWeakListIterator {
     /* Advances to m_node->m_next and returns the previous iterator (name inferred). */
     CharaColliWeakListIterator operator++(int) {
         CharaColliWeakListIterator prev = *this;
-        m_node = m_node != 0 ? m_node->m_next : 0;
+        m_node = m_node ? m_node->m_next : 0;
         return prev;
     }
     /* Returns a copy of m_node->m_value (name inferred). */
@@ -121,15 +121,15 @@ class CharaColliWeakList {
     /* Unlinks node, returns it to the pool or deletes it and decrements the count; a null node is
      * ignored (name inferred; out-of-line copy at USA (GUPE8P) 0x800C4A48). */
     void Erase(CharaColliWeakListNode *node) {
-        if (node == 0) {
+        if (!node) {
             return;
         }
-        if (node->m_prev != 0) {
+        if (node->m_prev) {
             node->m_prev->m_next = node->m_next;
         } else {
             m_first = node->m_next;
         }
-        if (node->m_next != 0) {
+        if (node->m_next) {
             node->m_next->m_prev = node->m_prev;
         } else {
             m_end = node->m_prev;
@@ -178,7 +178,7 @@ class CharaColliWeakList {
             pool->m_free = reinterpret_cast<WeakListPoolNode *>(node->m_next);
             node->m_next = 0;
         }
-        if (node == 0) {
+        if (!node) {
             node = new CharaColliWeakListNode();
             node->m_allocated = true;
         }

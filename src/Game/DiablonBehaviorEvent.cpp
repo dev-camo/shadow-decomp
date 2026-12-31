@@ -202,12 +202,12 @@ void Event::Update(float dt) {
         break;
     case STATE_PLAYING:
         m_speed = 60.0f * dt;
-        if (m_motion != 0 && !m_flags.Test(FLAG_GOAL_REQUESTED) && m_eventId == EVENT_DEFEAT &&
+        if (m_motion && !m_flags.Test(FLAG_GOAL_REQUESTED) && m_eventId == EVENT_DEFEAT &&
             m_frame >= m_motion->endFrame - 60.0f) {
             m_flags.Set(FLAG_GOAL_REQUESTED);
             StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
         }
-        if (m_motion == 0 || AdvanceMotionFrame(m_motion, &m_frame, &m_speed) != 0) {
+        if (!m_motion || AdvanceMotionFrame(m_motion, &m_frame, &m_speed) != 0) {
             EndEvent();
             if (s_events[m_eventId].m_nextBehavior != Type::None) {
                 m_diablon->m_executer->ChangeBehavior(
@@ -300,7 +300,7 @@ void Event::StartCamera() {
         m_cameraMode->m_updateCallback =
             CameraUpdateCallback(boost::bind(&Event::OnUpdate, this, _1));
     }
-    if (m_motion != 0) {
+    if (m_motion) {
         m_frame = m_motion->startFrame;
     }
     m_request =
@@ -317,7 +317,7 @@ void Event::OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventAr
 }
 
 void Event::UpdateCamera() {
-    if (m_motion != 0) {
+    if (m_motion) {
         Matrix34 matrix = Matrix34::Translation(m_diablon->m_position);
         matrix.RotateY(m_diablon->m_rotation.y);
         ApplyCameraMotionToMode(m_cameraMode, m_motion, m_frame, &matrix);

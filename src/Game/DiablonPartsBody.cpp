@@ -172,7 +172,7 @@ void Body::Update(float dt) {
     segment.end = Vector3(m_diablon->m_position.x, -10.0f, m_diablon->m_position.z);
     CollisionResult *hit = collisionManager->FindNearestHit(&segment, COLLISION_QUERY_LAND,
                                                             CULLING_GROUP_GROUND_SEARCH, 0, 0);
-    if (hit != 0) {
+    if (hit) {
         Vector3 position(m_diablon->m_position.x, 0.2f, m_diablon->m_position.z);
         Vector3 up(0.0f, 1.0f, 0.0f);
         AddShadow(position, up, 10.0f);
@@ -439,7 +439,7 @@ void Body::OnHitAfter(AttackCallbackParam &param) {}
  * s32's range; m_diablon and its m_frameTime must be live (the hit effect gets the scale), and a
  * locked attack that has not expired is trusted to be non-null (unchecked). */
 void Body::OnDamage(AttackCallbackParam &param) {
-    if (m_diablon->m_executer != 0) {
+    if (m_diablon->m_executer) {
         m_diablon->m_executer->SendAction(ActionDamage(static_cast<s32>(param.m_damage)));
     }
     param.m_result = ATTACK_RESULT_DAMAGED;

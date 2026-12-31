@@ -143,7 +143,7 @@ void LightColli::CopyFromOwner(SetAdapter *owner) {
 }
 
 bool LightColli::IsFinished() {
-    if (m_owner != 0) {
+    if (m_owner) {
         if (m_owner->MustFinish()) {
             Finish();
             return true;
@@ -166,7 +166,7 @@ void LightColli::OnCommand(CharCommand &command) {}
 
 /* The LIGHT_COLI type's first hook: creates the master task when there is none (name inferred). */
 void LightColli::Initialize() {
-    if (LightColliManager::Instance()->m_masterTask == 0) {
+    if (!LightColliManager::Instance()->m_masterTask) {
         LightColliManager::Instance()->m_masterTask =
             new LightColliMasterTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::PostManager));
     }
@@ -174,7 +174,7 @@ void LightColli::Initialize() {
 
 /* The type's second hook: marks the master task finished when there is one (name inferred). */
 void LightColli::Finalize() {
-    if (LightColliManager::Instance()->m_masterTask != 0) {
+    if (LightColliManager::Instance()->m_masterTask) {
         LightColliManager::Instance()->m_masterTask->Finish();
     }
 }

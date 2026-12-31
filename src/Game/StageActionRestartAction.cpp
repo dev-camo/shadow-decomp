@@ -100,7 +100,7 @@ void RestartAction::Update() {
             PlayerManager::Instance()->ShowPlayers();
             const StageInfo *record =
                 StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.stageNumber);
-            if (record != 0 && record->startOver != 0) {
+            if (record && record->startOver) {
                 record->startOver();
             }
             g_gameState.frameTime.ResetTimeScales();

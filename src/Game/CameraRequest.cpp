@@ -30,14 +30,14 @@ CameraRequest::CameraRequest(boost::shared_ptr<CameraMode> mode, int priority, i
 }
 
 CameraRequest::~CameraRequest() {
-    if (m_adjust != 0) {
+    if (m_adjust) {
         delete m_adjust;
         m_adjust = 0;
     }
 }
 
 bool CameraRequest::ChangeAdjust(int adjustId, const CameraAdjustParam *params) {
-    if (m_adjust != 0) {
+    if (m_adjust) {
         if (m_adjust->m_status == CameraAdjust::STATUS_RUNNING) {
             return false;
         }

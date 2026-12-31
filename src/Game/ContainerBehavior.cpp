@@ -127,9 +127,9 @@ ContainerBehavior::Ground ContainerBehavior::ProbeGround(const Vector3 &start, c
             &segment, COLLISION_QUERY_ALL, CULLING_GROUP_8, IsNotModelColli,
             reinterpret_cast<std::intptr_t>(model->GetCollision(0).lock().get()));
 
-        if (result != 0) {
+        if (result) {
             CollisionDetail *detail = result->GetDetail();
-            if (detail != 0) {
+            if (detail) {
                 bool flag = result->IsLandHit();
                 Vector3 position = detail->GetPoint();
 

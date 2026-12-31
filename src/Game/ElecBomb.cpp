@@ -55,7 +55,7 @@ ElecBomb::ElecBomb(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_model->CreateModel(0, 0);
 
     if (m_state == STATE_WAITING) {
-        if (m_model != 0) {
+        if (m_model) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
             WeakGadgetParticleCtrl weakParticleCtrl;
@@ -78,14 +78,14 @@ ElecBomb::ElecBomb(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 }
 
 ElecBomb::~ElecBomb() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
 }
 
 void ElecBomb::UpdateBody(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -130,13 +130,13 @@ void ElecBomb::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     m_state = STATE_WAITING;
     UpdateModelMatrix();
-    if (m_model != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
     }
 }
 
 void ElecBomb::UpdateDebug(float) {
-    if (m_model != 0) {
+    if (m_model) {
         DrawDebugSphere(m_charInfo->m_position, 150.0f, g_defaultDebugColor);
     }
 }
@@ -162,7 +162,7 @@ void ElecBomb::ReadOwner(SetAdapter *owner) {
 }
 
 void ElecBomb::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;

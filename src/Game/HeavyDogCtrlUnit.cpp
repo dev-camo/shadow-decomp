@@ -146,7 +146,7 @@ bool HeavyDogCtrlUnit_GetStatus::Update(float arg) {
     } else if (playerInfo) {
         boost::shared_ptr<Player::PlayerBase> playerBase =
             boost::dynamic_pointer_cast<Player::PlayerBase>(playerInfo);
-        if (playerBase && playerBase->m_target != 0) {
+        if (playerBase && playerBase->m_target) {
             m_heavyDogParam->m_lockonTarget->SetTarget(playerBase->m_target->GetTarget());
         }
     }
@@ -335,7 +335,7 @@ HeavyDogCtrlUnit_RocketLauncher::HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarPara
     m_heavyDogParam->m_launchers[m_index].fireRequested = 0;
     m_heavyDogParam->m_launchers[m_index].yawOffset = 0.0f;
 
-    if (m_heavyDogParam->m_charInfo && m_heavyDogParam->m_motion != 0) {
+    if (m_heavyDogParam->m_charInfo && m_heavyDogParam->m_motion) {
         if (m_heavyDogParam->m_launcherCount != g_heavyDogMaxLaunchers) {
             CharaColliManager *manager = CharaColliManagerSingleton::Instance();
             RangeSphereShape sphere(Vector3(0.0f, 0.0f, 0.0f), 10.0f);
@@ -598,7 +598,7 @@ void HeavyDogCtrlUnit_RocketLauncher::OnMotionCallback(_stMtnCallbackParam &para
     }
 
     MotionTransform *body = stMtnGetNodeTransform(m_heavyDogParam->m_motion, 4010);
-    if (body != 0) {
+    if (body) {
         MotionMatrixToMatrix34(&matrix, &body->matrix);
         position = matrix.Inverse() * position;
         m_heavyDogParam->m_launchers[m_index].yawOffset = std::atan2(-position.x, -position.z);
@@ -616,7 +616,7 @@ HeavyDogCtrlUnit_Engine::HeavyDogCtrlUnit_Engine(HeavyDogVarParam *param, int no
     m_flag = 0;
     m_angle = 0.0f;
     m_angularSpeed = 0.0f;
-    if (m_heavyDogParam->m_motion != 0) {
+    if (m_heavyDogParam->m_motion) {
         m_positionCallback = boost::function1<void, _stMtnCallbackParam &>(
             boost::bind(&HeavyDogCtrlUnit_Engine::OnPositionNode, this, _1));
         stMtnSetNodeCallback(m_heavyDogParam->m_motion, m_node, DispatchMotionCallback,
@@ -904,10 +904,10 @@ HeavyDogCtrlUnit_DispCanopy::HeavyDogCtrlUnit_DispCanopy(HeavyDogVarParam *param
 
     RpClump *source =
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, resourceIndex));
-    if (source != 0) {
+    if (source) {
         m_clump = RpClumpClone(source);
     }
-    if (m_clump != 0) {
+    if (m_clump) {
         WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clump));
         RpWorld *world = LandManager::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
@@ -917,9 +917,9 @@ HeavyDogCtrlUnit_DispCanopy::HeavyDogCtrlUnit_DispCanopy(HeavyDogVarParam *param
 }
 
 HeavyDogCtrlUnit_DispCanopy::~HeavyDogCtrlUnit_DispCanopy() {
-    if (m_clump != 0) {
+    if (m_clump) {
         RpWorld *world = RpClumpGetWorld(m_clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, m_clump);
         }
         RpClumpDestroy(m_clump);
@@ -930,7 +930,7 @@ HeavyDogCtrlUnit_DispCanopy::~HeavyDogCtrlUnit_DispCanopy() {
 
 /* Places the canopy at model node 4010, offset by the variables' m_modelOffset. */
 bool HeavyDogCtrlUnit_DispCanopy::Update(float arg) {
-    if (m_heavyDogParam->m_motion == 0 || m_frame == 0 || m_clump == 0) {
+    if (!m_heavyDogParam->m_motion || !m_frame || !m_clump) {
         return false;
     }
     MotionTransform *body = stMtnGetNodeTransform(m_heavyDogParam->m_motion, 4010);
@@ -955,10 +955,10 @@ HeavyDogCtrlUnit_DispEnergy::HeavyDogCtrlUnit_DispEnergy(HeavyDogVarParam *param
 
     RpClump *source =
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, resourceIndex));
-    if (source != 0) {
+    if (source) {
         m_clump = RpClumpClone(source);
     }
-    if (m_clump != 0) {
+    if (m_clump) {
         WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clump));
         RpWorld *world = LandManager::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
@@ -969,9 +969,9 @@ HeavyDogCtrlUnit_DispEnergy::HeavyDogCtrlUnit_DispEnergy(HeavyDogVarParam *param
 }
 
 HeavyDogCtrlUnit_DispEnergy::~HeavyDogCtrlUnit_DispEnergy() {
-    if (m_clump != 0) {
+    if (m_clump) {
         RpWorld *world = RpClumpGetWorld(m_clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, m_clump);
         }
         RpClumpDestroy(m_clump);
@@ -993,7 +993,7 @@ HeavyDogCtrlUnit_DispEnergy::~HeavyDogCtrlUnit_DispEnergy() {
  * stops the energy effect and, for levels 1 to 4, starts effect 1, 0, 2 or 0x18 at the node's own
  * position. */
 bool HeavyDogCtrlUnit_DispEnergy::Update(float arg) {
-    if (m_heavyDogParam->m_motion == 0 || m_frame == 0 || m_clump == 0) {
+    if (!m_heavyDogParam->m_motion || !m_frame || !m_clump) {
         return false;
     }
 

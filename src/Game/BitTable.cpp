@@ -36,7 +36,7 @@ BitTable &BitTable::operator=(const BitTable &other) {
     m_width = other.m_width;
     m_height = other.m_height;
     m_rowWords = other.m_rowWords;
-    if (m_bits != NULL) {
+    if (m_bits) {
         FreeMemory(m_bits);
     }
     const u32 size = m_height * ((m_width + 31) / 32 * sizeof(u32));

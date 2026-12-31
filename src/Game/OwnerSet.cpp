@@ -19,7 +19,7 @@ OwnerSet::~OwnerSet() {
 void OwnerSet::CollectOwners(u16 kind) {
     for (int i = 1; i < 256; ++i) {
         SetAdapter *owner = SetManager::Instance()->GetAdapters(i);
-        while (owner != 0) {
+        while (owner) {
             if (kind == owner->GetKind()) {
                 m_owners.insert(std::make_pair(static_cast<u8>(i), owner));
             }

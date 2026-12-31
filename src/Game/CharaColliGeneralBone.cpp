@@ -26,7 +26,7 @@ CharaColliGeneralBone::CharaColliGeneralBone(boost::weak_ptr<CharInfo> owner,
 }
 
 CharaColliGeneralBone::~CharaColliGeneralBone() {
-    if (m_transforms != 0) {
+    if (m_transforms) {
         FreeMemory(m_transforms);
     }
 }
@@ -35,7 +35,7 @@ void CharaColliGeneralBone::UpdateBoneTransforms() {
     MotionTransform **transform = m_transforms;
     std::list<RangeBase *>::iterator it;
     for (it = m_ranges.begin(); it != m_ranges.end(); it++, transform++) {
-        if (*transform != 0) {
+        if (*transform) {
             (*it)->SetTransform(&(*transform)->matrix);
         }
     }

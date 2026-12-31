@@ -374,7 +374,7 @@ void GetItemCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
         }
         StageStatus *stageStatus = StageStatus::Instance();
         PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(playerIdx);
-        if (playerStatus != NULL) {
+        if (playerStatus) {
             switch (m_item) {
             case ITEM_HERO_GAUGE:
                 stageStatus->m_gauges.Add(HeroDarkGauges::HERO, m_count);
@@ -706,7 +706,7 @@ CancelActingCommand::CancelActingCommand(int priority)
 void CancelActingCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
-        if (player->m_controller != NULL) {
+        if (player->m_controller) {
             player->m_controller->CancelActing();
         }
         m_flags |= FLAG_RECEIVED;
@@ -730,11 +730,11 @@ ResetCommand::~ResetCommand() {}
 void ResetCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
-        if (player->m_weapon != NULL && !player->m_status.Test(PlayerStatus::WeaponLocked)) {
+        if (player->m_weapon && !player->m_status.Test(PlayerStatus::WeaponLocked)) {
             player->m_weapon->RemoveWeapon();
         }
         player->DropHeldObject();
-        if (player->m_effect != NULL) {
+        if (player->m_effect) {
             player->m_effect->ClearBarrierImmediate();
         }
         player->m_status.Reset(PlayerStatus::ParallelMove);

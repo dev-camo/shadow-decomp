@@ -128,7 +128,7 @@ CameraScreen::CameraScreen(int screenType)
 }
 
 CameraScreen::~CameraScreen() {
-    if (m_frameBuffer != 0) {
+    if (m_frameBuffer) {
         if (m_screenType != ScreenType::Full) {
             RwRasterDestroy(m_frameBuffer);
             RwRasterDestroy(m_zBuffer);

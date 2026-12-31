@@ -44,7 +44,7 @@ static const float s_unusedAngle = DegreesToRadians(2.0f);
 static bool IsGround(const CollisionFilterRecord *record) {
     const CharaColliBase *target = record->target;
 
-    if (target != 0) {
+    if (target) {
         u16 group = target->m_group;
 
         if (group == CULLING_GROUP_1 || group == CULLING_GROUP_PLAYER ||
@@ -177,8 +177,8 @@ void Parachute::UpdateMotion(float dt) {
     CollisionResult *hit = CollisionManagerSingleton::Instance()->FindNearestHit(
         &segment, COLLISION_QUERY_ALL, CULLING_GROUP_8, IsGround, 0);
 
-    if (hit != 0) {
-        if (hit->GetDetail() != 0) {
+    if (hit) {
+        if (hit->GetDetail()) {
             m_stateFlags.Set(FLAG_RELEASED);
             m_stateFlags.Reset(FLAG_MOVING);
             m_state = STATE_RELEASE;

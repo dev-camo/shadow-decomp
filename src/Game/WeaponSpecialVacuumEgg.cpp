@@ -141,7 +141,7 @@ VacuumEgg::VacuumEgg(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id ki
 }
 
 VacuumEgg::~VacuumEgg() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
     }
     if (!m_effect.expired()) {
@@ -153,7 +153,7 @@ VacuumEgg::~VacuumEgg() {
 void VacuumEgg::Update(float dt) {
     Weapon::WeaponVacuumBase::Update(dt);
 
-    if (m_model != 0) {
+    if (m_model) {
         m_muzzlePos = GetTranslation(m_model->GetFrameMatrix(0));
     }
 
@@ -213,14 +213,14 @@ void VacuumEgg::Update(float dt) {
 }
 
 void VacuumEgg::Show() {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Show();
     }
     m_hidden = false;
 }
 
 void VacuumEgg::Hide() {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Hide();
     }
     m_hidden = true;

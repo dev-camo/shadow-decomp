@@ -45,7 +45,7 @@ bool FogData::Load() {
 
 void FogData::Unload() {
     m_state = STATE_NONE;
-    if (m_data != 0) {
+    if (m_data) {
         FreeMemory(m_data);
         m_data = 0;
     }

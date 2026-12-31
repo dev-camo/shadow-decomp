@@ -112,7 +112,7 @@ bool IsAvailable(Kind::Id kind) {
 
 const char *GetName(Kind::Id kind) {
     const Description *description = s_weaponTable[kind].description;
-    if (description != 0) {
+    if (description) {
         return description->name;
     }
     return "";
@@ -123,7 +123,7 @@ boost::shared_ptr<WeaponBase> CreateWeapon(const boost::weak_ptr<CharInfo> &owne
         return boost::shared_ptr<WeaponBase>();
     }
     const Description *description = s_weaponTable[kind].description;
-    if (description != 0 && description->createWeapon != 0) {
+    if (description && description->createWeapon) {
         boost::shared_ptr<WeaponBase> weapon(description->createWeapon(owner));
         weapon->m_self = weapon;
         return weapon;
@@ -140,7 +140,7 @@ void Item::SetAmmo(int ammo) {
 boost::shared_ptr<Item> CreateItem(Kind::Id kind, int ammo) {
     if (s_weaponTable[kind].available) {
         const Description *description = s_weaponTable[kind].description;
-        if (description != 0 && description->createItem != 0) {
+        if (description && description->createItem) {
             Item *item = description->createItem();
             item->m_kind = kind;
             item->SetAmmo(ammo);
@@ -152,7 +152,7 @@ boost::shared_ptr<Item> CreateItem(Kind::Id kind, int ammo) {
 
 int GetDefaultAmmo(Kind::Id kind) {
     const Description *description = s_weaponTable[kind].description;
-    if (description != 0) {
+    if (description) {
         return description->ammo;
     }
     return 0;
@@ -160,7 +160,7 @@ int GetDefaultAmmo(Kind::Id kind) {
 
 int GetHandPair(Kind::Id kind) {
     const Description *description = s_weaponTable[kind].description;
-    if (description != 0) {
+    if (description) {
         return description->handPair;
     }
     return 0;
@@ -168,7 +168,7 @@ int GetHandPair(Kind::Id kind) {
 
 unsigned short GetPickupSound(Kind::Id kind) {
     const Description *description = s_weaponTable[kind].description;
-    if (description != 0) {
+    if (description) {
         return static_cast<unsigned short>(description->pickupSound);
     }
     return 0xFFFF;
@@ -176,7 +176,7 @@ unsigned short GetPickupSound(Kind::Id kind) {
 
 float GetGripAngleRatio(Kind::Id kind) {
     const Description *description = s_weaponTable[kind].description;
-    if (description != 0) {
+    if (description) {
         return description->gripAngleRatio;
     }
     return 0.0f;
@@ -184,7 +184,7 @@ float GetGripAngleRatio(Kind::Id kind) {
 
 float GetShootReaction(Kind::Id kind) {
     const Description *description = s_weaponTable[kind].description;
-    if (description != 0) {
+    if (description) {
         return description->shootReaction;
     }
     return 0.0f;
@@ -192,7 +192,7 @@ float GetShootReaction(Kind::Id kind) {
 
 float GetShootBrake(Kind::Id kind) {
     const Description *description = s_weaponTable[kind].description;
-    if (description != 0) {
+    if (description) {
         return description->shootBrake;
     }
     return 0.0f;
@@ -200,7 +200,7 @@ float GetShootBrake(Kind::Id kind) {
 
 Vector2 GetCollisionSize(Kind::Id kind) {
     const Description *description = s_weaponTable[kind].description;
-    if (description != 0) {
+    if (description) {
         return Vector2(description->collisionRadius, description->collisionHalfLength);
     }
     return g_zeroVector2;
@@ -208,7 +208,7 @@ Vector2 GetCollisionSize(Kind::Id kind) {
 
 void PlayShootEffect(Kind::Id kind, const Matrix34 &matrix) {
     const Description *description = s_weaponTable[kind].description;
-    if (description != 0 && description->shootEffect != 0) {
+    if (description && description->shootEffect) {
         description->shootEffect(&matrix);
     }
 }

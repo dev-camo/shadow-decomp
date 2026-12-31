@@ -46,8 +46,7 @@ static const float s_unusedValue = MetersToUnits(0.3f);
 /* The filter of UpdateBeam: rejects the gadget's own collision object, which is the context (name
  * inferred). */
 static bool IsNotOwnColli(const CollisionFilterRecord *record) {
-    if (record->target != 0 &&
-        record->target == reinterpret_cast<CharaColliBase *>(record->context)) {
+    if (record->target && record->target == reinterpret_cast<CharaColliBase *>(record->context)) {
         return false;
     }
     return true;
@@ -201,7 +200,7 @@ void SetSecurityLaser::UpdateModelMatrices() {
 
     UpdateBeam();
 
-    if (m_beamFrame == 0) {
+    if (!m_beamFrame) {
         GadgetUtility::FrameSearch search;
 
         search.id = 1;
@@ -271,7 +270,7 @@ void SetSecurityLaser::UpdateMotion(float dt) {
 }
 
 void SetSecurityLaser::UpdateBeam() {
-    if (m_beamFrame == 0) {
+    if (!m_beamFrame) {
         return;
     }
 
@@ -303,7 +302,7 @@ void SetSecurityLaser::UpdateBeam() {
                 &segment, COLLISION_QUERY_ALL, CULLING_GROUP_8, IsNotOwnColli,
                 reinterpret_cast<std::intptr_t>(colli.get()));
 
-            if (result != 0) {
+            if (result) {
                 Vector3 hitPosition = result->GetDetail()->GetPoint();
                 const Vector3 &difference = start - hitPosition;
                 m_beamLength = difference.Length();
@@ -344,7 +343,7 @@ void SetSecurityLaser::FindLoopSound() {
         const char *modelName = m_model->GetModelName();
 
         m_loopSoundId = -1;
-        if (modelName != 0) {
+        if (modelName) {
             char soundName[64];
 
             sprintf(soundName, "%s_lp", modelName);
@@ -352,7 +351,7 @@ void SetSecurityLaser::FindLoopSound() {
             GadgetBuilder::SoundInfo *soundInfo =
                 GadgetBuilder::FindSoundInfo(m_gadgetData, soundName);
 
-            if (soundInfo != 0) {
+            if (soundInfo) {
                 m_loopSoundId = soundInfo->soundId;
             }
         }

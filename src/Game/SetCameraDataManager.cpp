@@ -54,7 +54,7 @@ void SetCameraDataManager::RequestFileLoad() {
             m_path);
     }
     ParseData(data);
-    if (data != 0) {
+    if (data) {
         FreeMemory(data);
     }
     m_state = STATE_LOADED;
@@ -74,7 +74,7 @@ static size_t SetCameraDataManager_StrippedCount(const SetCameraDataManager *man
  * has to come first. */
 bool SetCameraDataManager::ParseData(const void *data) {
     m_data.clear();
-    if (data != 0) {
+    if (data) {
         const SetCameraFileHeader *header = static_cast<const SetCameraFileHeader *>(data);
         if (header->version != CURRENT_VERSION) {
             std::printf(

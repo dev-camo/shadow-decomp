@@ -21,7 +21,7 @@ CNode::CNode(Node *element, const RCPtr<unsigned char> &ref, CMotionPalette *pal
     m_pattern->SetNode(this);
     m_name = elementRef.name;
     m_scene = scene;
-    if (fonts != NULL) {
+    if (fonts) {
         m_fonts = ::new (&m_objects->fonts) CFontCollection(*fonts);
     }
 }
@@ -29,11 +29,11 @@ CNode::CNode(Node *element, const RCPtr<unsigned char> &ref, CMotionPalette *pal
 CNode::~CNode() {
     Notify(&CNodeObserver::OnSubjectDestroyed, GetSubject());
     m_observers.clear();
-    if (m_pattern != NULL) {
+    if (m_pattern) {
         m_pattern->~CMotionPattern();
         m_pattern = NULL;
     }
-    if (m_fonts != NULL) {
+    if (m_fonts) {
         m_fonts->~CFontCollection();
         m_fonts = NULL;
     }
@@ -155,11 +155,11 @@ void CNode::NotifyUpdate() {
 }
 
 void CNode::SetFonts(const CFontCollection *fonts) {
-    if (m_fonts != NULL) {
+    if (m_fonts) {
         m_fonts->~CFontCollection();
         m_fonts = NULL;
     }
-    if (fonts != NULL) {
+    if (fonts) {
         m_fonts = ::new (&m_objects->fonts) CFontCollection(*fonts);
     }
 }

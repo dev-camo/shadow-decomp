@@ -62,7 +62,7 @@ void BombServer::UpdateBody(float dt) {
         bool clear = true;
         CollisionResultList *hits = m_colli->GetHits();
 
-        if (hits != 0) {
+        if (hits) {
             for (CollisionResultIterator iterator(hits->Begin()); iterator != hits->End();
                  iterator++) {
                 boost::shared_ptr<CharInfo> charInfo = CharaColliManagerSingleton::Instance()

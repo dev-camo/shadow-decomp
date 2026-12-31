@@ -41,7 +41,7 @@ void DefaultCallback(CharaColliMoveArgs &args) {
     boost::shared_ptr<PlayerBase> player = boost::static_pointer_cast<PlayerBase>(args.m_owner);
     PlayerStatusFlags savedStatus = player->m_status;
     CharaColliList ignored;
-    if (args.m_record != NULL && args.m_record->IsValid() && !args.m_record->m_colli.expired()) {
+    if (args.m_record && args.m_record->IsValid() && !args.m_record->m_colli.expired()) {
         ignored.push_back(args.m_record->m_colli.lock());
     }
     MoveWithCollision(player, &ignored);

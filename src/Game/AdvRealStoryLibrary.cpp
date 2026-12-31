@@ -522,7 +522,7 @@ bool Phase::phaseImpl::Draw() {
 bool Phase::phaseImpl::LoadProject() {
     m_project =
         Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Load(s_projectName);
-    if (m_project != NULL) {
+    if (m_project) {
         RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
         m_tours.AddScenes(scenes, s_sceneNames, SCENE_COUNT);
         m_effect = boost::shared_ptr<AdvCsdEffect>(new AdvCsdEffect(scenes));
@@ -691,7 +691,7 @@ static u32 s_reachedEndingColor = 0xFFFFFFFF;
 void Phase::phaseImpl::ShowClearedRoutes() {
     for (int line = 0; line < 55; line++) {
         for (int corner = 0; corner < 4; corner++) {
-            if (m_nodes[line] != NULL) {
+            if (m_nodes[line]) {
                 m_nodes[line]->SetColor(corner, s_lineColor);
             }
         }
@@ -824,7 +824,7 @@ void Phase::phaseImpl::ShowContinueRoute() {
         char name[8];
         sprintf(name, "%04d", StageInfoTable::Instance()->GetRecord(stage)->stageNumber);
         node = m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])->GetScene()->GetNode(name);
-        if (node != NULL) {
+        if (node) {
             node->SetPattern(1);
         }
         index++;
@@ -911,7 +911,7 @@ void Phase::phaseImpl::UpdatePageDisplay() {
     RCPtr<CNode> left;
     left = m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->GetScene()->GetNode("arrow_left");
     right = m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->GetScene()->GetNode("arrow_right");
-    if (left != NULL && right != NULL) {
+    if (left && right) {
         int pageCount = m_pageCount;
         if (pageCount == 1) {
             for (int corner = 0; corner < 4; corner++) {

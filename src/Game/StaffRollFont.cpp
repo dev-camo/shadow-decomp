@@ -56,7 +56,7 @@ void StaffRollFont::SetColor(const RwRGBA *color) {
 
 void StaffRollFont::BindFontTexture() {
     RwTexture *texture = RwTexDictionaryFindNamedTexture(m_dict, "font");
-    if (texture != NULL) {
+    if (texture) {
         RwRaster *raster = texture->raster;
         m_texelU = 1.0f / raster->width;
         m_texelV = 1.0f / raster->height;
@@ -98,7 +98,7 @@ void StaffRollFont::DrawChar(int *x, int y, u8 c) {
     /* The caller passes the byte as loaded; the lookup sign-extends it, so bytes 0x80 to 0xFF
      * become large values that fail the range test and draw nothing. */
     const StaffRollGlyph *glyph = GetGlyph(this, static_cast<s8>(c));
-    if (glyph != NULL) {
+    if (glyph) {
         int width = glyph->width * m_scale;
         int right = *x + width;
         int height = glyph->height * m_scale;
@@ -140,7 +140,7 @@ void StaffRollFont::DrawSegaLogo(int x, int y, const char *text) {
         break;
     }
     RwTexture *texture = RwTexDictionaryFindNamedTexture(m_dict, name);
-    if (texture != NULL) {
+    if (texture) {
         RwRaster *raster = texture->raster;
         float left = x;
         float right = x + raster->width;

@@ -65,7 +65,7 @@ const char *TCsdSystem::GetProjectResourceName(const char *name, bool isResource
 }
 
 bool TCsdSystem::LoadTexDictionary(CProject *project, const char *name) {
-    if (project != NULL) {
+    if (project) {
         char *path = RsPathnameCreate(name);
         FileManager *manager = FileManager::Instance();
         if (manager->m_exists(path)) {
@@ -81,7 +81,7 @@ bool TCsdSystem::LoadTexDictionary(CProject *project, const char *name) {
 }
 
 bool TCsdSystem::SetTexDictionary(CProject *project, RwTexDictionary *dict) {
-    if (project != NULL && dict != NULL) {
+    if (project && dict) {
         RCPtr<CTexList> texList = Chao::CSD::CreateTexList(0x2E525732);
         if (texList->Load(dict, 0)) {
             project->SetTexList(texList);

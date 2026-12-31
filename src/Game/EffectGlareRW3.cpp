@@ -20,7 +20,7 @@ struct Glare {
     ~Glare() {
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 2; j++) {
-                if (m_ownedRasters[i][j] != 0) {
+                if (m_ownedRasters[i][j]) {
                     if (m_ownedRasters[i][j]->parent != m_ownedRasters[i][j]) {
                         RwRasterDestroy(m_ownedRasters[i][j]->parent);
                     }
@@ -29,7 +29,7 @@ struct Glare {
                 }
             }
         }
-        if (field_0x44 != 0) {
+        if (field_0x44) {
             RwRasterDestroy(field_0x44);
             field_0x44 = 0;
         }
@@ -73,32 +73,32 @@ void EffectManagerRW3::CreateGlare(const GlareParam *parameters) {
 }
 
 void EffectManagerRW3::DestroyGlare() {
-    if (m_glare != 0) {
+    if (m_glare) {
         delete m_glare;
         m_glare = 0;
     }
 }
 
 void EffectManagerRW3::PreGlare() {
-    if (m_glare != 0) {
+    if (m_glare) {
         m_glare->PreGlare();
     }
 }
 
 void EffectManagerRW3::PostGlare() {
-    if (m_glare != 0) {
+    if (m_glare) {
         m_glare->PostGlare();
     }
 }
 
 void EffectManagerRW3::SetGlareParam(const GlareParam &parameters) {
-    if (m_glare != 0) {
+    if (m_glare) {
         m_glare->SetParam(parameters);
     }
 }
 
 GlareParam EffectManagerRW3::GetGlareParam() {
-    if (m_glare != 0) {
+    if (m_glare) {
         return m_glare->GetParam();
     }
     GlareParam result;
@@ -108,7 +108,7 @@ GlareParam EffectManagerRW3::GetGlareParam() {
 Glare::Glare(EffectManagerRW3 *manager, const GlareParam *parameters) : m_manager(manager) {
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     // The original early exits leave the raster storage uninitialized.
-    if (system == 0) {
+    if (!system) {
         return;
     }
     if ((m_camera = system->GetCamera()) == 0) {
@@ -125,7 +125,7 @@ Glare::Glare(EffectManagerRW3 *manager, const GlareParam *parameters) : m_manage
     field_0x44 = 0;
     RwRect rectangle = {0, 0, m_camera->frameBuffer->width, m_camera->frameBuffer->height};
     RwRaster *raster = manager->GetRaster();
-    if (raster != 0) {
+    if (raster) {
         m_rasters[0][0] = raster;
     } else {
         m_rasters[0][0] = m_ownedRasters[0][0] = RwRasterCreate(0, 0, 0, rwRASTERTYPECAMERATEXTURE);
@@ -138,7 +138,7 @@ Glare::Glare(EffectManagerRW3 *manager, const GlareParam *parameters) : m_manage
     m_rasters[2][0] = m_ownedRasters[2][0] =
         RwRasterCreate(64, 64, 0, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
     RwRaster *secondRaster = manager->GetAuxRaster();
-    if (secondRaster != 0) {
+    if (secondRaster) {
         m_rasters[0][1] = secondRaster;
     } else {
         m_rasters[0][1] = m_ownedRasters[0][1] = RwRasterCreate(0, 0, 0, rwRASTERTYPECAMERATEXTURE);
@@ -146,7 +146,7 @@ Glare::Glare(EffectManagerRW3 *manager, const GlareParam *parameters) : m_manage
                           RwRasterCreate(rectangle.w, rectangle.h, 0, rwRASTERTYPECAMERATEXTURE),
                           &rectangle);
     }
-    if (m_rasters[0][0] == 0) {
+    if (!m_rasters[0][0]) {
         return;
     }
     m_recipNearPlane = 1.0f / m_camera->nearPlane;
@@ -155,7 +155,7 @@ Glare::Glare(EffectManagerRW3 *manager, const GlareParam *parameters) : m_manage
         RwIm2DVertexSetRecipCameraZ(&m_quad[i], m_recipNearPlane);
         RwIm2DVertexSetIntRGBA(&m_quad[i], 0xFF, 0xFF, 0xFF, 0xFF);
     }
-    if (parameters != 0) {
+    if (parameters) {
         SetParam(parameters);
     } else {
         m_parameters.m_enable = true;
@@ -175,7 +175,7 @@ Glare::Glare(EffectManagerRW3 *manager, const GlareParam *parameters) : m_manage
 }
 
 void Glare::SetParam(const GlareParam *parameters) {
-    if (parameters != 0) {
+    if (parameters) {
         m_parameters = *parameters;
     }
 }
@@ -189,7 +189,7 @@ GlareParam Glare::GetParam() {
 }
 
 void Glare::PreGlare() {
-    if (m_rasters[0][0] == 0) {
+    if (!m_rasters[0][0]) {
         return;
     }
     if (!m_parameters.m_enable) {
@@ -199,7 +199,7 @@ void Glare::PreGlare() {
         return;
     }
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
-    if (system == 0) {
+    if (!system) {
         return;
     }
     if ((m_camera = system->GetCamera()) == 0) {
@@ -233,7 +233,7 @@ void Glare::PreGlare() {
         rectangle.y = yOffset;
         rectangle.w = 128;
         rectangle.h = 128;
-        if (m_rasters[1][1] != 0) {
+        if (m_rasters[1][1]) {
             RwRaster *parent = m_ownedRasters[1][1]->parent;
             if (parent->width != xOffset + 128 || parent->height != yOffset + 128) {
                 if (parent != m_ownedRasters[1][1]) {
@@ -261,7 +261,7 @@ void Glare::PreGlare() {
         m_u[1][1] = m_v[1][1] = 1.0f;
         rectangle.w = 64;
         rectangle.h = 64;
-        if (m_rasters[2][1] != 0) {
+        if (m_rasters[2][1]) {
             RwRaster *parent = m_ownedRasters[2][1]->parent;
             if (parent->width != xOffset + 64 || parent->height != yOffset + 64) {
                 if (parent != m_ownedRasters[2][1]) {
@@ -296,13 +296,13 @@ void Glare::PreGlare() {
     RwRGBA clear = {0, 0, 0, 0};
     RwCameraClear(m_camera, &clear, rwCAMERACLEARIMAGE);
     RpWorld *world = RwCameraGetWorld(m_camera);
-    if (world != 0) {
+    if (world) {
         RpWorldRemoveCamera(world, m_camera);
     }
 }
 
 void Glare::PostGlare() {
-    if (m_rasters[0][0] == 0) {
+    if (!m_rasters[0][0]) {
         return;
     }
     if (!m_parameters.m_enable) {
@@ -312,7 +312,7 @@ void Glare::PostGlare() {
         return;
     }
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
-    if (system == 0) {
+    if (!system) {
         return;
     }
     if ((m_camera = system->GetCamera()) == 0) {
@@ -333,7 +333,7 @@ void Glare::PostGlare() {
     RwRenderStateGet(rwRENDERSTATETEXTUREFILTER, &filter);
     // The original detaches the depth raster (stores null), restoring neither it nor ZWRITEENABLE.
     m_camera->zBuffer = 0;
-    if (RwCameraBeginUpdate(m_camera) != 0) {
+    if (RwCameraBeginUpdate(m_camera)) {
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
                          reinterpret_cast<void *>(std::uintptr_t(FALSE)));
@@ -347,7 +347,7 @@ void Glare::PostGlare() {
     }
     RwGameCubeCameraTextureFlush(m_rasters[0][0], FALSE);
     Render();
-    if (RwCameraBeginUpdate(m_camera) != 0) {
+    if (RwCameraBeginUpdate(m_camera)) {
         SetQuad(0.0f, 0.0f, m_frameBuffer->width, m_frameBuffer->height, m_u[0][0], m_v[0][0],
                 m_u[0][1], m_v[0][1]);
         RwRenderStateSet(rwRENDERSTATESRCBLEND,
@@ -427,7 +427,7 @@ void Glare::Downsample(RwRaster *destination, RwRaster *source, unsigned char co
     for (int i = 0; i < 4; i++) {
         RwIm2DVertexSetIntRGBA(&m_quad[i], color, color, color, 0xFF);
     }
-    if (source != 0 && RwCameraBeginUpdate(m_camera) != 0) {
+    if (source && RwCameraBeginUpdate(m_camera)) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, source->parent);
         RwRenderStateSet(rwRENDERSTATESRCBLEND,
                          reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
@@ -448,7 +448,7 @@ void Glare::BlurRaster(RwRaster **rasters, int *index, int xCount, int yCount, f
     RwRGBA clear = {0, 0, 0, 255};
     if (xCount != 0) {
         RwCameraClear(m_camera, &clear, rwCAMERACLEARIMAGE);
-        if (RwCameraBeginUpdate(m_camera) != 0) {
+        if (RwCameraBeginUpdate(m_camera)) {
             RwRenderStateSet(rwRENDERSTATESRCBLEND,
                              reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
             RwRenderStateSet(rwRENDERSTATEDESTBLEND,
@@ -472,7 +472,7 @@ void Glare::BlurRaster(RwRaster **rasters, int *index, int xCount, int yCount, f
     }
     if (yCount != 0) {
         RwCameraClear(m_camera, &clear, rwCAMERACLEARIMAGE);
-        if (RwCameraBeginUpdate(m_camera) != 0) {
+        if (RwCameraBeginUpdate(m_camera)) {
             RwRenderStateSet(rwRENDERSTATESRCBLEND,
                              reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
             RwRenderStateSet(rwRENDERSTATEDESTBLEND,
@@ -498,7 +498,7 @@ void Glare::BlurRaster(RwRaster **rasters, int *index, int xCount, int yCount, f
 
 /* Adds source to the camera's image, in the size of area. */
 void Glare::AddRaster(RwRaster *area, RwRaster *source) {
-    if (RwCameraBeginUpdate(m_camera) != 0) {
+    if (RwCameraBeginUpdate(m_camera)) {
         SetQuad(0.0f, 0.0f, area->width, area->height, m_u[m_indices[0]][0], m_v[m_indices[0]][0],
                 m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, source->parent);

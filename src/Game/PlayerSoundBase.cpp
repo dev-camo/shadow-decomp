@@ -48,7 +48,7 @@ AudioLoopHandle SoundBase::PlayLoopFromTable(const SoundTable *table, int index,
  * USA (GUPE8P) 0x802DBC28) is added to the id. The variant is in [0, variantCount) only while the
  * counter is not negative, and the increment assumes the counter stays below INT_MAX. */
 void SoundBase::PlayEntry(const SoundEntry *entry, int idOffset) {
-    if (entry != 0 && entry->isUsed) {
+    if (entry && entry->isUsed) {
         if (entry->soundId >= 0) {
             u16 id = entry->soundId + idOffset;
             if (entry->variantCount > 0) {

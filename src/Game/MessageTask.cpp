@@ -80,9 +80,8 @@ void MessageTask::Update(float dt) {
             const MessageEntry *entry =
                 messageDisp->FindEntry(request->id, request->branch, request->index);
 
-            if (entry != 0) {
-                if (manager->m_currentId == -1 || m_entry == 0 ||
-                    entry->priority > m_entry->priority ||
+            if (entry) {
+                if (manager->m_currentId == -1 || !m_entry || entry->priority > m_entry->priority ||
                     (manager->m_currentId != request->id && entry->priority == m_entry->priority)) {
                     if (manager->m_currentId != request->id) {
                         m_idChanged = true;
@@ -121,7 +120,7 @@ void MessageTask::Update(float dt) {
             voiceId = m_entry->voiceId;
         }
 
-        if (m_entry != 0) {
+        if (m_entry) {
             s32 duration = m_entry->duration;
 
             if (duration == 0) {
@@ -163,7 +162,7 @@ void MessageManager::Open(boost::weak_ptr<TMessageDisp> messageDisp) {
 }
 
 void MessageManager::Close() {
-    if (m_task != 0) {
+    if (m_task) {
         m_task->Finish();
         m_task = 0;
     }
@@ -181,7 +180,7 @@ int MessageManager::EntryMessage(int id, int branch, int unused, int index) {
     if (messageDisp) {
         const MessageEntry *entry = messageDisp->FindEntry(id, branch, 0);
 
-        if (entry == 0 || entry->priority < m_currentPriority) {
+        if (!entry || entry->priority < m_currentPriority) {
             return -1;
         }
     }
@@ -210,7 +209,7 @@ int MessageManager::EntryMessageRandom(int id, int unused) {
 
     if (messageDisp) {
         for (index = 0; index < MAX_ENTRIES; index++) {
-            if (messageDisp->FindEntry(id, 0, index) == 0) {
+            if (!messageDisp->FindEntry(id, 0, index)) {
                 break;
             }
         }
@@ -225,7 +224,7 @@ int MessageManager::EntryMessageRandom(int id, int unused) {
     if (messageDisp) {
         const MessageEntry *entry = messageDisp->FindEntry(id, 0, 0);
 
-        if (entry == 0 || entry->priority < m_currentPriority) {
+        if (!entry || entry->priority < m_currentPriority) {
             return -1;
         }
     }

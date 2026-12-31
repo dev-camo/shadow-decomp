@@ -37,10 +37,10 @@ CHECK_SIZEOF(CatchStickHitContext, 0x10);
 static void SendTouchLine(boost::shared_ptr<CharInfo> hit, void *arg) {
     CatchStickHitContext *context = static_cast<CatchStickHitContext *>(arg);
 
-    if (hit && context != 0) {
+    if (hit && context) {
         Player::PlayerBase *player = dynamic_cast<Player::PlayerBase *>(hit.get());
 
-        if (player != 0) {
+        if (player) {
             boost::shared_ptr<Line> line = context->m_line.lock();
 
             if (line) {

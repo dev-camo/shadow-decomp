@@ -52,7 +52,7 @@ static RwRGBA s_savedColors[16];
  * integer, which assumes that the scaled value fits in an RwInt32. */
 static RpMaterial *objRpMaterialCallbackToChangeMaterialColor(RpMaterial *material, void *data) {
     const RwRGBAReal *color = static_cast<const RwRGBAReal *>(data);
-    if (color == NULL) {
+    if (!color) {
         return material;
     }
     RwRGBA rgba = material->color;
@@ -91,14 +91,13 @@ static RpAtomic *objRpAtomicCallbackSetGeometryFlagToModulateMaterialColor(RpAto
 /* Stores in *data the atomic after pSkipAtomic, or the first one when pSkipAtomic is NULL. */
 static RpAtomic *objCallbackGetAtomic(RpAtomic *atomic, void *data) {
     RpAtomic **next = static_cast<RpAtomic **>(data);
-    if (*next != NULL) {
-        return atomic;
-    }
-    if (pSkipAtomic == atomic) {
-        pSkipAtomic = NULL;
-    } else if (pSkipAtomic == NULL) {
-        *next = atomic;
-        pSkipAtomic = atomic;
+    if (*next == NULL) {
+        if (pSkipAtomic == atomic) {
+            pSkipAtomic = NULL;
+        } else if (!pSkipAtomic) {
+            *next = atomic;
+            pSkipAtomic = atomic;
+        }
     }
     return atomic;
 }
@@ -119,11 +118,11 @@ static RpAtomic *objRpAtomicCallbackSetAtomicFlagToHide2(RpAtomic *atomic, void 
     RwFrame *atomicFrame = RpAtomicGetFrame(atomic);
     RpGeometry *geometry = atomic->geometry;
     RpSkin *skin = RpSkinGeometryGetSkin(geometry);
-    if (skin != NULL) {
+    if (skin) {
         const RwUInt8 *boneIndices =
             reinterpret_cast<const RwUInt8 *>(RpSkinGetVertexBoneIndices(skin));
         RwInt32 numVertices = geometry->numVertices;
-        if (boneIndices != NULL) {
+        if (boneIndices) {
             //! @bug The loop reads the four bone indices of one vertex more than the geometry has,
             //! which are the first vertex weight, so that weight can select the atomic. Builds
             //! without SHADOW_MATCHING stop at the last vertex.
@@ -139,7 +138,7 @@ static RpAtomic *objRpAtomicCallbackSetAtomicFlagToHide2(RpAtomic *atomic, void 
                 }
             }
         }
-    } else if (frame == atomicFrame || objRwFrameGetChildFrame(frame, atomicFrame) != NULL) {
+    } else if (frame == atomicFrame || objRwFrameGetChildFrame(frame, atomicFrame)) {
         RpAtomicSetFlags(atomic, RpAtomicGetFlags(atomic) & ~rpATOMICRENDER);
     }
     return atomic;
@@ -162,11 +161,11 @@ static RpAtomic *objRpAtomicCallbackSetAtomicFlagToRender2(RpAtomic *atomic, voi
     RwFrame *atomicFrame = RpAtomicGetFrame(atomic);
     RpGeometry *geometry = atomic->geometry;
     RpSkin *skin = RpSkinGeometryGetSkin(geometry);
-    if (skin != NULL) {
+    if (skin) {
         const RwUInt8 *boneIndices =
             reinterpret_cast<const RwUInt8 *>(RpSkinGetVertexBoneIndices(skin));
         RwInt32 numVertices = geometry->numVertices;
-        if (boneIndices != NULL) {
+        if (boneIndices) {
             //! @bug The loop reads the four bone indices of one vertex more than the geometry has,
             //! which are the first vertex weight, so that weight can select the atomic. Builds
             //! without SHADOW_MATCHING stop at the last vertex.
@@ -182,7 +181,7 @@ static RpAtomic *objRpAtomicCallbackSetAtomicFlagToRender2(RpAtomic *atomic, voi
                 }
             }
         }
-    } else if (frame == atomicFrame || objRwFrameGetChildFrame(frame, atomicFrame) != NULL) {
+    } else if (frame == atomicFrame || objRwFrameGetChildFrame(frame, atomicFrame)) {
         RpAtomicSetFlags(atomic, RpAtomicGetFlags(atomic) | rpATOMICRENDER);
     }
     return atomic;
@@ -191,14 +190,13 @@ static RpAtomic *objRpAtomicCallbackSetAtomicFlagToRender2(RpAtomic *atomic, voi
 /* Stores in *data the child after pSkipFrame, or the first one when pSkipFrame is NULL. */
 static RwFrame *objCallbackGetFrame(RwFrame *frame, void *data) {
     RwFrame **next = static_cast<RwFrame **>(data);
-    if (*next != NULL) {
-        return frame;
-    }
-    if (pSkipFrame == frame) {
-        pSkipFrame = NULL;
-    } else if (pSkipFrame == NULL) {
-        *next = frame;
-        pSkipFrame = frame;
+    if (*next == NULL) {
+        if (pSkipFrame == frame) {
+            pSkipFrame = NULL;
+        } else if (!pSkipFrame) {
+            *next = frame;
+            pSkipFrame = frame;
+        }
     }
     return frame;
 }
@@ -237,7 +235,7 @@ static RpMaterial *ScaleEnvMapCoefficient(RpMaterial *material, void *data) {
 /* Calls ScaleEnvMapCoefficient for each material of the atomic's geometry, if it has one. */
 static RpAtomic *ScaleAtomicEnvMapCoefficients(RpAtomic *atomic, void *data) {
     RpGeometry *geometry = atomic->geometry;
-    if (geometry != NULL) {
+    if (geometry) {
         RpGeometryForAllMaterials(geometry, ScaleEnvMapCoefficient, NULL);
     }
     return atomic;
@@ -246,7 +244,7 @@ static RpAtomic *ScaleAtomicEnvMapCoefficients(RpAtomic *atomic, void *data) {
 RpAtomic *objRpClumpGetAtomic(RpClump *clump, RpAtomic *atomic) {
     RpAtomic *next = NULL;
     pSkipAtomic = atomic;
-    if (clump != NULL) {
+    if (clump) {
         RpClumpForAllAtomics(clump, objCallbackGetAtomic, &next);
     }
     return next;
@@ -280,7 +278,7 @@ struct FrameIDSearch {
  * children; does nothing once a frame is found. */
 static RwFrame *callbackSearchFrameID(RwFrame *frame, void *data) {
     FrameIDSearch *search = static_cast<FrameIDSearch *>(data);
-    if (search->frame == NULL) {
+    if (!search->frame) {
         if (search->id == RpHAnimFrameGetID(frame)) {
             search->frame = frame;
         } else {
@@ -309,14 +307,13 @@ struct NodeIDSearch {
  * (name inferred). */
 static RwFrame *objCallbackGetFrameFromNodeID(RwFrame *frame, void *data) {
     NodeIDSearch *search = static_cast<NodeIDSearch *>(data);
-    if (search->frame != NULL) {
+    if (search->frame) {
         return frame;
     }
     RpHAnimHierarchy *hierarchy = RpHAnimFrameGetHierarchy(frame);
-    if (hierarchy != NULL) {
+    if (hierarchy) {
         for (RwInt32 i = 0; i < hierarchy->numNodes; i++) {
-            if (hierarchy->pNodeInfo[i].pFrame != NULL &&
-                search->id == hierarchy->pNodeInfo[i].nodeID) {
+            if (hierarchy->pNodeInfo[i].pFrame && search->id == hierarchy->pNodeInfo[i].nodeID) {
                 search->frame = hierarchy->pNodeInfo[i].pFrame;
                 return frame;
             }
@@ -339,7 +336,7 @@ RwFrame *objClumpGetFrameFromNodeID(RpClump *clump, int id) {
  * none. */
 static RwFrame *GetChildFrameHierarchy(RwFrame *frame, void *data) {
     RpHAnimHierarchy *hierarchy = RpHAnimFrameGetHierarchy(frame);
-    if (hierarchy == NULL) {
+    if (!hierarchy) {
         RwFrameForAllChildren(frame, GetChildFrameHierarchy, data);
         return frame;
     }
@@ -354,7 +351,7 @@ void objClumpHierarchyAttach(RpClump *clump) {
     //! @bug RpHAnimHierarchyAttach reads the hierarchy's parent frame at once, so a clump without a
     //! hierarchy below its root fails. Builds without SHADOW_MATCHING skip the call then.
 #ifndef SHADOW_MATCHING
-    if (hierarchy == NULL) {
+    if (!hierarchy) {
         return;
     }
 #endif
@@ -474,7 +471,7 @@ static RpMaterial *RestoreMaterialColor(RpMaterial *material, void *data) {
  * RwInt32. */
 static RpMaterial *ApplyMaterialParam(RpMaterial *material, void *data) {
     const MaterialParam *parameters = static_cast<const MaterialParam *>(data);
-    if (parameters == NULL) {
+    if (!parameters) {
         return material;
     }
     SaveMaterialColor(material, NULL);
@@ -507,17 +504,17 @@ static RpAtomic *RenderWithMaterialParam(RpAtomic *atomic) {
     OBJ_CUSTOMRENDER *customRender = RpAtomicMCCGetCustomRenderCallBack(atomic);
     MaterialParam *parameters = static_cast<MaterialParam *>(customRender->data);
     RpGeometry *geometry = NULL;
-    if (parameters != NULL) {
+    if (parameters) {
         CLIGHT::Instance()->SetCurrentNum(parameters->lightNum);
         CLIGHT::Instance()->SetLightCurrent();
         geometry = atomic->geometry;
-        if (geometry != NULL) {
+        if (geometry) {
             s_savedColorCount = 0;
             RpGeometryForAllMaterials(geometry, ApplyMaterialParam, parameters);
         }
     }
     customRender->renderCallBack(atomic);
-    if (geometry != NULL) {
+    if (geometry) {
         s_savedColorCount = 0;
         RpGeometryForAllMaterials(geometry, RestoreMaterialColor, NULL);
     }
@@ -528,7 +525,7 @@ static RpAtomic *RenderWithMaterialParam(RpAtomic *atomic) {
  * saves its coefficient in s_envMapCoefficient and scales it by the new alpha when the result is
  * not negative. */
 static RpMaterial *ApplyMaterialParamWithEnvMap(RpMaterial *material, void *data) {
-    if (data == NULL) {
+    if (!data) {
         return material;
     }
     ApplyMaterialParam(material, data);
@@ -565,17 +562,17 @@ static RpAtomic *RenderWithMaterialParamEnvMap(RpAtomic *atomic) {
     MaterialParam *parameters = static_cast<MaterialParam *>(customRender->data);
     RpGeometry *geometry = NULL;
     s_envMapCoefficient = -1.0f;
-    if (parameters != NULL) {
+    if (parameters) {
         CLIGHT::Instance()->SetCurrentNum(parameters->lightNum);
         CLIGHT::Instance()->SetLightCurrent();
         geometry = atomic->geometry;
-        if (geometry != NULL) {
+        if (geometry) {
             s_savedColorCount = 0;
             RpGeometryForAllMaterials(geometry, ApplyMaterialParamWithEnvMap, parameters);
         }
     }
     customRender->renderCallBack(atomic);
-    if (geometry != NULL) {
+    if (geometry) {
         s_savedColorCount = 0;
         RpGeometryForAllMaterials(geometry, RestoreMaterialWithEnvMap, NULL);
     }
@@ -586,7 +583,7 @@ static RpAtomic *RenderWithMaterialParamEnvMap(RpAtomic *atomic) {
  * when the material's MatFX effect is a UV transform. */
 static RpMaterial *SetMaterialUVAnimTime(RpMaterial *material, void *data) {
     const MaterialParam *parameters = static_cast<const MaterialParam *>(data);
-    if (parameters == NULL) {
+    if (!parameters) {
         return material;
     }
     if (RpMaterialUVAnimExists(material)) {
@@ -604,18 +601,18 @@ static RpAtomic *RenderWithMaterialParamUVAnim(RpAtomic *atomic) {
     OBJ_CUSTOMRENDER *customRender = RpAtomicMCCGetCustomRenderCallBack(atomic);
     MaterialParam *parameters = static_cast<MaterialParam *>(customRender->data);
     RpGeometry *geometry = NULL;
-    if (parameters != NULL) {
+    if (parameters) {
         CLIGHT::Instance()->SetCurrentNum(parameters->lightNum);
         CLIGHT::Instance()->SetLightCurrent();
         geometry = atomic->geometry;
-        if (geometry != NULL) {
+        if (geometry) {
             s_savedColorCount = 0;
             RpGeometryForAllMaterials(geometry, ApplyMaterialParam, parameters);
             RpGeometryForAllMaterials(geometry, SetMaterialUVAnimTime, parameters);
         }
     }
     customRender->renderCallBack(atomic);
-    if (geometry != NULL) {
+    if (geometry) {
         s_savedColorCount = 0;
         RpGeometryForAllMaterials(geometry, RestoreMaterialColor, NULL);
     }
@@ -628,11 +625,11 @@ static RpAtomic *RenderWithMaterialParamEnvMapUVAnim(RpAtomic *atomic) {
     MaterialParam *parameters = static_cast<MaterialParam *>(customRender->data);
     RpGeometry *geometry = NULL;
     s_envMapCoefficient = -1.0f;
-    if (parameters != NULL) {
+    if (parameters) {
         CLIGHT::Instance()->SetCurrentNum(parameters->lightNum);
         CLIGHT::Instance()->SetLightCurrent();
         geometry = atomic->geometry;
-        if (geometry != NULL) {
+        if (geometry) {
             s_savedColorCount = 0;
             RpGeometryForAllMaterials(geometry, ApplyMaterialParamWithEnvMap, parameters);
         }
@@ -642,13 +639,13 @@ static RpAtomic *RenderWithMaterialParamEnvMapUVAnim(RpAtomic *atomic) {
 #ifdef SHADOW_MATCHING
         RpGeometryForAllMaterials(geometry, SetMaterialUVAnimTime, parameters);
 #else
-        if (geometry != NULL) {
+        if (geometry) {
             RpGeometryForAllMaterials(geometry, SetMaterialUVAnimTime, parameters);
         }
 #endif
     }
     customRender->renderCallBack(atomic);
-    if (geometry != NULL) {
+    if (geometry) {
         s_savedColorCount = 0;
         RpGeometryForAllMaterials(geometry, RestoreMaterialWithEnvMap, NULL);
     }
@@ -666,12 +663,12 @@ static RpAtomic *SetAtomicMaterialParam(RpAtomic *atomic, void *data) {
     RpAtomicCallBackRender previous = atomic->renderCallBack;
     RpAtomicCallBackRender renderCallBack;
     if (RpMatFXAtomicQueryEffects(atomic)) {
-        if (parameters != NULL && parameters->uvAnimTime >= 0.0f) {
+        if (parameters && parameters->uvAnimTime >= 0.0f) {
             renderCallBack = RenderWithMaterialParamEnvMapUVAnim;
         } else {
             renderCallBack = RenderWithMaterialParamEnvMap;
         }
-    } else if (parameters != NULL && parameters->uvAnimTime >= 0.0f) {
+    } else if (parameters && parameters->uvAnimTime >= 0.0f) {
         renderCallBack = RenderWithMaterialParamUVAnim;
     } else {
         renderCallBack = RenderWithMaterialParam;
@@ -695,14 +692,14 @@ void SetClumpMaterialParam(RpClump *clump, const MaterialParam *parameters) {
 
 void ReduceClumpEnvMapCoefficients(RpClump *clump) {
     s_envMapScale = 0.45f;
-    if (clump != NULL) {
+    if (clump) {
         RpClumpForAllAtomics(clump, ScaleAtomicEnvMapCoefficients, NULL);
     }
 }
 
 void ReduceWorldEnvMapCoefficients(RpWorld *world) {
     s_envMapScale = 0.45f;
-    if (world != NULL) {
+    if (world) {
         RpWorldForAllMaterials(world, ScaleEnvMapCoefficient, NULL);
     }
 }

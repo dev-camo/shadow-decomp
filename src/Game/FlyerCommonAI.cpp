@@ -15,7 +15,7 @@ EnemyAIState_FlyerCommonAI_WaitFloating::EnemyAIState_FlyerCommonAI_WaitFloating
 
 void EnemyAIState_FlyerCommonAI_WaitFloating::SetOwner(EnemyBaseAI *ai) {
     FlyerCommonAI *owner = dynamic_cast<FlyerCommonAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -24,7 +24,7 @@ EnemyAIState_FlyerCommonAI_MoveOnPath::EnemyAIState_FlyerCommonAI_MoveOnPath() :
 
 void EnemyAIState_FlyerCommonAI_MoveOnPath::SetOwner(EnemyBaseAI *ai) {
     FlyerCommonAI *owner = dynamic_cast<FlyerCommonAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }

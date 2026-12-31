@@ -78,7 +78,7 @@ VolumeShadowManager::VolumeShadowManager(EffectManagerUSA *manager) : m_manager(
 
 VolumeShadowManager::~VolumeShadowManager() {
     m_shadows.Clear();
-    if (m_model != 0) {
+    if (m_model) {
         ResourceManager::Instance()->Remove(m_modelKey);
     }
 }
@@ -99,11 +99,11 @@ void VolumeShadowManager::Render() {
     }
     EffectSystemUSA *system =
         dynamic_cast<EffectSystemUSA *>(::Effect::System::EffectSystem::GetInstance());
-    if (system == 0) {
+    if (!system) {
         return;
     }
     RwCamera *camera = system->GetCamera();
-    if (camera == 0) {
+    if (!camera) {
         return;
     }
 
@@ -121,7 +121,7 @@ void VolumeShadowManager::Render() {
     Iterator it = m_shadows.Begin();
     while (it != m_shadows.End()) {
         GeneralVolumeShadowBase *shadow = dynamic_cast<GeneralVolumeShadowBase *>((*it).get());
-        if (shadow != 0) {
+        if (shadow) {
             if (shadow->m_finished) {
                 m_shadows.Erase(it++);
                 continue;
@@ -132,17 +132,17 @@ void VolumeShadowManager::Render() {
     }
 
     RpWorld *world = CLIGHT::Instance()->m_world;
-    if (world != 0) {
+    if (world) {
         RpWorldAddCamera(world, Camera::CameraScreenManager::Instance()->m_camera);
         world->flags |= rpWORLDNORMALS | rpWORLDLIGHT;
         CLIGHT::Instance()->ChangeWorld(world);
     }
 
     m_manager->BeginVolumeShadows();
-    if (RwCameraBeginUpdate(camera) != 0) {
+    if (RwCameraBeginUpdate(camera)) {
         for (it = m_shadows.Begin(); it != m_shadows.End(); it++) {
             GeneralVolumeShadowBase *shadow = dynamic_cast<GeneralVolumeShadowBase *>((*it).get());
-            if (shadow != 0) {
+            if (shadow) {
                 shadow->Render();
             }
         }
@@ -150,17 +150,17 @@ void VolumeShadowManager::Render() {
     }
 
     m_manager->SwitchVolumeShadowPass();
-    if (RwCameraBeginUpdate(camera) != 0) {
+    if (RwCameraBeginUpdate(camera)) {
         for (it = m_shadows.Begin(); it != m_shadows.End(); it++) {
             GeneralVolumeShadowBase *shadow = dynamic_cast<GeneralVolumeShadowBase *>((*it).get());
-            if (shadow != 0) {
+            if (shadow) {
                 shadow->Render();
             }
         }
         RwCameraEndUpdate(camera);
     }
 
-    if (world != 0) {
+    if (world) {
         RpWorldRemoveCamera(world, Camera::CameraScreenManager::Instance()->m_camera);
     }
     m_manager->EndVolumeShadows(m_parameters.m_add, m_parameters.m_overlapMax,
@@ -172,26 +172,26 @@ void EffectManagerUSA::CreateVolumeShadows() {
 }
 
 void EffectManagerUSA::DestroyVolumeShadows() {
-    if (m_volumeShadows != 0) {
+    if (m_volumeShadows) {
         delete m_volumeShadows;
         m_volumeShadows = 0;
     }
 }
 
 void EffectManagerUSA::RenderVolumeShadows() {
-    if (m_volumeShadows != 0) {
+    if (m_volumeShadows) {
         m_volumeShadows->Render();
     }
 }
 
 void EffectManagerUSA::SetVolumeShadowParam(const VolumeShadowParam &parameters) {
-    if (m_volumeShadows != 0) {
+    if (m_volumeShadows) {
         m_volumeShadows->SetParam(parameters);
     }
 }
 
 VolumeShadowParam EffectManagerUSA::GetVolumeShadowParam() {
-    if (m_volumeShadows != 0) {
+    if (m_volumeShadows) {
         return m_volumeShadows->GetParam();
     }
     VolumeShadowParam defaults;

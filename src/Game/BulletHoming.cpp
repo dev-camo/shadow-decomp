@@ -112,7 +112,7 @@ TestTargetHit(int cullingGroup, const boost::shared_ptr<Weapon::LockonTarget> &l
                 Line seg(*start, *end);
                 CollisionResultList *hits = collisionManager->FindHits(
                     &seg, COLLISION_QUERY_ALL, cullingGroup, IsHomingBulletTarget, 0);
-                if (hits != 0) {
+                if (hits) {
                     Weapon::Bullet::BulletHit result(false);
                     for (CollisionResultIterator it(hits->Begin()); it != hits->End(); it++) {
                         CollisionResult *node = *it;
@@ -206,7 +206,7 @@ Homing::Homing(const BulletParam &params, HomingKind::Id kind, float range)
 }
 
 Homing::~Homing() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
     }
     if (m_attack) {
@@ -276,7 +276,7 @@ void Homing::Update(float dt) {
     }
 
     m_motion = next;
-    if (m_model != 0) {
+    if (m_model) {
         m_model->UpdateTransform(m_motion);
     }
     UpdateEffect();

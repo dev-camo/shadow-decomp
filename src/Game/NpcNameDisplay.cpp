@@ -100,7 +100,7 @@ static const char *s_projectPaths[20] = {
 static FileRequest s_fileRequest; /* name inferred; USA 0x80583BA0 */
 
 bool OpenNpcNameDisplay(int character) {
-    if (s_instance == 0) {
+    if (!s_instance) {
         new NpcNameDisplay(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene), character);
         return true;
     }
@@ -108,7 +108,7 @@ bool OpenNpcNameDisplay(int character) {
 }
 
 bool CloseNpcNameDisplay() {
-    if (s_instance != 0) {
+    if (s_instance) {
         s_instance->m_closing = true;
         s_instance = 0;
         return true;

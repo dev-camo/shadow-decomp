@@ -50,9 +50,9 @@ static const char s_name[] = "ElecSecurityCode";
 static GadgetModelPart *FindPartFrame(GadgetModelPart *part, void *userData) {
     PartFrameSearch *search = static_cast<PartFrameSearch *>(userData);
 
-    if (search != 0 && part->clump != 0 && part->id == search->id) {
+    if (search && part->clump && part->id == search->id) {
         search->frame = static_cast<RwFrame *>(part->clump->object.parent);
-        if (search->frame != 0) {
+        if (search->frame) {
             return 0;
         }
     }
@@ -90,7 +90,7 @@ ElecSecurityCode::ElecSecurityCode(s32 type, const Vector3 &position,
             ATTACK_LEVEL_1, AttackCallback(boost::bind(&ElecSecurityCode::OnDamage, this, _1)));
         attack->m_attackEnabled = false;
 
-        if (m_model != 0) {
+        if (m_model) {
             m_model->DisableCollision(m_type, -1);
         }
     }
@@ -102,7 +102,7 @@ ElecSecurityCode::ElecSecurityCode(s32 type, const Vector3 &position,
 }
 
 ElecSecurityCode::~ElecSecurityCode() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
@@ -111,7 +111,7 @@ ElecSecurityCode::~ElecSecurityCode() {
 }
 
 bool ElecSecurityCode::Update(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -131,7 +131,7 @@ bool ElecSecurityCode::Update(float dt) {
             if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {
                 attack->m_attackEnabled = true;
 
-                if (m_model != 0) {
+                if (m_model) {
                     m_model->EnableCollision(m_type, -1);
                 }
             }
@@ -159,7 +159,7 @@ bool ElecSecurityCode::Update(float dt) {
         if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {
             attack->m_attackEnabled = false;
 
-            if (m_model != 0) {
+            if (m_model) {
                 m_model->DisableCollision(m_type, -1);
             }
         }
@@ -224,11 +224,11 @@ static bool IsObstacle(const CollisionFilterRecord *record) {
     /* owner is a raw pointer taken from a temporary shared_ptr, which is released before owner is
      * read below, and the collider holds only a weak pointer: the reads rely on an owner outside
      * this function keeping the character info alive (which object that is is not identified). */
-    if (collider != 0) {
+    if (collider) {
         owner = collider->GetOwner().lock().get();
     }
 
-    if (owner == 0) {
+    if (!owner) {
         return true;
     }
 
@@ -326,7 +326,7 @@ void ElecSecurityCode::Move(float dt) {
 }
 
 void ElecSecurityCode::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -344,7 +344,7 @@ void ElecSecurityCode::UpdateModelMatrix() {
 }
 
 void ElecSecurityCode::RotateParts(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         PartFrameSearch search;
         int i;
 
@@ -353,24 +353,24 @@ void ElecSecurityCode::RotateParts(float dt) {
             search.frame = 0;
             m_model->ForAllParts(FindPartFrame, &search);
             m_partFrames[i] = search.frame;
-            if (search.frame != 0) {
+            if (search.frame) {
                 m_partMatrices[i] = search.frame->modelling;
             }
         }
 
-        if (m_partFrames[0] != 0) {
+        if (m_partFrames[0]) {
             m_partAngles[0] += g_pi * dt;
             RotateY(m_partFrames[0], rwCOMBINEREPLACE, m_partAngles[0]);
             RwFrameTransform(m_partFrames[0], &m_partMatrices[0], rwCOMBINEPOSTCONCAT);
         }
 
-        if (m_partFrames[1] != 0) {
+        if (m_partFrames[1]) {
             m_partAngles[1] += 2.0f * g_pi * dt;
             RotateY(m_partFrames[1], rwCOMBINEREPLACE, m_partAngles[1]);
             RwFrameTransform(m_partFrames[1], &m_partMatrices[1], rwCOMBINEPOSTCONCAT);
         }
 
-        if (m_partFrames[2] != 0) {
+        if (m_partFrames[2]) {
             m_partAngles[2] += -2.0f * g_pi * dt;
             RotateY(m_partFrames[2], rwCOMBINEREPLACE, m_partAngles[2]);
             RwFrameTransform(m_partFrames[2], &m_partMatrices[2], rwCOMBINEPOSTCONCAT);
@@ -379,10 +379,10 @@ void ElecSecurityCode::RotateParts(float dt) {
 }
 
 void ElecSecurityCode::ShowBreakEffect() {
-    if (m_model != 0) {
+    if (m_model) {
         GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(9);
 
-        if (partInfo != 0) {
+        if (partInfo) {
             ResourceManager *resources = ResourceManager::Instance();
             EffectCrash3DRParams parameters(m_charInfo, 0);
 

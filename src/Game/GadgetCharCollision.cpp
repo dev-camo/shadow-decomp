@@ -31,7 +31,7 @@ void GadgetCharCollision::Update(float dt) {
     if ((m_flags & FLAG_NO_CALLBACKS_FOR_TIME) == 0 && (m_flags & FLAG_NO_CALLBACKS) == 0) {
         GadgetColliDetectArgs args;
         CollisionResultList *hits = m_colli->GetHits();
-        if (hits != 0 && hits->Size() > 0) {
+        if (hits && hits->Size() > 0) {
             if (m_ignoredCharTypes.size() == 0 || !AreAllIgnored(hits)) {
                 if ((m_flags & FLAG_TOUCHING) == 0) {
                     if (!m_collisionStartCallback.IsEmpty()) {

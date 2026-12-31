@@ -103,7 +103,7 @@ void TEnemySetBase::UpdateSet(float dt) {
 void TEnemySetBase::DeactivateAndKeepState() {
     m_deactivated = true;
     SetAdapter *owner = GetSetAdapter();
-    if (owner != 0) {
+    if (owner) {
         owner->DeactivateAndKeepState();
     }
 }
@@ -111,7 +111,7 @@ void TEnemySetBase::DeactivateAndKeepState() {
 void TEnemySetBase::DeactivateUntilOutOfRange() {
     m_deactivated = true;
     SetAdapter *owner = GetSetAdapter();
-    if (owner != 0) {
+    if (owner) {
         owner->DeactivateUntilOutOfRange();
     }
 }
@@ -119,7 +119,7 @@ void TEnemySetBase::DeactivateUntilOutOfRange() {
 /* Binds owner to this task and passes m_enemy's CharInfo (requires non-null m_enemy when owner is
  * non-null). */
 TEnemySetTask::TEnemySetTask(Task *parent, SetAdapter *owner) : Task(parent), m_owner(0) {
-    if (owner != 0) {
+    if (owner) {
         m_owner = owner;
         m_owner->AttachTask(this);
         boost::shared_ptr<CharInfo> charInfo(m_enemy->GetCharInfo().lock());
@@ -130,7 +130,7 @@ TEnemySetTask::TEnemySetTask(Task *parent, SetAdapter *owner) : Task(parent), m_
 /* Both deactivation paths already detach the task from its owner. A finish request alone
  * leaves that to the destructor. */
 TEnemySetTask::~TEnemySetTask() {
-    if (m_owner != 0) {
+    if (m_owner) {
         if (!m_enemy->m_set->IsDeactivated()) {
             m_owner->DetachTask();
             m_owner = 0;
@@ -148,7 +148,7 @@ void TEnemySetTask::Update(float dt) {
         return;
     }
     float alpha = m_enemy->GetAlpha();
-    if (m_owner != 0) {
+    if (m_owner) {
         if (m_owner->MustFinish()) {
             Finish();
             return;

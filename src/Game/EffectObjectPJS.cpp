@@ -35,7 +35,7 @@ EffectObjectPJS::EffectObjectPJS(System::EffectElementDefinition *definition,
     if (parm != WORLD_PARM_NONE) {
         WorldIndex index = GetWorldIndex(parm);
         m_world = LandManager::Instance()->GetWorld(index);
-        if (m_world != 0) {
+        if (m_world) {
             SetClumpWorld(m_world, m_clump);
             m_inWorld = true;
         }
@@ -46,13 +46,13 @@ EffectObjectPJS::EffectObjectPJS(System::EffectElementDefinition *definition,
     /* Original preconditions: once infoUSA and infoUSA->m_resource are non-null, data->model is
      * dereferenced without a null check; when hasUvAnim is set, model->name must be NUL-terminated
      * so copying it and appending ".uva" fits in the 0x30-byte stack buffer. */
-    if (infoUSA != 0 && infoUSA->m_resource != 0 && data->model->hasUvAnim != 0) {
+    if (infoUSA && infoUSA->m_resource && data->model->hasUvAnim != 0) {
         char buf[0x30]; /* size inferred from the 0x28..0x5C stack frame */
         std::strcpy(buf, data->model->name);
         std::strcat(buf, ".uva");
         strupr(buf);
         m_uvAnimFile = infoUSA->m_resource->GetData(buf);
-        if (m_uvAnimFile != 0 && m_clump != 0) {
+        if (m_uvAnimFile && m_clump) {
             /* MSL lacks PRIxPTR. The registry key must include the full clump address. */
 #ifdef __MWERKS__
             std::sprintf(buf, "%x", reinterpret_cast<unsigned int>(m_clump));
@@ -66,13 +66,13 @@ EffectObjectPJS::EffectObjectPJS(System::EffectElementDefinition *definition,
 }
 
 EffectObjectPJS::~EffectObjectPJS() {
-    if (m_clump != 0 && m_inWorld) {
+    if (m_clump && m_inWorld) {
         RpWorld *world = RpClumpGetWorld(m_clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, m_clump);
         }
     }
-    if (m_uvAnimFile != 0) {
+    if (m_uvAnimFile) {
         TextureUVAnimManager::Instance()->Unregister(m_key);
     }
 }

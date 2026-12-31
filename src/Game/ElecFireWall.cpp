@@ -32,9 +32,9 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 static GadgetModelPart *FindPartFrame(GadgetModelPart *part, void *userData) {
     PartFrameSearch *search = static_cast<PartFrameSearch *>(userData);
 
-    if (search != 0 && part->clump != 0 && part->id == search->id) {
+    if (search && part->clump && part->id == search->id) {
         search->frame = static_cast<RwFrame *>(part->clump->object.parent);
-        if (search->frame != 0) {
+        if (search->frame) {
             return 0;
         }
     }
@@ -82,14 +82,14 @@ ElecFireWall::ElecFireWall(Task *parent, SetAdapter *owner) : Gadget(parent, own
 }
 
 ElecFireWall::~ElecFireWall() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
 }
 
 void ElecFireWall::UpdateBody(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -147,7 +147,7 @@ void ElecFireWall::UpdateBody(float dt) {
 }
 
 void ElecFireWall::UpdatePartFrame() {
-    if (m_model != 0) {
+    if (m_model) {
         PartFrameSearch search;
 
         /* The original stores 0 to both words (the constructor), then 1 to the id and 0 to the
@@ -159,7 +159,7 @@ void ElecFireWall::UpdatePartFrame() {
         /* The original copies the frame's matrix before it tests whether a frame was found. */
         m_partMatrix = search.frame->modelling;
 
-        if (m_partFrame != 0) {
+        if (m_partFrame) {
             RwV3d scale = {1.0f, m_partScaleY, 1.0f};
 
             RwFrameScale(m_partFrame, &scale, rwCOMBINEREPLACE);
@@ -174,7 +174,7 @@ void ElecFireWall::ResetFromOwner(SetAdapter *owner) {
     m_height = m_params.initialY;
     UpdateModelMatrix();
 
-    if (m_model != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
         ApplyScale();
         m_model->DrawDebug();
@@ -234,7 +234,7 @@ void ElecFireWall::CopyFromOwner(SetAdapter *owner) {
 }
 
 void ElecFireWall::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -267,10 +267,10 @@ void ElecFireWall::OnHitBefore(AttackCallbackParam &param) {
 void ElecFireWall::OnHitAfter(AttackCallbackParam &param) {}
 
 void ElecFireWall::ShowBreakEffect() {
-    if (m_model != 0) {
+    if (m_model) {
         GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(3);
 
-        if (partInfo != 0) {
+        if (partInfo) {
             ResourceManager *resources = ResourceManager::Instance();
             EffectCrash3DRParams parameters(m_charInfo, 0);
 

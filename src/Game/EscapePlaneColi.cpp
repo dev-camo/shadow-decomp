@@ -94,7 +94,7 @@ static void OnCollision(CommandCollision::Args &args) {
         CharInfoNode *node =
             CharInfoTableSingleton::Instance()->Find(CharInfo::ID_ESCAPE_PLANE_CONTROLLER);
 
-        if (node != 0) {
+        if (node) {
             if (boost::shared_ptr<CharInfo> charInfo = node->charInfo.lock()) {
                 switch (params->m_type) {
                 case TYPE_MOVE:

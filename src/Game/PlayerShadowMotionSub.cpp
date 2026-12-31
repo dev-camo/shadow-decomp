@@ -48,9 +48,9 @@ class MotionSub::Impl {
     /* Removes the models from their worlds. */
     void RemoveFromWorlds() {
         for (int i = 0; i < 3; i++) {
-            if (m_clumps[i] != 0) {
+            if (m_clumps[i]) {
                 RpWorld *world = RpClumpGetWorld(m_clumps[i]);
-                if (world != 0) {
+                if (world) {
                     RpWorldRemoveClump(world, m_clumps[i]);
                 }
             }
@@ -78,7 +78,7 @@ MotionSub::Impl::Impl(const boost::shared_ptr<PlayerBase> &owner, int variant) :
             m_nodes[i] = 0;
             m_clumps[i] = 0;
         }
-        if (m_clumps[i] != 0) {
+        if (m_clumps[i]) {
             m_clumps[i] = RpClumpClone(m_clumps[i]);
             SetClumpMaterialParam(m_clumps[i], m_owner->m_motion->GetMaterialParam());
         }
@@ -89,7 +89,7 @@ MotionSub::Impl::Impl(const boost::shared_ptr<PlayerBase> &owner, int variant) :
 MotionSub::Impl::~Impl() {
     RemoveFromWorlds();
     for (int i = 0; i < 3; i++) {
-        if (m_clumps[i] != 0) {
+        if (m_clumps[i]) {
             RpClumpDestroy(m_clumps[i]);
             m_clumps[i] = 0;
         }
@@ -98,7 +98,7 @@ MotionSub::Impl::~Impl() {
 
 void MotionSub::Impl::PlaceModels() {
     for (int i = 0; i < 3; i++) {
-        if (m_clumps[i] != 0) {
+        if (m_clumps[i]) {
             PlayerMotionNode *node = m_nodes[i];
             RwFrame *frame = static_cast<RwFrame *>(m_clumps[i]->object.parent);
             frame->modelling = ToRwMatrix(*node->matrix);
@@ -109,7 +109,7 @@ void MotionSub::Impl::PlaceModels() {
 
 void MotionSub::Impl::CollectClumps(std::vector<void *> &objects) {
     for (int i = 0; i < 3; i++) {
-        if (m_clumps[i] != 0) {
+        if (m_clumps[i]) {
             objects.push_back(m_clumps[i]);
         }
     }
@@ -118,9 +118,9 @@ void MotionSub::Impl::CollectClumps(std::vector<void *> &objects) {
 void MotionSub::Impl::AddToWorlds() {
     LandManager *manager = LandManager::Instance();
     for (int i = 0; i < 3; i++) {
-        if (m_clumps[i] != 0) {
+        if (m_clumps[i]) {
             RpWorld *world = manager->GetWorld(GetWorldIndex(GetClumpWorldParm(m_clumps[i])));
-            if (world != 0) {
+            if (world) {
                 SetClumpWorld(world, m_clumps[i]);
             }
         }

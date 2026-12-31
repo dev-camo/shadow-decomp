@@ -53,7 +53,7 @@ CHECK_SIZEOF(HitContext, 0x1);
 static void GiveRing(boost::shared_ptr<CharInfo> hit, void *arg) {
     HitContext *context = static_cast<HitContext *>(arg);
 
-    if (hit->CanGetItem() && context != 0 && !context->hit) {
+    if (hit->CanGetItem() && context && !context->hit) {
         SendGetItemCommand(hit, ITEM_RING, 1, false);
         AddScore(hit, SCORE_RING);
         context->hit = true;
@@ -86,7 +86,7 @@ void EggLastMechFeverRing::Update(float dt) {
     if (m_flags.Test(FLAG_COLLECTABLE) && m_colli != 0) {
         SonicteamUSA::System::Collision::CollisionResultList *hits = m_colli->GetHits();
 
-        if (hits != 0 && hits->Size() > 0) {
+        if (hits && hits->Size() > 0) {
             ColliDetectArgs args;
 
             args.m_hits = hits;
@@ -167,7 +167,7 @@ void EggLastMechFeverRing::OnDraw(RednerDrawArgs &args) {
     CLIGHT::Instance()->SetCurrentNum(5);
     CLIGHT::Instance()->SetLightCurrent();
 
-    if (m_param.clump != 0) {
+    if (m_param.clump) {
         sphere.center.x = m_param.position.x;
         sphere.center.y = m_param.position.y;
         sphere.center.z = m_param.position.z;

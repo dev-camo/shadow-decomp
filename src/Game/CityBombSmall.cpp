@@ -141,7 +141,7 @@ void CityBombSmall::UpdateBody(float dt) {
         if (g_gameState.currentStage.stage == Stage::Highway) {
             CharInfoNode *node = CharInfoTableSingleton::Instance()->Find(CharInfo::ID_BK_TANK);
 
-            if (node != 0) {
+            if (node) {
                 boost::shared_ptr<CharInfo> charInfo = node->charInfo.lock();
 
                 if (charInfo) {

@@ -287,7 +287,7 @@ GunSoldierBase::~GunSoldierBase() {
         m_shield.lock()->Release();
         m_shield.reset();
     }
-    if (m_weapon != 0) {
+    if (m_weapon) {
         delete m_weapon;
         m_weapon = 0;
     }
@@ -337,7 +337,7 @@ void GunSoldierBase::LoadSetData(SetAdapter *owner) {
 
     if (owner->m_adapterState != 0) {
         STemporaryData *data = static_cast<STemporaryData *>(owner->m_adapterState);
-        if (data != 0) {
+        if (data) {
             if (data->state == STemporaryData::NORMAL) {
                 if (m_appearType == APPEAR_HINSHI) {
                     m_appearType = APPEAR_STAND;
@@ -355,7 +355,7 @@ void GunSoldierBase::LoadSetData(SetAdapter *owner) {
         }
     } else {
         STemporaryData *data = new STemporaryData();
-        if (data != 0) {
+        if (data) {
             if (m_appearType == APPEAR_HINSHI) {
                 data->state = STemporaryData::HINSHI;
             }
@@ -379,13 +379,13 @@ void GunSoldierBase::LoadSetData(SetAdapter *owner) {
  * inactive; otherwise the weapon is readied and the enemy turns active (as in BkGiant). */
 void GunSoldierBase::CheckAppearance() {
     if (m_appearType == APPEAR_OFFSET && !IsInBoundary(m_control->GetTargetPosition())) {
-        if (m_weapon != 0) {
+        if (m_weapon) {
             m_weapon->Hide();
         }
         m_status->SetHidden(true);
         m_status->SetAppeared(false);
     } else {
-        if (m_weapon != 0) {
+        if (m_weapon) {
             m_weapon->Show();
         }
         m_status->SetHidden(false);
@@ -436,7 +436,7 @@ void GunSoldierBase::OnDeath() {
         m_shield.lock()->Detach();
         m_shield.reset();
     }
-    if (m_weapon != 0) {
+    if (m_weapon) {
         float angle = GetRotation().y;
         if (m_enemy->m_status->GetDamageDirection() == DAMAGE_BACK) {
             angle = -angle;
@@ -481,7 +481,7 @@ void GunSoldierBase::SetupDisplay() {
     if (m_shield.expired() && m_hasShield) {
         m_shield = CreateShield();
     }
-    if (m_weapon == 0 && GetWeaponType() != WEAPON_NONE) {
+    if (!m_weapon && GetWeaponType() != WEAPON_NONE) {
         m_weapon = new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()),
                                    s_weaponKinds[GetWeaponType()]);
     }
@@ -519,7 +519,7 @@ void GunSoldierBase::UpdateDisplay(float dt) {
         }
         m_targetInBoundary = false;
     }
-    if (m_weapon != 0) {
+    if (m_weapon) {
         Matrix34 *matrix = m_display->GetMotion()->GetNodeMatrix(GunSoldierNode::RIGHT_HAND);
         m_weapon->SetInvertedMountPose(matrix);
         m_weapon->SetAlpha(GetAlpha());
@@ -534,7 +534,7 @@ void GunSoldierBase::UpdateDisplay(float dt) {
 void GunSoldierBase::OnMotionEvent(EnemyMotionEventArg &event) {
     EnemyDispCommon::OnMotionEvent(event);
     EnemyWeapon *weapon = m_weapon;
-    if (weapon != 0 && event.eventId == MOTION_EVENT_ATTRIBUTE &&
+    if (weapon && event.eventId == MOTION_EVENT_ATTRIBUTE &&
         static_cast<const EnemyMotionAttribute *>(event.payload)->kind ==
             EnemyMotionAttribute::ATTACK) {
         weapon->m_aimAtPlayer = m_aimAtPlayer;
@@ -789,14 +789,14 @@ void GunSoldierBase::ResetCollisionFlags() {
 /* Saves the soldier's condition in the owner for the next call to LoadSetData. */
 void GunSoldier::SaveState() {
     SetAdapter *owner = TEnemySetTask::m_owner;
-    if (owner == 0) {
+    if (!owner) {
         return;
     }
     if (owner->m_adapterState == 0) {
         return;
     }
     STemporaryData *data = static_cast<STemporaryData *>(owner->m_adapterState);
-    if (data == 0) {
+    if (!data) {
         return;
     }
     if (m_appearType == APPEAR_HINSHI) {
@@ -809,7 +809,7 @@ void GunSoldier::SaveState() {
 }
 
 void GunSoldier::KeepState() {
-    if (TEnemySetTask::m_owner != 0) {
+    if (TEnemySetTask::m_owner) {
         TEnemySetTask::m_owner->KeepState();
     }
 }

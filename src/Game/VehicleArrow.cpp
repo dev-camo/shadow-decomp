@@ -75,17 +75,17 @@ VehicleArrowImpl::VehicleArrowImpl() {
     m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite3D));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&VehicleArrowImpl::OnDraw, this, _1));
 
-    if (s_project != 0) {
+    if (s_project) {
         m_project = new CProject(*s_project);
 
-        if (m_project != 0) {
+        if (m_project) {
             m_project->CreateScenes(0);
         }
     }
 }
 
 VehicleArrowImpl::~VehicleArrowImpl() {
-    if (m_project != 0) {
+    if (m_project) {
         delete m_project;
     }
     m_project = 0;
@@ -154,10 +154,10 @@ bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene, int screenType) {
 }
 
 void VehicleArrowImpl::OnDraw(RednerDrawArgs &args) {
-    if (g_gameState.displayFlags.isShown[0] && m_visible && m_project != 0) {
+    if (g_gameState.displayFlags.isShown[0] && m_visible && m_project) {
         RCPtr<CScene> scene = m_project->GetScene("VHArrow");
 
-        if (scene != NULL) {
+        if (scene) {
             int screenType = CameraScreenManager::Instance()->GetCurrentScreenType();
 
             if (screenType == ScreenType::Full) {
@@ -191,7 +191,7 @@ void VehicleArrow::SetPosition(const Vector3 &position) {
 }
 
 boost::shared_ptr<VehicleArrow> VehicleArrow::Create() {
-    if (s_project != 0) {
+    if (s_project) {
         boost::shared_ptr<VehicleArrow> arrow(new VehicleArrow);
 
         return arrow;
@@ -203,14 +203,14 @@ boost::shared_ptr<VehicleArrow> VehicleArrow::Create() {
 }
 
 void VehicleArrow::Initialize() {
-    if (s_project == 0) {
+    if (!s_project) {
         s_project = new CProject;
         s_project->LoadFile(TCsdSystem::Instance()->GetProjectFileName("CsdFiles/VHArrow", false));
     }
 }
 
 void VehicleArrow::Finalize() {
-    if (s_project != 0) {
+    if (s_project) {
         delete s_project;
         s_project = 0;
     }

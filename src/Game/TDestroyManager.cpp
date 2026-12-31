@@ -37,17 +37,17 @@ bool TDestroyManager::DestroyNext() {
     }
 
     std::vector<Entry>::iterator entry = m_entries.begin();
-    if (entry->world != NULL) {
+    if (entry->world) {
         RpWorldDestroy(entry->world);
-    } else if (entry->clump != NULL) {
+    } else if (entry->clump) {
         /* A clump is destroyed only when it is in a world; one outside a world is dropped from the
          * queue without being destroyed. */
         RpWorld *world = RpClumpGetWorld(entry->clump);
-        if (world != NULL) {
+        if (world) {
             RpWorldRemoveClump(world, entry->clump);
             RpClumpDestroy(entry->clump);
         }
-    } else if (entry->texDict != NULL) {
+    } else if (entry->texDict) {
         RasterCacheDestroyTexDictionary(entry->texDict);
     }
     m_entries.erase(entry);
@@ -55,7 +55,7 @@ bool TDestroyManager::DestroyNext() {
 }
 
 bool TDestroyManager::DestroyAll() {
-    if (s_instance != NULL) {
+    if (s_instance) {
         while (s_instance->DestroyNext()) {
         }
         return true;

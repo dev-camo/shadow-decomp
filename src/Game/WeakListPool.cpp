@@ -28,7 +28,7 @@ WeakListPool::WeakListPool(s32 capacity) {
 }
 
 WeakListPool::~WeakListPool() {
-    if (m_nodes != 0) {
+    if (m_nodes) {
         delete[] m_nodes;
         m_nodes = 0;
     }

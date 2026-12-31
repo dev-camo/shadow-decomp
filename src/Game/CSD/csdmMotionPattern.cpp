@@ -17,7 +17,7 @@ namespace CSD {
 /* Releases an entry created by the constructor: its pieces, then the block itself. */
 static void ReleaseEntryBlock(unsigned char *block) {
     ReleaseEntry(reinterpret_cast<MotionPattern *>(block));
-    if (block != NULL) {
+    if (block) {
         Free(block);
     }
 }
@@ -85,7 +85,7 @@ void CMotionPattern::UpdateTransform() {
     GetScreenSizeB(&sizeBWidth, &sizeBHeight);
     GetScaledScreenOffsetA(&offsetX, &offsetY);
 
-    if (entry->screenState == NULL) {
+    if (!entry->screenState) {
         m_pool.Reset(static_cast<MatrixValue *>(Alloc(2 * sizeof(MatrixValue), __FILE__, 240)),
                      RCPtr<MatrixValue>::FreeRelease());
         SetMatrixPool(&*m_pool, 2);
@@ -158,7 +158,7 @@ void CMotionPattern::SetTranslation(f32 x, f32 y) {
         return;
     }
     entry->overrideMask |= (1 << CHANNEL_TRANSLATE_X) | (1 << CHANNEL_TRANSLATE_Y);
-    if (entry->overrides == NULL) {
+    if (!entry->overrides) {
         entry->overrides = static_cast<ChannelValue *>(Alloc(sizeof(EntryChannels), __FILE__, 339));
     }
     entry->overrides[CHANNEL_TRANSLATE_X].number = x;
@@ -177,7 +177,7 @@ void CMotionPattern::SetHidden(s32 hidden) {
         return;
     }
     entry->overrideMask |= 1 << CHANNEL_HIDDEN;
-    if (entry->overrides == NULL) {
+    if (!entry->overrides) {
         entry->overrides = static_cast<ChannelValue *>(Alloc(sizeof(EntryChannels), __FILE__, 399));
     }
     entry->overrides[CHANNEL_HIDDEN].integer = hidden;
@@ -228,7 +228,7 @@ void CMotionPattern::SetRotation(f32 rotation) {
         return;
     }
     entry->overrideMask |= 1 << CHANNEL_ROTATION;
-    if (entry->overrides == NULL) {
+    if (!entry->overrides) {
         entry->overrides = static_cast<ChannelValue *>(Alloc(sizeof(EntryChannels), __FILE__, 495));
     }
     entry->overrides[CHANNEL_ROTATION].number = rotation;
@@ -284,7 +284,7 @@ void CMotionPattern::SetTint(const u32 &tint) {
         return;
     }
     entry->overrideMask |= 1 << CHANNEL_TINT;
-    if (entry->overrides == NULL) {
+    if (!entry->overrides) {
         entry->overrides = static_cast<ChannelValue *>(Alloc(sizeof(EntryChannels), __FILE__, 659));
     }
     entry->overrides[CHANNEL_TINT].bits = tint;
@@ -324,12 +324,12 @@ void CMotionPattern::SetPattern(f32 pattern) {
         return;
     }
     entry->overrideMask |= 1 << CHANNEL_PATTERN;
-    if (entry->overrides == NULL) {
+    if (!entry->overrides) {
         entry->overrides = static_cast<ChannelValue *>(Alloc(sizeof(EntryChannels), __FILE__, 735));
     }
     entry->overrides[CHANNEL_PATTERN].number = pattern;
     entry->channels.named.pattern = pattern;
-    if (m_node->GetScene() != NULL) {
+    if (m_node->GetScene()) {
         SetEntryPattern(GetData(), m_node->GetData(), m_node->GetScene()->GetData());
     }
     entry->flags &= ~(1 << CHANNEL_PATTERN);
@@ -356,7 +356,7 @@ void CMotionPattern::SetColor(int corner, const u32 &color) {
         return;
     }
     entry->overrideMask |= (1 << CHANNEL_COLOR_0) << corner;
-    if (entry->overrides == NULL) {
+    if (!entry->overrides) {
         entry->overrides = static_cast<ChannelValue *>(Alloc(sizeof(EntryChannels), __FILE__, 816));
     }
     entry->overrides[CHANNEL_COLOR_0 + corner].bits = color;
@@ -397,7 +397,7 @@ void CMotionPattern::SetValue(int index, s32 value) {
         return;
     }
     entry->overrideMask |= (1 << CHANNEL_FIELD_0x30) << index;
-    if (entry->overrides == NULL) {
+    if (!entry->overrides) {
         entry->overrides = static_cast<ChannelValue *>(Alloc(sizeof(EntryChannels), __FILE__, 894));
     }
     entry->overrides[CHANNEL_FIELD_0x30 + index].integer = value;
@@ -413,7 +413,7 @@ void CMotionPattern::SetTranslateX(f32 x) {
         return;
     }
     entry->overrideMask |= 1 << CHANNEL_TRANSLATE_X;
-    if (entry->overrides == NULL) {
+    if (!entry->overrides) {
         entry->overrides = static_cast<ChannelValue *>(Alloc(sizeof(EntryChannels), __FILE__, 934));
     }
     entry->overrides[CHANNEL_TRANSLATE_X].number = x;
@@ -431,7 +431,7 @@ void CMotionPattern::SetTranslateY(f32 y) {
         return;
     }
     entry->overrideMask |= 1 << CHANNEL_TRANSLATE_Y;
-    if (entry->overrides == NULL) {
+    if (!entry->overrides) {
         entry->overrides = static_cast<ChannelValue *>(Alloc(sizeof(EntryChannels), __FILE__, 960));
     }
     entry->overrides[CHANNEL_TRANSLATE_Y].number = y;
@@ -449,7 +449,7 @@ void CMotionPattern::SetScaleX(f32 scaleX) {
         return;
     }
     entry->overrideMask |= 1 << CHANNEL_SCALE_X;
-    if (entry->overrides == NULL) {
+    if (!entry->overrides) {
         entry->overrides =
             static_cast<ChannelValue *>(Alloc(sizeof(EntryChannels), __FILE__, 1023));
     }
@@ -468,7 +468,7 @@ void CMotionPattern::SetScaleY(f32 scaleY) {
         return;
     }
     entry->overrideMask |= 1 << CHANNEL_SCALE_Y;
-    if (entry->overrides == NULL) {
+    if (!entry->overrides) {
         entry->overrides =
             static_cast<ChannelValue *>(Alloc(sizeof(EntryChannels), __FILE__, 1067));
     }

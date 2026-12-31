@@ -20,7 +20,7 @@ namespace Bullet {
 BulletModel::BulletModel(int resourceKey, int resourceIndex) : m_frame(0) {
     m_clump =
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(resourceKey, resourceIndex));
-    if (m_clump != 0) {
+    if (m_clump) {
         m_clump = RpClumpClone(m_clump);
         m_frame = RwFrameGetRoot(static_cast<RwFrame *>(m_clump->object.parent));
         WorldIndex worldIndex = GetWorldIndex(GetClumpWorldParm(m_clump));
@@ -29,9 +29,9 @@ BulletModel::BulletModel(int resourceKey, int resourceIndex) : m_frame(0) {
 }
 
 BulletModel::~BulletModel() {
-    if (m_clump != 0) {
+    if (m_clump) {
         RpWorld *world = RpClumpGetWorld(m_clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, m_clump);
         }
         RpClumpDestroy(m_clump);
@@ -41,7 +41,7 @@ BulletModel::~BulletModel() {
 }
 
 void BulletModel::UpdateTransform(const BulletPosition &motion) {
-    if (m_frame == 0) {
+    if (!m_frame) {
         return;
     }
 

@@ -107,7 +107,7 @@ void ContinueAction::Update() {
             CLIGHT::Instance()->ClearNumPlayer();
             const StageInfo *record =
                 StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.stageNumber);
-            if (record != 0 && record->resume != 0) {
+            if (record && record->resume) {
                 record->resume();
             }
             g_gameState.frameTime.characterTimeScale = 1.0f;

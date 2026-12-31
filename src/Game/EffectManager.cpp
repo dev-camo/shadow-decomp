@@ -50,13 +50,13 @@ void EffectElement::SetBaseRotation(const Vector3 &rotation) {
 }
 
 void EffectElement::UpdateTransform(float deltaTime) {
-    if (m_matrixSource != 0) {
+    if (m_matrixSource) {
         SetBaseMatrix(*m_matrixSource);
     } else {
-        if (m_translationSource != 0) {
+        if (m_translationSource) {
             SetBasePosition(*m_translationSource);
         }
-        if (m_rotationSource != 0) {
+        if (m_rotationSource) {
             SetBaseRotation(*m_rotationSource);
         }
     }
@@ -81,7 +81,7 @@ EffectManager::EffectManager() : m_hidden(false), m_paused(false), m_lastError(E
 EffectManager::~EffectManager() {}
 
 bool EffectManager::RelocateEffectFile(void *data) {
-    if (data == 0) {
+    if (!data) {
         return false;
     }
     EffectFileHeader *file = static_cast<EffectFileHeader *>(data);
@@ -97,11 +97,11 @@ bool EffectManager::RelocateEffectFile(void *data) {
         return true;
     }
     std::uintptr_t base = reinterpret_cast<std::uintptr_t>(data);
-    if (file->first != 0) {
+    if (file->first) {
         file->first = reinterpret_cast<EffectElementDefinition *>(
             reinterpret_cast<std::uintptr_t>(file->first) + base);
     }
-    for (EffectElementDefinition *record = file->first; record != 0; record = record->next) {
+    for (EffectElementDefinition *record = file->first; record; record = record->next) {
         switch (record->type) {
         case EFFECT_ELEMENT_PARTICLE:
             RelocateParticle(static_cast<EffectParticleDefinition *>(record), base);
@@ -131,7 +131,7 @@ bool EffectManager::RelocateEffectFile(void *data) {
             RelocateShimmer(static_cast<EffectShimmerDefinition *>(record), base);
             break;
         }
-        if (record->next != 0) {
+        if (record->next) {
             record->next = reinterpret_cast<EffectElementDefinition *>(
                 reinterpret_cast<std::uintptr_t>(record->next) + base);
         }
@@ -144,97 +144,97 @@ bool EffectManager::RelocateEffectFile(void *data) {
  * next. This is inferred from the PS2 release (SLUS-21261): it stores through the address of the
  * pointer here (0x005D3F28, 0x005D3F30), but directly for those two (0x005D3EE0, 0x005D4158). */
 void EffectManager::RelocateParticle(EffectParticleDefinition *data, std::uintptr_t base) {
-    if (data->particle.command != 0) {
+    if (data->particle.command) {
         reinterpret_cast<std::uintptr_t &>(data->particle.command) += base;
     }
-    if (data->texture != 0) {
+    if (data->texture) {
         reinterpret_cast<std::uintptr_t &>(data->texture) += base;
     }
-    if (data->emitter.shape != 0) {
+    if (data->emitter.shape) {
         reinterpret_cast<std::uintptr_t &>(data->emitter.shape) += base;
     }
-    if (data->emitter.command != 0) {
+    if (data->emitter.command) {
         reinterpret_cast<std::uintptr_t &>(data->emitter.command) += base;
     }
 }
 
 void EffectManager::RelocateArranger(EffectArrangerDefinition *data, std::uintptr_t base) {
-    if (data->command != 0) {
+    if (data->command) {
         reinterpret_cast<std::uintptr_t &>(data->command) += base;
     }
 }
 
 void EffectManager::RelocateObject(EffectObjectDefinition *data, std::uintptr_t base) {
-    if (data->model != 0) {
+    if (data->model) {
         reinterpret_cast<std::uintptr_t &>(data->model) += base;
     }
-    if (data->command != 0) {
+    if (data->command) {
         reinterpret_cast<std::uintptr_t &>(data->command) += base;
     }
 }
 
 void EffectManager::RelocateParticle3D(EffectParticle3DDefinition *data, std::uintptr_t base) {
-    if (data->particle.command != 0) {
+    if (data->particle.command) {
         reinterpret_cast<std::uintptr_t &>(data->particle.command) += base;
     }
-    if (data->texture != 0) {
+    if (data->texture) {
         reinterpret_cast<std::uintptr_t &>(data->texture) += base;
     }
-    if (data->modelName != 0) {
+    if (data->modelName) {
         reinterpret_cast<std::uintptr_t &>(data->modelName) += base;
     }
-    if (data->emitter.shape != 0) {
+    if (data->emitter.shape) {
         reinterpret_cast<std::uintptr_t &>(data->emitter.shape) += base;
     }
-    if (data->emitter.command != 0) {
+    if (data->emitter.command) {
         reinterpret_cast<std::uintptr_t &>(data->emitter.command) += base;
     }
 }
 
 void EffectManager::RelocateRay(EffectRayDefinition *data, std::uintptr_t base) {
-    if (data->command != 0) {
+    if (data->command) {
         reinterpret_cast<std::uintptr_t &>(data->command) += base;
     }
-    if (data->emitter.shape != 0) {
+    if (data->emitter.shape) {
         reinterpret_cast<std::uintptr_t &>(data->emitter.shape) += base;
     }
-    if (data->emitter.command != 0) {
+    if (data->emitter.command) {
         reinterpret_cast<std::uintptr_t &>(data->emitter.command) += base;
     }
 }
 
 void EffectManager::RelocateLocus(EffectLocusDefinition *data, std::uintptr_t base) {
-    if (data->command != 0) {
+    if (data->command) {
         reinterpret_cast<std::uintptr_t &>(data->command) += base;
     }
-    if (data->points != 0) {
+    if (data->points) {
         reinterpret_cast<std::uintptr_t &>(data->points) += base;
     }
 }
 
 void EffectManager::RelocateGlobalParam(EffectGlobalParamDefinition *data, std::uintptr_t base) {
-    if (data->paramData != 0) {
+    if (data->paramData) {
         reinterpret_cast<std::uintptr_t &>(data->paramData) += base;
     }
 }
 
 void EffectManager::RelocateLensFlare(EffectLensFlareDefinition *data, std::uintptr_t base) {
-    if (data->field_0x44 != 0) {
+    if (data->field_0x44) {
         reinterpret_cast<std::uintptr_t &>(data->field_0x44) += base;
     }
-    if (data->field_0x48 != 0) {
+    if (data->field_0x48) {
         reinterpret_cast<std::uintptr_t &>(data->field_0x48) += base;
     }
-    if (data->field_0x4C != 0) {
+    if (data->field_0x4C) {
         reinterpret_cast<std::uintptr_t &>(data->field_0x4C) += base;
     }
 }
 
 void EffectManager::RelocateShimmer(EffectShimmerDefinition *data, std::uintptr_t base) {
-    if (data->parameters != 0) {
+    if (data->parameters) {
         reinterpret_cast<std::uintptr_t &>(data->parameters) += base;
     }
-    if (data->command != 0) {
+    if (data->command) {
         reinterpret_cast<std::uintptr_t &>(data->command) += base;
     }
 }
@@ -247,7 +247,7 @@ EffectElement *EffectManager::CreateElement(EffectElementDefinition *definition,
 boost::weak_ptr<EffectElement> EffectManager::Create(EffectLaunchInfo *info, int id) {
     boost::weak_ptr<EffectElement> result;
     m_lastError = ERROR_NONE;
-    if (info == 0) {
+    if (!info) {
         m_lastError = ERROR_NULL_LAUNCH_INFO;
         return result;
     }
@@ -256,13 +256,13 @@ boost::weak_ptr<EffectElement> EffectManager::Create(EffectLaunchInfo *info, int
     }
 
     EffectElementDefinition *definition = info->m_file->first;
-    while (definition != 0) {
+    while (definition) {
         if (definition->id == id) {
             break;
         }
         definition = definition->next;
     }
-    if (definition == 0) {
+    if (!definition) {
         m_lastError = ERROR_ELEMENT_NOT_FOUND;
         return result;
     }
@@ -349,7 +349,7 @@ void EffectManager::Update(float deltaTime) {
     }
     current = m_updateHead;
     while (current) {
-        if (current->m_timeScaleSource != 0) {
+        if (current->m_timeScaleSource) {
             current->m_timeScale = *current->m_timeScaleSource;
         }
         current->Update(deltaTime * current->m_timeScale);

@@ -273,7 +273,7 @@ void HealingUnit::UpdateMotion(float dt) {
 static void SendRecover(boost::shared_ptr<CharInfo> hit, void *arg) {
     HitContext *context = static_cast<HitContext *>(arg);
 
-    if (context != 0) {
+    if (context) {
         hit->ReceiveCommand(new RecoverCommand(context->m_owner, context->m_amount));
     }
 }

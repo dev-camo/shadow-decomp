@@ -53,7 +53,7 @@ static bool IsSweepTarget(const CollisionFilterRecord *record) {
     /* Read before the tests, as in the original (USA (GUPE8P) 0x8027DCD0). */
     u32 flags = param->m_flags;
 
-    if (param->m_ignored && record->target != 0 && param->m_ignored.get() == record->target) {
+    if (param->m_ignored && record->target && param->m_ignored.get() == record->target) {
         return false;
     }
     if (record->flags != 0) {
@@ -89,7 +89,7 @@ static bool SweepSphere(Vector3 *position, const Vector3 &move, float radius, u3
 
     sphere.center += motion;
 
-    if (hits != 0) {
+    if (hits) {
         hit = true;
 
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();

@@ -44,7 +44,7 @@ EnemyAIState_GunBeetleAI_Caution::EnemyAIState_GunBeetleAI_Caution() : m_ai(0) {
 
 void EnemyAIState_GunBeetleAI_Caution::SetOwner(EnemyBaseAI *ai) {
     GunBeetleAI *owner = dynamic_cast<GunBeetleAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -53,7 +53,7 @@ EnemyAIState_GunBeetleAI_Attack::EnemyAIState_GunBeetleAI_Attack() : m_ai(0) {}
 
 void EnemyAIState_GunBeetleAI_Attack::SetOwner(EnemyBaseAI *ai) {
     GunBeetleAI *owner = dynamic_cast<GunBeetleAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }

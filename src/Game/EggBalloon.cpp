@@ -66,10 +66,10 @@ CHECK_SIZEOF(PartChildFrameSearch, 0xC);
 static GadgetModelPart *FindPartChildFrame(GadgetModelPart *part, void *userData) {
     PartChildFrameSearch *search = static_cast<PartChildFrameSearch *>(userData);
 
-    if (search != 0 && part->clump != 0 && part->id == search->partId) {
+    if (search && part->clump && part->id == search->partId) {
         search->frame = nRenderWare::SearchFrameFromFrameID(
             static_cast<RwFrame *>(part->clump->object.parent), search->frameId);
-        if (search->frame != 0) {
+        if (search->frame) {
             return 0;
         }
     }
@@ -648,7 +648,7 @@ void SetEggBalloon::OnCommand(CharCommand &command) {
 }
 
 float SetEggBalloon::Drop() {
-    if (m_dropFrames[0] != 0) {
+    if (m_dropFrames[0]) {
         RwMatrix *ltm = RwFrameGetLTM(m_dropFrames[0]);
         Vector3 position(ltm->pos.x, ltm->pos.y, ltm->pos.z);
         Vector3 velocity(0.0f, -1.0f, 0.0f);
@@ -683,7 +683,7 @@ float SetEggBalloon::FireShots() {
     }
 
     for (int i = first; i < last; i++) {
-        if (m_shotFrames[i] != 0) {
+        if (m_shotFrames[i]) {
             RwMatrix *ltm = RwFrameGetLTM(m_shotFrames[i]);
             RwV3d origin = ltm->pos;
             RwV3d forward = s_shotDirection;
@@ -721,20 +721,20 @@ void CreateController() {
 }
 
 void DestroyController() {
-    if (s_controller != 0) {
+    if (s_controller) {
         delete s_controller;
         s_controller = 0;
     }
 }
 
 void ResumeController() {
-    if (s_controller != 0) {
+    if (s_controller) {
         s_controller->Resume();
     }
 }
 
 void RestartController() {
-    if (s_controller != 0) {
+    if (s_controller) {
         delete s_controller;
         s_controller = 0;
     }

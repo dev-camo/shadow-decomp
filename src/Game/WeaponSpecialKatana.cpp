@@ -102,7 +102,7 @@ class Katana : public Weapon::WeaponStickBase {
      * one. The destructor makes the same store of null after the call as EndAttack, although
      * nothing reads m_trail after it there; that both expand one inline is inferred from that. */
     void ReleaseTrail() {
-        if (m_trail != 0) {
+        if (m_trail) {
             m_trail->DetachPoints();
             m_trail = 0;
         }
@@ -131,27 +131,27 @@ void Katana::Update(float dt) {
 }
 
 void Katana::Show() {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Show();
     }
-    if (m_trail != 0) {
+    if (m_trail) {
         m_trail->Show();
     }
     m_hidden = false;
 }
 
 void Katana::Hide() {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Hide();
     }
-    if (m_trail != 0) {
+    if (m_trail) {
         m_trail->Hide();
     }
     m_hidden = true;
 }
 
 void Katana::StartAttack() {
-    if (m_trail == 0 && !m_hidden) {
+    if (!m_trail && !m_hidden) {
         m_trail = new Test::EffLocusMultiVtx(10, 2, m_points, 0, s_trailColor);
         UpdateLine();
     }
@@ -187,7 +187,7 @@ void Katana::UpdateLine() {
 
     SetLine(start, end);
 
-    if (m_trail != 0) {
+    if (m_trail) {
         if (!m_trail->IsAlive()) {
             m_trail = 0;
         } else {

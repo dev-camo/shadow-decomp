@@ -112,7 +112,7 @@ void ElecSecurityCodeGenerator::UpdateBody(float dt) {
 void ElecSecurityCodeGenerator::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
 
-    if (m_model != 0) {
+    if (m_model) {
         if (m_params.type != m_loadedType) {
             m_model->DeleteAllModels();
             m_loadedType = m_params.type;
@@ -124,7 +124,7 @@ void ElecSecurityCodeGenerator::ResetFromOwner(SetAdapter *owner) {
 }
 
 void ElecSecurityCodeGenerator::UpdateDebug(float) {
-    if (m_model == 0) {
+    if (!m_model) {
         m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "SECURITY.BIN");
         m_loadedType = m_params.type;
         m_model->CreateModel(m_loadedType, 0);
@@ -143,7 +143,7 @@ void ElecSecurityCodeGenerator::CopyFromOwner(SetAdapter *owner) {
 }
 
 void ElecSecurityCodeGenerator::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;

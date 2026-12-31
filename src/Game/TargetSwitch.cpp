@@ -102,7 +102,7 @@ void TargetSwitch::UpdateBody(float dt) {
         break;
 
     case STATE_DESTROYED:
-        if (m_owner != 0) {
+        if (m_owner) {
             u8 comId = 0;
 
             m_owner->GetComId(&comId);

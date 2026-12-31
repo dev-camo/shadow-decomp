@@ -19,11 +19,11 @@ static WorldIndex s_parmWorlds[] = {
 /* What ApplyClumpObjParm does for one atomic. */
 static RpAtomic *ApplyAtomicObjParm(RpAtomic *atomic, void *) {
     RpGeometry *geometry = atomic->geometry;
-    if (geometry != NULL) {
+    if (geometry) {
         RwInt32 count = RpGeometryGetUserDataArrayCount(geometry);
         for (RwInt32 i = 0; i < count; ++i) {
             RpUserDataArray *array = RpGeometryGetUserDataArray(geometry, i);
-            if (array != NULL && fn_80452C80(array) == rpINTUSERDATA &&
+            if (array && fn_80452C80(array) == rpINTUSERDATA &&
                 strcmp(RpUserDataArrayGetName(array), s_attrObjParm) == 0) {
                 if ((fn_80452C88(array, 0) & 1) != 0) {
                     geometry->flags &= ~rpGEOMETRYLIGHT;
@@ -43,11 +43,11 @@ void ApplyClumpObjParm(RpClump *clump) {
  * one. */
 static RpAtomic *GetAtomicWorldParm(RpAtomic *atomic, void *parm) {
     RpGeometry *geometry = atomic->geometry;
-    if (geometry != NULL) {
+    if (geometry) {
         RwInt32 count = RpGeometryGetUserDataArrayCount(geometry);
         for (RwInt32 i = 0; i < count; ++i) {
             RpUserDataArray *array = RpGeometryGetUserDataArray(geometry, i);
-            if (array != NULL && fn_80452C80(array) == rpINTUSERDATA &&
+            if (array && fn_80452C80(array) == rpINTUSERDATA &&
                 strcmp(RpUserDataArrayGetName(array), s_attrWorldParm) == 0) {
                 *static_cast<WorldParm *>(parm) = static_cast<WorldParm>(fn_80452C88(array, 0));
                 return NULL;

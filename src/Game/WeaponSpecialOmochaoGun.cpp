@@ -85,21 +85,21 @@ OmochaoGun::~OmochaoGun() {
     if (!m_effect.expired()) {
         m_effect.lock()->Deactivate();
     }
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
     }
 }
 
 void OmochaoGun::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     Weapon::WeaponBase::SetTransform(position, rotation);
-    if (m_model != 0) {
+    if (m_model) {
         m_model->SetTransform(position, rotation);
     }
 }
 
 void OmochaoGun::Update(float dt) {
     Weapon::WeaponGunBase::Update(dt);
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
     if (m_firedCount > 0) {
@@ -115,14 +115,14 @@ void OmochaoGun::Update(float dt) {
 }
 
 void OmochaoGun::Show() {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Show();
     }
     m_hidden = false;
 }
 
 void OmochaoGun::Hide() {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Hide();
     }
     m_hidden = true;

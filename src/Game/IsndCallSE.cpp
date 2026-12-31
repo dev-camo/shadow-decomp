@@ -110,7 +110,7 @@ void IsndCallSE::InitCount(u16 option, s16 count) {
 }
 
 void IsndCallSE::InitPosition(u16 option, const Vector3 *position) {
-    if ((option & SE_OPTION_POSITION) && position != 0) {
+    if ((option & SE_OPTION_POSITION) && position) {
         /* Original behaviour: the option is tested a second time (USA (GUPE8P) 0x801D96B0). In
          * Sonic Heroes the first condition is only the position, and without the option the
          * position counts for the start (SE_FLAG_POSITION_AT_START). */
@@ -128,7 +128,7 @@ void IsndCallSE::InitPosition(u16 option, const Vector3 *position) {
 }
 
 bool IsndCallSE::IsOutOfRange() {
-    if (m_entry == 0 || !(m_flags & SE_FLAG_POSITION)) {
+    if (!m_entry || !(m_flags & SE_FLAG_POSITION)) {
         return false;
     }
 
@@ -164,7 +164,7 @@ void IsndCallSE::RenewCount(u16 option, s16 count) {
 }
 
 void IsndCallSE::SetPosition(const Vector3 *position) {
-    if ((m_flags & SE_FLAG_POSITION) && position != 0) {
+    if ((m_flags & SE_FLAG_POSITION) && position) {
         m_position = *position;
     }
 }
@@ -246,7 +246,7 @@ s8 IsndCallSE::GetOffsetPan(s8 *rear) {
     float distance = offset.Length();
 
     if (g_gameState.soundMode.GetMode() == SOUND_MODE_SURROUND) {
-        if (rear != 0) {
+        if (rear) {
             /* Original behaviour: the angle is computed and not used, and the rear value is 0. */
             float angle = std::atan2(-offset.z, -offset.x);
             float rearValue = 0.0f;
@@ -271,7 +271,7 @@ s8 IsndCallSE::GetOffsetPan(s8 *rear) {
     }
 
     /* Original behaviour: this test is never true, because SOUND_MODE_SURROUND returned above. */
-    if (g_gameState.soundMode.GetMode() == SOUND_MODE_SURROUND && rear != 0) {
+    if (g_gameState.soundMode.GetMode() == SOUND_MODE_SURROUND && rear) {
         *rear = std::fabs(127.0f * std::cos(angle));
     }
     return pan;

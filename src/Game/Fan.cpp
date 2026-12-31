@@ -98,7 +98,7 @@ static void BlowChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 static void StartStream(boost::shared_ptr<CharInfo> hit, void *arg) {
     HitContext *context = static_cast<HitContext *>(arg);
 
-    if (context != 0 && hit->GetId() == CharInfo::ID_PLAYER) {
+    if (context && hit->GetId() == CharInfo::ID_PLAYER) {
         hit->ReceiveCommand(new ClrVelocityCommand(4));
         hit->ReceiveCommand(new Player::StreamCommand(true, 4));
         context->m_hit = true;
@@ -172,7 +172,7 @@ void Fan::UpdateBody(float dt) {
                         Player::PlayerBase *player =
                             dynamic_cast<Player::PlayerBase *>(target.get());
 
-                        if (player != 0) {
+                        if (player) {
                             player->ReceiveCommand(
                                 new AccelerateCommand(player->m_worldUp * -30.0f, 4));
                         }

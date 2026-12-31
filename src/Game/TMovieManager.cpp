@@ -123,7 +123,7 @@ bool InitializeMovieSystem(Task *parent, int refreshMode) {
 }
 
 void FinalizeMovieSystem(void) {
-    if (g_movieManager != NULL) {
+    if (g_movieManager) {
         g_movieManager->Finish();
     }
     mwPlyFinishSfdFx();
@@ -167,13 +167,13 @@ bool PlayMovie(const char *path, MovieSize size, TMovieManagerCallback callback,
     createParam->max_stm = s_sizeModes[s_sizeMode].maxStm;
     createParam->wksize = mwPlyCalcWorkCprmSfd(createParam);
     createParam->work = (Sint8 *)AllocateMemory(createParam->wksize, HEAP_EVENT);
-    if (createParam->work == NULL) {
+    if (!createParam->work) {
         return false;
     }
     s_work.work = createParam->work;
 
     MWPLY ply = mwPlyCreateSofdec(createParam);
-    if (ply == NULL) {
+    if (!ply) {
         FreeMemory(s_work.work);
         return false;
     }
@@ -188,19 +188,19 @@ bool PlayMovie(const char *path, MovieSize size, TMovieManagerCallback callback,
 }
 
 TMovieManager::~TMovieManager() {
-    if (m_callback != NULL) {
+    if (m_callback) {
         m_callback(m_callbackArg);
     }
     mwPlyDestroy(s_work.ply);
     s_work.ply = NULL;
     FreeMemory(s_work.work);
     for (int i = 0; i < s_sizeModes[s_sizeMode].rasterCount; i++) {
-        if (m_rasters[i] != NULL) {
+        if (m_rasters[i]) {
             RwRasterDestroy(m_rasters[i]);
         }
     }
     s_currentRaster = NULL;
-    if (s_work.dolbyDigitalWork != NULL) {
+    if (s_work.dolbyDigitalWork) {
         FreeMemory(s_work.dolbyDigitalWork);
         s_work.dolbyDigitalWork = NULL;
     }
@@ -213,7 +213,7 @@ TMovieManager::~TMovieManager() {
 void TMovieManager::Update(float dt) {
     MwsfdFrmObj frame;
     mwPlyGetCurFrm(s_work.ply, &frame);
-    if (frame.bufadr != NULL) {
+    if (frame.bufadr) {
         UploadFrame(&frame);
         s_work.frame = frame;
         mwPlyRelCurFrm(s_work.ply);
@@ -246,15 +246,15 @@ static inline int RoundUpToPowerOfTwo(int value) {
  * texture coordinates divide by zero. The rasterCount of each size mode is 1, so the modulo below
  * never divides by zero. */
 void TMovieManager::UploadFrame(MwsfdFrmObj *frame) {
-    if (s_currentRaster == NULL) {
+    if (!s_currentRaster) {
         int textureWidth = RoundUpToPowerOfTwo(frame->width);
         int textureHeight = RoundUpToPowerOfTwo(frame->height);
         for (int i = 0; i != s_sizeModes[s_sizeMode].rasterCount; i++) {
             m_rasters[i] = RwRasterCreate(textureWidth, textureHeight, 32, rwRASTERTYPETEXTURE);
-            if (m_rasters[i] != NULL) {
+            if (m_rasters[i]) {
                 RwUInt8 *pixels =
                     RwRasterLock(m_rasters[i], 0, rwRASTERLOCKWRITE | rwRASTERLOCKRAW);
-                if (pixels != NULL) {
+                if (pixels) {
                     memset(pixels, 0, m_rasters[i]->stride * m_rasters[i]->height);
                     RwRasterUnlock(m_rasters[i]);
                 }
@@ -287,11 +287,11 @@ void TMovieManager::UploadFrame(MwsfdFrmObj *frame) {
         }
         mwPlyFxSetOutBufSize(s_work.ply, s_currentRaster->stride, s_currentRaster->height);
     }
-    if (s_currentRaster != NULL) {
+    if (s_currentRaster) {
         m_rasterIndex = (m_rasterIndex + 1) % s_sizeModes[s_sizeMode].rasterCount;
         s_currentRaster = m_rasters[m_rasterIndex];
         RwUInt8 *pixels = RwRasterLock(s_currentRaster, 0, rwRASTERLOCKWRITE | rwRASTERLOCKRAW);
-        if (pixels != NULL) {
+        if (pixels) {
             mwPlyFxCnvFrmARGB8888(s_work.ply, frame, pixels);
             RwRasterUnlock(s_currentRaster);
         }
@@ -299,11 +299,11 @@ void TMovieManager::UploadFrame(MwsfdFrmObj *frame) {
 }
 
 bool DrawMovie(int x, int y, float scaleX, float scaleY) {
-    if (g_movieManager != NULL) {
+    if (g_movieManager) {
         RwRaster *const raster = s_currentRaster;
         /* The current camera must be set (unchecked). */
         RwRaster *frameBuffer = RwEngineInstance->curCamera->frameBuffer;
-        if (raster != NULL) {
+        if (raster) {
             float width = frameBuffer->width;
             float height = frameBuffer->height;
             RwIm2DVertex vertices[4];
@@ -356,7 +356,7 @@ float SetMovieVolume(float volume) {
 }
 
 void PauseMovie(void) {
-    if (g_movieManager != NULL) {
+    if (g_movieManager) {
         MwsfdStat stat = mwPlyGetStat(s_work.ply);
         if (stat != MWSFD_STAT_PLAYEND && stat != MWSFD_STAT_ERROR &&
             mwPlyIsPause(s_work.ply) == FALSE) {
@@ -367,7 +367,7 @@ void PauseMovie(void) {
 }
 
 void ResumeMovie(void) {
-    if (g_movieManager != NULL) {
+    if (g_movieManager) {
         MwsfdStat stat = mwPlyGetStat(s_work.ply);
         if (stat != MWSFD_STAT_PLAYEND && stat != MWSFD_STAT_ERROR &&
             mwPlyIsPause(s_work.ply) != FALSE) {
@@ -378,7 +378,7 @@ void ResumeMovie(void) {
 }
 
 BOOL IsMoviePaused(void) {
-    if (g_movieManager != NULL) {
+    if (g_movieManager) {
         MwsfdStat stat = mwPlyGetStat(s_work.ply);
         if (stat != MWSFD_STAT_PLAYEND && stat != MWSFD_STAT_ERROR &&
             mwPlyIsPause(s_work.ply) != FALSE) {

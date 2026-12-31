@@ -307,7 +307,7 @@ bool Phase::Impl::UpdatePostEvents() {
 bool Phase::Impl::StartSave() {
     bool started = false;
     SaveData *save = SaveData::Instance();
-    if (save != 0) {
+    if (save) {
         if (g_stageSequenceArgs.m_storyStart != StageSequenceArgs::STORY_LAST) {
             int routeId = SaveData::Instance()->FindRoute();
             if (routeId < 0) {
@@ -343,7 +343,7 @@ void Phase::Impl::UpdateStaffroll() {
 }
 
 bool Phase::Impl::UpdateSave() {
-    if (m_saveTask != 0) {
+    if (m_saveTask) {
         if (m_saveTask->IsCycleFinished()) {
             m_saveTask->Finish();
             m_saveTask = 0;

@@ -139,14 +139,14 @@ SpringPanel::SpringPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner
 SpringPanel::~SpringPanel() {
     Target::Release(m_target);
 
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
 }
 
 void SpringPanel::UpdateBody(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -158,7 +158,7 @@ void SpringPanel::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
         m_model->DrawDebug();
 
@@ -203,7 +203,7 @@ void SpringPanel::ReadOwner(SetAdapter *owner) {
 }
 
 void SpringPanel::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -230,7 +230,7 @@ void SpringPanel::OnCollision(ColliDetectArgs &args) {
     context.m_position = &m_position;
     ForEachPlayerHit(args, LaunchChar, &context);
 
-    if (context.m_hit && m_model != 0) {
+    if (context.m_hit && m_model) {
         m_model->DisableCollisionCallbacks(1.0f);
     }
 }

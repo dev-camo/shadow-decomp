@@ -64,14 +64,14 @@ ElecBarrier::ElecBarrier(Task *parent, SetAdapter *owner) : Gadget(parent, owner
 }
 
 ElecBarrier::~ElecBarrier() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
 }
 
 void ElecBarrier::UpdateBody(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -93,7 +93,7 @@ void ElecBarrier::UpdateBody(float dt) {
 
         MaterialState *material = m_model->GetMaterialState(m_modelType);
 
-        if (material != 0) {
+        if (material) {
             if (m_timer < 0.1f) {
                 InterpolateMaterialColor(material, m_timer, 0.0f, 0.1f, s_fadeColorStart,
                                          s_fadeColorMiddle);
@@ -113,7 +113,7 @@ void ElecBarrier::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     m_state = STATE_WAITING;
     UpdateModelMatrix();
-    if (m_model != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
         if (m_barrierType != m_modelType) {
             m_model->DisableAllCollisionSettings();
@@ -138,7 +138,7 @@ void ElecBarrier::ReadOwner(SetAdapter *owner) {
 }
 
 void ElecBarrier::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;

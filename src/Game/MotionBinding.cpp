@@ -47,12 +47,12 @@ MotionBinding::MotionBinding(RpClump *clump, _stMtnPlayWork *playWork) {
     m_playWork = playWork;
     m_firstNode = 0;
     m_node = 0;
-    if (m_clump == 0 || m_playWork == 0) {
+    if (!m_clump || !m_playWork) {
         delete this;
         return;
     }
     RpHAnimHierarchy *hierarchy = GetHierarchy(m_clump);
-    if (hierarchy != 0) {
+    if (hierarchy) {
         RpClumpForAllAtomics(m_clump, SetHierarchyForSkinAtomic, hierarchy);
         hierarchy->flags |= rpHANIMHIERARCHYNOMATRICES;
         RpHAnimHierarchyAttach(hierarchy);
@@ -64,13 +64,13 @@ MotionBinding::MotionBinding(RpClump *clump, _stMtnPlayWork *playWork) {
 }
 
 MotionBinding::~MotionBinding() {
-    while (m_firstNode != 0) {
+    while (m_firstNode) {
         m_node = m_firstNode->next;
         delete m_firstNode;
         m_firstNode = m_node;
     }
     RpHAnimHierarchy *hierarchy = GetHierarchy(m_clump);
-    if (hierarchy != 0) {
+    if (hierarchy) {
         hierarchy->flags &= ~rpHANIMHIERARCHYNOMATRICES;
     }
 }
@@ -94,9 +94,9 @@ void MotionBinding::Update(const Matrix34 *transform) {
 }
 
 void MotionBinding::UpdateFrames() {
-    if (m_firstNode != 0) {
+    if (m_firstNode) {
         m_node = m_firstNode;
-        while (m_node != 0) {
+        while (m_node) {
             UpdateNode();
             m_node = m_node->next;
         }
@@ -107,17 +107,17 @@ void MotionBinding::UpdateFrames() {
 
 void MotionBinding::UpdateNode() {
     RwMatrix *ltm = RwFrameGetLTM(m_node->frame);
-    if (m_node->transform != 0) {
+    if (m_node->transform) {
         MotionMatrixToRwMatrix(ltm, &m_node->transform->matrix);
-    } else if (m_node->parentMatrix != 0) {
+    } else if (m_node->parentMatrix) {
         RwMatrixMultiply(ltm, &m_node->frame->modelling, m_node->parentMatrix);
     }
-    if (m_transform != 0) {
+    if (m_transform) {
         RwMatrix rhs = ToRwMatrix(*m_transform);
         RwMatrix lhs = *ltm;
         RwMatrixMultiply(ltm, &lhs, &rhs);
     }
-    if (m_offset != 0) {
+    if (m_offset) {
         ltm->pos.x += m_offset->x;
         ltm->pos.y += m_offset->y;
         ltm->pos.z += m_offset->z;
@@ -125,29 +125,29 @@ void MotionBinding::UpdateNode() {
 }
 
 void MotionBinding::AddHierarchyNodes(RwFrame *frame) {
-    if (m_playWork == 0) {
+    if (!m_playWork) {
         return;
     }
     RpHAnimHierarchy *hierarchy = RpHAnimFrameGetHierarchy(frame);
-    if (hierarchy == 0) {
+    if (!hierarchy) {
         return;
     }
     for (int i = 0; i < hierarchy->numNodes; i++) {
-        if (hierarchy->pNodeInfo[i].pFrame == 0) {
+        if (!hierarchy->pNodeInfo[i].pFrame) {
             continue;
         }
         MotionTransform *transform =
             stMtnGetNodeTransform(m_playWork, hierarchy->pNodeInfo[i].nodeID);
-        if (transform == 0) {
+        if (!transform) {
             continue;
         }
-        if (m_firstNode == 0) {
+        if (!m_firstNode) {
             m_firstNode = m_node = new Node;
         } else {
             m_node->next = new Node;
             m_node = m_node->next;
         }
-        if (m_node != 0) {
+        if (m_node) {
             m_node->frame = hierarchy->pNodeInfo[i].pFrame;
             m_node->nodeId = hierarchy->pNodeInfo[i].nodeID;
             m_node->transform = transform;
@@ -158,25 +158,25 @@ void MotionBinding::AddHierarchyNodes(RwFrame *frame) {
 }
 
 void MotionBinding::AddFrameNode(RwFrame *frame) {
-    if (m_playWork == 0) {
+    if (!m_playWork) {
         return;
     }
-    if (m_firstNode != 0) {
+    if (m_firstNode) {
         Node *node = m_firstNode;
-        while (node != 0) {
+        while (node) {
             if (frame == node->frame) {
                 return;
             }
             node = node->next;
         }
     }
-    if (m_firstNode == 0) {
+    if (!m_firstNode) {
         m_firstNode = m_node = new Node;
     } else {
         m_node->next = new Node;
         m_node = m_node->next;
     }
-    if (m_node != 0) {
+    if (m_node) {
         m_node->frame = frame;
         m_node->nodeId = -1;
         m_node->transform = 0;
@@ -189,7 +189,7 @@ void MotionBinding::AddFrameNode(RwFrame *frame) {
  * function in the Sonic Heroes binary. */
 static RwFrame *GetChildFrameHierarchy(RwFrame *frame, void *data) {
     RpHAnimHierarchy *hierarchy = RpHAnimFrameGetHierarchy(frame);
-    if (hierarchy == 0) {
+    if (!hierarchy) {
         RwFrameForAllChildren(frame, GetChildFrameHierarchy, data);
         return frame;
     }
@@ -199,7 +199,7 @@ static RwFrame *GetChildFrameHierarchy(RwFrame *frame, void *data) {
 
 /* The name is that of the same function in the Sonic Heroes binary. */
 static RpAtomic *SetHierarchyForSkinAtomic(RpAtomic *atomic, void *hierarchy) {
-    if (RpSkinGeometryGetSkin(atomic->geometry) != 0) {
+    if (RpSkinGeometryGetSkin(atomic->geometry)) {
         RpSkinAtomicSetHAnimHierarchy(atomic, static_cast<RpHAnimHierarchy *>(hierarchy));
     }
     return atomic;

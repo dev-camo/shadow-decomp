@@ -38,20 +38,20 @@ void EnemyWeapon::SetWeapon(Weapon::Kind::Id weaponKind) {
         m_weapon.reset();
     }
     m_weapon = Weapon::CreateWeapon(m_owner, weaponKind);
-    if (m_weapon && m_weapon->m_model != 0) {
+    if (m_weapon && m_weapon->m_model) {
         m_weapon->m_model->SetMaterialParam(&m_materialParam);
     }
 }
 
 void EnemyWeapon::SetPoseFromMatrix(const Matrix34 *matrix) {
-    if (matrix != 0) {
+    if (matrix) {
         GetTranslation(&m_position, matrix);
         GetRotZXY(&m_rotation, matrix);
     }
 }
 
 void EnemyWeapon::SetInvertedMountPose(const Matrix34 *matrix) {
-    if (matrix != 0) {
+    if (matrix) {
         GetTranslation(&m_position, matrix);
         Vector3 forward(0.0f, 0.0f, -1.0f);
         forward = matrix->TransformDirection(forward);
@@ -62,7 +62,7 @@ void EnemyWeapon::SetInvertedMountPose(const Matrix34 *matrix) {
 }
 
 void EnemyWeapon::SetMountPose(const Matrix34 *matrix) {
-    if (matrix != 0) {
+    if (matrix) {
         GetTranslation(&m_position, matrix);
         Vector3 forward(0.0f, 0.0f, -1.0f);
         forward = matrix->TransformDirection(forward);
@@ -175,7 +175,7 @@ void EnemyWeapon::ShootLockon() {
                 if (lockonTarget) {
                     boost::shared_ptr<Player::PlayerBase> player =
                         boost::dynamic_pointer_cast<Player::PlayerBase>(character);
-                    if (player && player->m_target != 0) {
+                    if (player && player->m_target) {
                         lockonTarget->SetTarget(player->m_target->GetTarget());
                         lockonTarget->CreateMark();
                     }

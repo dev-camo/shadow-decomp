@@ -42,7 +42,7 @@ TGiPause::TGiPause(Task *parent) : Task(parent) {
 }
 
 TGiPause::~TGiPause() {
-    if (m_texDict != 0) {
+    if (m_texDict) {
         RwTexDictionaryDestroy(m_texDict);
         m_texDict = 0;
     }
@@ -58,7 +58,7 @@ void TGiPause::Update(float dt) {
         count += m_storyRoute->Update();
         m_targetWindow->Update();
 
-        if (TPauseManager::Instance() != 0) {
+        if (TPauseManager::Instance()) {
             if (count != 0) {
                 TPauseManager::Instance()->m_isInputEnabled = false;
             } else {
@@ -133,7 +133,7 @@ bool TGiPause::LoadTextures(const char *path) {
         u32 size;
         void *data = FileManager::Instance()->Load(path, &size);
 
-        if (data != 0) {
+        if (data) {
             RwMemory memory;
             RwStream *stream;
 
@@ -141,7 +141,7 @@ bool TGiPause::LoadTextures(const char *path) {
             memory.length = size;
             stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &memory);
 
-            if (stream != 0) {
+            if (stream) {
                 if (RwStreamFindChunk(stream, rwID_TEXDICTIONARY, 0, 0)) {
                     m_texDict = RwTexDictionaryStreamRead(stream);
                     loaded = true;

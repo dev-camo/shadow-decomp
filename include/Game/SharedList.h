@@ -102,7 +102,7 @@ template <class T> struct SharedListIterator {
     SharedListIterator operator++(int) {
         SharedListIterator previous(*this);
 
-        m_node = m_node != 0 ? m_node->m_next : 0;
+        m_node = m_node ? m_node->m_next : 0;
         return previous;
     }
     boost::shared_ptr<T> operator*() const {
@@ -216,7 +216,7 @@ template <class T> class SharedList {
     /* Unlinks the node and returns it to the pool, or deletes it when it came from the heap; does
      * nothing for a null node. */
     void EraseNode(Node *node) {
-        if (node != 0) {
+        if (node) {
             if (node->m_prev != 0) {
                 node->m_prev->m_next = node->m_next;
             } else {
@@ -255,7 +255,7 @@ template <class T> class SharedList {
             result->m_next = 0;
         }
 
-        if (result == 0) {
+        if (!result) {
             result = new Node;
             result->m_allocated = true;
         }

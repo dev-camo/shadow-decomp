@@ -81,7 +81,7 @@ void ControlLockon::Update(float dt) {
         }
         break;
     case STATE_LOCKING:
-        if (playerStatus == NULL || playerStatus->m_bullets.Get() <= m_weapon->GetTargetCount()) {
+        if (!playerStatus || playerStatus->m_bullets.Get() <= m_weapon->GetTargetCount()) {
             m_weapon->DisableLockon();
             m_state++;
         }

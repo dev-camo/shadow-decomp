@@ -12,7 +12,7 @@ namespace CSD {
  * has this function out of line. */
 static inline void SetElementState(const Node *element, const MotionPattern *entry) {
     GetRenderState().SetField0x30(entry->channels.named.field_0x30);
-    if (entry->textures != NULL) {
+    if (entry->textures) {
         GetRenderState().SetFilter(GetFilter(element));
         GetRenderState().SetAddressing(GetAddressU(element), GetAddressV(element));
     }
@@ -93,11 +93,11 @@ void DrawQuadElement(const Scene *scene, const Node *element, const RCPtr<CTexLi
                      const MotionPattern *entry) {
     const std::int32_t *values = entry->channels.named.field_0x30;
 
-    if (entry->textures != NULL) {
+    if (entry->textures) {
         GetRenderState().SetTexture(texList, entry->textures[0]);
     }
     SetElementState(element, entry);
-    if (entry->textures != NULL) {
+    if (entry->textures) {
         GetRenderState().SetTextured(1);
         GetRenderState().Apply();
         GetPlatform()->DrawPrimitive2D(entry->drawVertices, 4, values, 3);
@@ -111,7 +111,7 @@ void DrawQuadElement(const Scene *scene, const Node *element, const RCPtr<CTexLi
 
 void DrawTextElement(const Scene *scene, const Node *element, const RCPtr<CTexList> &texList,
                      const FontCollection *fonts, const MotionPattern *entry) {
-    if (entry->textures == NULL) {
+    if (!entry->textures) {
         return;
     }
     const std::int32_t *values = entry->channels.named.field_0x30;

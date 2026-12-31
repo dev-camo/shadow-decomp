@@ -28,7 +28,7 @@ bool AdvDigitFontLoader::Load() {
 
 bool AdvDigitFontLoader::Unload() {
     m_font.reset();
-    if (m_txd != 0) {
+    if (m_txd) {
         RasterCacheDestroyTexDictionary(m_txd);
         m_txd = 0;
     }

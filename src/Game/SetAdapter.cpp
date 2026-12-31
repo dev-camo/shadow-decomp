@@ -89,7 +89,7 @@ void SetAdapter::SetParams(const void *params, int size) {
 }
 
 void *SetAdapter::GetParamBlock() {
-    if (g_gadgetTypeInfos[m_typeIndex]->params != 0 && m_record->parameters != 0) {
+    if (g_gadgetTypeInfos[m_typeIndex]->params && m_record->parameters) {
         return m_record->parameters;
     }
     return 0;
@@ -125,7 +125,7 @@ void SetAdapter::DetachTask() {
             delete m_adapterState;
             m_adapterState = 0;
         }
-        if (m_record->parameters != 0) {
+        if (m_record->parameters) {
             if (m_record->initialFlags & FLAG_OWNS_PARAMETERS) {
                 FreeMemory(m_record->parameters);
                 m_record->initialFlags &= ~FLAG_OWNS_PARAMETERS;
@@ -219,7 +219,7 @@ void SetAdapter::SetCharInfo(boost::shared_ptr<CharInfo> charInfo) {
 }
 
 void SetAdapter::SendCommand(CharCommand *command) {
-    if (command != 0) {
+    if (command) {
         if (boost::shared_ptr<CharInfo> charInfo = m_charInfo.lock()) {
             charInfo->ReceiveCommand(command);
             return;

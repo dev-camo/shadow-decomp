@@ -71,13 +71,13 @@ GadgetModelPart *CopyPartFrameMatrix(GadgetModelPart *part, void *userData) {
     PartFrameMatrixSearch *search = static_cast<PartFrameMatrixSearch *>(userData);
     if (part->id == search->partId) {
         RpClump *clump = part->clump;
-        if (clump != 0) {
+        if (clump) {
             RwFrame *rootFrame = reinterpret_cast<RwFrame *>(clump->object.parent);
-            if (rootFrame != 0) {
+            if (rootFrame) {
                 RwFrame *frame = nRenderWare::SearchFrameFromFrameID(rootFrame, search->frameId);
-                if (frame != 0) {
+                if (frame) {
                     RwMatrix *ltm = RwFrameGetLTM(frame);
-                    if (ltm != 0) {
+                    if (ltm) {
                         Matrix34 *dst = search->matrix;
                         dst->values[0][0] = ltm->right.x;
                         dst->values[0][1] = ltm->up.x;
@@ -113,10 +113,10 @@ bool GetPartFrameMatrix(Matrix34 *matrix, boost::shared_ptr<GadgetModelInfo> mod
 
 GadgetModelPart *FindFrame(GadgetModelPart *part, void *userData) {
     FrameSearch *search = static_cast<FrameSearch *>(userData);
-    if (search != 0 && part->clump != 0) {
+    if (search && part->clump) {
         search->frame = nRenderWare::SearchFrameFromFrameID(
             reinterpret_cast<RwFrame *>(part->clump->object.parent), search->id);
-        if (search->frame != 0) {
+        if (search->frame) {
             return 0;
         }
     }
@@ -124,7 +124,7 @@ GadgetModelPart *FindFrame(GadgetModelPart *part, void *userData) {
 }
 
 GadgetModelPart *AddPartToParticleCtrl(GadgetModelPart *part, void *userData) {
-    if (userData != 0) {
+    if (userData) {
         WeakGadgetParticleCtrl *weakParticleCtrl = static_cast<WeakGadgetParticleCtrl *>(userData);
         if (boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> particleCtrl =
                 weakParticleCtrl->ptr.lock()) {

@@ -18,7 +18,7 @@ CharaColliGeneralCharInfo::CharaColliGeneralCharInfo(boost::weak_ptr<CharInfo> o
  * lifetime and the source forms. */
 void CharaColliGeneralCharInfo::FollowOwner() {
     CharInfo *charInfo;
-    if (this->GetOwner().expired() || (charInfo = this->GetOwner().lock().get()) == 0) {
+    if (this->GetOwner().expired() || !(charInfo = this->GetOwner().lock().get())) {
         return;
     }
 

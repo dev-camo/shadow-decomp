@@ -42,7 +42,7 @@ TGameInfomation::TGameInfomation(Task *parent) : Task(parent) {
     s_giPause = 0;
 
     if (!g_gameState.currentStage.isEvent) {
-        if (g_numberTexDictionary == 0) {
+        if (!g_numberTexDictionary) {
             g_numberTexDictionary =
                 TextureManagerSingleton::Instance()->LoadTexDictionaryFile("number.txd");
         }
@@ -79,28 +79,28 @@ TGameInfomation::TGameInfomation(Task *parent) : Task(parent) {
 TGameInfomation::~TGameInfomation() {
     GiMissionTarget::UnloadModels();
     GiHPGaugeEnemy::ReleaseProject();
-    if (g_numberTexDictionary != 0) {
+    if (g_numberTexDictionary) {
         RasterCacheDestroyTexDictionary(g_numberTexDictionary);
         g_numberTexDictionary = 0;
     }
 }
 
 void TGameInfomation::Create() {
-    if (s_gameInfomation == 0) {
+    if (!s_gameInfomation) {
         s_gameInfomation =
             new TGameInfomation(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene));
     }
 }
 
 void TGameInfomation::Close() {
-    if (s_gameInfomation != 0) {
+    if (s_gameInfomation) {
         s_gameInfomation->Finish();
         s_gameInfomation = 0;
     }
 }
 
 bool TGameInfomation::ClosePause() {
-    if (s_giPause != 0) {
+    if (s_giPause) {
         s_giPause->Finish();
         s_giPause = 0;
         return true;

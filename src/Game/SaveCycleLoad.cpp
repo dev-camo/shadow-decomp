@@ -68,13 +68,13 @@ void phaseImpl::PollConfirmMessage(SaveMessageId id, State state) {
 
 bool phaseImpl::Update() {
     TMemoryCardCtrl *card = static_cast<TMemoryCardCtrl *>(CardTaskOwner::Instance()->m_task);
-    if (card == 0) {
+    if (!card) {
         return false;
     }
 
     if (card->DriveErr() == TMemoryCardCtrl::RESULT_NO_CARD && m_state != STATE_SUCCEED &&
         m_state != STATE_FAIL) {
-        if (m_cycle != 0) {
+        if (m_cycle) {
             delete m_cycle;
         }
         m_cycle = 0;
@@ -84,7 +84,7 @@ bool phaseImpl::Update() {
     switch (m_state) {
     case STATE_START_CHECK:
         SetState(STATE_WAIT_CHECK);
-        if (m_cycle != 0) {
+        if (m_cycle) {
             delete m_cycle;
         }
         m_cycle = new CycleController(MODE_CHECK_MODULE);
@@ -268,7 +268,7 @@ bool phaseImpl::Update() {
 
 void phaseImpl::ApplyLoadedOptions() {
     SaveData *saveData = SaveData::Instance();
-    if (saveData != 0) {
+    if (saveData) {
         char bgmName[0x100];
         const char *playing = AudioManager::Instance()->GetBGMFileName();
 #ifndef SHADOW_MATCHING
@@ -276,7 +276,7 @@ void phaseImpl::ApplyLoadedOptions() {
          * byte. Portable builds start it empty. */
         bgmName[0] = '\0';
 #endif
-        if (playing != 0) {
+        if (playing) {
             std::strcpy(bgmName, playing);
         }
 

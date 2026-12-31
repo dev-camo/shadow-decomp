@@ -27,7 +27,7 @@ SetManager::SetManager() {
 }
 
 SetManager::~SetManager() {
-    if (m_dataControl != 0) {
+    if (m_dataControl) {
         delete m_dataControl;
         m_dataControl = 0;
     }
@@ -74,14 +74,14 @@ void SetManager::Unload() {
 }
 
 void SetManager::FinishForRestart() {
-    if (m_dataControl != 0) {
+    if (m_dataControl) {
         m_dataControl->FinishForRestart();
         m_enabled = 0;
     }
 }
 
 void SetManager::Restart() {
-    if (m_dataControl != 0) {
+    if (m_dataControl) {
         m_dataControl->Restart();
         m_enabled = 1;
     }
@@ -89,14 +89,14 @@ void SetManager::Restart() {
 }
 
 void SetManager::FinishForContinue() {
-    if (m_dataControl != 0) {
+    if (m_dataControl) {
         m_dataControl->FinishForContinue();
         m_enabled = 0;
     }
 }
 
 void SetManager::Continue() {
-    if (m_dataControl != 0) {
+    if (m_dataControl) {
         m_dataControl->Continue();
         m_enabled = 1;
     }
@@ -104,7 +104,7 @@ void SetManager::Continue() {
 }
 
 void SetManager::Update(float dt) {
-    if (m_enabled != 0 && m_dataControl != 0 && IsStageInitialized() &&
+    if (m_enabled != 0 && m_dataControl && IsStageInitialized() &&
         ResourceManager::Instance()->m_loadingCount == 0) {
         if (g_gameState.currentStage.isTwoPlayer) {
             const Vector3 &position0 = CameraManager::Instance()->GetEye(0);
@@ -118,40 +118,40 @@ void SetManager::Update(float dt) {
 }
 
 SetAdapter *SetManager::GetAdapters(int comId) {
-    if (m_dataControl != 0) {
+    if (m_dataControl) {
         return m_dataControl->GetAdapters(comId);
     }
     return 0;
 }
 
 void SetManager::RemoveAdapter(int comId, SetAdapter *adapter) {
-    if (m_dataControl != 0) {
+    if (m_dataControl) {
         m_dataControl->RemoveAdapter(comId, adapter);
     }
 }
 
 void SetManager::Save() {
-    if (m_dataControl != 0) {
+    if (m_dataControl) {
         m_dataControl->Save();
     }
 }
 
 void SetManager::Suspend() {
-    if (m_dataControl != 0) {
+    if (m_dataControl) {
         m_dataControl->Suspend();
     }
     SuspendSetAdapters();
 }
 
 void SetManager::Resume() {
-    if (m_dataControl != 0) {
+    if (m_dataControl) {
         m_dataControl->Resume();
     }
     ResumeSetAdapters();
 }
 
 void SetManager::ForEachAdapter(SetAdapterCallback callback, SetAdapterEventArgs *args) {
-    if (m_dataControl != 0) {
+    if (m_dataControl) {
         m_dataControl->ForEachAdapter(callback, args);
     }
 }

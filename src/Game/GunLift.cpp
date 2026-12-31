@@ -181,10 +181,10 @@ void GunLift::GetSeatTransform(Vector3 *position, Angle3 *rotation) {
     matrix = g_identityMatrix;
     GadgetUtility::GetPartFrameMatrix(&matrix, m_turretModel, 1, 10);
 
-    if (position != 0) {
+    if (position) {
         GetTranslation(position, &matrix);
     }
-    if (rotation != 0) {
+    if (rotation) {
         GetRotYXZ(rotation, &matrix);
     }
 }
@@ -337,7 +337,7 @@ void GunLift::Update(float dt) {
                 m_liftFlags.Set(FLAG_MOVE_SOUND_PLAYING);
             }
 
-            if (m_liftFlags.Test(FLAG_ACCELERATING) && m_accelerateSound.m_owner == 0) {
+            if (m_liftFlags.Test(FLAG_ACCELERATING) && !m_accelerateSound.m_owner) {
                 m_accelerateSound =
                     PlayLoopFollowing(SE_Z6071_GUNLIFT4, &m_liftInfo->m_position, this);
             }

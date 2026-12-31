@@ -49,7 +49,7 @@ void DrawLine(const Line &segment, const ColorARGB &color) {
     RwIm3DVertexSetRGBA(&s_lineVertices[1], rgba.red, rgba.green, rgba.blue, rgba.alpha);
 
     RwUInt32 flags = rgba.alpha == 0xFF ? rwIM3D_ALLOPAQUE : 0;
-    if (RwIm3DTransform(s_lineVertices, 2, NULL, flags) != NULL) {
+    if (RwIm3DTransform(s_lineVertices, 2, NULL, flags)) {
         RwIm3DRenderPrimitive(rwPRIMTYPELINELIST);
         RwIm3DEnd();
     }
@@ -88,7 +88,7 @@ void Display2DSquare(const RwRect *rect, const RwRGBA *color, RwRaster *raster) 
     s_rectVertices[3].x = (RwReal)rect->x + rect->w;
     s_rectVertices[3].y = (RwReal)rect->y + rect->h;
     s_rectVertices[3].z = nearZ;
-    if (raster != NULL) {
+    if (raster) {
         s_rectVertices[0].u = 0.0f;
         s_rectVertices[0].v = 0.0f;
         s_rectVertices[1].u = 0.0f;

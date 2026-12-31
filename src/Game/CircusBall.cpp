@@ -236,7 +236,7 @@ void CircusBall::UpdateBody(float dt) {
             GadgetBuilder::SoundInfo *soundInfo =
                 GadgetBuilder::FindSoundInfo(m_gadgetData, m_model->GetModelName());
 
-            if (soundInfo != 0) {
+            if (soundInfo) {
                 AudioManager::Instance()->Play(soundInfo->soundId, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }

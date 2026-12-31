@@ -62,8 +62,7 @@ static const u32 s_ignoredFlags = 0x40018;
 /* The filter of the sweep in Meteors::Update (name inferred): rejects the meteor's own collision
  * object, which is the context, and what has any of s_ignoredFlags. */
 static bool IsMeteorObstacle(const CollisionFilterRecord *record) {
-    if (record->target != 0 &&
-        record->target == reinterpret_cast<CharaColliBase *>(record->context)) {
+    if (record->target && record->target == reinterpret_cast<CharaColliBase *>(record->context)) {
         return false;
     }
     if (record->flags & s_ignoredFlags) {
@@ -280,7 +279,7 @@ void Meteors::UpdateModelMatrix() {
 }
 
 void Meteors::OnCollision(ColliDetectArgs &args) {
-    if (m_state != STATE_BROKEN && args.m_hits != 0) {
+    if (m_state != STATE_BROKEN && args.m_hits) {
         for (CollisionResultIterator iterator(args.m_hits->Begin()); iterator != args.m_hits->End();
              iterator++) {
             if (((*iterator)->m_range->m_flags & s_ignoredFlags) == 0) {

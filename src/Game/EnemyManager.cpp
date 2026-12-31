@@ -40,7 +40,7 @@ int EnemyManager::Register(Enemy *enemy) {
     // another loop form accounts for both stores.
     int id = 0;
     for (id = 0; id < count; ++id) {
-        if (m_enemies[id] == 0) {
+        if (!m_enemies[id]) {
             m_enemies[id] = enemy;
             found = true;
             break;
@@ -82,7 +82,7 @@ void EnemyManager::CountEnemies() {
     for (int id = 0; id < 256; ++id) {
         SetAdapter *owner = SetManager::Instance()->GetAdapters(id);
         int count = 0;
-        while (owner != 0) {
+        while (owner) {
             unsigned short kind = owner->GetKind();
             if (kind >= 100 && kind < 150) {
                 if (kind == 100) {
@@ -118,14 +118,14 @@ void EnemyManager::CountRemaining() {
     for (int id = 0; id < 256; ++id) {
         SetAdapter *owner = SetManager::Instance()->GetAdapters(id);
         int count = 0;
-        while (owner != 0) {
+        while (owner) {
             unsigned short kind = owner->GetKind();
             if (kind >= 100 && kind < 150) {
                 if (kind == 100) {
                     if (owner->m_adapterState != 0) {
                         GunSoldier::STemporaryData *data =
                             dynamic_cast<GunSoldier::STemporaryData *>(owner->m_adapterState);
-                        if (data != 0 && data->state != GunSoldier::STemporaryData::HINSHI) {
+                        if (data && data->state != GunSoldier::STemporaryData::HINSHI) {
                             ++count;
                         }
                     } else {
@@ -139,7 +139,7 @@ void EnemyManager::CountRemaining() {
                     if (owner->m_adapterState != 0) {
                         SBkLarvaStateData *data =
                             dynamic_cast<SBkLarvaStateData *>(owner->m_adapterState);
-                        if (data != 0) {
+                        if (data) {
                             count += data->larvaCount;
                         }
                     } else {
@@ -194,19 +194,19 @@ void EnemyManager::Save() {
     }
     for (int id = 0; id < 256; ++id) {
         SetAdapter *owner = SetManager::Instance()->GetAdapters(id);
-        while (owner != 0) {
+        while (owner) {
             unsigned short kind = owner->GetKind();
             SetAdapterState *base = owner->m_adapterState;
-            if (base != 0) {
+            if (base) {
                 if (kind == 100) {
                     GunSoldier::STemporaryData *data =
                         dynamic_cast<GunSoldier::STemporaryData *>(base);
-                    if (data != 0) {
+                    if (data) {
                         data->savedState = data->state;
                     }
                 } else if (kind == 145) {
                     SBkLarvaStateData *data = dynamic_cast<SBkLarvaStateData *>(base);
-                    if (data != 0) {
+                    if (data) {
                         data->savedLarvaCount = data->larvaCount;
                     }
                 }
@@ -223,19 +223,19 @@ void EnemyManager::Restore() {
     }
     for (int id = 0; id < 256; ++id) {
         SetAdapter *owner = SetManager::Instance()->GetAdapters(id);
-        while (owner != 0) {
+        while (owner) {
             unsigned short kind = owner->GetKind();
             SetAdapterState *base = owner->m_adapterState;
-            if (base != 0) {
+            if (base) {
                 if (kind == 100) {
                     GunSoldier::STemporaryData *data =
                         dynamic_cast<GunSoldier::STemporaryData *>(base);
-                    if (data != 0) {
+                    if (data) {
                         data->state = data->savedState;
                     }
                 } else if (kind == 145) {
                     SBkLarvaStateData *data = dynamic_cast<SBkLarvaStateData *>(base);
-                    if (data != 0) {
+                    if (data) {
                         data->larvaCount = data->savedLarvaCount;
                     }
                 }
@@ -250,7 +250,7 @@ void EnemyManager::UpdateCounts(SetAdapter *owner, EnemyGroup group, unsigned in
         return;
     }
     unsigned char comId = 0;
-    if (owner == 0) {
+    if (!owner) {
         return;
     }
     owner->GetComId(&comId);

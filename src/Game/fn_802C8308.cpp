@@ -42,7 +42,7 @@ void AdvBgmSelector::SelectBgm(BgmId bgmId) {
     }
     if (m_currentBgm != bgmId) {
         BgmEntry *entry = &s_bgmEntries[bgmId];
-        if (entry->tracks[entry->index] != 0) {
+        if (entry->tracks[entry->index]) {
             AudioManager::Instance()->PlayBGM(entry->tracks[entry->index]);
         } else {
             entry->index = 0;
@@ -66,7 +66,7 @@ void AdvStoryCheckHolder::Initialize() {
 }
 
 void AdvStoryCheckHolder::Finalize() {
-    if (m_storyCheck != 0) {
+    if (m_storyCheck) {
         delete m_storyCheck;
     }
 }

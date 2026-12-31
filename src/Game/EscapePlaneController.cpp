@@ -254,7 +254,7 @@ Controller::Controller(Task *parent, boost::shared_ptr<PathObject> object) : Tas
 Controller::~Controller() {
     CharInfoTableSingleton::Instance()->Remove(m_charInfo);
 
-    if (m_pathControl != 0) {
+    if (m_pathControl) {
         delete m_pathControl;
         m_pathControl = 0;
     }
@@ -371,7 +371,7 @@ void Controller::OnCommand(CharCommand &command) {
         GadgetCommand::MoveStartCommand *moveStart =
             dynamic_cast<GadgetCommand::MoveStartCommand *>(&command);
 
-        if (moveStart != 0) {
+        if (moveStart) {
             m_waitTime = 0.0f;
             m_flags.Reset(FLAG_STOPPED);
         }
@@ -381,7 +381,7 @@ void Controller::OnCommand(CharCommand &command) {
         GadgetCommand::MoveEndCommand *moveEnd =
             dynamic_cast<GadgetCommand::MoveEndCommand *>(&command);
 
-        if (moveEnd != 0) {
+        if (moveEnd) {
             m_waitTime = moveEnd->m_waitTime;
             if (m_waitTime <= 0.0f) {
                 m_flags.Set(FLAG_STOPPED);
@@ -392,7 +392,7 @@ void Controller::OnCommand(CharCommand &command) {
     case CharCommand::TYPE_SWITCH: {
         SwitchCommand *switchCommand = dynamic_cast<SwitchCommand *>(&command);
 
-        if (switchCommand != 0 && m_pathControl != 0) {
+        if (switchCommand && m_pathControl) {
             s32 route = switchCommand->m_userData;
 
             if (route >= 0 && route < ROUTE_COUNT) {
@@ -405,8 +405,8 @@ void Controller::OnCommand(CharCommand &command) {
     case CharCommand::TYPE_ACCELERATE: {
         AccelerateCommand *accelerate = dynamic_cast<AccelerateCommand *>(&command);
 
-        if (accelerate != 0) {
-            if (m_pathControl != 0) {
+        if (accelerate) {
+            if (m_pathControl) {
                 m_pathControl->m_targetSpeed = accelerate->m_acceleration.x;
             }
             m_flags.Reset(FLAG_STOPPED);
@@ -416,11 +416,11 @@ void Controller::OnCommand(CharCommand &command) {
     case CharCommand::TYPE_SET_POSITION: {
         SetPositionCommand *setPosition = dynamic_cast<SetPositionCommand *>(&command);
 
-        if (setPosition != 0) {
+        if (setPosition) {
             int route = static_cast<int>(setPosition->m_position.x);
             float fraction = setPosition->m_position.y;
 
-            if (m_pathControl != 0) {
+            if (m_pathControl) {
                 m_pathControl->SetRoute(route, fraction);
             }
             m_flags.Reset(FLAG_STOPPED);

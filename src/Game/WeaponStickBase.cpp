@@ -150,7 +150,7 @@ void WeaponStickBaseImpl::Update(float dt) {
             }
         }
 
-        if (m_stick->m_model != 0) {
+        if (m_stick->m_model) {
             Vector3 scale(1.0f, m_scale, 1.0f);
 
             m_stick->m_model->SetPartScale(0, &scale);
@@ -205,7 +205,7 @@ void WeaponStickBaseImpl::SweepAttack() {
             &segment, m_cullingGroup, true, 0, 0, 0, m_attack);
 
         /* The list is deleted without being read. */
-        if (hits != 0) {
+        if (hits) {
             delete hits;
         }
 

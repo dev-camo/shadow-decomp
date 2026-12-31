@@ -73,7 +73,7 @@ void TryAgainAction::Update() {
                        IsButtonSetPressed(BUTTON_SET_DECIDE, 4)) {
                 confirm = true;
             }
-            if (record != 0 && (record->flags & StageInfo::FLAG_TWO_PLAYER) != 0) {
+            if (record && (record->flags & StageInfo::FLAG_TWO_PLAYER) != 0) {
                 if (IsButtonSetPressed(BUTTON_SET_LEFT, 5)) {
                     left = true;
                 } else if (IsButtonSetPressed(BUTTON_SET_RIGHT, 5)) {
@@ -100,7 +100,7 @@ void TryAgainAction::Update() {
         break;
     case STATE_WAIT_CLOSE:
         if (!GiGameOver::IsBusy()) {
-            if (record != 0 && (record->flags & StageInfo::FLAG_TWO_PLAYER) != 0) {
+            if (record && (record->flags & StageInfo::FLAG_TWO_PLAYER) != 0) {
                 StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
                 if (m_selection) {
                     StageActionManager *mgr = StageActionManager::Instance();

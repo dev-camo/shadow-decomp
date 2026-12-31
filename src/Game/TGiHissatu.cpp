@@ -70,7 +70,7 @@ void TGiHissatu::Update(float dt) {
     int i;
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(0);
 
-    if (playerStatus != 0) {
+    if (playerStatus) {
         for (i = 0; i < 2; i++) {
             if (s_displays[i].command == playerStatus->m_buttons.GetCommandY() &&
                 !m_displays[i].open) {

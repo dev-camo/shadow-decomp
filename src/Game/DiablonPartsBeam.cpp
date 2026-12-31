@@ -192,7 +192,7 @@ bool Beam::Probe(Vector3 &position, Vector3 &hitNormal) {
     Line segment(m_position, m_position + m_direction * m_length);
     CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
         &segment, COLLISION_QUERY_LAND, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
-    if (hits != 0) {
+    if (hits) {
         CollisionDetail *detail = hits->GetFirst()->GetDetail();
         position = detail->GetPoint();
         hitNormal = detail->GetNormal();
@@ -223,7 +223,7 @@ void Beam::ApplyAttack() {
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
         CollisionResultList *hits = collisionManager->FindHits(&segment, COLLISION_QUERY_ALL,
                                                                CULLING_GROUP_ENEMY_ATTACK, 0, 0);
-        if (hits != 0) {
+        if (hits) {
             CollisionResultIterator iterator(hits->Begin());
             while (iterator != hits->End()) {
                 CollisionResult *result = *iterator;

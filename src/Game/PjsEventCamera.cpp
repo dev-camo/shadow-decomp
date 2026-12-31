@@ -49,7 +49,7 @@ PjsEventCamera::~PjsEventCamera() {
 }
 
 void PjsEventCamera::Release() {
-    if (m_file != 0) {
+    if (m_file) {
         ReleaseExternalCameraRequest(m_request);
         ReleaseCameraModeUser(m_cameraMode);
         FreeMemory(m_file);
@@ -110,7 +110,7 @@ void PjsEventCamera::OnLoaded(void *data, void *user) {
 }
 
 float PjsEventCamera::GetEndFrame() const {
-    if (m_motion != 0) {
+    if (m_motion) {
         return m_motion->endFrame;
     }
     return 0.0f;

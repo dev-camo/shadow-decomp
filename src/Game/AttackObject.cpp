@@ -33,7 +33,7 @@ AttackObject::AttackObject(const AttackObjectParams &params) : m_params(params) 
     field_0x72 = 0;
     field_0x74 = 0;
 
-    if (m_params.ranges != 0) {
+    if (m_params.ranges) {
         m_colli = CharaColliManagerSingleton::Instance()->Create(
             m_params.ranges, m_position, m_rotation, m_params.rotateOrder, m_params.cullingGroup, 0,
             g_noOwner);
@@ -86,7 +86,7 @@ bool AttackObject::CheckLandCollision() {
     CollisionResult *node = collisionManager->FindNearestHit(&segment, COLLISION_QUERY_LAND,
                                                              CULLING_GROUP_ENEMY_ATTACK, 0, 0);
 
-    if (node != 0) {
+    if (node) {
         /* The hit is read before GetRangeFlags is called, as in the original (USA (GUPE8P)
          * 0x80198E30). */
         CollisionDetail *detail = node->GetDetail();

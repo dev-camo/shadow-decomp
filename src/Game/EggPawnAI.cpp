@@ -33,7 +33,7 @@ EnemyAIState_EggPawnAI_DashAttack::EnemyAIState_EggPawnAI_DashAttack() : m_ai(0)
 
 void EnemyAIState_EggPawnAI_DashAttack::SetOwner(EnemyBaseAI *ai) {
     EggPawnAI *owner = dynamic_cast<EggPawnAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -59,7 +59,7 @@ EnemyAIState_EggPawnAI_TukiAttack::EnemyAIState_EggPawnAI_TukiAttack() : m_ai(0)
 
 void EnemyAIState_EggPawnAI_TukiAttack::SetOwner(EnemyBaseAI *ai) {
     EggPawnAI *owner = dynamic_cast<EggPawnAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -85,7 +85,7 @@ EnemyAIState_EggPawnAI_WeaponAttack::EnemyAIState_EggPawnAI_WeaponAttack() : m_a
 
 void EnemyAIState_EggPawnAI_WeaponAttack::SetOwner(EnemyBaseAI *ai) {
     EggPawnAI *owner = dynamic_cast<EggPawnAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }

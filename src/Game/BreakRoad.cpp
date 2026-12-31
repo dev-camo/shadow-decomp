@@ -51,14 +51,14 @@ BreakRoad::BreakRoad(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 }
 
 BreakRoad::~BreakRoad() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
 }
 
 void BreakRoad::UpdateBody(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -116,7 +116,7 @@ void BreakRoad::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
 
         /* A new road type sets the model up for it and writes the type back to the owner. */
@@ -151,7 +151,7 @@ void BreakRoad::ReadOwner(SetAdapter *owner) {
 }
 
 void BreakRoad::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix(Matrix34::Translation(m_charInfo->m_position));
         matrix.RotateY(m_charInfo->m_rotation.y);
         m_model->SetMatrix(&matrix);

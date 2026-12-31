@@ -285,11 +285,11 @@ void SetSuperComputer::StartCrashEffect() {
     if (m_crashInfo) {
         const GadgetBuilder::ModelPartInfo *partInfo = m_crashInfo->GetCrashPart();
 
-        if (partInfo != 0) {
+        if (partInfo) {
             RpClump *clump = static_cast<RpClump *>(
                 ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
 
-            if (clump != 0) {
+            if (clump) {
                 EffectCrash3DRParams parameters(m_charInfo, 0);
 
                 parameters.position.x += partInfo->position.x;

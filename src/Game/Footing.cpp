@@ -26,14 +26,14 @@ Footing::Footing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 }
 
 Footing::~Footing() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
 }
 
 void Footing::UpdateBody(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 }
@@ -42,7 +42,7 @@ void Footing::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model != 0) {
+    if (m_model) {
         if (m_modelParam != m_modelIndex) {
             int count = m_model->GetModelCount();
 
@@ -74,7 +74,7 @@ void Footing::ReadOwner(SetAdapter *owner) {
 }
 
 void Footing::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;

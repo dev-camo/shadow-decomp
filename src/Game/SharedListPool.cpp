@@ -30,7 +30,7 @@ SharedListPool::SharedListPool(s32 capacity) {
 }
 
 SharedListPool::~SharedListPool() {
-    if (m_nodes != 0) {
+    if (m_nodes) {
         delete[] m_nodes;
         m_nodes = 0;
     }

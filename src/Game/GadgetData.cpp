@@ -11,7 +11,7 @@
 namespace GadgetBuilder {
 
 bool HasCrashInfo(GadgetData *gadgetData, int id) {
-    if (gadgetData != 0) {
+    if (gadgetData) {
         const CrashInfo *crashInfos = gadgetData->crashInfos;
         for (int i = 0; i < gadgetData->crashInfoCount; i++) {
             if (id == crashInfos[i].id) {
@@ -29,7 +29,7 @@ boost::shared_ptr<CrashInfoCtrl> CreateCrashInfoCtrl(GadgetData *gadgetData, int
 }
 
 ModelInfo *FindModelInfo(GadgetData *gadgetData, const char *name) {
-    if (gadgetData != 0) {
+    if (gadgetData) {
         for (int i = 0; i < gadgetData->modelCount; i++) {
             if (strcmp(gadgetData->models[i].name, name) == 0) {
                 return &gadgetData->models[i];
@@ -40,7 +40,7 @@ ModelInfo *FindModelInfo(GadgetData *gadgetData, const char *name) {
 }
 
 SoundInfo *FindSoundInfo(GadgetData *gadgetData, const char *name) {
-    if (gadgetData != 0) {
+    if (gadgetData) {
         for (int i = 0; i < gadgetData->soundCount; i++) {
             if (strcmp(gadgetData->sounds[i].name, name) == 0) {
                 return &gadgetData->sounds[i];
@@ -51,7 +51,7 @@ SoundInfo *FindSoundInfo(GadgetData *gadgetData, const char *name) {
 }
 
 SoundInfo *FindSoundInfo(GadgetData *gadgetData, int id) {
-    if (gadgetData != 0) {
+    if (gadgetData) {
         SoundInfo *sounds = gadgetData->sounds;
         for (int i = 0; i < gadgetData->soundCount; i++) {
             if (id == sounds[i].id) {

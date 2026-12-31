@@ -11,7 +11,7 @@ template <class T> class ObjectPool {
   public:
     ObjectPool(int count = 0x20) {
         m_blocks = new T[count];
-        if (m_blocks == 0) {
+        if (!m_blocks) {
             /* The constructor stops here when the array cannot be allocated. */
             while (true) {
             }
@@ -35,7 +35,7 @@ template <class T> class ObjectPool {
     }
 
     ~ObjectPool() {
-        if (m_blocks != 0) {
+        if (m_blocks) {
             delete[] m_blocks;
             m_blocks = 0;
         }

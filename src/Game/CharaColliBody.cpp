@@ -60,7 +60,7 @@ RangeBase *CharaColliBody::TestLine(const Line *segment, CollisionHitInfo *info,
     RangeBase *range = GetRange(0);
     float radius = m_boundingRadius;
 
-    if (filter != 0) {
+    if (filter) {
         CollisionFilterRecord record = {0, range, this, range->m_flags, context};
         if (!filter(&record)) {
             return 0;
@@ -84,7 +84,7 @@ RangeBase *CharaColliBody::TestVerticalLine(const Line *segment, CollisionHitInf
     RangeBase *range = GetRange(0);
     float radius = m_boundingRadius;
 
-    if (filter != 0) {
+    if (filter) {
         CollisionFilterRecord record = {0, range, this, range->m_flags, context};
         if (!filter(&record)) {
             return 0;
@@ -108,7 +108,7 @@ RangeBase *CharaColliBody::TestSphere(const Sphere *sphere, CollisionHitInfo *in
     RangeBase *range = GetRange(0);
     float radius = m_boundingRadius + sphere->radius;
 
-    if (filter != 0) {
+    if (filter) {
         CollisionFilterRecord record = {0, range, this, range->m_flags, context};
         if (!filter(&record)) {
             return 0;
@@ -133,7 +133,7 @@ RangeBase *CharaColliBody::SweepSphere(const Sphere *sphere, Vector3 *motion,
     RangeBase *range = GetRange(0);
     float radius = m_boundingRadius + sphere->radius;
 
-    if (filter != 0) {
+    if (filter) {
         CollisionFilterRecord record = {0, range, this, range->m_flags, context};
         if (!filter(&record)) {
             return 0;
@@ -218,10 +218,10 @@ bool CharaColliBody::DetectIntersection(CharaColliBase *other, RangeBase **range
         } else if (first->DetectIntersectionByMyMethods(second)) {
             *range = ownRange;
             *otherRange = theirs;
-            if (detail != 0) {
+            if (detail) {
                 *detail = 0;
             }
-            if (otherDetail != 0) {
+            if (otherDetail) {
                 *otherDetail = 0;
             }
             return true;

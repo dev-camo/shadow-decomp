@@ -78,14 +78,14 @@ ElecCristalWall::ElecCristalWall(Task *parent, SetAdapter *owner) : Gadget(paren
 }
 
 ElecCristalWall::~ElecCristalWall() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
 }
 
 void ElecCristalWall::UpdateBody(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -120,7 +120,7 @@ void ElecCristalWall::UpdateBody(float dt) {
             m_state = STATE_APPEARED;
 
             MaterialState *material = m_model->GetMaterialState("mat");
-            if (material != 0) {
+            if (material) {
                 material->SetColorRed(0xC8);
                 material->SetColorGreen(0xFF);
                 material->SetColorBlue(0xFF);
@@ -129,7 +129,7 @@ void ElecCristalWall::UpdateBody(float dt) {
         }
 
         MaterialState *material = m_model->GetMaterialState("mat");
-        if (material != 0) {
+        if (material) {
             InterpolateMaterialColor(material, m_appearTime, 0.0f, 1.0f, s_appearColorStart,
                                      s_appearColorEnd);
         }
@@ -166,7 +166,7 @@ void ElecCristalWall::UpdateBody(float dt) {
         }
     } else {
         MaterialState *material = m_model->GetMaterialState("mat");
-        if (material != 0) {
+        if (material) {
             /* The original divides by the health in the lower half, so t passes 1 below 2 health
              * and the blend extrapolates: at 1 health, byte 2 is 0 * 2 + 0x26 * -1 = -38, which the
              * original converts and stores as its low byte, 0xDA (USA 0x801F94B0-0x801F94BC). */
@@ -197,7 +197,7 @@ void ElecCristalWall::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     m_state = STATE_RESET;
     UpdateModelMatrix();
-    if (m_model != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
     }
 }
@@ -213,7 +213,7 @@ void ElecCristalWall::UpdateDebug(float) {
     Line line(m_charInfo->m_position, m_charInfo->m_position + direction);
 
     DrawDebugLine(line, 3.0f, g_defaultDebugColor);
-    if (m_model != 0) {
+    if (m_model) {
         m_model->DrawDebug();
     }
 }
@@ -233,7 +233,7 @@ void ElecCristalWall::CopyFromOwner(SetAdapter *owner) {
 }
 
 void ElecCristalWall::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -247,7 +247,7 @@ void ElecCristalWall::UpdateModelMatrix() {
 void ElecCristalWall::OnDamage(AttackCallbackParam &param) {
     if (m_flashTime == 0.0f && m_state == STATE_APPEARED) {
         MaterialState *material = m_model->GetMaterialState("mat");
-        if (material != 0) {
+        if (material) {
             material->SetColorRed(0xC8);
             material->SetColorGreen(0xC8);
             material->SetColorBlue(0);
@@ -271,10 +271,10 @@ void ElecCristalWall::OnDamage(AttackCallbackParam &param) {
 }
 
 void ElecCristalWall::ShowBreakEffect() {
-    if (m_model != 0) {
+    if (m_model) {
         GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1);
 
-        if (partInfo != 0) {
+        if (partInfo) {
             ResourceManager *resources = ResourceManager::Instance();
             EffectCrash3DRParams parameters(m_charInfo, 0);
 

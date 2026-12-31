@@ -35,7 +35,7 @@ void PjsEventObjectList::Release() {
 
 bool PjsEventObjectList::IsLoading() {
     for (int i = 0; i < ENTRY_MAX; i++) {
-        if (m_entries[i].actor != 0 && m_entries[i].actor->IsLoading()) {
+        if (m_entries[i].actor && m_entries[i].actor->IsLoading()) {
             return true;
         }
     }
@@ -67,7 +67,7 @@ PjsEventObjectList::Entry *PjsEventObjectList::FindOrCreateEntry(const char *fil
      * character and before "_CT". */
     char *actorName = CopyNameWithoutExtension(name);
     char *tag = strstr(actorName, g_eventCutTag);
-    if (tag != NULL) {
+    if (tag) {
         *tag = '\0';
     }
     for (i = 0; i < ENTRY_MAX; i++) {
@@ -92,7 +92,7 @@ PjsEventObjectList::Entry *PjsEventObjectList::FindOrCreateEntry(const char *fil
 
 void PjsEventObjectList::SetVisible(bool visible) {
     for (int i = 0; i < ENTRY_MAX; i++) {
-        if (m_entries[i].name[0] != 0 && m_entries[i].actor != 0) {
+        if (m_entries[i].name[0] != 0 && m_entries[i].actor) {
             if (visible) {
                 m_entries[i].actor->Show();
             } else {
@@ -109,7 +109,7 @@ void PjsEventObjectList::Update(float frame) {
     m_previousFrame = m_frame;
     m_frame = frame;
     for (int i = 0; i < ENTRY_MAX; i++) {
-        if (m_entries[i].name[0] != 0 && m_entries[i].actor != 0) {
+        if (m_entries[i].name[0] != 0 && m_entries[i].actor) {
             m_entries[i].actor->Update(m_previousFrame, m_frame);
         }
     }

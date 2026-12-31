@@ -33,9 +33,9 @@ bool IsObstacle(const CollisionFilterRecord *record) {
     if (record->flags & 0x40000) {
         return false;
     }
-    if (record->target != NULL) {
+    if (record->target) {
         CharaColliBaseCharInfo *charColli = dynamic_cast<CharaColliBaseCharInfo *>(record->target);
-        if (charColli != NULL) {
+        if (charColli) {
             boost::shared_ptr<CharInfo> info = charColli->GetOwner().lock();
             if (info) {
                 if (info->GetCategory() == CharInfo::CATEGORY_PLAYER) {
@@ -164,7 +164,7 @@ bool NpcRestartFollow::FindRestartPosition(const boost::shared_ptr<PlayerBase> &
             Line line(target->m_position, candidate);
             CollisionResult *hit = CollisionManagerSingleton::Instance()->FindNearestHit(
                 &line, COLLISION_QUERY_ALL, CULLING_GROUP_PLAYER, IsObstacle, 0);
-            if (hit != NULL) {
+            if (hit) {
                 delete hit;
             } else {
                 *position = candidate;

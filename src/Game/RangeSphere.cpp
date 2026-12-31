@@ -58,10 +58,10 @@ bool RangeSphere::DetectIntersectionByMyMethods(RangeBase *other, CollisionHitIn
     switch (other->m_type) {
     case RANGE_SPHERE: {
         bool hit = false;
-        if (info != NULL) {
+        if (info) {
             hit = other->TestSphere(Sphere(&m_position, GetRadius()), info);
         }
-        if (otherInfo != NULL) {
+        if (otherInfo) {
             float radius;
             other->GetSize(&radius, NULL, NULL);
             hit = TestSphere(Sphere(&other->m_position, radius), otherInfo);
@@ -93,7 +93,7 @@ bool TestVerticalLineSphere(const Vector3 &center, float radius, const Line *seg
     Vector3 closest;
     float distanceSq;
     bool hit = RangeBase::IsNearVerticalLine(&center, segment, radiusSq, &closest, &distanceSq);
-    if (hit && info != NULL) {
+    if (hit && info) {
         if (DistanceSquared(center, segment->start) < radiusSq) {
             info->SetPoint(segment->start);
             info->m_distance = 0.0f;
@@ -129,7 +129,7 @@ bool TestLineSphere(const Vector3 &center, float radius, const Line *segment,
     Vector3 closest;
     float distanceSq = DistanceSquaredToSegment(&center, segment, &closest);
     bool hit = distanceSq < radiusSq;
-    if (hit && info != NULL) {
+    if (hit && info) {
         if (DistanceSquared(center, segment->start) < radiusSq) {
             info->SetPoint(segment->start);
             info->m_distance = 0.0f;
@@ -229,7 +229,7 @@ bool TestSphereSphere(const Vector3 &center, float radius, const Sphere &sphere,
                       CollisionHitInfo *info) {
     float distanceSq = DistanceSquared(center, sphere.center);
     if (distanceSq < radius * radius) {
-        if (info != NULL) {
+        if (info) {
             info->SetPoint(sphere.center);
             info->m_distance = 0.0f;
             info->SetSeparation(-sphere.radius - (radius - std::sqrt(distanceSq)));
@@ -245,7 +245,7 @@ bool TestSphereSphere(const Vector3 &center, float radius, const Sphere &sphere,
     }
     if (distanceSq < (radius + sphere.radius) * (radius + sphere.radius)) {
         Vector3 normal = (sphere.center - center).Normalized();
-        if (info != NULL) {
+        if (info) {
             info->SetPoint(center + normal * radius);
             info->m_distance = std::sqrt(distanceSq) - radius;
             info->SetSeparation(info->GetDistance() - sphere.radius);
@@ -268,7 +268,7 @@ bool SweepSphereSphere(const Vector3 &center, float radius, const Sphere *sphere
     float reach = radius + sphere->radius;
     if (distanceSq <= radius * radius) {
         motion->Clear();
-        if (info != NULL) {
+        if (info) {
             info->SetPoint(sphere->center);
             info->m_distance = 0.0f;
             info->SetSeparation(-sphere->radius - (radius - std::sqrt(distanceSq)));
@@ -287,7 +287,7 @@ bool SweepSphereSphere(const Vector3 &center, float radius, const Sphere *sphere
     if (distanceSq < 0.001f + reachSq) {
         Vector3 normal = (sphere->center - center).Normalized();
         motion->Clear();
-        if (info != NULL) {
+        if (info) {
             info->SetPoint(center + normal * radius);
             info->m_distance = std::sqrt(distanceSq) - radius;
             info->SetSeparation(info->GetDistance() - sphere->radius);
@@ -328,7 +328,7 @@ bool SweepSphereSphere(const Vector3 &center, float radius, const Sphere *sphere
             *motion *= root0 < root1 ? root0 : root1;
             break;
         }
-        if (info != NULL) {
+        if (info) {
             Vector3 normal = (offset + *motion).Normalized();
             info->SetPoint(center + normal * radius);
             info->m_distance = sphere->radius;

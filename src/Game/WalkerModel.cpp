@@ -212,7 +212,7 @@ class WalkerModelImpl {
     }
 
     void SetTransform(const Vector3 *position, const Angle3 *rotation) {
-        if (m_model != 0) {
+        if (m_model) {
             m_model->SetTransform(position, rotation);
         }
     }
@@ -270,7 +270,7 @@ void WalkerModelImpl::Update(float dt) {
         }
     }
     UpdateState(dt);
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 }
@@ -431,7 +431,7 @@ void WalkerModelImpl::OnMotionEvent(MotionEventArgs &args) {
 }
 
 void WalkerModelImpl::CreateModel() {
-    if (m_model != 0) {
+    if (m_model) {
         DestroyModel();
     }
     if (m_owner->GetKind() == Kind::Walker) {
@@ -445,7 +445,7 @@ void WalkerModelImpl::CreateModel() {
 }
 
 void WalkerModelImpl::DestroyModel() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
     }
     m_model = 0;
@@ -498,7 +498,7 @@ Matrix34 *WalkerModel::GetFrameMatrix(int index) {
 }
 
 float WalkerModel::GetMotionFrame() const {
-    if (m_impl->m_model != 0) {
+    if (m_impl->m_model) {
         return m_impl->m_model->GetFrame();
     }
     return 0.0f;

@@ -25,11 +25,11 @@ void NowLoading::Show(int stageNumber) {
     if (g_gameState.currentStage.isBoss || g_gameState.currentStage.isTwoPlayer) {
         stageNumber = -1;
     }
-    if (s_instance == NULL) {
+    if (!s_instance) {
         return;
     }
     s_instance->m_stageNumber = stageNumber;
-    if (s_instance->m_thread == NULL) {
+    if (!s_instance->m_thread) {
         s_instance->m_requests |= NowLoading::REQUEST_SHOW;
         s_instance->m_flags &= ~FLAG_SUSPENDED;
     } else if (s_instance->m_requests & NowLoading::REQUEST_HIDE) {
@@ -39,10 +39,10 @@ void NowLoading::Show(int stageNumber) {
 
 void NowLoading::Hide() {
     NowLoading *nowLoading = s_instance;
-    if (nowLoading == NULL) {
+    if (!nowLoading) {
         return;
     }
-    if (nowLoading->m_thread != NULL) {
+    if (nowLoading->m_thread) {
         nowLoading->m_requests |= NowLoading::REQUEST_HIDE;
     } else if (nowLoading->m_requests & NowLoading::REQUEST_SHOW) {
         nowLoading->m_requests &= ~NowLoading::REQUEST_SHOW;
@@ -51,7 +51,7 @@ void NowLoading::Hide() {
 }
 
 int NowLoading::IsShown() {
-    if (s_instance != NULL && s_instance->m_thread != NULL) {
+    if (s_instance && s_instance->m_thread) {
         return 1;
     }
     return 0;
@@ -65,7 +65,7 @@ NowLoading::NowLoading(Task *parent) : Task(parent), m_thread(NULL), m_requests(
 }
 
 NowLoading::~NowLoading() {
-    if (m_thread != NULL) {
+    if (m_thread) {
         m_thread->Stop();
         m_thread = NULL;
     }
@@ -79,7 +79,7 @@ void CNowLoadingThread::Stop() {
 
 void NowLoading::Update(float dt) {
     if (m_requests & REQUEST_HIDE) {
-        if (m_thread != NULL) {
+        if (m_thread) {
             m_thread->Stop();
             m_thread = NULL;
         }
@@ -104,7 +104,7 @@ void NowLoading::Update(float dt) {
         }
         m_thread = new CNowLoadingThread(raster, m_stageNumber);
     } else if (m_stageNumber != m_shownStageNumber && m_stageNumber >= 0) {
-        if (m_thread != NULL) {
+        if (m_thread) {
             if (m_shownStageNumber >= 0) {
                 StageTitleManager::Instance()->Destroy();
             }
@@ -133,7 +133,7 @@ CNowLoadingThread::CNowLoadingThread(RwRaster *raster, int stageNumber)
 }
 
 CNowLoadingThread::~CNowLoadingThread() {
-    if (s_instance != NULL) {
+    if (s_instance) {
         s_instance->m_thread = NULL;
     }
     if (m_stageNumber >= 0) {
@@ -143,9 +143,9 @@ CNowLoadingThread::~CNowLoadingThread() {
             StageTitleManager::Instance()->Destroy();
         }
     }
-    if (m_camera != NULL) {
+    if (m_camera) {
         RwFrame *frame = RwCameraGetFrame(m_camera);
-        if (frame != NULL) {
+        if (frame) {
             _rwObjectHasFrameSetFrame(m_camera, NULL);
             RwFrameDestroy(frame);
         }
@@ -160,7 +160,7 @@ bool CNowLoadingThread::Draw() {
     /* 16683 microseconds: one frame at 59.94 Hz. */
     if (now - m_lastDrawTime >= 16683) {
         RwCameraClear(m_camera, &s_clearColour, rwCAMERACLEARIMAGE);
-        if (RwCameraBeginUpdate(m_camera) != NULL) {
+        if (RwCameraBeginUpdate(m_camera)) {
             void *vertexAlpha;
             void *zTest;
             void *zWrite;

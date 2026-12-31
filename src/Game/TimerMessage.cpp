@@ -77,7 +77,7 @@ void TimerMessageManage::Restore() {
 void TimerMessageManage::Reset() {
     m_messages.clear();
     m_savedMessages.clear();
-    if (m_records != 0) {
+    if (m_records) {
         for (u32 i = 0; i < m_recordCount; i++) {
             const MessageRecord *record = &m_records[i];
             if (record->kind == MessageRecord::KIND_TIMER) {

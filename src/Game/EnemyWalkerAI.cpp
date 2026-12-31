@@ -11,7 +11,7 @@ EnemyAIState_EnemyWalkerAI_ReturnHome::EnemyAIState_EnemyWalkerAI_ReturnHome() :
 
 void EnemyAIState_EnemyWalkerAI_ReturnHome::SetOwner(EnemyBaseAI *ai) {
     EnemyWalkerAI *owner = dynamic_cast<EnemyWalkerAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -20,7 +20,7 @@ EnemyAIState_EnemyWalkerAI_ReturnHomeDash::EnemyAIState_EnemyWalkerAI_ReturnHome
 
 void EnemyAIState_EnemyWalkerAI_ReturnHomeDash::SetOwner(EnemyBaseAI *ai) {
     EnemyWalkerAI *owner = dynamic_cast<EnemyWalkerAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -30,7 +30,7 @@ EnemyAIState_EnemyWalkerAI_WaitAction_Standing::EnemyAIState_EnemyWalkerAI_WaitA
 
 void EnemyAIState_EnemyWalkerAI_WaitAction_Standing::SetOwner(EnemyBaseAI *ai) {
     EnemyWalkerAI *owner = dynamic_cast<EnemyWalkerAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -40,7 +40,7 @@ EnemyAIState_EnemyWalkerAI_WaitAction_Moving::EnemyAIState_EnemyWalkerAI_WaitAct
 
 void EnemyAIState_EnemyWalkerAI_WaitAction_Moving::SetOwner(EnemyBaseAI *ai) {
     EnemyWalkerAI *owner = dynamic_cast<EnemyWalkerAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -49,7 +49,7 @@ EnemyAIState_EnemyWalkerAI_Caution::EnemyAIState_EnemyWalkerAI_Caution() : m_ai(
 
 void EnemyAIState_EnemyWalkerAI_Caution::SetOwner(EnemyBaseAI *ai) {
     EnemyWalkerAI *owner = dynamic_cast<EnemyWalkerAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }

@@ -44,14 +44,14 @@ ElecRollHexa::ElecRollHexa(Task *parent, SetAdapter *owner) : Gadget(parent, own
 }
 
 ElecRollHexa::~ElecRollHexa() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
 }
 
 void ElecRollHexa::UpdateBody(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
     switch (m_state) {
@@ -71,7 +71,7 @@ void ElecRollHexa::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateMotion();
     UpdateModelMatrix();
-    if (m_model != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
         m_model->DrawDebug();
     }
@@ -84,7 +84,7 @@ void ElecRollHexa::CopyFromOwner(SetAdapter *owner) {
 }
 
 void ElecRollHexa::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix(Matrix34::Translation(Vector3(m_charInfo->m_position.x,
                                                       m_heightOffset + m_charInfo->m_position.y,
                                                       m_charInfo->m_position.z)));
@@ -107,9 +107,9 @@ void ElecRollHexa::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackPara
 
 void ElecRollHexa::ShowBreakEffect() {
     AudioManager::Instance()->Play(SE_Z2065_CWALL_BREAK, 0, 0);
-    if (m_model != 0) {
+    if (m_model) {
         GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1);
-        if (partInfo != 0) {
+        if (partInfo) {
             ResourceManager *resources = ResourceManager::Instance();
             EffectCrash3DRParams parameters(m_charInfo, 0);
             parameters.speed = 1.5f;

@@ -30,7 +30,7 @@ Render::Render(Task *parent, Task *owner, void (*drawFunction)()) {
 }
 
 Render::~Render() {
-    if (m_task != NULL) {
+    if (m_task) {
         m_task->Finish();
         m_task = NULL;
     }
@@ -45,7 +45,7 @@ RenderUnit::RenderUnit(Task *parent, Render *render) : Task(parent) {
 RenderUnit::~RenderUnit() {}
 
 void RenderUnit::Update(float dt) {
-    if (m_render->m_drawFunction != NULL) {
+    if (m_render->m_drawFunction) {
         m_render->m_drawFunction();
     }
     if (!m_render->m_drawCallback.IsEmpty()) {

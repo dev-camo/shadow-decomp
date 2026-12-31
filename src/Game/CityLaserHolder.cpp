@@ -217,7 +217,7 @@ void CityLaser::Update(float dt) {
             } else if (m_colli) {
                 CollisionResultList *hits = m_colli->GetHits();
 
-                if (hits != 0) {
+                if (hits) {
                     /* Drop the targets that are gone from the list of the ones that already got
                      * a bomb. */
                     m_hits.erase(std::remove_if(m_hits.begin(), m_hits.end(), IsExpired),

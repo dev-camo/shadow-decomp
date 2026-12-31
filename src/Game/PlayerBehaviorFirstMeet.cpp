@@ -85,7 +85,7 @@ void FirstMeet::Update(float dt) {
     MoveWithCollision(m_player, 0);
     m_speed = 60.0f * dt;
     if (m_demoStarted) {
-        if (m_motion == 0 || AdvanceMotionFrame(m_motion, &m_frame, &m_speed) != 0) {
+        if (!m_motion || AdvanceMotionFrame(m_motion, &m_frame, &m_speed) != 0) {
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
         }
     }
@@ -131,7 +131,7 @@ void FirstMeet::StartCamera() {
         m_cameraMode->m_updateCallback =
             CameraUpdateCallback(boost::bind(&FirstMeet::OnUpdate, this, _1));
     }
-    if (m_motion != 0) {
+    if (m_motion) {
         m_frame = m_motion->startFrame;
     }
     m_request =
@@ -148,7 +148,7 @@ void FirstMeet::OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEve
 }
 
 void FirstMeet::UpdateCamera() {
-    if (m_motion != 0) {
+    if (m_motion) {
         Matrix34 matrix = Matrix34::Translation(m_npc->m_position);
         matrix *= m_npc->m_normalMatrix;
         matrix.RotateY(m_npc->m_rotation.y);

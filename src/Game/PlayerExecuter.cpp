@@ -194,7 +194,7 @@ void Executer::OnCommand(CharCommand *command) {
         break;
     }
     case CharCommand::TYPE_SET_LIGHT:
-        if (m_player->m_motion != 0) {
+        if (m_player->m_motion) {
             m_player->m_motion->SetLight(static_cast<SetLightCommand *>(command)->m_lightNum);
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
@@ -206,13 +206,13 @@ void Executer::OnCommand(CharCommand *command) {
             index = 0;
         }
         PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(index);
-        if (playerStatus != 0) {
+        if (playerStatus) {
             playerStatus->m_scores.Add(ScoreCounters::NORMAL, score->m_normalScore);
             playerStatus->m_scores.Add(ScoreCounters::HERO, score->m_heroScore);
             playerStatus->m_scores.Add(ScoreCounters::DARK, score->m_darkScore);
         }
         StageStatus *stageStatus = StageStatus::Instance();
-        if (stageStatus != 0) {
+        if (stageStatus) {
             stageStatus->m_gauges.Add(HeroDarkGauges::HERO, score->m_heroGauge);
             stageStatus->m_gauges.Add(HeroDarkGauges::DARK, score->m_darkGauge);
         }

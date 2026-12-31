@@ -128,7 +128,7 @@ void HeatEffect::DestroyCollision() {
 
 void HeatEffect::UpdateCollisionPosition() {
     Player::PlayerMotion *motion = m_player->m_motion;
-    if (motion != 0 && m_collision) {
+    if (motion && m_collision) {
         Player::PlayerMotionNode *node = motion->GetNode(Player::PlayerMotion::NODE_PLAYER);
         m_collision->SetPosition(node->position);
     }

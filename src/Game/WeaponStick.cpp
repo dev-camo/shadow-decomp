@@ -61,7 +61,7 @@ class Stick : public WeaponStickBase {
     void UpdateLine();
 
     void ReleaseTrail() {
-        if (m_trail != 0) {
+        if (m_trail) {
             m_trail->DetachPoints();
             m_trail = 0;
         }
@@ -90,27 +90,27 @@ void Stick::Update(float dt) {
 }
 
 void Stick::Show() {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Show();
     }
-    if (m_trail != 0) {
+    if (m_trail) {
         m_trail->Show();
     }
     m_hidden = false;
 }
 
 void Stick::Hide() {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Hide();
     }
-    if (m_trail != 0) {
+    if (m_trail) {
         m_trail->Hide();
     }
     m_hidden = true;
 }
 
 void Stick::StartAttack() {
-    if (m_trail == 0 && !m_hidden) {
+    if (!m_trail && !m_hidden) {
         ColorARGB color(0x80, 0x20, 0x0);
         m_trail = new Test::EffLocusMultiVtx(10, 2, m_points, 0, color);
         UpdateLine();
@@ -129,7 +129,7 @@ void Stick::UpdateLine() {
 
     SetLine(start, end);
 
-    if (m_trail != 0) {
+    if (m_trail) {
         if (!m_trail->IsAlive()) {
             m_trail = 0;
         } else {

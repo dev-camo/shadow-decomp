@@ -46,7 +46,7 @@ TMemoryCardDrive::~TMemoryCardDrive() {
         CARDClose(&m_work->fileInfo);
     }
     m_openFlags = 0;
-    if (m_work != NULL) {
+    if (m_work) {
         delete m_work;
     }
 }
@@ -949,7 +949,7 @@ void TMemoryCardDrive::ExecExistNum() {
 #ifdef SHADOW_MATCHING
                 //! @bug Both names are 32-byte fields without a guaranteed terminator, so
                 //! strstr can read past them.
-                if (strstr(m_work->stat.fileName, m_work->fileName) != NULL) {
+                if (strstr(m_work->stat.fileName, m_work->fileName)) {
                     m_work->resultNum++;
                 }
 #else

@@ -381,7 +381,7 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
         if (Weapon::IsAvailable(kind)) {
             const char *name = Weapon::GetName(kind);
 
-            if (name != 0 && strcmp(name, "") != 0) {
+            if (name && strcmp(name, "") != 0) {
                 return name;
             }
             return s_notUsed;

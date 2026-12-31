@@ -30,7 +30,7 @@ EnemyAIState_EggPierrotAI_Wait::EnemyAIState_EggPierrotAI_Wait() : m_ai(0) {}
 
 void EnemyAIState_EggPierrotAI_Wait::SetOwner(EnemyBaseAI *ai) {
     EggPierrotAI *owner = dynamic_cast<EggPierrotAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -56,7 +56,7 @@ EnemyAIState_EggPierrotAI_GoHome::EnemyAIState_EggPierrotAI_GoHome() : m_ai(0) {
 
 void EnemyAIState_EggPierrotAI_GoHome::SetOwner(EnemyBaseAI *ai) {
     EggPierrotAI *owner = dynamic_cast<EggPierrotAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -82,7 +82,7 @@ EnemyAIState_EggPierrotAI_Ottoto::EnemyAIState_EggPierrotAI_Ottoto() : m_ai(0) {
 
 void EnemyAIState_EggPierrotAI_Ottoto::SetOwner(EnemyBaseAI *ai) {
     EggPierrotAI *owner = dynamic_cast<EggPierrotAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -108,7 +108,7 @@ EnemyAIState_EggPierrotAI_DashAttack::EnemyAIState_EggPierrotAI_DashAttack() : m
 
 void EnemyAIState_EggPierrotAI_DashAttack::SetOwner(EnemyBaseAI *ai) {
     EggPierrotAI *owner = dynamic_cast<EggPierrotAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -134,7 +134,7 @@ EnemyAIState_EggPierrotAI_BakudanAttack::EnemyAIState_EggPierrotAI_BakudanAttack
 
 void EnemyAIState_EggPierrotAI_BakudanAttack::SetOwner(EnemyBaseAI *ai) {
     EggPierrotAI *owner = dynamic_cast<EggPierrotAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }

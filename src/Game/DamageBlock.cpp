@@ -26,14 +26,14 @@ DamageBlock::DamageBlock(Task *parent, SetAdapter *owner) : Gadget(parent, owner
 }
 
 DamageBlock::~DamageBlock() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
 }
 
 void DamageBlock::UpdateBody(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 }
@@ -41,7 +41,7 @@ void DamageBlock::UpdateBody(float dt) {
 void DamageBlock::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
 
-    if (m_model != 0) {
+    if (m_model) {
         if (m_kind != m_modelIndex) {
             int count = m_model->GetModelCount();
 
@@ -74,7 +74,7 @@ void DamageBlock::ReadOwner(SetAdapter *owner) {
 }
 
 void DamageBlock::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;

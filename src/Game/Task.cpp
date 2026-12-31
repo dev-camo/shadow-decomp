@@ -26,12 +26,12 @@ Task::Task(Task *parent) {
     m_parent = parent;
     m_child = 0;
     m_name = s_name;
-    if (parent == 0) {
+    if (!parent) {
         m_prev = this;
         m_next = 0;
     } else {
         Task *first_child = parent->m_child;
-        if (first_child != 0) {
+        if (first_child) {
             m_prev = first_child->m_prev;
             m_next = 0;
             first_child->m_prev->m_next = this;
@@ -53,18 +53,18 @@ Task::~Task() {
     BeginCriticalRegion();
 #endif
     m_flags |= FLAG_DELETING;
-    if (m_parent != 0) {
+    if (m_parent) {
         if (m_prev == this) {
             m_parent->m_child = 0;
         } else if (m_parent->m_child == this) {
             m_parent->m_child = m_next;
             m_prev->m_next = 0;
-            if (m_next != 0) {
+            if (m_next) {
                 m_next->m_prev = m_prev;
             }
         } else {
             m_prev->m_next = m_next;
-            if (m_next != 0) {
+            if (m_next) {
                 m_next->m_prev = m_prev;
             } else {
                 m_parent->m_child->m_prev = m_prev;
@@ -78,7 +78,7 @@ Task::~Task() {
 }
 
 void Task::FinishDescendants() {
-    for (Task *child = m_child; child != 0; child = child->m_next) {
+    for (Task *child = m_child; child; child = child->m_next) {
         child->Finish();
         child->FinishDescendants();
     }
@@ -97,14 +97,14 @@ void Task::UpdateTimed(float dt) {
 void Task::UpdateDescendants(float dt) {
     ++s_updateDepth;
     Task *child = m_child;
-    while (m_child != 0 && child != 0) {
+    while (m_child && child) {
         if ((child->m_flags & FLAGS_NOT_UPDATED) != 0) {
             if ((child->m_flags & FLAG_FINISHED) != 0 && !g_tasksPaused) {
                 child->m_flags &= ~FLAG_FINISHED;
                 if ((child->m_flags & FLAG_DELETING) == 0) {
                     Task *finished = child;
                     child = child->m_next;
-                    while (finished->m_child != 0) {
+                    while (finished->m_child) {
                         finished->FinishDescendants();
                         finished->UpdateDescendants(dt);
                     }
@@ -128,18 +128,18 @@ void Task::UpdateDescendants(float dt) {
 }
 
 void Task::SetParent(Task *parent) {
-    if (m_parent != 0) {
+    if (m_parent) {
         if (m_prev == this) {
             m_parent->m_child = 0;
         } else if (m_parent->m_child == this) {
             m_parent->m_child = m_next;
             m_prev->m_next = 0;
-            if (m_next != 0) {
+            if (m_next) {
                 m_next->m_prev = m_prev;
             }
         } else {
             m_prev->m_next = m_next;
-            if (m_next != 0) {
+            if (m_next) {
                 m_next->m_prev = m_prev;
             } else {
                 m_parent->m_child->m_prev = m_prev;
@@ -147,12 +147,12 @@ void Task::SetParent(Task *parent) {
         }
     }
     m_parent = parent;
-    if (parent == 0) {
+    if (!parent) {
         m_prev = this;
         m_next = 0;
     } else {
         Task *first_child = parent->m_child;
-        if (first_child != 0) {
+        if (first_child) {
             m_prev = first_child->m_prev;
             m_next = 0;
             first_child->m_prev->m_next = this;
@@ -167,7 +167,7 @@ void Task::SetParent(Task *parent) {
 
 void Task::CountDescendants(int *count) {
     Task *child = m_child;
-    while (m_child != 0 && child != 0) {
+    while (m_child && child) {
         Task *current = child;
         child = child->m_next;
         ++(*count);
@@ -178,7 +178,7 @@ void Task::CountDescendants(int *count) {
 /* The loop tests the task itself too: IsndADX::CreateTask can pass a null pointer. */
 bool Task::IsAlive() {
     Task *task = this;
-    while (task != 0) {
+    while (task) {
         if ((task->m_flags & FLAG_FINISHED) != 0) {
             return false;
         }
@@ -192,7 +192,7 @@ void InitializeTaskSystem(int *size) {
 }
 
 void FinalizeTaskSystem() {
-    if (lbl_805EE1E0 != 0) {
+    if (lbl_805EE1E0) {
         ::operator delete(lbl_805EE1E0);
         lbl_805EE1E0 = 0;
     }

@@ -74,7 +74,7 @@ class SetCharacterTask : public Gadget {
 CHECK_SIZEOF(SetCharacterTask, 0x30);
 
 SetCharacterTask::~SetCharacterTask() {
-    if (m_owner != 0) {
+    if (m_owner) {
         m_owner->DeactivateUntilOutOfRange();
     }
 }

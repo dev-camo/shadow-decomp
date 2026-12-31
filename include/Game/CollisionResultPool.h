@@ -53,11 +53,11 @@ CHECK_SIZEOF(CollisionResultListPool, 0x10);
 inline void *CollisionResultList::operator new(size_t size) {
     CollisionResultList *block = 0;
     CollisionResultListPoolSingleton::Instance()->Take(&block);
-    if (block != 0) {
+    if (block) {
         block->m_poolHeap = false;
     } else {
         block = static_cast<CollisionResultList *>(AllocateMemory(size, HEAP_ETC));
-        if (block != 0) {
+        if (block) {
             block->m_poolHeap = true;
         }
     }

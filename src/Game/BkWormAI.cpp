@@ -35,7 +35,7 @@ EnemyAIState_BkWormAI_WaitAppear::EnemyAIState_BkWormAI_WaitAppear() : m_ai(0) {
 
 void EnemyAIState_BkWormAI_WaitAppear::SetOwner(EnemyBaseAI *ai) {
     BkWormAI *owner = dynamic_cast<BkWormAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -61,7 +61,7 @@ EnemyAIState_BkWormAI_Appear::EnemyAIState_BkWormAI_Appear() : m_ai(0) {}
 
 void EnemyAIState_BkWormAI_Appear::SetOwner(EnemyBaseAI *ai) {
     BkWormAI *owner = dynamic_cast<BkWormAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -87,7 +87,7 @@ EnemyAIState_BkWormAI_WaitStanding::EnemyAIState_BkWormAI_WaitStanding() : m_ai(
 
 void EnemyAIState_BkWormAI_WaitStanding::SetOwner(EnemyBaseAI *ai) {
     BkWormAI *owner = dynamic_cast<BkWormAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -113,7 +113,7 @@ EnemyAIState_BkWormAI_Attack::EnemyAIState_BkWormAI_Attack() : m_ai(0) {}
 
 void EnemyAIState_BkWormAI_Attack::SetOwner(EnemyBaseAI *ai) {
     BkWormAI *owner = dynamic_cast<BkWormAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -139,7 +139,7 @@ EnemyAIState_BkWormAI_AfterAttack::EnemyAIState_BkWormAI_AfterAttack() : m_ai(0)
 
 void EnemyAIState_BkWormAI_AfterAttack::SetOwner(EnemyBaseAI *ai) {
     BkWormAI *owner = dynamic_cast<BkWormAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -165,7 +165,7 @@ EnemyAIState_BkWormAI_Move::EnemyAIState_BkWormAI_Move() : m_ai(0) {}
 
 void EnemyAIState_BkWormAI_Move::SetOwner(EnemyBaseAI *ai) {
     BkWormAI *owner = dynamic_cast<BkWormAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }

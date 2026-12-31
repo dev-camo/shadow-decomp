@@ -139,7 +139,7 @@ void Icon::Draw(RednerDrawArgs &) {
     RwRenderStateSet(rwRENDERSTATESRCBLEND, reinterpret_cast<void *>(rwBLENDSRCALPHA));
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, reinterpret_cast<void *>(rwBLENDINVSRCALPHA));
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, reinterpret_cast<void *>(TRUE));
-    if (s_dictionary != NULL) {
+    if (s_dictionary) {
         RwTexDictionarySetCurrent(s_dictionary);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, s_rasters[m_type]);
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, reinterpret_cast<void *>(rwFILTERLINEAR));
@@ -285,14 +285,14 @@ void Manager::CreateIconForItem(int playerIdx, ItemKind item, int count) {
  * that is missing from the dictionary leaves its raster null. */
 void Manager::CreateIcon(int player, int type) {
     if (player >= 0 && player < 2 && type > -1 && type < 10) {
-        if (s_dictionary == NULL) {
+        if (!s_dictionary) {
             s_dictionary = static_cast<RwTexDictionary *>(
                 ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, s_dictionaryName));
-            if (s_dictionary != NULL) {
+            if (s_dictionary) {
                 for (int i = 0; i < 10; i++) {
                     RwTexture *texture =
                         RwTexDictionaryFindNamedTexture(s_dictionary, s_textureNames[i]);
-                    if (texture != NULL) {
+                    if (texture) {
                         s_rasters[i] = texture->raster;
                     }
                 }

@@ -51,14 +51,14 @@ ElecPillar::ElecPillar(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
 }
 
 ElecPillar::~ElecPillar() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
 }
 
 void ElecPillar::UpdateBody(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
     UpdateModelMatrix();
@@ -67,7 +67,7 @@ void ElecPillar::UpdateBody(float dt) {
 void ElecPillar::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
-    if (m_model != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
         m_model->DrawDebug();
     }
@@ -79,7 +79,7 @@ void ElecPillar::CopyFromOwner(SetAdapter *owner) {
 }
 
 void ElecPillar::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix(Matrix34::Translation(m_charInfo->m_position));
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);

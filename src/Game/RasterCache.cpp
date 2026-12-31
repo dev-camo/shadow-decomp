@@ -87,9 +87,9 @@ RasterCacheEntry *RasterCache::Find(const char *name, RasterCacheEntry **prev) {
     RasterCacheEntry *entry;
     RasterCacheEntry *previous = 0;
 
-    for (entry = m_head; entry != 0; entry = entry->next) {
+    for (entry = m_head; entry; entry = entry->next) {
         if (hash == entry->hash && strcmp(name, entry->name) == 0) {
-            if (prev != 0) {
+            if (prev) {
                 *prev = previous;
             }
             return entry;
@@ -103,15 +103,15 @@ void RasterCache::Remove(RwTexture *texture) {
     RasterCacheEntry *prev;
     RasterCacheEntry *entry = Find(texture->name, &prev);
 
-    if (entry != 0) {
+    if (entry) {
         RwTextureSetRaster(texture, 0);
         if (--entry->refs <= 0) {
-            if (prev != 0) {
+            if (prev) {
                 prev->next = entry->next;
             } else {
                 m_head = entry->next;
             }
-            if (entry->raster != 0) {
+            if (entry->raster) {
                 RwRasterDestroy(entry->raster);
             }
             delete entry;
@@ -122,19 +122,19 @@ void RasterCache::Remove(RwTexture *texture) {
 }
 
 RasterCache::~RasterCache() {
-    if (m_head != 0) {
+    if (m_head) {
         RasterCacheEntry *next = m_head;
 
         do {
             RasterCacheEntry *entry = next;
 
             next = entry->next;
-            if (entry->raster != 0) {
+            if (entry->raster) {
                 RwRasterDestroy(entry->raster);
             }
             delete entry;
             m_count--;
-        } while (next != 0);
+        } while (next);
         m_head = 0;
     }
 }
@@ -145,12 +145,12 @@ void RasterCache::Add(RwTexture *texture) {
     RasterCacheEntry *entry = m_head;
     u32 hash = HashName(name);
 
-    for (; entry != 0; entry = entry->next) {
+    for (; entry; entry = entry->next) {
         if (hash == entry->hash && strcmp(name, entry->name) == 0) {
             entry->refs++;
             RwRaster *raster = texture->raster;
 
-            if (entry->raster != 0) {
+            if (entry->raster) {
                 RwRasterDestroy(raster);
                 RwTextureSetRaster(texture, entry->raster);
             } else {
@@ -167,7 +167,7 @@ void RasterCache::Add(RwTexture *texture) {
     entry->refs = 1;
     entry->next = 0;
     strcpy(entry->name, name);
-    if (m_head != 0) {
+    if (m_head) {
         prev->next = entry;
     } else {
         m_head = entry;

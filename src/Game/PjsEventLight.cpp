@@ -35,11 +35,11 @@ PjsEventLight::~PjsEventLight() {
 }
 
 void PjsEventLight::Release() {
-    if (m_motionPlayer != 0) {
+    if (m_motionPlayer) {
         delete m_motionPlayer;
         m_motionPlayer = 0;
     }
-    if (m_file != 0) {
+    if (m_file) {
         FreeMemory(m_file);
         m_file = 0;
     }
@@ -60,7 +60,7 @@ bool PjsEventLight::IsLoading() const {
 }
 
 void PjsEventLight::SetFrame(float frame) {
-    if (m_motionPlayer != 0) {
+    if (m_motionPlayer) {
         m_frame = frame;
         Update();
     }

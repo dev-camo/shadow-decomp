@@ -24,12 +24,12 @@ s32 StoryCheck::GetStageFlags(Stage::Id stage) {
 
 bool StoryCheck::Analyze() {
     SaveData *save;
-    if (m_save != NULL) {
+    if (m_save) {
         save = m_save;
     } else {
         SaveData *globalSave = SaveData::Instance();
         save = globalSave;
-        if (globalSave == NULL) {
+        if (!globalSave) {
             return false;
         }
     }

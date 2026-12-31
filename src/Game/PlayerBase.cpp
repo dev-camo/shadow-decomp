@@ -88,15 +88,15 @@ PlayerBase::PlayerBase(Category category, CharacterId character, const char *nam
 
 PlayerBase::~PlayerBase() {
     fn_80094070();
-    if (m_ground != NULL) {
+    if (m_ground) {
         delete m_ground;
         m_ground = NULL;
     }
-    if (m_history != NULL) {
+    if (m_history) {
         delete m_history;
         m_history = NULL;
     }
-    if (field_0x244 != NULL) {
+    if (field_0x244) {
         delete field_0x244;
         field_0x244 = NULL;
     }
@@ -119,7 +119,7 @@ void PlayerBase::ExecuteCommand(CharCommand *command) {
 
 void PlayerBase::SetUserID(int userID) {
     m_userID = userID;
-    if (m_options != NULL) {
+    if (m_options) {
         m_options->SetUserID(userID);
     }
 }
@@ -139,7 +139,7 @@ bool PlayerBase::IsDamageFatal() {
     }
     if (index >= 0) {
         PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(index);
-        if (playerStatus != NULL) {
+        if (playerStatus) {
             return playerStatus->m_rings.Get() == 0;
         }
     }
@@ -319,7 +319,7 @@ void PlayerBase::SetCameraAlpha(int index, float value) {
 }
 
 void PlayerBase::UpdateCameraAlpha() {
-    if (m_motion != NULL) {
+    if (m_motion) {
         MaterialParam *params = m_motion->GetMaterialParam();
         for (int i = 0; i < 2; ++i) {
             float value = m_cameraAlphas[i];
@@ -332,38 +332,38 @@ void PlayerBase::UpdateCameraAlpha() {
 }
 
 void PlayerBase::SetMoveCallback(const CharaColliMoveCallback &callback) {
-    if (m_charaColliMove != NULL) {
+    if (m_charaColliMove) {
         m_charaColliMove->SetCallback(callback);
     }
 }
 
 void PlayerBase::ResetMoveCallback() {
-    if (m_charaColliMove != NULL) {
+    if (m_charaColliMove) {
         m_charaColliMove->ResetCallback();
     }
 }
 
 void PlayerBase::SetMoveRecord(const CharaColliMoveRecord &record) {
-    if (m_charaColliMove != NULL) {
+    if (m_charaColliMove) {
         m_charaColliMove->SetRecord(record);
     }
 }
 
 void PlayerBase::ClearMoveRecord() {
-    if (m_charaColliMove != NULL) {
+    if (m_charaColliMove) {
         m_charaColliMove->ClearRecord();
     }
 }
 
 CharaColliMoveRecord *PlayerBase::GetMoveRecord() const {
-    if (m_charaColliMove != NULL) {
+    if (m_charaColliMove) {
         return m_charaColliMove->GetRecord();
     }
     return NULL;
 }
 
 Vector3 PlayerBase::GetRideVelocity() const {
-    if (m_charaColliMove != NULL) {
+    if (m_charaColliMove) {
         return m_charaColliMove->GetVelocity();
     }
     return g_zeroVector;
@@ -387,23 +387,23 @@ int PlayerBase::GetResourceKey() {
 }
 
 void PlayerBase::Finalize() {
-    if (m_rootTask != NULL) {
+    if (m_rootTask) {
         m_rootTask->Finish();
         m_rootTask = NULL;
     }
-    if (m_watchTask != NULL) {
+    if (m_watchTask) {
         m_watchTask->Finish();
         m_watchTask = NULL;
     }
-    if (m_charaColli != NULL) {
+    if (m_charaColli) {
         delete m_charaColli;
         m_charaColli = NULL;
     }
-    if (m_target != NULL) {
+    if (m_target) {
         delete m_target;
         m_target = NULL;
     }
-    if (m_options != NULL) {
+    if (m_options) {
         delete m_options;
         m_options = NULL;
     }

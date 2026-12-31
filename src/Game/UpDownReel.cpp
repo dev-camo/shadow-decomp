@@ -55,7 +55,7 @@ CHECK_SIZEOF(HitContext, 0x1C);
 static void StoreChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     HitContext *context = static_cast<HitContext *>(arg);
 
-    if (hit && context != 0) {
+    if (hit && context) {
         context->m_hit = hit;
     }
 
@@ -93,7 +93,7 @@ UpDownReel::~UpDownReel() {
     m_sound.Stop();
 
     for (int i = 0; i < 3; i++) {
-        if (m_models[i] != 0) {
+        if (m_models[i]) {
             delete m_models[i];
             m_models[i] = 0;
         }
@@ -146,7 +146,7 @@ void UpDownReel::UpdateBody(float dt) {
     }
 
     for (int i = 0; i < 3; i++) {
-        if (m_models[i] != 0) {
+        if (m_models[i]) {
             m_models[i]->Update(dt);
         }
     }
@@ -273,18 +273,18 @@ void UpDownReel::UpdateModelMatrix() {
 
     matrix = g_identityMatrix;
 
-    if (m_models[0] != 0) {
+    if (m_models[0]) {
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         m_models[0]->SetMatrix(&matrix);
     }
 
-    if (m_models[2] != 0) {
+    if (m_models[2]) {
         matrix.Scale(1.0f, m_ropeLength, 1.0f);
         m_models[2]->SetMatrix(&matrix);
     }
 
-    if (m_models[1] != 0) {
+    if (m_models[1]) {
         matrix.SetIdentity();
         matrix.Translate(m_charInfo->m_position);
         matrix.Translate(0.0f, MetersToUnits(-m_ropeLength), 0.0f);
@@ -344,7 +344,7 @@ void UpDownReel::OnCommand(CharCommand &command) {
 
         /* The original's code tests the command's address (without the test OnCommand is 102
          * words long instead of 104). */
-        if (accelerate != 0) {
+        if (accelerate) {
             float yaw;
             float pitch;
 

@@ -53,7 +53,7 @@ class phaseImpl {
     /* Destroys the nested cycle. Declared in the class: the original keeps
      * checked_delete<phaseImpl> out of line (USA 0x8035AF68) and expands this body there. */
     ~phaseImpl() {
-        if (m_cycle != 0) {
+        if (m_cycle) {
             delete m_cycle;
             m_cycle = 0;
         }

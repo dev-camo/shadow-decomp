@@ -54,15 +54,15 @@ SetDataControl::SetDataControl() {
 SetAdapter::~SetAdapter() {}
 
 SetDataControl::~SetDataControl() {
-    if (m_parameters != 0) {
+    if (m_parameters) {
         FreeMemory(m_parameters);
         m_parameters = 0;
     }
-    if (m_records != 0) {
+    if (m_records) {
         delete[] m_records;
         m_records = 0;
     }
-    if (m_adapters != 0) {
+    if (m_adapters) {
         delete[] m_adapters;
         m_adapters = 0;
     }
@@ -73,7 +73,7 @@ SetDataControl::~SetDataControl() {
 
 bool SetDataControl::Load(const char *path) {
     SetFileHeader *file = static_cast<SetFileHeader *>(FileManager::Instance()->Load(path, 0));
-    if (file != 0) {
+    if (file) {
         SwapSetFileHeader(file);
         if (strncmp(file->magic, g_setFileMagic, 4) != 0) {
             FreeMemory(file);
@@ -161,7 +161,7 @@ void SetDataControl::Unload() {
 }
 
 void SetDataControl::UnloadBitTable() {
-    if (m_setIds != 0) {
+    if (m_setIds) {
         FreeMemory(m_setIds);
         m_setIds = 0;
     }
@@ -179,7 +179,7 @@ void SetDataControl::BuildAdapterList(int id) {
     for (int i = 0; i < ADAPTER_COUNT; i++) {
         SetAdapter *adapter = &m_adapters[i];
         if (adapter->m_record->IsActive() && id == adapter->m_record->comId) {
-            if (m_lists[id] == 0) {
+            if (!m_lists[id]) {
                 m_lists[id] = adapter;
                 adapter->m_prev = adapter;
                 adapter->m_next = 0;
@@ -195,21 +195,21 @@ void SetDataControl::BuildAdapterList(int id) {
 }
 
 void SetDataControl::RemoveAdapter(int id, SetAdapter *adapter) {
-    if (adapter == 0) {
+    if (!adapter) {
         return;
     }
-    if (adapter->m_prev == 0) {
+    if (!adapter->m_prev) {
         return;
     }
     if (m_lists[id] == adapter) {
         SetAdapter *last = m_lists[id]->m_prev;
         m_lists[id] = adapter->m_next;
-        if (m_lists[id] != 0) {
+        if (m_lists[id]) {
             m_lists[id]->m_prev = last;
         }
     } else {
         adapter->m_prev->m_next = adapter->m_next;
-        if (adapter->m_next != 0) {
+        if (adapter->m_next) {
             adapter->m_next->m_prev = adapter->m_prev;
         }
     }
@@ -218,7 +218,7 @@ void SetDataControl::RemoveAdapter(int id, SetAdapter *adapter) {
 }
 
 void SetDataControl::Update(const Vector3 *position) {
-    if (m_types == 0) {
+    if (!m_types) {
         return;
     }
     SetAdapter *adapter = m_adapters;
@@ -226,11 +226,10 @@ void SetDataControl::Update(const Vector3 *position) {
     m_skippedCount = 0;
     for (int i = 0; i < ADAPTER_COUNT; i++, adapter++) {
         record = adapter->m_record;
-        if (m_flags.Test(FLAG_SUSPENDED) && record != 0 &&
-            !(record->flags & SetAdapter::FLAG_DS1_SET)) {
+        if (m_flags.Test(FLAG_SUSPENDED) && record && !(record->flags & SetAdapter::FLAG_DS1_SET)) {
             continue;
         }
-        if (record != 0 && (record->flags & SetAdapter::FLAG_HAS_TASK)) {
+        if (record && (record->flags & SetAdapter::FLAG_HAS_TASK)) {
             m_skippedCount++;
             continue;
         }
@@ -267,7 +266,7 @@ void SetDataControl::Update(const Vector3 *position) {
 }
 
 void SetDataControl::Update(const Vector3 *position0, const Vector3 *position1) {
-    if (m_types == 0) {
+    if (!m_types) {
         return;
     }
     SetAdapter *adapter = m_adapters;
@@ -275,11 +274,10 @@ void SetDataControl::Update(const Vector3 *position0, const Vector3 *position1) 
     m_skippedCount = 0;
     for (int i = 0; i < ADAPTER_COUNT; i++, adapter++) {
         record = adapter->m_record;
-        if (m_flags.Test(FLAG_SUSPENDED) && record != 0 &&
-            !(record->flags & SetAdapter::FLAG_DS1_SET)) {
+        if (m_flags.Test(FLAG_SUSPENDED) && record && !(record->flags & SetAdapter::FLAG_DS1_SET)) {
             continue;
         }
-        if (record != 0 && (record->flags & SetAdapter::FLAG_HAS_TASK)) {
+        if (record && (record->flags & SetAdapter::FLAG_HAS_TASK)) {
             m_skippedCount++;
             continue;
         }
@@ -353,7 +351,7 @@ bool SetDataControl::CreateInRange(SetAdapter *adapter, const Vector3 *position)
  * after a while loop with both conditions, with a pointer that walks the list, or with the entry in
  * a variable (56 each). Revisit when a release with a copy turns up. */
 static inline GadgetTypeInfo *FindType(GadgetTypeInfo **types, u32 kind) {
-    for (int i = 0; types[i] != 0; i++) {
+    for (int i = 0; types[i]; i++) {
         if (kind == types[i]->id) {
             return types[i];
         }
@@ -370,7 +368,7 @@ static inline GadgetTypeInfo *FindType(GadgetTypeInfo **types, u32 kind) {
  * (31), by an if (30) or after a while loop with both conditions (30). Revisit when a release with
  * a copy turns up. */
 static inline int FindTypeIndex(GadgetTypeInfo **types, u16 kind) {
-    for (int i = 0; types[i] != 0; i++) {
+    for (int i = 0; types[i]; i++) {
         if (kind == types[i]->id) {
             return i;
         }
@@ -379,17 +377,17 @@ static inline int FindTypeIndex(GadgetTypeInfo **types, u16 kind) {
 }
 
 bool SetDataControl::SelectGadgetTypes(GadgetTypeInfo **types, int stage) {
-    if (m_setIds == 0) {
+    if (!m_setIds) {
         return false;
     }
-    for (int i = 0; types[i] != 0; i++) {
+    for (int i = 0; types[i]; i++) {
         types[i]->flags &= ~GadgetTypeInfo::FLAG_SELECTED;
     }
     for (int i = 0; i < m_setIdCount; i++) {
         u32 mask = m_setIds[i].stageMask[stage / 32];
         if (mask & (1 << (31 - stage % 32))) {
             GadgetTypeInfo *type = FindType(types, m_setIds[i].kind);
-            if (type != 0) {
+            if (type) {
                 type->flags |= GadgetTypeInfo::FLAG_SELECTED;
             }
         }
@@ -399,9 +397,8 @@ bool SetDataControl::SelectGadgetTypes(GadgetTypeInfo **types, int stage) {
 
 void SetDataControl::InitializeGadgetTypes(GadgetTypeInfo **types) {
     int count = 0;
-    for (; types[count] != 0; count++) {
-        if ((types[count]->flags & GadgetTypeInfo::FLAG_SELECTED) &&
-            types[count]->initialize != 0) {
+    for (; types[count]; count++) {
+        if ((types[count]->flags & GadgetTypeInfo::FLAG_SELECTED) && types[count]->initialize) {
             types[count]->initialize();
         }
     }
@@ -409,8 +406,8 @@ void SetDataControl::InitializeGadgetTypes(GadgetTypeInfo **types) {
 }
 
 void SetDataControl::FinalizeGadgetTypes(GadgetTypeInfo **types) {
-    for (int i = 0; types[i] != 0; i++) {
-        if ((types[i]->flags & GadgetTypeInfo::FLAG_SELECTED) && types[i]->finalize != 0) {
+    for (int i = 0; types[i]; i++) {
+        if ((types[i]->flags & GadgetTypeInfo::FLAG_SELECTED) && types[i]->finalize) {
             types[i]->finalize();
         }
     }
@@ -419,7 +416,7 @@ void SetDataControl::FinalizeGadgetTypes(GadgetTypeInfo **types) {
 void SetDataControl::SetUpSetAdapter() {
     for (int i = 0; i < ADAPTER_COUNT; i++) {
         SetAdapter *adapter = &m_adapters[i];
-        if (adapter->m_record != 0) {
+        if (adapter->m_record) {
             adapter->m_typeIndex = FindTypeIndex(m_types, adapter->m_record->kind);
         }
     }
@@ -498,7 +495,7 @@ void SetDataControl::ForEachAdapter(SetAdapterCallback callback, SetAdapterEvent
             SetAdapter *adapter = &m_adapters[i];
             if ((adapter->m_record->initialFlags & SetAdapter::FLAG_ACTIVE) &&
                 id == adapter->m_record->comId) {
-                if (callback(adapter, args) == 0) {
+                if (!callback(adapter, args)) {
                     return;
                 }
             }
@@ -507,7 +504,7 @@ void SetDataControl::ForEachAdapter(SetAdapterCallback callback, SetAdapterEvent
         for (int i = 0; i < ADAPTER_COUNT; i++) {
             SetAdapter *adapter = &m_adapters[i];
             if (adapter->m_record->initialFlags & SetAdapter::FLAG_ACTIVE) {
-                if (callback(adapter, args) == 0) {
+                if (!callback(adapter, args)) {
                     return;
                 }
             }

@@ -92,7 +92,7 @@ System::EffectElement *EffectManagerPJS::CreateElement(System::EffectElementDefi
                                                        System::EffectLaunchInfo *info) {
     SonicteamUSA::System::Effect::EffectLaunchInfoUSA *usaInfo =
         dynamic_cast<SonicteamUSA::System::Effect::EffectLaunchInfoUSA *>(info);
-    if (usaInfo != 0) {
+    if (usaInfo) {
         switch (definition->type) {
         case System::EFFECT_ELEMENT_PARTICLE:
             return new EffectParticlePJS(definition, usaInfo, this);

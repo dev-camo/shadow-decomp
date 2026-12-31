@@ -86,7 +86,7 @@ void PjsEventActionEffect::StopEffects() {
 
         s_pool[i].effect.reset();
 
-        if (s_pool[i].matrix != 0) {
+        if (s_pool[i].matrix) {
             delete s_pool[i].matrix;
             s_pool[i].matrix = 0;
         }
@@ -103,7 +103,7 @@ void PjsEventActionEffect::UpdateMatrices() {
     for (int i = 0; i < POOL_SIZE; i++) {
         boost::shared_ptr<EffectElement> effect = s_pool[i].effect.lock();
 
-        if (effect && s_pool[i].matrix != 0 && s_pool[i].frameMatrix != 0) {
+        if (effect && s_pool[i].matrix && s_pool[i].frameMatrix) {
             *s_pool[i].matrix = ToMatrix34(s_pool[i].frameMatrix);
         }
     }

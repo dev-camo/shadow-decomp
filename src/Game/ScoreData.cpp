@@ -58,18 +58,18 @@ bool SendScoreCommand(const boost::shared_ptr<CharInfo> &charInfo, const ScoreVa
 void LoadScoreData() {
     u32 size = 0;
     s_scoreDataBuf = FileManager::Instance()->Load("common/ScoreData.bin", &size);
-    if (s_scoreDataBuf != 0) {
+    if (s_scoreDataBuf) {
         s_scoreFile = new RelocatableFile(s_scoreDataBuf);
         s_scoreRows = static_cast<ScoreTable *>(s_scoreFile->m_data)->rows;
     }
 }
 
 void UnloadScoreData() {
-    if (s_scoreFile != 0) {
+    if (s_scoreFile) {
         delete s_scoreFile;
         s_scoreFile = 0;
     }
-    if (s_scoreDataBuf != 0) {
+    if (s_scoreDataBuf) {
         FreeMemory(s_scoreDataBuf);
         s_scoreDataBuf = 0;
     }

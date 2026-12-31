@@ -59,7 +59,7 @@ BossModeCtrlUnit::BossModeCtrlUnit(BossVarParam *param) : BossCtrlUnit(param) {
 }
 
 BossModeCtrlUnit::~BossModeCtrlUnit() {
-    if (m_currentUnit != 0) {
+    if (m_currentUnit) {
         delete m_currentUnit;
         m_currentUnit = 0;
     }
@@ -71,7 +71,7 @@ bool BossModeCtrlUnit::Update(float arg) {
     bool again;
     do {
         again = false;
-        if (m_currentUnit != 0) {
+        if (m_currentUnit) {
             if (m_param->m_nextMode == 0) {
                 m_currentUnit->Update(arg);
             }
@@ -81,7 +81,7 @@ bool BossModeCtrlUnit::Update(float arg) {
                 m_param->m_prevMode = m_param->m_mode;
             }
         }
-        if (m_currentUnit == 0) {
+        if (!m_currentUnit) {
             m_param->m_mode = m_param->m_nextMode;
             m_param->m_nextMode = 0;
             m_currentUnit = CreateUnit(m_param->m_mode);
@@ -141,10 +141,10 @@ void BossCtrlUnit_PlayCameraMotion::Init(int motionId, float unused0, float unus
     m_frame = 0.0f;
 #endif
     void *data = ResourceManager::Instance()->GetData(RESOURCE_BOSS, motionId);
-    if (data != 0) {
+    if (data) {
         m_motion =
             GetKeyFrameMotion(static_cast<KeyFrameFile *>(data), KeyFrameMotion::TYPE_CAMERA);
-        if (m_motion != 0) {
+        if (m_motion) {
             m_frame = m_motion->startFrame;
         }
     }
@@ -171,7 +171,7 @@ bool BossCtrlUnit_PlayCameraMotion::Update(float arg) {
      * finishes under the same condition as at the end of a motion. Revisit with a caller that
      * needs another outcome. */
 #ifndef SHADOW_MATCHING
-    if (m_motion == 0) {
+    if (!m_motion) {
         return m_param->m_battleActive != 0;
     }
 #endif
@@ -182,7 +182,7 @@ bool BossCtrlUnit_PlayCameraMotion::Update(float arg) {
 }
 
 void BossCtrlUnit_PlayCameraMotion::ApplyMotion() {
-    if (m_motion != 0) {
+    if (m_motion) {
         ApplyCameraMotionToMode(m_cameraMode, m_motion, m_frame, &m_matrix);
     }
 }
@@ -231,7 +231,7 @@ bool BossCtrlUnit_FixLookCharCamera::Update(float arg) {
     if (UpdateCondition()) {
         if (m_request.expired()) {
             PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(0);
-            if (playerStatus == 0 ||
+            if (!playerStatus ||
                 playerStatus->m_buttons.GetCommandB() != ActionButtons::COMMAND_B_CONTROL_VEHICLE) {
                 CameraModeParam params;
                 params.m_float[0] = m_behindOffset;
@@ -242,7 +242,7 @@ bool BossCtrlUnit_FixLookCharCamera::Update(float arg) {
                     CreateCameraMode(PJSCamera::Mode::FixLookChar, &params, 0);
                 PJSCamera::CameraModeFixLookChar *fixLook =
                     dynamic_cast<PJSCamera::CameraModeFixLookChar *>(mode.get());
-                if (fixLook != 0) {
+                if (fixLook) {
                     fixLook->SetTarget(m_param->m_charInfo);
                     fixLook->SetOffset(m_offset);
                 }
@@ -358,21 +358,21 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
     matrix.RotateX(rotation->x);
 
     m_materialParam = new MaterialParam;
-    if (m_materialParam != 0) {
+    if (m_materialParam) {
         m_materialParam->lightNum = 4;
         m_materialParam->SetAlpha(1.0f);
     }
 
     RpClump *source =
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, model));
-    if (source != 0) {
+    if (source) {
         m_clumps[0] = RpClumpClone(source);
     }
-    if (m_clumps[0] != 0) {
+    if (m_clumps[0]) {
         WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clumps[0]));
         RpWorld *world = LandManager::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clumps[0]);
-        if (m_materialParam != 0) {
+        if (m_materialParam) {
             SetClumpMaterialParam(m_clumps[0], m_materialParam);
         }
         RwFrame *frame = static_cast<RwFrame *>(m_clumps[0]->object.parent);
@@ -390,10 +390,10 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
         modelling->pos.y = matrix.values[1][3];
         modelling->pos.z = matrix.values[2][3];
         RwFrameUpdateObjects(frame);
-        if (animation != 0) {
+        if (animation) {
             RwTexDictionary *textures = static_cast<RwTexDictionary *>(
                 ResourceManager::Instance()->GetData(RESOURCE_BOSS, BossFile::TEXTURES_TXD));
-            if (textures != 0) {
+            if (textures) {
                 RwTexDictionarySetCurrent(textures);
                 TextureChangeNode *node = static_cast<TextureChangeNode *>(
                     ResourceManager::Instance()->GetData(RESOURCE_BOSS, animation));
@@ -406,14 +406,14 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
     if (secondModel != -1) {
         source = static_cast<RpClump *>(
             ResourceManager::Instance()->GetData(RESOURCE_BOSS, secondModel));
-        if (source != 0) {
+        if (source) {
             m_clumps[1] = RpClumpClone(source);
         }
-        if (m_clumps[1] != 0) {
+        if (m_clumps[1]) {
             WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clumps[1]));
             RpWorld *world = LandManager::Instance()->GetWorld(index);
             SetClumpWorld(world, m_clumps[1]);
-            if (m_materialParam != 0) {
+            if (m_materialParam) {
                 SetClumpMaterialParam(m_clumps[1], m_materialParam);
             }
             RwFrame *frame = static_cast<RwFrame *>(m_clumps[1]->object.parent);
@@ -437,16 +437,16 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
 
 BossCtrlUnit_StageObject::~BossCtrlUnit_StageObject() {
     for (int i = 0; i < 2; i++) {
-        if (m_clumps[i] != 0) {
+        if (m_clumps[i]) {
             RpWorld *world = RpClumpGetWorld(m_clumps[i]);
-            if (world != 0) {
+            if (world) {
                 RpWorldRemoveClump(world, m_clumps[i]);
             }
             RpClumpDestroy(m_clumps[i]);
             m_clumps[i] = 0;
         }
     }
-    if (m_materialParam != 0) {
+    if (m_materialParam) {
         delete m_materialParam;
         m_materialParam = 0;
     }
@@ -477,7 +477,7 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
         Line toPlayer(camera, playerPosition);
         hits = collisionManager->FindHits(&toPlayer, COLLISION_QUERY_LAND,
                                           CULLING_GROUP_ENEMY_ATTACK, 0, 0);
-        if (hits != 0) {
+        if (hits) {
             Vector3 hitPosition(hits->GetFirst()->GetDetail()->GetPoint());
             if ((hitPosition - m_position).Length() < m_radius) {
                 blocking = true;
@@ -487,7 +487,7 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
             Line toCamera(playerPosition, camera);
             hits = collisionManager->FindHits(&toCamera, COLLISION_QUERY_LAND,
                                               CULLING_GROUP_ENEMY_ATTACK, 0, 0);
-            if (hits != 0) {
+            if (hits) {
                 Vector3 hitPosition(hits->GetFirst()->GetDetail()->GetPoint());
                 if ((hitPosition - m_position).Length() < m_radius) {
                     blocking = true;
@@ -498,11 +498,11 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
     }
 
     float alpha = blocking ? 0.5f : 1.0f;
-    if (m_materialParam != 0) {
+    if (m_materialParam) {
         m_materialParam->SetAlpha(alpha);
     }
     for (int i = 0; i < 2; i++) {
-        if (m_clumps[i] != 0) {
+        if (m_clumps[i]) {
             WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clumps[i]));
             RpWorld *own = LandManager::Instance()->GetWorld(index);
             RpWorld *current = RpClumpGetWorld(m_clumps[i]);
@@ -533,7 +533,7 @@ bool BossCtrlUnit_Shadow::Update(float arg) {
                  m_param->m_charInfo->m_position + Vector3(0.0f, -1000.0f, 0.0f));
     CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
         &segment, COLLISION_QUERY_LAND, CULLING_GROUP_GROUND_SEARCH, 0, 0);
-    if (hits != 0) {
+    if (hits) {
         CollisionDetail *detail = hits->GetFirst()->GetDetail();
         m_groundRecord.position = detail->GetPoint();
         m_groundRecord.normal = detail->GetNormal();

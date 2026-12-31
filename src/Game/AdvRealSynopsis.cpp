@@ -458,13 +458,13 @@ class Phase::phaseImpl {
      * later member through m_tail). It walks the list to its end although m_tail holds it. */
     void AppendNode() {
         Node *node = new Node;
-        if (m_head == NULL) {
+        if (!m_head) {
             m_head = m_tail = node;
             node->next = NULL;
             node->prev = NULL;
         } else {
             Node *last = m_head;
-            while (last->next != NULL) {
+            while (last->next) {
                 last = last->next;
             }
             last->next = node;
@@ -624,7 +624,7 @@ bool Phase::phaseImpl::Draw() {
 bool Phase::phaseImpl::LoadProject() {
     m_project =
         Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Load(s_projectName);
-    if (m_project != NULL) {
+    if (m_project) {
         RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
         if (scenes != g_nullSceneList && m_tours.AddScenes(scenes, s_sceneNames, SCENE_COUNT)) {
             return true;
@@ -769,7 +769,7 @@ void Phase::phaseImpl::BuildLines() {
 
     float distance = 280.0f;
     float time = 0.0f;
-    for (Node *node = m_head; node != NULL; node = node->next) {
+    for (Node *node = m_head; node; node = node->next) {
         distance += node->spacing;
         time += 0.5f + node->duration;
     }
@@ -783,10 +783,10 @@ void Phase::phaseImpl::BuildLines() {
 void Phase::phaseImpl::UpdateLines() {
     float frameTime = g_gameState.frameTime.play.time;
     Node *node = m_head;
-    while (node != NULL) {
+    while (node) {
         Node *prev = node->prev;
         Node *next = node->next;
-        if (prev == NULL || node->y - prev->y > node->spacing) {
+        if (!prev || node->y - prev->y > node->spacing) {
             node->y -= frameTime * m_speed;
             if (node->y > 100.0f) {
                 node->alpha += frameTime;
@@ -808,7 +808,7 @@ void Phase::phaseImpl::UpdateLines() {
 
     m_voiceTimer -= frameTime;
     if (m_voiceTimer < 0.0f) {
-        for (node = m_head; node != NULL; node = node->next) {
+        for (node = m_head; node; node = node->next) {
             if (node->voice > 0) {
                 AudioManager::Instance()->PlaySerif(node->voice, -1, -1);
                 m_voiceTimer = 0.5f + node->duration;
@@ -821,7 +821,7 @@ void Phase::phaseImpl::UpdateLines() {
 
 /* Draws each visible line's text through AdvMessageManager (name inferred). */
 void Phase::phaseImpl::DrawLines() {
-    for (Node *node = m_head; node != NULL; node = node->next) {
+    for (Node *node = m_head; node; node = node->next) {
         if (node->alpha > 0.0f) {
             Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->SetColor(
                 AdvMessageManager::COLOR_WHITE, node->alpha);
@@ -834,9 +834,9 @@ void Phase::phaseImpl::DrawLines() {
 Phase::Phase() : m_impl(new phaseImpl()) {}
 
 Phase::phaseImpl::~phaseImpl() {
-    if (m_head != NULL) {
+    if (m_head) {
         Node *node = m_head;
-        while (node != NULL) {
+        while (node) {
             Node *next = node->next;
             delete node;
             node = next;

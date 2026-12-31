@@ -60,7 +60,7 @@ CameraTask::CameraTask(EggLastMechCamera *camera)
 }
 
 CameraTask::~CameraTask() {
-    if (m_owner != 0 && *m_owner == this) {
+    if (m_owner && *m_owner == this) {
         *m_owner = 0;
     }
 }
@@ -72,7 +72,7 @@ void CameraTask::Detach() {
 }
 
 void CameraTask::Update(float dt) {
-    if (m_camera != 0) {
+    if (m_camera) {
         m_camera->Update(dt);
     }
 }
@@ -81,7 +81,7 @@ EggLastMechCamera::EggLastMechCamera(EggLastMech *mech)
     : m_mech(mech), m_camera(0), m_motion(0), m_finished(true), m_stopped(false),
       m_updateDisabled(false) {
     m_camera = new Boss::Camera::Lamborghini(mech->GetPlayer(), mech->GetWeakSelf());
-    if (m_camera != 0) {
+    if (m_camera) {
         m_camera->SetFirstOffset(s_firstOffset);
         m_camera->SetFirstLimits(s_firstLimits);
         m_camera->SetSecondOffset(s_secondOffset);
@@ -96,19 +96,19 @@ EggLastMechCamera::EggLastMechCamera(EggLastMech *mech)
     }
 
     CameraTask *task = new CameraTask(this);
-    if (task != 0) {
+    if (task) {
         task->m_owner = &m_task;
         *task->m_owner = task;
     }
 }
 
 EggLastMechCamera::~EggLastMechCamera() {
-    if (m_task != 0) {
+    if (m_task) {
         m_task->Detach();
         m_task = 0;
     }
     EndMotion();
-    if (m_camera != 0) {
+    if (m_camera) {
         m_camera->Stop();
         delete m_camera;
         m_camera = 0;
@@ -117,7 +117,7 @@ EggLastMechCamera::~EggLastMechCamera() {
 
 void EggLastMechCamera::PlayMotion(int id, const Vector3 &position, const Angle3 &rotation) {
     m_motion = ResourceManager::Instance()->GetCameraMotion(RESOURCE_BOSS, id);
-    if (m_motion != 0) {
+    if (m_motion) {
         m_cameraMode = CreateCameraModeUser(0, 0);
         if (m_cameraMode) {
             m_cameraMode->m_switchOnCallback =
@@ -141,7 +141,7 @@ void EggLastMechCamera::Update(float dt) {
     if (m_updateDisabled) {
         return;
     }
-    if (m_motion != 0 && !m_finished) {
+    if (m_motion && !m_finished) {
         float speed = 60.0f * dt;
         m_finished = AdvanceMotionFrame(m_motion, &m_frame, &speed) != 0;
         return;
@@ -195,7 +195,7 @@ bool EggLastMechCamera::IsMotionFinished() {
 }
 
 float EggLastMechCamera::GetRemainingTime() {
-    if (m_motion != 0 && !m_finished) {
+    if (m_motion && !m_finished) {
         float remaining = m_motion->endFrame - m_frame;
         if (remaining < 0.0f) {
             remaining = 0.0f;
@@ -215,7 +215,7 @@ void EggLastMechCamera::OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::U
 }
 
 void EggLastMechCamera::ApplyMotion() {
-    if (m_motion != 0) {
+    if (m_motion) {
         ApplyCameraMotionToMode(m_cameraMode, m_motion, m_frame, &m_matrix);
     }
 }

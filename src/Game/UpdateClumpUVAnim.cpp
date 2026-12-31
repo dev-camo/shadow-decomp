@@ -34,7 +34,7 @@ static RpMaterial *UpdateMaterialUVAnim(RpMaterial *material, void *data) {
 /* Calls UpdateMaterialUVAnim for each material of the atomic's geometry, if it has one. */
 static RpAtomic *UpdateAtomicUVAnim(RpAtomic *atomic, void *data) {
     RpGeometry *geometry = atomic->geometry;
-    if (geometry != NULL) {
+    if (geometry) {
         RpGeometryForAllMaterials(geometry, UpdateMaterialUVAnim, data);
     }
     return atomic;
@@ -44,7 +44,7 @@ void UpdateClumpUVAnim(RpClump *clump, float delta, float time) {
     UVAnimStep step;
     step.delta = delta;
     step.time = time;
-    if (clump != NULL) {
+    if (clump) {
         RpClumpForAllAtomics(clump, UpdateAtomicUVAnim, &step);
     }
 }

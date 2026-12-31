@@ -21,7 +21,7 @@ ElecPanelManager::ElecPanelManager() : m_task(0) {}
 
 void ElecPanelManager::CollectOwners() {
     for (int id = 1; id < 256; id++) {
-        for (SetAdapter *owner = SetManager::Instance()->GetAdapters(id); owner != 0;
+        for (SetAdapter *owner = SetManager::Instance()->GetAdapters(id); owner;
              owner = owner->m_next) {
             if (owner->GetKind() == 0x7D2) {
                 m_ownersByGroup.insert(std::make_pair(static_cast<u8>(id), owner));

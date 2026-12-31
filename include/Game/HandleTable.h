@@ -139,7 +139,7 @@ class HandleListPool {
 
     /* Frees the node array (FreeMemory). */
     ~HandleListPool() {
-        if (m_nodes != 0) {
+        if (m_nodes) {
             FreeMemory(m_nodes);
             m_nodes = 0;
         }

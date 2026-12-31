@@ -119,7 +119,7 @@ void LookFrontImpl::Update(float dt, CameraModeLookFront *mode,
 
 CameraModeLookFront::CameraModeLookFront(const CameraModeParam *params, int unitIndex)
     : PJSCameraMode(params, unitIndex), m_impl(new LookFrontImpl) {
-    if (params != NULL) {
+    if (params) {
         m_view.SetViewAngles(params->GetViewAngles());
         m_impl->m_aheadDistance = params->m_float[0];
         m_impl->m_backDistance = params->m_float[1];

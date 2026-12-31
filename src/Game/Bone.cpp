@@ -50,10 +50,10 @@ static void BoneRelocateNodeTree(BoneData *bones, BoneNode *node) {
 /* Takes the names of a node and of the nodes behind its links back from the table. */
 static void BoneUnregisterNodeTree(BoneData *bones, BoneNode *node) {
     StrIDTableRemovePair(s_nodeNames, node->name, node->id);
-    if (node->child.node != 0) {
+    if (node->child.node) {
         BoneUnregisterNodeTree(bones, node->child.node);
     }
-    if (node->sibling.node != 0) {
+    if (node->sibling.node) {
         BoneUnregisterNodeTree(bones, node->sibling.node);
     }
 }
@@ -73,11 +73,11 @@ int BoneExtractBaseName(char *name, const char *path) {
     std::strcpy(buffer, base);
 
     base = strstr(buffer, ".");
-    if (base != 0) {
+    if (base) {
         *base = 0;
     }
     base = strstr(buffer, "_");
-    if (base != 0) {
+    if (base) {
         *base = 0;
     }
 
@@ -125,10 +125,10 @@ static int BoneRegisterPack(BonePack *pack) {
         return 0;
     }
 
-    if (s_bonePacks != 0) {
+    if (s_bonePacks) {
         BonePack *last = s_bonePacks;
 
-        while (last->next != 0) {
+        while (last->next) {
             last = last->next;
         }
         last->next = pack;
@@ -159,7 +159,7 @@ unsigned int BoneLoadData(BoneData *bones, void (*release)(void *)) {
 unsigned int BoneLoadPack(void *file, void (*release)(void *)) {
     BonePack *pack = static_cast<BonePack *>(file);
 
-    if (pack == 0) {
+    if (!pack) {
         return 0;
     }
 
@@ -186,15 +186,15 @@ void BoneUnload(unsigned int id) {
     BonePack *previous;
     void (*release)(void *);
 
-    if (s_bonePacks == 0) {
+    if (!s_bonePacks) {
         return;
     }
 
     previous = 0;
     pack = s_bonePacks;
-    while (pack != 0) {
+    while (pack) {
         if (pack->id == id) {
-            if (previous != 0) {
+            if (previous) {
                 previous->next = pack->next;
             } else {
                 s_bonePacks = pack->next;
@@ -209,11 +209,11 @@ void BoneUnload(unsigned int id) {
 
             release = pack->release;
             if (pack->ownsHeader) {
-                if (release != 0) {
+                if (release) {
                     release(pack->bones.data);
                 }
                 MotionFree(pack);
-            } else if (release != 0) {
+            } else if (release) {
                 release(pack);
             }
             return;
@@ -229,11 +229,11 @@ void BoneInit(int arg0, int arg1, int arg2, int arg3) {
 }
 
 void BoneShutdown() {
-    if (s_boneNames != 0) {
+    if (s_boneNames) {
         StrIDTableDestroy(s_boneNames);
         s_boneNames = 0;
     }
-    if (s_nodeNames != 0) {
+    if (s_nodeNames) {
         StrIDTableDestroy(s_nodeNames);
         s_nodeNames = 0;
     }
@@ -242,11 +242,11 @@ void BoneShutdown() {
 static BoneData *FindBones(unsigned int id) {
     BonePack *pack;
 
-    if (s_bonePacks == 0) {
+    if (!s_bonePacks) {
         return 0;
     }
     pack = s_bonePacks;
-    while (pack != 0) {
+    while (pack) {
         BoneData *bones = pack->bones.data;
         int index;
 
@@ -264,21 +264,21 @@ static BoneData *FindBones(unsigned int id) {
 BoneInfo *BoneFindInfo(unsigned int id) {
     BoneData *bones = FindBones(id);
 
-    if (bones != 0) {
+    if (bones) {
         return &bones->info;
     }
     return 0;
 }
 
 unsigned int BoneFindIdByName(const char *name) {
-    if (s_boneNames != 0) {
+    if (s_boneNames) {
         return StrIDTableFindId(s_boneNames, name);
     }
     return 0;
 }
 
 unsigned int BoneFindNodeIdByName(const char *name) {
-    if (s_nodeNames != 0) {
+    if (s_nodeNames) {
         return StrIDTableFindId(s_nodeNames, name);
     }
     return 0;

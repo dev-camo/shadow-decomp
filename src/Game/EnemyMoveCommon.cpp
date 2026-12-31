@@ -33,14 +33,14 @@ unsigned int FindEnemyGround(const Vector3 *position, float *height, Vector3 *no
     CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
         &segment, flags, group, FilterEnemyGround, 0);
     unsigned int result = 0;
-    if (hits != 0 && hits->Size() > 0) {
+    if (hits && hits->Size() > 0) {
         for (CollisionResultIterator it(hits->Begin()); it != hits->End(); ++it) {
             CollisionDetail *detail = (*it)->GetDetail();
-            if (detail != 0 && detail->GetKind() != COLLISION_HIT_INSIDE) {
-                if (height != 0) {
+            if (detail && detail->GetKind() != COLLISION_HIT_INSIDE) {
+                if (height) {
                     *height = detail->GetPoint().y;
                 }
-                if (normal != 0) {
+                if (normal) {
                     *normal = detail->GetFaceNormal();
                 }
                 result = (*it)->GetRangeFlags();
@@ -57,7 +57,7 @@ void EnemyWallProbe::Update(const Vector3 &nextPosition) {
     bool touched = false;
     Vector3 difference = nextPosition - m_enemy->m_display->GetModelPosition();
     Matrix34 *matrix = m_enemy->m_display->GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId());
-    if (matrix != 0) {
+    if (matrix) {
         m_sphere.center = GetTranslation(matrix) + difference;
     } else {
         // Without the node the game uses the current position, before the move.
@@ -67,11 +67,11 @@ void EnemyWallProbe::Update(const Vector3 &nextPosition) {
     CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     CollisionResultList *hits =
         collisionManager->FindHits(&m_sphere, COLLISION_QUERY_LAND, CULLING_GROUP_ALL, 0, 0, 0);
-    if (hits != 0) {
+    if (hits) {
         RemoveSharedEdgeHits(hits);
         for (CollisionResultIterator it(hits->Begin()); it != hits->End(); ++it) {
             CollisionDetail *detail = (*it)->GetDetail();
-            if (detail != 0) {
+            if (detail) {
                 Vector3 normal = detail->GetFaceNormal();
                 if (normal.y < 0.5f) {
                     Vector3 displacement = collisionManager->GetPushOutVector(

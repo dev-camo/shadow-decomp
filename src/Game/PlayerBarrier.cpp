@@ -113,7 +113,7 @@ void BarrierImpl::Update(float dt) {
         }
     }
 
-    if (m_player->m_motion != 0) {
+    if (m_player->m_motion) {
         boost::weak_ptr< ::Effect::System::EffectElement> &effect =
             m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_BARRIER];
         if (!effect.expired()) {
@@ -156,7 +156,7 @@ void BarrierImpl::ClearBarrierImmediate() {
 }
 
 void BarrierImpl::SetBarrierKind(Task *parent, Kind kind) {
-    if (m_player->m_motion == 0) {
+    if (!m_player->m_motion) {
         return;
     }
 
@@ -166,7 +166,7 @@ void BarrierImpl::SetBarrierKind(Task *parent, Kind kind) {
         m_player->m_status.Set(PlayerStatus::Barrier);
 
         if (s_barrierEntries[m_barrierKind].effectId >= 0) {
-            if (m_player->m_motion != 0) {
+            if (m_player->m_motion) {
                 boost::weak_ptr< ::Effect::System::EffectElement> &effect =
                     m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_BARRIER];
                 if (!effect.expired()) {
@@ -177,7 +177,7 @@ void BarrierImpl::SetBarrierKind(Task *parent, Kind kind) {
             }
         }
 
-        if (s_barrierEntries[m_barrierKind].createTask != 0) {
+        if (s_barrierEntries[m_barrierKind].createTask) {
             m_barrierTask = s_barrierEntries[m_barrierKind].createTask(parent, m_player);
         }
     }
@@ -186,7 +186,7 @@ void BarrierImpl::SetBarrierKind(Task *parent, Kind kind) {
 }
 
 void BarrierImpl::EndBarrier() {
-    if (m_player->m_motion != 0) {
+    if (m_player->m_motion) {
         boost::weak_ptr< ::Effect::System::EffectElement> &effect =
             m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_BARRIER];
         if (!effect.expired()) {
@@ -194,7 +194,7 @@ void BarrierImpl::EndBarrier() {
         }
     }
 
-    if (m_barrierTask != 0) {
+    if (m_barrierTask) {
         m_barrierTask->Finish();
         m_barrierTask = 0;
     }
@@ -204,7 +204,7 @@ void BarrierImpl::EndBarrier() {
 }
 
 void BarrierImpl::EndBarrierImmediate() {
-    if (m_player->m_motion != 0) {
+    if (m_player->m_motion) {
         boost::weak_ptr< ::Effect::System::EffectElement> &effect =
             m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_BARRIER];
         if (!effect.expired()) {
@@ -215,7 +215,7 @@ void BarrierImpl::EndBarrierImmediate() {
 }
 
 void BarrierImpl::StartInvincibility() {
-    if (m_player->m_motion != 0 && !m_flags.Test(0)) {
+    if (m_player->m_motion && !m_flags.Test(0)) {
         m_flags.Set(0);
         m_player->SetInvincible(true);
         m_player->SetUnlimitedBullet(true);
@@ -239,7 +239,7 @@ void BarrierImpl::StartInvincibility() {
 }
 
 void BarrierImpl::EndInvincibility() {
-    if (m_player->m_motion != 0 &&
+    if (m_player->m_motion &&
         !m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_INVINCIBLE].expired()) {
         m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_INVINCIBLE]
             .lock()

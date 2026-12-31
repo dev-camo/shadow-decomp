@@ -260,7 +260,7 @@ void Elevator::SetupModel() {
     m_model->CreateModel(m_crashInfo->GetModelName(), 0);
 
     const char *collisionName = m_crashInfo->GetCollisionName();
-    if (collisionName != 0) {
+    if (collisionName) {
         m_model->EnableCollisionSetting(collisionName, boost::weak_ptr<CharInfo>(m_charInfo));
         m_model->m_collisionCallback =
             ColliDetectCallback(boost::bind(&Elevator::OnCollision, this, _1));
@@ -270,18 +270,18 @@ void Elevator::SetupModel() {
 
     m_endSound = 0xFFFF;
     m_loopSound = 0xFFFF;
-    if (soundName != 0) {
+    if (soundName) {
         char name[64];
 
         sprintf(name, "%s_end", soundName);
         GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(m_gadgetData, name);
-        if (soundInfo != 0) {
+        if (soundInfo) {
             m_endSound = soundInfo->soundId;
         }
 
         sprintf(name, "%s_loop", soundName);
         soundInfo = GadgetBuilder::FindSoundInfo(m_gadgetData, name);
-        if (soundInfo != 0) {
+        if (soundInfo) {
             m_loopSound = soundInfo->soundId;
         }
     }

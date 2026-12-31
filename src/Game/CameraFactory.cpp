@@ -29,7 +29,7 @@ CameraMode *CameraFactory::CreateMode(int id, const CameraModeParam *params, int
 
 CameraAdjust *CameraFactory::CreateAdjust(int id, const CameraAdjustParam *params) const {
     const AdjustEntry *entry = FindAdjustEntry(id);
-    if (entry->create != 0) {
+    if (entry->create) {
         return entry->create(*params);
     }
     return 0;

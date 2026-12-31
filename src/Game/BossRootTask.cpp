@@ -19,7 +19,7 @@ BossRootTask::BossRootTask(Task *parent, SetAdapter *owner, bool startInWait,
                            BossVarParam *varParam)
     : Task(parent), m_param(varParam) {
     m_name = s_name;
-    if (owner != 0) {
+    if (owner) {
         m_owner = owner;
         m_owner->AttachTask(this);
     }
@@ -28,7 +28,7 @@ BossRootTask::BossRootTask(Task *parent, SetAdapter *owner, bool startInWait,
 }
 
 BossRootTask::~BossRootTask() {
-    if (m_owner != 0) {
+    if (m_owner) {
         m_owner->DetachTask();
         m_owner = 0;
     }
@@ -48,7 +48,7 @@ void BossRootTask::Update(float dt) {
         }
     }
 
-    if (m_owner != 0) {
+    if (m_owner) {
         if (m_owner->IsEditing()) {
             if (m_param->m_mode != 1) {
                 m_param->m_nextMode = 1;

@@ -59,7 +59,7 @@ bool NpcMotion::TrySetup() {
 }
 
 void NpcMotion::SetNodes(const int *nodeIds) {
-    if (m_playWork != 0) {
+    if (m_playWork) {
         for (int i = 0; i < NODE_MAX; i++) {
             int id = nodeIds[i];
             bool isBodyNode = true;
@@ -73,7 +73,7 @@ void NpcMotion::SetNodes(const int *nodeIds) {
                 break;
             default: {
                 MotionTransform *transform = stMtnGetNodeTransform(m_playWork, id);
-                if (transform == 0) {
+                if (!transform) {
                     isBodyNode = false;
                 }
                 /* The matrix is MotionTransform's first member (CHECK_OFFSETOF in its header), so
@@ -130,13 +130,13 @@ MotionBinding *NpcMotion::CreateModel(const boost::shared_ptr<PlayerBase> &owner
     RpClump *clump =
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(resourceKey, index));
     MotionBinding *model = 0;
-    if (work != 0 && clump != 0) {
+    if (work && clump) {
         clump = RpClumpClone(clump);
         model = new MotionBinding(clump, work);
         LandManager *worlds = LandManager::Instance();
         WorldIndex worldIndex = GetWorldIndex(GetClumpWorldParm(clump));
         SetClumpWorld(worlds->GetWorld(worldIndex), clump);
-        if (owner->m_motion != 0) {
+        if (owner->m_motion) {
             SetClumpMaterialParam(clump, owner->m_motion->GetMaterialParam());
         }
     }
@@ -144,10 +144,10 @@ MotionBinding *NpcMotion::CreateModel(const boost::shared_ptr<PlayerBase> &owner
 }
 
 void NpcMotion::DestroyModel(MotionBinding *model) {
-    if (model != 0) {
+    if (model) {
         RpClump *clump = model->GetClump();
         RpWorld *world = RpClumpGetWorld(clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, clump);
         }
         delete model;

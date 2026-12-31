@@ -51,14 +51,14 @@ ElecSmallPillar::ElecSmallPillar(Task *parent, SetAdapter *owner) : Gadget(paren
 }
 
 ElecSmallPillar::~ElecSmallPillar() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
 }
 
 void ElecSmallPillar::UpdateBody(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
     UpdateModelMatrix();
@@ -67,7 +67,7 @@ void ElecSmallPillar::UpdateBody(float dt) {
 void ElecSmallPillar::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
-    if (m_model != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
         m_model->DrawDebug();
     }
@@ -79,7 +79,7 @@ void ElecSmallPillar::CopyFromOwner(SetAdapter *owner) {
 }
 
 void ElecSmallPillar::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;

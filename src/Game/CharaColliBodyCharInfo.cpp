@@ -21,7 +21,7 @@ void CharaColliBodyCharInfo::FollowOwner() {
     /* One condition: with the owner fetched in a statement of its own, the null test compiles to
      * a different branch layout. */
     CharInfo *charInfo;
-    if (this->GetOwner().expired() || (charInfo = this->GetOwner().lock().get()) == 0) {
+    if (this->GetOwner().expired() || !(charInfo = this->GetOwner().lock().get())) {
         return;
     }
 

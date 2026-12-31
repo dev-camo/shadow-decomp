@@ -107,7 +107,7 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
     }
     const RangeDesc *ranges =
         GetEnemyCollisionData(RESOURCE_BK_CHAOS, BkChaosFile::BKCHIBICHAOS_CCL);
-    if (m_model && m_charInfo && ranges != 0) {
+    if (m_model && m_charInfo && ranges) {
         m_colli = CharaColliManagerSingleton::Instance()->Create(m_charInfo, ranges,
                                                                  CULLING_GROUP_ENEMY, 0);
         m_colli->SetWantsHitInfo(true);
@@ -483,7 +483,7 @@ BkChaos::~BkChaos() {
     }
     if (m_render) {
         _stMtnPlayWork *motion = m_render->GetPlayWork();
-        if (motion != 0) {
+        if (motion) {
             stMtnSetNodeCallback(motion, BkChaosNode::WAIST, 0, 0);
             stMtnSetNodeCallback(motion, BkChaosNode::HEAD_ROOT, 0, 0);
             stMtnSetNodeCallback(motion, BkChaosNode::RIGHT_ARM, 0, 0);
@@ -544,7 +544,7 @@ void BkChaos::CreateRender() {
     u32 motionId = resources->GetMotionId(key, BkChaosFile::BKCHAOS_MTP);
     m_render = EnemyRender::Create(key, EnemyModelDesc(s_chaosModelParts, 3), boneId, motionId);
     _stMtnPlayWork *motion = m_render->GetPlayWork();
-    if (motion != 0) {
+    if (motion) {
         stMtnSetNodeCallback(motion, BkChaosNode::WAIST, ScaleChaosBody, &m_bodyScale);
         stMtnSetNodeCallback(motion, BkChaosNode::HEAD_ROOT, CopyNodePosition, motion);
         stMtnSetNodeCallback(motion, BkChaosNode::RIGHT_ARM, StretchChaosArm, this);
@@ -568,12 +568,12 @@ void BkChaos::BeginStatusUpdate(float dt) {
         }
         break;
     case COMBINE_OFF:
-        if (m_bodySound.m_owner != 0) {
+        if (m_bodySound.m_owner) {
             m_bodySound.Stop();
         }
         break;
     case COMBINE_ON:
-        if (m_bodySound.m_owner == 0) {
+        if (!m_bodySound.m_owner) {
             m_bodySound = PlayLoopSound(SE_EN112_CHAOS4);
         }
         break;
@@ -604,7 +604,7 @@ void BkChaos::UpdateDisplay(float dt) {
     }
     if (m_rolling) {
         m_rolling = false;
-        if (m_rollingSound.m_owner == 0) {
+        if (!m_rollingSound.m_owner) {
             m_rollingSound = PlayLoopSound(SE_EN115_CHAOS7);
         }
     } else {
@@ -666,11 +666,11 @@ bool BkChaos::OnDisplayEvent(EnemyDisplayEvent *event) {
 
 void BkChaos::PlayDeathEffect() {
     Matrix34 *matrix = GetNodeMatrix(BkChaosNode::HEAD);
-    if (matrix != 0) {
+    if (matrix) {
         LaunchEnemyEffectAtMatrix(matrix, COMMON_EFFECT_ROBO_DEAD);
     }
     matrix = GetNodeMatrix(BkChaosNode::ROOT);
-    if (matrix != 0) {
+    if (matrix) {
         LaunchEnemyEffectAtMatrix(matrix, COMMON_EFFECT_ACHAOS_DEAD);
     }
     PlaySound(SE_EN007_MECHEXPLOSION);
@@ -776,7 +776,7 @@ void BkChaos::ReleaseChibis() {
 
 Vector3 BkChaos::GetBodyPosition() {
     Matrix34 *matrix = m_render->GetNodeMatrix(BkChaosNode::WAIST);
-    if (matrix != 0) {
+    if (matrix) {
         return GetMatrixTranslation(*matrix);
     }
     return g_zeroVector;

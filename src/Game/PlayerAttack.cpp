@@ -175,10 +175,10 @@ void AttackImpl::OnHitAfter(AttackCallbackParam &param) {
 }
 
 void AttackImpl::UpdateTransform() {
-    if (m_colli && m_player->m_motion != NULL) {
+    if (m_colli && m_player->m_motion) {
         PlayerMotionNode *node = m_player->m_motion->GetNode(s_attackParams[m_kind].node);
         SetCollisionPosition(&node->position);
-        if (!m_effect.expired() && node->matrix != NULL) {
+        if (!m_effect.expired() && node->matrix) {
             m_effect.lock()->SetBaseMatrix(*node->matrix);
         }
     }
@@ -218,7 +218,7 @@ void AttackImpl::DestroyCollision() {
     if (m_colli) {
         m_colli.reset();
     }
-    if (m_player->m_charaColli != NULL) {
+    if (m_player->m_charaColli) {
         m_player->m_charaColli->SetAttacking(false);
     }
     m_player->m_status.Reset(PlayerStatus::Attack);

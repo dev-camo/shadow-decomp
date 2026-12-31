@@ -273,19 +273,19 @@ SavePointSelectImpl::SavePointSelectImpl(int count, int currentSavePoint) {
 }
 
 SavePointSelectImpl::~SavePointSelectImpl() {
-    if (m_shadow != 0) {
+    if (m_shadow) {
         m_shadow->RemoveAllScenes();
         delete m_shadow;
         m_shadow = 0;
     }
     for (int i = 0; i < m_count; i++) {
-        if (m_icons[i] != 0) {
+        if (m_icons[i]) {
             m_icons[i]->RemoveAllScenes();
             delete m_icons[i];
             m_icons[i] = 0;
         }
     }
-    if (m_box != 0) {
+    if (m_box) {
         m_box->RemoveAllScenes();
         delete m_box;
         m_box = 0;
@@ -293,15 +293,15 @@ SavePointSelectImpl::~SavePointSelectImpl() {
 }
 
 void SavePointSelectImpl::Update(float dt) {
-    if (m_box != 0) {
+    if (m_box) {
         m_box->Update(dt);
     }
     for (int i = 0; i < m_count; i++) {
-        if (m_icons[i] != 0) {
+        if (m_icons[i]) {
             m_icons[i]->Update(dt);
         }
     }
-    if (m_shadow != 0) {
+    if (m_shadow) {
         m_shadow->Update(dt);
     }
 
@@ -374,7 +374,7 @@ void SavePointSelectImpl::UpdateInput(float dt) {
     }
 
     if (m_flags.Test(FLAG_CONFIRM_PENDING) || m_flags.Test(FLAG_CANCEL_PENDING)) {
-        if (m_shadow != 0) {
+        if (m_shadow) {
             m_shadow->RemoveAllScenes();
             delete m_shadow;
             m_shadow = 0;
@@ -388,7 +388,7 @@ void SavePointSelectImpl::UpdateInput(float dt) {
             scene->SetTranslation(node->GetTranslation());
             scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         }
-        if (m_box != 0) {
+        if (m_box) {
             m_box->RemoveAllScenes();
             RCPtr<CScene> scene = m_box->CreateScene(s_boxScene, 1, 0);
             scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
@@ -404,7 +404,7 @@ void SavePointSelectImpl::UpdateClosing(float dt) {
         m_flags.Set(FLAG_CANCELLED);
         return;
     }
-    if (m_box != 0) {
+    if (m_box) {
         RCPtr<CScene> scene = m_box->GetScene(s_boxScene);
         if (scene->IsPaused()) {
             if (m_flags.Test(FLAG_CONFIRM_PENDING)) {
@@ -417,15 +417,15 @@ void SavePointSelectImpl::UpdateClosing(float dt) {
 }
 
 void SavePointSelectImpl::OnDraw(RednerDrawArgs &args) {
-    if (m_box != 0) {
+    if (m_box) {
         m_box->Draw();
     }
     for (int i = 0; i < m_count; i++) {
-        if (m_icons[i] != 0) {
+        if (m_icons[i]) {
             m_icons[i]->Draw();
         }
     }
-    if (m_shadow != 0) {
+    if (m_shadow) {
         m_shadow->Draw();
     }
 }
@@ -475,7 +475,7 @@ void SavePointSelectTask::Update(float dt) {
  * SavePointSelect::Initialize picks by the count; name inferred). */
 static SetAdapter *CountSavePoint(SetAdapter *owner, SetAdapterEventArgs *baseArgs) {
     SavePointSelect::EventArgs *args = static_cast<SavePointSelect::EventArgs *>(baseArgs);
-    if (owner != 0 && owner->GetKind() == 5 && args != 0) {
+    if (owner && owner->GetKind() == 5 && args) {
         args->m_count++;
     }
     return owner;

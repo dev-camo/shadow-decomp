@@ -30,7 +30,7 @@ CameraManager::CameraManager() : m_factory(NULL) {
 }
 
 CameraManager::~CameraManager() {
-    if (m_factory != NULL) {
+    if (m_factory) {
         delete m_factory;
         m_factory = NULL;
     }
@@ -106,7 +106,7 @@ void CameraManager::StopShake(int index) {
 }
 
 void CameraManager::Initialize(CameraFactory *factory) {
-    if (m_factory == NULL) {
+    if (!m_factory) {
         m_factory = factory;
         for (u32 i = 0; i < 2; i++) {
             m_units.push_back(boost::shared_ptr<CameraManagerUnit>(new CameraManagerUnit(i)));

@@ -69,16 +69,16 @@ CollisionResultList *CollisionManager::FindHits(const Line *segment, int flags, 
     if (flags & 1) {
         Handle handle = TBlockManage::GetSlotHandle(0);
         TBlockManage *blockManager = static_cast<TBlockManage *>(FindHandleUser(handle));
-        if (blockManager != 0) {
+        if (blockManager) {
             const s16 *entry = blockManager->m_loadedBlocks;
             int index;
             while ((index = *entry++) != -1) {
                 BlockPart *part = blockManager->GetPart(index);
-                if (part != 0 && part->collisionWorld != 0) {
+                if (part && part->collisionWorld) {
                     CollisionResult *hit = FindNearestHitInWorld(part->collisionWorld, segment,
                                                                  0.0f, filter, context, 0);
-                    if (hit != 0) {
-                        if (hits == 0) {
+                    if (hit) {
+                        if (!hits) {
                             hits = new CollisionResultList;
                             hits->PushFront(hit);
                         } else {
@@ -103,17 +103,17 @@ CollisionResult *CollisionManager::FindNearestHit(const Line *segment, int flags
     if (flags & 1) {
         Handle handle = TBlockManage::GetSlotHandle(0);
         TBlockManage *blockManager = static_cast<TBlockManage *>(FindHandleUser(handle));
-        if (blockManager != 0) {
+        if (blockManager) {
             const s16 *entry = blockManager->m_loadedBlocks;
             int index;
             while ((index = *entry++) != -1) {
                 BlockPart *part = blockManager->GetPart(index);
-                if (part != 0 && part->collisionWorld != 0) {
+                if (part && part->collisionWorld) {
                     float fraction;
                     CollisionResult *hit = FindNearestHitInWorld(part->collisionWorld, &line, 0.0f,
                                                                  filter, context, &fraction);
-                    if (hit != 0) {
-                        if (nearest != 0) {
+                    if (hit) {
+                        if (nearest) {
                             delete nearest;
                         }
                         nearest = hit;
@@ -127,7 +127,7 @@ CollisionResult *CollisionManager::FindNearestHit(const Line *segment, int flags
         CollisionResult *hit;
         if ((hit = CharaColliManagerSingleton::Instance()->FindNearestHit(
                  &line, group, true, filter, context, g_noAttack)) != 0) {
-            if (nearest != 0) {
+            if (nearest) {
                 delete nearest;
             }
             nearest = hit;
@@ -145,11 +145,11 @@ CollisionResultList *CollisionManager::FindHits(const Sphere *sphere, int flags,
     if (flags & 1) {
         Handle handle = TBlockManage::GetSlotHandle(0);
         TBlockManage *blockManager = static_cast<TBlockManage *>(FindHandleUser(handle));
-        if (blockManager != 0) {
+        if (blockManager) {
             for (int i = 0; i < TBlockManage::BLOCK_MAX; i++) {
                 if (blockManager->IsInside(i, TBlockManage::INSIDE_ANY_ROW)) {
                     BlockPart *part = blockManager->GetPart(i);
-                    if (part != 0 && part->collisionWorld != 0) {
+                    if (part && part->collisionWorld) {
                         hits = FindHitsInWorld(part->collisionWorld, sphere, filter, context, hits,
                                                negativeHits);
                     }
@@ -172,11 +172,11 @@ CollisionManager::FindHitsAlongMotion(const Sphere *sphere, Vector3 *motion, int
     if (flags & 1) {
         Handle handle = TBlockManage::GetSlotHandle(0);
         TBlockManage *blockManager = static_cast<TBlockManage *>(FindHandleUser(handle));
-        if (blockManager != 0) {
+        if (blockManager) {
             for (int i = 0; i < TBlockManage::BLOCK_MAX; i++) {
                 if (blockManager->IsInside(i, TBlockManage::INSIDE_ANY_ROW)) {
                     BlockPart *part = blockManager->GetPart(i);
-                    if (part != 0 && part->collisionWorld != 0) {
+                    if (part && part->collisionWorld) {
                         hits = FindHitsAlongMotionInWorld(part->collisionWorld, sphere, motion,
                                                           previous, filter, context, hits,
                                                           !skipHitObjects);
@@ -236,7 +236,7 @@ CollisionResult *CollisionManager::FindNearestHitInWorld(RpWorld *rpWorld, const
                           length * nearest, length * nearest);
     CollisionDetail *detail = new CollisionDetail(range, info);
     CollisionResult *result = new CollisionResult(range, detail, 0);
-    if (fraction != 0) {
+    if (fraction) {
         *fraction = nearest;
     }
     return result;
@@ -357,7 +357,7 @@ static RpCollisionTriangle *OnLineTriangle(RpIntersection *intersection, RpWorld
     float *nearest = static_cast<float *>(data);
     u32 flags = TriangleFlags(sector, triangle);
     CollisionFilterRecord record = {triangle->vertices, 0, 0, flags, s_filterContext};
-    if (s_filter == 0 || s_filter(&record)) {
+    if (!s_filter || s_filter(&record)) {
         if (distance < *nearest) {
             *nearest = distance;
             s_nearestTriangle = *triangle;
@@ -376,8 +376,8 @@ static RpCollisionTriangle *OnSphereTriangle(RpIntersection *intersection, RpWor
                                              void *data) {
     u32 flags = TriangleFlags(sector, triangle);
     CollisionFilterRecord record = {triangle->vertices, 0, 0, flags, s_filterContext};
-    if (s_filter == 0 || s_filter(&record)) {
-        if (s_negativeHits == 0 && distance < 0.0f) {
+    if (!s_filter || s_filter(&record)) {
+        if (!s_negativeHits && distance < 0.0f) {
             return triangle;
         }
         CollisionManagerSingleton::Instance()->AddTriangleHit(intersection, sector, triangle,
@@ -401,7 +401,7 @@ static float FindNearestPointOnEdge(const Vector3 *point, RwV3d start, RwV3d end
     if (t > 0.0f) {
         float lengthSquared = Dot(direction, direction);
         if (t >= lengthSquared) {
-            if (closest != 0) {
+            if (closest) {
                 *closest = ToVector3(&end);
             }
             *kind = COLLISION_HIT_CORNER;
@@ -409,14 +409,14 @@ static float FindNearestPointOnEdge(const Vector3 *point, RwV3d start, RwV3d end
             return DistanceSquared(*point, ToVector3(&end));
         }
         Vector3 nearest(ToVector3(&start) + direction * (t / lengthSquared));
-        if (closest != 0) {
+        if (closest) {
             *closest = nearest;
         }
         *kind = COLLISION_HIT_EDGE;
         *index = edgeIndex;
         return DistanceSquared(*point, nearest);
     }
-    if (closest != 0) {
+    if (closest) {
         *closest = ToVector3(&start);
     }
     *kind = COLLISION_HIT_CORNER;
@@ -570,16 +570,16 @@ void CollisionManager::AddTriangleHit(RpIntersection *intersection, RpWorldSecto
         result = new CollisionResult(range, detail, 0);
     }
 
-    if (distance < 0.0f && s_negativeHits != 0) {
+    if (distance < 0.0f && s_negativeHits) {
         if (kind == COLLISION_HIT_FACE) {
             CollisionDetail *detail = result->GetDetail();
             detail->m_info.m_distance = distance * intersection->t.sphere.radius;
             detail->m_info.SetSeparation((distance - 1.0f) * intersection->t.sphere.radius);
             s_negativeHits->InsertByDistance(result);
-        } else if (result != 0) {
+        } else if (result) {
             delete result;
         }
-    } else if (s_hits == 0) {
+    } else if (!s_hits) {
         s_hits = new CollisionResultList;
         s_hits->PushFront(result);
     } else {
@@ -653,7 +653,7 @@ CollisionResultList *CollisionManager::SweepSphereInWorld(
         CollWorldBoxItNext(&worldIt);
         sector = (RpWorldSector *)*worldIt.top;
         tree = *RWPLUGINOFFSET(RpCollTree *, sector, _rpCollisionWorldSectorDataOffset);
-        if (tree == NULL) {
+        if (!tree) {
             continue;
         }
         RpTriangle *triangles = sector->triangles;
@@ -671,7 +671,7 @@ CollisionResultList *CollisionManager::SweepSphereInWorld(
 
             CollTreeBoxItNextMacro(&treeIt, start, count, clipFlags);
             for (i = start; i < start + count; i++) {
-                RwInt32 triIndex = (tree->map != NULL) ? tree->map[i] : i;
+                RwInt32 triIndex = (tree->map) ? tree->map[i] : i;
                 RpTriangle *triangle = &triangles[triIndex];
                 RwV3d *corners[3];
                 RwV3d contactPoint;
@@ -686,7 +686,7 @@ CollisionResultList *CollisionManager::SweepSphereInWorld(
                 const u32 flags =
                     hasFlags ? static_cast<u32 *>(fn_80452C4C(sector, 0)->data)[triIndex] : 0;
                 CollisionFilterRecord record = {corners, 0, 0, flags, context};
-                if (filter != 0 && !filter(&record)) {
+                if (filter && !filter(&record)) {
                     continue;
                 }
 
@@ -709,13 +709,13 @@ CollisionResultList *CollisionManager::SweepSphereInWorld(
                     sectorHit = true;
                 }
                 if (!resting && SquaredLength(motion) < 0.001f * 0.001f) {
-                    if (hits != 0) {
+                    if (hits) {
                         /* The original casts the first hit's range and discards the result. */
                         CollisionResultIterator first(hits->Begin());
                         (void)dynamic_cast<RangeTriangle *>((*first)->m_range);
                     }
                     resting = true;
-                    if (hits != 0) {
+                    if (hits) {
                         delete hits;
                         hits = 0;
                     }
@@ -771,7 +771,7 @@ CollisionResultList *CollisionManager::SweepSphereInWorld(
                     detail = new CollisionDetail(range, SquaredLength(motion), info);
                 }
                 CollisionResult *result = new CollisionResult(range, detail, 0);
-                if (hits == 0) {
+                if (!hits) {
                     hits = new CollisionResultList;
                     hits->PushFront(result);
                 } else if (resting) {
@@ -796,7 +796,7 @@ CollisionResultList *CollisionManager::SweepSphereInWorld(
  * of a triangle with the same edge, in either direction, or the same corner. Only results whose
  * range is a triangle of the land (its kind at 0x14 is -1) take part. */
 void RemoveSharedEdgeHits(CollisionResultList *hits) {
-    if (hits == 0) {
+    if (!hits) {
         return;
     }
     CollisionResultIterator other;
@@ -807,7 +807,7 @@ void RemoveSharedEdgeHits(CollisionResultList *hits) {
         it++;
         CollisionDetail *detail = (*current)->GetDetail();
         RangeTriangle *triangle = static_cast<RangeTriangle *>((*current)->m_range);
-        if (triangle == 0 || triangle->m_type != RANGE_TRIANGLE) {
+        if (!triangle || triangle->m_type != RANGE_TRIANGLE) {
             continue;
         }
         CollisionHitKind kind = detail->GetKind();
@@ -817,7 +817,7 @@ void RemoveSharedEdgeHits(CollisionResultList *hits) {
         for (other = it; other != hits->End(); other++) {
             RangeTriangle *face = static_cast<RangeTriangle *>((*other)->m_range);
             CollisionDetail *faceDetail = (*other)->GetDetail();
-            if (face == 0 || face->m_type != RANGE_TRIANGLE ||
+            if (!face || face->m_type != RANGE_TRIANGLE ||
                 faceDetail->GetKind() != COLLISION_HIT_FACE) {
                 continue;
             }

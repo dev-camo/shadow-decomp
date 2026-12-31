@@ -232,7 +232,7 @@ bool StageManager::stageInitialize() {
 
     const StageInfo *record =
         StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.GetStageNumber());
-    if (record != 0 && record->initialize != 0) {
+    if (record && record->initialize) {
         record->initialize();
     }
     SetStageCollisionEffect();
@@ -266,7 +266,7 @@ bool StageManager::stageFinalize() {
     const StageInfo *record =
         StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.GetStageNumber());
 
-    if (record != 0 && record->finish != 0) {
+    if (record && record->finish) {
         record->finish();
     }
     ResetStageCollisionEffect();
@@ -294,7 +294,7 @@ bool StageManager::stageFinalize() {
     Vibration::Manager::Instance()->Reset();
     MotionReleaseAllCopies();
     m_isInitialized = false;
-    if (s_stageArchive != 0) {
+    if (s_stageArchive) {
         delete s_stageArchive;
         s_stageArchive = 0;
     }
@@ -337,31 +337,31 @@ StageManager *GetStageManager() {
 }
 
 bool IsStageInitialized() {
-    if (s_currentStage != 0) {
+    if (s_currentStage) {
         return s_currentStage->m_isInitialized;
     }
     return false;
 }
 
 bool IsStageDataLoaded() {
-    if (s_currentStage != 0 && s_stageArchive != 0) {
+    if (s_currentStage && s_stageArchive) {
         return s_stageArchive->Exist();
     }
     return false;
 }
 
 boost::shared_ptr<TMessageDisp> GetStageMessageDisp() {
-    if (s_currentStage != 0) {
+    if (s_currentStage) {
         return s_currentStage->m_messageDisp;
     }
     return boost::shared_ptr<TMessageDisp>();
 }
 
 boost::shared_ptr<TMessageDisp> LoadStageMessageDisp(const char *name) {
-    if (s_currentStage != 0) {
+    if (s_currentStage) {
         MessageManager::Instance()->Close();
         s_currentStage->m_messageDisp.reset();
-        if (name != 0) {
+        if (name) {
             s_currentStage->m_messageDisp =
                 boost::shared_ptr<TMessageDisp>(new TMessageDisp(name, true));
         } else {
@@ -442,12 +442,12 @@ static void StageDataCallback(void *manager) {
             if (static_cast<StageManager *>(manager)->m_loadsPathData) {
                 printf("パスPATH.PTPの読み込み\n");
                 s_pathData = AllocateMemory(entry->size, HEAP_ETC);
-                if (s_pathData != 0) {
+                if (s_pathData) {
                     s_stageArchive->OpenData(index, s_pathData, PathDataCallback, 0);
                 }
                 printf("パスPATH.PTPの読み込み完了\n");
             }
-        } else if (strstr(entry->name, "BDT") != 0) {
+        } else if (strstr(entry->name, "BDT")) {
             printf("ブロックデータ%sの読み込み\n", entry->name);
             BlockFile *data =
                 static_cast<BlockFile *>(s_stageArchive->OneFileLoadData(index, 0, 0));
@@ -455,7 +455,7 @@ static void StageDataCallback(void *manager) {
                 TaskManager::Instance()->GetTaskRoot(TaskRoot::Landscape), 0, 0, 0);
             blockManager->SetBlockFile(data);
             printf("ブロックデータ%sの読み込み完了\n", entry->name);
-        } else if (strstr(entry->name, "ADB") != 0) {
+        } else if (strstr(entry->name, "ADB")) {
             printf("テクスチャデータチェンジデータ%sの読み込み\n", entry->name);
             void *data = s_stageArchive->OneFileLoadData(index, 0, 0);
             TTextureChangeManagerSingleton::Instance()->EntryAdsFile(data);
@@ -477,7 +477,7 @@ bool StageManager::LoadStageData(bool background) {
     sprintf(path, "stg%04d/stg%04d_dat.one", g_gameState.currentStage.GetStageNumber(),
             g_gameState.currentStage.GetStageNumber());
     s_stageArchive = new TOneFile(0, 0);
-    if (s_stageArchive == 0) {
+    if (!s_stageArchive) {
         return false;
     }
     if (background) {
@@ -497,11 +497,11 @@ void StageManager::ReleaseStageData() {
 /* Removes the stage's paths from the path manager and frees their data. */
 void StageManager::ReleasePathData() {
     PathManager::Instance()->Clear();
-    if (s_pathFile != 0) {
+    if (s_pathFile) {
         delete s_pathFile;
         s_pathFile = 0;
     }
-    if (s_pathData != 0) {
+    if (s_pathData) {
         FreeMemory(s_pathData);
         s_pathData = 0;
     }

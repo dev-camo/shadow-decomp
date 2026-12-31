@@ -78,7 +78,7 @@ void RenderState::Apply() {
         }
     }
 
-    if (m_texList != NULL) {
+    if (m_texList) {
         m_texList->SetTexture(m_texture, m_field_0x30, 3);
         m_texList->SetAddressing(m_addressU, m_addressV, m_field_0x30, 3);
         m_texList->SetFilter(m_texture, m_filter, m_field_0x30, 3);

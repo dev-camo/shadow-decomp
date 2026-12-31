@@ -54,11 +54,11 @@ static const float s_sphereRadius = MetersToUnits(0.7f);
 static bool FilterCallback(const CollisionFilterRecord *record) {
     const CollisionFilterParam *param =
         reinterpret_cast<const CollisionFilterParam *>(record->context);
-    if (record->target != NULL) {
+    if (record->target) {
         if (!param->driver.expired()) {
             CharaColliBaseCharInfo *colliInfo =
                 dynamic_cast<CharaColliBaseCharInfo *>(record->target);
-            if (colliInfo != NULL && colliInfo->GetOwner().lock() == param->driver.lock()) {
+            if (colliInfo && colliInfo->GetOwner().lock() == param->driver.lock()) {
                 return false;
             }
         }
@@ -95,7 +95,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
     u32 groundKind = 0;
     CollisionFilterParam filterParam;
     filterParam.mask = 0x3A93;
-    if (vehicle != NULL) {
+    if (vehicle) {
         boost::shared_ptr<CharaColliBase> colli;
         colli = vehicle->GetRideColli();
         if (colli) {
@@ -105,7 +105,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
         if (colli) {
             filterParam.ignored.push_back(colli);
         }
-        if (ignored != NULL) {
+        if (ignored) {
             filterParam.ignored.insert(filterParam.ignored.end(), ignored->begin(), ignored->end());
         }
         filterParam.driver = vehicle->GetDriver();
@@ -124,13 +124,13 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
         hits = collisionManager->FindHitsAlongMotion(
             &sphere, &curMotion, COLLISION_QUERY_ALL, group, prevHits, FilterCallback,
             reinterpret_cast<std::intptr_t>(&filterParam), false);
-        if (prevHits != NULL) {
+        if (prevHits) {
             delete prevHits;
             prevHits = NULL;
         }
         sphere.center += curMotion;
-        if (hits != NULL) {
-            if (outMoveRecord != NULL) {
+        if (hits) {
+            if (outMoveRecord) {
                 outMoveRecord->ClearTarget();
             }
             outNormal->Clear();
@@ -153,7 +153,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
                     Vector3 along;
                     Vector3 perpendicular;
                     SplitVector(&along, &perpendicular, *motion, hitNormal);
-                    if (vehicle != NULL) {
+                    if (vehicle) {
                         Vehicle::CollisionEventArgs args;
                         args.result = node;
                         vehicle->OnCollision(args);
@@ -189,7 +189,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
                                      * CharaColliBaseCharInfo: GetOwner reads the owner
                                      * through the cast's result without a null check. */
                                     hitCharInfo = colliCharInfo->GetOwner();
-                                    if (outMoveRecord != NULL && !hitCharInfo.expired()) {
+                                    if (outMoveRecord && !hitCharInfo.expired()) {
                                         outMoveRecord->Set(hitCharInfo, node->GetTarget(),
                                                            node->m_range);
                                     }
@@ -226,15 +226,15 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
         }
     } while (keepGoing && maxSteps > 0);
 
-    if (hits != NULL) {
+    if (hits) {
         delete hits;
     }
-    if (prevHits != NULL) {
+    if (prevHits) {
         delete prevHits;
     }
     if (normalCount >= 1.0f) {
         outNormal->Normalize();
-        if (effect != NULL) {
+        if (effect) {
             effect->PlayContinuous(&groundPoint, outNormal, groundAttr, groundKind);
         }
     } else {
@@ -261,7 +261,7 @@ static Vector3 ResolveOverlap(const Vector3 *position, const Vector3 &up, float 
         CollisionResultList *hits = collisionManager->FindHits(
             &sphere, COLLISION_QUERY_LAND, CULLING_GROUP_PLAYER, FilterCallback,
             reinterpret_cast<std::intptr_t>(&filterParam), &extraHits);
-        if (hits != NULL) {
+        if (hits) {
             CollisionDetail *detail = hits->GetFirst()->GetDetail();
             if (detail->GetDistance() < radius) {
                 pos = detail->GetPoint() + detail->GetNormal() * pushRadius;
@@ -280,7 +280,7 @@ static Vector3 ResolveOverlap(const Vector3 *position, const Vector3 &up, float 
             CollisionResult *ray = collisionManager->FindNearestHit(
                 &seg, COLLISION_QUERY_LAND, CULLING_GROUP_PLAYER, FilterCallback,
                 reinterpret_cast<std::intptr_t>(&filterParam));
-            if (ray != NULL) {
+            if (ray) {
                 delete ray;
             } else {
                 pos = detail->GetPoint() + detail->GetNormal() * pushRadius;

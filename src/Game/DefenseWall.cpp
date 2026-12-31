@@ -205,11 +205,11 @@ void SetDefenseWall::StartCrashEffect() {
     if (crashInfo) {
         const GadgetBuilder::ModelPartInfo *partInfo = crashInfo->GetCrashPart();
 
-        if (partInfo != 0) {
+        if (partInfo) {
             RpClump *clump = static_cast<RpClump *>(
                 manager->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
 
-            if (clump != 0) {
+            if (clump) {
                 EffectCrash3DRParams parameters(m_charInfo, 0);
 
                 parameters.position.x += partInfo->position.x;

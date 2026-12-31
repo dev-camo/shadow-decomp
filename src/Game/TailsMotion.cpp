@@ -138,7 +138,7 @@ static inline const MotionState *FindMotionState(PlayerMotion::State state) {
 MotionImpl::~MotionImpl() {
     NpcMotion::DestroyModel(m_model);
     m_model = 0;
-    if (m_playWork != 0) {
+    if (m_playWork) {
         stMtnDestroyPlayWork(m_playWork);
     }
     m_playWork = 0;
@@ -178,10 +178,10 @@ void MotionImpl::SetMotion(State state, float blendFrames) {
     m_postUpdateFn = entry->functions->postUpdate;
     m_phase = 0;
     m_npcOwner->m_motionWorkFlags.Clear();
-    if (m_hand != 0) {
+    if (m_hand) {
         m_hand->SelectPair(entry->handPair);
     }
-    if (m_tail != 0) {
+    if (m_tail) {
         m_tail->SetMotion(entry->tailMotion);
     }
 }
@@ -191,10 +191,10 @@ void MotionImpl::SetMotion(State state, float blendFrames) {
 void MotionImpl::CollectClumps(std::vector<void *> &objects) {
     if (m_stateFlags.Test(FLAG_UPDATED)) {
         objects.push_back(m_model->GetClump());
-        if (m_hand != 0) {
+        if (m_hand) {
             m_hand->CollectClumps(objects);
         }
-        if (m_tail != 0) {
+        if (m_tail) {
             m_tail->CollectClumps(objects);
         }
     }
@@ -210,7 +210,7 @@ void MotionImpl::UpdateMotion(float dt) {
         return;
     }
 
-    if (m_playWork != 0) {
+    if (m_playWork) {
         Vector3 offset = m_npcOwner->GetModelOffset();
         if (m_preUpdateFn != 0) {
             (this->*m_preUpdateFn)();
@@ -221,11 +221,11 @@ void MotionImpl::UpdateMotion(float dt) {
 
         if (m_npcOwner->GetDisappearRatio() < 1.0f) {
             Matrix34 matrix = m_npcOwner->GetDisappearMatrix();
-            if (m_model != 0) {
+            if (m_model) {
                 m_model->Update(&matrix);
             }
         } else {
-            if (m_model != 0) {
+            if (m_model) {
                 m_model->Update();
             }
         }
@@ -248,7 +248,7 @@ void MotionImpl::UpdateMotion(float dt) {
  * UpdateMotion and PreUpdateDefault there, and this compiler expands it in Setup, its only
  * caller. */
 void MotionImpl::SetNodes(const int *nodeIds) {
-    if (m_playWork != 0) {
+    if (m_playWork) {
         for (int i = 0; i < 14; i++) {
             int id = nodeIds[i];
             bool owned = true;
@@ -262,7 +262,7 @@ void MotionImpl::SetNodes(const int *nodeIds) {
                 break;
             default: {
                 MotionTransform *transform = stMtnGetNodeTransform(m_playWork, id);
-                if (transform == 0) {
+                if (!transform) {
                     owned = false;
                 }
                 /* As in NpcMotion::SetNodes: matrix is MotionTransform's first member. */
@@ -402,13 +402,13 @@ void MotionImpl::PostUpdateDamage() {
 void MotionImpl::Show() {
     if (m_stateFlags.Test(FLAG_HIDDEN)) {
         m_stateFlags.Reset(FLAG_HIDDEN);
-        if (m_model != 0) {
+        if (m_model) {
             objRpClumpForAllAtomicsToRender(m_model->GetClump());
         }
-        if (m_hand != 0) {
+        if (m_hand) {
             m_hand->Show();
         }
-        if (m_tail != 0) {
+        if (m_tail) {
             m_tail->Show();
         }
     }
@@ -417,13 +417,13 @@ void MotionImpl::Show() {
 void MotionImpl::Hide() {
     if (!m_stateFlags.Test(FLAG_HIDDEN)) {
         m_stateFlags.Set(FLAG_HIDDEN);
-        if (m_model != 0) {
+        if (m_model) {
             objRpClumpForAllAtomicsToHide(m_model->GetClump());
         }
-        if (m_hand != 0) {
+        if (m_hand) {
             m_hand->Hide();
         }
-        if (m_tail != 0) {
+        if (m_tail) {
             m_tail->Hide();
         }
     }

@@ -131,7 +131,7 @@ void EnemyRender::Init(int key, const EnemyModelDesc &parts, unsigned int boneId
     m_impl->InitMotion(boneId, firstMotionId);
     /* The original tests the motion against NULL here (USA 0x802CD8B8). */
     EnemyMotion *motion = m_impl->GetMotion();
-    if (motion != NULL) {
+    if (motion) {
         m_impl->InitModel(key, parts, motion->GetControl());
     }
 }
@@ -206,7 +206,7 @@ Matrix34 *EnemyRender::GetNodeMatrix(int nodeId) {
 
 Vector3 EnemyRender::GetNodePosition(int nodeId) {
     Matrix34 *mat = GetNodeMatrix(nodeId);
-    if (mat != NULL) {
+    if (mat) {
         return GetTranslation(mat);
     }
     return g_zeroVector;

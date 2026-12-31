@@ -75,7 +75,7 @@ PauseWatch::~PauseWatch() {
 }
 
 void PauseWatch::Update(float dt) {
-    if (m_gadgetFlags != 0 && g_gameState.isPaused) {
+    if (m_gadgetFlags && g_gameState.isPaused) {
         m_gadgetFlags->Reset(SavePoint::FLAG_USED);
         m_gadgetFlags->Reset(SavePoint::FLAG_OPEN_SELECT);
     }
@@ -94,7 +94,7 @@ void PauseWatch::Update(float dt) {
 static void SaveStage(boost::shared_ptr<CharInfo> hit, void *arg) {
     SavePointHitContext *context = static_cast<SavePointHitContext *>(arg);
 
-    if (context != 0 && !context->m_saved) {
+    if (context && !context->m_saved) {
         if (boost::shared_ptr<GadgetCharInfo> info = context->m_charInfo.lock()) {
             Vector3 position(0.0f, s_saveHeight, 0.0f);
             Matrix34 matrix;

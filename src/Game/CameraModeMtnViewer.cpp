@@ -65,7 +65,7 @@ namespace Camera {
 void CameraModeMtnViewer::OnUpdate(float, CameraRequest *) {
     PadEntry *element = GetPadManager()->GetEntry(0);
 
-    if (element == NULL || (element->state.held & PadState::BUTTON_L2) == PadState::BUTTON_L2 ||
+    if (!element || (element->state.held & PadState::BUTTON_L2) == PadState::BUTTON_L2 ||
         (element->state.held & PadState::BUTTON_R2) == PadState::BUTTON_R2) {
         return;
     }

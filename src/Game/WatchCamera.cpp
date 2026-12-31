@@ -332,7 +332,7 @@ bool SetWatchCamera::CanSeeTarget() {
         CollisionResult *result = CollisionManagerSingleton::Instance()->FindNearestHit(
             &segment, COLLISION_QUERY_ALL, CULLING_GROUP_CAMERA, IsSightBlocker, 0);
 
-        if (result != 0) {
+        if (result) {
             if (result->GetDetail() != 0) {
                 visible = false;
             }

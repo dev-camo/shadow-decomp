@@ -129,13 +129,13 @@ bool TGameDefaultParam::LoadFile(const char *path) {
     u32 size;
     char *data = (char *)FileManager::Instance()->Load(path, &size);
 
-    if (data == 0) {
+    if (!data) {
         return false;
     }
 
     m_line = data;
 
-    while (m_line != 0) {
+    while (m_line) {
         m_line = ParseLine();
 
         if (m_line >= data + size) {
@@ -202,7 +202,7 @@ char *TGameDefaultParam::ParseLine() {
                 const StageInfo *record =
                     StageInfoTable::Instance()->GetRecord(static_cast<Stage::Id>(i));
 
-                if (record != 0 && strcmp(m_line + 1, record->name) == 0) {
+                if (record && strcmp(m_line + 1, record->name) == 0) {
                     m_stage = i;
                     return next;
                 }
@@ -210,7 +210,7 @@ char *TGameDefaultParam::ParseLine() {
         }
     } else {
         for (int i = 0; i < KEY_COUNT; i++) {
-            if (m_line[0] != '#' && strstr(m_line, m_keys[i].m_name) != 0) {
+            if (m_line[0] != '#' && strstr(m_line, m_keys[i].m_name)) {
                 m_keys[i].m_handler(this);
                 return next;
             }
@@ -285,14 +285,14 @@ const char *TGameDefaultParam::ParseInt(int *value, const char *text) {
 bool TGameDefaultParam::ReadInts(int *values, int count) {
     const char *text = strstr(m_line, ":");
 
-    if (text == 0) {
+    if (!text) {
         return false;
     }
 
     for (int i = 0; i < count; i++) {
         text = ParseInt(&values[i], text);
 
-        if (text == 0) {
+        if (!text) {
             return false;
         }
     }
@@ -305,23 +305,23 @@ void TGameDefaultParam::HandleRom(TGameDefaultParam *param) {
     char text[0x20];
 
     if (ReadValue(m_line, text)) {
-        if (strstr(text, "DEVELOP") != 0) {
+        if (strstr(text, "DEVELOP")) {
             m_rom = ROM_DEVELOP;
-        } else if (strstr(text, "TEST") != 0) {
+        } else if (strstr(text, "TEST")) {
             m_rom = ROM_TEST;
-        } else if (strstr(text, "1ST") != 0) {
+        } else if (strstr(text, "1ST")) {
             m_rom = ROM_1ST;
-        } else if (strstr(text, "E3Media") != 0) {
+        } else if (strstr(text, "E3Media")) {
             m_rom = ROM_E3_MEDIA;
-        } else if (strstr(text, "E3Title") != 0) {
+        } else if (strstr(text, "E3Title")) {
             m_rom = ROM_E3_TITLE;
-        } else if (strstr(text, "TGS") != 0) {
+        } else if (strstr(text, "TGS")) {
             m_rom = ROM_TGS;
-        } else if (strstr(text, "ALPHA") != 0) {
+        } else if (strstr(text, "ALPHA")) {
             m_rom = ROM_ALPHA;
-        } else if (strstr(text, "BETA") != 0) {
+        } else if (strstr(text, "BETA")) {
             m_rom = ROM_BETA;
-        } else if (strstr(text, "FINAL") != 0) {
+        } else if (strstr(text, "FINAL")) {
             m_rom = ROM_FINAL;
         }
     }
@@ -335,7 +335,7 @@ void TGameDefaultParam::HandlePlayer(TGameDefaultParam *param) {
     StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int values[7];
 
-    if (record != 0 && ReadInts(values, 7)) {
+    if (record && ReadInts(values, 7)) {
         int index = values[0];
 
         record->starts[index].position.x = values[1];
@@ -394,7 +394,7 @@ void TGameDefaultParam::HandleStartSpd(TGameDefaultParam *param) {
     StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int values[4];
 
-    if (record != 0 && ReadInts(values, 4)) {
+    if (record && ReadInts(values, 4)) {
         int index = values[0];
 
         record->starts[index].speed.x = values[1];
@@ -408,7 +408,7 @@ void TGameDefaultParam::HandleStartDemo(TGameDefaultParam *param) {
     StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int values[2];
 
-    if (record != 0 && ReadInts(values, 2)) {
+    if (record && ReadInts(values, 2)) {
         record->starts[values[0]].startDemo = values[1] != 0;
     }
 }
@@ -451,22 +451,22 @@ void TGameDefaultParam::HandleLanguage(TGameDefaultParam *param) {
             break;
         }
 #else
-        if (strstr(text, "JAPANESE") != 0) {
+        if (strstr(text, "JAPANESE")) {
             g_textLanguage = LANGUAGE_JAPANESE;
             g_gameState.languageSettings.language = LANGUAGE_JAPANESE;
-        } else if (strstr(text, "ENGLISH") != 0) {
+        } else if (strstr(text, "ENGLISH")) {
             g_textLanguage = LANGUAGE_ENGLISH;
             g_gameState.languageSettings.language = LANGUAGE_ENGLISH;
-        } else if (strstr(text, "SPANISH") != 0) {
+        } else if (strstr(text, "SPANISH")) {
             g_textLanguage = LANGUAGE_SPANISH;
             g_gameState.languageSettings.language = LANGUAGE_SPANISH;
-        } else if (strstr(text, "FRENCH") != 0) {
+        } else if (strstr(text, "FRENCH")) {
             g_textLanguage = LANGUAGE_FRENCH;
             g_gameState.languageSettings.language = LANGUAGE_FRENCH;
-        } else if (strstr(text, "GERMAN") != 0) {
+        } else if (strstr(text, "GERMAN")) {
             g_textLanguage = LANGUAGE_GERMAN;
             g_gameState.languageSettings.language = LANGUAGE_GERMAN;
-        } else if (strstr(text, "ITALIAN") != 0) {
+        } else if (strstr(text, "ITALIAN")) {
             g_textLanguage = LANGUAGE_ITALIAN;
             g_gameState.languageSettings.language = LANGUAGE_ITALIAN;
         }
@@ -479,9 +479,9 @@ void TGameDefaultParam::HandleSpeech(TGameDefaultParam *param) {
     char text[0x20];
 
     if (ReadValue(m_line, text)) {
-        if (strstr(text, "JAPANESE") != 0) {
+        if (strstr(text, "JAPANESE")) {
             g_gameState.languageSettings.SetVoiceLanguage(LANGUAGE_JAPANESE, true);
-        } else if (strstr(text, "ENGLISH") != 0) {
+        } else if (strstr(text, "ENGLISH")) {
             g_gameState.languageSettings.SetVoiceLanguage(LANGUAGE_ENGLISH, true);
         }
     }
@@ -493,7 +493,7 @@ void TGameDefaultParam::ReadRankScores(Mission::Type::Id missionType, int unused
     StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int values[4];
 
-    if (record != 0 && ReadInts(values, 4)) {
+    if (record && ReadInts(values, 4)) {
         for (int i = 0; i < 4; i++) {
             record->missions[missionType].rankScores[i] = values[i];
         }
@@ -521,7 +521,7 @@ void TGameDefaultParam::ReadGoalEventPos(Mission::Type::Id missionType, int unus
     StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int values[3];
 
-    if (record != 0 && ReadInts(values, 3)) {
+    if (record && ReadInts(values, 3)) {
         record->missions[missionType].goalEventPosition.x = values[0];
         record->missions[missionType].goalEventPosition.y = values[1];
         record->missions[missionType].goalEventPosition.z = values[2];
@@ -548,7 +548,7 @@ void TGameDefaultParam::HandleGoalEventPosX(TGameDefaultParam *param) {
     StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int values[3];
 
-    if (record != 0 && ReadInts(values, 3)) {
+    if (record && ReadInts(values, 3)) {
         record->hardGoalEventPosition.x = values[0];
         record->hardGoalEventPosition.y = values[1];
         record->hardGoalEventPosition.z = values[2];
@@ -560,7 +560,7 @@ void TGameDefaultParam::HandleStart2P(TGameDefaultParam *param) {
     StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int values[3];
 
-    if (record != 0 && ReadInts(values, 3)) {
+    if (record && ReadInts(values, 3)) {
         record->start2PPosition.x = values[0];
         record->start2PPosition.y = values[1];
         record->start2PPosition.z = values[2];
@@ -574,7 +574,7 @@ void TGameDefaultParam::HandleStart2P(TGameDefaultParam *param) {
 void TGameDefaultParam::ReadMissionCount(Mission::Type::Id missionType, int key) {
     int values[2];
 
-    if ((m_stage == -1 ? 0 : &m_stages[m_stage]) != 0 && ReadInts(values, 2)) {
+    if ((m_stage == -1 ? 0 : &m_stages[m_stage]) && ReadInts(values, 2)) {
         int mission;
         const MissionInfo *info;
 
@@ -589,7 +589,7 @@ void TGameDefaultParam::ReadMissionCount(Mission::Type::Id missionType, int key)
             info = MissionManager::Instance()->m_factory.GetInfo(mission);
         }
 
-        if (info != 0) {
+        if (info) {
             MissionInfo newInfo = *info;
 
             newInfo.maxCount = values[0];
@@ -637,7 +637,7 @@ void TGameDefaultParam::HandleMipmapK(TGameDefaultParam *param) {
     StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int value;
 
-    if (record != 0 && ReadInts(&value, 1)) {
+    if (record && ReadInts(&value, 1)) {
         record->mipmapK = 0.1f * value;
     }
 }
@@ -647,11 +647,11 @@ void TGameDefaultParam::HandleRegion(TGameDefaultParam *param) {
     char text[0x20];
 
     if (ReadValue(m_line, text)) {
-        if (strstr(text, "NTSC") != 0) {
+        if (strstr(text, "NTSC")) {
             m_region = REGION_NTSC;
-        } else if (strstr(text, "PAL60") != 0) {
+        } else if (strstr(text, "PAL60")) {
             m_region = REGION_PAL60;
-        } else if (strstr(text, "PAL50") != 0) {
+        } else if (strstr(text, "PAL50")) {
             m_region = REGION_PAL50;
         }
     }
@@ -662,11 +662,11 @@ void TGameDefaultParam::HandleArea(TGameDefaultParam *param) {
     char text[0x20];
 
     if (ReadValue(m_line, text)) {
-        if (strstr(text, "JP") != 0) {
+        if (strstr(text, "JP")) {
             m_area = AREA_JP;
-        } else if (strstr(text, "US") != 0) {
+        } else if (strstr(text, "US")) {
             m_area = AREA_US;
-        } else if (strstr(text, "EU") != 0) {
+        } else if (strstr(text, "EU")) {
             m_area = AREA_EU;
         }
     }

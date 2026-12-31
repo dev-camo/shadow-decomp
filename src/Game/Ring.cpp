@@ -92,7 +92,7 @@ void RingElement::Suspend(float time) {
 static void GiveRing(boost::shared_ptr<CharInfo> hit, void *arg) {
     HitContext *context = static_cast<HitContext *>(arg);
 
-    if (hit->CanGetItem() && context != 0) {
+    if (hit->CanGetItem() && context) {
         if (!context->m_ghost && !context->m_hit) {
             SendGetItemCommand(hit, ITEM_RING, 1, false);
             AddScore(hit, SCORE_RING);
@@ -151,7 +151,7 @@ void Ring::UpdateBody(float dt) {
         break;
 
     case STATE_ACTIVE:
-        if (m_rings != 0) {
+        if (m_rings) {
             bool anyThere = false;
 
             for (int i = 0; i < m_count; i++) {
@@ -191,7 +191,7 @@ void Ring::ResetFromOwner(SetAdapter *owner) {
             CreateRings(m_params);
             PlaceRings(m_params);
         }
-    } else if (m_rings != 0) {
+    } else if (m_rings) {
         PlaceRings(m_params);
     }
 
@@ -285,7 +285,7 @@ void Ring::DestroyRings() {
         }
     }
 
-    if (m_rings != 0) {
+    if (m_rings) {
         delete[] m_rings;
         m_rings = 0;
     }
@@ -294,7 +294,7 @@ void Ring::DestroyRings() {
 }
 
 void Ring::PlaceRings(const RingParams &params) {
-    if (m_rings == 0) {
+    if (!m_rings) {
         return;
     }
 
@@ -395,7 +395,7 @@ void Ring::CollectTouchedRings() {
         if (m_rings[i].m_colli != 0) {
             CollisionResultList *hits = m_rings[i].m_colli->GetHits();
 
-            if (hits != 0 && hits->Size() > 0) {
+            if (hits && hits->Size() > 0) {
                 args.m_hits = hits;
                 args.m_model = 0;
 

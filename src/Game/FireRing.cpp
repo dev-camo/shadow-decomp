@@ -43,7 +43,7 @@ CHECK_SIZEOF(HitContext, 0xC);
 static void StoreChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     HitContext *context = static_cast<HitContext *>(arg);
 
-    if (context != 0) {
+    if (context) {
         context->m_hit = hit;
         context->m_found = true;
     }

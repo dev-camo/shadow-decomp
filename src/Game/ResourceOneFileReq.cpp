@@ -43,7 +43,7 @@ CHECK_SIZEOF(TextureNode, 0xC);
 static RwTexture *AddUnusedTexture(RwTexture *texture, void *data) {
     TextureNode *head = static_cast<TextureNode *>(data);
     const char *name = texture->name;
-    if (strrchr(name, '.') == NULL && strstr(name, "_tgt") == NULL) {
+    if (!strrchr(name, '.') && !strstr(name, "_tgt")) {
         TextureNode *node = new TextureNode;
         node->texture = texture;
         node->prev = head->prev;
@@ -64,14 +64,14 @@ static RpAtomic *RemoveUsedTextures(RpAtomic *atomic, void *data) {
     for (u32 i = 0; i < count; i++) {
         material = geometry->matList.materials[i];
         RwTexture *texture = material->texture;
-        if (texture != NULL) {
+        if (texture) {
             TextureNode *it = head->next;
-            while (it != NULL) {
+            while (it) {
                 TextureNode *node = it;
                 it = it->next;
                 if (texture == node->texture) {
                     node->prev->next = it;
-                    if (node->next != NULL) {
+                    if (node->next) {
                         node->next->prev = node->prev;
                     } else {
                         head->prev = node->prev;
@@ -95,14 +95,14 @@ static RpAtomic *RemoveUsedTextures(RpAtomic *atomic, void *data) {
                 fxTex = RpMatFXMaterialGetDualTexture(material);
                 break;
             }
-            if (fxTex != NULL) {
+            if (fxTex) {
                 TextureNode *it = head->next;
-                while (it != NULL) {
+                while (it) {
                     TextureNode *node = it;
                     it = it->next;
                     if (fxTex == node->texture) {
                         node->prev->next = it;
-                        if (node->next != NULL) {
+                        if (node->next) {
                             node->next->prev = node->prev;
                         } else {
                             head->prev = node->prev;
@@ -190,7 +190,7 @@ static inline TextureNode *CreateTexList(RwTexDictionary *textures) {
 
 static inline void DestroyTexList(TextureNode *texList) {
     TextureNode *it = texList->next;
-    while (it != NULL) {
+    while (it) {
         TextureNode *node = it;
         RasterCacheRemoveTexture(it->texture);
         it = it->next;
@@ -207,7 +207,7 @@ void ResourceOneFileReq::Read() {
     switch (m_state) {
     case LOAD_NOT_STARTED:
         file = new TOneFile(m_fileName.c_str(), NULL);
-        if (file != NULL && file->Exist()) {
+        if (file && file->Exist()) {
             m_recordCount = file->GetHeader()->entryCount;
             if (m_recordCount <= 0) {
                 return;
@@ -234,7 +234,7 @@ Resource::LoadState ResourceOneFileReq::GetLoadState() {
 }
 
 void *ResourceOneFileReq::GetData(int index) {
-    if (m_records != NULL) {
+    if (m_records) {
         if (m_records[index - TOneFile::FIRST_FILE].type == Record::TYPE_BIN) {
             return m_records[index - TOneFile::FIRST_FILE].relocatableFile->Find("SCENE");
         }
@@ -268,7 +268,7 @@ int ResourceOneFileReq::GetIndex(const char *name) {
 }
 
 unsigned int ResourceOneFileReq::GetBoneId(int index) {
-    if (m_records != NULL && m_records[index - TOneFile::FIRST_FILE].type == Record::TYPE_BON_BOP) {
+    if (m_records && m_records[index - TOneFile::FIRST_FILE].type == Record::TYPE_BON_BOP) {
         return m_records[index - TOneFile::FIRST_FILE].boneId;
     }
     return 0;
@@ -284,7 +284,7 @@ unsigned int ResourceOneFileReq::GetBoneId(const char *name) {
 }
 
 unsigned int ResourceOneFileReq::GetMotionId(int index) {
-    if (m_records != NULL && m_records[index - TOneFile::FIRST_FILE].type == Record::TYPE_MTN_MTP) {
+    if (m_records && m_records[index - TOneFile::FIRST_FILE].type == Record::TYPE_MTN_MTP) {
         return m_records[index - TOneFile::FIRST_FILE].motionId;
     }
     return 0;
@@ -308,7 +308,7 @@ KeyFrameMotion *ResourceOneFileReq::GetCameraMotion(const char *name) {
 }
 
 u32 ResourceOneFileReq::GetDataSize(int index) {
-    if (m_records != NULL) {
+    if (m_records) {
         return m_records[index - TOneFile::FIRST_FILE].size;
     }
     return 0;
@@ -330,9 +330,9 @@ bool ResourceOneFileReq::LoadFiles(TOneFile *file) {
     for (int i = 0; i < m_recordCount; i++) {
         index = i + TOneFile::FIRST_FILE;
         entry = file->GetEntry(index);
-        if (entry != NULL && nFileName::CheckFileExt(entry->name, ".TXD")) {
+        if (entry && nFileName::CheckFileExt(entry->name, ".TXD")) {
             RwTexDictionary *textures = file->OneFileLoadTextureDictionay(index, NULL, NULL);
-            if (textures != NULL) {
+            if (textures) {
                 RwTexDictionarySetCurrent(textures);
                 objChangeTextureFilterMode(textures, rwFILTERLINEARMIPLINEAR);
                 strncpy(m_records[i].name, entry->name, sizeof(m_records[i].name) - 1);
@@ -356,7 +356,7 @@ bool ResourceOneFileReq::LoadFiles(TOneFile *file) {
             index = it->index;
         }
         OneFileEntry *entry = file->GetEntry(index);
-        if (entry == NULL) {
+        if (!entry) {
             continue;
         }
         int i = index - TOneFile::FIRST_FILE;
@@ -367,7 +367,7 @@ bool ResourceOneFileReq::LoadFiles(TOneFile *file) {
             m_records[i].data = file->OneFileLoadClump(index, NULL, NULL);
             m_records[i].type = Record::TYPE_DFF;
             m_records[i].size = entry->size;
-            if (texList != NULL) {
+            if (texList) {
                 RpClumpForAllAtomics(static_cast<RpClump *>(m_records[i].data), RemoveUsedTextures,
                                      texList);
             }
@@ -426,7 +426,7 @@ bool ResourceOneFileReq::LoadFiles(TOneFile *file) {
             /* Original assumes the allocation succeeds and calls project->Load unchecked. */
             Chao::CSD::CProject *project = new Chao::CSD::CProject();
             void *buf = file->OneFileLoadData(index, NULL, NULL);
-            if (buf != NULL) {
+            if (buf) {
                 project->Load(buf, entry->size, NULL);
                 FreeMemory(buf);
             }
@@ -445,7 +445,7 @@ bool ResourceOneFileReq::LoadFiles(TOneFile *file) {
     /* Original reads texList->next unchecked (assumes the first scan loaded a .TXD). Guarded in
      * portable builds. */
 #ifndef SHADOW_MATCHING
-    if (texList != NULL)
+    if (texList)
 #endif
     {
         DestroyTexList(texList);
@@ -466,7 +466,7 @@ bool ResourceOneFileReq::LoadBinRequests(TOneFile *file) {
             index = it->index;
         }
         entry = file->GetEntry(index);
-        if (entry == NULL) {
+        if (!entry) {
             continue;
         }
         int i = index - TOneFile::FIRST_FILE;
@@ -501,7 +501,7 @@ bool ResourceOneFileReq::UnloadFiles() {
             break;
         case Record::TYPE_DFF: {
             RpWorld *world = RpClumpGetWorld(static_cast<RpClump *>(m_records[i].data));
-            if (world != NULL) {
+            if (world) {
                 RpWorldRemoveClump(world, static_cast<RpClump *>(m_records[i].data));
             }
             RpClumpDestroy(static_cast<RpClump *>(m_records[i].data));
@@ -510,18 +510,18 @@ bool ResourceOneFileReq::UnloadFiles() {
         case Record::TYPE_TXD:
             continue;
         case Record::TYPE_UVA:
-            if (m_records[i].data != NULL) {
+            if (m_records[i].data) {
                 RtDictDestroy(static_cast<RtDict *>(m_records[i].data));
             }
             break;
         case Record::TYPE_BIN:
-            if (m_records[i].relocatableFile != NULL) {
+            if (m_records[i].relocatableFile) {
                 delete m_records[i].relocatableFile;
             }
             FreeMemory(m_records[i].data);
             break;
         case Record::TYPE_PTB_CCL:
-            if (m_records[i].relocatableFile != NULL) {
+            if (m_records[i].relocatableFile) {
                 delete m_records[i].relocatableFile;
             }
             FreeMemory(m_records[i].data);
@@ -530,7 +530,7 @@ bool ResourceOneFileReq::UnloadFiles() {
             RpDMorphAnimationDestroy(static_cast<RpDMorphAnimation *>(m_records[i].data));
             break;
         case Record::TYPE_CSD:
-            if (m_records[i].data != NULL) {
+            if (m_records[i].data) {
                 delete static_cast<Chao::CSD::CProject *>(m_records[i].data);
             }
             break;
@@ -555,7 +555,7 @@ bool ResourceOneFileReq::UnloadFiles() {
         }
     }
 
-    if (m_records != NULL) {
+    if (m_records) {
         delete[] m_records;
         m_records = NULL;
     }
@@ -563,25 +563,25 @@ bool ResourceOneFileReq::UnloadFiles() {
 }
 
 void ResourceOneFileReq::AddBinDependencies(GadgetBuilder::GadgetData *gadgetData, TOneFile *file) {
-    if (gadgetData == NULL || file == NULL) {
+    if (!gadgetData || !file) {
         return;
     }
     GadgetBuilder::ModelPartInfo *partInfo;
     for (int i = 0; i < gadgetData->partCount; i++) {
         partInfo = &gadgetData->parts[i];
-        if (partInfo->uvAnimFile != NULL) {
+        if (partInfo->uvAnimFile) {
             int idx = file->CheckFileID(partInfo->uvAnimFile);
             if (idx != -1) {
                 AddIndexRequest(idx);
             }
         }
-        if (partInfo->textureAnimFile != NULL) {
+        if (partInfo->textureAnimFile) {
             int idx = file->CheckFileID(partInfo->textureAnimFile);
             if (idx != -1) {
                 AddIndexRequest(idx);
             }
         }
-        if (partInfo->clumpFile != NULL) {
+        if (partInfo->clumpFile) {
             int idx = file->CheckFileID(partInfo->clumpFile);
             if (idx != -1) {
                 AddIndexRequest(idx);
@@ -589,7 +589,7 @@ void ResourceOneFileReq::AddBinDependencies(GadgetBuilder::GadgetData *gadgetDat
         }
     }
     for (int i = 0; i < gadgetData->collisionSettingCount; i++) {
-        if (gadgetData->collisionSettings[i].fileName != NULL) {
+        if (gadgetData->collisionSettings[i].fileName) {
             int idx = file->CheckFileID(gadgetData->collisionSettings[i].fileName);
             if (idx != -1) {
                 AddIndexRequest(idx);
@@ -599,13 +599,13 @@ void ResourceOneFileReq::AddBinDependencies(GadgetBuilder::GadgetData *gadgetDat
     GadgetBuilder::MotionInfo *motionInfo;
     for (int i = 0; i < gadgetData->motionCount; i++) {
         motionInfo = &gadgetData->motions[i];
-        if (motionInfo->boneFile != NULL) {
+        if (motionInfo->boneFile) {
             int idx = file->CheckFileID(motionInfo->boneFile);
             if (idx != -1) {
                 AddIndexRequest(idx);
             }
         }
-        if (motionInfo->motionFile != NULL) {
+        if (motionInfo->motionFile) {
             int idx = file->CheckFileID(motionInfo->motionFile);
             if (idx != -1) {
                 AddIndexRequest(idx);

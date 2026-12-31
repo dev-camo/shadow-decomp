@@ -36,15 +36,15 @@ TMemoryCardHeader::TMemoryCardHeader(void *banner, void *bannerPalette, void *ic
     m_commentOffset = 0;
     m_headerSize = 64;
     m_bannerOffset = m_headerSize;
-    if (m_banner != NULL) {
-        if (m_bannerPalette == NULL) {
+    if (m_banner) {
+        if (!m_bannerPalette) {
             m_headerSize += 0x1800;
         } else {
             m_headerSize += 0xC00 + 0x200;
         }
     }
     m_iconOffset = m_headerSize;
-    if (m_iconCount <= 0 || m_icons == NULL) {
+    if (m_iconCount <= 0 || !m_icons) {
         m_iconCount = 1;
         m_icons = NULL;
         m_iconPalette = NULL;
@@ -52,7 +52,7 @@ TMemoryCardHeader::TMemoryCardHeader(void *banner, void *bannerPalette, void *ic
     if (m_iconCount > 8) {
         m_iconCount = 8;
     }
-    if (m_iconPalette == NULL) {
+    if (!m_iconPalette) {
         m_headerSize += m_iconCount * 0x800;
     } else {
         //! @bug The C8 icon size uses the iconCount argument, not the clamped count.
@@ -61,7 +61,7 @@ TMemoryCardHeader::TMemoryCardHeader(void *banner, void *bannerPalette, void *ic
 }
 
 TMemoryCardHeader::~TMemoryCardHeader() {
-    if (m_text != NULL) {
+    if (m_text) {
         delete[] m_text;
     }
 }
@@ -75,8 +75,8 @@ u32 TMemoryCardHeader::MakeHeader(void *buffer) {
 
     memcpy(dst, m_text, 64);
     dst += 64;
-    if (m_banner != NULL) {
-        if (m_bannerPalette == NULL) {
+    if (m_banner) {
+        if (!m_bannerPalette) {
             memcpy(dst, m_banner, 0x1800);
             dst += 0x1800;
         } else {
@@ -85,7 +85,7 @@ u32 TMemoryCardHeader::MakeHeader(void *buffer) {
             dst += 0xC00 + 0x200;
         }
     }
-    if (m_icons == NULL) {
+    if (!m_icons) {
         /* One 32x32 RGB5A3 icon of descending colour values. */
         u16 *pixel = reinterpret_cast<u16 *>(dst);
         u16 color = 0xFFFF;
@@ -97,7 +97,7 @@ u32 TMemoryCardHeader::MakeHeader(void *buffer) {
                 *pixel++ = color--;
             }
         }
-    } else if (m_iconPalette == NULL) {
+    } else if (!m_iconPalette) {
         memcpy(dst, m_icons, m_iconCount * 0x800);
     } else {
         memcpy(dst, m_icons, m_iconCount * 0x400);
@@ -108,14 +108,14 @@ u32 TMemoryCardHeader::MakeHeader(void *buffer) {
 }
 
 int TMemoryCardHeader::GetBannerFormat() const {
-    if (m_banner == NULL) {
+    if (!m_banner) {
         return CARD_STAT_BANNER_NONE;
     }
-    return m_bannerPalette == NULL ? CARD_STAT_BANNER_RGB5A3 : CARD_STAT_BANNER_C8;
+    return !m_bannerPalette ? CARD_STAT_BANNER_RGB5A3 : CARD_STAT_BANNER_C8;
 }
 
 int TMemoryCardHeader::GetIconFormat() const {
-    return m_iconPalette == NULL ? CARD_STAT_ICON_RGB5A3 : CARD_STAT_ICON_C8;
+    return !m_iconPalette ? CARD_STAT_ICON_RGB5A3 : CARD_STAT_ICON_C8;
 }
 
 int TMemoryCardHeader::GetIconSpeed() const {

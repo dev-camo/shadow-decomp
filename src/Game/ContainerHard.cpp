@@ -400,7 +400,7 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
             ItemBox::Type type = static_cast<ItemBox::Type>(cursor->m_value);
             const char *name = ItemBox::GetItemName(type);
 
-            if (name != 0 && strcmp(name, "") != 0) {
+            if (name && strcmp(name, "") != 0) {
                 return name;
             }
         } else if (s_select == Container::SELECT_WEAPON) {
@@ -409,7 +409,7 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
             if (Weapon::IsAvailable(kind)) {
                 const char *name = Weapon::GetName(kind);
 
-                if (name != 0 && strcmp(name, "") != 0) {
+                if (name && strcmp(name, "") != 0) {
                     return name;
                 }
             }

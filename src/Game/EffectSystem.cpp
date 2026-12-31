@@ -30,18 +30,18 @@ EffectPool *EffectSystem::SetPool(EffectPool *pool) {
 }
 
 void *EffectSystem::AllocFromPool() throw() {
-    if (m_pool == 0 || m_pool->m_freeHead == 0) {
+    if (!m_pool || !m_pool->m_freeHead) {
         return 0;
     }
     EffectPoolEntry *entry = m_pool->m_freeHead;
     m_pool->m_freeHead = entry->next;
-    if (m_pool->m_freeHead == 0) {
+    if (!m_pool->m_freeHead) {
         m_pool->m_freeTail = 0;
     } else {
         m_pool->m_freeHead->previous = 0;
     }
     --m_pool->m_freeCount;
-    if (m_pool->m_usedTail != 0) {
+    if (m_pool->m_usedTail) {
         m_pool->m_usedTail->next = entry;
         entry->previous = m_pool->m_usedTail;
     } else {
@@ -55,14 +55,14 @@ void *EffectSystem::AllocFromPool() throw() {
 }
 
 void EffectSystem::FreeToPool(void *block) {
-    if (block == 0) {
+    if (!block) {
         return;
     }
     EffectPoolEntry *entry = static_cast<EffectPoolEntry *>(block) - 1;
-    if (entry->previous != 0) {
+    if (entry->previous) {
         entry->previous->next = entry->next;
     }
-    if (entry->next != 0) {
+    if (entry->next) {
         entry->next->previous = entry->previous;
     }
     if (entry == m_pool->m_usedHead) {
@@ -72,7 +72,7 @@ void EffectSystem::FreeToPool(void *block) {
         m_pool->m_usedTail = entry->previous;
     }
     --m_pool->m_usedCount;
-    if (m_pool->m_freeTail != 0) {
+    if (m_pool->m_freeTail) {
         m_pool->m_freeTail->next = entry;
         entry->previous = m_pool->m_freeTail;
     } else {
@@ -95,7 +95,7 @@ EffectPool::EffectPool(unsigned int payloadSize, int count) {
     } else {
         m_blockStorage = 0;
     }
-    if (m_blockStorage == 0) {
+    if (!m_blockStorage) {
         count = 0;
     }
 
@@ -105,7 +105,7 @@ EffectPool::EffectPool(unsigned int payloadSize, int count) {
     m_usedHead = 0;
     m_usedCount = 0;
     m_freeCount = count;
-    if (m_freeHead != 0) {
+    if (m_freeHead) {
         EffectPoolEntry *entry = m_freeHead;
         EffectPoolEntry *previous = 0;
         for (int i = 0; i < count; ++i) {
@@ -123,7 +123,7 @@ EffectPool::EffectPool(unsigned int payloadSize, int count) {
 }
 
 EffectPool::~EffectPool() {
-    if (m_blockStorage != 0) {
+    if (m_blockStorage) {
         EffectSystem::GetInstance()->Free(m_blockStorage);
     }
 }

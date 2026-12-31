@@ -40,7 +40,7 @@ Thread::~Thread() {
     if (!OSIsThreadTerminated(&m_thread)) {
         OSCancelThread(&m_thread);
     }
-    if (m_stack != 0) {
+    if (m_stack) {
         delete[] m_stack;
         m_stack = 0;
     }
@@ -59,7 +59,7 @@ void Thread::OnExit() {}
 static void *ThreadMain(void *arg) {
     Thread *thread = static_cast<Thread *>(arg);
 
-    if (thread != 0 && !thread->m_finished) {
+    if (thread && !thread->m_finished) {
         bool more = true;
         while (more && thread->m_running) {
             more = thread->Step();

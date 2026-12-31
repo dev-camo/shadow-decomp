@@ -192,7 +192,7 @@ SetWeaponTask::~SetWeaponTask() {}
 void SetWeaponTask::UpdateBody(float dt) {
     if (m_arms) {
         if (m_arms->IsTaken()) {
-            if (m_owner != 0) {
+            if (m_owner) {
                 m_owner->Deactivate();
             }
             Finish();
@@ -211,7 +211,7 @@ void SetWeaponTask::ResetFromOwner(SetAdapter *owner) {
     if (previousKind != m_weaponKind && Weapon::IsAvailable(m_weaponKind)) {
         const char *name = Weapon::GetName(m_weaponKind);
 
-        if (name != 0 && strcmp(name, "") != 0) {
+        if (name && strcmp(name, "") != 0) {
             m_arms.reset();
             m_arms = boost::shared_ptr<Arms>(new Arms(Weapon::CreateItem(m_weaponKind, -1), 0));
         }
@@ -255,7 +255,7 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
         if (Weapon::IsAvailable(kind)) {
             const char *name = Weapon::GetName(kind);
 
-            if (name != 0 && strcmp(name, "") != 0) {
+            if (name && strcmp(name, "") != 0) {
                 return name;
             }
             return s_notUsed;
@@ -284,7 +284,7 @@ void SetWeapon::WeaponTask::CreateOnGround(Weapon::Kind::Id kind, const Vector3 
     CollisionResult *hit = CollisionManagerSingleton::Instance()->FindNearestHit(
         &segment, COLLISION_QUERY_ALL, CULLING_GROUP_8, IsGround, 0);
 
-    if (hit != 0) {
+    if (hit) {
         if (hit->GetDetail() != 0) {
             ground = hit->GetDetail()->GetPoint();
         }

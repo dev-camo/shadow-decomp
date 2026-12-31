@@ -71,7 +71,7 @@ void ScatterRings(const boost::shared_ptr<Player::PlayerBase> &player, s32 count
         return;
     }
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(playerId);
-    if (playerStatus == 0) {
+    if (!playerStatus) {
         return;
     }
     if (count > playerStatus->m_rings.Get()) {

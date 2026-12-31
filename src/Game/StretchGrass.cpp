@@ -76,7 +76,7 @@ CHECK_SIZEOF(StretchGrassHitContext, 0x18);
 /* The atomic callback of OnDraw (name inferred): sets every delta morph target weight of the atomic
  * to the value that data points to, and the radius of its bounding sphere to 500. */
 static RpAtomic *SetAtomicMorphWeight(RpAtomic *atomic, void *data) {
-    if (atomic->geometry != NULL) {
+    if (atomic->geometry) {
         RwInt32 numTargets = RpDMorphGeometryGetNumDMorphTargets(atomic->geometry);
 
         if (numTargets > 0) {
@@ -90,7 +90,7 @@ static RpAtomic *SetAtomicMorphWeight(RpAtomic *atomic, void *data) {
 
     RwSphere *sphere = RpAtomicGetBoundingSphere(atomic);
 
-    if (sphere != NULL) {
+    if (sphere) {
         sphere->radius = 500.0f;
     }
     return atomic;
@@ -102,7 +102,7 @@ static RpAtomic *SetAtomicMorphWeight(RpAtomic *atomic, void *data) {
 static void CatchOrLaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     StretchGrassHitContext *context = static_cast<StretchGrassHitContext *>(arg);
 
-    if (context == 0) {
+    if (!context) {
         return;
     }
 
@@ -293,7 +293,7 @@ void SetStretchGrass::UpdateBody(float dt) {
     if (m_colli) {
         CollisionResultList *hits = m_colli->GetHits();
 
-        if (hits != 0 && hits->Size() > 0) {
+        if (hits && hits->Size() > 0) {
             ColliDetectArgs args;
 
             /* The constructor has already cleared both members; the original stores them again. */

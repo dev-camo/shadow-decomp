@@ -29,10 +29,10 @@ CHECK_SIZEOF(GlobalLensFlareItem, 0x24);
 struct GlobalLensFlare {
     GlobalLensFlare(EffectManagerRW3 *manager, const GlobalLensFlareParam *parameters);
     ~GlobalLensFlare() {
-        if (m_vertices != 0) {
+        if (m_vertices) {
             delete[] m_vertices;
         }
-        if (m_textures != 0) {
+        if (m_textures) {
             delete[] m_textures;
         }
     }

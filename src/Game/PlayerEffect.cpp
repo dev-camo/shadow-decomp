@@ -238,7 +238,7 @@ class Awake : public Task {
         if (m_state < STATE_WAIT_END) {
             m_state = STATE_WAIT_END;
         }
-        if (m_slot != 0) {
+        if (m_slot) {
             *m_slot = 0;
         }
         m_slot = 0;
@@ -320,7 +320,7 @@ class Jet : public Task {
 
         m_hidden = true;
         for (int i = 0; i < 4; i++) {
-            if (m_clumps[i] != 0) {
+            if (m_clumps[i]) {
                 objRpClumpForAllAtomicsToHide(m_clumps[i]);
             }
         }
@@ -333,7 +333,7 @@ class Jet : public Task {
 
         m_hidden = false;
         for (int i = 0; i < 4; i++) {
-            if (m_clumps[i] != 0) {
+            if (m_clumps[i]) {
                 objRpClumpForAllAtomicsToRender(m_clumps[i]);
             }
         }
@@ -360,7 +360,7 @@ class Belt : public Task {
     virtual void Update(float dt);
 
     void Stop() {
-        if (m_belt != 0) {
+        if (m_belt) {
             m_belt->Stop();
             m_belt = 0;
         }
@@ -430,17 +430,17 @@ class EffectImpl {
     void ShowRangeEffect(const int *index);
 
     void StartSuper(Effect *effect) {
-        if (m_super == 0) {
+        if (!m_super) {
             new Shadow::Super(effect, m_player, &m_super);
         }
     }
     void StopSuper() {
-        if (m_super != 0) {
+        if (m_super) {
             m_super->End();
         }
     }
     void StartElectric(Effect *effect) {
-        if (m_electric == 0) {
+        if (!m_electric) {
             new Shadow::Electric(effect, m_player, &m_electric);
         }
         m_electricCount++;
@@ -451,13 +451,13 @@ class EffectImpl {
             m_electricCount = 0;
         }
         if (m_electricCount == 0) {
-            if (m_electric != 0) {
+            if (m_electric) {
                 m_electric->End();
             }
         }
     }
     void StartItemEffect(ItemKind item) {
-        if (m_barrier != 0) {
+        if (m_barrier) {
             switch (item) {
             case ITEM_BARRIER:
             case ITEM_HEAT_BARRIER:
@@ -469,12 +469,12 @@ class EffectImpl {
         }
     }
     void ClearBarrier() {
-        if (m_barrier != 0) {
+        if (m_barrier) {
             m_barrier->ClearBarrier();
         }
     }
     void ClearBarrierImmediate() {
-        if (m_barrier != 0) {
+        if (m_barrier) {
             m_barrier->ClearBarrierImmediate();
         }
     }
@@ -542,7 +542,7 @@ void CameraDemo::Update(float dt) {
 }
 
 void CameraDemo::UpdateCamera() {
-    if (m_motion != 0) {
+    if (m_motion) {
         Matrix34 matrix = Matrix34::Translation(m_player->m_position);
         matrix *= m_player->m_normalMatrix;
         matrix.RotateY(m_player->m_rotation.y);
@@ -583,7 +583,7 @@ void CameraDemo::CreateCameraMode() {
         m_cameraMode->m_updateCallback =
             CameraUpdateCallback(boost::bind(&CameraDemo::OnUpdate, this, _1));
     }
-    if (m_motion != 0) {
+    if (m_motion) {
         m_frame = m_motion->startFrame;
     }
 }
@@ -633,7 +633,7 @@ Belt::Belt(Task *parent, const boost::shared_ptr<PlayerBase> &player, float widt
                           ColorARGB(character->beltRed, character->beltGreen, character->beltBlue));
 
     PlayerMotion *motion = m_player->m_motion;
-    if (motion != 0) {
+    if (motion) {
         boost::weak_ptr<EffectElement> &effect = motion->m_effects[PlayerMotion::EFFECT_SLOT_BELT];
         if (!effect.expired()) {
             effect.lock()->Deactivate();
@@ -650,11 +650,11 @@ Belt::Belt(Task *parent, const boost::shared_ptr<PlayerBase> &player, float widt
 }
 
 Belt::~Belt() {
-    if (m_belt != 0) {
+    if (m_belt) {
         m_belt->Finish();
     }
     PlayerMotion *motion = m_player->m_motion;
-    if (motion != 0) {
+    if (motion) {
         boost::weak_ptr<EffectElement> &effect = motion->m_effects[PlayerMotion::EFFECT_SLOT_BELT];
         if (!effect.expired()) {
             effect.lock()->SetStopRequested();
@@ -663,7 +663,7 @@ Belt::~Belt() {
 }
 
 void Belt::Update(float) {
-    if (m_belt == 0 || !m_belt->IsAlive()) {
+    if (!m_belt || !m_belt->IsAlive()) {
         Finish();
     } else {
         m_belt->AddPoint(m_player->m_position);
@@ -673,7 +673,7 @@ void Belt::Update(float) {
 Jet::Jet(Task *parent, const boost::shared_ptr<PlayerBase> &player, Jet **slot, bool hasSound)
     : Task(parent), m_player(player), m_slot(slot), m_hasSound(hasSound) {
     m_name = "Jet";
-    if (m_slot != 0) {
+    if (m_slot) {
         *m_slot = this;
     }
     m_state = STATE_START;
@@ -688,13 +688,13 @@ Jet::Jet(Task *parent, const boost::shared_ptr<PlayerBase> &player, Jet **slot, 
     m_clumps[1] = 0;
     m_clumps[2] = 0;
     m_clumps[3] = 0;
-    if (m_clumps[0] != 0) {
+    if (m_clumps[0]) {
         m_clumps[1] = RpClumpClone(m_clumps[0]);
         m_clumps[2] = RpClumpClone(m_clumps[0]);
         m_clumps[0] = RpClumpClone(m_clumps[0]);
     }
     for (int i = 0; i < 4; i++) {
-        if (m_clumps[i] != 0) {
+        if (m_clumps[i]) {
             WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clumps[i]));
             SetClumpWorld(worlds->GetWorld(index), m_clumps[i]);
             m_frames[i] = RwFrameGetRoot(static_cast<RwFrame *>(m_clumps[i]->object.parent));
@@ -704,13 +704,13 @@ Jet::Jet(Task *parent, const boost::shared_ptr<PlayerBase> &player, Jet **slot, 
 }
 
 Jet::~Jet() {
-    if (m_slot != 0) {
+    if (m_slot) {
         *m_slot = 0;
     }
     for (int i = 0; i < 4; i++) {
-        if (m_clumps[i] != 0) {
+        if (m_clumps[i]) {
             RpWorld *world = RpClumpGetWorld(m_clumps[i]);
-            if (world != 0) {
+            if (world) {
                 RpWorldRemoveClump(world, m_clumps[i]);
             }
             RpClumpDestroy(m_clumps[i]);
@@ -746,7 +746,7 @@ void Jet::Update(float) {
         if (m_level <= 0.0f) {
             m_level = 0.0f;
             Finish();
-            if (m_slot != 0) {
+            if (m_slot) {
                 *m_slot = 0;
             }
             m_slot = 0;
@@ -759,7 +759,7 @@ void Jet::Update(float) {
 
 void Jet::UpdateModels() {
     for (int i = 0; i < 4; i++) {
-        if (m_clumps[i] != 0) {
+        if (m_clumps[i]) {
             RwRGBAReal color;
             color.alpha = m_level;
             color.red = -1.0f;
@@ -787,7 +787,7 @@ void Jet::UpdateVisibility() {
 Grind::Grind(Task *parent, const boost::shared_ptr<PlayerBase> &player, Grind **slot)
     : Task(parent), m_player(player), m_slot(slot) {
     m_name = "Grind";
-    if (m_slot != 0) {
+    if (m_slot) {
         *m_slot = this;
     }
     m_playing = false;
@@ -795,7 +795,7 @@ Grind::Grind(Task *parent, const boost::shared_ptr<PlayerBase> &player, Grind **
 }
 
 Grind::~Grind() {
-    if (m_slot != 0) {
+    if (m_slot) {
         *m_slot = 0;
     }
     if (m_playing) {
@@ -857,12 +857,12 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
     m_motionBinding = 0;
     m_hidden = false;
     _stMtnPlayWork *motionWork = 0;
-    if (m_player->m_motion != 0) {
+    if (m_player->m_motion) {
         motionWork = m_player->m_motion->GetPlayWork();
     }
     m_level = 0.0f;
     m_time = 0.0f;
-    if (m_slot != 0) {
+    if (m_slot) {
         *m_slot = this;
     }
 
@@ -871,14 +871,14 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
     int key = CharacterResourceManagerSingleton::Instance()->GetResourceKey(
         CharacterResourceManager::KIND_SHADOW);
     RpClump *clump = static_cast<RpClump *>(resources->GetData(key, params->modelName));
-    if (clump != 0 && motionWork != 0) {
+    if (clump && motionWork) {
         m_motionBinding = new MotionBinding(clump, motionWork);
     }
 
     m_player->SetInvincible(1);
     m_player->SetUnlimitedBullet(1);
     PlayerMotion *motion = m_player->m_motion;
-    if (motion != 0) {
+    if (motion) {
         boost::weak_ptr<EffectElement> &effect = motion->m_effects[PlayerMotion::EFFECT_SLOT_AWAKE];
         if (!effect.expired()) {
             effect.lock()->Deactivate();
@@ -901,7 +901,7 @@ Awake::~Awake() {
     m_player->SetInvincible(0);
     m_player->SetUnlimitedBullet(0);
     PlayerMotion *motion = m_player->m_motion;
-    if (motion != 0) {
+    if (motion) {
         boost::weak_ptr<EffectElement> &effect = motion->m_effects[PlayerMotion::EFFECT_SLOT_AWAKE];
         if (!effect.expired()) {
             effect.lock()->SetStopRequested();
@@ -911,10 +911,10 @@ Awake::~Awake() {
     StopPlayerJingle(params->jingle);
     StageStatus::Instance()->m_gauges.Unlock(params->lockedGauge);
     RemoveFromWorld();
-    if (m_motionBinding != 0) {
+    if (m_motionBinding) {
         delete m_motionBinding;
     }
-    if (m_slot != 0) {
+    if (m_slot) {
         *m_slot = 0;
     }
 }
@@ -941,7 +941,7 @@ void Awake::Update(float) {
     case STATE_START:
         if (m_time >= 1.5f) {
             PlayerMotion *motion = m_player->m_motion;
-            if (motion != 0) {
+            if (motion) {
                 boost::weak_ptr<EffectElement> &effect =
                     motion->m_effects[PlayerMotion::EFFECT_SLOT_AWAKE];
                 if (!effect.expired()) {
@@ -980,7 +980,7 @@ void Awake::Update(float) {
         }
         break;
     }
-    if (m_motionBinding != 0) {
+    if (m_motionBinding) {
         RwRGBAReal color;
         color.alpha = m_level;
         color.red = -1.0f;
@@ -1000,7 +1000,7 @@ void Awake::Update(float) {
 void Awake::Hide() {
     if (!m_hidden) {
         m_hidden = true;
-        if (m_motionBinding != 0 && m_motionBinding->GetClump() != 0) {
+        if (m_motionBinding && m_motionBinding->GetClump()) {
             objRpClumpForAllAtomicsToHide(m_motionBinding->GetClump());
         }
     }
@@ -1009,27 +1009,27 @@ void Awake::Hide() {
 void Awake::Show() {
     if (m_hidden) {
         m_hidden = false;
-        if (m_motionBinding != 0 && m_motionBinding->GetClump() != 0) {
+        if (m_motionBinding && m_motionBinding->GetClump()) {
             objRpClumpForAllAtomicsToRender(m_motionBinding->GetClump());
         }
     }
 }
 
 void Awake::AddToWorld() {
-    if (m_motionBinding != 0) {
+    if (m_motionBinding) {
         RpClump *clump = m_motionBinding->GetClump();
         RpWorld *world = LandManager::Instance()->GetWorld(GetWorldIndex(GetClumpWorldParm(clump)));
-        if (world != 0) {
+        if (world) {
             SetClumpWorld(world, clump);
         }
     }
 }
 
 void Awake::RemoveFromWorld() {
-    if (m_motionBinding != 0) {
+    if (m_motionBinding) {
         RpClump *clump = m_motionBinding->GetClump();
         RpWorld *world = RpClumpGetWorld(clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, clump);
         }
     }
@@ -1038,7 +1038,7 @@ void Awake::RemoveFromWorld() {
 Slow::Slow(Task *parent, const boost::shared_ptr<PlayerBase> &player, Slow **slot)
     : Task(parent), m_player(player), m_slot(slot) {
     m_name = "Slow";
-    if (m_slot != 0) {
+    if (m_slot) {
         *m_slot = this;
     }
     m_ending = false;
@@ -1062,7 +1062,7 @@ Slow::~Slow() {
     parameters.m_enable = false;
     parameters.m_inverse = false;
     EffectManagerPJS::Instance()->SetScreenColorParam(parameters);
-    if (m_slot != 0) {
+    if (m_slot) {
         *m_slot = 0;
     }
 }
@@ -1100,13 +1100,13 @@ void Slow::UpdateBlur() {
 Footmark::Footmark(Task *parent, const boost::shared_ptr<PlayerBase> &player, Footmark **slot)
     : Task(parent), m_player(player), m_slot(slot) {
     m_name = "Footmark";
-    if (m_slot != 0) {
+    if (m_slot) {
         *m_slot = this;
     }
 }
 
 Footmark::~Footmark() {
-    if (m_slot != 0) {
+    if (m_slot) {
         *m_slot = 0;
     }
     if (!m_effect.expired()) {
@@ -1158,7 +1158,7 @@ RangeEffect::RangeEffect(Task *parent, const boost::shared_ptr<PlayerBase> &play
                          RangeEffect **slot)
     : Task(parent), m_player(player), m_slot(slot) {
     m_name = "RangeEffect";
-    if (m_slot != 0) {
+    if (m_slot) {
         *m_slot = this;
     }
     for (int i = 0; i < 3; i++) {
@@ -1167,7 +1167,7 @@ RangeEffect::RangeEffect(Task *parent, const boost::shared_ptr<PlayerBase> &play
 }
 
 RangeEffect::~RangeEffect() {
-    if (m_slot != 0) {
+    if (m_slot) {
         *m_slot = 0;
     }
     boost::shared_ptr<EffectElement> element;
@@ -1231,19 +1231,19 @@ EffectImpl::EffectImpl(const boost::shared_ptr<PlayerBase> &player)
       m_electricCount(0), m_electric(0), m_slow(0), m_footmark(0), m_rangeEffect(0), m_barrier(0) {}
 
 EffectImpl::~EffectImpl() {
-    if (m_airJet != 0) {
+    if (m_airJet) {
         m_airJet->Finish();
     }
-    if (m_belt != 0) {
+    if (m_belt) {
         m_belt->Finish();
     }
-    if (m_footmark != 0) {
+    if (m_footmark) {
         m_footmark->Finish();
     }
-    if (m_awake != 0) {
+    if (m_awake) {
         m_awake->End();
     }
-    if (m_slow != 0) {
+    if (m_slow) {
         m_slow->End();
     }
 }
@@ -1259,20 +1259,20 @@ Task *EffectImpl::StartCameraDemo(Effect *effect, int type) {
 }
 
 void EffectImpl::StartBelt(Effect *effect, float width) {
-    if (m_belt == 0) {
+    if (!m_belt) {
         m_belt = new Belt(effect, m_player, width);
     }
 }
 
 void EffectImpl::StopBelt() {
-    if (m_belt != 0) {
+    if (m_belt) {
         m_belt->Stop();
         m_belt = 0;
     }
 }
 
 void EffectImpl::StartAirJet(Effect *effect) {
-    if (m_airJet == 0) {
+    if (!m_airJet) {
         new Jet(effect, m_player, &m_airJet, true);
     } else {
         m_airJet->Restart();
@@ -1280,13 +1280,13 @@ void EffectImpl::StartAirJet(Effect *effect) {
 }
 
 void EffectImpl::StopAirJet() {
-    if (m_airJet != 0) {
+    if (m_airJet) {
         m_airJet->End();
     }
 }
 
 void EffectImpl::StartRunJet(Effect *effect) {
-    if (m_runJet == 0) {
+    if (!m_runJet) {
         new Jet(effect, m_player, &m_runJet, false);
     } else {
         m_runJet->Restart();
@@ -1294,38 +1294,38 @@ void EffectImpl::StartRunJet(Effect *effect) {
 }
 
 void EffectImpl::StopRunJet() {
-    if (m_runJet != 0) {
+    if (m_runJet) {
         m_runJet->End();
     }
 }
 
 void EffectImpl::StartGrind(Effect *effect) {
-    if (m_grind == 0) {
+    if (!m_grind) {
         new Grind(effect, m_player, &m_grind);
     }
 }
 
 void EffectImpl::StopGrind() {
-    if (m_grind != 0) {
+    if (m_grind) {
         m_grind->End();
     }
 }
 
 void EffectImpl::SetGrindPlaying(bool playing) {
-    if (m_grind != 0) {
+    if (m_grind) {
         m_grind->SetPlaying(playing);
     }
 }
 
 void EffectImpl::StartDarkAwake(Effect *effect) {
-    if (m_awake != 0) {
+    if (m_awake) {
         m_awake->End();
     }
     new Awake(effect, m_player, &m_awake, Awake::TYPE_DARK);
 }
 
 void EffectImpl::StartHeroAwake(Effect *effect) {
-    if (m_awake != 0) {
+    if (m_awake) {
         m_awake->End();
     }
     new Awake(effect, m_player, &m_awake, Awake::TYPE_HERO);
@@ -1356,14 +1356,14 @@ void EffectImpl::StopChaosControl() {
 }
 
 void EffectImpl::StartSlow(Effect *effect) {
-    if (m_slow != 0) {
+    if (m_slow) {
         m_slow->End();
     }
     new Slow(effect, m_player, &m_slow);
 }
 
 void EffectImpl::StopSlow() {
-    if (m_slow != 0) {
+    if (m_slow) {
         m_slow->End();
     }
 }
@@ -1399,7 +1399,7 @@ void EffectImpl::CreateContactEffect(int kind, const Vector3 *position, const Ve
 }
 
 void EffectImpl::ShowRangeEffect(const int *index) {
-    if (m_rangeEffect != 0) {
+    if (m_rangeEffect) {
         m_rangeEffect->Show(index);
     }
 }
@@ -1416,7 +1416,7 @@ Effect::~Effect() {
 }
 
 void Effect::Update(float) {
-    if (m_impl->m_player->m_motion != 0) {
+    if (m_impl->m_player->m_motion) {
         m_impl->m_player->m_motion->UpdateLight();
     }
 }

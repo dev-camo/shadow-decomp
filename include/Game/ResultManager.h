@@ -24,7 +24,7 @@ class ResultManager {
 
     /* Finishes m_task when set and clears it (USA 0x80177FA4; name inferred). */
     void Close() {
-        if (m_task != 0) {
+        if (m_task) {
             m_task->Finish();
             m_task = 0;
         }

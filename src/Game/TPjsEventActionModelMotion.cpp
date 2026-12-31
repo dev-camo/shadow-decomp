@@ -68,12 +68,12 @@ TPjsEventActionModelMotion::~TPjsEventActionModelMotion() {
 
 void TPjsEventActionModelMotion::ReleaseClones() {
     for (int i = 1; i < CLONE_MAX; i++) {
-        if (m_clones[i].motionBinding != 0) {
+        if (m_clones[i].motionBinding) {
             delete m_clones[i].motionBinding;
         }
         /* The play work is destroyed in a loop over the cuts, but only the first step finds it. */
         for (int j = 0; j < CUT_MAX; j++) {
-            if (m_clones[i].playWork != 0) {
+            if (m_clones[i].playWork) {
                 stMtnDestroyPlayWork(m_clones[i].playWork);
                 m_clones[i].playWork = 0;
             }
@@ -83,15 +83,14 @@ void TPjsEventActionModelMotion::ReleaseClones() {
             m_clones[i].currentCut = -1;
         }
         for (int j = 0; j < CUT_MAX; j++) {
-            if (m_clones[i].motionStates[j] == LOAD_STATE_LOADED &&
-                m_clones[i].motionData[j] != 0) {
+            if (m_clones[i].motionStates[j] == LOAD_STATE_LOADED && m_clones[i].motionData[j]) {
                 FreeMemory(m_clones[i].motionData[j]);
                 m_clones[i].motionData[j] = 0;
             }
         }
-        if (m_clones[i].clump != 0) {
+        if (m_clones[i].clump) {
             RpWorld *world = RpClumpGetWorld(m_clones[i].clump);
-            if (world != 0) {
+            if (world) {
                 RpWorldRemoveClump(world, m_clones[i].clump);
             }
             RpClumpDestroy(m_clones[i].clump);
@@ -102,13 +101,13 @@ void TPjsEventActionModelMotion::ReleaseClones() {
 }
 
 void TPjsEventActionModelMotion::ReleaseMotion() {
-    if (m_motion.motionBinding != 0) {
+    if (m_motion.motionBinding) {
         delete m_motion.motionBinding;
     }
     if (m_motion.state == LOAD_STATE_LOADED) {
         /* A loop over the cuts as in ReleaseClones, where only the first step finds it. */
         for (int i = 0; i < CUT_MAX; i++) {
-            if (m_motion.playWork != 0) {
+            if (m_motion.playWork) {
                 stMtnDestroyPlayWork(m_motion.playWork);
                 m_motion.playWork = 0;
             }
@@ -119,7 +118,7 @@ void TPjsEventActionModelMotion::ReleaseMotion() {
         m_motion.currentCut = -1;
     }
     for (int i = 0; i < CUT_MAX; i++) {
-        if (m_motion.motionStates[i] == LOAD_STATE_LOADED && m_motion.motionData[i] != 0) {
+        if (m_motion.motionStates[i] == LOAD_STATE_LOADED && m_motion.motionData[i]) {
             FreeMemory(m_motion.motionData[i]);
             m_motion.motionData[i] = 0;
         }
@@ -128,7 +127,7 @@ void TPjsEventActionModelMotion::ReleaseMotion() {
 }
 
 void TPjsEventActionModelMotion::ReleaseDMorph() {
-    if (m_dmorph.animation != 0) {
+    if (m_dmorph.animation) {
         RpDMorphAnimationDestroy(m_dmorph.animation);
         m_dmorph.state = LOAD_STATE_NONE;
     }
@@ -136,9 +135,9 @@ void TPjsEventActionModelMotion::ReleaseDMorph() {
 }
 
 void TPjsEventActionModelMotion::ReleaseClump() {
-    if (m_model.clump != 0) {
+    if (m_model.clump) {
         RpWorld *world = RpClumpGetWorld(m_model.clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, m_model.clump);
         }
         RpClumpDestroy(m_model.clump);
@@ -162,7 +161,7 @@ void TPjsEventActionModelMotion::OnClumpLoaded(void *data, void *user) {
     actor->m_model.state = LOAD_STATE_LOADED;
     Relate(actor);
     scene = actor->m_scene;
-    if (scene->m_textureChange != 0) {
+    if (scene->m_textureChange) {
         TTextureChangeManagerSingleton::Instance()->CreateTextureChangeForClump(
             clump, scene->m_textureChange, "Event", false, scene);
     }
@@ -211,7 +210,7 @@ void TPjsEventActionModelMotion::AddDelayedCallback(TPjsEventActionModelMotion *
                                                     void *user,
                                                     void (*function)(void *data, void *user)) {
     for (int i = 0; i < DELAYED_CALLBACK_MAX; i++) {
-        if (actor->m_delayedCallbacks[i].data == 0) {
+        if (!actor->m_delayedCallbacks[i].data) {
             actor->m_delayedCallbacks[i].data = data;
             actor->m_delayedCallbacks[i].user = user;
             actor->m_delayedCallbacks[i].function = function;
@@ -263,12 +262,12 @@ void TPjsEventActionModelMotion::OnBoneLoaded(void *data, void *user) {
 void TPjsEventActionModelMotion::CreateMotionWorks(TPjsEventActionModelMotion *actor) {
     if (actor->m_motion.boneState == LOAD_STATE_LOADED) {
         MotionSystem::Instance()->SetMemoryHeap(HEAP_EVENT);
-        if (actor->m_motion.playWork == 0 && actor->m_motion.boneState == LOAD_STATE_LOADED) {
+        if (!actor->m_motion.playWork && actor->m_motion.boneState == LOAD_STATE_LOADED) {
             actor->m_motion.playWork = stMtnCreatePlayWork(actor->m_motion.boneId, 1);
             stMtnControlWorkFlag(actor->m_motion.playWork, 0, 15, ST_MTN_FLAG_CTRL_SET);
         }
         for (int i = 1; i < CLONE_MAX; i++) {
-            if (actor->m_clones[i].playWork == 0 &&
+            if (!actor->m_clones[i].playWork &&
                 actor->m_clones[i].motionStates[0] == LOAD_STATE_LOADED) {
                 actor->m_clones[i].playWork = stMtnCreatePlayWork(actor->m_motion.boneId, 1);
                 stMtnControlWorkFlag(actor->m_clones[i].playWork, 0, 15, ST_MTN_FLAG_CTRL_SET);
@@ -284,14 +283,14 @@ void TPjsEventActionModelMotion::CreateMotionWorks(TPjsEventActionModelMotion *a
  * loads the animation before it tests the clump, as an inline call evaluates its arguments first;
  * revisit when the original name or another caller is found. */
 inline void StartMorph(RpClump *clump, RpDMorphAnimation *animation) {
-    if (clump != 0 && animation != 0) {
+    if (clump && animation) {
         RpClumpForAllAtomics(clump, TPjsEventActionModelMotion::SetAtomicMorphAnimation, animation);
     }
 }
 
 void TPjsEventActionModelMotion::Relate(TPjsEventActionModelMotion *actor) {
-    if (actor->m_motion.motionBinding == 0 && actor->m_model.state == LOAD_STATE_LOADED &&
-        actor->m_motion.playWork != 0) {
+    if (!actor->m_motion.motionBinding && actor->m_model.state == LOAD_STATE_LOADED &&
+        actor->m_motion.playWork) {
         actor->m_motion.motionBinding =
             new MotionBinding(actor->m_model.clump, actor->m_motion.playWork);
     }
@@ -303,7 +302,7 @@ void TPjsEventActionModelMotion::Relate(TPjsEventActionModelMotion *actor) {
     }
     if (actor->m_model.state == LOAD_STATE_LOADED) {
         for (int i = 1; i < CLONE_MAX; i++) {
-            if (actor->m_clones[i].playWork != 0 && actor->m_clones[i].motionBinding == 0) {
+            if (actor->m_clones[i].playWork && !actor->m_clones[i].motionBinding) {
                 actor->m_clones[i].clump = RpClumpClone(actor->m_model.clump);
                 actor->m_clones[i].motionBinding =
                     new MotionBinding(actor->m_clones[i].clump, actor->m_clones[i].playWork);
@@ -336,8 +335,7 @@ bool TPjsEventActionModelMotion::IsLoading() {
                 busy = true;
             }
         }
-        if (m_clones[i].playWork != 0 &&
-            (m_clones[i].motionBinding == 0 || m_clones[i].clump == 0)) {
+        if (m_clones[i].playWork && (!m_clones[i].motionBinding || !m_clones[i].clump)) {
             busy = true;
         }
         if (empty != CUT_MAX && !busy) {
@@ -357,8 +355,8 @@ bool TPjsEventActionModelMotion::IsLoading() {
 }
 
 void TPjsEventActionModelMotion::SwitchMotions() {
-    if (m_motion.playWork != 0 && m_motion.currentCut != TPjsEventActionData::s_cut) {
-        if (m_motion.motionData[TPjsEventActionData::s_cut] != 0) {
+    if (m_motion.playWork && m_motion.currentCut != TPjsEventActionData::s_cut) {
+        if (m_motion.motionData[TPjsEventActionData::s_cut]) {
             s32 motionId = MotionLoadData(m_motion.motionData[TPjsEventActionData::s_cut], m_name,
                                           FreeMemory, 0);
             if (m_motion.currentCut >= 0) {
@@ -373,7 +371,7 @@ void TPjsEventActionModelMotion::SwitchMotions() {
         stMtnRequestSingleMotion(m_motion.playWork, m_motion.motionId);
     }
     for (int i = 1; i < CLONE_MAX; i++) {
-        if (m_clones[i].clump != 0 && m_clones[i].playWork != 0 &&
+        if (m_clones[i].clump && m_clones[i].playWork &&
             m_clones[i].currentCut != TPjsEventActionData::s_cut) {
             if (m_clones[i].motionId >= 0) {
                 MotionUnload(m_clones[i].motionId);
@@ -393,7 +391,7 @@ void TPjsEventActionModelMotion::SwitchMotions() {
 
 void TPjsEventActionModelMotion::RunDelayedCallback() {
     for (int i = 0; i < DELAYED_CALLBACK_MAX; i++) {
-        if (m_delayedCallbacks[i].data != 0) {
+        if (m_delayedCallbacks[i].data) {
             m_delayedCallbacks[i].function(m_delayedCallbacks[i].data, m_delayedCallbacks[i].user);
             m_delayedCallbacks[i].data = 0;
             return;
@@ -408,20 +406,20 @@ void TPjsEventActionModelMotion::Update(float from, float to) {
     }
 
     SwitchMotions();
-    if (m_dmorph.animation != 0) {
+    if (m_dmorph.animation) {
         /* The first update starts the morph; later ones advance it by the elapsed frames. */
         if (!m_isFirstUpdate) {
             float seconds = (to - from) / 30.0f;
-            if (m_model.clump != 0) {
+            if (m_model.clump) {
                 RpClumpForAllAtomics(m_model.clump, AddAtomicMorphTime, &seconds);
             }
         } else {
             StartMorph(m_model.clump, m_dmorph.animation);
         }
         if (IsEventPlayer(m_name)) {
-            if (m_motion.playWork != 0) {
+            if (m_motion.playWork) {
                 MotionTransform *transform = GetAttachTransform();
-                if (transform != 0) {
+                if (transform) {
                     stMtnSetMatrix(m_motion.playWork, &transform->matrix);
                 }
             } else {
@@ -438,19 +436,19 @@ void TPjsEventActionModelMotion::Update(float from, float to) {
         }
     }
 
-    if (m_motion.playWork != 0) {
+    if (m_motion.playWork) {
         stMtnRequestCurrentFrame(m_motion.playWork, 0, to);
         stMtnUpdatePlayWork(m_motion.playWork);
-        if (m_motion.motionBinding != 0) {
+        if (m_motion.motionBinding) {
             m_motion.motionBinding->Update();
         }
     }
-    if (m_motion.playWork == 0 && m_dmorph.animation == 0) {
+    if (!m_motion.playWork && !m_dmorph.animation) {
         RwFrameTranslate(static_cast<RwFrame *>(m_model.clump->object.parent),
                          &TPjsEventActionData::s_basePosition, rwCOMBINEREPLACE);
     }
     for (int i = 1; i < CLONE_MAX; i++) {
-        if (m_clones[i].clump != 0 && m_clones[i].playWork != 0) {
+        if (m_clones[i].clump && m_clones[i].playWork) {
             stMtnRequestCurrentFrame(m_clones[i].playWork, 0, to);
             stMtnUpdatePlayWork(m_clones[i].playWork);
             m_clones[i].motionBinding->Update();
@@ -472,7 +470,7 @@ void TPjsEventActionModelMotion::SetWorldIndex(const char *name) {
                 tag[j] = '!';
             }
         }
-        if (strstr(name, tag) != 0) {
+        if (strstr(name, tag)) {
             m_worldIndex = static_cast<WorldIndex>(i);
             return;
         }
@@ -483,13 +481,13 @@ void TPjsEventActionModelMotion::SetWorldIndex(const char *name) {
 bool TPjsEventActionModelMotion::Show() {
     bool shown = false;
     m_isVisible = true;
-    if (m_model.clump != 0) {
+    if (m_model.clump) {
         SetClumpWorld(LandManager::Instance()->GetWorld(m_worldIndex), m_model.clump);
         shown = true;
         PjsEventActionEffectSingleton::Instance()->EntryEffects(m_model.clump);
     }
     for (int i = 1; i < CLONE_MAX; i++) {
-        if (m_clones[i].clump != 0) {
+        if (m_clones[i].clump) {
             SetClumpWorld(LandManager::Instance()->GetWorld(m_worldIndex), m_clones[i].clump);
             shown = true;
             PjsEventActionEffectSingleton::Instance()->EntryEffects(m_clones[i].clump);
@@ -500,18 +498,18 @@ bool TPjsEventActionModelMotion::Show() {
 
 bool TPjsEventActionModelMotion::Hide() {
     m_isVisible = false;
-    if (m_motion.clump != 0) {
+    if (m_motion.clump) {
         RpWorld *world = RpClumpGetWorld(m_motion.clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, m_motion.clump);
         }
     }
     /* Set again after each clone is removed, so the result is always true. */
     bool removed = true;
     for (int i = 1; i < CLONE_MAX; i++) {
-        if (m_clones[i].clump != 0) {
+        if (m_clones[i].clump) {
             RpWorld *world = RpClumpGetWorld(m_clones[i].clump);
-            if (world != 0) {
+            if (world) {
                 RpWorldRemoveClump(world, m_clones[i].clump);
                 removed = true;
             }
@@ -521,7 +519,7 @@ bool TPjsEventActionModelMotion::Hide() {
 }
 
 void TPjsEventActionModelMotion::AttachTo(TPjsEventActionModelMotion *target, u32 nodeId) {
-    if (target != 0) {
+    if (target) {
         m_attachment.target = target;
         m_attachment.nodeId = nodeId;
         m_attachment.field_0x8 = 0;
@@ -531,7 +529,7 @@ void TPjsEventActionModelMotion::AttachTo(TPjsEventActionModelMotion *target, u3
 
 bool TPjsEventActionModelMotion::GetAttachMatrix(RwMatrix *matrix) {
     MotionTransform *transform = GetAttachTransform();
-    if (transform != 0) {
+    if (transform) {
         MotionMatrixToRwMatrix(matrix, &transform->matrix);
         return true;
     }
@@ -551,7 +549,7 @@ RpAtomic *TPjsEventActionModelMotion::AddAtomicMorphTime(RpAtomic *atomic, void 
 TPjsEventActionModelMotion::FrameRef TPjsEventActionModelMotion::FindFrame(int id) {
     FrameRef result;
     memset(&result, 0, sizeof(result));
-    if (m_model.clump != 0) {
+    if (m_model.clump) {
         result.frame = nRenderWare::SearchFrameFromFrameID(
             static_cast<RwFrame *>(m_model.clump->object.parent), id);
     }

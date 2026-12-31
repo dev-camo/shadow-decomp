@@ -65,7 +65,7 @@ ManagerUnit::Impl::Impl(int pad) : m_pad(pad), m_character(-1), m_server(NULL) {
 
 ManagerUnit::Impl::~Impl() {
     m_requests.clear();
-    if (m_server != NULL) {
+    if (m_server) {
         delete m_server;
     }
     m_server = NULL;
@@ -87,7 +87,7 @@ void ManagerUnit::Impl::Remove(boost::shared_ptr<Request> request) {
 
 void ManagerUnit::Impl::Stop() {
     m_requests.clear();
-    if (m_server != NULL) {
+    if (m_server) {
         m_server->Stop();
     }
 }
@@ -126,7 +126,7 @@ void ManagerUnit::Impl::Update(float dt, int state) {
         }
         m_requests.remove_if(IsInactive);
     }
-    if (m_server != NULL) {
+    if (m_server) {
         if (vibrating) {
             m_server->Start(left, right);
         } else {

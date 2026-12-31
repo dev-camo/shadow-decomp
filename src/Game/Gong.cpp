@@ -152,7 +152,7 @@ static void LaunchFromModel1(boost::shared_ptr<CharInfo> hit, void *arg) {
 static void LaunchFromModel2(boost::shared_ptr<CharInfo> hit, void *arg) {
     GongHitContext *context = static_cast<GongHitContext *>(arg);
 
-    if (context != 0 && !context->m_hit) {
+    if (context && !context->m_hit) {
         boost::shared_ptr<GadgetCharInfo> gongInfo = context->m_charInfo.lock();
 
         if (!gongInfo) {
@@ -353,7 +353,7 @@ GongCSD::GongCSD(Task *parent, Motion motion) : Task(parent) {
 }
 
 GongCSD::~GongCSD() {
-    if (m_project != 0) {
+    if (m_project) {
         m_project->RemoveAllScenes();
         delete m_project;
         m_project = 0;
@@ -364,7 +364,7 @@ GongCSD::~GongCSD() {
  * SE_Z4058_FANFARE3; until then, while SOUND_FLAG_REPEAT is set, SE_SY11_GETRING plays every 0.2
  * seconds (behaviour inferred). */
 void GongCSD::Update(float dt) {
-    if (m_project != 0) {
+    if (m_project) {
         m_project->Update(dt);
 
         RCPtr<CScene> scene = m_project->GetScene("Scene_0000");
@@ -384,7 +384,7 @@ void GongCSD::Update(float dt) {
 }
 
 void GongCSD::OnDraw(RednerDrawArgs &args) {
-    if (m_project != 0) {
+    if (m_project) {
         m_project->Draw();
     }
 }

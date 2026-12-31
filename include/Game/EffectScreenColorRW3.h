@@ -14,7 +14,7 @@ namespace RW3 {
 struct ScreenColor {
     ScreenColor(EffectManagerRW3 *manager, const ScreenColorParam *parameters);
     ~ScreenColor() {
-        if (m_ownedRaster != 0) {
+        if (m_ownedRaster) {
             if (m_ownedRaster->parent != m_ownedRaster) {
                 RwRasterDestroy(m_ownedRaster->parent);
             }

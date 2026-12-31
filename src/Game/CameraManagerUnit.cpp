@@ -70,7 +70,7 @@ void CameraManagerUnit::Update(float dt) {
             }
         }
 
-        if (current->m_adjust != NULL) {
+        if (current->m_adjust) {
             view = *current->m_adjust->Update(dt, current->m_mode.get());
         } else {
             view = mode->m_view;
@@ -138,7 +138,7 @@ void CameraManagerUnit::AddRequest(boost::shared_ptr<CameraRequest> request) {
             }
         }
         request->m_mode->SwitchOn(request.get());
-        if (request->m_adjust != NULL) {
+        if (request->m_adjust) {
             request->m_adjust->Start(&m_view, request->m_mode.get());
         }
     } else if (request->m_flags & CameraRequest::FLAG_KEEP_RUNNING) {
@@ -167,7 +167,7 @@ void CameraManagerUnit::RemoveRequest(CameraRequest *request) {
             if (!(nextRequest->m_flags & CameraRequest::FLAG_KEEP_RUNNING)) {
                 nextRequest->m_mode->SwitchOn(nextRequest.get());
             }
-            if (nextRequest->m_adjust != NULL) {
+            if (nextRequest->m_adjust) {
                 nextRequest->m_adjust->Start(&m_view, nextRequest->m_mode.get());
             }
         }
@@ -186,7 +186,7 @@ CameraManagerUnit::CameraManagerUnit(int index)
 }
 
 CameraManagerUnit::~CameraManagerUnit() {
-    if (m_targetInfo != NULL) {
+    if (m_targetInfo) {
         delete m_targetInfo;
         m_targetInfo = NULL;
     }

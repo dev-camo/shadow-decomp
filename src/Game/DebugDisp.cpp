@@ -135,23 +135,23 @@ DebugDisp::DebugDisp() : Task(TaskManager::Instance()->GetTaskRoot(TaskRoot::Sys
 }
 
 DebugDisp::~DebugDisp() {
-    if (g_debugSphereModel != 0) {
+    if (g_debugSphereModel) {
         RpClumpDestroy(g_debugSphereModel);
         g_debugSphereModel = 0;
     }
-    if (g_debugCubeModel != 0) {
+    if (g_debugCubeModel) {
         RpClumpDestroy(g_debugCubeModel);
         g_debugCubeModel = 0;
     }
-    if (g_debugCylinderModel != 0) {
+    if (g_debugCylinderModel) {
         RpClumpDestroy(g_debugCylinderModel);
         g_debugCylinderModel = 0;
     }
-    if (g_debugCapsuleModel != 0) {
+    if (g_debugCapsuleModel) {
         RpClumpDestroy(g_debugCapsuleModel);
         g_debugCapsuleModel = 0;
     }
-    if (s_coneModel != 0) {
+    if (s_coneModel) {
         RpClumpDestroy(s_coneModel);
         s_coneModel = 0;
     }

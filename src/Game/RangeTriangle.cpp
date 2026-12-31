@@ -40,11 +40,11 @@ RangeTriangle::RangeTriangle(const RpCollisionTriangle *triangle, u32 flags)
 
 void RangeTriangle::operator delete(void *pointer) {
     RangeTriangle *block = static_cast<RangeTriangle *>(pointer);
-    if (block != 0) {
-        if (block->m_poolPrev != 0) {
+    if (block) {
+        if (block->m_poolPrev) {
             block->m_poolPrev->m_poolNext = block->m_poolNext;
         }
-        if (block->m_poolNext != 0) {
+        if (block->m_poolNext) {
             block->m_poolNext->m_poolPrev = block->m_poolPrev;
         }
         if (!block->m_poolHeap) {

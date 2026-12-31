@@ -35,7 +35,7 @@ bool Dead::CanInitialize(Type::Id previousId, const InitializeArgs &) {
 
 void Dead::Initialize(Type::Id, const InitializeArgs &) {
     m_player->DropHeldObject();
-    if (m_player->m_weapon != 0) {
+    if (m_player->m_weapon) {
         m_player->m_weapon->CastWeapon();
     }
     if (m_player->m_status.Test(PlayerStatus::Super)) {

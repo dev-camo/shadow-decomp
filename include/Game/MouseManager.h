@@ -75,7 +75,7 @@ CHECK_OFFSETOF(MouseManager, m_managers, 0x38);
 inline Sonicteam::System::Peripheral::MouseManager *GetMouseManager() {
     static Sonicteam::System::Peripheral::MouseManager *s_instance;
 
-    if (s_instance == 0) {
+    if (!s_instance) {
         s_instance =
             Sonicteam::System::CreateStatic<Sonicteam::System::Peripheral::MouseManager>::Create();
     }

@@ -296,7 +296,7 @@ void Idle::Enter(EggLastMech *mech, std::intptr_t arg) {
     mech->GetMotionControl()->PlayMotion(EggLastMechMotion::EGGLASTBOSS_STAND, 30.0f,
                                          ST_MTN_BLEND_TYPE_TRANS);
     const float *time = reinterpret_cast<const float *>(arg);
-    if (time != 0) {
+    if (time) {
         mech->GetTimer()->Set(*time);
     } else {
         mech->GetTimer()->Set(1.0f);

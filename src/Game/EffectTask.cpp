@@ -81,7 +81,7 @@ class EffectDrawBlurTask : public Task {
   public:
     EffectDrawBlurTask();
     virtual ~EffectDrawBlurTask() {
-        if (m_saveScreenTask != 0) {
+        if (m_saveScreenTask) {
             m_saveScreenTask->Finish();
         }
     }
@@ -109,10 +109,10 @@ class EffectDrawGlobalLensFlareTask : public Task {
   public:
     EffectDrawGlobalLensFlareTask();
     virtual ~EffectDrawGlobalLensFlareTask() {
-        if (m_resource != 0) {
+        if (m_resource) {
             ResourceManager::Instance()->Remove(m_resourceKey);
         }
-        if (m_anotherTask != 0) {
+        if (m_anotherTask) {
             m_anotherTask->Finish();
         }
     }
@@ -140,7 +140,7 @@ class EffectDrawGlobalLensFlareAnotherTask : public Task {
 CHECK_SIZEOF(EffectDrawGlobalLensFlareAnotherTask, 0x28);
 
 inline void EffectDrawGlobalLensFlareTask::Update(float dt) {
-    if (m_txd == 0) {
+    if (!m_txd) {
         if (ResourceManager::Instance()->GetLoadState(m_resourceKey) != Resource::LOAD_FINISHED) {
             return;
         }

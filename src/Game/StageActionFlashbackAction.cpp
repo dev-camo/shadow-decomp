@@ -23,7 +23,7 @@ FlashbackAction::FlashbackAction() : m_state(STATE_POLL_QUEUE) {
     g_gameState.frameTime.play.scale = 0.0f;
     g_gameState.splitScreen.screenMode = ScreenMode::Single;
     TPauseManager *pause = TPauseManager::Instance();
-    if (pause != 0) {
+    if (pause) {
         pause->Disable();
     }
 
@@ -53,7 +53,7 @@ void FlashbackAction::Update() {
             break;
         }
         m_entry = g_stageSequenceArgs.m_flashbackQueue.Front();
-        if (m_entry != 0 && m_entry->stageNumber != 0) {
+        if (m_entry && m_entry->stageNumber != 0) {
             if (m_entry->stageNumber == g_gameState.currentStage.stageNumber) {
                 m_state = STATE_WAIT_LAUNCH;
             } else {

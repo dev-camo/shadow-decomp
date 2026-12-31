@@ -39,9 +39,9 @@ static bool IsBulletTarget(const CollisionFilterRecord *record) {
     if ((record->flags & 0xC0018) != 0) {
         return false;
     }
-    if (record->target != 0) {
+    if (record->target) {
         CharaColliBaseCharInfo *info = dynamic_cast<CharaColliBaseCharInfo *>(record->target);
-        if (info != 0) {
+        if (info) {
             boost::shared_ptr<CharInfo> charInfo = info->GetOwner().lock();
             if (charInfo) {
                 int id = *userID;
@@ -75,7 +75,7 @@ BulletHit TestHit(int cullingGroup, const Vector3 *start, const Vector3 *end, in
     CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
         &segment, COLLISION_QUERY_ALL, cullingGroup, IsBulletTarget,
         reinterpret_cast<std::intptr_t>(&context));
-    if (hits != 0) {
+    if (hits) {
         BulletHit result(false);
         for (CollisionResultIterator it(hits->Begin()); it != hits->End(); it++) {
             CollisionResult *node = *it;
@@ -127,7 +127,7 @@ BulletHit TestHit(int cullingGroup, const Vector3 *start, const Vector3 *end,
     CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
         &segment, COLLISION_QUERY_ALL, cullingGroup, IsBulletTarget,
         reinterpret_cast<std::intptr_t>(&context));
-    if (hits != 0) {
+    if (hits) {
         BulletHit result(false);
         for (CollisionResultIterator it(hits->Begin()); it != hits->End(); it++) {
             CollisionResult *node = *it;
@@ -168,7 +168,7 @@ BulletHit TestLaserHit(int cullingGroup, const Vector3 *start, const Vector3 *en
     CollisionResultList *hits =
         collisionManager->FindHits(&segment, COLLISION_QUERY_ALL, cullingGroup, IsBulletTarget,
                                    reinterpret_cast<std::intptr_t>(&context));
-    if (hits != 0) {
+    if (hits) {
         BulletHit result(false);
         for (CollisionResultIterator it(hits->Begin()); it != hits->End(); it++) {
             CollisionResult *node = *it;

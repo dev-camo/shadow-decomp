@@ -88,7 +88,7 @@ bool PjsEventCenter::Update(float frame) {
                                                           .missions[point]
                                                           .goalEventPosition;
             }
-        } else if (script != NULL) {
+        } else if (script) {
             if (TPjsEventActionData::s_sceneId < 0) {
                 TPjsEventActionData::s_basePosition = script->positions[0];
             } else {

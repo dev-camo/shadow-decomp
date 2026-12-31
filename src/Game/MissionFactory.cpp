@@ -88,7 +88,7 @@ boost::shared_ptr<Mission::Mission> MissionFactory::CreateMission(int id,
     boost::shared_ptr<Mission::Mission> mission;
     const MissionInfo *info = GetInfo(id);
 
-    if (info != 0) {
+    if (info) {
         switch (info->kind) {
         case Mission::Kind::Basic:
             mission = boost::shared_ptr<Mission::Mission>(new Mission::Mission(id, type));

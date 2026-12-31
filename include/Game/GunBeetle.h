@@ -78,12 +78,12 @@ class GunBeetleWeapon {
      * 0x4234B0). Passing the result to this member preserves that call. Writing the
      * null check in the update loses it. Revisit if a build retains the member. */
     void SetAlpha(float alpha) {
-        if (m_weapon != 0) {
+        if (m_weapon) {
             m_weapon->SetAlpha(alpha);
         }
     }
     ~GunBeetleWeapon() {
-        if (m_weapon != 0) {
+        if (m_weapon) {
             delete m_weapon;
             m_weapon = 0;
         }

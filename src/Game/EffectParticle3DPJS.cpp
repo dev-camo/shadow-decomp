@@ -17,7 +17,7 @@ EffectParticle3DPJS::EffectParticle3DPJS(System::EffectElementDefinition *defini
     if (!IsActive()) {
         return;
     }
-    if (m_clump != 0) {
+    if (m_clump) {
         WorldParm parm = GetClumpWorldParm(m_clump);
         if (parm != WORLD_PARM_NONE) {
             WorldIndex index = GetWorldIndex(parm);

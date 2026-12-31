@@ -55,7 +55,7 @@ LightMotionPlayer::LightMotionPlayer(const KeyFrameMotion *motion, int kind, s8 
             return;
         }
         /* Light 1 is the scene's directional light. */
-        if (CLIGHT::Instance()->GetLight(1) == NULL) {
+        if (!CLIGHT::Instance()->GetLight(1)) {
             return;
         }
         m_light->SetFromEntry(CLIGHT::Instance()->GetRegTable(m_index));
@@ -70,7 +70,7 @@ LightMotionPlayer::LightMotionPlayer(const KeyFrameMotion *motion, int kind, s8 
                 return;
             }
         } else {
-            if (CLIGHT::Instance()->GetLight(m_index) == NULL) {
+            if (!CLIGHT::Instance()->GetLight(m_index)) {
                 return;
             }
             RP_LightInfo *info = CLIGHT::Instance()->GetLightInfo(m_index);
@@ -79,18 +79,18 @@ LightMotionPlayer::LightMotionPlayer(const KeyFrameMotion *motion, int kind, s8 
             }
             m_light->SetFromLight(info);
         }
-        if (light != NULL) {
+        if (light) {
             *m_light = *light;
         }
     }
 }
 
 LightMotionPlayer::~LightMotionPlayer() {
-    if (field_0x1C != NULL) {
+    if (field_0x1C) {
         ::operator delete(field_0x1C);
         field_0x1C = NULL;
     }
-    if (m_light != NULL) {
+    if (m_light) {
         delete m_light;
         m_light = NULL;
     }

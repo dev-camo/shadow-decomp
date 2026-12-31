@@ -35,7 +35,7 @@ float EnemyCharInfo::GetDeltaTime() {
 }
 
 void EnemyCharInfo::ReceiveCommand(CharCommand *command) {
-    if (command == NULL) {
+    if (!command) {
         return;
     }
     if (m_commandUnit) {

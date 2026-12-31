@@ -85,7 +85,7 @@ EffectShimmer::EffectShimmer(EffectElementDefinition *definition, EffectLaunchIn
     m_definitionFlags = data->flags;
     m_duration = data->duration;
     m_commandPool = new EffectPool(0x30, data->commandCount);
-    if (m_commandPool == 0 || (data->commandCount != 0 && m_commandPool->GetBufferSize() == 0)) {
+    if (!m_commandPool || (data->commandCount != 0 && m_commandPool->GetBufferSize() == 0)) {
         Deactivate();
         return;
     }
@@ -139,24 +139,24 @@ EffectShimmer::EffectShimmer(EffectElementDefinition *definition, EffectLaunchIn
 EffectShimmer::~EffectShimmer() {
     EffectCommandExec *command = m_commandHead;
     EffectSystem::GetInstance()->SetPool(m_commandPool);
-    while (command != 0) {
+    while (command) {
         EffectCommandExec *next = command->m_next;
         delete command;
         command = next;
     }
-    if (m_commandPool != 0) {
+    if (m_commandPool) {
         delete m_commandPool;
     }
 }
 
 void EffectShimmer::UpdateCommands(float deltaTime) {
     EffectCommandExec *command = m_commandHead;
-    while (command != 0) {
+    while (command) {
         if (!command->Update(deltaTime)) {
-            if (command->m_prev != 0) {
+            if (command->m_prev) {
                 command->m_prev->m_next = command->m_next;
             }
-            if (command->m_next != 0) {
+            if (command->m_next) {
                 command->m_next->m_prev = command->m_prev;
             }
             if (command == m_commandHead) {
@@ -175,8 +175,8 @@ void EffectShimmer::UpdateCommands(float deltaTime) {
 }
 
 void EffectShimmer::ParseCommands() {
-    while (m_command != 0) {
-        if (m_commandTail != 0 && dynamic_cast<EffCmdWaitExec *>(m_commandTail) != 0) {
+    while (m_command) {
+        if (m_commandTail && dynamic_cast<EffCmdWaitExec *>(m_commandTail)) {
             return;
         }
         EffectCommandExec *command = 0;
@@ -233,7 +233,7 @@ void EffectShimmer::ParseCommands() {
                 command =
                     new EffCmdLoopEndExec(m_command, &m_commandFlags, m_commandTail, &restart);
             }
-            if (restart != 0) {
+            if (restart) {
                 m_command = restart;
                 stride = sizeof(EffectLoopStartData);
             } else {
@@ -249,8 +249,8 @@ void EffectShimmer::ParseCommands() {
         default:
             return;
         }
-        if (command != 0) {
-            if (m_commandTail != 0) {
+        if (command) {
+            if (m_commandTail) {
                 m_commandTail->m_next = command;
                 command->m_prev = m_commandTail;
                 m_commandTail = command;
@@ -278,7 +278,7 @@ void EffectShimmer::Update(float deltaTime) {
         return;
     }
     if (IsStopRequested() &&
-        ((m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) == 0 || m_commandHead == 0)) {
+        ((m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) == 0 || !m_commandHead)) {
         Deactivate();
         return;
     }

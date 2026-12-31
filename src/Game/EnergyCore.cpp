@@ -99,7 +99,7 @@ CHECK_SIZEOF(HitContext, 0x10);
 static void GiveItem(boost::shared_ptr<CharInfo> hit, void *arg) {
     HitContext *context = static_cast<HitContext *>(arg);
 
-    if (context != 0 && !context->m_given) {
+    if (context && !context->m_given) {
         SendGetItemCommand(hit, s_itemKinds[context->m_type], g_gaugeMax, false);
         context->m_given = true;
     }

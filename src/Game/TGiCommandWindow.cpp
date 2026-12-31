@@ -167,7 +167,7 @@ TGiCommandWindowImpl::TGiCommandWindowImpl() {
 
 TGiCommandWindowImpl::~TGiCommandWindowImpl() {
     for (int i = 0; i < 2; i++) {
-        if (m_projects[i] != 0) {
+        if (m_projects[i]) {
             delete m_projects[i];
         }
     }
@@ -217,7 +217,7 @@ void TGiCommandWindowImpl::Update(float dt) {
     }
 
     for (int i = 0; i < 2; i++) {
-        if (m_projects[i] != 0) {
+        if (m_projects[i]) {
             m_projects[i]->Update();
         }
     }
@@ -226,7 +226,7 @@ void TGiCommandWindowImpl::Update(float dt) {
 void TGiCommandWindowImpl::OnDraw(RednerDrawArgs &args) {
     if (g_gameState.displayFlags.isShown[0]) {
         for (int i = 0; i < 2; i++) {
-            if (m_projects[i] != 0) {
+            if (m_projects[i]) {
                 m_projects[i]->Draw();
             }
         }
@@ -236,18 +236,18 @@ void TGiCommandWindowImpl::OnDraw(RednerDrawArgs &args) {
 
         if (g_gameState.currentStage.isTwoPlayer) {
             scene = m_projects[1]->GetScene("Weapon");
-            if (scene != NULL && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
+            if (scene && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
                 sprintf(text, "%03d", StageStatus::Instance()->GetPlayer(0)->m_bullets.m_count);
                 m_numbers[0]->Draw(120.0f, 397.0f, text, TGiNumberDisplay::ALIGN_CENTER);
             }
             scene = m_projects[0]->GetScene("Weapon");
-            if (scene != NULL && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
+            if (scene && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
                 sprintf(text, "%03d", StageStatus::Instance()->GetPlayer(1)->m_bullets.m_count);
                 m_numbers[1]->Draw(520.0f, 397.0f, text, TGiNumberDisplay::ALIGN_CENTER);
             }
         } else {
             scene = m_projects[0]->GetScene("Weapon");
-            if (scene != NULL && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
+            if (scene && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
                 sprintf(text, "%03d", StageStatus::Instance()->GetPlayer(0)->m_bullets.m_count);
                 m_numbers[0]->Draw(520.0f, 397.0f, text, TGiNumberDisplay::ALIGN_CENTER);
             }
@@ -259,7 +259,7 @@ TGiCommandWindowImpl::Patterns
 TGiCommandWindowImpl::GetWeaponPatterns(PlayerStageStatus *playerStatus) {
     Patterns patterns = {ICON_NONE, BUTTON_B};
 
-    if (playerStatus == 0) {
+    if (!playerStatus) {
         return patterns;
     }
 
@@ -297,7 +297,7 @@ TGiCommandWindowImpl::Patterns
 TGiCommandWindowImpl::GetVehiclePatterns(PlayerStageStatus *playerStatus) {
     Patterns patterns = {ICON_NONE, BUTTON_X};
 
-    if (playerStatus == 0) {
+    if (!playerStatus) {
         return patterns;
     }
 
@@ -369,7 +369,7 @@ void TGiCommandWindowImpl::UpdateWindow(CProject *project, PlayerStageStatus *pl
 
     next.patterns[0] = GetWeaponPatterns(playerStatus);
     scene = project->GetScene("Weapon");
-    if (scene != NULL && scene->IsPaused() && next.patterns[0].icon != window->patterns[0].icon) {
+    if (scene && scene->IsPaused() && next.patterns[0].icon != window->patterns[0].icon) {
         if (window->patterns[0].icon == ICON_NONE) {
             scene->SetSpeed(1.0f);
             scene->Resume();
@@ -388,7 +388,7 @@ void TGiCommandWindowImpl::UpdateWindow(CProject *project, PlayerStageStatus *pl
     next.patterns[1] = GetVehiclePatterns(playerStatus);
     scene = project->GetScene("Car_BCom");
     bool showMeter = false;
-    if (scene != NULL && scene->IsPaused()) {
+    if (scene && scene->IsPaused()) {
         if (next.patterns[1].icon != window->patterns[1].icon ||
             next.patterns[1].button != window->patterns[1].button) {
             if (next.patterns[1].icon != ICON_NONE && window->patterns[1].icon == ICON_NONE) {

@@ -96,11 +96,11 @@ namespace Range {
 inline void *RangeTriangle::operator new(size_t size) {
     RangeTriangle *block = 0;
     RangeTrianglePoolSingleton::Instance()->Take(&block);
-    if (block != 0) {
+    if (block) {
         block->m_poolHeap = false;
     } else {
         block = static_cast<RangeTriangle *>(AllocateMemory(size, HEAP_ETC));
-        if (block != 0) {
+        if (block) {
             block->m_poolHeap = true;
         }
     }

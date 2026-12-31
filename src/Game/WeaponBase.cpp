@@ -19,22 +19,22 @@ void WeaponBase::SetTransform(const Vector3 *position, const Angle3 *rotation) {
 }
 
 void WeaponBase::GetTransform(Vector3 *position, Angle3 *rotation) const {
-    if (position != 0) {
+    if (position) {
         *position = m_position;
     }
-    if (rotation != 0) {
+    if (rotation) {
         *rotation = m_rotation;
     }
 }
 
 void WeaponBase::Show() {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Show();
     }
 }
 
 void WeaponBase::Hide() {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Hide();
     }
 }

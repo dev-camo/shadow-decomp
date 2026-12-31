@@ -42,13 +42,13 @@ static inline void CopyLinearParts() {
     s_pTarget->m[1] = s_pSource->m[1];
     s_pTarget->m[3] = s_pSource->m[3];
     s_pTarget->m[4] = s_pSource->m[4];
-    if (s_pTarget->sub1 != NULL) {
+    if (s_pTarget->sub1) {
         s_pTarget->sub1->m[0] = s_pSource->sub1->m[0];
         s_pTarget->sub1->m[1] = s_pSource->sub1->m[1];
         s_pTarget->sub1->m[3] = s_pSource->sub1->m[3];
         s_pTarget->sub1->m[4] = s_pSource->sub1->m[4];
     }
-    if (s_pTarget->sub0 != NULL) {
+    if (s_pTarget->sub0) {
         s_pTarget->sub0->m[0] = s_pSource->sub0->m[0];
         s_pTarget->sub0->m[1] = s_pSource->sub0->m[1];
         s_pTarget->sub0->m[3] = s_pSource->sub0->m[3];
@@ -66,7 +66,7 @@ void InitMatrixStack() {
 }
 
 void TermMatrixStack() {
-    if (s_pStack != NULL) {
+    if (s_pStack) {
         delete s_pStack;
         s_pStack = NULL;
     }
@@ -86,10 +86,10 @@ void PopMatrix() {
 
 void SetMatrixIdentity(Matrix *matrix) {
     SetIdentity(matrix->m);
-    if (matrix->sub0 != NULL) {
+    if (matrix->sub0) {
         SetIdentity(matrix->sub0->m);
     }
-    if (matrix->sub1 != NULL) {
+    if (matrix->sub1) {
         SetIdentity(matrix->sub1->m);
     }
 }
@@ -108,10 +108,10 @@ void TranslateMatrix(f32 x, f32 y) {
     s_pTarget->m[1] = s_pSource->m[1];
     s_pTarget->m[3] = s_pSource->m[3];
     s_pTarget->m[4] = s_pSource->m[4];
-    if (s_pTarget->sub1 != NULL) {
+    if (s_pTarget->sub1) {
         CopyMatrixValue(s_pTarget->sub1, s_pSource->sub1);
     }
-    if (s_pTarget->sub0 != NULL) {
+    if (s_pTarget->sub0) {
         CopyMatrixValue(s_pTarget->sub0, s_pSource->sub0);
     }
 }
@@ -148,7 +148,7 @@ void RotateMatrix(f32 degrees) {
     s_pTarget->m[3] = s_pSource->m[3] * c + s_pSource->m[4] * negS;
     s_pTarget->m[4] = m3 * s + s_pSource->m[4] * c;
     s_pTarget->m[5] = s_pSource->m[5];
-    if (s_pTarget->sub1 != NULL) {
+    if (s_pTarget->sub1) {
         f32 subM0 = s_pSource->sub1->m[0];
         f32 subM3 = s_pSource->sub1->m[3];
         s_pTarget->sub1->m[0] = subM0 * c + s_pSource->sub1->m[1] * negS;
@@ -156,7 +156,7 @@ void RotateMatrix(f32 degrees) {
         s_pTarget->sub1->m[3] = s_pSource->sub1->m[3] * c + s_pSource->sub1->m[4] * negS;
         s_pTarget->sub1->m[4] = subM3 * s + s_pSource->sub1->m[4] * c;
     }
-    if (s_pTarget != s_pSource && s_pTarget->sub0 != NULL) {
+    if (s_pTarget != s_pSource && s_pTarget->sub0) {
         CopyMatrixValue(s_pTarget->sub0, s_pSource->sub0);
     }
 }
@@ -166,7 +166,7 @@ void ScaleMatrix(f32 x, f32 y) {
     s_pTarget->m[1] = s_pSource->m[1] * y;
     s_pTarget->m[3] = s_pSource->m[3] * x;
     s_pTarget->m[4] = s_pSource->m[4] * y;
-    if (s_pTarget->sub0 != NULL) {
+    if (s_pTarget->sub0) {
         s_pTarget->sub0->m[0] = s_pSource->sub0->m[0] * x;
         s_pTarget->sub0->m[1] = s_pSource->sub0->m[1] * y;
         s_pTarget->sub0->m[3] = s_pSource->sub0->m[3] * x;
@@ -177,7 +177,7 @@ void ScaleMatrix(f32 x, f32 y) {
     }
     s_pTarget->m[2] = s_pSource->m[2];
     s_pTarget->m[5] = s_pSource->m[5];
-    if (s_pTarget->sub1 != NULL) {
+    if (s_pTarget->sub1) {
         CopyMatrixValue(s_pTarget->sub1, s_pSource->sub1);
     }
 }

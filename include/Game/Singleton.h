@@ -57,7 +57,7 @@ template <class T> class CreateStatic {
 template <class T, class CreatePolicy = CreateStatic<T> > class Singleton {
   public:
     static T *Instance() {
-        if (s_instance == 0) {
+        if (!s_instance) {
             s_instance = CreatePolicy::Create();
         }
 

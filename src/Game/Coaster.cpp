@@ -353,7 +353,7 @@ void Coaster::UpdateBody(float dt) {
                     ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "COASTER.BIN")),
                 SOUND_STOP);
 
-            if (soundInfo != 0) {
+            if (soundInfo) {
                 AudioManager::Instance()->Play(soundInfo->soundId, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
@@ -373,7 +373,7 @@ void Coaster::UpdateBody(float dt) {
             } else {
                 m_model->DisableAllCollisionSettings();
                 m_model->Hide();
-                if (s_stage->effectFile != 0) {
+                if (s_stage->effectFile) {
                     EffectCrash3DRParams effect(m_charInfo, 0);
 
                     effect.clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
@@ -413,7 +413,7 @@ void Coaster::UpdateBody(float dt) {
                     ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "COASTER.BIN")),
                 SOUND_STOP);
 
-            if (soundInfo != 0) {
+            if (soundInfo) {
                 AudioManager::Instance()->Play(soundInfo->soundId, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
@@ -432,7 +432,7 @@ void Coaster::UpdateBody(float dt) {
             } else {
                 m_model->DisableAllCollisionSettings();
                 m_model->Hide();
-                if (s_stage->effectFile != 0) {
+                if (s_stage->effectFile) {
                     EffectCrash3DRParams effect(m_charInfo, 0);
 
                     effect.clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
@@ -494,7 +494,7 @@ void Coaster::ResetFromOwner(SetAdapter *owner) {
 }
 
 bool Coaster::IsFinished() {
-    if (m_owner != 0) {
+    if (m_owner) {
         if (m_owner->MustFinish()) {
             Finish();
             return true;
@@ -700,13 +700,13 @@ void Coaster::OnCommand(CharCommand &command) {
             GadgetBuilder::SoundInfo *soundInfo =
                 GadgetBuilder::FindSoundInfo(gadgetData, SOUND_START);
 
-            if (soundInfo != 0) {
+            if (soundInfo) {
                 AudioManager::Instance()->Play(soundInfo->soundId, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
 
             soundInfo = GadgetBuilder::FindSoundInfo(gadgetData, SOUND_LOOP);
-            if (soundInfo != 0) {
+            if (soundInfo) {
                 m_sound = PlayLoopFollowing(soundInfo->soundId, &m_charInfo->m_position, this);
             }
             m_state = STATE_RIDDEN;
@@ -723,7 +723,7 @@ void Coaster::OnCommand(CharCommand &command) {
          * canSwing and the timer. */
         AccelerateInputCommand *accelerate = static_cast<AccelerateInputCommand *>(&command);
 
-        if (s_stage->canSwing && m_timer <= 0.0f && accelerate != 0) {
+        if (s_stage->canSwing && m_timer <= 0.0f && accelerate) {
             /* Apply the scaled frame time before calling the vector length function. */
             float strength = 540.0f;
 

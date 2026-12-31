@@ -12,7 +12,7 @@ namespace CheckModule {
 
 bool phaseImpl::Update() {
     TMemoryCardCtrl *card = static_cast<TMemoryCardCtrl *>(CardTaskOwner::Instance()->m_task);
-    if (card == 0) {
+    if (!card) {
         return false;
     }
 

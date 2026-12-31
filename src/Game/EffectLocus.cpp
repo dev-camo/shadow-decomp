@@ -40,14 +40,14 @@ EffectLocus::EffectLocus(EffectElementDefinition *definition, EffectLaunchInfo *
     m_definitionFlags |= data->flags;
     m_definitionFlags |= data->renderFlags;
     m_nodePool = new EffectPool(sizeof(EffectLocusExecUnit), m_capacity);
-    if (m_nodePool == 0 || (m_capacity != 0 && m_nodePool->GetBufferSize() == 0)) {
+    if (!m_nodePool || (m_capacity != 0 && m_nodePool->GetBufferSize() == 0)) {
         Deactivate();
         return;
     }
     m_size += m_nodePool->GetTotalSize();
     int commandCount = data->commandCount;
     m_commandPool = new EffectPool(0x30, commandCount);
-    if (m_commandPool == 0 || (commandCount != 0 && m_commandPool->GetBufferSize() == 0)) {
+    if (!m_commandPool || (commandCount != 0 && m_commandPool->GetBufferSize() == 0)) {
         Deactivate();
         return;
     }
@@ -56,7 +56,7 @@ EffectLocus::EffectLocus(EffectElementDefinition *definition, EffectLaunchInfo *
     const EffectCommandData *point = data->points;
     unsigned int stride = 0;
     m_pointCount = 0;
-    while (point != 0) {
+    while (point) {
         if (point->type == COMMAND_LOCUS_POINT) {
             ++m_pointCount;
             stride = sizeof(EffectLocusPointData);
@@ -88,40 +88,40 @@ EffectLocus::EffectLocus(EffectElementDefinition *definition, EffectLaunchInfo *
 EffectLocus::~EffectLocus() {
     EffectSystem::GetInstance()->SetPool(m_nodePool);
     EffectLocusExecUnit *unit = m_head;
-    while (unit != 0) {
+    while (unit) {
         EffectLocusExecUnit *next = unit->m_next;
         delete unit;
         unit = next;
     }
     m_head = 0;
     m_tail = 0;
-    if (m_previousUnit != 0) {
+    if (m_previousUnit) {
         delete m_previousUnit;
         m_previousUnit = 0;
     }
     EffectCommandExec *command = m_commandHead;
     EffectSystem::GetInstance()->SetPool(m_commandPool);
-    while (command != 0) {
+    while (command) {
         EffectCommandExec *next = command->m_next;
         delete command;
         command = next;
     }
-    if (m_nodePool != 0) {
+    if (m_nodePool) {
         delete m_nodePool;
     }
-    if (m_commandPool != 0) {
+    if (m_commandPool) {
         delete m_commandPool;
     }
 }
 
 void EffectLocus::UpdateCommands(float deltaTime) {
     EffectCommandExec *command = m_commandHead;
-    while (command != 0) {
+    while (command) {
         if (!command->Update(deltaTime)) {
-            if (command->m_prev != 0) {
+            if (command->m_prev) {
                 command->m_prev->m_next = command->m_next;
             }
-            if (command->m_next != 0) {
+            if (command->m_next) {
                 command->m_next->m_prev = command->m_prev;
             }
             if (command == m_commandHead) {
@@ -140,8 +140,8 @@ void EffectLocus::UpdateCommands(float deltaTime) {
 }
 
 void EffectLocus::ParseCommands() {
-    while (m_command != 0) {
-        if (m_commandTail != 0 && dynamic_cast<EffCmdWaitExec *>(m_commandTail) != 0) {
+    while (m_command) {
+        if (m_commandTail && dynamic_cast<EffCmdWaitExec *>(m_commandTail)) {
             return;
         }
         EffectCommandExec *command = 0;
@@ -214,7 +214,7 @@ void EffectLocus::ParseCommands() {
                 command =
                     new EffCmdLoopEndExec(m_command, &m_commandFlags, m_commandTail, &restart);
             }
-            if (restart != 0) {
+            if (restart) {
                 m_command = restart;
                 stride = sizeof(EffectLoopStartData);
             } else {
@@ -234,8 +234,8 @@ void EffectLocus::ParseCommands() {
         default:
             return;
         }
-        if (command != 0) {
-            if (m_commandTail != 0) {
+        if (command) {
+            if (m_commandTail) {
                 m_commandTail->m_next = command;
                 command->m_prev = m_commandTail;
                 m_commandTail = command;
@@ -278,7 +278,7 @@ void EffectLocus::EmitUnits(float deltaTime) {
                                current.values[2][2] * current.values[2][2]);
     EffectSystem::GetInstance()->SetPool(m_nodePool);
     EffectLocusExecUnit *unit;
-    if (m_previousUnit == 0) {
+    if (!m_previousUnit) {
         // The original assumes both initial allocations succeed.
         m_previousUnit = new EffectLocusExecUnit;
         m_previousUnit->m_transform = current;
@@ -294,17 +294,17 @@ void EffectLocus::EmitUnits(float deltaTime) {
         // The original does not reject zero or negative intervals.
         while (m_accumulatedTime > m_interval) {
             unit = new EffectLocusExecUnit;
-            if (unit == 0) {
+            if (!unit) {
                 unit = m_head;
                 m_head = m_head->m_next;
-                if (m_head != 0) {
+                if (m_head) {
                     m_head->m_prev = 0;
                 }
                 //! @bug When recycling the only node (m_head == m_tail, e.g. m_capacity == 2),
                 //! the original clears m_head without clearing m_tail; reallocating that block
                 //! then links m_tail to itself and leaves m_head null.
 #ifndef SHADOW_MATCHING
-                if (m_head == 0) {
+                if (!m_head) {
                     m_tail = 0;
                 }
 #endif
@@ -312,19 +312,19 @@ void EffectLocus::EmitUnits(float deltaTime) {
                 --m_unitCount;
                 ++m_removedCount;
                 unit = new EffectLocusExecUnit;
-                if (unit == 0) {
+                if (!unit) {
                     break;
                 }
             }
             Matrix34 *previous;
-            if (m_tail != 0) {
+            if (m_tail) {
                 previous = &m_tail->m_transform;
             } else {
                 previous = &m_previousUnit->m_transform;
             }
             ++m_unitCount;
             ++m_addedCount;
-            if (m_tail != 0) {
+            if (m_tail) {
                 m_tail->m_next = unit;
                 unit->m_prev = m_tail;
                 m_tail = unit;
@@ -365,15 +365,15 @@ void EffectLocus::DrainUnits(float deltaTime) {
     if ((m_definitionFlags & EFFECT_DEF_INFINITE_LIFETIME) == 0) {
         return;
     }
-    if (m_previousUnit == 0 || m_head == 0) {
+    if (!m_previousUnit || !m_head) {
         return;
     }
     m_accumulatedTime += deltaTime;
     EffectSystem::GetInstance()->SetPool(m_nodePool);
-    while (m_accumulatedTime > m_interval && m_head != 0) {
+    while (m_accumulatedTime > m_interval && m_head) {
         EffectLocusExecUnit *unit = m_head;
         m_head = m_head->m_next;
-        if (m_head != 0) {
+        if (m_head) {
             m_head->m_prev = 0;
         }
         delete unit;
@@ -381,7 +381,7 @@ void EffectLocus::DrainUnits(float deltaTime) {
         ++m_removedCount;
         m_accumulatedTime -= m_interval;
     }
-    if (m_head == 0) {
+    if (!m_head) {
         m_tail = 0;
     }
 }
@@ -394,16 +394,16 @@ void EffectLocus::ExpireUnits(float deltaTime) {
     }
     float lifetime = definition->lifetime + 0.0001f;
     EffectLocusExecUnit *unit = m_head;
-    while (unit != 0) {
+    while (unit) {
         EffectLocusExecUnit *next = unit->m_next;
         if ((m_flags & ELEMENT_UPDATED) != 0) {
             unit->m_age += deltaTime;
         }
         if (unit->m_age > lifetime) {
-            if (unit->m_prev != 0) {
+            if (unit->m_prev) {
                 unit->m_prev->m_next = unit->m_next;
             }
-            if (unit->m_next != 0) {
+            if (unit->m_next) {
                 unit->m_next->m_prev = unit->m_prev;
             }
             if (unit == m_head) {
@@ -450,7 +450,7 @@ void EffectLocus::Update(float deltaTime) {
     }
     UpdateTransform(deltaTime);
     if (IsStopRequested()) {
-        if ((m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) != 0 && m_commandHead != 0) {
+        if ((m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) != 0 && m_commandHead) {
             EmitUnits(deltaTime);
             ExpireUnits(deltaTime);
         } else {

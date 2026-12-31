@@ -25,14 +25,14 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 /* The boss's resource is registered under key RESOURCE_BOSS (for example by HeavyDog0410's
  * descriptor hook). */
 BossCharaColli::Impl::Impl(BossVarParam *param) : m_param(param), m_prevDamageDisabled(1) {
-    if (m_param->m_charInfo && m_param->m_motion != 0) {
+    if (m_param->m_charInfo && m_param->m_motion) {
         boost::shared_ptr<CharaColliBase> colli;
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
         const BossCollisionDesc *record = m_param->m_paramTable->collisions;
 
-        if (record != 0) {
-            while (record->ranges != 0 || record->collisionDataIndex != -1) {
-                if (record->ranges != 0) {
+        if (record) {
+            while (record->ranges || record->collisionDataIndex != -1) {
+                if (record->ranges) {
                     colli = manager->CreateGeneralBone(m_param->m_charInfo, record->ranges,
                                                        m_param->m_motion, record->cullingGroup, 0);
                 }
@@ -102,7 +102,7 @@ void BossCharaColli::Impl::Update(float dt) {
     m_prevDamageDisabled = m_param->m_damageDisabled;
 
     const BossPushSphereDesc *sphereRecord = m_param->m_paramTable->pushSphere;
-    if (sphereRecord != 0) {
+    if (sphereRecord) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -116,13 +116,13 @@ void BossCharaColli::Impl::Update(float dt) {
         CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
             &sphere, COLLISION_QUERY_LAND, CULLING_GROUP_BOSS, 0, 0, 0);
 
-        if (hits != 0) {
+        if (hits) {
             Vector3 push(g_zeroVector);
             CollisionResultIterator iterator;
 
             for (iterator = hits->Begin(); iterator != hits->End(); iterator++) {
                 CollisionDetail *detail = (*iterator)->GetDetail();
-                if (detail != 0) {
+                if (detail) {
                     Vector3 normal(detail->GetFaceNormal());
 
                     normal *= -detail->m_info.GetSeparation();

@@ -84,7 +84,7 @@ bool StageTitleManager::Update() {
 void StageTitleManager::Close() {
     if (m_state != STATE_IDLE) {
         m_state = STATE_CLOSE;
-        if (m_task == 0) {
+        if (!m_task) {
             m_task =
                 new StageTitleTask(RenderLevelManager::Instance()->GetLevel(RenderLevel_OnFade));
         }
@@ -94,7 +94,7 @@ void StageTitleManager::Close() {
 void StageTitleManager::Destroy() {
     m_csd.Unload();
     m_state = STATE_IDLE;
-    if (m_task != 0) {
+    if (m_task) {
         m_task->Finish();
         m_task = 0;
     }

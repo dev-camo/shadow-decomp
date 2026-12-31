@@ -95,7 +95,7 @@ void UpdatePalette(MotionPalette *palette, const Scene *scene, const Motion *mot
         changes |= UPDATE_VALUES;
     }
 
-    if (palette->lastParent != parent || (parent != NULL && (parent->flags & ENTRY_APPLY))) {
+    if (palette->lastParent != parent || (parent && (parent->flags & ENTRY_APPLY))) {
         changes |= UPDATE_PARENT;
     }
     /* A step against the direction of the last one. */
@@ -117,14 +117,14 @@ void UpdatePalette(MotionPalette *palette, const Scene *scene, const Motion *mot
         return;
     }
     s32 parentFlags = 0;
-    if (parent != NULL) {
+    if (parent) {
         parentFlags = parent->flags;
         PushMatrix(&parent->matrix);
     }
     palette->settled = 1;
 
     /* The two loops differ only in the motion that they pass on. The Xbox version has both, too. */
-    if (motion != NULL) {
+    if (motion) {
         for (int i = 0; i < scene->layerCount; i++) {
             const LayerMotion *layerMotion = &motion->layers[i];
             const LayerData *source = &scene->layers[i];
@@ -163,7 +163,7 @@ void UpdatePalette(MotionPalette *palette, const Scene *scene, const Motion *mot
         }
     }
 
-    if (parent != NULL) {
+    if (parent) {
         parent->flags = parentFlags;
         PopMatrix();
     }
@@ -176,7 +176,7 @@ int FindSceneNameIndex(const Scene *scene, const char *name) {
     const NameEntry *entry = static_cast<const NameEntry *>(
         bsearch(&key, scene->names, scene->nameCount, sizeof(NameEntry), CompareNames));
 
-    if (entry != NULL) {
+    if (entry) {
         return entry->index;
     }
     return -1;
@@ -205,7 +205,7 @@ static void UpdateEntries(MotionPaletteLayer *layer, int index, const LayerData 
     }
 
     int settled = 0;
-    if (parent != NULL && (parent->flags & ENTRY_APPLY)) {
+    if (parent && (parent->flags & ENTRY_APPLY)) {
         /* The changes of the parent apply to its children. */
         entry->flags &= ~kEntryChangeMask;
         entry->flags |= parent->flags & kEntryChangeMask;
@@ -217,7 +217,7 @@ static void UpdateEntries(MotionPaletteLayer *layer, int index, const LayerData 
 
     if (!settled) {
         PushMatrix(&layer->entries[index].matrix);
-        if (motion != NULL) {
+        if (motion) {
             UpdateEntry(&layer->entries[index], source->elements[index], &motion->entries[index],
                         frame, parent, scene, flags, frameStep);
         } else {
@@ -231,7 +231,7 @@ static void UpdateEntries(MotionPaletteLayer *layer, int index, const LayerData 
             entry->flags &= ~ENTRY_SUBTREE_SET;
             /* The original clears this entry again when a parent exists. Parent propagation is
              * handled separately below, after any child update. */
-            if (parent != NULL) {
+            if (parent) {
                 entry->flags &= ~ENTRY_SUBTREE_SET;
             }
         }
@@ -243,7 +243,7 @@ static void UpdateEntries(MotionPaletteLayer *layer, int index, const LayerData 
         }
 
         if (!(entry->flags & ENTRY_SUBTREE_SET)) {
-            if (parent != NULL) {
+            if (parent) {
                 parent->flags &= ~ENTRY_SUBTREE_SET;
             }
             layer->settled = 0;
@@ -264,7 +264,7 @@ static void UpdateEntries(MotionPaletteLayer *layer, int index, const LayerData 
 static void UpdateEntry(MotionPattern *entry, const Node *element,
                         const ChannelAnimation *animation, f32 frame, const MotionPattern *parent,
                         const Scene *scene, u32 flags, f32 frameStep) {
-    if (entry->vertices == NULL) {
+    if (!entry->vertices) {
         return;
     }
     if (element->enabled == 0) {
@@ -322,10 +322,10 @@ static void EvaluateChannels(MotionPattern *entry, const Node *element,
         if (entry->overrideMask & bit) {
             values[channel] = entry->overrides[channel].bits;
             entry->flags |= bit;
-            if (animation != NULL && (animation->channelMask & bit)) {
+            if (animation && (animation->channelMask & bit)) {
                 track++;
             }
-        } else if (animation != NULL && (animation->channelMask & bit)) {
+        } else if (animation && (animation->channelMask & bit)) {
             if (!(entry->flags & bit)) {
                 int running = 1;
 
@@ -486,14 +486,14 @@ static void UpdateEntryTransform(MotionPattern *entry, const Node *element,
 
     if (entry->flags & ENTRY_HIDDEN_CHANGED) {
         entry->combinedHidden = entry->channels.named.hidden;
-        if (parent != NULL && (flags & ELEMENT_COMBINE_HIDDEN)) {
+        if (parent && (flags & ELEMENT_COMBINE_HIDDEN)) {
             entry->combinedHidden = entry->channels.named.hidden | parent->combinedHidden;
         }
     }
 
     if (entry->flags & ENTRY_TINT_CHANGED) {
         entry->combinedTint = entry->channels.named.tint;
-        if (parent != NULL && (flags & ELEMENT_COMBINE_TINT)) {
+        if (parent && (flags & ELEMENT_COMBINE_TINT)) {
             ColorBytes own;
             ColorBytes inherited;
             ColorBytes combined;
@@ -512,7 +512,7 @@ static void UpdateEntryTransform(MotionPattern *entry, const Node *element,
 /* Sets the colour of the four corners of every quad of an entry to the entry's corner colours.
  * Entries without textures are read with a 0xC vertex stride (PlainVertex, inferred). */
 void SetEntryColors(MotionPattern *entry) {
-    if (entry->textures != NULL) {
+    if (entry->textures) {
         for (int quad = 0; quad < entry->quadCount; quad++) {
             for (int corner = 0; corner < 4; corner++) {
                 entry->vertices[quad * 4 + corner].color = entry->channels.named.colors[corner];
@@ -534,7 +534,7 @@ void TintEntryColors(MotionPattern *entry) {
     ColorBytes tint;
 
     tint.packed = entry->combinedTint;
-    if (entry->textures != NULL) {
+    if (entry->textures) {
         Vertex *vertices = entry->vertices;
         Vertex *drawVertices = entry->drawVertices;
         int vertex = 0;
@@ -579,7 +579,7 @@ void ApplyScreenAspect(MotionPattern *entry, const Scene *scene) {
     f32 offsetY;
     GetScaledScreenOffsetA(&offsetX, &offsetY);
 
-    if (entry->textures != NULL) {
+    if (entry->textures) {
         Vertex *vertices = entry->vertices;
         Vertex *drawVertices = entry->drawVertices;
         int vertex = 0;
@@ -647,7 +647,7 @@ void SetEntryPattern(MotionPattern *entry, const Node *element, const Scene *sce
             texCoords[1].v = glyph->corner[1].v;
         }
     }
-    if (glyph != NULL) {
+    if (glyph) {
         if (GetFlipU(element)) {
             f32 swap = texCoords[0].u;
             texCoords[0].u = texCoords[1].u;
@@ -659,13 +659,13 @@ void SetEntryPattern(MotionPattern *entry, const Node *element, const Scene *sce
             texCoords[1].v = swap;
         }
 
-        if (entry->vertices == NULL) {
+        if (!entry->vertices) {
             entry->vertices = entry->quadVertices;
             entry->drawVertices = entry->quadDrawVertices;
             entry->textures = &entry->quadTexture;
             entry->ownsVertices = 0;
             entry->quadCount = 1;
-        } else if (entry->textures == NULL) {
+        } else if (!entry->textures) {
             /* The quad has the layout of a quad without textures: move its vertices. */
             PlainVertex vertexCopy[4];
             PlainVertex drawCopy[4];
@@ -702,13 +702,13 @@ void SetEntryPattern(MotionPattern *entry, const Node *element, const Scene *sce
         for (int i = 0; i < 4; i++) {
             entry->drawVertices[i].texCoord = entry->vertices[i].texCoord;
         }
-    } else if (entry->vertices == NULL) {
+    } else if (!entry->vertices) {
         entry->vertices = entry->quadVertices;
         entry->drawVertices = entry->quadDrawVertices;
         entry->textures = NULL;
         entry->ownsVertices = 0;
         entry->quadCount = 1;
-    } else if (entry->textures != NULL) {
+    } else if (entry->textures) {
         /* The quad has the layout of a textured quad: move its vertices. */
         Vertex vertexCopy[4];
         Vertex drawCopy[4];
@@ -776,7 +776,7 @@ ChannelValue EvaluateTrack(const KeyTrack *track, f32 frame, int channel, f32 sp
             break;
         }
     }
-    if (first == NULL) {
+    if (!first) {
         first = second;
     }
 

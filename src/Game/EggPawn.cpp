@@ -165,7 +165,7 @@ EggPawnBase::~EggPawnBase() {
         m_shield.lock()->Release();
         m_shield.reset();
     }
-    if (m_weapon != 0) {
+    if (m_weapon) {
         delete m_weapon;
         m_weapon = 0;
     }
@@ -214,7 +214,7 @@ void EggPawnBase::OnDeath() {
         m_shield.lock()->Detach();
         m_shield.reset();
     }
-    if (m_weapon != 0) {
+    if (m_weapon) {
         float yaw = GetRotation().y;
         if (m_enemy->m_status->GetDamageDirection() == DAMAGE_BACK) {
             yaw = -yaw;
@@ -232,7 +232,7 @@ void EggPawnBase::SetupDisplay() {
     if (m_shield.expired() && m_hasShield) {
         m_shield = CreateShield();
     }
-    if (m_weapon == 0 && GetWeaponType() != WEAPON_NONE) {
+    if (!m_weapon && GetWeaponType() != WEAPON_NONE) {
         m_weapon = new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()),
                                    s_weaponKinds[GetWeaponType()]);
     }
@@ -241,7 +241,7 @@ void EggPawnBase::SetupDisplay() {
 
 void EggPawnBase::UpdateDisplay(float dt) {
     EnemyWalkerCommon::UpdateDisplay(dt);
-    if (m_weapon != 0) {
+    if (m_weapon) {
         m_weapon->SetInvertedMountPose(
             m_enemy->m_display->GetMotion()->GetNodeMatrix(EggPawnNode::WEAPON));
         m_weapon->SetAlpha(GetAlpha());
@@ -282,7 +282,7 @@ bool EggPawnBase::OnDisplayEvent(EnemyDisplayEvent *event) {
 void EggPawnBase::OnMotionEvent(EnemyMotionEventArg &event) {
     EnemyDispCommon::OnMotionEvent(event);
     EnemyWeapon *weapon = m_weapon;
-    if (weapon != 0 && event.eventId == MOTION_EVENT_ATTRIBUTE &&
+    if (weapon && event.eventId == MOTION_EVENT_ATTRIBUTE &&
         static_cast<const EnemyMotionAttribute *>(event.payload)->kind ==
             EnemyMotionAttribute::ATTACK) {
         weapon->m_aimAtPlayer = false;
@@ -432,7 +432,7 @@ void EggPawnBase::CheckAppearance() {
     // The PS2 release (SLUS-21261, 0x48ECCC) also tests WARP separately.
     if (m_setData.appearType != APPEAR_WAIT_ACT || m_setData.appearType == APPEAR_WARP) {
         if (!m_enemy->IsInBoundary(m_control->GetTargetPosition())) {
-            if (m_weapon != 0) {
+            if (m_weapon) {
                 m_weapon->Hide();
             }
             m_enemy->m_status->SetAppeared(false);
@@ -444,7 +444,7 @@ void EggPawnBase::CheckAppearance() {
                 m_appearEffectPlayed = true;
                 PlayAppearEffect();
             }
-            if (m_weapon != 0) {
+            if (m_weapon) {
                 m_weapon->Hide();
             }
             m_enemy->m_status->SetAppeared(false);
@@ -452,7 +452,7 @@ void EggPawnBase::CheckAppearance() {
             return;
         }
     }
-    if (m_weapon != 0) {
+    if (m_weapon) {
         m_weapon->Show();
     }
     m_status->SetHidden(false);

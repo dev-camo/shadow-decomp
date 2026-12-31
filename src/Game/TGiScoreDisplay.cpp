@@ -129,7 +129,7 @@ TGiScoreDisplayImpl::TGiScoreDisplayImpl() {
 
         RCPtr<CScene> scene;
         scene = m_project->GetScene("Star");
-        if (scene != NULL) {
+        if (scene) {
             RCPtr<CNode> node;
             if ((node = scene->GetNode("star1P_1"))) {
                 node->SetHidden(1);
@@ -161,7 +161,7 @@ TGiScoreDisplayImpl::TGiScoreDisplayImpl() {
 }
 
 TGiScoreDisplayImpl::~TGiScoreDisplayImpl() {
-    if (m_project != 0) {
+    if (m_project) {
         delete m_project;
     }
 }
@@ -198,7 +198,7 @@ void TGiScoreDisplayImpl::OnDraw(RednerDrawArgs &args) {
 
         /* Each player's two stars show the rounds that player has won. */
         RCPtr<CScene> scene = m_project->GetScene("Star");
-        if (scene != NULL) {
+        if (scene) {
             RCPtr<CNode> node;
             if ((node = scene->GetNode("star1P_1"))) {
                 if (g_gameState.sequence.firstPlayerWins > 0) {
@@ -233,7 +233,7 @@ void TGiScoreDisplayImpl::OnDraw(RednerDrawArgs &args) {
         m_project->Draw();
     } else {
         PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(0);
-        if (playerStatus == 0) {
+        if (!playerStatus) {
             return;
         }
 

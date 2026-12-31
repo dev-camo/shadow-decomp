@@ -43,27 +43,27 @@ const Vector3 *GetVector(int direction) {
 } // namespace Gravity
 
 void CreateStageGravityState(void) {
-    if (g_stageGravityState == 0) {
+    if (!g_stageGravityState) {
         g_stageGravityState = new StageGravityState;
     }
 }
 
 void DestroyStageGravityState(void) {
-    if (g_stageGravityState != 0) {
+    if (g_stageGravityState) {
         delete g_stageGravityState;
         g_stageGravityState = 0;
     }
 }
 
 int GetStageGravityDirection(void) {
-    if (g_stageGravityState != 0) {
+    if (g_stageGravityState) {
         return g_stageGravityState->index;
     }
     return 0;
 }
 
 void SetStageGravityDirection(int index) {
-    if (g_stageGravityState != 0) {
+    if (g_stageGravityState) {
         g_stageGravityState->index = index;
 
         Vector3 direction = s_directions[g_stageGravityState->index];
