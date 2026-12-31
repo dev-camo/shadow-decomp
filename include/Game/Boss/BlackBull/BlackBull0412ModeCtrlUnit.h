@@ -293,7 +293,9 @@ class BlackBull0412ModeCtrlUnit_ATK_CHARGE : public BlackBull0412CtrlUnit,
     /* 0x18 */ State m_state;
     /* The boss's position when the charge started. */
     /* 0x1C */ Vector3 m_start;
-    /* 0x28 */ u8 field_0x28[0x34 - 0x28]; // not accessed by the decompiled code
+    /* Unread Vector3: 0x10 bytes wide in the PS2 release (SLUS-21261), placing m_colliIndex at
+     * 0x40 (0x50EFFC) and m_collis at 0x44 (0x50ED9C). */
+    /* 0x28 */ Vector3 field_0x28;
     /* The collision object that the next motion callback moves: 0 or 1, toggled by every call. */
     /* 0x34 */ s32 m_colliIndex;
     /* 0x38 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_collis[2];

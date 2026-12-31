@@ -145,7 +145,9 @@ class PierrotBall {
     /* 0x28 */ float m_hp;
     /* Starts at 12.0f; UpdateRadius moves it towards the target radius for m_hp. */
     /* 0x2C */ float m_radius;
-    /* 0x30 */ bool field_0x30;
+    /* Unread 4-byte member: places m_state at 0x34 (lbu at 0x55B578) and m_radiusSpeedScale at
+     * 0x38 (lwc1 at 0x55B084) in the PS2 release (SLUS-21261). */
+    /* 0x30 */ u32 field_0x30;
     /* 0x34 */ State m_state;
     /* Starts at 1.0f; OnDamage adds 0.5f each hit, speeding up UpdateRadius. */
     /* 0x38 */ float m_radiusSpeedScale;

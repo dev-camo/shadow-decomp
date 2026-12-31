@@ -59,9 +59,9 @@ class GunBuilding : public Gadget {
     /* 0x48 */ float m_hitDelay; /* the time left before the next hit counts */
     /* 0x4C */ boost::shared_ptr<Target> m_target;
     /* 0x54 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
-    /* Not accessed by the functions of this file. */
-    /* 0x5C */ u32 field_0x5C;
 };
+/* This layout uses 4 bytes of tail padding from Task's 8-byte alignment (0x58 bytes in the PS2
+ * release (SLUS-21261), allocation at 0x636C48). */
 CHECK_SIZEOF(GunBuilding, 0x60);
 
 #endif

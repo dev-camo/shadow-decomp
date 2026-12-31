@@ -81,7 +81,10 @@ class ResultTask : public Task {
      * the project no scene list. ShowRank also sets STATE_FAILED when the "Rank" scene has no
      * "rank_alphabet" node, but Update sets STATE_RANK right after it. */
     /* 0xA0 */ State m_state;
-    /* 0xA4 */ u8 field_0xA4[0xA8 - 0xA4];
+    /* Unused enumeration slot (State inferred; occupies at most 2 bytes in the PS2 release
+     * (SLUS-21261), where m_count is at 0xA4 (0x4BF7D0), m_timer at 0xA8 (0x4BF7BC), and
+     * m_timeBonus at 0xB4 (0x4BF0C4), versus 4 bytes on GameCube). */
+    /* 0xA4 */ State field_0xA4;
     /* 0xA8 */ ResultItem *m_items;
     /* The number of lines shown. */
     /* 0xAC */ s32 m_count;

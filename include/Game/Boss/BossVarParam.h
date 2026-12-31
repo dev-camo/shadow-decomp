@@ -86,8 +86,8 @@ struct BossVarParam {
         : m_fullHp(100.0f), m_mode(0), m_prevMode(0), m_nextMode(0), m_damageDisabled(0),
           m_invincible(0), m_battleActive(1), m_fadeOut(0), m_charInfo(), m_battleTime(0.0f),
           m_clump(0), m_materialParam(0), m_render(0), m_motion(0), field_0x40(1.0f),
-          m_modelOffset(g_zeroVector), m_charaColli(0), m_pushRatioX(1.0f), m_pushRatioY(1.0f),
-          m_pushRatioZ(1.0f), m_bossTarget(0), m_ctrlUnits(0), m_effectLaunchInfo() {}
+          m_modelOffset(g_zeroVector), m_charaColli(0), m_pushRatio(1.0f, 1.0f, 1.0f),
+          m_bossTarget(0), m_ctrlUnits(0), m_effectLaunchInfo() {}
     /* Inline (the copy the linker keeps is 0x80232440), which is why the boss units emit
      * BossVarParam's RTTI name ahead of the derived class's. */
     virtual ~BossVarParam() {}
@@ -150,10 +150,10 @@ struct BossVarParam {
     /* 0x48 */ Vector3 m_modelOffset;
     /* BossCharaColli::Impl sets this pointer (0x801797E4) and clears it on destruction. */
     /* 0x54 */ BossCharaColli::Impl *m_charaColli;
-    /* Push-out scale factors applied by BossCharaColli::Impl::Update along x, y and z. */
-    /* 0x58 */ float m_pushRatioX;
-    /* 0x5C */ float m_pushRatioY;
-    /* 0x60 */ float m_pushRatioZ;
+    /* Push-out scale factors applied by BossCharaColli::Impl::Update along x, y and z (Vector3 in
+     * the PS2 release (SLUS-21261): BossVarParam::BossVarParam at 0x4FBD98-0x4FBDAC stores 1.0f
+     * into 0x70-0x7C after 16-byte alignment padding from m_charaColli at 0x60). */
+    /* 0x58 */ Vector3 m_pushRatio;
     /* BossTarget::Impl sets this pointer (0x8017B2B8) and clears it on destruction. */
     /* 0x64 */ BossTarget::Impl *m_bossTarget;
     /* BossCtrl::Impl stores the address of its control unit list here (0x8017A13C) and

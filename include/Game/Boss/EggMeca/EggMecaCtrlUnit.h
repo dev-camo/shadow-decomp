@@ -270,7 +270,10 @@ class EggMecaCtrlUnit_Laser : public EggMecaCtrlUnit {
     /* 0x20 */ Vector3 m_origin;
     /* 0x2C */ Vector3 m_end;
     /* 0x38 */ Vector3 m_previousEnd;
-    /* 0x44 */ u8 field_0x44[0x5C - 0x44]; /* unknown */
+    /* Two unread Vector3 members: 0x10 bytes each in the PS2 release (SLUS-21261), placing
+     * m_index at 0x8C (0x580210). */
+    /* 0x44 */ Vector3 field_0x44;
+    /* 0x50 */ Vector3 field_0x50;
     /* 0x5C */ float m_chargeTime;
     /* 0x60 */ float m_fireTime;
     /* 0x64 */ u8 m_started;
