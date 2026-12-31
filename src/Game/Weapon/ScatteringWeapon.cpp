@@ -152,7 +152,7 @@ void Impl::PutDown() {
 
 /* The filter of ClipToSurface: rejects what has one of the flags 0xC0018 (name inferred). */
 bool IsScatterTarget(const CollisionFilterRecord *record) {
-    return (record->flags & 0xC0018) == 0;
+    return !(record->flags & 0xC0018);
 }
 
 /* Tests the segment that starts at origin and ends 0.2 metres beyond position against the land.

@@ -289,7 +289,7 @@ void PierrotBall::Update() {
         Vector3 axis(g_zeroVector);
         float radius = m_radius;
         if (radius > 0.0f) {
-            axis = Cross(Vector3(0.0f, 1.0f, 0.0f), velocity) * 1.5f * (1.0f / radius);
+            axis = Cross(Vector3(0.0f, 1.0f, 0.0f), velocity) * 1.5f / radius;
         }
         Quat current(RotationToQuat(&m_rotation, ROTATE_ORDER_ZXY));
         Quat spin(axis.x, axis.y, axis.z, 0.0f);

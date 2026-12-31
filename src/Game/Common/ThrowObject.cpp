@@ -183,7 +183,7 @@ bool ThrowObjectImpl::Sweep(float dt) {
 
     if (SweepSphere(&position, move, m_radius, ~0xC0018u, 3, field_0x0.lock(), m_attack)) {
         m_position = position;
-        m_velocity = move * (1.0f / dt);
+        m_velocity = move / dt;
         return true;
     }
     return false;

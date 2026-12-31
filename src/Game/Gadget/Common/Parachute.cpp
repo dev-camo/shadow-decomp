@@ -161,7 +161,7 @@ void Parachute::UpdateMotion(float dt) {
     CharaColliManagerSingleton::Instance();
     if (MoveSphereWithCollision(0, &position, &movement, &m_sweepFlags, 10.0f, 0)) {
         m_charInfo->m_position = position;
-        m_charInfo->m_velocity = movement * (1.0f / dt);
+        m_charInfo->m_velocity = movement / dt;
         m_charInfo->m_velocity.y = 0.0f;
     }
 
