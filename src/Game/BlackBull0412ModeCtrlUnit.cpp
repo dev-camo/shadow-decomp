@@ -119,7 +119,7 @@ bool BlackBull0412ModeCtrlUnit_ATK_CHARGE::Update(float arg) {
         } else {
             offset *= travel / length;
         }
-        m_blackBull0412Param->m_charInfo->m_position = offset * progress + m_start;
+        m_blackBull0412Param->m_charInfo->m_position = progress * offset + m_start;
         if (stMtnControlWorkFlag(m_blackBull0412Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
             0) {
             stMtnRequestSingleMotion(m_blackBull0412Param->m_motion,
