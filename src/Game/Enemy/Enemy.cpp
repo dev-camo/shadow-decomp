@@ -90,7 +90,9 @@ void Enemy::SetDesiredRotation(const Angle3 &rotation) {
 
 void Enemy::SetDesiredDirection(const Vector3 &direction) {
     Angle2 angles = ForwardToAngles(direction);
-    m_desiredRotation.Set(angles.x, angles.y, 0.0f);
+    m_desiredRotation.x = angles.x;
+    m_desiredRotation.y = angles.y;
+    m_desiredRotation.z = 0.0f;
 }
 
 void Enemy::GetRandomPositionNearHome(Vector3 *out, float range) const {
