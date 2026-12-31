@@ -266,9 +266,7 @@ void ElecCoreProgram::UpdateModelMatrix() {
     }
     if (m_missionTarget) {
         Vector3 offset(0.0f, 34.0f, 0.0f);
-
-        const Vector3 &position = offset + m_charInfo->m_position;
-        m_missionTarget->SetPosition(position);
+        m_missionTarget->SetPosition(offset + m_charInfo->m_position);
     }
 }
 

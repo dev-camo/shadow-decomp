@@ -104,34 +104,38 @@ static void EntryMessage(int messageId, int branch) {
 } // namespace Player
 
 void CallMessageChangeNpc(const boost::weak_ptr<Player::PlayerBase> &player) {
-    if (!player.expired()) {
-        const StageMessageRow *row = &s_rows[g_gameState.currentStage.stage];
-        boost::shared_ptr<Player::PlayerBase> base = player.lock();
-        boost::shared_ptr<Player::Npc::Npc> npc =
-            boost::dynamic_pointer_cast<Player::Npc::Npc>(base);
-        int index = Min(npc->GetMeetCount(), 2);
-        if (row->changeNpc[index] < 0) {
-            return;
-        }
-
-        int messageId = row->changeNpc[index];
-        int branch = GetMessageBranch(npc->GetMissionType());
-        Player::Npc::EntryMessage(messageId, branch);
+    if (player.expired()) {
+        return;
     }
+
+    const StageMessageRow *row = &s_rows[g_gameState.currentStage.stage];
+    boost::shared_ptr<Player::PlayerBase> base = player.lock();
+    boost::shared_ptr<Player::Npc::Npc> npc = boost::dynamic_pointer_cast<Player::Npc::Npc>(base);
+    int index = Min(npc->GetMeetCount(), 2);
+    if (row->changeNpc[index] < 0) {
+        return;
+    }
+
+    int messageId = row->changeNpc[index];
+    int branch = GetMessageBranch(npc->GetMissionType());
+    Player::Npc::EntryMessage(messageId, branch);
 }
 
 void CallMessageShowNpc(const boost::weak_ptr<Player::PlayerBase> &player) {
-    if (!player.expired()) {
-        const StageMessageRow *row = &s_rows[g_gameState.currentStage.stage];
-        if (row->showNpc >= 0) {
-            boost::shared_ptr<Player::PlayerBase> base = player.lock();
-            boost::shared_ptr<Player::Npc::Npc> npc =
-                boost::dynamic_pointer_cast<Player::Npc::Npc>(base);
-            int messageId = row->showNpc;
-            int branch = GetMessageBranch(npc->GetMissionType());
-            Player::Npc::EntryMessage(messageId, branch);
-        }
+    if (player.expired()) {
+        return;
     }
+
+    const StageMessageRow *row = &s_rows[g_gameState.currentStage.stage];
+    if (row->showNpc < 0) {
+        return;
+    }
+
+    boost::shared_ptr<Player::PlayerBase> base = player.lock();
+    boost::shared_ptr<Player::Npc::Npc> npc = boost::dynamic_pointer_cast<Player::Npc::Npc>(base);
+    int messageId = row->showNpc;
+    int branch = GetMessageBranch(npc->GetMissionType());
+    Player::Npc::EntryMessage(messageId, branch);
 }
 
 void CallMessageWaitTalking(float chance) {
@@ -149,30 +153,31 @@ void CallMessageWaitTalking(float chance) {
 }
 
 void CallMessageWaitTalkingNpc(const boost::weak_ptr<Player::PlayerBase> &player, float chance) {
-    if (!player.expired()) {
-        boost::shared_ptr<Player::PlayerBase> base = player.lock();
-        boost::shared_ptr<Player::Npc::Npc> npc =
-            boost::dynamic_pointer_cast<Player::Npc::Npc>(base);
-        int branch = GetMessageBranch(npc->GetMissionType());
-        int messageId;
-        if (RandomFloat() <= chance) {
-            messageId = 441;
-        } else {
-            int index = RandomInt(4);
-            const StageMessageRow *row = &s_rows[g_gameState.currentStage.stage];
-            messageId = row->waitTalking[index];
-        }
-
-        Player::Npc::EntryMessage(messageId, branch);
+    if (player.expired()) {
+        return;
     }
+
+    boost::shared_ptr<Player::PlayerBase> base = player.lock();
+    boost::shared_ptr<Player::Npc::Npc> npc = boost::dynamic_pointer_cast<Player::Npc::Npc>(base);
+    int branch = GetMessageBranch(npc->GetMissionType());
+    int messageId;
+    if (RandomFloat() <= chance) {
+        messageId = 441;
+    } else {
+        int index = RandomInt(4);
+        const StageMessageRow *row = &s_rows[g_gameState.currentStage.stage];
+        messageId = row->waitTalking[index];
+    }
+
+    Player::Npc::EntryMessage(messageId, branch);
 }
 
 void CallMessageEnemyDeadByPlayer(const boost::shared_ptr<Player::Npc::Npc> &npc, EnemyGroup group,
                                   int count) {
     int step = count - 1;
     if (step % 3 == 0) {
-        int index = step / 3 % 3;
         CharacterId character = npc->m_character;
+        int index = step / 3 % 3;
         if (character == CHARACTER_MARIA) {
             switch (group) {
             case ENEMY_GROUP_GUN:

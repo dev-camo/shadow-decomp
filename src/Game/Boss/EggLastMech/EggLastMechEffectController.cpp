@@ -111,12 +111,11 @@ void EffectController::StartSlot(int slot, EffectMode mode) {
 }
 
 void EffectController::StopSlot(int slot) {
-    boost::weak_ptr<Effect::System::EffectElement> &effect = m_effects[slot];
-    if (!effect.expired()) {
-        boost::shared_ptr<Effect::System::EffectElement> element = effect.lock();
+    if (!m_effects[slot].expired()) {
+        boost::shared_ptr<Effect::System::EffectElement> element = m_effects[slot].lock();
         element->SetMatrixSource(NULL);
         element->RequestStop();
-        effect.reset();
+        m_effects[slot].reset();
     }
 }
 

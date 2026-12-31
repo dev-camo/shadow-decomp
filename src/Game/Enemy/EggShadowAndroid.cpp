@@ -185,15 +185,18 @@ Belt::~Belt() {
 /* Drops the belt once it has finished and finishes the task without one; otherwise adds the
  * position of the owner's sh_root node as the next point. The owner is not tested here, unlike in
  * the constructor and destructor: the owner's destructor clears the belt through Belt::Stop, so
- * this path only runs while the owner exists. The original tests the belt a second time on the else
- * path. */
+ * this path only runs while the owner exists. The original tests the belt a second time after the
+ * early return. */
 void Belt::Update(float dt) {
     if (m_belt && !m_belt->IsAlive()) {
         m_belt = NULL;
     }
     if (!m_belt) {
         Finish();
-    } else if (m_belt) {
+        return;
+    }
+
+    if (m_belt) {
         m_belt->AddPoint(GetTranslation(m_owner->GetNodeMatrix(EggShadowAndroidNode::SH_ROOT)));
     }
 }
@@ -381,7 +384,10 @@ float EggShadowAndroid::GetMaxHp() const {
 int EggShadowAndroid::GetWaitMotion() const {
     if (--m_waitMotionCount < 0) {
         m_waitMotionCount = RandomInt(5) + 2;
-        return (RandomInt(255) & 1) ? MOTION_WAIT_ACTION1 : MOTION_WAIT_ACTION2;
+        if (RandomInt(255) & 1) {
+            return MOTION_WAIT_ACTION1;
+        }
+        return MOTION_WAIT_ACTION2;
     }
     return MOTION_WAIT;
 }

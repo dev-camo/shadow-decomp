@@ -249,8 +249,12 @@ void HeavyDogCtrlUnit_AttackCallbackCanopy::OnDamage(AttackCallbackParam &param)
     }
     if (before / m_heavyDogParam->m_fullHp > 0.5f && after / m_heavyDogParam->m_fullHp <= 0.5f) {
         m_heavyDogParam->m_nextMode = HeavyDogCtrlUnit::MODE_BELOW_HALF;
-    } else if (m_heavyDogParam->m_hp <= 0.0f) {
+        return;
+    }
+
+    if (m_heavyDogParam->m_hp <= 0.0f) {
         m_heavyDogParam->m_nextMode = HeavyDogCtrlUnit::MODE_DESTROY;
+        return;
     }
 }
 

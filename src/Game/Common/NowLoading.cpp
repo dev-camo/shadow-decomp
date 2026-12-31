@@ -25,28 +25,25 @@ void NowLoading::Show(int stageNumber) {
     if (g_gameState.currentStage.isBoss || g_gameState.currentStage.isTwoPlayer) {
         stageNumber = -1;
     }
-    if (!s_instance) {
-        return;
-    }
-    s_instance->m_stageNumber = stageNumber;
-    if (!s_instance->m_thread) {
-        s_instance->m_requests |= NowLoading::REQUEST_SHOW;
-        s_instance->m_flags &= ~FLAG_SUSPENDED;
-    } else if (s_instance->m_requests & NowLoading::REQUEST_HIDE) {
-        s_instance->m_requests &= ~NowLoading::REQUEST_HIDE;
+    if (s_instance) {
+        s_instance->m_stageNumber = stageNumber;
+        if (!s_instance->m_thread) {
+            s_instance->m_requests |= NowLoading::REQUEST_SHOW;
+            s_instance->m_flags &= ~FLAG_SUSPENDED;
+        } else if (s_instance->m_requests & NowLoading::REQUEST_HIDE) {
+            s_instance->m_requests &= ~NowLoading::REQUEST_HIDE;
+        }
     }
 }
 
 void NowLoading::Hide() {
-    NowLoading *nowLoading = s_instance;
-    if (!nowLoading) {
-        return;
-    }
-    if (nowLoading->m_thread) {
-        nowLoading->m_requests |= NowLoading::REQUEST_HIDE;
-    } else if (nowLoading->m_requests & NowLoading::REQUEST_SHOW) {
-        nowLoading->m_requests &= ~NowLoading::REQUEST_SHOW;
-        s_instance->m_flags |= FLAG_SUSPENDED;
+    if (s_instance) {
+        if (s_instance->m_thread) {
+            s_instance->m_requests |= NowLoading::REQUEST_HIDE;
+        } else if (s_instance->m_requests & NowLoading::REQUEST_SHOW) {
+            s_instance->m_requests &= ~NowLoading::REQUEST_SHOW;
+            s_instance->m_flags |= FLAG_SUSPENDED;
+        }
     }
 }
 

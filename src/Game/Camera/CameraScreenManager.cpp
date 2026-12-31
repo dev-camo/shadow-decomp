@@ -154,29 +154,28 @@ void CameraScreenManager::CreateCamera() {
         return;
     }
     m_camera = RwCameraCreate();
-    if (!m_camera) {
-        return;
+    if (m_camera) {
+        _rwObjectHasFrameSetFrame(m_camera, RwFrameCreate());
+        m_displayFrameBuffer =
+            RwRasterCreate(g_screenSize.w, g_screenSize.h, 0, rwRASTERTYPECAMERA);
+        m_zBuffer = RwRasterCreate(g_screenSize.w, g_screenSize.h, 0, rwRASTERTYPEZBUFFER);
+        m_frameBuffer = m_parentFrameBuffer = m_displayFrameBuffer;
+        m_camera->frameBuffer = m_frameBuffer;
+        m_camera->zBuffer = m_zBuffer;
+
+        RwFrame *frame = RwCameraGetFrame(m_camera);
+        if (frame && m_camera->frameBuffer && m_camera->zBuffer) {
+            RwV2d viewWindow;
+            viewWindow.x = g_defaultViewWindow.x;
+            viewWindow.y = g_defaultViewWindow.y;
+            RwCameraSetViewWindow(m_camera, &viewWindow);
+            RwCameraSetFarClipPlane(m_camera, 30000.0f);
+            RwCameraSetNearClipPlane(m_camera, 1.0f);
+            return;
+        }
+
+        ReleaseCamera();
     }
-
-    _rwObjectHasFrameSetFrame(m_camera, RwFrameCreate());
-    m_displayFrameBuffer = RwRasterCreate(g_screenSize.w, g_screenSize.h, 0, rwRASTERTYPECAMERA);
-    m_zBuffer = RwRasterCreate(g_screenSize.w, g_screenSize.h, 0, rwRASTERTYPEZBUFFER);
-    m_frameBuffer = m_parentFrameBuffer = m_displayFrameBuffer;
-    m_camera->frameBuffer = m_frameBuffer;
-    m_camera->zBuffer = m_zBuffer;
-
-    RwFrame *frame = RwCameraGetFrame(m_camera);
-    if (frame && m_camera->frameBuffer && m_camera->zBuffer) {
-        RwV2d viewWindow;
-        viewWindow.x = g_defaultViewWindow.x;
-        viewWindow.y = g_defaultViewWindow.y;
-        RwCameraSetViewWindow(m_camera, &viewWindow);
-        RwCameraSetFarClipPlane(m_camera, 30000.0f);
-        RwCameraSetNearClipPlane(m_camera, 1.0f);
-        return;
-    }
-
-    ReleaseCamera();
 }
 
 void CameraScreenManager::ReleaseCamera() {

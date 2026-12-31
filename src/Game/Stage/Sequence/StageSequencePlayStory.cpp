@@ -364,7 +364,7 @@ int Phase::Impl::SelectStaffroll(int *outFirstTime) {
         s8 branches[SaveData::ROUTE_STEP_COUNT];
         save->GetRoute(branches, routeId);
         s32 ending = branches[SaveData::ROUTE_STEP_ENDING];
-        *outFirstTime = (save->m_current.game.reachedEndings.Set(ending).m_bits == 0);
+        *outFirstTime = !save->m_current.game.reachedEndings.Set(ending).m_bits;
         switch (ending) {
         case 0:
         case 1:
