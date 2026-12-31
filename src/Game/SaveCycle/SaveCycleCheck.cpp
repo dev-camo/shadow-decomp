@@ -314,8 +314,7 @@ void phaseImpl::ApplyLoadedOptions() {
     if (saveData) {
         const SYSTEM_DATA &options = saveData->m_current.system;
         g_gameState.clock.playFrameCount = options.playFrameCount;
-        g_gameState.languageSettings.language = options.language;
-        g_textLanguage = options.language;
+        g_gameState.languageSettings.SetLanguage(options.language);
         g_gameState.optionFlags.SetRumbleEnabled(options.isRumbleEnabled);
         if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {
             if (options.soundMode == SOUND_MODE_SURROUND) {

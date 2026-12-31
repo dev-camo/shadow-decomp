@@ -704,13 +704,11 @@ void Phase::phaseImpl::ApplySettings() {
     }
     if (current.value[kRowSubtitle] != committed.value[kRowSubtitle]) {
         if (m_languageOffset) {
-            Language language = static_cast<Language>(current.value[kRowSubtitle] + 1);
-            g_textLanguage = language;
-            g_gameState.languageSettings.language = language;
+            g_gameState.languageSettings.SetLanguage(
+                static_cast<Language>(current.value[kRowSubtitle] + 1));
         } else {
-            g_textLanguage = static_cast<Language>(current.value[kRowSubtitle]);
-            g_gameState.languageSettings.language =
-                static_cast<Language>(current.value[kRowSubtitle]);
+            g_gameState.languageSettings.SetLanguage(
+                static_cast<Language>(current.value[kRowSubtitle]));
         }
         Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->ReloadTexList(
             m_project, s_projectName);

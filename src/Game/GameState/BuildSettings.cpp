@@ -8,7 +8,7 @@
 #include "Game/GameState/GameState.h"
 
 void BuildSettings::Init() {
-    rom = TGameDefaultParam::Instance()->m_rom;
-    region = TGameDefaultParam::Instance()->m_region;
-    area = TGameDefaultParam::Instance()->m_area;
+    rom = TGameDefaultParam::Instance()->m_game.rom;
+    region = TGameDefaultParam::Instance()->m_game.region;
+    area = TGameDefaultParam::Instance()->m_game.area;
 }

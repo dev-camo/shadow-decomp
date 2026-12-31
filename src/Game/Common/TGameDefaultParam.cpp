@@ -107,10 +107,10 @@ void TGameDefaultParam::RegisterHandler(int index, const char *name,
     m_keys[index].m_handler = function;
 }
 
-/* Clears the first 0x10 bytes and the records of the stages, then sets every record's mipmapK to
- * g_defaultMipmapK. */
+/* Clears the parameters of the game and the records of the stages, then sets every record's mipmapK
+ * to g_defaultMipmapK. */
 void TGameDefaultParam::Reset() {
-    memset(&m_rom, 0, 0x10);
+    memset(&m_game, 0, sizeof(m_game));
     memset(m_stages, 0, sizeof(m_stages));
 
     for (int i = 0; i < Stage::Count; i++) {
@@ -147,7 +147,7 @@ bool TGameDefaultParam::LoadFile(const char *path) {
 
     /* Every kind has a case: the PS2 release (SLUS-21261) has a jump table of nine entries here
      * (0x7E82C0), of which only the one for TGS leads to the assignments. */
-    switch (m_rom) {
+    switch (m_game.rom) {
     case ROM_DEVELOP:
     case ROM_TEST:
     case ROM_1ST:
@@ -158,8 +158,7 @@ bool TGameDefaultParam::LoadFile(const char *path) {
     case ROM_FINAL:
         break;
     case ROM_TGS:
-        g_textLanguage = LANGUAGE_JAPANESE;
-        g_gameState.languageSettings.language = LANGUAGE_JAPANESE;
+        g_gameState.languageSettings.SetLanguage(LANGUAGE_JAPANESE);
         g_gameState.languageSettings.SetVoiceLanguage(LANGUAGE_JAPANESE, false);
         break;
     }
@@ -306,23 +305,23 @@ void TGameDefaultParam::HandleRom(TGameDefaultParam *param) {
 
     if (ReadValue(m_line, text)) {
         if (strstr(text, "DEVELOP")) {
-            m_rom = ROM_DEVELOP;
+            m_game.rom = ROM_DEVELOP;
         } else if (strstr(text, "TEST")) {
-            m_rom = ROM_TEST;
+            m_game.rom = ROM_TEST;
         } else if (strstr(text, "1ST")) {
-            m_rom = ROM_1ST;
+            m_game.rom = ROM_1ST;
         } else if (strstr(text, "E3Media")) {
-            m_rom = ROM_E3_MEDIA;
+            m_game.rom = ROM_E3_MEDIA;
         } else if (strstr(text, "E3Title")) {
-            m_rom = ROM_E3_TITLE;
+            m_game.rom = ROM_E3_TITLE;
         } else if (strstr(text, "TGS")) {
-            m_rom = ROM_TGS;
+            m_game.rom = ROM_TGS;
         } else if (strstr(text, "ALPHA")) {
-            m_rom = ROM_ALPHA;
+            m_game.rom = ROM_ALPHA;
         } else if (strstr(text, "BETA")) {
-            m_rom = ROM_BETA;
+            m_game.rom = ROM_BETA;
         } else if (strstr(text, "FINAL")) {
-            m_rom = ROM_FINAL;
+            m_game.rom = ROM_FINAL;
         }
     }
 }
@@ -353,9 +352,9 @@ void TGameDefaultParam::HandlePreDvdList(TGameDefaultParam *param) {
 
     if (ReadInts(&value, 1)) {
         if (value == 0) {
-            m_usePreDvdList = false;
+            m_game.usePreDvdList = false;
         } else if (value == 1) {
-            m_usePreDvdList = true;
+            m_game.usePreDvdList = true;
         }
     }
 }
@@ -366,9 +365,9 @@ void TGameDefaultParam::HandleHeapInfo(TGameDefaultParam *param) {
 
     if (ReadInts(&value, 1)) {
         if (value == 0) {
-            m_showHeapInfo = false;
+            m_game.showHeapInfo = false;
         } else if (value == 1) {
-            m_showHeapInfo = true;
+            m_game.showHeapInfo = true;
         }
     }
 }
@@ -379,9 +378,9 @@ void TGameDefaultParam::HandleLogFile(TGameDefaultParam *param) {
 
     if (ReadInts(&value, 1)) {
         if (value == 0) {
-            m_writeLogFile = false;
+            m_game.writeLogFile = false;
         } else if (value == 1) {
-            m_writeLogFile = true;
+            m_game.writeLogFile = true;
         }
     }
 }
@@ -426,49 +425,37 @@ void TGameDefaultParam::HandleLanguage(TGameDefaultParam *param) {
         /* OSGetLanguage's numbers: 0 English, 1 German, 2 French, 3 Spanish, 4 Italian. */
         switch (OSGetLanguage()) {
         case 0:
-            g_textLanguage = LANGUAGE_ENGLISH;
-            g_gameState.languageSettings.language = LANGUAGE_ENGLISH;
+            g_gameState.languageSettings.SetLanguage(LANGUAGE_ENGLISH);
             break;
         case 3:
-            g_textLanguage = LANGUAGE_SPANISH;
-            g_gameState.languageSettings.language = LANGUAGE_SPANISH;
+            g_gameState.languageSettings.SetLanguage(LANGUAGE_SPANISH);
             break;
         case 2:
-            g_textLanguage = LANGUAGE_FRENCH;
-            g_gameState.languageSettings.language = LANGUAGE_FRENCH;
+            g_gameState.languageSettings.SetLanguage(LANGUAGE_FRENCH);
             break;
         case 1:
-            g_textLanguage = LANGUAGE_GERMAN;
-            g_gameState.languageSettings.language = LANGUAGE_GERMAN;
+            g_gameState.languageSettings.SetLanguage(LANGUAGE_GERMAN);
             break;
         case 4:
-            g_textLanguage = LANGUAGE_ITALIAN;
-            g_gameState.languageSettings.language = LANGUAGE_ITALIAN;
+            g_gameState.languageSettings.SetLanguage(LANGUAGE_ITALIAN);
             break;
         default:
-            g_textLanguage = LANGUAGE_ENGLISH;
-            g_gameState.languageSettings.language = LANGUAGE_ENGLISH;
+            g_gameState.languageSettings.SetLanguage(LANGUAGE_ENGLISH);
             break;
         }
 #else
         if (strstr(text, "JAPANESE")) {
-            g_textLanguage = LANGUAGE_JAPANESE;
-            g_gameState.languageSettings.language = LANGUAGE_JAPANESE;
+            g_gameState.languageSettings.SetLanguage(LANGUAGE_JAPANESE);
         } else if (strstr(text, "ENGLISH")) {
-            g_textLanguage = LANGUAGE_ENGLISH;
-            g_gameState.languageSettings.language = LANGUAGE_ENGLISH;
+            g_gameState.languageSettings.SetLanguage(LANGUAGE_ENGLISH);
         } else if (strstr(text, "SPANISH")) {
-            g_textLanguage = LANGUAGE_SPANISH;
-            g_gameState.languageSettings.language = LANGUAGE_SPANISH;
+            g_gameState.languageSettings.SetLanguage(LANGUAGE_SPANISH);
         } else if (strstr(text, "FRENCH")) {
-            g_textLanguage = LANGUAGE_FRENCH;
-            g_gameState.languageSettings.language = LANGUAGE_FRENCH;
+            g_gameState.languageSettings.SetLanguage(LANGUAGE_FRENCH);
         } else if (strstr(text, "GERMAN")) {
-            g_textLanguage = LANGUAGE_GERMAN;
-            g_gameState.languageSettings.language = LANGUAGE_GERMAN;
+            g_gameState.languageSettings.SetLanguage(LANGUAGE_GERMAN);
         } else if (strstr(text, "ITALIAN")) {
-            g_textLanguage = LANGUAGE_ITALIAN;
-            g_gameState.languageSettings.language = LANGUAGE_ITALIAN;
+            g_gameState.languageSettings.SetLanguage(LANGUAGE_ITALIAN);
         }
 #endif
     }
@@ -625,9 +612,9 @@ void TGameDefaultParam::HandleCheckSize(TGameDefaultParam *param) {
 
     if (m_stage == -1 && ReadInts(&value, 1)) {
         if (value == 0) {
-            m_checkSize = false;
+            m_game.checkSize = false;
         } else if (value == 1) {
-            m_checkSize = true;
+            m_game.checkSize = true;
         }
     }
 }
@@ -648,11 +635,11 @@ void TGameDefaultParam::HandleRegion(TGameDefaultParam *param) {
 
     if (ReadValue(m_line, text)) {
         if (strstr(text, "NTSC")) {
-            m_region = REGION_NTSC;
+            m_game.region = REGION_NTSC;
         } else if (strstr(text, "PAL60")) {
-            m_region = REGION_PAL60;
+            m_game.region = REGION_PAL60;
         } else if (strstr(text, "PAL50")) {
-            m_region = REGION_PAL50;
+            m_game.region = REGION_PAL50;
         }
     }
 }
@@ -663,11 +650,11 @@ void TGameDefaultParam::HandleArea(TGameDefaultParam *param) {
 
     if (ReadValue(m_line, text)) {
         if (strstr(text, "JP")) {
-            m_area = AREA_JP;
+            m_game.area = AREA_JP;
         } else if (strstr(text, "US")) {
-            m_area = AREA_US;
+            m_game.area = AREA_US;
         } else if (strstr(text, "EU")) {
-            m_area = AREA_EU;
+            m_game.area = AREA_EU;
         }
     }
 }
