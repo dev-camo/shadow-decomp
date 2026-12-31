@@ -20,9 +20,12 @@ namespace Parts {
 class Action {
   public:
     /* Action kinds sent through Executer::SendAction to PartsBase::OnAction (names inferred from
-     * the behaviors that send them and the parts that handle them). An enum type: one byte in the
-     * PS2 release (SLUS-21261: sb at 0x5BC634, lb at 0x5BB81C), four bytes on GameCube. */
+     * the behaviors that send them and the parts that handle them). An enum type: one signed byte
+     * in the PS2 release (SLUS-21261: sb at 0x5BC634, signed lb at 0x62B980 in Beam::OnAction),
+     * four bytes on GameCube; TYPE_NONE is an inferred negative sentinel giving the enum a signed
+     * underlying type. */
     enum Type {
+        TYPE_NONE = -1,
         TYPE_IDLE = 0,
         TYPE_MOVE = 1,
         TYPE_WIPE_START = 2,

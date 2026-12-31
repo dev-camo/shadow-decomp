@@ -208,7 +208,8 @@ Vector3 LamborghiniImpl::ClampPoint(const Vector3 &point, const Vector3 &target,
     result.y = Clamp(result.y, target.y - limits.y, target.y + limits.y);
 
     Vector3 offset = result - target;
-    if (offset.Length() > limits.x) {
+    float length = offset.Length();
+    if (length > limits.x) {
         result = target + offset.Normalized() * limits.x;
     }
     return result;

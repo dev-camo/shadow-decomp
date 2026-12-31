@@ -35,7 +35,7 @@ AudioLoopHandle SoundBase::PlayLoopFromTable(const SoundTable *table, int index,
     if (entry->isUsed && entry->soundId >= 0) {
         u16 id = entry->soundId;
         if (entry->variantCount > 0) {
-            id = id + (m_variantCounter++ & entry->variantCount);
+            id += m_variantCounter++ & entry->variantCount;
         }
         return PlayLoop(id, owner);
     }

@@ -107,21 +107,20 @@ void Phase::Impl::UpdatePlaying() {
     case StageBase::EndMode::Normal:
     case StageBase::EndMode::Hero:
     case StageBase::EndMode::Clear: {
-        SaveData *save = SaveData::Instance();
-        if (static_cast<u32>(save->m_current.game.progress.hardModeClearedStageCount) < 23) {
+        GAME_DATA &game = SaveData::Instance()->m_current.game;
+        if (static_cast<u32>(game.progress.hardModeClearedStageCount) < 23) {
             m_stage.reset();
             Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
             m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(
                 StageInfoTable::Instance()
-                    ->GetRecord(
-                        s_hardModeStages[save->m_current.game.progress.hardModeClearedStageCount])
+                    ->GetRecord(s_hardModeStages[game.progress.hardModeClearedStageCount])
                     ->stageNumber,
                 false));
         } else {
             m_stage.reset();
             m_stage = boost::shared_ptr<StageBase::Base>(new StageStaffroll(4, 1));
             m_state = STATE_STAFFROLL;
-            save->m_current.game.progress.hardModeClearedStageCount = 0;
+            game.progress.hardModeClearedStageCount = 0;
         }
         break;
     }

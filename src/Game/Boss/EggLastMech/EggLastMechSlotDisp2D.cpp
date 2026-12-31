@@ -206,11 +206,15 @@ void EggLastMechSlotDisp2D::Impl::UpdateSmallDisplay(float step) {
 }
 
 void EggLastMechSlotDisp2D::Impl::OnDraw(RednerDrawArgs &args) {
-    if (m_project && !m_hidden) {
-        UpdateSmallDisplay(args.dt);
-        m_project->Update(args.dt);
-        m_project->Draw();
+    if (!m_project) {
+        return;
     }
+    if (m_hidden) {
+        return;
+    }
+    UpdateSmallDisplay(args.dt);
+    m_project->Update(args.dt);
+    m_project->Draw();
 }
 
 EggLastMechSlotDisp2D::EggLastMechSlotDisp2D() : m_impl(new Impl) {}

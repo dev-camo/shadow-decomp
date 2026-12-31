@@ -484,10 +484,10 @@ void EggPierrot::CheckAppearance() {
     if (m_setData.appearType == APPEAR_OFFSET && !IsInBoundary(m_control->GetTargetPosition())) {
         m_status->SetHidden(true);
         m_status->SetAppeared(false);
-    } else {
-        m_status->SetHidden(false);
-        m_status->SetAppeared(true);
+        return;
     }
+    m_status->SetHidden(false);
+    m_status->SetAppeared(true);
 }
 
 void EggPierrot::CreateRender() {

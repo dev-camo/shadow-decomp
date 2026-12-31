@@ -353,10 +353,10 @@ void EggMecaCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload) 
         case 0x2E:
             AudioManager::Instance()->Play(
                 SE_ZC046_FOOTSTEP, &m_eggMecaParam->m_charInfo->m_position, 0, SE_OPTION_POSITION);
-            return;
+            break;
         case 0x3E:
             AudioManager::Instance()->Play(SE_ZC062_JUMPDOWN, 0, 0);
-            return;
+            break;
         }
         break;
     case MOTION_EVENT_ATTRIBUTE:

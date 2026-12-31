@@ -283,14 +283,14 @@ void HeavyDog0410CtrlUnit_Mine::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
 
     boost::shared_ptr<CharaColliAttack> attack(param.m_attacker.lock());
-    u32 kindFlags = attack->m_kindFlags;
-    if (kindFlags & ATTACK_KIND_HOMING_ATTACK) {
+    if (attack->m_kindFlags & ATTACK_KIND_HOMING_ATTACK) {
         if (m_state == STATE_ACTIVE) {
             m_state = STATE_HIT_BLINK;
         } else {
             m_state = STATE_EXPLODE;
         }
-    } else if ((kindFlags & (ATTACK_KIND_BODY | ATTACK_KIND_JUMP | ATTACK_KIND_DASH)) == 0) {
+    } else if ((attack->m_kindFlags & (ATTACK_KIND_BODY | ATTACK_KIND_JUMP | ATTACK_KIND_DASH)) ==
+               0) {
         m_state = STATE_EXPLODE;
     }
     m_time = 0.0f;

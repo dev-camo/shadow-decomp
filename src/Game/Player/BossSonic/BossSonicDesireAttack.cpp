@@ -69,7 +69,8 @@ bool Attack::CanAttack() {
     if (dot < std::cos(DegreesToRadians(m_work->m_params->sonicAttackConeHalfAngleDeg))) {
         return false;
     }
-    if (offset.Length() > m_work->m_params->sonicAttackMaxDist) {
+    float dist = offset.Length();
+    if (dist > m_work->m_params->sonicAttackMaxDist) {
         return false;
     }
     return true;
