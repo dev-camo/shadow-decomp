@@ -636,6 +636,21 @@ extern RwGlobals *RwEngineInstance;
         (vert)->b = (blue);                                                                        \
         (vert)->a = (alpha);                                                                       \
     } while (0)
+/* Sets the color of a 2D vertex from real values. Inferred from Weapon::LockonMarkImpl::BuildQuad:
+ * the PS2 release (SLUS-21261), whose vertex has real-valued colors, stores the values as they are
+ * (0x3DE810). This platform converts even the constant 255.0f at run time (USA (GUPE8P)
+ * 0x800623D4), which needs the temporaries. */
+#define RwIm2DVertexSetRealRGBA(vert, red, green, blue, alpha)                                     \
+    do {                                                                                           \
+        RwReal _rwIm2DVertexRed = (red);                                                           \
+        RwReal _rwIm2DVertexGreen = (green);                                                       \
+        RwReal _rwIm2DVertexBlue = (blue);                                                         \
+        RwReal _rwIm2DVertexAlpha = (alpha);                                                       \
+        (vert)->r = (RwInt32)_rwIm2DVertexRed;                                                     \
+        (vert)->g = (RwInt32)_rwIm2DVertexGreen;                                                   \
+        (vert)->b = (RwInt32)_rwIm2DVertexBlue;                                                    \
+        (vert)->a = (RwInt32)_rwIm2DVertexAlpha;                                                   \
+    } while (0)
 #define RwIm2DRenderPrimitive(primType, vertices, numVertices)                                     \
     (RwEngineInstance->dOpenDevice.fpIm2DRenderPrimitive((primType), (vertices), (numVertices)))
 #define RwIm2DRenderIndexedPrimitive(primType, vertices, numVertices, indices, numIndices)         \

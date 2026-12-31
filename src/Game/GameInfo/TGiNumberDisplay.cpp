@@ -50,8 +50,9 @@ bool TGiNumberDisplay::SetupGlyphs(int textureWidth, int textureHeight, int char
         return false;
     }
 
-    /* The original expands SetDepth here. It does not read its argument, so the value that the
-     * original passes leaves no trace in the code; 0 is what the callers' tables hold. */
+    /* SetDepth is expanded here and does not read its argument. The PS2 release (SLUS-21261), where
+     * it does, has the code for 0 here: the depth 0.0001 that 0 stands for, and its reciprocal
+     * 10000 (0x3D08E4). */
     SetDepth(0.0f);
 
     m_style.scaleX = 1.0f;
@@ -61,9 +62,9 @@ bool TGiNumberDisplay::SetupGlyphs(int textureWidth, int textureHeight, int char
     m_charHeight = charHeight;
 
     for (int i = 0; i < 12; i++) {
+        RwIm2DVertex *vertices = m_vertices[i];
         int column = i % columns;
         int row = i / columns;
-        RwIm2DVertex *vertices = m_vertices[i];
         float u0 = (column * charWidth + 0.5f) / textureWidth;
         float u1 = ((column + 1) * charWidth + 0.5f) / textureWidth;
         float v0 = (row * charHeight + 0.5f) / textureHeight;
@@ -102,10 +103,9 @@ void TGiNumberDisplay::SetColors(const Color *colors) {
 
     for (int i = 0; i < 12; i++) {
         for (int j = 0; j < 4; j++) {
-            m_vertices[i][j].r = m_style.colors[j].red;
-            m_vertices[i][j].g = m_style.colors[j].green;
-            m_vertices[i][j].b = m_style.colors[j].blue;
-            m_vertices[i][j].a = m_style.colors[j].alpha;
+            RwIm2DVertexSetIntRGBA(&m_vertices[i][j], m_style.colors[j].red,
+                                   m_style.colors[j].green, m_style.colors[j].blue,
+                                   m_style.colors[j].alpha);
         }
     }
 }
@@ -117,6 +117,7 @@ void TGiNumberDisplay::SetDepth(float depth) {
     for (int i = 0; i < 12; i++) {
         for (int j = 0; j < 4; j++) {
             m_vertices[i][j].z = nearZ;
+            RwIm2DVertexSetRecipCameraZ(&m_vertices[i][j], m_style.recipZ);
         }
     }
 }
@@ -174,9 +175,9 @@ bool TGiNumberDisplay::Draw(float x, float y, const char *text, Align align) {
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_raster);
 
-    for (int i = 0; i < length; i++, text++) {
+    for (int i = 0; i < length; i++) {
         int glyph;
-        u8 character = *text;
+        u8 character = text[i];
 
         switch (character) {
         case ':':

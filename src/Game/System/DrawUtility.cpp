@@ -76,18 +76,23 @@ void Display2DSquare(const RwRect *rect, const RwRGBA *color, RwRaster *raster) 
                      reinterpret_cast<void *>(std::uintptr_t(TRUE)));
 
     RwReal nearZ = RwIm2DGetNearScreenZ();
+    RwReal recipZ = 1.0f / nearZ;
     s_rectVertices[0].x = rect->x;
     s_rectVertices[0].y = rect->y;
     s_rectVertices[0].z = nearZ;
+    RwIm2DVertexSetRecipCameraZ(&s_rectVertices[0], recipZ);
     s_rectVertices[1].x = rect->x;
     s_rectVertices[1].y = (RwReal)rect->y + rect->h;
     s_rectVertices[1].z = nearZ;
+    RwIm2DVertexSetRecipCameraZ(&s_rectVertices[1], recipZ);
     s_rectVertices[2].x = (RwReal)rect->x + rect->w;
     s_rectVertices[2].y = rect->y;
     s_rectVertices[2].z = nearZ;
+    RwIm2DVertexSetRecipCameraZ(&s_rectVertices[2], recipZ);
     s_rectVertices[3].x = (RwReal)rect->x + rect->w;
     s_rectVertices[3].y = (RwReal)rect->y + rect->h;
     s_rectVertices[3].z = nearZ;
+    RwIm2DVertexSetRecipCameraZ(&s_rectVertices[3], recipZ);
     if (raster) {
         s_rectVertices[0].u = 0.0f;
         s_rectVertices[0].v = 0.0f;
@@ -99,10 +104,8 @@ void Display2DSquare(const RwRect *rect, const RwRGBA *color, RwRaster *raster) 
         s_rectVertices[3].v = 1.0f;
     }
     for (RwInt32 i = 0; i < 4; i++) {
-        s_rectVertices[i].r = color->red;
-        s_rectVertices[i].g = color->green;
-        s_rectVertices[i].b = color->blue;
-        s_rectVertices[i].a = color->alpha;
+        RwIm2DVertexSetIntRGBA(&s_rectVertices[i], color->red, color->green, color->blue,
+                               color->alpha);
     }
 
     RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, s_rectVertices, 4);

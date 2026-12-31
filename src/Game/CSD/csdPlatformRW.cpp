@@ -50,10 +50,7 @@ void CPlatformRW::DrawPrimitive2D(const Vertex *vertices, std::int32_t vertexCou
         const Vertex &in = vertices[i];
         out.x = in.position.x;
         out.y = in.position.y;
-        out.r = in.color >> 24;
-        out.g = in.color >> 16;
-        out.b = in.color >> 8;
-        out.a = in.color;
+        RwIm2DVertexSetIntRGBA(&out, in.color >> 24, in.color >> 16, in.color >> 8, in.color);
         out.u = in.texCoord.u;
         out.v = in.texCoord.v;
     }
@@ -79,10 +76,7 @@ void CPlatformRW::DrawPlainPrimitive2D(const PlainVertex *vertices, std::int32_t
         const PlainVertex &in = vertices[i];
         out.x = in.position.x;
         out.y = in.position.y;
-        out.r = in.color >> 24;
-        out.g = in.color >> 16;
-        out.b = in.color >> 8;
-        out.a = in.color;
+        RwIm2DVertexSetIntRGBA(&out, in.color >> 24, in.color >> 16, in.color >> 8, in.color);
     }
     RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, count);
 }

@@ -166,25 +166,14 @@ void LockonMarkImpl::BuildQuad(RwIm2DVertex *vertices, const Vector3 &pos, float
     vertices[1].z = pos.z;
     vertices[2].z = pos.z;
     vertices[3].z = pos.z;
-    float maxColor = 255.0f;
-    int c = static_cast<int>(maxColor);
-    vertices[0].r = c;
-    vertices[0].g = c;
-    vertices[0].b = c;
-    int a = static_cast<int>(maxColor * alpha);
-    vertices[0].a = a;
-    vertices[1].r = c;
-    vertices[1].g = c;
-    vertices[1].b = c;
-    vertices[1].a = a;
-    vertices[2].r = c;
-    vertices[2].g = c;
-    vertices[2].b = c;
-    vertices[2].a = a;
-    vertices[3].r = c;
-    vertices[3].g = c;
-    vertices[3].b = c;
-    vertices[3].a = a;
+    RwIm2DVertexSetRealRGBA(&vertices[0], 255.0f, 255.0f, 255.0f, 255.0f * alpha);
+    RwIm2DVertexSetRealRGBA(&vertices[1], 255.0f, 255.0f, 255.0f, 255.0f * alpha);
+    RwIm2DVertexSetRealRGBA(&vertices[2], 255.0f, 255.0f, 255.0f, 255.0f * alpha);
+    RwIm2DVertexSetRealRGBA(&vertices[3], 255.0f, 255.0f, 255.0f, 255.0f * alpha);
+    RwIm2DVertexSetRecipCameraZ(&vertices[0], 1.0f);
+    RwIm2DVertexSetRecipCameraZ(&vertices[1], 1.0f);
+    RwIm2DVertexSetRecipCameraZ(&vertices[2], 1.0f);
+    RwIm2DVertexSetRecipCameraZ(&vertices[3], 1.0f);
     vertices[0].u = 0.0f;
     vertices[0].v = 0.0f;
     vertices[1].u = 0.0f;
@@ -196,13 +185,11 @@ void LockonMarkImpl::BuildQuad(RwIm2DVertex *vertices, const Vector3 &pos, float
 }
 
 void LockonMarkImpl::OnDraw(RednerDrawArgs &) {
+    RwIm2DVertex vertices[4];
     float nearZ = RwIm2DGetNearScreenZ();
     int userId = CameraScreenManager::Instance()->GetCurrentUserID();
     Vector3 projected = Transform3DTo2D(m_position, userId);
-    Vector3 screenPos;
-    screenPos.x = projected.x;
-    screenPos.y = projected.y;
-    screenPos.z = nearZ;
+    Vector3 screenPos(projected.x, projected.y, nearZ);
     Rect<int> *rect = GetScreenRectangle(CameraScreenManager::Instance()->GetCurrentScreenType());
     screenPos.x -= static_cast<float>(rect->GetX());
     screenPos.y -= static_cast<float>(rect->GetY());
@@ -237,7 +224,6 @@ void LockonMarkImpl::OnDraw(RednerDrawArgs &) {
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,
                      reinterpret_cast<void *>(std::uintptr_t(rwFILTERNEAREST)));
 
-    RwIm2DVertex vertices[4];
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_texture0->raster);
     BuildQuad(vertices, screenPos, halfSize, m_alpha);
     RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, vertices, 4);

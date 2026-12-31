@@ -26,9 +26,13 @@ class EffLocusSamples {
     /* Returns the alpha of the sample added age additions ago, as EffLocusMultiVtxImpl::Update last
      * set it: from 0 to 1 with two or more samples, a NaN with one (name inferred). The index is
      * not checked. */
-    float &GetAlpha(int age);
+    float &GetAlpha(int age) {
+        return m_alphas[age];
+    }
     /* Returns the vertex buffer that EffLocusMultiVtxImpl::Draw fills (name inferred). */
-    RwIm3DVertex *GetVertices();
+    RwIm3DVertex *GetVertices() {
+        return &m_vertices[0];
+    }
     /* The number of samples, and of points in each. Matching workaround: two inferred inline
      * members (names inferred), of which no copy is known. The Update and Draw of
      * EffLocusMultiVtxImpl keep both numbers in the registers that a function's result gets, not in
@@ -166,71 +170,63 @@ bool EffLocusMultiVtxImpl::Update() {
     return true;
 }
 
-RwIm3DVertex *EffLocusSamples::GetVertices() {
-    return &m_vertices[0];
-}
-
-float &EffLocusSamples::GetAlpha(int age) {
-    return m_alphas[age];
-}
-
 void EffLocusMultiVtxImpl::Draw() {
-    if (!m_hidden && m_samples.GetCount() >= 2) {
-        int srcBlend;
-        int destBlend;
-        int cullMode;
-        int vertexAlphaEnable;
-        int fogEnable;
-        RwRenderStateGet(rwRENDERSTATESRCBLEND, &srcBlend);
-        RwRenderStateGet(rwRENDERSTATEDESTBLEND, &destBlend);
-        RwRenderStateGet(rwRENDERSTATECULLMODE, &cullMode);
-        RwRenderStateGet(rwRENDERSTATEVERTEXALPHAENABLE, &vertexAlphaEnable);
-        RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fogEnable);
-        RwRenderStateSet(rwRENDERSTATESRCBLEND,
-                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDSRCALPHA)));
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
-                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
-        RwRenderStateSet(rwRENDERSTATECULLMODE,
-                         reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLNONE)));
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
-                         reinterpret_cast<void *>(std::uintptr_t(TRUE)));
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
-
-        /* The samples of two neighbouring points, interleaved for the strip: each point writes every
-         * other vertex, alternating between the even and the odd ones. */
-        RwIm3DVertex *vertices = m_samples.GetVertices();
-        int count = m_samples.GetCount();
-        int pointCount = m_samples.GetPointCount();
-        int side = 0;
-        for (int point = 0; point < pointCount; point++) {
-            for (int age = 0; age < count; age++) {
-                const Vector3 *position = m_samples.Get(point, age);
-                const float &alpha = m_samples.GetAlpha(age);
-                RwIm3DVertexSetPos(&vertices[side + age * 2], position->x, position->y,
-                                   position->z);
-                RwIm3DVertexSetRGBA(&vertices[side + age * 2], m_color.red, m_color.green,
-                                    m_color.blue, m_color.alpha * alpha);
-            }
-            if (point > 0) {
-                if (RwIm3DTransform(vertices, count * 2, NULL,
-                                    rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA)) {
-                    RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
-                }
-            }
-            side = side ? 0 : 1;
-        }
-        RwIm3DEnd();
-
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE,
-                         reinterpret_cast<void *>(std::uintptr_t(fogEnable)));
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
-                         reinterpret_cast<void *>(std::uintptr_t(vertexAlphaEnable)));
-        RwRenderStateSet(rwRENDERSTATECULLMODE, reinterpret_cast<void *>(std::uintptr_t(cullMode)));
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, reinterpret_cast<void *>(std::uintptr_t(srcBlend)));
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
-                         reinterpret_cast<void *>(std::uintptr_t(destBlend)));
+    if (m_hidden) {
+        return;
     }
+    if (m_samples.GetCount() < 2) {
+        return;
+    }
+
+    int srcBlend;
+    int destBlend;
+    int cullMode;
+    int vertexAlphaEnable;
+    int fogEnable;
+    RwRenderStateGet(rwRENDERSTATESRCBLEND, &srcBlend);
+    RwRenderStateGet(rwRENDERSTATEDESTBLEND, &destBlend);
+    RwRenderStateGet(rwRENDERSTATECULLMODE, &cullMode);
+    RwRenderStateGet(rwRENDERSTATEVERTEXALPHAENABLE, &vertexAlphaEnable);
+    RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fogEnable);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                     reinterpret_cast<void *>(std::uintptr_t(rwBLENDSRCALPHA)));
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
+    RwRenderStateSet(rwRENDERSTATECULLMODE,
+                     reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLNONE)));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                     reinterpret_cast<void *>(std::uintptr_t(TRUE)));
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+
+    /* The samples of two neighbouring points, interleaved for the strip: each point writes every
+     * other vertex, alternating between the even and the odd ones. */
+    RwIm3DVertex *vertices = m_samples.GetVertices();
+    int count = m_samples.GetCount();
+    int pointCount = m_samples.GetPointCount();
+    int side = 0;
+    for (int point = 0; point < pointCount; point++) {
+        for (int age = 0; age < count; age++) {
+            const Vector3 *position = m_samples.Get(point, age);
+            const float &alpha = m_samples.GetAlpha(age);
+            RwIm3DVertexSetPos(&vertices[side + age * 2], position->x, position->y, position->z);
+            RwIm3DVertexSetRGBA(&vertices[side + age * 2], m_color.red, m_color.green, m_color.blue,
+                                m_color.alpha * alpha);
+        }
+        if (point > 0) {
+            if (RwIm3DTransform(vertices, count * 2, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA)) {
+                RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
+            }
+        }
+        side = side ? 0 : 1;
+    }
+    RwIm3DEnd();
+
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, reinterpret_cast<void *>(std::uintptr_t(fogEnable)));
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                     reinterpret_cast<void *>(std::uintptr_t(vertexAlphaEnable)));
+    RwRenderStateSet(rwRENDERSTATECULLMODE, reinterpret_cast<void *>(std::uintptr_t(cullMode)));
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, reinterpret_cast<void *>(std::uintptr_t(srcBlend)));
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, reinterpret_cast<void *>(std::uintptr_t(destBlend)));
 }
 
 EffLocusMultiVtx::EffLocusMultiVtx(int capacity, int pointCount, const Vector3 *points,
