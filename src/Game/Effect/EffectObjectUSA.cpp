@@ -69,7 +69,13 @@ EffectObjectUSA::EffectObjectUSA(::Effect::System::EffectElementDefinition *defi
  * 60.0f. */
 void EffectObjectUSA::Update(float deltaTime) {
     ::Effect::RW3::EffectObjectRW3::Update(deltaTime);
-    if (IsActive() && !IsPaused() && m_clump) {
+    if (!IsActive()) {
+        return;
+    }
+    if (IsPaused()) {
+        return;
+    }
+    if (m_clump) {
         RwRGBA color;
         color.red = (m_color[0] >> ::Effect::System::MATERIAL_FRACTION_BITS) & 0xFF;
         color.green = (m_color[1] >> ::Effect::System::MATERIAL_FRACTION_BITS) & 0xFF;

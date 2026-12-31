@@ -52,7 +52,7 @@ void AttackHitList::Decrement(int step) {
 void AttackHitList::RemoveExpired() {
     std::list<Entry>::iterator it = m_entries.begin();
     while (it != m_entries.end()) {
-        if (it->count <= 0 || it->attack.expired()) {
+        if (it->count <= 0 || (*it).attack.expired()) {
             it = m_entries.erase(it);
         } else {
             it++;

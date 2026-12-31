@@ -383,7 +383,7 @@ void Body::ReplaceColliders() {
                 Angle3(DegreesToRadians(90.0f), DegreesToRadians(0.0f), DegreesToRadians(0.0f)),
                 ROTATE_ORDER_XYZ, 0x202, CULLING_GROUP_BOSS, 0, m_diablon,
                 Vector3(0.0f, 0.0f, 80.0f), g_zeroRotation, ROTATE_ORDER_XYZ);
-            if (m_colliders[i]) {
+            if (m_colliders[i].get()) {
                 m_colliders[i]->SetWantsHitInfo(true);
                 m_attacks[i] = CreateAttack(m_colliders[i], s_colliders[i]);
             }

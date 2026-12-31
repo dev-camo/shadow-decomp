@@ -202,7 +202,8 @@ EffCmdPtnAnimExec::EffCmdPtnAnimExec(const EffectCommandData *command, unsigned 
     }
     m_current = m_start = data->start;
     if (data->startRange != 0) {
-        m_current += static_cast<int>(data->startRange * EffectSystem::GetInstance()->Random());
+        m_current +=
+            static_cast<unsigned char>(data->startRange * EffectSystem::GetInstance()->Random());
     }
     m_end = data->end;
     m_interval = data->interval;
@@ -448,8 +449,9 @@ EffCmdMatColorExec::EffCmdMatColorExec(const EffectCommandData *command, unsigne
     if (data->durationRange != 0) {
         m_duration += data->durationRange * EffectSystem::GetInstance()->Random();
     }
+    int i;
     if (data->relative != 0) {
-        for (int i = 0; i < 3; ++i) {
+        for (i = 0; i < 3; ++i) {
             m_rate[i] <<= MATERIAL_FRACTION_BITS;
             m_rate[i] += m_target[i];
             if (m_rate[i] > MATERIAL_CHANNEL_MAX) {
@@ -460,7 +462,7 @@ EffCmdMatColorExec::EffCmdMatColorExec(const EffectCommandData *command, unsigne
             m_rate[i] -= m_target[i];
         }
     } else {
-        for (int i = 0; i < 3; ++i) {
+        for (i = 0; i < 3; ++i) {
             m_rate[i] <<= MATERIAL_FRACTION_BITS;
             if (m_rate[i] > MATERIAL_CHANNEL_MAX) {
                 m_rate[i] = MATERIAL_CHANNEL_MAX;

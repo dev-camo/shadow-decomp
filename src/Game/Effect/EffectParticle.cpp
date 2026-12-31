@@ -175,7 +175,7 @@ EffectParticle::EffectParticle(EffectElementDefinition *definition, EffectLaunch
     case EFFECT_ELEMENT_PARTICLE: {
         const EffectParticleDefinition *data =
             static_cast<const EffectParticleDefinition *>(definition);
-        m_definitionFlags |= data->renderFlags;
+        m_definitionFlags = m_definitionFlags | data->renderFlags;
         m_particleData = &data->particle;
         m_emitterData = &data->emitter;
         break;
@@ -183,7 +183,7 @@ EffectParticle::EffectParticle(EffectElementDefinition *definition, EffectLaunch
     case EFFECT_ELEMENT_PARTICLE_3D: {
         const EffectParticle3DDefinition *data =
             static_cast<const EffectParticle3DDefinition *>(definition);
-        m_definitionFlags |= data->renderFlags;
+        m_definitionFlags = m_definitionFlags | data->renderFlags;
         m_particleData = &data->particle;
         m_emitterData = &data->emitter;
         break;
@@ -194,7 +194,7 @@ EffectParticle::EffectParticle(EffectElementDefinition *definition, EffectLaunch
     m_definitionFlags |= m_emitterData->flags;
     m_definitionFlags |= m_particleData->flags;
     if (m_emitterData->shape) {
-        m_definitionFlags |= m_emitterData->shape->flags;
+        m_definitionFlags = m_definitionFlags | m_emitterData->shape->flags;
     }
     if ((m_definitionFlags & EFFECT_DEF_USE_GRAVITY) != 0) {
         m_gravity = m_particleData->gravity;
@@ -213,8 +213,8 @@ EffectParticle::EffectParticle(EffectElementDefinition *definition, EffectLaunch
         commandCount = m_maxCount * CountCommands(m_particleData->command);
         commandCount += CountCommands(m_emitterData->command);
     }
-    /* The largest allocated command executor used by this effect occupies 0x30 bytes. */
-    m_commandPool = new EffectPool(0x30, commandCount);
+    /* Sized for the largest command executor used by this effect. */
+    m_commandPool = new EffectPool(sizeof(EffCmdVector3Exec), commandCount);
     if (!m_commandPool || (commandCount != 0 && m_commandPool->GetBufferSize() == 0)) {
         Deactivate();
         return;

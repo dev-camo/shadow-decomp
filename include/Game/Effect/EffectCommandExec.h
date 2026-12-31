@@ -128,12 +128,12 @@ struct EffectVector3Data : EffectValueData {
 };
 CHECK_SIZEOF(EffectVector3Data, 0x24);
 
-/* Material channels use 22 fractional bits; names are inferred from the integer accesses. */
-enum {
-    MATERIAL_FRACTION_BITS = 22,
-    MATERIAL_CHANNEL_MAX = 255 << MATERIAL_FRACTION_BITS,
-    MATERIAL_CHANNEL_CUTOFF = (1 << MATERIAL_FRACTION_BITS) - 1
-};
+/* Material channels use 22 fractional bits; names are inferred from the integer accesses.
+ * Keeping the bounds as signed int constants preserves signed channel comparisons under
+ * smallest-type enums (PS2 release (SLUS-21261) 0x5D5F70-0x5D64F0). */
+enum { MATERIAL_FRACTION_BITS = 22 };
+const int MATERIAL_CHANNEL_MAX = 255 << MATERIAL_FRACTION_BITS;
+const int MATERIAL_CHANNEL_CUTOFF = (1 << MATERIAL_FRACTION_BITS) - 1;
 
 /* Accessed record prefixes; encoded strides are 0x10 and 0x14 bytes respectively. */
 struct EffectMatAlphaData : EffectValueData {

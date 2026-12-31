@@ -168,7 +168,7 @@ EffectRay::EffectRay(EffectElementDefinition *definition, EffectLaunchInfo *info
     m_definitionFlags |= data->flags;
     m_definitionFlags |= data->renderFlags;
     if (data->emitter.shape) {
-        m_definitionFlags |= data->emitter.shape->flags;
+        m_definitionFlags = m_definitionFlags | data->emitter.shape->flags;
     }
     if ((m_definitionFlags & EFFECT_DEF_USE_FRICTION) != 0) {
         m_friction = data->friction;
@@ -184,7 +184,7 @@ EffectRay::EffectRay(EffectElementDefinition *definition, EffectLaunchInfo *info
         commandCount = m_capacity * CountCommands(data->command);
         commandCount += CountCommands(data->emitter.command);
     }
-    m_commandPool = new EffectPool(0x30, commandCount);
+    m_commandPool = new EffectPool(sizeof(EffCmdVector3Exec), commandCount);
     if (!m_commandPool || (commandCount != 0 && m_commandPool->GetBufferSize() == 0)) {
         Deactivate();
         return;

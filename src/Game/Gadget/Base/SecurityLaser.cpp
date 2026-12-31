@@ -270,69 +270,66 @@ void SetSecurityLaser::UpdateMotion(float dt) {
 }
 
 void SetSecurityLaser::UpdateBeam() {
-    if (!m_beamFrame) {
-        return;
-    }
+    if (m_beamFrame) {
+        m_beamLength = m_length;
 
-    m_beamLength = m_length;
+        /* Set when the beam ends at an object it hit, and always for TYPE_FIXED_WITH_EFFECT; the
+         * effect at the beam's end is shown then and hidden otherwise. */
+        bool hit = false;
+        RwV3d *pos = &RwFrameGetLTM(m_beamFrame)->pos;
+        Vector3 start(0.0f, 0.0f, 0.0f);
+        Vector3 end(0.0f, 0.0f, m_beamLength);
+        Matrix34 matrix;
 
-    /* Set when the beam ends at an object it hit, and always for TYPE_FIXED_WITH_EFFECT; the effect
-     * at the beam's end is shown then and hidden otherwise. */
-    bool hit = false;
-    RwMatrix *ltm = RwFrameGetLTM(m_beamFrame);
-    Vector3 start(0.0f, 0.0f, 0.0f);
-    Vector3 end(0.0f, 0.0f, m_beamLength);
-    Matrix34 matrix;
+        matrix.SetIdentity();
+        matrix.Translate(pos->x, pos->y, pos->z);
+        matrix.RotateY(m_charInfo->m_rotation.y);
+        matrix.RotateX(m_charInfo->m_rotation.x);
+        matrix.RotateZ(m_charInfo->m_rotation.z);
+        matrix.RotateY(m_angle);
+        start = matrix.TransformPoint(start);
+        end = matrix.TransformPoint(end);
 
-    matrix.SetIdentity();
-    matrix.Translate(ltm->pos.x, ltm->pos.y, ltm->pos.z);
-    matrix.RotateY(m_charInfo->m_rotation.y);
-    matrix.RotateX(m_charInfo->m_rotation.x);
-    matrix.RotateZ(m_charInfo->m_rotation.z);
-    matrix.RotateY(m_angle);
-    start = matrix.TransformPoint(start);
-    end = matrix.TransformPoint(end);
+        if (m_flags.Test(FLAG_CHECK_COLLISION)) {
+            Line segment(start, end);
+            boost::shared_ptr<CharaColliBase> colli(m_colli.lock());
 
-    if (m_flags.Test(FLAG_CHECK_COLLISION)) {
-        Line segment(start, end);
-        boost::shared_ptr<CharaColliBase> colli(m_colli.lock());
+            if (colli) {
+                CollisionResult *result = CollisionManagerSingleton::Instance()->FindNearestHit(
+                    &segment, COLLISION_QUERY_ALL, CULLING_GROUP_8, IsNotOwnColli,
+                    reinterpret_cast<std::intptr_t>(colli.get()));
 
-        if (colli) {
-            CollisionResult *result = CollisionManagerSingleton::Instance()->FindNearestHit(
-                &segment, COLLISION_QUERY_ALL, CULLING_GROUP_8, IsNotOwnColli,
-                reinterpret_cast<std::intptr_t>(colli.get()));
-
-            if (result) {
-                Vector3 hitPosition = result->GetDetail()->GetPoint();
-                const Vector3 &difference = start - hitPosition;
-                m_beamLength = difference.Length();
-                end = hitPosition;
-                hit = true;
-                delete result;
+                if (result) {
+                    Vector3 hitPosition = result->m_detail->GetPoint();
+                    m_beamLength = (start - hitPosition).Length();
+                    end = hitPosition;
+                    hit = true;
+                    delete result;
+                }
             }
         }
-    }
 
-    m_beamLength -= s_beamMargin;
-    if (m_beamLength < 0.0f) {
-        m_beamLength = 0.0f;
-    }
+        m_beamLength -= s_beamMargin;
+        if (m_beamLength < 0.0f) {
+            m_beamLength = 0.0f;
+        }
 
-    Weapon::Bullet::TestHit(CULLING_GROUP_GADGET, &start, &end, m_attack);
+        Weapon::Bullet::TestHit(CULLING_GROUP_GADGET, &start, &end, m_attack);
 
-    if (!m_flags.Test(FLAG_CHECK_COLLISION) && m_flags.Test(FLAG_EFFECT_AND_SOUND)) {
-        hit = true;
-    }
+        if (!m_flags.Test(FLAG_CHECK_COLLISION) && m_flags.Test(FLAG_EFFECT_AND_SOUND)) {
+            hit = true;
+        }
 
-    if (!m_effect.expired()) {
-        boost::shared_ptr<EffectElement> effect(m_effect.lock());
+        if (!m_effect.expired()) {
+            boost::shared_ptr<EffectElement> effect(m_effect.lock());
 
-        if (effect) {
-            effect->SetBasePosition(end);
-            if (hit) {
-                effect->Show();
-            } else {
-                effect->Hide();
+            if (effect) {
+                effect->SetBasePosition(end);
+                if (hit) {
+                    effect->Show();
+                } else {
+                    effect->Hide();
+                }
             }
         }
     }

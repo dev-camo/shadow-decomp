@@ -84,7 +84,7 @@ EffectShimmer::EffectShimmer(EffectElementDefinition *definition, EffectLaunchIn
     m_parameters = data->parameters;
     m_definitionFlags = data->flags;
     m_duration = data->duration;
-    m_commandPool = new EffectPool(0x30, data->commandCount);
+    m_commandPool = new EffectPool(sizeof(EffCmdVector3Exec), data->commandCount);
     if (!m_commandPool || (data->commandCount != 0 && m_commandPool->GetBufferSize() == 0)) {
         Deactivate();
         return;

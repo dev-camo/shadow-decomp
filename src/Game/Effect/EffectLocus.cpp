@@ -46,7 +46,7 @@ EffectLocus::EffectLocus(EffectElementDefinition *definition, EffectLaunchInfo *
     }
     m_size += m_nodePool->GetTotalSize();
     int commandCount = data->commandCount;
-    m_commandPool = new EffectPool(0x30, commandCount);
+    m_commandPool = new EffectPool(sizeof(EffCmdVector3Exec), commandCount);
     if (!m_commandPool || (commandCount != 0 && m_commandPool->GetBufferSize() == 0)) {
         Deactivate();
         return;

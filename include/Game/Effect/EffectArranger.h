@@ -36,7 +36,7 @@ class EffectArranger : public EffectElement {
      * names inferred. */
     void UpdateCommands(float deltaTime);
     void UpdateLaunchCommands(float deltaTime);
-    bool HasLaunchCommand() const;
+    bool HasLaunchCommand();
 };
 CHECK_SIZEOF(EffectArranger, 0x11C);
 

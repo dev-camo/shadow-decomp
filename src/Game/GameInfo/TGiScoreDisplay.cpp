@@ -110,10 +110,11 @@ CHECK_SIZEOF(TGiScoreDisplayImpl, 0x44);
  * written out the object is the same). The bytes pass the three values to the constant format
  * too. */
 static inline void FormatTime(char *text, const PlayTime &time) {
-    if (time.m_minutes >= 100) {
-        sprintf(text, "99:59:99", time.m_minutes, time.m_seconds, time.m_centiseconds);
+    int minutes = time.m_minutes;
+    if (minutes >= 100) {
+        sprintf(text, "99:59:99", minutes, time.m_seconds, time.m_centiseconds);
     } else {
-        sprintf(text, "%02d:%02d:%02d", time.m_minutes, time.m_seconds, time.m_centiseconds);
+        sprintf(text, "%02d:%02d:%02d", minutes, time.m_seconds, time.m_centiseconds);
     }
 }
 

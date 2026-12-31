@@ -152,40 +152,37 @@ GadgetTypeInfo g_gunBigfootGadgetTypeInfo = {
  * pitch ranges from -40 to 0 degrees. The stored angles ease towards these targets and
  * zero on the third axis at the rate given by GetDeltaTime. */
 static void AimGun(_stMtnCallbackParam *data) {
-    float angleX = 0.0f;
-    float angleY = angleX;
+    Angle2 target;
     Matrix34 node;
     MotionMatrixToMatrix34(&node, data->matrix);
     GunBigfoot *bigfoot = static_cast<GunBigfoot *>(data->argument);
     if (bigfoot && bigfoot->m_aiming) {
         Vector3 local(node.Inverse() * bigfoot->GetAimPosition());
         Vector3 direction(local.Normalized());
-        Angle2 angles = ForwardToAngles(direction);
-        angleX = angles.x;
-        angleY = angles.y;
+        target = ForwardToAngles(direction);
         if (!bigfoot->m_hovering) {
-            angleY = 0.0f;
+            target.y = 0.0f;
         }
     }
     float limit = DegreesToRadians(45.0f);
-    if (angleY > limit) {
-        angleY = limit;
-    } else if (angleY < -limit) {
-        angleY = -limit;
+    if (target.y > limit) {
+        target.y = limit;
+    } else if (target.y < -limit) {
+        target.y = -limit;
     }
     float upper = DegreesToRadians(0.0f);
-    if (angleX > upper) {
-        angleX = upper;
+    if (target.x > upper) {
+        target.x = upper;
     } else {
         float lower = DegreesToRadians(-40.0f);
-        if (angleX < lower) {
-            angleX = lower;
+        if (target.x < lower) {
+            target.x = lower;
         }
     }
     // CreateRender supplies the enemy, so this call assumes a valid pointer.
     float rate = bigfoot->GetDeltaTime();
-    bigfoot->m_gunAngles.y = AdjustAngle(angleY, bigfoot->m_gunAngles.y, rate);
-    bigfoot->m_gunAngles.x = AdjustAngle(angleX, bigfoot->m_gunAngles.x, rate);
+    bigfoot->m_gunAngles.y = AdjustAngle(target.y, bigfoot->m_gunAngles.y, rate);
+    bigfoot->m_gunAngles.x = AdjustAngle(target.x, bigfoot->m_gunAngles.x, rate);
     bigfoot->m_gunAngles.z = AdjustAngle(0.0f, bigfoot->m_gunAngles.z, rate);
     Matrix34 turn;
     turn.SetIdentity();
