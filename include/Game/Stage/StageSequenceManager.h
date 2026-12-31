@@ -19,7 +19,7 @@ CHECK_SIZEOF(FlashbackEntry, 0x8);
 
 /* 0x204-byte fixed-capacity FIFO queue at g_stageSequenceArgs + 0x24 used by
  * StageSequence::PlayFlashback and StageAction::FlashbackAction (type and method names inferred;
- * methods defined in fn_803546C0.cpp). */
+ * methods defined in StageSequencePlayFlashbackQueue.cpp). */
 struct FlashbackQueue {
     /* Returns pointer to m_entries[0] when m_count != 0, or null when empty. */
     FlashbackEntry *Front();

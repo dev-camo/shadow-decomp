@@ -1,7 +1,9 @@
-/* Fixed-capacity 64-entry FIFO queue used by StageSequence::PlayFlashback and
- * StageAction::FlashbackAction (file name placeholder; original type and file name unknown).
- * Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
+/* The queue of flashbacks, which StageSequence::PlayFlashback fills and
+ * StageAction::FlashbackAction reads too: 64 entries, first in, first out. The file name is
+ * inferred: here the files are linked in alphabetical order, and USA (GUPE8P), the PS2 release
+ * (SLUS-21261, 0x65EBD0) and the North American Xbox release (0x23C3D0) all have this one between
+ * StageSequencePlayFlashback and StageSequencePlayHard. Definitions are in reverse address order
+ * (deferred inlining emits functions last-defined first). */
 #include "Game/Stage/StageSequenceManager.h"
 
 void FlashbackQueue::Clear() {
