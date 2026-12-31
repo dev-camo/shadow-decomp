@@ -55631,7 +55631,7 @@ instance$localstatic3$Create__Q39Sonicteam6System34CreateStatic<18AdvDigitFontLo
 s_settings__Q27AdvReal6Option = .bss:0x80584AE8; // type:object size:0x78 data:4byte scope:local
 s_settings__Q27AdvReal5Title = .bss:0x80584B60; // type:object size:0x28 scope:local
 s_settings__Q27AdvReal10SelectMode = .bss:0x80584B88; // type:object size:0x30 data:4byte scope:local
-lbl_80584590 = .bss:0x80584BB8; // type:object size:0xC scope:local align:4 data:float
+s_colliRotation = .bss:0x80584BB8; // type:object size:0xC scope:local align:4 data:float
 @235 = .bss:0x80584BC8; // type:object size:0xC scope:local
 s_markLine0 = .bss:0x80584BD4; // type:object size:0x18 scope:local
 s_markLine1 = .bss:0x80584BEC; // type:object size:0x18 scope:local

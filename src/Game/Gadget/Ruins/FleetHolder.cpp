@@ -93,7 +93,7 @@ static const EggFleetConfig s_battleFleetConfig = {
     SE_Z3070_EGSHIPCRUISE,
     SE_Z3071_EGSHIPFIRE,
     SE_Z3072_EGSHIPEXPLOSION,
-    &s_battleFleetMissionTargetOffset,
+    s_battleFleetMissionTargetOffset,
     s_battleFleetMissionTargetFarDistance,
     GiMissionTarget::ORIENTATION_UPRIGHT,
 };
@@ -109,7 +109,7 @@ static const EggFleetConfig s_motherShipConfig = {
     SE_Z3070_EGSHIPCRUISE,
     SE_Z3071_EGSHIPFIRE,
     SE_Z3072_EGSHIPEXPLOSION,
-    &s_motherShipMissionTargetOffset,
+    s_motherShipMissionTargetOffset,
     s_motherShipMissionTargetFarDistance,
     GiMissionTarget::ORIENTATION_UPSIDE_DOWN,
 };
@@ -685,7 +685,7 @@ void EggFleet::UpdateModelMatrix() {
         m_target->SetPosition(position);
     }
     if (m_missionTarget) {
-        Vector3 offset = matrix.TransformDirection(*m_config->m_missionTargetOffset);
+        Vector3 offset = matrix.TransformDirection(m_config->m_missionTargetOffset);
         m_missionTarget->SetPosition(offset + m_charInfo->m_position);
     }
     if (m_sound.m_owner) {
