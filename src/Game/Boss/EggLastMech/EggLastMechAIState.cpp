@@ -123,6 +123,7 @@ void EventStart::Enter(EggLastMech *mech, std::intptr_t arg) {
 void EventStart::Execute(EggLastMech *mech) {
     if (mech->IsStopped()) {
         mech->ChangeState(Event::Instance(), m_event);
+        return;
     }
 }
 
@@ -307,6 +308,7 @@ void Idle::Enter(EggLastMech *mech, std::intptr_t arg) {
 void Idle::Execute(EggLastMech *mech) {
     if (mech->GetTimer()->IsExpired()) {
         mech->ChangeState(Flee::Instance(), 0);
+        return;
     }
 }
 
@@ -723,6 +725,7 @@ void BreakTime::Execute(EggLastMech *mech) {
     if (mech->GetTimer()->IsExpired()) {
         WakeUpGroup(mech->GetArenaGrid()->GetPlayerCell());
         mech->ChangeState(Flee::Instance(), 0);
+        return;
     }
 }
 

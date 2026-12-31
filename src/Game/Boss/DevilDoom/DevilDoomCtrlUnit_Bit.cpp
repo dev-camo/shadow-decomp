@@ -344,8 +344,8 @@ bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
                     held++;
                 }
             }
-            for (int count = m_devilDoomParam->m_params.bitPattern3ReleaseCount;
-                 held != 0 && count != 0; held--, count--) {
+            for (int count = m_devilDoomParam->m_params.bitPattern3ReleaseCount; held && count;
+                 held--, count--) {
                 /* A draw of 1.0f makes pick equal held, so the first such draw misses. held still
                  * drops, so a later draw of 1.0f can release a bit. */
                 int pick = (int)(held * RandomFloat());
@@ -586,8 +586,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
                              m_devilDoomParam->m_charInfo->m_position);
             toPlayer.y = 0.0f;
             toBit.y = 0.0f;
-            float limit = 100.0f + toPlayer.Length();
-            if (toBit.Length() > limit) {
+            if (toBit.Length() > 100.0f + toPlayer.Length()) {
                 m_state = m_nextState;
             }
             break;
@@ -761,8 +760,7 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
     m_spin.x = 1.0f - 2.0f * RandomFloat();
     m_spin.y = 1.0f - 2.0f * RandomFloat();
     m_spin.z = 1.0f - 2.0f * RandomFloat();
-    float speed = DegreesToRadians(m_devilDoomParam->m_params.bitSpinSpeed);
-    m_spin = m_spin.Normalized() * speed;
+    m_spin = m_spin.Normalized() * DegreesToRadians(m_devilDoomParam->m_params.bitSpinSpeed);
     m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_active = 1;
     return true;
 }

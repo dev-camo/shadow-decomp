@@ -234,17 +234,19 @@ void DevilDoomCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
 void DevilDoomCtrlUnit_AttackCallbackEyeR::OnDamage(AttackCallbackParam &param) {
     if (!m_devilDoomParam->m_eyeOpen[0]) {
         param.m_result = ATTACK_RESULT_BLOCKED;
-    } else {
-        DevilDoomCtrlUnit_AttackCallbackEye::OnDamage(param);
+        return;
     }
+
+    DevilDoomCtrlUnit_AttackCallbackEye::OnDamage(param);
 }
 
 void DevilDoomCtrlUnit_AttackCallbackEyeL::OnDamage(AttackCallbackParam &param) {
     if (!m_devilDoomParam->m_eyeOpen[1]) {
         param.m_result = ATTACK_RESULT_BLOCKED;
-    } else {
-        DevilDoomCtrlUnit_AttackCallbackEye::OnDamage(param);
+        return;
     }
+
+    DevilDoomCtrlUnit_AttackCallbackEye::OnDamage(param);
 }
 
 /* The chest refuses every hit. */

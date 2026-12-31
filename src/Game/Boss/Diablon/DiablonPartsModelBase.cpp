@@ -218,18 +218,20 @@ void Model::CreateClump(const ModelDesc *desc) {
  * still set. motion indexes the motion table unchecked: it must be in [0, m_motionCount). The
  * diablon's m_frameTime must be readable. */
 void Model::PlayNodeBlend(int motion, int nodeId) {
-    if (!m_flags.Test(FLAG_SYNC_BLEND)) {
-        if (m_flags.Test(FLAG_NODE_BLEND)) {
-            stMtnAbortBlend(m_player, 0);
-        }
-        stMtnPrepareBlendWithTarget(m_player, ST_MTN_BLEND_TYPE_PARA, -1, -1);
-        stMtnRequestSingleMotion(m_player, m_motionBase + m_motions[motion].motion);
-        stMtnControlWorkFlag(m_player, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
-        stMtnRequestBlendRatio(m_player, 0, 0.0f);
-        stMtnRequestNodeBlendRatio(m_player, 0, nodeId, 0.0f, 1.0f);
-        stMtnRequestFrameSpeed(m_player, 0, m_diablon->GetFrameTime()->scale);
-        m_flags.Set(FLAG_NODE_BLEND);
+    if (m_flags.Test(FLAG_SYNC_BLEND)) {
+        return;
     }
+
+    if (m_flags.Test(FLAG_NODE_BLEND)) {
+        stMtnAbortBlend(m_player, 0);
+    }
+    stMtnPrepareBlendWithTarget(m_player, ST_MTN_BLEND_TYPE_PARA, -1, -1);
+    stMtnRequestSingleMotion(m_player, m_motionBase + m_motions[motion].motion);
+    stMtnControlWorkFlag(m_player, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
+    stMtnRequestBlendRatio(m_player, 0, 0.0f);
+    stMtnRequestNodeBlendRatio(m_player, 0, nodeId, 0.0f, 1.0f);
+    stMtnRequestFrameSpeed(m_player, 0, m_diablon->GetFrameTime()->scale);
+    m_flags.Set(FLAG_NODE_BLEND);
 }
 
 /* Plays motion as PlayMotion does, then, when a ST_MTN_BLEND_TYPE_SYNC blend can be prepared,

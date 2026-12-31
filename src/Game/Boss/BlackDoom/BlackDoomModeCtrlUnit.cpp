@@ -238,7 +238,7 @@ bool BlackDoomModeCtrlUnit_ATK_DISK::Update(float arg) {
             new BlackDoomCtrlUnit_Disk(m_blackDoomParam, &m_hands[m_hand], &velocity));
         m_remaining--;
         m_blackDoomParam->m_motionAttribute = 0;
-        m_hand = m_hand == 0 ? 1 : 0;
+        m_hand = m_hand ? 0 : 1;
         if (m_remaining != 0) {
             MotionRange range;
             stMtnGetRange(m_blackDoomParam->m_motion, 0, &range);

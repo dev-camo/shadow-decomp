@@ -413,9 +413,10 @@ void EggLastMech::OnDamage(AttackCallbackParam &param) {
         GetAngleXY(param.field_0x40, &angles.x, &angles.y);
         LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, param.m_point, &angles, COMMON_EFFECT_HIT_C,
                                 &GetFrameTime()->scale);
-    } else {
-        param.m_result = ATTACK_RESULT_BLOCKED;
+        return;
     }
+
+    param.m_result = ATTACK_RESULT_BLOCKED;
 }
 
 /* Subtracts param.m_damage from the health and sets it to 0 when the result is below 0, adds 100

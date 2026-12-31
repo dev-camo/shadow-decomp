@@ -237,8 +237,7 @@ SaveMessageAnswer SaveMessageManager::PollMessage(SaveMessageId id, int pad, int
     SaveMessageAnswer result = ANSWER_NONE;
     RequestMessage(id, pad, isDelayed);
 
-    const SaveMessageEntry *entry = &s_entries[id];
-    if (entry->optionCount > 0 || entry->answerMode != 0) {
+    if (s_entries[id].optionCount > 0 || s_entries[id].answerMode != 0) {
         if (m_state->m_currentId == id) {
             result = m_state->m_result;
         }
@@ -436,8 +435,8 @@ void SaveMessageState::DrawMessage() {
              * 2, and IsPal50Hz() returns 0 outside PAL, so x, dx, y and dy are always assigned
              * before the option loop below. */
             float x;
-            float dx;
             float y;
+            float dx;
             float dy;
             s32 countIdx = entry->optionCount - 1;
             if (entry->optionLayout == 1) {

@@ -202,7 +202,7 @@ static void DeleteCameraMode(CameraMode *mode) {
 /* Deletes a request whose last shared pointer was released, after its mode's unit has removed it.
  * request and its mode must be live. */
 static void DeleteCameraRequest(CameraRequest *request) {
-    CameraManager::Instance()->GetUnit(request->m_mode->m_unitIndex)->RemoveRequest(request);
+    CameraManager::Instance()->GetUnit(request->m_mode->GetUnitIndex())->RemoveRequest(request);
     delete request;
 }
 
@@ -223,7 +223,7 @@ boost::shared_ptr<CameraRequest> CreateCameraRequest(boost::shared_ptr<CameraMod
                                                      const CameraAdjustParam *params, int flags) {
     boost::shared_ptr<CameraRequest> request(
         new CameraRequest(mode, priority, adjustId, params, flags), DeleteCameraRequest);
-    CameraManager::Instance()->GetUnit(mode->m_unitIndex)->AddRequest(request);
+    CameraManager::Instance()->GetUnit(mode->GetUnitIndex())->AddRequest(request);
     return request;
 }
 

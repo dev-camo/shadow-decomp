@@ -266,7 +266,7 @@ Vector3 BkNinja::FindPositionAround(const Vector3 &center, float radius) {
             point -= GetHomePosition();
             point.y = 0.0f;
             point.Normalize();
-            point *= 0.95f * GetMoveRange();
+            point.Scale(0.95f * GetMoveRange());
             point.x += GetHomePosition().x;
             point.z += GetHomePosition().z;
             point.y = center.y;
@@ -475,7 +475,10 @@ int BkNinja::GetWaitMotion() const {
 }
 
 int BkNinja::GetMoveMotion() {
-    return m_vehicle.expired() ? MOTION_MOVE : MOTION_WAIT;
+    if (m_vehicle.expired()) {
+        return MOTION_MOVE;
+    }
+    return MOTION_WAIT;
 }
 
 int BkNinja::GetFallMotion() {
