@@ -9,7 +9,7 @@
 #include "Game/Vehicle/TVehicleCar.h"
 #include "Game/Common/TaskManager.h"
 #include "Game/Vehicle/VehicleCharaColliMove.h"
-#include "Game/Vehicle/VehicleResource.h"
+#include "Game/Vehicle/VehicleUtility.h"
 
 /* One vehicle kind and its availability in the current stage (names inferred). */
 struct VehicleKindEntry {

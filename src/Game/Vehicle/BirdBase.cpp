@@ -20,7 +20,7 @@
 #include "Game/Collision/CollisionResultList.h"
 #include "Game/Collision/CharaColliManager.h"
 #include "Game/Vehicle/VehicleEffect.h"
-#include "Game/Vehicle/VehicleResource.h"
+#include "Game/Vehicle/VehicleUtility.h"
 #include "Game/Peripheral/VibrationRequest.h"
 #include "Game/Math/SafeAcos.h"
 #include "Game/Vehicle/VehicleCollision.h"

@@ -15,7 +15,7 @@
 #include "Game/Gadget/Common/LightColli.h"
 #include "Game/Player/PlayerCommand.h"
 #include "Game/Vehicle/TVehicleCar.h"
-#include "Game/Vehicle/VehicleResource.h"
+#include "Game/Vehicle/VehicleData.h"
 
 /* Behind each entry stands its index, and for most types the name in the descriptor. */
 GadgetTypeInfo *g_gadgetTypeInfos[] = {

@@ -30,7 +30,7 @@
 #include "Game/Collision/CharaColliMoveRecord.h"
 #include "Game/Math/NearZero.h"
 #include "Game/Vehicle/VehicleEffect.h"
-#include "Game/Vehicle/VehicleResource.h"
+#include "Game/Vehicle/VehicleUtility.h"
 #include "Game/Vehicle/Vehicle.h"
 #include "Game/Weapon/ScatteringWeapon.h"
 #include "Game/Resource/ResourceRequest.h"

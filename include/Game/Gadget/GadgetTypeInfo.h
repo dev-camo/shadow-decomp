@@ -158,8 +158,8 @@ extern GadgetTypeInfo *g_gadgetTypeInfos[];
 
 /* The table's descriptors in its order, each defined in the file of its gadget. The names are
  * inferred; the table's comments have the registered names. The descriptors that open and close a
- * group are declared in GadgetCommonData.h, GadgetStageData.h and VehicleResource.h, those of the
- * cars in TVehicleCar.h. */
+ * group are declared in GadgetCommonData.h, GadgetStageData.h and VehicleData.h, those of the cars
+ * in TVehicleCar.h. */
 extern GadgetTypeInfo g_sampleGadgetTypeInfo;
 extern GadgetTypeInfo g_containerNormalGadgetTypeInfo;
 extern GadgetTypeInfo g_containerHardGadgetTypeInfo;
