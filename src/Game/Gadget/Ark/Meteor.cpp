@@ -185,9 +185,8 @@ void Meteor::UpdateBody(float dt) {
         }
 
         EffectCrash3DRParams parameters(m_charInfo, 0);
-        GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1);
-        parameters.clump = static_cast<RpClump *>(
-            ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
+        parameters.clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+            RESOURCE_STAGE_GADGET, m_model->GetPartInfo(1)->clumpFile));
         parameters.groundY = m_charInfo->m_position.y;
         parameters.speed = 1.0f;
         parameters.bounce = 0;
@@ -245,9 +244,7 @@ void Meteor::ReadOwner(SetAdapter *owner) {
     m_timer = m_params.lifetime;
 
     /* The direction: the z axis turned about the x axis, then about the y axis. */
-    Vector3 forward(0.0f, 0.0f, 1.0f);
-
-    m_direction = forward;
+    m_direction = Vector3(0.0f, 0.0f, 1.0f);
     m_direction = RotateX(m_direction, m_params.directionX);
     m_direction = RotateY(m_direction, m_params.directionY);
 

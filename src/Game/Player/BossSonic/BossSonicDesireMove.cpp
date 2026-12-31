@@ -54,8 +54,7 @@ static bool IsWithinAngleXZ(const boost::shared_ptr<CharInfo> &from,
     Vector3 direction(to->m_position - from->m_position);
     direction.y = 0.0f;
     direction.Normalize();
-    float dot = Dot(forward, direction);
-    return dot > std::cos(angle);
+    return Dot(forward, direction) > std::cos(angle);
 }
 
 /* Returns the horizontal distance between a and b (name and behaviour inferred). */

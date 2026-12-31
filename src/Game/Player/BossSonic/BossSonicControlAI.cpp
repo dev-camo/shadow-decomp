@@ -172,15 +172,17 @@ void ControlAI::UpdateDesires(float dt) {
 }
 
 void ControlAI::FaceTarget(float) {
-    if (!m_work->m_target.expired()) {
-        boost::shared_ptr<CharInfo> target = m_work->m_target.lock();
-        Vector3 toTarget(target->m_position - m_npc->m_position);
-        Vector3 forward(m_npc->GetForward());
-        toTarget.y = 0.0f;
-        toTarget.Normalize();
-        if (Dot(forward, toTarget) < 0.94f) {
-            m_npc->ReceiveCommand(new AccelerateInputCommand(toTarget * 0.1f, 4));
-        }
+    if (m_work->m_target.expired()) {
+        return;
+    }
+
+    boost::shared_ptr<CharInfo> target = m_work->m_target.lock();
+    Vector3 toTarget(target->m_position - m_npc->m_position);
+    Vector3 forward(m_npc->GetForward());
+    toTarget.y = 0.0f;
+    toTarget.Normalize();
+    if (Dot(forward, toTarget) < 0.94f) {
+        m_npc->ReceiveCommand(new AccelerateInputCommand(toTarget * 0.1f, 4));
     }
 }
 

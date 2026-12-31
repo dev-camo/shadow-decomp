@@ -217,32 +217,33 @@ void Meteors::Update(float dt) {
         m_flags.Reset(FLAG_REQUEST_COLLISION);
     }
 
-    if (m_flags.Test(FLAG_REQUEST_BROKEN)) {
-        m_model->DisableCollisionSetting(0);
-        if (m_particleCtrl) {
-            m_particleCtrl->Stop();
-            m_particleCtrl.reset();
-        }
-        m_model->Hide();
-
-        EffectCrash3DRParams parameters(m_charInfo, 0);
-        GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1);
-        parameters.clump = static_cast<RpClump *>(
-            ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
-        parameters.groundY = m_charInfo->m_position.y;
-        parameters.speed = 1.0f;
-        parameters.bounce = 0;
-        parameters.playsEffects = 1;
-        SetEffectCrash3D_R(&parameters);
-
-        CreateCommonBomb(&m_charInfo->m_position, COMMON_BOMB_NORMAL, COMMON_BOMB_HIT_ALL, 3.0f);
-        AudioManager::Instance()->Play(SE_Z7047_METEORITEXPL, &m_charInfo->m_position, 0,
-                                       SE_OPTION_POSITION);
-
-        m_task->Finish();
-        m_state = STATE_BROKEN;
-        m_flags.Reset(FLAG_REQUEST_BROKEN);
+    if (!m_flags.Test(FLAG_REQUEST_BROKEN)) {
+        return;
     }
+
+    m_model->DisableCollisionSetting(0);
+    if (m_particleCtrl) {
+        m_particleCtrl->Stop();
+        m_particleCtrl.reset();
+    }
+    m_model->Hide();
+
+    EffectCrash3DRParams parameters(m_charInfo, 0);
+    parameters.clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+        RESOURCE_STAGE_GADGET, m_model->GetPartInfo(1)->clumpFile));
+    parameters.groundY = m_charInfo->m_position.y;
+    parameters.speed = 1.0f;
+    parameters.bounce = 0;
+    parameters.playsEffects = 1;
+    SetEffectCrash3D_R(&parameters);
+
+    CreateCommonBomb(&m_charInfo->m_position, COMMON_BOMB_NORMAL, COMMON_BOMB_HIT_ALL, 3.0f);
+    AudioManager::Instance()->Play(SE_Z7047_METEORITEXPL, &m_charInfo->m_position, 0,
+                                   SE_OPTION_POSITION);
+
+    m_task->Finish();
+    m_state = STATE_BROKEN;
+    m_flags.Reset(FLAG_REQUEST_BROKEN);
 }
 
 void Meteors::ReadOwner(SetAdapter *owner) {

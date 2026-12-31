@@ -17,7 +17,7 @@ DebugDispCylinder::DebugDispCylinder(const Vector3 &center, float halfLength, fl
       m_order(order) {}
 
 void DebugDispCylinder::Draw() {
-    Render(ToVector3(&m_cylinder.m_center), m_cylinder.GetHalfLength(), m_cylinder.GetRadius(),
+    Render(ToVector3(&m_cylinder.m_center), m_cylinder.m_halfLength, m_cylinder.m_radius,
            m_cylinder.m_rotation, m_color, m_order);
 }
 

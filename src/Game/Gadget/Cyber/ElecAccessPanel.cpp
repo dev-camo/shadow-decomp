@@ -178,9 +178,7 @@ void ElecAccessPanel::UpdateModelMatrix() {
 
     if (m_missionTarget) {
         Vector3 above(0.0f, 34.0f, 0.0f);
-
-        const Vector3 &position = above + m_charInfo->m_position;
-        m_missionTarget->SetPosition(position);
+        m_missionTarget->SetPosition(above + m_charInfo->m_position);
     }
 }
 
