@@ -29,7 +29,7 @@ CameraRender::CameraRender(Task *parent, u32 flags) : Task(parent) {
     m_renderFlags = flags;
 }
 
-void CameraRender::SetRenderState() {
+inline void CameraRender::SetRenderState() {
     LandManager::Instance()->SetRenderState(m_renderFlags, NULL);
 }
 

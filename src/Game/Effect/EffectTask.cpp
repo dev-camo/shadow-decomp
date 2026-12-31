@@ -27,7 +27,10 @@ static RW3::GlobalLensFlareItem s_lensFlareItems[] = {
 
 class EffectDrawFullScreenShimmerSubTask : public Task {
   public:
-    EffectDrawFullScreenShimmerSubTask();
+    EffectDrawFullScreenShimmerSubTask()
+        : Task(TaskManager::Instance()->GetTaskRoot(TaskRoot::Particle)) {
+        m_name = "FullScreenShimmerDrawSub";
+    }
     virtual ~EffectDrawFullScreenShimmerSubTask() {}
     virtual void Update(float dt) {
         EffectManagerPJS::Instance()->UpdateFullScreenShimmer(dt);
@@ -37,7 +40,11 @@ CHECK_SIZEOF(EffectDrawFullScreenShimmerSubTask, 0x28);
 
 class EffectDrawFullScreenShimmerTask : public Task {
   public:
-    EffectDrawFullScreenShimmerTask(Task *parent);
+    EffectDrawFullScreenShimmerTask(Task *parent) : Task(parent) {
+        m_name = "FullScreenShimmerDraw";
+        SetUpdateWhilePaused();
+        m_subTask = new EffectDrawFullScreenShimmerSubTask();
+    }
     virtual ~EffectDrawFullScreenShimmerTask() {}
     virtual void Update(float dt) {
         EffectManagerPJS::Instance()->DrawFullScreenShimmer();
@@ -49,7 +56,10 @@ CHECK_SIZEOF(EffectDrawFullScreenShimmerTask, 0x30);
 
 class EffectPreGlareTask : public Task {
   public:
-    EffectPreGlareTask();
+    EffectPreGlareTask() : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_GlareWorld)) {
+        m_name = "PreGlare";
+        SetUpdateWhilePaused();
+    }
     virtual ~EffectPreGlareTask() {}
     virtual void Update(float dt) {
         EffectManagerPJS::Instance()->PreGlare();
@@ -59,7 +69,10 @@ CHECK_SIZEOF(EffectPreGlareTask, 0x28);
 
 class EffectPostGlareTask : public Task {
   public:
-    EffectPostGlareTask();
+    EffectPostGlareTask() : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_PostGlare)) {
+        m_name = "PostGlare";
+        SetUpdateWhilePaused();
+    }
     virtual ~EffectPostGlareTask() {}
     virtual void Update(float dt) {
         EffectManagerPJS::Instance()->PostGlare();
@@ -69,7 +82,11 @@ CHECK_SIZEOF(EffectPostGlareTask, 0x28);
 
 class EffectSaveScreenTask : public Task {
   public:
-    EffectSaveScreenTask();
+    EffectSaveScreenTask()
+        : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_PostEffect)) {
+        m_name = "SaveScreen";
+        SetUpdateWhilePaused();
+    }
     virtual ~EffectSaveScreenTask() {}
     virtual void Update(float dt) {
         EffectManagerPJS::Instance()->SaveScreen();
@@ -79,7 +96,11 @@ CHECK_SIZEOF(EffectSaveScreenTask, 0x28);
 
 class EffectDrawBlurTask : public Task {
   public:
-    EffectDrawBlurTask();
+    EffectDrawBlurTask() : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_PostGlare)) {
+        m_name = "DrawBlur";
+        SetUpdateWhilePaused();
+        m_saveScreenTask = new EffectSaveScreenTask();
+    }
     virtual ~EffectDrawBlurTask() {
         if (m_saveScreenTask) {
             m_saveScreenTask->Finish();
@@ -95,7 +116,11 @@ CHECK_SIZEOF(EffectDrawBlurTask, 0x30);
 
 class EffectDrawScreenColorTask : public Task {
   public:
-    EffectDrawScreenColorTask();
+    EffectDrawScreenColorTask()
+        : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_PostEffect)) {
+        m_name = "DrawScreenColor";
+        SetUpdateWhilePaused();
+    }
     virtual ~EffectDrawScreenColorTask() {}
     virtual void Update(float dt) {
         EffectManagerPJS::Instance()->DrawScreenColor();
@@ -107,7 +132,14 @@ class EffectDrawGlobalLensFlareAnotherTask;
 
 class EffectDrawGlobalLensFlareTask : public Task {
   public:
-    EffectDrawGlobalLensFlareTask();
+    EffectDrawGlobalLensFlareTask()
+        : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_GlareWorld)) {
+        m_name = "DrawGlobalLensFlare";
+        SetUpdateWhilePaused();
+        m_txd = 0;
+        m_resource = new ResourceOneFile("common/LensFlare.one", false);
+        m_resourceKey = ResourceManager::Instance()->Register(m_resource);
+    }
     virtual ~EffectDrawGlobalLensFlareTask() {
         if (m_resource) {
             ResourceManager::Instance()->Remove(m_resourceKey);
@@ -155,7 +187,10 @@ inline void EffectDrawGlobalLensFlareTask::Update(float dt) {
 
 class EffectDrawOpaqTask : public Task {
   public:
-    EffectDrawOpaqTask();
+    EffectDrawOpaqTask() : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq)) {
+        m_name = "EffectDrawOpaq";
+        SetUpdateWhilePaused();
+    }
     virtual ~EffectDrawOpaqTask() {}
     virtual void Update(float dt) {
         EffectManagerPJS::Instance()->DrawOpaq();
@@ -165,7 +200,10 @@ CHECK_SIZEOF(EffectDrawOpaqTask, 0x28);
 
 class EffectDrawPunchTask : public Task {
   public:
-    EffectDrawPunchTask();
+    EffectDrawPunchTask() : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_Punch)) {
+        m_name = "EffectDrawPunch";
+        SetUpdateWhilePaused();
+    }
     virtual ~EffectDrawPunchTask() {}
     virtual void Update(float dt) {
         EffectManagerPJS::Instance()->DrawPunch();
@@ -175,7 +213,10 @@ CHECK_SIZEOF(EffectDrawPunchTask, 0x28);
 
 class EffectDrawTransTask : public Task {
   public:
-    EffectDrawTransTask();
+    EffectDrawTransTask() : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_Trans)) {
+        m_name = "EffectDrawTrans";
+        SetUpdateWhilePaused();
+    }
     virtual ~EffectDrawTransTask() {}
     virtual void Update(float dt) {
         EffectManagerPJS::Instance()->DrawTrans();
@@ -185,7 +226,10 @@ CHECK_SIZEOF(EffectDrawTransTask, 0x28);
 
 class EffectDrawAddTask : public Task {
   public:
-    EffectDrawAddTask();
+    EffectDrawAddTask() : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_Add)) {
+        m_name = "EffectDrawAdd";
+        SetUpdateWhilePaused();
+    }
     virtual ~EffectDrawAddTask() {}
     virtual void Update(float dt) {
         EffectManagerPJS::Instance()->DrawAdd();
@@ -195,7 +239,10 @@ CHECK_SIZEOF(EffectDrawAddTask, 0x28);
 
 class EffectDrawSubTask : public Task {
   public:
-    EffectDrawSubTask();
+    EffectDrawSubTask() : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_Add)) {
+        m_name = "EffectDrawSub";
+        SetUpdateWhilePaused();
+    }
     virtual ~EffectDrawSubTask() {}
     virtual void Update(float dt) {
         EffectManagerPJS::Instance()->DrawSub();
@@ -205,7 +252,10 @@ CHECK_SIZEOF(EffectDrawSubTask, 0x28);
 
 class EffectDrawGlareTask : public Task {
   public:
-    EffectDrawGlareTask();
+    EffectDrawGlareTask() : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_GlareWorld)) {
+        m_name = "EffectDrawGlare";
+        SetUpdateWhilePaused();
+    }
     virtual ~EffectDrawGlareTask() {}
     virtual void Update(float dt) {
         EffectManagerPJS::Instance()->DrawGlare();
@@ -215,7 +265,11 @@ CHECK_SIZEOF(EffectDrawGlareTask, 0x28);
 
 class EffectDrawShimmerTask : public Task {
   public:
-    EffectDrawShimmerTask();
+    EffectDrawShimmerTask()
+        : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_PostGlare)) {
+        m_name = "EffectDrawShimmer";
+        SetUpdateWhilePaused();
+    }
     virtual ~EffectDrawShimmerTask() {}
     virtual void Update(float dt) {
         EffectManagerPJS::Instance()->DrawShimmer();
@@ -225,7 +279,11 @@ CHECK_SIZEOF(EffectDrawShimmerTask, 0x28);
 
 class EffectDeleteResourceTask : public Task {
   public:
-    EffectDeleteResourceTask();
+    EffectDeleteResourceTask()
+        : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_PreRender)) {
+        m_name = "EffectDeleteResourceTask";
+        SetUpdateWhilePaused();
+    }
     virtual ~EffectDeleteResourceTask() {}
     virtual void Update(float dt) {
         EffectManagerPJS::Instance()->UpdatePTankCache();
@@ -272,107 +330,8 @@ void EffectTask::Update(float dt) {
     EffectManagerPJS::Instance()->Update(scale * static_cast<float>(step));
 }
 
-EffectDrawFullScreenShimmerSubTask::EffectDrawFullScreenShimmerSubTask()
-    : Task(TaskManager::Instance()->GetTaskRoot(TaskRoot::Particle)) {
-    m_name = "FullScreenShimmerDrawSub";
-}
-
-EffectDrawFullScreenShimmerTask::EffectDrawFullScreenShimmerTask(Task *parent) : Task(parent) {
-    m_name = "FullScreenShimmerDraw";
-    SetUpdateWhilePaused();
-    m_subTask = new EffectDrawFullScreenShimmerSubTask();
-}
-
 EffectDrawFullScreenShimmerTask *CreateEffectDrawFullScreenShimmerTask(Task *parent) {
     return new EffectDrawFullScreenShimmerTask(parent);
-}
-
-EffectPreGlareTask::EffectPreGlareTask()
-    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_GlareWorld)) {
-    m_name = "PreGlare";
-    SetUpdateWhilePaused();
-}
-
-EffectPostGlareTask::EffectPostGlareTask()
-    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_PostGlare)) {
-    m_name = "PostGlare";
-    SetUpdateWhilePaused();
-}
-
-EffectSaveScreenTask::EffectSaveScreenTask()
-    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_PostEffect)) {
-    m_name = "SaveScreen";
-    SetUpdateWhilePaused();
-}
-
-EffectDrawBlurTask::EffectDrawBlurTask()
-    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_PostGlare)) {
-    m_name = "DrawBlur";
-    SetUpdateWhilePaused();
-    m_saveScreenTask = new EffectSaveScreenTask();
-}
-
-EffectDrawScreenColorTask::EffectDrawScreenColorTask()
-    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_PostEffect)) {
-    m_name = "DrawScreenColor";
-    SetUpdateWhilePaused();
-}
-
-EffectDrawGlobalLensFlareTask::EffectDrawGlobalLensFlareTask()
-    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_GlareWorld)) {
-    m_name = "DrawGlobalLensFlare";
-    SetUpdateWhilePaused();
-    m_txd = 0;
-    m_resource = new ResourceOneFile("common/LensFlare.one", false);
-    m_resourceKey = ResourceManager::Instance()->Register(m_resource);
-}
-
-EffectDrawOpaqTask::EffectDrawOpaqTask()
-    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq)) {
-    m_name = "EffectDrawOpaq";
-    SetUpdateWhilePaused();
-}
-
-EffectDrawPunchTask::EffectDrawPunchTask()
-    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_Punch)) {
-    m_name = "EffectDrawPunch";
-    SetUpdateWhilePaused();
-}
-
-EffectDrawTransTask::EffectDrawTransTask()
-    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_Trans)) {
-    m_name = "EffectDrawTrans";
-    SetUpdateWhilePaused();
-}
-
-EffectDrawAddTask::EffectDrawAddTask()
-    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_Add)) {
-    m_name = "EffectDrawAdd";
-    SetUpdateWhilePaused();
-}
-
-EffectDrawSubTask::EffectDrawSubTask()
-    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_Add)) {
-    m_name = "EffectDrawSub";
-    SetUpdateWhilePaused();
-}
-
-EffectDrawGlareTask::EffectDrawGlareTask()
-    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_GlareWorld)) {
-    m_name = "EffectDrawGlare";
-    SetUpdateWhilePaused();
-}
-
-EffectDrawShimmerTask::EffectDrawShimmerTask()
-    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_PostGlare)) {
-    m_name = "EffectDrawShimmer";
-    SetUpdateWhilePaused();
-}
-
-EffectDeleteResourceTask::EffectDeleteResourceTask()
-    : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_PreRender)) {
-    m_name = "EffectDeleteResourceTask";
-    SetUpdateWhilePaused();
 }
 
 EffectTask::Impl::Impl(Task *parent, u32 poolSize) {
