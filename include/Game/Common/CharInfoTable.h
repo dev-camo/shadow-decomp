@@ -14,8 +14,9 @@ struct CharInfoNode {
     ~CharInfoNode();
     /* Whether the entry has no character info or one that no longer exists. */
     bool IsFree() const;
-    /* Drops the character info; the links stay as they are. */
-    void Clear();
+    /* Reset the weak pointer and leave the links alone. The PS2 release (SLUS-21261) calls
+     * weak_ptr::reset directly from Remove at 0x2C8B38. */
+    inline void Clear();
 
     /* 0x00 */ boost::weak_ptr<CharInfo> charInfo;
     /* 0x08 */ CharInfoNode *next; /* 0 in the last entry */
