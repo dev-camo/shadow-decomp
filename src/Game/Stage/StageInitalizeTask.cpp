@@ -63,7 +63,8 @@ void TStageInitalizeTask::Update(float dt) {
     }
     if (!m_blocksRequested && (m_pendingSteps & (STEP_SPAWN_PLAYERS | STEP_KEEP_PLAYERS)) != 0) {
         if (TBlockManage::s_instances[0]) {
-            m_startPosition = StageStatus::Instance()->m_savePoints.GetCurrentPosition(0);
+            StageStatus *stageStatus = StageStatus::Instance();
+            m_startPosition = stageStatus->m_savePoints.GetCurrentPosition(0);
             TBlockManage::s_instances[0]->SetPosition(&m_startPosition);
             TBlockManage::s_instances[0]->ForceUpdate();
             m_blocksRequested = true;

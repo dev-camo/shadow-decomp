@@ -238,13 +238,13 @@ void SpringPanel::OnCollision(ColliDetectArgs &args) {
 void SpringPanel::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_BIND:
-        if (m_target->TestFlags(Target::Status::Enabled)) {
+        if (m_target->IsEnabled()) {
             m_target->ClearFlags(Target::Status::Enabled);
         }
         break;
 
     case CharCommand::TYPE_RELEASE:
-        if (!m_target->TestFlags(Target::Status::Enabled)) {
+        if (!m_target->IsEnabled()) {
             m_target->SetFlags(Target::Status::Enabled);
         }
         break;

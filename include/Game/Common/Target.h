@@ -95,13 +95,13 @@ class Target {
         m_position = position;
     }
 
-    /* Matching workaround: these inline members stand for an unknown original accessor. Called as
-     * a statement, an inline member leaves the smart pointer's operator-> out of line, as the
-     * original does (its copy is at 0x8006092C; most of its callers read the word at 0x30 through
-     * it); a plain field access expands the operator in place. TestFlags is the same stand-in for
-     * a test used as the whole condition of an if. Other callers in the game set, clear and test
-     * several bits of this word (inferred), so the members take a mask. Revisit when the original
-     * accessor is identified. Names inferred from what they do. */
+    /* Matching workaround: inferred inline members (names inferred). Called as a statement, or as
+     * the whole condition of an if, they leave the smart pointer's operator-> a call, as the
+     * original does (its copy is at USA (GUPE8P) 0x8006092C; most of its callers read the word at
+     * 0x30 through it); a plain access to the member expands the operator in place. The PS2 release
+     * (SLUS-21261) has the same calls, for example in the Heavy Dog's rocket launcher (0x51C6DC to
+     * 0x51C740). Other callers in the game set, clear and test several bits of this word
+     * (inferred), so the members take a mask. Revisit when a release with a copy turns up. */
     void SetFlags(u32 mask) {
         m_flags |= mask;
     }
@@ -110,6 +110,14 @@ class Target {
     }
     bool TestFlags(u32 mask) const {
         return (m_flags & mask) != 0;
+    }
+    /* Whether Status::Enabled is set. Matching workaround: that this is a function of its own is
+     * inferred, too. The PS2 release makes a bool of this test before it branches on it (0x51C6EC),
+     * but not of the tests for other flags (0x3925D8 in LightDash::CanInitialize, for example). Its
+     * compiler does that for a conditional expression and not for a comparison with 0. Revisit with
+     * the functions above. */
+    bool IsEnabled() const {
+        return (m_flags & Status::Enabled) ? true : false;
     }
     /* Returns the flag word (name inferred). EggPierrot calls it out of line (its weak copy is
      * USA (GUPE8P) 0x8028A380) to set 0x800 on the first target. */

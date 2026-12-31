@@ -152,7 +152,7 @@ void SlotSwitch::Update() {
     Angle3 rotation = ForwardUpToRotationZXY(forward, up);
     m_colli->SetPosition(position);
     m_colli->SetRotation(rotation);
-    if (m_target->TestFlags(Target::Status::Enabled)) {
+    if (m_target->IsEnabled()) {
         m_target->SetPosition(position);
         m_target->SetDirection(forward);
     }

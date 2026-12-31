@@ -212,7 +212,7 @@ void LockonTargetList::PruneExpired() {
     std::vector<boost::shared_ptr<LockonTarget> >::iterator it = m_targets.begin();
     while (it != m_targets.end()) {
         boost::shared_ptr<Target> target = (*it)->m_target.lock();
-        if (!target || !target->TestFlags(Target::Status::Enabled)) {
+        if (!target || !target->IsEnabled()) {
             it = m_targets.erase(it);
         } else {
             ++it;

@@ -96,6 +96,13 @@ class TPjsCsd {
     void SetSceneName(const char *name) {
         strcpy(m_sceneName, name);
     }
+    /* Whether there is a project. Matching workaround: an inferred inline member (name inferred).
+     * In Unload the PS2 release (SLUS-21261) makes a bool of the pointer before it tests it
+     * (0x461074), as for the result of a function; the other functions of this class test the
+     * pointer. Revisit when a release with a copy turns up. */
+    bool IsLoaded() const {
+        return m_project ? true : false;
+    }
 
     /* 0x08 */ Chao::CSD::CProject *m_project;
     /* 0x0C */ Chao::CSD::RCPtr<Chao::CSD::CTexList> m_texList;

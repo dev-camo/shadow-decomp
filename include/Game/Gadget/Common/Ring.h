@@ -66,6 +66,14 @@ struct RingElement {
      * collision object with -1 when there is one and clears the flag (name inferred). */
     void UpdateSuspension(float dt);
 
+    /* Whether the ring is gone (name inferred, after the function of the other items). Matching
+     * workaround: an inferred inline member. The PS2 release (SLUS-21261) inverts the result of the
+     * bit test before it branches on it (0x350F9C in ClearTargetFlags, for example), as for the
+     * result of a function that returns the opposite. Revisit when a release with a copy turns
+     * up. */
+    bool IsTaken() const {
+        return !m_flags.Test(FLAG_PRESENT);
+    }
     /* Clears FLAG_PRESENT. Matching workaround: an inferred inline member (name inferred), of which
      * no copy is known. RingState::Apply, which is short enough to be expanded, stays a call in
      * CreateRings (USA (GUPE8P) 0x801136B0 and 0x801136C4), which the compiler does only to a

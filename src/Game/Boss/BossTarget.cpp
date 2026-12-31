@@ -53,10 +53,9 @@ void BossTarget::Impl::Update(float dt) {
             MotionMatrixToMatrix34(
                 &matrix, &stMtnGetNodeTransform(m_param->m_motion, record->nodeId)->matrix);
             (*it)->SetPosition(matrix.TransformPoint(*record->offset));
-            if (m_param->m_damageDisabled != 0 && ((*it)->m_flags & Target::Status::Enabled)) {
+            if (m_param->m_damageDisabled != 0 && (*it)->IsEnabled()) {
                 (*it)->ClearFlags(Target::Status::Enabled);
-            } else if (m_param->m_damageDisabled == 0 &&
-                       !((*it)->m_flags & Target::Status::Enabled)) {
+            } else if (m_param->m_damageDisabled == 0 && !(*it)->IsEnabled()) {
                 (*it)->SetFlags(Target::Status::Enabled);
             }
         }

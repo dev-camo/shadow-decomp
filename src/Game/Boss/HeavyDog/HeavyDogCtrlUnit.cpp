@@ -472,11 +472,9 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
     m_heavyDogParam->m_launchers[m_index].fireRequested = 0;
 
     if (m_target) {
-        if (m_heavyDogParam->m_damageDisabled != 0 &&
-            m_target->TestFlags(Target::Status::Enabled)) {
+        if (m_heavyDogParam->m_damageDisabled != 0 && m_target->IsEnabled()) {
             m_target->ClearFlags(Target::Status::Enabled);
-        } else if (m_heavyDogParam->m_damageDisabled == 0 &&
-                   !m_target->TestFlags(Target::Status::Enabled)) {
+        } else if (m_heavyDogParam->m_damageDisabled == 0 && !m_target->IsEnabled()) {
             m_target->SetFlags(Target::Status::Enabled);
         }
     }

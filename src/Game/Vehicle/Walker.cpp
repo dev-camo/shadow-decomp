@@ -479,9 +479,8 @@ void Walker::OnHitAfter(AttackCallbackParam &param) {}
 
 void Walker::OnDamage(AttackCallbackParam &param) {
     if (!param.m_attacker.expired() && m_state == STATE_FALL) {
-        bool strong = param.m_attacker.lock()->m_strength >= ATTACK_LEVEL_1;
-
-        if (strong && param.m_point.y < m_position.y) {
+        if (param.m_attacker.lock()->m_strength >= ATTACK_LEVEL_1 &&
+            param.m_point.y < m_position.y) {
             param.m_result = ATTACK_RESULT_BLOCKED;
             return;
         }

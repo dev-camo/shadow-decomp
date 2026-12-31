@@ -95,7 +95,7 @@ void LightDash::OnCommand(CharCommand *) {}
 
 void LightDash::Update(float dt) {
     boost::shared_ptr<Target> target = m_target.lock();
-    if (target && !target->TestFlags(Target::Status::Enabled)) {
+    if (target && !target->IsEnabled()) {
         target.reset();
     }
     if (target) {
@@ -171,7 +171,7 @@ boost::weak_ptr<Target> LightDash::FindNextTarget(const Vector3 &position,
     boost::weak_ptr<Target> found = m_player->m_target->FindTargetInCone(
         origin, direction, coneLimit, Target::Status::LightDash);
     boost::shared_ptr<Target> target = found.lock();
-    if (target && target->TestFlags(Target::Status::Enabled)) {
+    if (target && target->IsEnabled()) {
         Vector3 targetPos = target->GetClosestPoint(&origin);
         if (Distance(targetPos, origin) < s_searchRange) {
             return target;

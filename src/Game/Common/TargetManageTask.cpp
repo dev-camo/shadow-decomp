@@ -22,7 +22,7 @@ static void StoreDistance(TargetEntry entry, const Vector3 &position) {
 }
 
 static bool IsInactive(TargetEntry entry) {
-    return !entry->lock()->TestFlags(Target::Status::Enabled);
+    return !entry->lock()->IsEnabled();
 }
 
 static bool IsOutOfRange(TargetEntry entry, float rangeSquared) {

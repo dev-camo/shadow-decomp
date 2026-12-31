@@ -66,7 +66,7 @@ void EnemyTarget::UpdatePositions() {
     for (int i = 0; i < m_count; i++) {
         boost::shared_ptr<Target> target = m_targets[i];
 
-        if (target && target->TestFlags(Target::Status::Enabled)) {
+        if (target && target->IsEnabled()) {
             Matrix34 *matrix = m_enemy->m_display->GetNodeMatrix(m_descs[i].nodeId);
 
             if (matrix) {
