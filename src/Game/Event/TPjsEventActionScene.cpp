@@ -160,7 +160,7 @@ bool TPjsEventActionScene::LoadTextures() {
             m_archive->OneFileLoadData(i, OnTextureChangeLoaded, this);
         }
     }
-    if (!hasTextures) {
+    if (hasTextures == false) {
         m_loadState = LOAD_STATE_LOAD_TXD_FINISH;
         return true;
     }
@@ -218,16 +218,18 @@ bool TPjsEventActionScene::LoadSceneEntries() {
 }
 
 void TPjsEventActionScene::SetVisible(bool visible) {
-    if (visible != m_isVisible) {
-        m_object.SetVisible(visible);
-        m_player.SetVisible(visible);
-        if (m_asobiStartFrame >= 0.0f) {
-            m_asobi.SetVisible(visible);
-        } else {
-            m_asobi.SetVisible(false);
-        }
-        m_isVisible = visible;
+    if (visible == m_isVisible) {
+        return;
     }
+
+    m_object.SetVisible(visible);
+    m_player.SetVisible(visible);
+    if (m_asobiStartFrame >= 0.0f) {
+        m_asobi.SetVisible(visible);
+    } else {
+        m_asobi.SetVisible(false);
+    }
+    m_isVisible = visible;
 }
 
 void TPjsEventActionScene::Update(float dt) {

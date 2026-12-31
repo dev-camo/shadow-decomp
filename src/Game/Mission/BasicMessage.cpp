@@ -57,7 +57,7 @@ void BasicMessageManage::OnEvent(int event) {
 void BasicMessageManage::Save() {
     m_savedMessages.clear();
     for (std::vector<BasicMessagePtr>::iterator it = m_messages.begin(); it != m_messages.end();
-         ++it) {
+         it++) {
         BasicMessagePtr message = *it;
         m_savedMessages.push_back(message);
     }
@@ -66,7 +66,7 @@ void BasicMessageManage::Save() {
 void BasicMessageManage::Restore() {
     m_messages.clear();
     for (std::vector<BasicMessagePtr>::iterator it = m_savedMessages.begin();
-         it != m_savedMessages.end(); ++it) {
+         it != m_savedMessages.end(); it++) {
         BasicMessagePtr message = *it;
         m_messages.push_back(message);
     }

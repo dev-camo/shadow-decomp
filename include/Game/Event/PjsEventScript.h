@@ -93,7 +93,9 @@ class PjsEventScript {
     /* The callback of the script's request: keeps the script and swaps it. */
     static void OnLoaded(FileRequest *request);
 
-    /* 0x00 */ u8 field_0x0[0x4];
+    /* Not used. One byte: in the PS2 release (SLUS-21261) m_state, a byte there, follows at offset
+     * 1 (0x380E44). */
+    /* 0x00 */ u8 field_0x0;
     /* 0x04 */ State m_state;
     /* The loaded script, freed with FreeMemory. */
     /* 0x08 */ PjsEventScriptData *m_script;

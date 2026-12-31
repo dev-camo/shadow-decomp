@@ -50,7 +50,7 @@ CreateExternalCameraRequest(boost::shared_ptr<CameraMode> mode, int flags, int a
     boost::shared_ptr<ExternalCameraRequest> request(new ExternalCameraRequest(
         mode, flags, adjustId, adjustParams, returnAdjustId, returnAdjustParams, returnFlags));
     StageCameraManager *manager =
-        StageCameraSystem::Instance()->GetStageCameraManager(mode->m_unitIndex);
+        StageCameraSystem::Instance()->GetStageCameraManager(mode->GetUnitIndex());
     if (manager) {
         manager->AddRequest(request);
         return boost::weak_ptr<ExternalCameraRequest>(request);

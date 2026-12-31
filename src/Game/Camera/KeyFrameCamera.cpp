@@ -114,8 +114,8 @@ void ApplyCameraMotionToMode(
     Vector3 up(0.0f, 1.0f, 0.0f);
     Vector3 direction;
     Angle3 angles;
-    eye = *matrix * eye;
-    look = *matrix * look;
+    eye = matrix->TransformPoint(eye);
+    look = matrix->TransformPoint(look);
     if (roll != 0.0f) {
         up.x = -std::sin(roll);
         up.y = std::cos(roll);

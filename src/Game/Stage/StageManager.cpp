@@ -192,8 +192,7 @@ bool StageManager::stageInitialize() {
 
     float mipmapK =
         TGameDefaultParam::Instance()->m_stages[g_gameState.currentStage.GetStage()].mipmapK;
-    g_gameState.splitScreen.mipmapK = mipmapK;
-    LandManager::Instance()->m_mipmapK = mipmapK;
+    LandManager::Instance()->m_mipmapK = g_gameState.splitScreen.mipmapK = mipmapK;
     Effect::PJS::CreateEffectDrawFullScreenShimmerTask(
         LandManager::Instance()->s_worldTable[0].disp);
 

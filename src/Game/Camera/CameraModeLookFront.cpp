@@ -36,59 +36,61 @@ LookFrontImpl::LookFrontImpl()
  * the x axis, by the angle between them without their x. An angle above m_maxYawDifference or, for
  * the second turn, above 89 degrees counts as 0. A velocity of 0 changes nothing. */
 void LookFrontImpl::TurnTowards(const Vector3 &velocity, float maxYaw, float maxPitch) {
-    if (!IsZero(velocity.Length())) {
-        Vector3 flatVelocity(velocity);
-
-        flatVelocity.y = 0.0f;
-        flatVelocity.Normalize();
-
-        Vector3 flatDirection(m_direction);
-
-        flatDirection.y = 0.0f;
-        flatDirection.Normalize();
-
-        float angle = AngleBetween(&flatDirection, &flatVelocity);
-
-        if (angle > DegreesToRadians(m_maxYawDifference)) {
-            angle = 0.0f;
-        }
-        if (angle > maxYaw) {
-            angle = maxYaw;
-        }
-        if (!IsZero(angle)) {
-            Vector3 axis = Cross(flatDirection, flatVelocity);
-
-            axis.y = axis.y > 0.0f ? 1.0f : -1.0f;
-            angle *= axis.y;
-            m_direction = RotateY(m_direction, angle);
-        }
-
-        Vector3 sideVelocity(velocity);
-
-        sideVelocity.x = 0.0f;
-        sideVelocity.Normalize();
-
-        Vector3 sideDirection(m_direction);
-
-        sideDirection.x = 0.0f;
-        sideDirection.Normalize();
-
-        angle = AngleBetween(&sideDirection, &sideVelocity);
-        if (angle > DegreesToRadians(89.0f)) {
-            angle = 0.0f;
-        } else if (angle > maxPitch) {
-            angle = maxPitch;
-        }
-        if (!IsZero(angle)) {
-            Vector3 axis = Cross(sideDirection, sideVelocity);
-
-            axis.x = axis.x > 0.0f ? 1.0f : -1.0f;
-            angle *= axis.x;
-            m_direction = RotateX(m_direction, angle);
-        }
-
-        m_direction.Normalize();
+    if (IsZero(velocity.Length())) {
+        return;
     }
+
+    Vector3 flatVelocity(velocity);
+
+    flatVelocity.y = 0.0f;
+    flatVelocity.Normalize();
+
+    Vector3 flatDirection(m_direction);
+
+    flatDirection.y = 0.0f;
+    flatDirection.Normalize();
+
+    float angle = AngleBetween(&flatDirection, &flatVelocity);
+
+    if (angle > DegreesToRadians(m_maxYawDifference)) {
+        angle = 0.0f;
+    }
+    if (angle > maxYaw) {
+        angle = maxYaw;
+    }
+    if (!IsZero(angle)) {
+        Vector3 axis = Cross(flatDirection, flatVelocity);
+
+        axis.y = axis.y > 0.0f ? 1.0f : -1.0f;
+        angle *= axis.y;
+        m_direction = RotateY(m_direction, angle);
+    }
+
+    Vector3 sideVelocity(velocity);
+
+    sideVelocity.x = 0.0f;
+    sideVelocity.Normalize();
+
+    Vector3 sideDirection(m_direction);
+
+    sideDirection.x = 0.0f;
+    sideDirection.Normalize();
+
+    angle = AngleBetween(&sideDirection, &sideVelocity);
+    if (angle > DegreesToRadians(89.0f)) {
+        angle = 0.0f;
+    } else if (angle > maxPitch) {
+        angle = maxPitch;
+    }
+    if (!IsZero(angle)) {
+        Vector3 axis = Cross(sideDirection, sideVelocity);
+
+        axis.x = axis.x > 0.0f ? 1.0f : -1.0f;
+        angle *= axis.x;
+        m_direction = RotateX(m_direction, angle);
+    }
+
+    m_direction.Normalize();
 }
 
 void LookFrontImpl::Update(float dt, CameraModeLookFront *mode,

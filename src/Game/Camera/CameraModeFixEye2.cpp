@@ -32,9 +32,9 @@ CameraModeFixEye2::~CameraModeFixEye2() {}
  * camera is at m_eye2. */
 void CameraModeFixEye2::OnUpdate(float, CameraRequest *) {
     const CameraTargetInfo *target = CameraManager::Instance()->GetTargetInfo(m_unitIndex);
-    Line line(m_impl->m_eye1, m_impl->m_eye2);
     float rate;
     Vector3 eye;
+    Line line(m_impl->m_eye1, m_impl->m_eye2);
 
     eye = GetClosestPointOnSegment(&rate, &line, &target->m_cameraTargetPos);
     if (rate < 0.0f) {

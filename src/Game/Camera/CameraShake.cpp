@@ -69,10 +69,10 @@ void CameraShake::Apply(float dt, CameraView *view) {
         break;
     case STEP_SMOOTH: {
         /* Position within the current period, 0 to 1. */
-        float wholeTime = floor(m_time);
+        float wholeTime = floorf(m_time);
         float timeFraction = m_time - wholeTime;
         float phase = timeFraction * m_frequency;
-        float wholePhase = floor(phase);
+        float wholePhase = floorf(phase);
         phase -= wholePhase;
         offset = up * m_amplitude;
 
@@ -82,21 +82,21 @@ void CameraShake::Apply(float dt, CameraView *view) {
             phase *= 4.0f;
         } else if (phase < 0.5f) {
             phase -= 0.25f;
-            m_quarter = SECOND_QUARTER;
             phase *= 4.0f;
             phase = 1.0f - phase;
+            m_quarter = SECOND_QUARTER;
         } else if (phase < 0.75f) {
             phase -= 0.5f;
-            m_quarter = THIRD_QUARTER;
             phase *= 4.0f;
+            m_quarter = THIRD_QUARTER;
             phase = -phase;
         } else {
             /* Original form: a double literal, unlike the float ones above (the subtraction is
              * done in double and rounded back). */
             phase -= 0.75;
-            m_quarter = FOURTH_QUARTER;
             phase *= 4.0f;
             phase = -(1.0f - phase);
+            m_quarter = FOURTH_QUARTER;
         }
         offset *= phase;
         break;
@@ -112,7 +112,10 @@ bool CameraShake::IsFinished() {
     if (m_duration < 0.0f) {
         return false;
     }
-    return m_time > m_duration;
+    if (m_time > m_duration) {
+        return true;
+    }
+    return false;
 }
 
 boost::shared_ptr<CameraShake> CameraShake::Create(float duration, CameraShakeType type) {

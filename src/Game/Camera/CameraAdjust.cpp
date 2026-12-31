@@ -99,24 +99,22 @@ void CameraAdjust::UpdateViewAngles(CameraMode *mode) {
 void CameraAdjust::UpdateUp(CameraMode *mode) {
     const Vector3 &from = m_startView.m_up;
     const Vector3 &to = mode->m_view.m_up;
-    if (IsNearEqual(from, to)) {
-        return;
-    }
-
-    Vector3 axis(Cross(from, to));
-    float angle = AngleBetween(&from, &to);
-    if (IsNearZero(axis)) {
-        /* The cross product's squared length is below 0.0001, so the up vectors are close to
-         * parallel: turn about the z axis instead, or about the y axis when the start view's
-         * up vector is within the same tolerance of +z. */
-        axis = Vector3(0.0f, 0.0f, 1.0f);
-        if (IsNearEqual(axis, from)) {
-            axis = Vector3(0.0f, 1.0f, 0.0f);
+    if (!IsNearEqual(from, to)) {
+        Vector3 axis(Cross(from, to));
+        float angle = AngleBetween(&from, &to);
+        if (IsNearZero(axis)) {
+            /* The cross product's squared length is below 0.0001, so the up vectors are close to
+             * parallel: turn about the z axis instead, or about the y axis when the start view's up
+             * vector is within the same tolerance of +z. */
+            axis = Vector3(0.0f, 0.0f, 1.0f);
+            if (IsNearEqual(axis, from)) {
+                axis = Vector3(0.0f, 1.0f, 0.0f);
+            }
         }
-    }
 
-    Matrix34 rotation(AxisAngleToMatrix(axis, angle * m_positionRate));
-    m_view.SetUp(rotation * from);
+        Matrix34 rotation(AxisAngleToMatrix(axis, angle * m_positionRate));
+        m_view.SetUp(rotation * from);
+    }
 }
 
 void CameraAdjust::UnkSlot6() {}
