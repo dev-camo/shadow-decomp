@@ -71,7 +71,8 @@ void Beam::Update(float dt) {
             m_diablon->m_executer->SendAction(Parts::Action(Parts::Action::TYPE_BEAM_AIM));
             m_diablon->m_executer->SendAction(
                 Parts::Action(Parts::Action::TYPE_CONSUME_BEAM_CHARGE));
-            MessageManager::Instance()->EntryMessage(m_diablon->m_params->beamMessageId, 0, 1, 0);
+            MessageManager *messages = MessageManager::Instance();
+            messages->EntryMessage(m_diablon->m_params->beamMessageId, 0, 1, 0);
             m_timer = 0.0f;
             ++m_state;
         }

@@ -208,10 +208,7 @@ void SlotSwitch::OnDamage(AttackCallbackParam &param) {
         /* Alternates between the two messages, starting with MESSAGE_SLOT_STOP_1. */
         static int s_useFirstMessage = 0;
         s_useFirstMessage ^= 1;
-        MessageId message = MESSAGE_SLOT_STOP_2;
-        if (s_useFirstMessage) {
-            message = MESSAGE_SLOT_STOP_1;
-        }
+        MessageId message = s_useFirstMessage ? MESSAGE_SLOT_STOP_1 : MESSAGE_SLOT_STOP_2;
         EggLastMech::ShowMessage(message);
     }
 }

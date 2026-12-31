@@ -31,23 +31,27 @@ namespace BossSonic {
  * Unchecked contract: work is never null, and its character (m_npc) is live whenever both weak
  * pointers are. */
 static void StartDodge(const boost::shared_ptr<BossSonicWork> &work) {
-    if (!work->m_target.expired() && !work->m_partner.expired()) {
-        boost::shared_ptr<Npc> npc = work->m_npc.lock();
-        boost::shared_ptr<CharInfo> target = work->m_target.lock();
-        boost::shared_ptr<CharInfo> partner = work->m_partner.lock();
-        Vector3 toTarget(target->m_position - npc->m_position);
-        toTarget.Normalize();
-        Vector3 toPartner(partner->m_position - npc->m_position);
-        Vector3 direction(Cross(toPartner, Vector3(0.0f, 1.0f, 0.0f)));
-        direction.Normalize();
-        if (Dot(toPartner, direction) >= 0.0f) {
-            direction *= -1.0f;
-        }
-        npc->m_velocity = direction;
-        npc->m_status.Set(PlayerStatus::ParallelMove);
-        npc->ReceiveCommand(new AccelerateInputCommand(direction, 4));
-        npc->ReceiveCommand(new StartJumpCommand(4));
+    if (work->m_target.expired()) {
+        return;
     }
+    if (work->m_partner.expired()) {
+        return;
+    }
+    boost::shared_ptr<Npc> npc = work->m_npc.lock();
+    boost::shared_ptr<CharInfo> target = work->m_target.lock();
+    boost::shared_ptr<CharInfo> partner = work->m_partner.lock();
+    Vector3 toTarget(target->m_position - npc->m_position);
+    toTarget.Normalize();
+    Vector3 toPartner(partner->m_position - npc->m_position);
+    Vector3 direction(Cross(toPartner, Vector3(0.0f, 1.0f, 0.0f)));
+    direction.Normalize();
+    if (Dot(toPartner, direction) >= 0.0f) {
+        direction *= -1.0f;
+    }
+    npc->m_velocity = direction;
+    npc->m_status.Set(PlayerStatus::ParallelMove);
+    npc->ReceiveCommand(new AccelerateInputCommand(direction, 4));
+    npc->ReceiveCommand(new StartJumpCommand(4));
 }
 
 /* Clears the character's status bit ParallelMove, which StartDodge sets (name inferred). The

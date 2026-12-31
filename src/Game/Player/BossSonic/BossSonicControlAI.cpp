@@ -119,43 +119,48 @@ void ControlAI::Initialize(Player::Control::Type::Id, const InitializeArgs &) {}
 void ControlAI::Finalize(Player::Control::Type::Id) {}
 
 void ControlAI::Update(float dt) {
-    if (!g_gameState.currentStage.IsStopped()) {
-        m_work->UpdateTarget(dt);
-        if (!m_work->m_target.expired() && !m_work->m_partner.expired()) {
-            UpdateDesires(dt);
-            if (m_work->m_state.HasPending()) {
-                m_work->m_state.ApplyPending();
-                field_0x1C = 0;
-            }
-            switch (m_work->m_state.GetCurrent()) {
-            case WorkState::ACTION_IDLE:
-                FaceTarget(dt);
-                break;
-            case WorkState::ACTION_MOVE:
-                MoveToGoal();
-                break;
-            case WorkState::ACTION_ATTACK: {
-                boost::shared_ptr<PlayerBase> player =
-                    boost::dynamic_pointer_cast<PlayerBase>(m_work->m_target.lock());
-                if (player) {
-                    CreateSubControlJump(&m_jump, m_work, player->m_target->GetTarget());
-                    m_work->m_state.SetCurrent(WorkState::ACTION_IDLE);
-                }
-                break;
-            }
-            case WorkState::ACTION_COUNTER_ATTACK:
-                CreateSubControlJump(&m_jump, m_work);
-                m_work->m_state.SetCurrent(WorkState::ACTION_IDLE);
-                break;
-            case WorkState::ACTION_DODGE:
-                CreateSubControlDodge(&m_dodge, m_work);
-                m_work->m_state.SetCurrent(WorkState::ACTION_IDLE);
-                break;
-            }
-            if (m_npc->m_position.y <= -100.0f) {
-                m_npc->m_controller->ChangeControl(InitializeArgs(Player::Control::Type::Restart));
-            }
+    if (g_gameState.currentStage.IsStopped()) {
+        return;
+    }
+    m_work->UpdateTarget(dt);
+    if (m_work->m_target.expired()) {
+        return;
+    }
+    if (m_work->m_partner.expired()) {
+        return;
+    }
+    UpdateDesires(dt);
+    if (m_work->m_state.HasPending()) {
+        m_work->m_state.ApplyPending();
+        field_0x1C = 0;
+    }
+    switch (m_work->m_state.GetCurrent()) {
+    case WorkState::ACTION_IDLE:
+        FaceTarget(dt);
+        break;
+    case WorkState::ACTION_MOVE:
+        MoveToGoal();
+        break;
+    case WorkState::ACTION_ATTACK: {
+        boost::shared_ptr<PlayerBase> player =
+            boost::dynamic_pointer_cast<PlayerBase>(m_work->m_target.lock());
+        if (player) {
+            CreateSubControlJump(&m_jump, m_work, player->m_target->GetTarget());
+            m_work->m_state.SetCurrent(WorkState::ACTION_IDLE);
         }
+        break;
+    }
+    case WorkState::ACTION_COUNTER_ATTACK:
+        CreateSubControlJump(&m_jump, m_work);
+        m_work->m_state.SetCurrent(WorkState::ACTION_IDLE);
+        break;
+    case WorkState::ACTION_DODGE:
+        CreateSubControlDodge(&m_dodge, m_work);
+        m_work->m_state.SetCurrent(WorkState::ACTION_IDLE);
+        break;
+    }
+    if (m_npc->m_position.y <= -100.0f) {
+        m_npc->m_controller->ChangeControl(InitializeArgs(Player::Control::Type::Restart));
     }
 }
 

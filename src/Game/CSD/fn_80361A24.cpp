@@ -47,8 +47,8 @@ struct ScreenInfo {
     }
 
     void Scale(f32 *x, f32 *y) const {
-        *x *= width;
-        *y *= height;
+        *x = *x * width;
+        *y = *y * height;
     }
 };
 CHECK_SIZEOF(ScreenInfo, 0x1C);

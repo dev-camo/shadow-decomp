@@ -53,11 +53,13 @@ void Wipe::Exit(s32) {
  * Initialize() must have initialized m_state. */
 void Wipe::Update(float dt) {
     switch (m_state) {
-    case STATE_START:
+    case STATE_START: {
         m_diablon->m_executer->SendAction(Parts::Action(Parts::Action::TYPE_WIPE_START));
-        MessageManager::Instance()->EntryMessage(m_diablon->m_params->wipeMessageId, 0, 1, 0);
+        MessageManager *messages = MessageManager::Instance();
+        messages->EntryMessage(m_diablon->m_params->wipeMessageId, 0, 1, 0);
         ++m_state;
         break;
+    }
     case STATE_WAIT_START:
         if (m_diablon->m_flags.Test(Diablon::FLAG_BODY_MOTION_END)) {
             m_diablon->m_executer->SendAction(Parts::Action(Parts::Action::TYPE_WIPE_ATTACK));

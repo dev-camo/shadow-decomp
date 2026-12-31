@@ -1133,13 +1133,12 @@ DevilDoomCtrlUnit_Cloud::DevilDoomCtrlUnit_Cloud(DevilDoomVarParam *param)
             LandManager::Instance()->GetWorld(GetWorldIndex(GetClumpWorldParm(m_clumps[i])));
         SetClumpWorld(world, m_clumps[i]);
 
-        m_motions[i] =
-            stMtnCreatePlayWork(ResourceManager::Instance()->GetBoneId(
-                                    RESOURCE_BOSS, DevilDoomFile::CT0710CLOUDHIGH_BON + i),
-                                1);
+        unsigned int boneId = ResourceManager::Instance()->GetBoneId(
+            RESOURCE_BOSS, DevilDoomFile::CT0710CLOUDHIGH_BON + i);
+        m_motions[i] = stMtnCreatePlayWork(boneId, 1);
         if (m_motions[i]) {
             m_motionBindings[i] = new MotionBinding(m_clumps[i], m_motions[i]);
-            stMtnRequestSingleMotion(m_motions[i], 30 + i + m_devilDoomParam->m_motionIdBase);
+            stMtnRequestSingleMotion(m_motions[i], m_devilDoomParam->m_motionIdBase + (30 + i));
         }
     }
 }

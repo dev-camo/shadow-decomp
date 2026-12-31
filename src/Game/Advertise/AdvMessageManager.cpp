@@ -111,16 +111,17 @@ int AdvMessageManager::DrawAtNode(int id, int branch, Chao::CSD::RCPtr<Chao::CSD
 
 int AdvMessageManager::SetColor(TextColor colour, float alpha) {
     if (m_message && m_message->m_brush) {
+        Rt2dBrush *brush = m_message->m_brush;
         if (alpha >= 1.0f) {
             RwRGBA *rgba = &s_colours[colour];
-            Rt2dBrushSetRGBA(m_message->m_brush, rgba, rgba, rgba, rgba);
+            Rt2dBrushSetRGBA(brush, rgba, rgba, rgba, rgba);
         } else {
             RwRGBA rgba;
             rgba.red = alpha * s_colours[colour].red;
             rgba.green = alpha * s_colours[colour].green;
             rgba.blue = alpha * s_colours[colour].blue;
             rgba.alpha = 255;
-            Rt2dBrushSetRGBA(m_message->m_brush, &rgba, &rgba, &rgba, &rgba);
+            Rt2dBrushSetRGBA(brush, &rgba, &rgba, &rgba, &rgba);
         }
         return 1;
     }
