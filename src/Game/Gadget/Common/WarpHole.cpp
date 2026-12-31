@@ -311,7 +311,7 @@ void ManagerTask::Update(float dt) {
         boost::shared_ptr<Player::Player> user = m_user.lock();
         TBlockManage *blockManager = TBlockManage::s_instances[0];
 
-        if (blockManager && !(blockManager->m_loading | (blockManager->m_waitFrames != 0))) {
+        if (blockManager && !blockManager->IsLoading()) {
             if (user) {
                 user->ReceiveCommand(new Player::EndExternalControlCommand(4));
             }

@@ -39,6 +39,17 @@ class FileManager : public Sonicteam::System::Singleton<FileManager> {
     /* Opens a RenderWare stream that reads the file at path, in the form that RsPathnameCreate
      * gives it. */
     RwStream *OpenStream(const char *path);
+    /* Whether the installed existence check finds a file at path. Matching workaround: HasFile and
+     * SetExistenceCheck are inferred inline members (names inferred). The PS2 release (SLUS-21261)
+     * calls Instance() where they are used (see Singleton.h), for example in CreateCsdOneShot
+     * (0x661EB8), InitializeGadgetStageDataEnd (0x2E8DE8 and 0x2E8E54) and InitializeGame
+     * (0x2CCD2C). Revisit when a release with a copy turns up. */
+    bool HasFile(const char *path) const {
+        return m_exists(path);
+    }
+    void SetExistenceCheck(bool (*exists)(const char *path)) {
+        m_exists = exists;
+    }
     /* Queues request for the background reader (TBGReadManager.h) when m_exists accepts its
      * path. Returns whether it was queued; the queue keeps its own copy of the request and of the
      * path. */

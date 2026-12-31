@@ -135,6 +135,14 @@ class CharaColliManager {
      * inferred). */
     void SetGroupCount(u32 count);
 
+    /* Stores which groups are tested against which: a bit for each pair. Matching workaround: an
+     * inferred inline member (name inferred). The PS2 release (SLUS-21261) calls Instance() where
+     * it is used (see Singleton.h), in SetupCullingGroups (0x2C8F8C). Revisit when a release with a
+     * copy turns up. */
+    void SetGroupTable(const BitTable &table) {
+        m_groupTable = table;
+    }
+
     /* Inserts result into hits, which is kept ordered by the address of the object: before the
      * first result with a higher address, in place of a result for the same object, or at the end.
      * Results whose object no longer exists are dropped on the way. A result whose own object no

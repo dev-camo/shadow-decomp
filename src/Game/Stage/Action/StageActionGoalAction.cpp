@@ -64,8 +64,7 @@ GoalAction::GoalAction() {
     PlayerManager::Instance()->EndAwake();
     PlayerManager::Instance()->StopChaosControl();
     g_gameState.currentStage.SetStopped(true);
-    StageActionManager *mgr = StageActionManager::Instance();
-    mgr->m_isLocked = true;
+    StageActionManager::Instance()->SetLocked(true);
     AudioManager::Instance()->StopBGM();
     InitGoal();
     m_savedCanSkipEvent = g_gameState.sequence.canSkipEvent;
@@ -78,8 +77,7 @@ GoalAction::~GoalAction() {
     PlayerManager::Instance()->ShowPlayers();
     g_gameState.sequence.canSkipEvent = m_savedCanSkipEvent;
     LandManager::Instance()->FreeAll();
-    LandManager *landManager = LandManager::Instance();
-    landManager->m_loadingStopped = true;
+    LandManager::Instance()->SetLoadingStopped(true);
     g_gameState.currentStage.isDeathDisabled = false;
     MessageManager::Instance()->Enable();
     AudioManager::Instance()->StopAll();
@@ -151,8 +149,7 @@ void GoalAction::Update() {
                 }
             }
             ReleaseStageMessageDisp();
-            MessageManager *manager = MessageManager::Instance();
-            manager->m_drawEnabled = false;
+            MessageManager::Instance()->SetDrawEnabled(false);
             EventControl::Instance()->StartEvent(eventId);
             AudioManager::Instance()->SetMute();
             g_gameState.displayFlags.isShown[0] = 0;
@@ -177,7 +174,7 @@ void GoalAction::Update() {
         m_waitFrames++;
         if (m_waitFrames > 2) {
             TBlockManage *blockManager = TBlockManage::s_instances[0];
-            if (!(blockManager->m_loading | (blockManager->m_waitFrames != 0))) {
+            if (blockManager->IsLoading() == false) {
                 TPjsEventActionManager *ev = EventControl::Instance()->GetManager();
                 if (ev) {
                     ev->SetScenePaused(false);
@@ -285,7 +282,7 @@ void GoalAction::Update() {
                 Sonicteam::System::Singleton<
                     ResultManager, Sonicteam::System::CreateStatic<ResultManager> >::Instance()
                     ->Close();
-            } else if (m_timer > 3 && EventControl::Instance()->m_manager == 0) {
+            } else if (m_timer > 3 && EventControl::Instance()->HasManager() == false) {
                 if (StageTriggerEvent::Instance()->StartEvent(EVENT_MOVIE_POST_STAGE)) {
                     m_state = STATE_WAIT_POST_EVENT_START;
                     LoadStageMessageDisp(0);
@@ -306,7 +303,7 @@ void GoalAction::Update() {
         break;
     }
     case STATE_WAIT_POST_EVENT_END:
-        if (EventControl::Instance()->m_manager == 0) {
+        if (EventControl::Instance()->HasManager() == false) {
             FadeOut(FALSE, TRUE, 1.0f);
             m_state = STATE_FINISH;
         }
@@ -314,25 +311,18 @@ void GoalAction::Update() {
     case STATE_FINISH:
         if (GetFadeState() == FadeManager::STATE_COVERED) {
             if (g_gameState.currentStage.isBoss) {
-                StageActionManager *mgr = StageActionManager::Instance();
-                mgr->m_endMode = StageBase::EndMode::Clear;
+                StageActionManager::Instance()->SetEndMode(StageBase::EndMode::Clear);
             } else {
                 switch (m_missionType) {
-                case Mission::Type::Dark: {
-                    StageActionManager *mgr = StageActionManager::Instance();
-                    mgr->m_endMode = StageBase::EndMode::Dark;
+                case Mission::Type::Dark:
+                    StageActionManager::Instance()->SetEndMode(StageBase::EndMode::Dark);
                     break;
-                }
-                case Mission::Type::Hero: {
-                    StageActionManager *mgr = StageActionManager::Instance();
-                    mgr->m_endMode = StageBase::EndMode::Hero;
+                case Mission::Type::Hero:
+                    StageActionManager::Instance()->SetEndMode(StageBase::EndMode::Hero);
                     break;
-                }
-                case Mission::Type::Normal: {
-                    StageActionManager *mgr = StageActionManager::Instance();
-                    mgr->m_endMode = StageBase::EndMode::Normal;
+                case Mission::Type::Normal:
+                    StageActionManager::Instance()->SetEndMode(StageBase::EndMode::Normal);
                     break;
-                }
                 }
             }
             g_gameState.sequence.canSkipEvent = true;

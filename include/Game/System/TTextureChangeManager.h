@@ -46,6 +46,13 @@ class TTextureChangeManager {
 
     /* Frees all registered nodes, clears m_seen, and calls ResetTextureChangeTime. */
     void ReleaseAll();
+    /* Matching workaround: an inferred inline member (name inferred, after those that the end of a
+     * stage calls for the other managers). The PS2 release (SLUS-21261) calls Instance() where it
+     * is used (see Singleton.h), in StageManager::stageFinalize (0x2FAAE4), and then ReleaseAll.
+     * Revisit when a release with a copy turns up. */
+    void Finalize() {
+        ReleaseAll();
+    }
     /* Swaps the byte order of the .ADB file data (the words at 0x0, 0x44 and 0x48, then the pairs
      * of words from 0x4C on, as many as the word at 0x48 counts), appends a node for it at the end
      * of the list and returns the node; returns null when data is null (behaviour from its

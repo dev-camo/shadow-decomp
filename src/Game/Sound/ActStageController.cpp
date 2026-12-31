@@ -79,7 +79,7 @@ static char s_songFile[0x40];
 
 /* Picks the stage's song: the file that s_stageSongs gives for the stage (a number that no stage
  * has gives Stage::None, which matches no entry), otherwise "sng_stg%04d.adx" with the stage's
- * number. The name is then set to "" when the file manager's m_exists returns false for it. */
+ * number. The name is then set to "" when the file manager's HasFile returns false for it. */
 ActStageController::ActStageController(Task *parent, int stageNumber) : Task(parent) {
     m_name = s_name;
     s_stageNumber = stageNumber;
@@ -100,8 +100,7 @@ ActStageController::ActStageController(Task *parent, int stageNumber) : Task(par
         sprintf(s_songFile, "sng_stg%04d.adx", s_stageNumber);
     }
 
-    FileManager *manager = FileManager::Instance();
-    if (!manager->m_exists(s_songFile)) {
+    if (!FileManager::Instance()->HasFile(s_songFile)) {
         strcpy(s_songFile, "");
     }
 }

@@ -607,24 +607,16 @@ LandDispManager::LandDispManager(Task *parent, WorldIndex index) : Task(parent) 
     m_index = index;
 }
 
-/* The first task also calls the land manager's accessor and discards the result. */
 void LandDispManager::Update(float dt) {
     if (m_index == WORLD_N) {
-        LandManager::Instance();
+        LandManager::Instance()->BeginRender();
     }
     LandManager::Instance()->Render(CameraScreenManager::Instance()->m_camera, m_index);
 }
 
 void LandDispManager::CreateAll() {
-    /* Matching workaround: the original fetches the land manager again for each of the three stores
-     * (calls at USA (GUPE8P) 0x800460A8, 0x800460B4 and 0x8004614C) and loads each stored 0 after
-     * the call; a store that is written through the call, as in
-     * LandManager::Instance()->m_loadingStopped = false, loads the constant before it. Revisit if
-     * the manager's setters are recovered. */
-    LandManager *manager = LandManager::Instance();
-    manager->m_loadingStopped = false;
-    manager = LandManager::Instance();
-    manager->m_showCollision = false;
+    LandManager::Instance()->SetLoadingStopped(false);
+    LandManager::Instance()->SetShowCollision(false);
     for (int i = 0; i < WORLD_COUNT; i++) {
         /* One expression, because the original calls GetLevel here (0x800460F8): with the new task
          * in a local, the compiler expands it. */
@@ -634,8 +626,7 @@ void LandDispManager::CreateAll() {
                                   static_cast<WorldIndex>(i)))
                  ->GetHandle();
     }
-    manager = LandManager::Instance();
-    manager->m_fogEnabled = false;
+    LandManager::Instance()->SetFogEnabled(false);
 }
 
 void LandDispManager::FinishAll() {

@@ -88,8 +88,7 @@ bool TPjsEventActionScene::StartLoadArchive() {
     char nextPath[0x40];
     sprintf(nextPath, "event\\event%04d_scene%c.one", s_eventId, sceneLetter + 1);
     sprintf(m_archivePath, "event\\event%04d_scene%c.one", s_eventId, sceneLetter);
-    FileManager *files = FileManager::Instance();
-    if (files->m_exists(nextPath)) {
+    if (FileManager::Instance()->HasFile(nextPath)) {
         /* Size the buffer for the larger of this archive and the next scene's. */
         if (m_bufferSize == 0) {
             s32 size = FileManager::Instance()->GetFileSize(m_archivePath);
@@ -298,13 +297,12 @@ void TPjsEventActionScene::UpdateLoad() {
         /* Wait until all parts of the scene and the event's script have loaded. */
         if (m_center.m_loadState == PjsEventCenter::LOAD_STATE_LOADING || m_object.IsLoading() ||
             m_camera.IsLoading() || m_light.IsLoading() || m_player.IsLoading() ||
-            PjsEventScriptSingleton::Instance()->m_state == PjsEventScript::STATE_LOADING ||
-            m_asobi.IsLoading()) {
+            PjsEventScriptSingleton::Instance()->IsLoading() || m_asobi.IsLoading()) {
             break;
         }
         if (m_archive) {
             if (m_archive->m_loadCount != 0) {
-                break;
+                return;
             }
             delete m_archive;
             m_archive = 0;

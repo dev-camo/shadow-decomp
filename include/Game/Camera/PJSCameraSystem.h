@@ -20,6 +20,21 @@ class PJSCameraSystem : public Sonicteam::System::Singleton<PJSCameraSystem> {
     /* 0x801D0940: creates the two tasks unless they exist. */
     void CreateTasks();
 
+    /* Called by the destructors of the two tasks. Matching workaround: both are inferred inline
+     * members (names inferred). The PS2 release (SLUS-21261) calls Instance() where they are used
+     * (see Singleton.h: 0x301E24 and 0x301C84). Revisit when a release with a copy turns up. */
+    void ForgetPreTask() {
+        if (m_preTask) {
+            m_preTask = 0;
+        }
+    }
+    void ForgetPostTask() {
+        if (m_postTask) {
+            m_postTask = 0;
+        }
+        m_createCount = 0;
+    }
+
     /* The tasks below this one are updated before the camera manager: the stage camera managers. */
     /* 0x00 */ Task *m_preTask; /* PJSCameraPreTask */
     /* This one updates the camera manager, and the tasks below it come after that:

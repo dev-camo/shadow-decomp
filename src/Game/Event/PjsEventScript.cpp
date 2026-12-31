@@ -141,7 +141,7 @@ bool PjsEventScript::Update(int sceneId, float frame, float previousFrame) const
 }
 
 bool PjsEventScript::EntryMessage(int id) const {
-    if (MessageManager::Instance()->m_disableCount != 0) {
+    if (MessageManager::Instance()->IsEnabled() == false) {
         MessageManager::Instance()->Enable();
         MessageManager::Instance()->EntryMessage(id, 0, 1, 0);
         MessageManager::Instance()->Disable();

@@ -393,8 +393,7 @@ void NpcSonicType::Update(float dt) {
     UpdateTargetPoint();
     UpdateState(dt);
     SendCommands(dt);
-    NpcManager *manager = NpcManager::Instance();
-    manager->m_canAttack = true;
+    NpcManager::Instance()->SetCanAttack(true);
 }
 
 void NpcSonicType::UpdateTarget(float dt) {

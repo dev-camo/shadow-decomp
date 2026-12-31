@@ -118,6 +118,34 @@ class LandManager : public Sonicteam::System::Singleton<LandManager> {
         return s_worldTable[index].world;
     }
 
+    /* Matching workaround: these six are inferred inline members (names inferred). The PS2 release
+     * (SLUS-21261) calls Instance() where they are used (see Singleton.h):
+     * LandDispManager::CreateAll (0x4682EC, 0x4682F4 and 0x46839C), LandDispManager::Update
+     * (0x468420), TPauseManager::CloseMenu (0x2CE7EC) and StageManager::stageInitialize (0x2FB3C0),
+     * among others. In CreateAll the GameCube releases show it too: they load each stored 0 behind
+     * the call (USA (GUPE8P) 0x800460A8, 0x800460B4 and 0x8004614C), where this compiler loads it
+     * before the call for a store like LandManager::Instance()->m_loadingStopped = false. Revisit
+     * when a release with a copy turns up. */
+    void SetShowCollision(bool show) {
+        m_showCollision = show;
+    }
+    void SetFogEnabled(bool enabled) {
+        m_fogEnabled = enabled;
+    }
+    void SetField0x180A(bool value) {
+        field_0x180A = value;
+    }
+    void SetMipmapK(float k) {
+        m_mipmapK = k;
+    }
+    /* The task of the first world calls it before it draws. It does nothing in any known release:
+     * the E3 2005 prototype (G9SJ8P), which expands the accessor, does not use the object there
+     * either (0x8005CAD0). What it was for is not known. */
+    void BeginRender() {}
+    void SetLoadingStopped(bool stopped) {
+        m_loadingStopped = stopped;
+    }
+
     /* Small functions of LandManager.cpp. The compiler expands them at every call, so the
      * game has no copies of them (the PS2 release (SLUS-21261) has one of LoadTexDict, at
      * 0x469050). */

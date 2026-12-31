@@ -13,8 +13,7 @@ using SonicteamUSA::System::Fade::FadeManager;
 namespace StageAction {
 
 TimeupAction::TimeupAction() : m_state(STATE_COUNTDOWN) {
-    StageActionManager *mgr = StageActionManager::Instance();
-    mgr->m_isLocked = true;
+    StageActionManager::Instance()->SetLocked(true);
     PlayerManager::Instance()->EndAwake();
     PlayerManager::Instance()->StopChaosControl();
     m_timer = 1;

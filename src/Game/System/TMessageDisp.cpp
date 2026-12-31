@@ -142,8 +142,7 @@ bool TMessageDisp::Load(const char *name) {
             index++;
             sprintf(path, "%s/%s%s%02d", name, name, g_languageSuffixes[g_textLanguage], index);
             sprintf(metPath, "fonts/%s.met", path);
-            FileManager *files = FileManager::Instance();
-            if (!files->m_exists(metPath)) {
+            if (!FileManager::Instance()->HasFile(metPath)) {
                 break;
             }
         }

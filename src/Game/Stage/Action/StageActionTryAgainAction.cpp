@@ -17,21 +17,18 @@
 namespace StageAction {
 
 TryAgainAction::TryAgainAction() : m_state(STATE_CREATE_MENU) {
-    StageActionManager *mgr = StageActionManager::Instance();
-    mgr->m_isLocked = true;
+    StageActionManager::Instance()->SetLocked(true);
     g_gameState.currentStage.SetStopped(true);
     g_gameState.frameTime.play.scale = 0.0f;
     MessageManager::Instance()->Disable();
-    mgr = StageActionManager::Instance();
-    mgr->m_endMode = StageBase::EndMode::Exit;
+    StageActionManager::Instance()->SetEndMode(StageBase::EndMode::Exit);
     PlayerManager::Instance()->StopChaosControl();
 }
 
 TryAgainAction::~TryAgainAction() {
     g_gameState.frameTime.play.scale = 1.0f;
     MessageManager::Instance()->Enable();
-    StageActionManager *mgr = StageActionManager::Instance();
-    mgr->m_isLocked = false;
+    StageActionManager::Instance()->SetLocked(false);
     GiGameOver::Close();
 }
 
@@ -40,8 +37,7 @@ void TryAgainAction::Update() {
         SaveData *save = SaveData::Instance();
         save->m_current.game.progress.hardModeClearedStageCount = 0;
         StageActionManager::Instance()->ChangeEntry(StageAction::Save, true);
-        StageActionManager *mgr = StageActionManager::Instance();
-        mgr->m_endMode = StageBase::EndMode::Exit;
+        StageActionManager::Instance()->SetEndMode(StageBase::EndMode::Exit);
         return;
     }
 
@@ -103,11 +99,9 @@ void TryAgainAction::Update() {
             if (record && (record->flags & StageInfo::FLAG_TWO_PLAYER) != 0) {
                 StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
                 if (m_selection) {
-                    StageActionManager *mgr = StageActionManager::Instance();
-                    mgr->m_endMode = StageBase::EndMode::Clear;
+                    StageActionManager::Instance()->SetEndMode(StageBase::EndMode::Clear);
                 } else {
-                    StageActionManager *mgr = StageActionManager::Instance();
-                    mgr->m_endMode = StageBase::EndMode::Exit;
+                    StageActionManager::Instance()->SetEndMode(StageBase::EndMode::Exit);
                 }
             } else if (m_selection) {
                 StageActionManager::Instance()->ChangeEntry(StageAction::Restart, true);

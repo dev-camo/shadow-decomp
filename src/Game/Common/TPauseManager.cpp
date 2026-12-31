@@ -391,9 +391,8 @@ TPauseManager::MenuResult TPauseManager::ExecuteEntry() const {
         return MENU_RESULT_RESUME;
     case PAUSE_ENTRY_RESTART:
         return MENU_RESULT_RESTART;
-    case PAUSE_ENTRY_QUIT: {
-        StageActionManager *stage = StageActionManager::Instance();
-        stage->m_endMode = StageBase::EndMode::Exit;
+    case PAUSE_ENTRY_QUIT:
+        StageActionManager::Instance()->SetEndMode(StageBase::EndMode::Exit);
         if (g_gameState.sequence.isHardMode) {
             SaveData *save = SaveData::Instance();
             save->m_current.game.progress.hardModeLives =
@@ -403,7 +402,6 @@ TPauseManager::MenuResult TPauseManager::ExecuteEntry() const {
             StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
         }
         return MENU_RESULT_QUIT;
-    }
     }
     return MENU_RESULT_RESUME;
 }
@@ -448,9 +446,8 @@ TPauseManager::ConfirmResult TPauseManager::ConfirmQuit() {
     switch (
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->PollMessage(
             SAVE_MSG_LOAD_DATA_CORRUPT, m_menuPad, 0)) {
-    case ANSWER_2: {
-        StageActionManager *stage = StageActionManager::Instance();
-        stage->m_endMode = StageBase::EndMode::Exit;
+    case ANSWER_2:
+        StageActionManager::Instance()->SetEndMode(StageBase::EndMode::Exit);
         if (g_gameState.sequence.isHardMode) {
             SaveData *save = SaveData::Instance();
             save->m_current.game.progress.hardModeLives =
@@ -460,7 +457,6 @@ TPauseManager::ConfirmResult TPauseManager::ConfirmQuit() {
             StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
         }
         return CONFIRM_RESULT_YES;
-    }
     case ANSWER_1:
         return CONFIRM_RESULT_NO;
     }
@@ -509,8 +505,7 @@ void TPauseManager::StartPause() {
 
     TaskManager::Instance()->Pause();
     g_gameState.isPaused = true;
-    LandManager *landManager = LandManager::Instance();
-    landManager->field_0x180A = true;
+    LandManager::Instance()->SetField0x180A(true);
     m_isOpenSoundPlayed = false;
     m_openSoundTimer = 0.2f;
     AudioManager::Instance()->PauseADX();
@@ -520,8 +515,7 @@ void TPauseManager::StartPause() {
 }
 
 void TPauseManager::CloseMenu() {
-    LandManager *landManager = LandManager::Instance();
-    landManager->field_0x180A = false;
+    LandManager::Instance()->SetField0x180A(false);
     if (m_isMenuOpen) {
         AudioManager::Instance()->Play(SE_SY01_WINCLOSE, 0, 0);
         m_isMenuOpen = false;

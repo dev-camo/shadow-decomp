@@ -35,15 +35,23 @@ namespace System {
  * their statics:
  * - A file that calls an accessor has its own copy of the object and of the 12-byte record that
  *   registers the destructor. The linker keeps only the first file's, except where a file's code
- *   addresses .bss through the section's start. In those files (DebugDisp.cpp, for one) the
- *   copies of the accessors that they call account for the end of .bss. A member function that is
- *   defined in its class and calls an accessor counts for every file that includes the class, also
- *   where nothing calls it. The records of such accessors stand in front of the file's own statics
- *   and the objects behind them.
+ *   addresses .bss through the section's start. In those files (DebugDisp.cpp, for one) the copies
+ *   of the accessors that they call account for the end of .bss. A member function that is defined
+ *   in its class and calls an accessor counts for every file that includes the class, also where
+ *   nothing calls it. The records of such accessors stand in front of the file's own statics and
+ *   the objects behind them.
  * - Every file in which the class is complete has a copy of the static pointer, also without a
  *   call, so the class derives from the template, as the effect manager does. The pointer of the
- *   land manager, for example, is in CameraManager.cpp's .sbss (0x805EDFBC), and its first
- *   call in TBlockManage.cpp.
+ *   land manager, for example, is in CameraManager.cpp's .sbss (0x805EDFBC), and its first call in
+ *   TBlockManage.cpp.
+ *
+ * The calls of an accessor also show inline member functions that left no copy of their own. The
+ * compiler of the PS2 release (SLUS-21261) expands Instance() where a caller uses a member of the
+ * object, as in Instance()->m_count, but leaves it a call where Instance() is the object, or part
+ * of an argument, of a call that is itself expanded. Where a function of that release calls
+ * Instance() for a single access to a member, the access was therefore an inline member function.
+ * The classes say which of their members were found in this way.
+ *
  * The default policy is inferred: a default argument does not appear in the names. */
 template <class T> class CreateStatic {
   public:

@@ -64,6 +64,14 @@ class MissionManager : public Sonicteam::System::Singleton<MissionManager> {
         return m_missions[type];
     }
 
+    /* Matching workaround: an inferred inline member (name inferred). The PS2 release (SLUS-21261)
+     * calls Instance() where it is used (see Singleton.h), in SetHintCollision::OnCollision
+     * (0x4C12CC) and HintController::UpdateBody (0x5E52A4). Revisit when a release with a copy
+     * turns up. */
+    Mission::Type::Id GetSelected() const {
+        return m_selected;
+    }
+
     /* 0x00 */ Mission::MissionManagerTask *m_task;
     /* 0x04 */ Stage::Id m_stage;
     /* One for each Mission::Type, null when the stage does not have it. */

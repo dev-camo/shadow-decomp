@@ -19,15 +19,14 @@ static char s_eventPath[0x20];
 StageTriggerEventTask::~StageTriggerEventTask() {}
 
 void StageTriggerEventTask::Update(float dt) {
-    if (EventControl::Instance()->m_manager == 0) {
+    if (EventControl::Instance()->HasManager() == false) {
         if (m_isEventOnly) {
-            StageActionManager *stageManager = StageActionManager::Instance();
-            stageManager->m_endMode = StageBase::EndMode::Exit;
+            StageActionManager::Instance()->SetEndMode(StageBase::EndMode::Exit);
             StageActionManager::Instance()->ChangeEntry(StageAction::End, false);
             Finish();
         } else {
             TBlockManage *blockManager = TBlockManage::s_instances[0];
-            if ((blockManager->m_loading | (blockManager->m_waitFrames != 0)) == 0) {
+            if (blockManager->IsLoading() == false) {
                 StageActionManager::Instance()->ChangeEntry(StageAction::Play, false);
                 g_gameState.currentStage.isStartEventPending = false;
                 Finish();
@@ -55,8 +54,7 @@ bool StageTriggerEvent::StartEvent(EventMovieKind filter) {
     if (EventMovieManager::Instance()->GetNext(&entry, filter, true)) {
         StageActionManager::Instance()->ChangeEntry(StageAction::Event, false);
         sprintf(s_eventPath, "event/event%04d_sceneA.one", entry.movie.eventId);
-        FileManager *files = FileManager::Instance();
-        if (files->m_exists(s_eventPath)) {
+        if (FileManager::Instance()->HasFile(s_eventPath)) {
             EventControl::Instance()->StartEvent(entry.movie.eventId);
         }
         if (filter != EVENT_MOVIE_POST_STAGE) {

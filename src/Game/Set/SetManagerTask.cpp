@@ -104,16 +104,25 @@ void SetManager::Continue() {
 }
 
 void SetManager::Update(float dt) {
-    if (m_enabled != 0 && m_dataControl && IsStageInitialized() &&
-        ResourceManager::Instance()->m_loadingCount == 0) {
-        if (g_gameState.currentStage.isTwoPlayer) {
-            const Vector3 &position0 = CameraManager::Instance()->GetEye(0);
-            const Vector3 &position1 = CameraManager::Instance()->GetEye(1);
-            m_dataControl->Update(&position0, &position1);
-        } else {
-            const Vector3 &position = CameraManager::Instance()->GetEye(0);
-            m_dataControl->Update(&position);
-        }
+    if (!m_enabled) {
+        return;
+    }
+    if (!m_dataControl) {
+        return;
+    }
+    if (!IsStageInitialized()) {
+        return;
+    }
+    if (ResourceManager::Instance()->IsLoading()) {
+        return;
+    }
+    if (g_gameState.currentStage.isTwoPlayer) {
+        const Vector3 &position0 = CameraManager::Instance()->GetEye(0);
+        const Vector3 &position1 = CameraManager::Instance()->GetEye(1);
+        m_dataControl->Update(&position0, &position1);
+    } else {
+        const Vector3 &position = CameraManager::Instance()->GetEye(0);
+        m_dataControl->Update(&position);
     }
 }
 

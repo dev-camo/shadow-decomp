@@ -18,8 +18,7 @@ namespace StageAction {
 
 SaveAction::SaveAction() : m_state(0), m_started(false) {
     AudioManager::Instance()->StopBGM();
-    StageActionManager *mgr = StageActionManager::Instance();
-    mgr->m_isLocked = true;
+    StageActionManager::Instance()->SetLocked(true);
     FadeOut(FALSE, TRUE, 1.0f);
 }
 

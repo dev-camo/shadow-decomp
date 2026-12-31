@@ -51,6 +51,17 @@ class ResourceManager : public Sonicteam::System::Singleton<ResourceManager> {
     /* Advances every resource whose state is not LOAD_FINISHED and counts them. */
     void Update(float dt);
 
+    /* Matching workaround: IsLoading and SetFirstFreeKey are inferred inline members (names
+     * inferred). The PS2 release (SLUS-21261) calls Instance() where they are used (see
+     * Singleton.h), in SetManager::Update (0x2DAA24) and InitializeGame (0x2CD088). Revisit when a
+     * release with a copy turns up. */
+    bool IsLoading() const {
+        return m_loadingCount != 0;
+    }
+    void SetFirstFreeKey(int key) {
+        m_firstFreeKey = key;
+    }
+
     /* 0x00 */ std::map<int, Resource *> m_resources;
     /* 0x10 */ int m_loadingCount;
     /* The first key that Register(Resource *) tries. The game sets it to RESOURCE_KEY_COUNT at

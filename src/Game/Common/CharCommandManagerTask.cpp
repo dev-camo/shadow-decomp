@@ -125,12 +125,11 @@ const char *CharCommandManagerTask::s_name = "CharCommandManagerTask";
 CharCommandManagerTask::CharCommandManagerTask(Task *parent) : Task(parent) {
     m_name = s_name;
     SetUpdateWhilePaused();
-    CharCommandManagerSingleton::Instance()->m_flags.Set(CharCommandManager::FLAG_ACCEPTS_COMMANDS);
+    CharCommandManagerSingleton::Instance()->AcceptCommands();
 }
 
 CharCommandManagerTask::~CharCommandManagerTask() {
-    CharCommandManagerSingleton::Instance()->m_flags.Reset(
-        CharCommandManager::FLAG_ACCEPTS_COMMANDS);
+    CharCommandManagerSingleton::Instance()->RefuseCommands();
 }
 
 void CharCommandManagerTask::Update(float dt) {

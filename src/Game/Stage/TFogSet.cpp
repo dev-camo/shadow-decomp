@@ -20,8 +20,7 @@ TFogSet::TFogSet(Task *parent, int blockManageIndex) : Task(parent), m_isFirstUp
     m_blockManageIndex = blockManageIndex;
     CameraScreenManager::Instance()->SetNearPlane(1.0f);
     CameraScreenManager::Instance()->SetFarPlane(30000.0f);
-    LandManager *manager = LandManager::Instance();
-    manager->m_fogEnabled = false;
+    LandManager::Instance()->SetFogEnabled(false);
 }
 
 TFogSet::~TFogSet() {
@@ -136,8 +135,7 @@ void TFogSet::Update(float) {
         RwRenderStateSet(rwRENDERSTATEFOGCOLOR, reinterpret_cast<void *>(std::uintptr_t(encoded)));
         RwRenderStateSet(rwRENDERSTATEFOGTYPE,
                          reinterpret_cast<void *>(std::uintptr_t(rwFOGTYPELINEAR)));
-        LandManager *manager = LandManager::Instance();
-        manager->m_fogEnabled = true;
+        LandManager::Instance()->SetFogEnabled(true);
         //! @bug Update and ClearFog both copy the incoming low byte of r31.
         /* Matching workaround: the original never sets alpha. Clear it in portable builds at both
          * stores. Revisit if the original colour type is recovered. */
@@ -150,8 +148,7 @@ void TFogSet::Update(float) {
 #endif
         g_gameState.backgroundColor = globalColor;
     } else {
-        LandManager *manager = LandManager::Instance();
-        manager->m_fogEnabled = false;
+        LandManager::Instance()->SetFogEnabled(false);
     }
 }
 
@@ -197,8 +194,7 @@ void TFogSet::GetActiveRecords(u8 *active) {
 }
 
 void TFogSet::ClearFog() {
-    LandManager *manager = LandManager::Instance();
-    manager->m_fogEnabled = false;
+    LandManager::Instance()->SetFogEnabled(false);
     //! @bug As in Update, the original leaves the fourth byte unset.
     BackgroundColor globalColor;
     globalColor.blue = 0;

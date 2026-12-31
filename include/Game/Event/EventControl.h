@@ -18,6 +18,13 @@ class EventControl : public Sonicteam::System::Singleton<EventControl> {
     TPjsEventActionManager *GetManager() const {
         return m_manager != 0 ? m_manager : 0;
     }
+    /* Whether an event runs. Matching workaround: an inferred inline member (name inferred). The
+     * PS2 release (SLUS-21261) calls Instance() where it is the whole condition of an if (see
+     * Singleton.h), for example in StageAction::ShowAction::Update (0x65A5C0) and in EventAction's
+     * constructor (0x4CF058). Revisit when a release with a copy turns up. */
+    bool HasManager() const {
+        return m_manager != 0;
+    }
 
     /* Formats a message into a local buffer and drops it (USA 0x80174250; name inferred). The North
      * American Xbox release passes the buffer to its debug output, an empty function there

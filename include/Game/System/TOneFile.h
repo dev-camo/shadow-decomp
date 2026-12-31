@@ -157,6 +157,12 @@ inline RpClump *TOneFile::LoadClump(const char *name) {
 /* The parent of the tasks that load files, which InitializeGame sets (USA (GUPE8P) 0x805EE190;
  * defined in TOneFile.cpp). */
 extern Task *g_oneFileTaskParent;
+/* Matching workaround: an inferred inline function (name inferred). InitializeGame passes it a task
+ * root, and the PS2 release (SLUS-21261) calls TaskManager::Instance() for this argument (0x2CCD4C,
+ * see Singleton.h). Revisit when a release with a copy turns up. */
+inline void SetOneFileTaskParent(Task *parent) {
+    g_oneFileTaskParent = parent;
+}
 /* The number of tasks that are loading files with a callback, from all archives. The end of a stage
  * waits until there are none (USA (GUPE8P) 0x805EE194; defined in TOneFile.cpp). */
 extern int g_oneFileLoadCount;

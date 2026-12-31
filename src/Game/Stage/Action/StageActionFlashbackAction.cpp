@@ -30,11 +30,9 @@ FlashbackAction::FlashbackAction() : m_state(STATE_POLL_QUEUE) {
     AudioManager::Instance()->SetMute();
     BulletManagerSingleton::Instance()->Clear();
     PlayerManager::Instance()->HidePlayers();
-    MessageManager *manager = MessageManager::Instance();
-    manager->m_drawEnabled = true;
+    MessageManager::Instance()->SetDrawEnabled(true);
     MessageManager::Instance()->Disable();
-    manager = MessageManager::Instance();
-    manager->m_useCutsceneLayout = true;
+    MessageManager::Instance()->SetUseCutsceneLayout(true);
 }
 
 FlashbackAction::~FlashbackAction() {
@@ -42,14 +40,13 @@ FlashbackAction::~FlashbackAction() {
     g_gameState.frameTime.play.scale = 1.0f;
     PlayerManager::Instance()->ShowPlayers();
     MessageManager::Instance()->Enable();
-    MessageManager *manager = MessageManager::Instance();
-    manager->m_useCutsceneLayout = false;
+    MessageManager::Instance()->SetUseCutsceneLayout(false);
 }
 
 void FlashbackAction::Update() {
     switch (m_state) {
     case STATE_POLL_QUEUE:
-        if (EventControl::Instance()->m_manager != 0) {
+        if (EventControl::Instance()->HasManager() != false) {
             break;
         }
         m_entry = g_stageSequenceArgs.m_flashbackQueue.Front();

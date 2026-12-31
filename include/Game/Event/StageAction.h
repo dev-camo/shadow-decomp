@@ -401,7 +401,7 @@ class FlashbackAction : public IAction {
      * enables the messages and clears m_useCutsceneLayout. */
     ~FlashbackAction();
 
-    /* STATE_POLL_QUEUE: when no event runs (EventControl::Instance()->m_manager == 0), peeks
+    /* STATE_POLL_QUEUE: when no event runs (EventControl::HasManager), peeks
      * g_stageSequenceArgs.m_flashbackQueue.Front() into m_entry (borrowed pointer to queue slot 0).
      * If non-null and entry->stageNumber matches g_gameState.currentStage.stageNumber (and is
      * non-zero), transitions to STATE_WAIT_LAUNCH; otherwise requests StageAction::End.

@@ -596,9 +596,11 @@ bool EggLastMech::IsStopped() {
 void EggLastMech::ShowMessage(MessageId id) {
     if (id == MESSAGE_CLEAR) {
         MessageManager::Instance()->Clear();
-    } else if (id != MESSAGE_NONE) {
+        return;
+    }
+    if (id != MESSAGE_NONE) {
         bool paused = false;
-        if (MessageManager::Instance()->m_disableCount != 0) {
+        if (!MessageManager::Instance()->IsEnabled()) {
             paused = true;
             MessageManager::Instance()->Enable();
         }

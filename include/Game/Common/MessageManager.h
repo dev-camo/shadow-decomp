@@ -68,6 +68,21 @@ class MessageManager : public Sonicteam::System::Singleton<MessageManager> {
      * passed by value is from the North American Xbox release, 0x596D0). */
     void Open(boost::weak_ptr<TMessageDisp> messageDisp);
 
+    /* Matching workaround: IsEnabled, SetDrawEnabled and SetUseCutsceneLayout are inferred inline
+     * members (names inferred). The PS2 release (SLUS-21261) calls Instance() where they are used
+     * (see Singleton.h), for example in EggLastMech::ShowMessage (0x602310) and in the constructors
+     * of MessageTask (0x4B7274) and StageMovie (0x5B9F60). Revisit when a release with a copy turns
+     * up. */
+    bool IsEnabled() const {
+        return m_disableCount == 0;
+    }
+    void SetDrawEnabled(bool enabled) {
+        m_drawEnabled = enabled;
+    }
+    void SetUseCutsceneLayout(bool use) {
+        m_useCutsceneLayout = use;
+    }
+
     /* 0x00 */ std::vector<MessageRequest> m_queue;
     /* The display, which has the table of the messages and draws them. */
     /* 0x0C */ boost::weak_ptr<TMessageDisp> m_messageDisp;

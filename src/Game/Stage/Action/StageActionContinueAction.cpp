@@ -31,16 +31,14 @@ using SonicteamUSA::System::Fade::FadeManager;
 namespace StageAction {
 
 ContinueAction::ContinueAction() : m_state(STATE_WAIT_FADE), m_timer(0) {
-    StageActionManager *mgr = StageActionManager::Instance();
-    mgr->m_isLocked = true;
+    StageActionManager::Instance()->SetLocked(true);
     FadeOut(FALSE, TRUE, 1.0f);
     g_gameState.currentStage.SetStopped(true);
     g_gameState.frameTime.play.scale = 0.0f;
 }
 
 ContinueAction::~ContinueAction() {
-    StageActionManager *mgr = StageActionManager::Instance();
-    mgr->m_isLocked = false;
+    StageActionManager::Instance()->SetLocked(false);
     g_gameState.frameTime.play.scale = 1.0f;
 }
 

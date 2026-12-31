@@ -128,8 +128,7 @@ bool TGiPause::LoadTextures(const char *path) {
     char *checkedPath = RsPathnameCreate(path);
     bool loaded = false;
 
-    FileManager *files = FileManager::Instance();
-    if (files->m_exists(checkedPath)) {
+    if (FileManager::Instance()->HasFile(checkedPath)) {
         u32 size;
         void *data = FileManager::Instance()->Load(path, &size);
 

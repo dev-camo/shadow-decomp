@@ -21,11 +21,9 @@ namespace StageAction {
 
 EndAction::EndAction() : m_flag(0), m_timer(10) {
     FadeOut(FALSE, TRUE, 1.0f);
-    StageActionManager *manager = StageActionManager::Instance();
-    manager->m_isLocked = true;
+    StageActionManager::Instance()->SetLocked(true);
     TPauseManager::Instance()->Disable();
-    LandManager *landManager = LandManager::Instance();
-    landManager->m_loadingStopped = true;
+    LandManager::Instance()->SetLoadingStopped(true);
     AudioManager::Instance()->SetMute();
 }
 
@@ -38,19 +36,19 @@ EndAction::~EndAction() {
 void EndAction::Update() {
     if (GetFadeState() == FadeManager::STATE_COVERED) {
         if (InitManagerSingleton::Instance()->HasActive(2) ||
-            !TOneFileAsyncManagerSingleton::Instance()->IsEmpty() || g_oneFileLoadCount != 0) {
+            TOneFileAsyncManagerSingleton::Instance()->IsEmpty() == false ||
+            g_oneFileLoadCount != 0) {
             if (!m_flag) {
                 m_flag = 1;
             }
             m_timer = 10;
-        } else {
-            m_timer--;
-            if (m_timer == 0) {
-                StageActionManager::Instance()->ChangeEntry(StageAction::Reset, false);
-                StageActionManager *manager = StageActionManager::Instance();
-                manager->m_isLocked = false;
-                m_timer = 10;
-            }
+            return;
+        }
+        m_timer--;
+        if (m_timer == 0) {
+            StageActionManager::Instance()->ChangeEntry(StageAction::Reset, false);
+            StageActionManager::Instance()->SetLocked(false);
+            m_timer = 10;
         }
     }
 }

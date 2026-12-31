@@ -32,8 +32,7 @@ using SonicteamUSA::System::Fade::FadeManager;
 namespace StageAction {
 
 RestartAction::RestartAction() : m_state(STATE_WAIT_FADE), m_timer(0) {
-    StageActionManager *mgr = StageActionManager::Instance();
-    mgr->m_isLocked = true;
+    StageActionManager::Instance()->SetLocked(true);
     FadeOut(TRUE, TRUE, 1.0f);
     g_gameState.currentStage.SetStopped(true);
     g_gameState.frameTime.play.scale = 0.0f;
@@ -41,8 +40,7 @@ RestartAction::RestartAction() : m_state(STATE_WAIT_FADE), m_timer(0) {
 }
 
 RestartAction::~RestartAction() {
-    StageActionManager *mgr = StageActionManager::Instance();
-    mgr->m_isLocked = false;
+    StageActionManager::Instance()->SetLocked(false);
     g_gameState.frameTime.play.scale = 1.0f;
     g_gameState.clock.ResetStageTime();
 }

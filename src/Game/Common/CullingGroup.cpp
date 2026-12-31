@@ -43,5 +43,5 @@ void SetupCullingGroups() {
         }
     }
     CharaColliManagerSingleton::Instance()->SetGroupCount(CULLING_GROUP_COUNT);
-    CharaColliManagerSingleton::Instance()->m_groupTable = table;
+    CharaColliManagerSingleton::Instance()->SetGroupTable(table);
 }

@@ -79,6 +79,12 @@ class PjsEventScript {
      * far plane to 30000 and holds TFogSet up (FogData::m_isSuspended) until Release; returns
      * whether the request was queued. */
     bool Load();
+    /* Matching workaround: an inferred inline member (name inferred, as in the other parts of a
+     * scene). The PS2 release (SLUS-21261) calls Instance() where it is used (see Singleton.h), in
+     * TPjsEventActionScene::UpdateLoad (0x2FEF98). Revisit when a release with a copy turns up. */
+    bool IsLoading() const {
+        return m_state == STATE_LOADING;
+    }
     /* Runs the first entry whose frame lies in (previousFrame, frame]: shows its message, plays its
      * voice, sound and song, starts its effect if startsEffect is set, starts its fade, and sets
      * its far plane. Returns false only while the script is not loaded. The scene passes its number
