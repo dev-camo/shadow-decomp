@@ -11,6 +11,7 @@
 #include "Game/Enemy/EnemyMotionEventArg.h"
 #include "Game/System/BitSet.h"
 #include "Game/Sound/AudioLoopHandle.h"
+#include "Game/Sound/SoundId.h"
 #include "Game/Path/PathCtrl.h"
 #include "boost/enable_shared_from_this.hpp"
 #include "boost/scoped_ptr.hpp"
@@ -466,15 +467,18 @@ class EffectController {
     EffectController(EggLastMech *mech);
     /* Stops every slot's effect. */
     ~EffectController();
-    /* Plays sound id at the boss's position (AudioManager::Play, with id cut to 16 bits there). */
-    void PlaySoundAtMech(int id);
+    /* Plays sound id at the boss's position (AudioManager::Play). Takes SoundId (enum type name
+     * inferred; 32-bit on GameCube with clrlwi at USA (GUPE8P) 0x80336B78, 16-bit unsigned in the
+     * PS2 release (SLUS-21261) at 0x641380 without masking). */
+    void PlaySoundAtMech(SoundId id);
     /* Starts sound id at the boss's position with this as its owner and returns its handle
      * (passes them to PlayLoopFollowingByTable). */
     AudioLoopHandle PlayLoopSound(u16 id);
-    /* Plays sound id once through the sound manager (AudioManager::Play, with id cut to 16 bits
-     * there). It does not read this; it is a member here only because the reaction code calls it
-     * with m_effectController (inferred). */
-    void PlaySound2D(int id);
+    /* Plays sound id once through the sound manager (AudioManager::Play). Takes SoundId (32-bit on
+     * GameCube with clrlwi at USA 0x80336B34, 16-bit unsigned in the PS2 release at 0x641310
+     * without masking). It does not read this; it is a member here only because the reaction code
+     * calls it with m_effectController (inferred). */
+    void PlaySound2D(SoundId id);
     /* Stops the effects of the slots that mode selects. mode must be 0 to 5 to do anything. */
     void StopEffect(EffectMode mode);
     /* Starts mode's effect in the slots that mode selects. mode must be 0 to 5 to do anything. */

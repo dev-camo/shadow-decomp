@@ -247,7 +247,7 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
         return m_deadFlag.GetPrevious();
     }
     virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
-    virtual DamageDirection GetDamageDirection() const {
+    virtual int GetDamageDirection() const {
         return m_damageDirection;
     }
     virtual bool TakeDamage(float);
