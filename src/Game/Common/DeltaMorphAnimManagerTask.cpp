@@ -6,12 +6,7 @@
 #include "Game/Common/DeltaMorphAnimManager.h"
 #include "Game/System/RpAtomicMCC.h"
 #include "Game/Common/TaskManager.h"
-#include <cstring>
 #include <string>
-
-/* 0x34 bytes that UnkObject_801DDE9C's constructor clears and whose first two words it sets to -1
- * (placeholder; nothing else in the game reads or writes them, so their layout is not known). */
-static s32 lbl_80583860[13];
 
 DeltaMorphAnimManager::DeltaMorphAnimManager() {
     m_clumps.clear();
@@ -59,12 +54,6 @@ void DeltaMorphAnimManagerTask::Update(float dt) {
 
 void CreateDeltaMorphAnimManagerTask() {
     new DeltaMorphAnimManagerTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::System));
-}
-
-UnkObject_801DDE9C::UnkObject_801DDE9C() {
-    memset(lbl_80583860, 0, sizeof(lbl_80583860));
-    lbl_80583860[0] = -1;
-    lbl_80583860[1] = -1;
 }
 
 const char *DeltaMorphAnimManagerTask::s_name = "DeltaMorphAnimManagerTask";

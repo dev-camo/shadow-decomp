@@ -107,14 +107,3 @@ Executer *CreateExecuter(Task *parent, const boost::shared_ptr<Npc> &npc) {
 } // namespace FlyType
 } // namespace Npc
 } // namespace Player
-
-namespace boost {
-
-/* The handler that boost/throw_exception.hpp leaves to the program when exceptions are off. The
- * game ignores the error: callers go on after it returns (the bad_alloc of a shared pointer to a
- * CollisionResult at USA (GUPE8P) 0x801C7800). Defined last here so that it is emitted first, at
- * USA 0x801EC2B4, directly before this file's other code; a file of its own would have the same
- * layout. */
-void throw_exception(std::exception const &) {}
-
-} // namespace boost

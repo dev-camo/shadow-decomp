@@ -3649,11 +3649,14 @@ Game/Common/CullingGroup.cpp:
 	.text       start:0x801DE174 end:0x801DE23C
 	.rodata     start:0x804D1D48 end:0x804D1E90
 
+Game/Common/UnkObject_801DDE9C.cpp:
+	.text       start:0x801DE23C end:0x801DE290
+	.bss        start:0x80584920 end:0x80584958
+
 Game/Common/DeltaMorphAnimManagerTask.cpp:
-	.text       start:0x801DE23C end:0x801DF0D4
+	.text       start:0x801DE290 end:0x801DF0D4
 	.rodata     start:0x804D1E90 end:0x804D1EE8
 	.data       start:0x8053E6E0 end:0x8053E700
-	.bss        start:0x80584920 end:0x80584958
 	.sdata      start:0x805E9D48 end:0x805E9D60
 	.sdata2     start:0x805F6FE0 end:0x805F6FE8
 
@@ -5388,8 +5391,11 @@ Game/Advertise/AdvRealSelectMode.cpp:
 	.sbss       start:0x805F1600 end:0x805F1658
 	.sdata2     start:0x805F9D60 end:0x805F9E10
 
+Game/Math/ToRwMatrix.cpp:
+	.text       start:0x802C85C0 end:0x802C8600
+
 Game/Gadget/Cyber/ElecCircuitExit.cpp:
-	.text       start:0x802C85C0 end:0x802C8860
+	.text       start:0x802C8600 end:0x802C8860
 	.ctors      start:0x804AAFE0 end:0x804AAFE4
 	.rodata     start:0x80501270 end:0x80501290
 	.data       start:0x80558C08 end:0x80558C70
@@ -9691,8 +9697,11 @@ Game/Common/TPauseManager.cpp:
 	.sbss       start:0x805F0A98 end:0x805F0AA0
 	.sdata2     start:0x805F70D8 end:0x805F70E8
 
+Game/Common/throw_exception.cpp:
+	.text       start:0x801EC5C4 end:0x801EC5C8
+
 Game/Player/Npc/FlyTypeExecuter.cpp:
-	.text       start:0x801EC5C4 end:0x801ECFA8
+	.text       start:0x801EC5C8 end:0x801ECFA8
 	.rodata     start:0x804D3928 end:0x804D3A80
 	.data       start:0x8053EDD8 end:0x8053EE20
 	.sdata      start:0x805E9E80 end:0x805E9EB0
