@@ -865,19 +865,6 @@ struct InfoItem {
     /* 0x8 */ float y;
 };
 
-/* The panel's 4 by 4 grid of texts; DrawInfoPanel fills in the positions (name inferred). */
-struct InfoLayout {
-    /* 0x00 */ InfoItem items[4][4];
-};
-CHECK_SIZEOF(InfoLayout, 0xC0);
-
-static const InfoLayout s_infoLayout = {{
-    {{0x170C, 0.0f, 0.0f}, {0x16A9, 0.0f, 0.0f}, {0x16AA, 0.0f, 0.0f}, {0x16A8, 0.0f, 0.0f}},
-    {{0x16B4, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}},
-    {{0x16B1, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}},
-    {{0x16B2, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}},
-}};
-
 /* Draws the information panel of the selected stage (m_panel.stage) from the save data (name
  * inferred): in PANEL_STORY_STAGE mode its three missions with rank, score and time, in
  * PANEL_SINGLE_RANK_STAGE mode the normal mission only, in PANEL_PROGRESS_COUNT mode the number of
@@ -896,39 +883,45 @@ void Phase::phaseImpl::DrawInfoPanel() {
 
     /* The scale of the panel's text positions (always 1). */
     float scale = 1.0f;
-    InfoLayout layout = s_infoLayout;
-    layout.items[0][0].x = s_left - s_columnWidth;
-    layout.items[0][0].y = s_top;
-    layout.items[0][1].x = s_left + s_columnWidth;
-    layout.items[0][1].y = s_top;
-    layout.items[0][2].x = s_left + 2.0f * s_columnWidth;
-    layout.items[0][2].y = s_top;
-    layout.items[0][3].x = s_left + 3.0f * s_columnWidth;
-    layout.items[0][3].y = s_top;
-    layout.items[1][0].x = s_left;
-    layout.items[1][0].y = s_top + s_rowHeight;
-    layout.items[1][1].x = s_left + s_columnWidth;
-    layout.items[1][1].y = s_top + s_rowHeight;
-    layout.items[1][2].x = s_left + 2.0f * s_columnWidth;
-    layout.items[1][2].y = s_top + s_rowHeight;
-    layout.items[1][3].x = s_left + 3.0f * s_columnWidth;
-    layout.items[1][3].y = s_top + s_rowHeight;
-    layout.items[2][0].x = s_left;
-    layout.items[2][0].y = s_top + 2.0f * s_rowHeight;
-    layout.items[2][1].x = s_left + s_columnWidth;
-    layout.items[2][1].y = s_top + 2.0f * s_rowHeight;
-    layout.items[2][2].x = s_left + 2.0f * s_columnWidth;
-    layout.items[2][2].y = s_top + 2.0f * s_rowHeight;
-    layout.items[2][3].x = s_left + 3.0f * s_columnWidth;
-    layout.items[2][3].y = s_top + 2.0f * s_rowHeight;
-    layout.items[3][0].x = s_left;
-    layout.items[3][0].y = s_top + 3.0f * s_rowHeight;
-    layout.items[3][1].x = s_left + s_columnWidth;
-    layout.items[3][1].y = s_top + 3.0f * s_rowHeight;
-    layout.items[3][2].x = s_left + 2.0f * s_columnWidth;
-    layout.items[3][2].y = s_top + 3.0f * s_rowHeight;
-    layout.items[3][3].x = s_left + 3.0f * s_columnWidth;
-    layout.items[3][3].y = s_top + 3.0f * s_rowHeight;
+    /* The panel's grid of texts; the positions follow (name inferred). */
+    InfoItem items[4][4] = {
+        {{0x170C, 0.0f, 0.0f}, {0x16A9, 0.0f, 0.0f}, {0x16AA, 0.0f, 0.0f}, {0x16A8, 0.0f, 0.0f}},
+        {{0x16B4, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}},
+        {{0x16B1, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}},
+        {{0x16B2, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}},
+    };
+    items[0][0].x = s_left - s_columnWidth;
+    items[0][0].y = s_top;
+    items[0][1].x = s_left + s_columnWidth;
+    items[0][1].y = s_top;
+    items[0][2].x = s_left + 2.0f * s_columnWidth;
+    items[0][2].y = s_top;
+    items[0][3].x = s_left + 3.0f * s_columnWidth;
+    items[0][3].y = s_top;
+    items[1][0].x = s_left;
+    items[1][0].y = s_top + s_rowHeight;
+    items[1][1].x = s_left + s_columnWidth;
+    items[1][1].y = s_top + s_rowHeight;
+    items[1][2].x = s_left + 2.0f * s_columnWidth;
+    items[1][2].y = s_top + s_rowHeight;
+    items[1][3].x = s_left + 3.0f * s_columnWidth;
+    items[1][3].y = s_top + s_rowHeight;
+    items[2][0].x = s_left;
+    items[2][0].y = s_top + 2.0f * s_rowHeight;
+    items[2][1].x = s_left + s_columnWidth;
+    items[2][1].y = s_top + 2.0f * s_rowHeight;
+    items[2][2].x = s_left + 2.0f * s_columnWidth;
+    items[2][2].y = s_top + 2.0f * s_rowHeight;
+    items[2][3].x = s_left + 3.0f * s_columnWidth;
+    items[2][3].y = s_top + 2.0f * s_rowHeight;
+    items[3][0].x = s_left;
+    items[3][0].y = s_top + 3.0f * s_rowHeight;
+    items[3][1].x = s_left + s_columnWidth;
+    items[3][1].y = s_top + 3.0f * s_rowHeight;
+    items[3][2].x = s_left + 2.0f * s_columnWidth;
+    items[3][2].y = s_top + 3.0f * s_rowHeight;
+    items[3][3].x = s_left + 3.0f * s_columnWidth;
+    items[3][3].y = s_top + 3.0f * s_rowHeight;
 
     Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->SetColor(
         AdvMessageManager::COLOR_WHITE, 1.0f);
@@ -942,19 +935,18 @@ void Phase::phaseImpl::DrawInfoPanel() {
     switch (m_panel.mode) {
     case PANEL_STORY_STAGE:
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
-            layout.items[0][0].text + m_panel.stage, 1, layout.items[0][0].x,
-            layout.items[0][0].y * scale, false);
+            items[0][0].text + m_panel.stage, 1, items[0][0].x, items[0][0].y * scale, false);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
-            layout.items[1][0].text, 1, layout.items[1][0].x, layout.items[1][0].y * scale, false);
+            items[1][0].text, 1, items[1][0].x, items[1][0].y * scale, false);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
-            layout.items[2][0].text, 1, layout.items[2][0].x, layout.items[2][0].y * scale, false);
+            items[2][0].text, 1, items[2][0].x, items[2][0].y * scale, false);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
-            layout.items[3][0].text, 1, layout.items[3][0].x, layout.items[3][0].y * scale, false);
+            items[3][0].text, 1, items[3][0].x, items[3][0].y * scale, false);
         for (int i = 0; i < 3; i++) {
-            const InfoItem &titleItem = layout.items[0][i + 1];
-            const InfoItem &rankItem = layout.items[1][i + 1];
-            const InfoItem &scoreItem = layout.items[2][i + 1];
-            const InfoItem &timeItem = layout.items[3][i + 1];
+            const InfoItem &titleItem = items[0][i + 1];
+            const InfoItem &rankItem = items[1][i + 1];
+            const InfoItem &scoreItem = items[2][i + 1];
+            const InfoItem &timeItem = items[3][i + 1];
             Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
                 titleItem.text, 1, titleItem.x, titleItem.y * scale, false);
             if (record.missions[i].isCleared) {
@@ -992,19 +984,18 @@ void Phase::phaseImpl::DrawInfoPanel() {
         break;
     case PANEL_SINGLE_RANK_STAGE: {
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
-            layout.items[0][0].text + m_panel.stage, 1, layout.items[0][0].x,
-            layout.items[0][0].y * scale, false);
+            items[0][0].text + m_panel.stage, 1, items[0][0].x, items[0][0].y * scale, false);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
-            layout.items[1][0].text, 1, layout.items[1][0].x, layout.items[1][0].y * scale, false);
+            items[1][0].text, 1, items[1][0].x, items[1][0].y * scale, false);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
-            layout.items[2][0].text, 1, layout.items[2][0].x, layout.items[2][0].y * scale, false);
+            items[2][0].text, 1, items[2][0].x, items[2][0].y * scale, false);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
-            layout.items[3][0].text, 1, layout.items[3][0].x, layout.items[3][0].y * scale, false);
+            items[3][0].text, 1, items[3][0].x, items[3][0].y * scale, false);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
-            0x16AB + record.missions[Mission::Type::Normal].rank, 1, layout.items[1][1].x,
-            layout.items[1][1].y * scale, false);
+            0x16AB + record.missions[Mission::Type::Normal].rank, 1, items[1][1].x,
+            items[1][1].y * scale, false);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
-            0x16B0, 1, layout.items[2][1].x, layout.items[2][1].y * scale, false);
+            0x16B0, 1, items[2][1].x, items[2][1].y * scale, false);
         char time[0x20];
         if (record.missions[Mission::Type::Normal].bestTime.m_minutes == 99 &&
             record.missions[Mission::Type::Normal].bestTime.m_seconds == 59 &&
@@ -1017,8 +1008,8 @@ void Phase::phaseImpl::DrawInfoPanel() {
                     record.missions[Mission::Type::Normal].bestTime.m_centiseconds);
         }
         Singleton<AdvDigitFontLoader, CreateStatic<AdvDigitFontLoader> >::Instance()->m_font->Draw(
-            layout.items[3][1].x, s_digitOffsetY + (layout.items[3][1].y - 18.0f * s_digitScaleY),
-            time, TGiNumberDisplay::ALIGN_LEFT);
+            items[3][1].x, s_digitOffsetY + (items[3][1].y - 18.0f * s_digitScaleY), time,
+            TGiNumberDisplay::ALIGN_LEFT);
         break;
     }
     case PANEL_PROGRESS_COUNT: {
