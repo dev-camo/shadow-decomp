@@ -40,7 +40,7 @@ bool StageTitleManager::Open(int stageNumber) {
     sprintf(textures, "csdFiles/stageTitle/StageTitle%04d%s.txd", stageNumber,
             g_languageSuffixes[g_gameState.languageSettings.language]);
     FileManager *files = FileManager::Instance();
-    if (!files->m_exists(textures)) {
+    if (files->m_exists(textures) == false) {
         return false;
     }
     if (m_csd.LoadFile("csdFiles/stageTitle/StageTitle", textures)) {

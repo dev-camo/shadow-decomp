@@ -110,23 +110,23 @@ void phaseImpl::Draw(RednerDrawArgs & /* args */) {
 
     case STATE_PLAYING:
         if (g_movieManager) {
-            TMovieManager *mgr = g_movieManager;
-            DrawMovieStat("frmid", mgr->m_frame.frmid, -13);
-            DrawMovieStat("width", mgr->m_frame.width, -12);
-            DrawMovieStat("height", mgr->m_frame.height, -11);
-            DrawMovieStat("x_mb", mgr->m_frame.x_mb, -10);
-            DrawMovieStat("y_mb", mgr->m_frame.y_mb, -9);
-            DrawMovieStat("fps", mgr->m_frame.fps, -8);
-            DrawMovieStat("fno", mgr->m_frame.fno, -7);
-            DrawMovieStat("time", mgr->m_frame.time, -6);
-            DrawMovieStat("tunit", mgr->m_frame.tunit, -5);
-            DrawMovieStat("concat_cnt", mgr->m_frame.concat_cnt, -4);
-            DrawMovieStat("fno_per_file", mgr->m_frame.fno_per_file, -3);
-            DrawMovieStat("time_per_file", mgr->m_frame.time_per_file, -2);
-            DrawMovieStat("errcnt", mgr->m_frame.errcnt, -1);
-            DrawMovieStat("rcvcnt", mgr->m_frame.rcvcnt, 0);
-            DrawMovieStat("usrdatsize", mgr->m_frame.usrdatsize, 1);
-            DrawMovieStat("sud_size", mgr->m_frame.sud_size, 2);
+            MwsfdFrmObj &frame = g_movieManager->m_frame;
+            DrawMovieStat("frmid", frame.frmid, -13);
+            DrawMovieStat("width", frame.width, -12);
+            DrawMovieStat("height", frame.height, -11);
+            DrawMovieStat("x_mb", frame.x_mb, -10);
+            DrawMovieStat("y_mb", frame.y_mb, -9);
+            DrawMovieStat("fps", frame.fps, -8);
+            DrawMovieStat("fno", frame.fno, -7);
+            DrawMovieStat("time", frame.time, -6);
+            DrawMovieStat("tunit", frame.tunit, -5);
+            DrawMovieStat("concat_cnt", frame.concat_cnt, -4);
+            DrawMovieStat("fno_per_file", frame.fno_per_file, -3);
+            DrawMovieStat("time_per_file", frame.time_per_file, -2);
+            DrawMovieStat("errcnt", frame.errcnt, -1);
+            DrawMovieStat("rcvcnt", frame.rcvcnt, 0);
+            DrawMovieStat("usrdatsize", frame.usrdatsize, 1);
+            DrawMovieStat("sud_size", frame.sud_size, 2);
         }
         break;
     }

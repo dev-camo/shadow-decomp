@@ -152,7 +152,7 @@ bool Phase::Impl::BuildQueue() {
                     }
                 }
             }
-            if (!matched) {
+            if (matched == false) {
                 curStage = record->missions[Mission::Type::Dark].nextStage;
                 const StageInfo *bossRecord = StageInfoTable::Instance()->GetRecord(curStage);
                 for (int i = 0; i < 3; ++i) {

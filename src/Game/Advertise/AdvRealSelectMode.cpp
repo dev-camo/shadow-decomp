@@ -286,7 +286,7 @@ void Phase::phaseImpl::UpdateSelect() {
                     }
                 }
             } else if (IsMenuButtonPressed(MENU_BUTTON_RIGHT, 4)) {
-                if (!extra && column == 5) {
+                if (extra == false && column == 5) {
                     extra = true;
                 } else {
                     column++;

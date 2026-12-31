@@ -104,7 +104,7 @@ void CycleController::SetMode(Mode mode) {
 }
 
 void CycleController::Update() {
-    if (m_phase && !m_phase->Update()) {
+    if (m_phase && m_phase->Update() == false) {
         SetMode(MODE_NONE);
     }
 }

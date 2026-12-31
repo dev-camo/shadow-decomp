@@ -261,7 +261,8 @@ void Model::UpdateTransform() {
                 m_motionBinding->Update();
             }
         } else {
-            root->modelling = ToRwMatrix(*m_rootMatrix);
+            RwMatrix *matrix = &root->modelling;
+            *matrix = ToRwMatrix(*m_rootMatrix);
             RwFrameUpdateObjects(root);
         }
     }

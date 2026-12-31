@@ -793,7 +793,7 @@ void BlackDoomCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload
         case 0x3B:
             AudioManager::Instance()->Play(
                 SE_ZG059_THEEND, &m_blackDoomParam->m_charInfo->m_position, 0, SE_OPTION_POSITION);
-            return;
+            break;
         case 0:
             break;
         }

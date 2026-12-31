@@ -614,10 +614,10 @@ void Phase::phaseImpl::StartScenes() {
  * "Hard_new". */
 void Phase::phaseImpl::RefreshHardModeNodes() {
     m_stageStarted = false;
-    SaveData *save = SaveData::Instance();
+    GAME_DATA &game = SaveData::Instance()->m_current.game;
     RCPtr<CNode> hardMode =
         m_tours.GetTour(s_sceneNames[SCENE_MENU])->GetScene()->GetNode("hardmode");
-    if (save->m_current.game.isHardModeUnlocked) {
+    if (game.isHardModeUnlocked) {
         m_hardMode = true;
         hardMode->SetHidden(0);
     } else {
@@ -628,7 +628,7 @@ void Phase::phaseImpl::RefreshHardModeNodes() {
         }
     }
     RCPtr<CNode> resume = m_tours.GetTour(s_sceneNames[SCENE_MENU])->GetScene()->GetNode("resume");
-    if (save->m_current.game.progress.hardModeClearedStageCount == 0) {
+    if (game.progress.hardModeClearedStageCount == 0) {
         resume->SetHidden(1);
         s_settings.Get().subMenu[kHard] = HARD_ITEM_NEW;
         m_hardResume = false;

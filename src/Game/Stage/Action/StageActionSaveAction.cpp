@@ -27,17 +27,14 @@ SaveAction::~SaveAction() {}
 
 void SaveAction::Update() {
     if (!m_started) {
-        if (GetFadeState() == FadeManager::STATE_COVERED) {
-            LoadStageMessageDisp("Save");
-            m_saveTask = new SaveCycle::CycleTask(
-                RenderLevelManager::Instance()->GetLevel(RenderLevel_Gindows),
-                SaveCycle::MODE_SAVE);
-            m_started = true;
+        if (GetFadeState() != FadeManager::STATE_COVERED) {
+            return;
         }
-        return;
-    }
-
-    if (m_state != 0) {
+        LoadStageMessageDisp("Save");
+        m_saveTask = new SaveCycle::CycleTask(
+            RenderLevelManager::Instance()->GetLevel(RenderLevel_Gindows), SaveCycle::MODE_SAVE);
+        m_started = true;
+    } else if (m_state != 0) {
         if (Sonicteam::System::Singleton<SaveMessageManager, Sonicteam::System::CreateStatic<
                                                                  SaveMessageManager> >::Instance()
                 ->IsHidden()) {
