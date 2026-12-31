@@ -308,7 +308,8 @@ void ElecSearchLight::UpdateModelMatrix() {
         matrix.RotateY(m_yaw);
         matrix.RotateX(m_pitch);
 
-        m_beamEnd = matrix * Vector3(0.0f, 0.0f, MetersToUnits(-m_params.lightLength));
+        m_beamEnd =
+            matrix.TransformPoint(Vector3(0.0f, 0.0f, MetersToUnits(-m_params.lightLength)));
         m_model->SetMatrix(&matrix);
         UpdateCone(&matrix);
     }

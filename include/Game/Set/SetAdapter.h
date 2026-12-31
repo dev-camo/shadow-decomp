@@ -2,6 +2,7 @@
 #define GAME_SET_SETADAPTER_H
 
 #include "Game/Math/Geometry.h"
+#include "rw/rwcore.h"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -220,9 +221,11 @@ struct SetAdapterRecord {
         return flags & SetAdapter::FLAG_ACTIVE;
     }
 
-    /* 0x00 */ Vector3 position;
+    /* The two vectors are not Vector3s: in the PS2 release, where a Vector3 takes 16 aligned bytes,
+     * the members have the same offsets (0x2DA6C0). */
+    /* 0x00 */ RwV3d position;
     /* In degrees; GetRotation converts them to radians. */
-    /* 0x0C */ Angle3 rotation;
+    /* 0x0C */ RwV3d rotation;
     /* Bits of SetAdapter::Flag. */
     /* 0x18 */ u32 flags;
     /* The flags at the start of the stage, as the set files give them: a restart and a continue

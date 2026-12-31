@@ -63,13 +63,11 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
         Player::IgnoreInputCommand::KIND_ACCELERATION, context->m_params->noControlTime));
     hit->ReceiveCommand(new ClrVelocityCommand(4));
 
-    Vector3 direction;
     float nearestDistanceSquared = 100000000.0f;
     int nearest = 0;
 
     for (int i = 0; i < 3; i++) {
-        const Vector3 &difference = hit->m_position - context->m_launchPoints[i];
-        float distanceSquared = difference.LengthSquared();
+        float distanceSquared = (hit->m_position - context->m_launchPoints[i]).LengthSquared();
 
         if (distanceSquared < nearestDistanceSquared) {
             nearestDistanceSquared = distanceSquared;
@@ -99,8 +97,8 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     matrix.RotateX(springInfo->m_rotation.x);
     matrix.RotateZ(springInfo->m_rotation.z);
 
-    direction.Set(0.0f, 1.0f, 0.0f);
-    direction = matrix * direction;
+    Vector3 direction(0.0f, 1.0f, 0.0f);
+    direction = matrix.TransformPoint(direction);
     direction *= speed;
 
     hit->ReceiveCommand(new SetVelocityCommand(direction, 4));
@@ -185,8 +183,8 @@ void LongSpring::ResetFromOwner(SetAdapter *owner) {
             Vector3 start;
             Vector3 end;
 
-            start = matrix * s_lineStarts[i];
-            end = matrix * s_lineEnds[i];
+            start = matrix.TransformPoint(s_lineStarts[i]);
+            end = matrix.TransformPoint(s_lineEnds[i]);
             DrawDebugLine(Line(start, end), g_defaultDebugColor);
         }
     }
@@ -215,7 +213,7 @@ void LongSpring::UpdateModelMatrix() {
                                                   Vector3(-20.0f, 10.0f, 10.0f)};
 
         for (int i = 0; i < 3; i++) {
-            m_launchPoints[i] = matrix * s_launchPointOffsets[i];
+            m_launchPoints[i] = matrix.TransformPoint(s_launchPointOffsets[i]);
 
             if (m_targets[i]) {
                 m_targets[i]->SetPosition(m_launchPoints[i]);

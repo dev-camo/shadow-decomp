@@ -226,57 +226,55 @@ void BreakableOrnament::ResetFromOwner(SetAdapter *owner) {
 
     ReadOwner(owner);
     UpdateModelMatrix();
-    if (!m_model) {
-        return;
-    }
+    if (m_model) {
+        if (m_modelIndex != previousModelIndex) {
+            m_particleCtrl.reset();
+            m_sound.Stop();
+            m_model->DisableAllCollisionSettings();
+            m_model->ReleaseAllMotions();
+            m_model->DeleteAllModels();
+            m_crashInfo.reset();
+            if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_modelIndex)) {
+                return;
+            }
 
-    if (m_modelIndex != previousModelIndex) {
-        m_particleCtrl.reset();
-        m_sound.Stop();
-        m_model->DisableAllCollisionSettings();
-        m_model->ReleaseAllMotions();
-        m_model->DeleteAllModels();
-        m_crashInfo.reset();
-        if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_modelIndex)) {
-            return;
-        }
+            m_crashInfo = GadgetBuilder::CreateCrashInfoCtrl(m_gadgetData, m_modelIndex);
+            m_loadedModelIndex = m_modelIndex;
+            m_model->CreateModel(m_crashInfo->GetModelName(), 1);
 
-        m_crashInfo = GadgetBuilder::CreateCrashInfoCtrl(m_gadgetData, m_modelIndex);
-        m_loadedModelIndex = m_modelIndex;
-        m_model->CreateModel(m_crashInfo->GetModelName(), 1);
+            const char *modelName = m_crashInfo->GetModelName();
+            const char *collisionName = m_crashInfo->GetCollisionName();
+            bool attached = false;
 
-        const char *modelName = m_crashInfo->GetModelName();
-        const char *collisionName = m_crashInfo->GetCollisionName();
-        bool attached = false;
-
-        if (m_model->SetupMotion(modelName)) {
-            m_model->EnableMotionYMove();
-            m_model->RequestMotion(modelName, 1);
-            if (m_model->EnableCollisionSetting(collisionName,
-                                                boost::weak_ptr<CharInfo>(m_charInfo), modelName)) {
+            if (m_model->SetupMotion(modelName)) {
+                m_model->EnableMotionYMove();
+                m_model->RequestMotion(modelName, 1);
+                if (m_model->EnableCollisionSetting(
+                        collisionName, boost::weak_ptr<CharInfo>(m_charInfo), modelName)) {
+                    attached = true;
+                }
+            } else if (m_model->EnableCollisionSetting(collisionName,
+                                                       boost::weak_ptr<CharInfo>(m_charInfo))) {
                 attached = true;
             }
-        } else if (m_model->EnableCollisionSetting(collisionName,
-                                                   boost::weak_ptr<CharInfo>(m_charInfo))) {
-            attached = true;
-        }
 
-        if (attached) {
-            boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(collisionName);
+            if (attached) {
+                boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(collisionName);
 
-            if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-                attack->m_attackEnabled = false;
-                attack->m_damageEnabled = true;
-                attack->m_damageCallback =
-                    AttackCallback(boost::bind(&BreakableOrnament::OnDamage, this, _1));
+                if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
+                    attack->m_attackEnabled = false;
+                    attack->m_damageEnabled = true;
+                    attack->m_damageCallback =
+                        AttackCallback(boost::bind(&BreakableOrnament::OnDamage, this, _1));
+                }
             }
+
+            m_health = m_crashInfo->GetHealth();
         }
 
-        m_health = m_crashInfo->GetHealth();
+        m_model->UpdateMotion();
+        m_model->DrawDebug();
     }
-
-    m_model->UpdateMotion();
-    m_model->DrawDebug();
 }
 
 void BreakableOrnament::ReadOwner(SetAdapter *owner) {
@@ -349,9 +347,7 @@ void BreakableOrnament::OnDamage(AttackCallbackParam &param) {
 }
 
 void BreakableOrnament::StartCrashEffect() {
-    const CurrentStage *record = &g_gameState.currentStage;
-
-    if (record->IsTimeSlowed() && !record->IsSlowMotionActive()) {
+    if (g_gameState.currentStage.IsTimeSlowed() && !g_gameState.currentStage.IsSlowMotionActive()) {
         return;
     }
 

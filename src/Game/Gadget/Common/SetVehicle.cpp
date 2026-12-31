@@ -57,9 +57,7 @@ void SetVehicleTask::ResetFromOwner(SetAdapter *owner) {
 }
 
 bool SetVehicleTask::CheckComId() {
-    u8 comId = m_comId;
-
-    if (comId != 0 && SwitchManager::Instance()->GetState(comId) != 1) {
+    if (m_comId != 0 && SwitchManager::Instance()->GetState(m_comId) != 1) {
         ReleaseVehicle();
         if (m_owner) {
             m_owner->DeactivateUntilOutOfRange();

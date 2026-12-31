@@ -11,6 +11,7 @@
 #include "Game/Resource/ResourceRequest.h"
 #include "Game/Gadget/Common/SecretKey.h"
 #include "Game/Math/Geometry.h"
+#include "Game/Math/ToRwMatrix.h"
 #include "Game/Player/PlayerManager.h"
 #include "Game/Common/TaskManager.h"
 #include "Game/Sound/SoundId.h"
@@ -63,22 +64,9 @@ static GadgetModelPart *RemoveLockPart(GadgetModelPart *part, void *userData) {
                     RwFrame *frame = static_cast<RwFrame *>(part->clump->object.parent);
 
                     if (frame) {
-                        RwMatrix *ltm = RwFrameGetLTM(frame);
                         Matrix34 matrix;
 
-                        matrix.values[0][0] = ltm->right.x;
-                        matrix.values[0][1] = ltm->up.x;
-                        matrix.values[0][2] = ltm->at.x;
-                        matrix.values[0][3] = ltm->pos.x;
-                        matrix.values[1][0] = ltm->right.y;
-                        matrix.values[1][1] = ltm->up.y;
-                        matrix.values[1][2] = ltm->at.y;
-                        matrix.values[1][3] = ltm->pos.y;
-                        matrix.values[2][0] = ltm->right.z;
-                        matrix.values[2][1] = ltm->up.z;
-                        matrix.values[2][2] = ltm->at.z;
-                        matrix.values[2][3] = ltm->pos.z;
-
+                        ToMatrix34(&matrix, RwFrameGetLTM(frame));
                         PlayCommonEffect(&matrix, COMMON_EFFECT_SECRET_DOOR_UNLOCK);
                         AudioManager::Instance()->Play(SE_SY24_UNLOCK, 0, 0);
                     }
@@ -147,11 +135,11 @@ void SecretDoor::UpdateBody(float dt) {
             if (m_keyCount != keyCount) {
                 if (!m_character.expired()) {
                     boost::shared_ptr<CharInfo> character = m_character.lock();
-                    const Vector3 &offset = m_charInfo->m_position - character->m_position;
 
                     /* False for NaN. A result that is not taken here is compared again on the
                      * next update. */
-                    if (offset.LengthSquared() <= s_keyDistanceSquared) {
+                    if ((m_charInfo->m_position - character->m_position).LengthSquared() <=
+                        s_keyDistanceSquared) {
                         m_state = STATE_UNLOCK;
                         m_timer = 0.5f;
                         m_pendingLocks = keyCount - m_keyCount;

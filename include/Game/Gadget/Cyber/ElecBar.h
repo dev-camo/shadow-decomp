@@ -21,7 +21,7 @@ struct ElecBarParams {
      * bars move by "offset", up or along -z. */
     enum Type { TYPE_VERTICAL = 0, TYPE_HORIZONTAL = 1 };
 
-    /* 0x00 */ s32 type; /* Type */
+    /* 0x00 */ Type type;
     /* 0x04 */ float scale;
     /* 0x08 */ float offset;
     /* 0x0C */ float movingSecond;

@@ -98,7 +98,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     Vector3 direction(0.0f, 1.0f, 0.0f);
 
-    direction = matrix * direction;
+    direction = matrix.TransformPoint(direction);
     direction *= speed;
 
     hit->ReceiveCommand(new SetVelocityCommand(direction, 4));
@@ -172,8 +172,8 @@ void SpringPanel::ResetFromOwner(SetAdapter *owner) {
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
-        start = matrix * start;
-        end = matrix * end;
+        start = matrix.TransformPoint(start);
+        end = matrix.TransformPoint(end);
         DrawDebugLine(Line(start, end), g_defaultDebugColor);
     }
 }
@@ -214,7 +214,7 @@ void SpringPanel::UpdateModelMatrix() {
 
         Vector3 top(0.0f, 20.0f, 0.0f);
 
-        m_position = matrix * top;
+        m_position = matrix.TransformPoint(top);
 
         if (m_target) {
             m_target->SetPosition(m_position);

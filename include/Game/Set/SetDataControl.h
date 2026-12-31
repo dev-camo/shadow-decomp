@@ -20,7 +20,10 @@ struct GadgetTypeInfo;
  * every adapter must have its record (ResetAdapters links them). */
 class SetDataControl {
   public:
-    enum { ADAPTER_COUNT = 0x800, LIST_COUNT = 0x100, PARAMETER_BUFFER_SIZE = 0x10000 };
+    enum { ADAPTER_COUNT = 0x800, LIST_COUNT = 0x100 };
+    /* Not one of the enumerators above: with this value among them the PS2 release (SLUS-21261)
+     * would compare unsigned with the counts, and it compares signed (slti at 0x2D955C). */
+    static const int PARAMETER_BUFFER_SIZE = 0x10000;
 
     /* The bit of m_flags: both forms of Update skip the adapters whose record lacks
      * SetAdapter::FLAG_DS1_SET. */

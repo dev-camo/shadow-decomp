@@ -222,7 +222,7 @@ void UpDownReel::ResetFromOwner(SetAdapter *owner) {
     matrix.RotateY(m_charInfo->m_rotation.y);
 
     Vector3 center(0.0f, 0.0f, 0.0f);
-    center = matrix * center;
+    center = matrix.TransformPoint(center);
 
     Vector3 start;
     Vector3 end;
@@ -253,8 +253,8 @@ void UpDownReel::ResetFromOwner(SetAdapter *owner) {
     Vector3 lineStart(0.0f, -14.0f, 0.0f);
     Vector3 lineEnd(0.0f, -14.0f, 50.0f);
 
-    lineStart = launchMatrix * lineStart;
-    lineEnd = launchMatrix * lineEnd;
+    lineStart = launchMatrix.TransformPoint(lineStart);
+    lineEnd = launchMatrix.TransformPoint(lineEnd);
     DrawDebugLine(Line(lineStart, lineEnd), g_colorGreen);
 }
 
@@ -294,7 +294,7 @@ void UpDownReel::UpdateModelMatrix() {
 
         if (m_charCollision) {
             Vector3 colliPosition(0.0f, -8.0f, 0.0f);
-            colliPosition = matrix * colliPosition;
+            colliPosition = matrix.TransformPoint(colliPosition);
             m_charCollision->m_colli->SetPosition(colliPosition);
         }
 
@@ -369,7 +369,7 @@ void UpDownReel::Launch() {
 
         Vector3 velocity(0.0f, 0.0f, 1.0f);
 
-        velocity = matrix * velocity;
+        velocity = matrix.TransformPoint(velocity);
         velocity *= m_params.power;
 
         rider->ReceiveCommand(new SetVelocityCommand(velocity, 4));

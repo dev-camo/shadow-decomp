@@ -186,8 +186,8 @@ void Spring::ResetFromOwner(SetAdapter *owner) {
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
-        start = matrix * start;
-        end = matrix * end;
+        start = matrix.TransformPoint(start);
+        end = matrix.TransformPoint(end);
         DrawDebugLine(Line(start, end), g_defaultDebugColor);
     }
 }
@@ -212,7 +212,7 @@ void Spring::UpdateModelMatrix() {
 
         Vector3 top(0.0f, 10.0f, 0.0f);
 
-        m_position = matrix * top;
+        m_position = matrix.TransformPoint(top);
 
         if (m_target) {
             m_target->SetPosition(m_position);
@@ -221,18 +221,20 @@ void Spring::UpdateModelMatrix() {
 }
 
 void Spring::OnCollision(ColliDetectArgs &args) {
-    if (m_flags.Test(FLAG_ENABLED)) {
-        SpringHitContext context;
+    if (!m_flags.Test(FLAG_ENABLED)) {
+        return;
+    }
 
-        context.m_watcher = m_watcher;
-        context.m_charInfo = m_charInfo;
-        context.m_params = &m_params;
-        context.m_position = &m_position;
-        ForEachPlayerOrNpcHit(args, LaunchChar, &context);
+    SpringHitContext context;
 
-        if (context.m_hit && m_model) {
-            m_model->RequestMotion(0);
-        }
+    context.m_watcher = m_watcher;
+    context.m_charInfo = m_charInfo;
+    context.m_params = &m_params;
+    context.m_position = &m_position;
+    ForEachPlayerOrNpcHit(args, LaunchChar, &context);
+
+    if (context.m_hit && m_model) {
+        m_model->RequestMotion(0);
     }
 }
 

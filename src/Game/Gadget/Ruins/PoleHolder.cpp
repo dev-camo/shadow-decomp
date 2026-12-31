@@ -338,7 +338,7 @@ StonePole::~StonePole() {
 bool StonePole::IsStoneRemovalQueued(u32 index) {
     if (!m_removalQueue.empty()) {
         for (std::vector<u32>::iterator it = m_removalQueue.begin(); it != m_removalQueue.end();
-             ++it) {
+             it++) {
             if (*it == index) {
                 return true;
             }
@@ -500,7 +500,8 @@ void StonePole::CreateStones() {
     m_stones.clear();
 
     /* The loop bound is unsigned (a sizeof quotient), here and in StonePole::Update: the original
-     * compares unsigned and tests before the first iteration, which an int bound of 5 folds away. */
+     * compares unsigned and tests before the first iteration, which an int bound of 5 folds away.
+     * For PoleHolder::ResetFromOwner the PS2 release (SLUS-21261) shows it (0x2EDFD0). */
     for (int i = 0; i < sizeof(m_holder->m_params.steps) / sizeof(m_holder->m_params.steps[0]);
          i++) {
         m_stones.push_back(FallingStone::Create(m_owner, this, i, m_holder->GetParams()->steps[i]));
@@ -510,7 +511,7 @@ void StonePole::CreateStones() {
 void StonePole::RemoveQueuedStones() {
     if (!m_removalQueue.empty()) {
         for (std::vector<u32>::iterator it = m_removalQueue.begin(); it != m_removalQueue.end();
-             ++it) {
+             it++) {
             RemoveStone(*it);
         }
         m_removalQueue.clear();
@@ -732,7 +733,7 @@ void PoleHolder::ResetFromOwner(SetAdapter *owner) {
     if (previous.type != m_params.type || previous.fall != m_params.fall) {
         CreatePole(owner);
     } else {
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < sizeof(m_params.steps) / sizeof(m_params.steps[0]); i++) {
             if (previous.steps[i] != m_params.steps[i]) {
                 m_pole->CreateStones();
                 break;

@@ -300,7 +300,7 @@ void Tornado::ResetFromOwner(SetAdapter *owner) {
 
 bool Tornado::AddTowing(boost::shared_ptr<CharInfo> charInfo) {
     for (std::vector<TornadoTowing *>::iterator it = m_towings.begin(); it != m_towings.end();
-         ++it) {
+         it++) {
         boost::shared_ptr<CharInfo> towed = (*it)->m_charInfo.lock();
 
         if (towed == charInfo) {

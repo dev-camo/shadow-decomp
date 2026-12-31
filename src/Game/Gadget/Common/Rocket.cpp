@@ -171,7 +171,7 @@ void Rocket::UpdateModelMatrix() {
 
         Vector3 hangOffset(0.0f, -8.0f, 1.0f);
 
-        m_hangPosition = matrix * hangOffset;
+        m_hangPosition = matrix.TransformPoint(hangOffset);
         m_hangAngles.x = 0.0f;
         m_hangAngles.y = m_charInfo->m_rotation.y;
         m_hangAngles.z = 0.0f;
@@ -324,8 +324,8 @@ void RocketBase::ResetFromOwner(SetAdapter *owner) {
         matrix.Translate(mount);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(DegreesToRadians(-m_params.angle));
-        start = matrix * start;
-        end = matrix * end;
+        start = matrix.TransformPoint(start);
+        end = matrix.TransformPoint(end);
         DrawDebugLine(Line(start, end), g_defaultDebugColor);
 
         Angle3 rotation(ToRadians(90.0f), 0.0f, 0.0f);

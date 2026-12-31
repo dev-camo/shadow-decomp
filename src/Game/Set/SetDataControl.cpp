@@ -26,7 +26,13 @@ inline void SetDataControl::ResetAdapters() {
 SetAdapter::SetAdapter()
     : m_record(0), m_prev(0), m_next(0), m_task(0), m_typeIndex(-1), m_adapterState(0) {}
 
-SetAdapterRecord::SetAdapterRecord() : position(0.0f, 0.0f, 0.0f) {
+SetAdapterRecord::SetAdapterRecord() {
+    position.x = 0.0f;
+    position.y = 0.0f;
+    position.z = 0.0f;
+    rotation.x = 0.0f;
+    rotation.y = 0.0f;
+    rotation.z = 0.0f;
     flags = 0;
     initialFlags = 0;
     kind = 0;
@@ -195,30 +201,26 @@ void SetDataControl::BuildAdapterList(int id) {
 }
 
 void SetDataControl::RemoveAdapter(int id, SetAdapter *adapter) {
-    if (!adapter) {
-        return;
-    }
-    if (!adapter->m_prev) {
-        return;
-    }
-    if (m_lists[id] == adapter) {
-        SetAdapter *last = m_lists[id]->m_prev;
-        m_lists[id] = adapter->m_next;
-        if (m_lists[id]) {
-            m_lists[id]->m_prev = last;
+    if (adapter && adapter->m_prev) {
+        if (m_lists[id] == adapter) {
+            SetAdapter *last = m_lists[id]->m_prev;
+            m_lists[id] = adapter->m_next;
+            if (m_lists[id]) {
+                m_lists[id]->m_prev = last;
+            }
+        } else {
+            adapter->m_prev->m_next = adapter->m_next;
+            if (adapter->m_next) {
+                adapter->m_next->m_prev = adapter->m_prev;
+            }
         }
-    } else {
-        adapter->m_prev->m_next = adapter->m_next;
-        if (adapter->m_next) {
-            adapter->m_next->m_prev = adapter->m_prev;
-        }
+        adapter->m_prev = 0;
+        adapter->m_next = 0;
     }
-    adapter->m_prev = 0;
-    adapter->m_next = 0;
 }
 
 void SetDataControl::Update(const Vector3 *position) {
-    if (!m_types) {
+    if (m_types == 0) {
         return;
     }
     SetAdapter *adapter = m_adapters;
@@ -266,7 +268,7 @@ void SetDataControl::Update(const Vector3 *position) {
 }
 
 void SetDataControl::Update(const Vector3 *position0, const Vector3 *position1) {
-    if (!m_types) {
+    if (m_types == 0) {
         return;
     }
     SetAdapter *adapter = m_adapters;
@@ -423,7 +425,7 @@ void SetDataControl::SetUpSetAdapter() {
 }
 
 SetAdapter *SetDataControl::GetAdapters(int id) {
-    if (id >= 0 && id < LIST_COUNT) {
+    if (0 <= id && id < LIST_COUNT) {
         return m_lists[id];
     }
     return 0;

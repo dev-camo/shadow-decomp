@@ -52,7 +52,8 @@ Arms::Arms(const boost::shared_ptr<Weapon::Item> &item, u32 flag) {
     }
 
     if (m_item) {
-        Vector2 size = Weapon::GetCollisionSize(m_item->GetKind());
+        Vector2 size;
+        size = Weapon::GetCollisionSize(m_item->GetKind());
         Vector3 offset(0.0f, 5.0f, 0.0f);
         boost::weak_ptr<CharaColliBase> colli = m_model->GetCollision(0);
 
@@ -112,7 +113,7 @@ void Arms::OnCommand(CharCommand &command) {
             if (boost::shared_ptr<CharInfo> user =
                     static_cast<UseCommand &>(command).m_user.lock()) {
                 user->ReceiveCommand(
-                    new Player::AddWeaponCommand(m_item->m_kind, m_item->m_ammo, 4));
+                    new Player::AddWeaponCommand(m_item->GetKind(), m_item->m_ammo, 4));
                 if (m_model) {
                     m_model->DisableCollisionSetting(0);
                 }
@@ -285,8 +286,8 @@ void SetWeapon::WeaponTask::CreateOnGround(Weapon::Kind::Id kind, const Vector3 
         &segment, COLLISION_QUERY_ALL, CULLING_GROUP_8, IsGround, 0);
 
     if (hit) {
-        if (hit->GetDetail() != 0) {
-            ground = hit->GetDetail()->GetPoint();
+        if (hit->m_detail != 0) {
+            ground = hit->m_detail->GetPoint();
         }
         delete hit;
     }
