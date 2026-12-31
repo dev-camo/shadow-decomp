@@ -614,9 +614,11 @@ void StonePole::DrawRange() {
                       m_holder->GetParams()->rangeRadius, rotation, ROTATE_ORDER_XYZ);
 }
 
-/* Each s_rollVelocity is copied from a temporary, as the original's start-up function does. The
- * three follow the other classes: in the original's .bss they come after the records for the
- * destructors of the static objects of the four managers that those classes use. */
+/* The constants of each kind of stone pole stand in front of its functions, and the name of the
+ * gadget follows them: the PS2 release (SLUS-21261) has them in this order (0x007EB370 to
+ * 0x007EB400). Each s_rollVelocity is copied from a temporary, as the original's start-up function
+ * does. */
+const u32 StonePoleFlat::s_stoneNodes[5] = {1020101, 1020102, 1020103, 1020104, 1020105};
 const Vector3 StonePoleFlat::s_rollVelocity = Vector3(0.0f, 0.0f, 0.0f);
 
 StonePoleFlat::~StonePoleFlat() {}
@@ -652,6 +654,7 @@ void StonePoleFlat::OnFallEnd() {
     m_model->Hide();
 }
 
+const u32 StonePoleSlope::s_stoneNodes[5] = {1020113, 1020114, 1020115, 1020116, 1020117};
 const Vector3 StonePoleSlope::s_rollVelocity = Vector3(0.0f, -14.101201f, 68.6502f);
 
 StonePoleSlope::~StonePoleSlope() {}
@@ -676,6 +679,7 @@ void StonePoleSlope::OnFallEnd() {
     m_model->Hide();
 }
 
+const u32 StonePoleAir::s_stoneNodes[5] = {1040201, 1040202, 1040203, 1040204, 1040205};
 const Vector3 StonePoleAir::s_rollVelocity = Vector3(0.0f, -707.59344f, 0.0f);
 
 StonePoleAir::~StonePoleAir() {}
@@ -686,13 +690,6 @@ void StonePoleAir::OnFallEnd() {
     m_model->Hide();
 }
 
-/* Matching workaround: the node tables and s_name are defined here, after the functions with bound
- * callbacks, so that the tables and the class name string follow the callbacks' RTTI names in
- * .rodata as in the original (defined at the top of the file, they come first). Revisit if the
- * original file order is found to differ. */
-const u32 StonePoleFlat::s_stoneNodes[5] = {1020101, 1020102, 1020103, 1020104, 1020105};
-const u32 StonePoleSlope::s_stoneNodes[5] = {1020113, 1020114, 1020115, 1020116, 1020117};
-const u32 StonePoleAir::s_stoneNodes[5] = {1040201, 1040202, 1040203, 1040204, 1040205};
 const char *PoleHolder::s_name = "PoleHolder";
 
 PoleHolder::PoleHolder(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {

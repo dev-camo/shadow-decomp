@@ -40,14 +40,14 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 class CandleStick;
 
+/* The model file that the broken candle stick shows its break effect from. */
+static const char *s_breakFile = "PR0300CANDLESTICK_BRK.DFF";
+
 /* The two startup vectors: the offset of the effect above the candle stick, and the second argument
  * of PlayStageEffect (names inferred from their uses). Each is copied from a temporary, as the
  * original's startup function does. */
 static const Vector3 s_effectOffset = Vector3(0.0f, 15.0f, 0.0f);
 static const Vector3 s_effectArgument = Vector3(0.0f, 1.0f, 0.0f);
-
-/* The model file that the broken candle stick shows its break effect from. */
-static const char *s_breakFile = "PR0300CANDLESTICK_BRK.DFF";
 
 /* The state that the owner remembers between the creations of a candle stick (class name from RTTI,
  * derived from SetAdapterState; behaviour inferred). */

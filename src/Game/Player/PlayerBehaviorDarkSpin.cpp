@@ -13,17 +13,17 @@
 #include "Game/Player/PlayerMotion.h"
 #include "Game/Player/SoundBase.h"
 
+namespace Player {
+namespace Behavior {
+
+const char *DarkSpin::s_name = "DarkSpin";
+
 namespace {
 
 /* The speed that m_speed approaches (name inferred). */
 const float s_maxSpeed = MetersToUnits(34.0f);
 
 } // namespace
-
-namespace Player {
-namespace Behavior {
-
-const char *DarkSpin::s_name = "DarkSpin";
 
 DarkSpin::DarkSpin(const boost::shared_ptr<PlayerBase> &player)
     : Behavior(player, s_name, Type::DarkSpin) {}

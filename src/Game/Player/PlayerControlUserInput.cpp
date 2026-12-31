@@ -33,17 +33,17 @@
 
 using Sonicteam::System::Geometry::Line;
 
+namespace Player {
+namespace Control {
+
+const char *UserInput::s_name = "UserInput";
+
 namespace {
 
 /* The LightDash target search range (name inferred). */
 static const float s_lightDashDistance = MetersToUnits(5.0f);
 
 } // namespace
-
-namespace Player {
-namespace Control {
-
-const char *UserInput::s_name = "UserInput";
 
 UserInput::UserInput(const boost::shared_ptr<PlayerBase> &player)
     : ControlBase(player, s_name, Type::UserInput) {}

@@ -12,8 +12,8 @@
 
 float g_textureChangeTime = -1.0f;
 
-static TextureChangeStock s_stocks[32];
 static int s_stockCount;
+static TextureChangeStock s_stocks[32];
 
 TTextureChangeManager::TTextureChangeManager() {
     m_first = NULL;

@@ -51,13 +51,13 @@ static const DefenseSystemBreakModels *s_breakModels = &s_breakModelsA10500;
 /* The number of Targets around the gadget (name inferred). */
 static const u32 kTargetCount = 4;
 
-const char *DefenseSystem::s_name = "DefenseSystem";
-
 /* The distance of the Targets from the gadget, the height of the mission target above it and the
  * depth beyond which it is not drawn (names inferred from their uses). */
 static const float s_targetDistance = MetersToUnits(1.5f);
 static const float s_missionTargetHeight = MetersToUnits(6.0f);
 static const float s_missionTargetFarDistance = MetersToUnits(80.0f);
+
+const char *DefenseSystem::s_name = "DefenseSystem";
 
 DefenseSystemSetState::DefenseSystemSetState() {
     Reset();

@@ -17,6 +17,11 @@ using Effect::System::EffectElement;
 /* Definitions are in reverse address order because MWCC with -inline deferred emits functions
  * last-defined first. */
 
+/* The farthest the position may move and the largest angle the direction may turn (90 degrees)
+ * before PlayContinuous restarts an effect of the same id (names inferred). */
+static const float s_maxDistance = MetersToUnits(200.0f);
+static const float s_maxAngle = 0.5f * g_pi;
+
 /* This file's copy of the player's effect table (USA (GUPE8P) 0x8055EE40): the collision effect of
  * each type reads its effect ids from it, and SetStageCollisionEffect and ResetStageCollisionEffect
  * change entry 14 here and, through SetPlayerGroundEffect and ResetPlayerGroundEffect, in the
@@ -83,11 +88,6 @@ static StageCollisionEffect s_stageEffects[11] = {
     {802, {-1, -1, COMMON_EFFECT_USER_MAT1_0802, SE_Z0018_FOOTSTEP_O}},
     {-1, {-1, -1, -1, -1}},
 };
-
-/* The farthest the position may move and the largest angle the direction may turn (90 degrees)
- * before PlayContinuous restarts an effect of the same id (names inferred). */
-static const float s_maxDistance = MetersToUnits(200.0f);
-static const float s_maxAngle = 0.5f * g_pi;
 
 /* The implementation behind CollisionEffect (class and member names inferred; layout from the
  * functions below). It keeps one effect, created from the effect table by PlayContinuous or

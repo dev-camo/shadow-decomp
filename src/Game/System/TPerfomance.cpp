@@ -6,9 +6,9 @@
 #include "Game/Math/ColorARGB.h"
 #include "Game/Math/Rect.h"
 
-float g_unclampedFrameTime;
-
 RenderTimer g_renderTimers[2];
+
+float g_unclampedFrameTime;
 
 /* The release builds initialize these display settings but never read them.
  * Their names are inferred from their types and initial values. */

@@ -67,6 +67,7 @@ static const MovieSizeMode s_sizeModes[MOVIE_SIZE_COUNT] = {
 
 static const char *s_name = "TMovieManager";
 
+static MovieWork s_work;
 static RwRaster *s_currentRaster; /* the texture with the newest frame, null before the first */
 static Task *s_parentTask;
 TMovieManager *g_movieManager;
@@ -76,7 +77,6 @@ static int s_refreshMode;
 static float s_savedVolume; /* the volume PauseMovie saved, -1.0f if the movie had ended */
 /* Set by PlayMovie while the sound mode is surround, but not for the movies of the staff roll. */
 static bool s_usesDolbyDigital;
-static MovieWork s_work;
 
 inline TMovieManager::TMovieManager(Task *parent, TMovieManagerCallback callback, void *callbackArg)
     : Task(parent), m_finishAtEnd(true) {

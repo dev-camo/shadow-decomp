@@ -63,6 +63,11 @@ static const float s_battleFleetHealth = 80.0f;
 static const float s_motherShipHealth = 120.0f;
 static const float s_battleFleetTargetOffsetZ = MetersToUnits(50.0f);
 static const float s_motherShipTargetOffsetZ = MetersToUnits(125.0f);
+static const int s_battleFleetBaseFrames[] = {0xFDF5C, 0xFDF5D, 0xFDF5E};
+static const int s_battleFleetCannonEmitters[] = {1, 2, 3};
+static const int s_motherShipBaseFrames[] = {0xFDF62, 0xFDF63, 0xFDF64, 0xFDF65,
+                                             0xFDF66, 0xFDF67, 0xFDF68, 0xFDF69};
+static const int s_motherShipCannonEmitters[] = {1, 2, 3, 4, 5, 6, 7, 8};
 static const Vector3 s_battleFleetMissionTargetOffset(0.0f, 200.0f, -600.0f);
 static const Vector3 s_motherShipMissionTargetOffset(0.0f, -200.0f, -1400.0f);
 static const float s_battleFleetMissionTargetFarDistance =
@@ -74,12 +79,6 @@ static const float s_bulletRadius = MetersToUnits(1.5f);
 static const float s_bulletSpeed = MetersToUnits(25.0f);
 static const float s_bulletHomingRange = MetersToUnits(1.0f);
 static const float s_bulletMaxDistance = MetersToUnits(1000.0f);
-
-static const int s_battleFleetBaseFrames[] = {0xFDF5C, 0xFDF5D, 0xFDF5E};
-static const int s_battleFleetCannonEmitters[] = {1, 2, 3};
-static const int s_motherShipBaseFrames[] = {0xFDF62, 0xFDF63, 0xFDF64, 0xFDF65,
-                                             0xFDF66, 0xFDF67, 0xFDF68, 0xFDF69};
-static const int s_motherShipCannonEmitters[] = {1, 2, 3, 4, 5, 6, 7, 8};
 
 static const EggFleetConfig s_battleFleetConfig = {
     &s_battleFleetHealth,

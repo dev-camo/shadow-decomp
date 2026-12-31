@@ -40,7 +40,11 @@ static RpCollisionTriangle *OnLineTriangle(RpIntersection *intersection, RpWorld
                                            RpCollisionTriangle *triangle, RwReal distance,
                                            void *data);
 
+/* The unit vector along y (0x80570C00), built by the file's static initialiser. */
+const Vector3 g_defaultHitNormal(0.0f, 1.0f, 0.0f);
+
 /* The state of the current world walk, read by the triangle callbacks. */
+static RpCollisionTriangle s_nearestTriangle;
 static CollisionResultList *s_hits;
 static CollisionResultList *s_negativeHits;
 static u32 s_nearestFlags;
@@ -59,10 +63,6 @@ static inline void GetTriangleFlags(RpWorldSector *sector, const RpCollisionTria
         *flags = 0;
     }
 }
-
-/* The unit vector along y (0x80570C00), built by the file's static initialiser. */
-const Vector3 g_defaultHitNormal(0.0f, 1.0f, 0.0f);
-static RpCollisionTriangle s_nearestTriangle;
 
 /* The manager's destructor (USA (GUPE8P) 0x80022150) follows the file's last function, FindHits,
  * which a definition here gives (definitions are in reverse address order). */

@@ -73,12 +73,6 @@ struct MotionState {
 };
 CHECK_SIZEOF(MotionState, 0x14);
 
-static const StateFunctions s_defaultFunctions = {&MotionImpl::PreUpdateDefault,
-                                                  &MotionImpl::PostUpdateDefault};
-static const StateFunctions s_speedBlendFunctions = {&MotionImpl::PreUpdateSpeedBlend, 0};
-static const StateFunctions s_spinFunctions = {0, &MotionImpl::PostUpdateSpin};
-static const StateFunctions s_damageFunctions = {0, &MotionImpl::PostUpdateDamage};
-
 /* The models of the left and the right hand, as numbers of files in the character's archive. */
 static const int s_handIds[1][2] = {
     {KnucklesFile::KNUCKLES_HAND_L01_DFF, KnucklesFile::KNUCKLES_HAND_R01_DFF}};
@@ -87,6 +81,12 @@ static const int s_handIds[1][2] = {
 static const int s_nodeIds[PlayerMotion::NODE_MAX] = {
     -1, -2, 30, 24, 24, 28, 28, 44, 43, 48, 47, 40, -1, -1,
 };
+
+static const StateFunctions s_defaultFunctions = {&MotionImpl::PreUpdateDefault,
+                                                  &MotionImpl::PostUpdateDefault};
+static const StateFunctions s_speedBlendFunctions = {&MotionImpl::PreUpdateSpeedBlend, 0};
+static const StateFunctions s_spinFunctions = {0, &MotionImpl::PostUpdateSpin};
+static const StateFunctions s_damageFunctions = {0, &MotionImpl::PostUpdateDamage};
 
 static const MotionState s_motionStates[14] = {
     {PlayerMotion::STATE_IDLE, KNUCKLES_IDLE, -1, 0, &s_defaultFunctions},

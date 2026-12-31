@@ -10,6 +10,9 @@
 
 namespace EggLastMech {
 
+/* The marks that each side may pick at first. */
+static const u32 s_initialMasks[2] = {0x1E, 0x15};
+
 /* The reaction that each mark of a side stands for. */
 static const SlotReaction s_playerReactions[5] = {SLOT_REACTION_BREAK_TIME, SLOT_REACTION_SHADOW,
                                                   SLOT_REACTION_MISSILE_PLAYER, SLOT_REACTION_RING,
@@ -18,9 +21,6 @@ static const SlotReaction s_bossReactions[5] = {SLOT_REACTION_PAWN, SLOT_REACTIO
                                                 SLOT_REACTION_MISSILE_BOSS,
                                                 SLOT_REACTION_BREAK_TIME, SLOT_REACTION_BOMB_BOSS};
 static const SlotReaction *s_reactionTables[2] = {s_playerReactions, s_bossReactions};
-
-/* The marks that each side may pick at first. */
-static const u32 s_initialMasks[2] = {0x1E, 0x15};
 
 SlotManager::SlotManager(EggLastMech *mech) : m_mech(mech) {
     m_reaction = SLOT_REACTION_NONE;

@@ -67,16 +67,16 @@ struct MotionState {
 };
 CHECK_SIZEOF(MotionState, 0x10);
 
+/* Where the nodes of PlayerMotion::Node are (see SetNodes). */
+static const int s_nodeIds[PlayerMotion::NODE_MAX] = {
+    -1, -2, -1, 23, 23, 27, 27, 42, 42, 46, 46, 40, -1, -1,
+};
+
 static const StateFunctions s_defaultFunctions = {&MotionImpl::PreUpdateDefault,
                                                   &MotionImpl::PostUpdateDefault};
 static const StateFunctions s_speedBlendFunctions = {&MotionImpl::PreUpdateSpeedBlend, 0};
 static const StateFunctions s_spinFunctions = {0, &MotionImpl::PostUpdateSpin};
 static const StateFunctions s_damageFunctions = {0, &MotionImpl::PostUpdateDamage};
-
-/* Where the nodes of PlayerMotion::Node are (see SetNodes). */
-static const int s_nodeIds[PlayerMotion::NODE_MAX] = {
-    -1, -2, -1, 23, 23, 27, 27, 42, 42, 46, 46, 40, -1, -1,
-};
 
 static const MotionState s_motionStates[14] = {
     {PlayerMotion::STATE_IDLE, OMEGA_IDLE, -1, &s_defaultFunctions},

@@ -36,6 +36,9 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 namespace Kind = ShootingGame::Kind;
 
+const char *Balloon::s_name = "ShootingGame::Balloon";
+const char *BalloonGenerator::s_name = "ShootingGame::BalloonGenerator";
+
 /* The effect that a burst balloon starts (the id passed to PlayStageEffect), by kind. In the set
  * files the fourth kind is alone in stages 300 and 310, and the others are in stage 302. */
 static int s_effects[4] = {
@@ -44,9 +47,6 @@ static int s_effects[4] = {
     STAGE_EFFECT_BALLOON_RED,
     STAGE_EFFECT_GHOST_EXP,
 };
-
-const char *Balloon::s_name = "ShootingGame::Balloon";
-const char *BalloonGenerator::s_name = "ShootingGame::BalloonGenerator";
 
 Balloon::Balloon(Task *parent, const BalloonParam &param) : Task(parent) {
     m_name = s_name;

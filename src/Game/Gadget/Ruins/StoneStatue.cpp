@@ -34,12 +34,12 @@
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
+/* The file of the break effect, by the parameter MIRROR (both entries name the same file). */
+static const char *s_breakFiles[] = {"CN0000STONESTATUEBRK.DFF", "CN0000STONESTATUEBRK.DFF"};
+
 /* How far below the statue's position (m_charInfo) the range cylinder starts (name inferred from
  * its uses). */
 static const float s_rangeDepth = MetersToUnits(5.0f);
-
-/* The file of the break effect, by the parameter MIRROR (both entries name the same file). */
-static const char *s_breakFiles[] = {"CN0000STONESTATUEBRK.DFF", "CN0000STONESTATUEBRK.DFF"};
 
 const char *StoneStatue::s_name = "StoneStatue";
 

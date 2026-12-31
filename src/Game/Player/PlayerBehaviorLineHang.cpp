@@ -24,6 +24,11 @@
 
 using Sonicteam::System::Geometry::Line;
 
+namespace Player {
+namespace Behavior {
+
+static const char *s_name = "LineHang";
+
 namespace {
 
 /* The place of the hands relative to the player on a horizontal and on a vertical line (names
@@ -34,11 +39,6 @@ const float s_verticalUpOffset = MetersToUnits(0.4f);
 const float s_verticalForwardOffset = MetersToUnits(0.0f);
 
 } // namespace
-
-namespace Player {
-namespace Behavior {
-
-static const char *s_name = "LineHang";
 
 LineHang::LineHang(const boost::shared_ptr<PlayerBase> &player)
     : Behavior(player, s_name, Type::LineHang) {}

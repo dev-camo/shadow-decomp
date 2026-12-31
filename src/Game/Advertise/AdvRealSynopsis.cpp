@@ -55,6 +55,9 @@ struct LineVoice {
 };
 CHECK_SIZEOF(LineVoice, 0xC);
 
+/* The project of the screen. */
+static const char *s_projectName = "csdFiles/Synopsis";
+
 /* The lines of each stage that the route can have reached (Stage::Circuit to Stage::BossLast, see
  * StoryProgress::route): up to three text ids, 0 ending the list. */
 static s16 s_routeLines[39][3] = {
@@ -407,9 +410,8 @@ enum Scene {
     SCENE_COUNT = 3
 };
 
-/* The project and its scenes: "Synopsis" and "Synopsis2" show the text (the two alternate so that
- * a new line set fades in while the old one fades out) and "Button" the prompt. */
-static const char *s_projectName = "csdFiles/Synopsis";
+/* The project's scenes: "Synopsis" and "Synopsis2" show the text (the two alternate so that a new
+ * line set fades in while the old one fades out) and "Button" the prompt. */
 static const char *const s_sceneNames[SCENE_COUNT] = {"Synopsis", "Synopsis2", "Button"};
 
 /* The first text id of the voice table. */

@@ -26,10 +26,18 @@ using SonicteamUSA::System::DebugDispBase;
 
 typedef std::list<DebugDispBase *> DebugDispList;
 
+const ColorARGB g_defaultDebugColor(0xC0, 0xFF, 0xFF, 0xFF);
+
 /* The task name (the original string; the constructor reads it through this pointer). */
 static const char *s_taskName = "DebugDispDeleteList";
 
-const ColorARGB g_defaultDebugColor(0xC0, 0xFF, 0xFF, 0xFF);
+/* The models (see DebugDispBase.h for the first four). Nothing kept draws the cone, and no other
+ * file reads its pointer (name inferred). */
+RpClump *g_debugSphereModel;
+RpClump *g_debugCubeModel;
+RpClump *g_debugCylinderModel;
+RpClump *g_debugCapsuleModel;
+static RpClump *s_coneModel;
 
 /* The shape lists (names inferred). The functions that create a shape queue it in the opaque queue
  * when its colour's alpha is 0xFF and in the translucent queue otherwise. The first are drawn in
@@ -47,14 +55,6 @@ static DebugDispList s_spriteDrawn;
 static DebugDispList s_opaqueOnce;
 static DebugDispList s_translucentOnce;
 static DebugDispList s_spriteOnce;
-
-/* The models (see DebugDispBase.h for the first four). Nothing kept draws the cone, and no
- * other file reads its pointer (name inferred). */
-RpClump *g_debugSphereModel;
-RpClump *g_debugCubeModel;
-RpClump *g_debugCylinderModel;
-RpClump *g_debugCapsuleModel;
-static RpClump *s_coneModel;
 
 /* The draw callbacks of the three layers (names inferred). The second and third loops take the
  * front shape each time: the iterator starts at the front and moves past it before pop_front

@@ -31,16 +31,16 @@ struct ScreenInfo {
 };
 CHECK_SIZEOF(ScreenInfo, 0x30);
 
+static const Size<int> s_screenSize = g_screenSize;
+static const Size<int> s_draw2DSize = g_screenSize;
+/* 1.0714285 is 480/448. */
+static const Vector2 s_viewAngleScale(1.0f, 1.0714285f);
+
 /* The screens of the two users in each screen mode. */
 static const int s_singleScreens[2] = {ScreenType::Full, ScreenType::None};
 static const int s_leftRightScreens[2] = {ScreenType::Left, ScreenType::Right};
 static const int s_upperLowerScreens[2] = {ScreenType::Upper, ScreenType::Lower};
 static const int *s_userScreens[4] = {s_singleScreens, s_leftRightScreens, s_upperLowerScreens, 0};
-
-static const Size<int> s_screenSize = g_screenSize;
-static const Size<int> s_draw2DSize = g_screenSize;
-/* 1.0714285 is 480/448. */
-static const Vector2 s_viewAngleScale(1.0f, 1.0714285f);
 
 /* By ScreenType. */
 static ScreenInfo s_screens[5] = {

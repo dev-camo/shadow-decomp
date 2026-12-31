@@ -38,12 +38,12 @@ class BackDrop : public Gadget {
 };
 CHECK_SIZEOF(BackDrop, 0x40);
 
-const char *BackDrop::s_name = "BackDrop";
-
 /* The speed at which the backdrop rises, and the height above its owner's position from which it
  * jumps back there (names inferred). */
 static const float s_riseSpeed = MetersToUnits(10.0f);
 static const float s_riseLimit = MetersToUnits(40.0f);
+
+const char *BackDrop::s_name = "BackDrop";
 
 BackDrop::BackDrop(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;

@@ -30,11 +30,11 @@ struct ElecCircuitColliHitContext {
 };
 CHECK_SIZEOF(ElecCircuitColliHitContext, 0xC);
 
-const char *ElecCircuitColli::s_name = "ElecCircuitColli";
-
 /* The half extents of the collision box (CreateBox's halfExtents), built at startup (name
  * inferred). */
 static const Vector3 s_boxHalfExtents(100.0f, 100.0f, 45.0f);
+
+const char *ElecCircuitColli::s_name = "ElecCircuitColli";
 
 /* The touch of a player: when the player is not in an electric circuit (IsPlayerInElectricCircuit),
  * gives the box the flags 0x202 (name inferred). */

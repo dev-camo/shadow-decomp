@@ -20,6 +20,11 @@
 
 using Sonicteam::System::Geometry::Line;
 
+namespace Player {
+namespace Behavior {
+
+static const char *s_name = "EdgeHang";
+
 namespace {
 
 /* The place of the player relative to the edge, up and away from the wall (names inferred). */
@@ -29,11 +34,6 @@ const float s_hangNormalOffset = MetersToUnits(0.025f);
 const float s_probeExtraDist = MetersToUnits(0.4f);
 
 } // namespace
-
-namespace Player {
-namespace Behavior {
-
-static const char *s_name = "EdgeHang";
 
 EdgeHang::EdgeHang(const boost::shared_ptr<PlayerBase> &player)
     : Behavior(player, s_name, Type::EdgeHang) {}

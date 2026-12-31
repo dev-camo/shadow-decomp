@@ -20,15 +20,6 @@ using Player::Control::InitializeArgs;
 using Player::Npc::Npc;
 using Player::Npc::BossSonic::BossSonicWork;
 
-/* The four arena restart positions (name inferred), initialized at startup by
- * __sinit_BossSonicControlRestart_cpp. */
-static const Vector3 s_restartPositions[4] = {
-    Vector3(400.0f, 20.0f, 0.0f),
-    Vector3(-400.0f, 20.0f, 0.0f),
-    Vector3(0.0f, 20.0f, 400.0f),
-    Vector3(0.0f, 20.0f, -400.0f),
-};
-
 namespace {
 
 /* ControlRestart (class name from RTTI, with Player::Control::ControlBase as its only base): the
@@ -66,6 +57,15 @@ class ControlRestart : public ControlBase {
 CHECK_SIZEOF(ControlRestart, 0x1C);
 
 const char *ControlRestart::s_name = "BossSonicRestart";
+
+/* The four arena restart positions (name inferred), initialized at startup by
+ * __sinit_BossSonicControlRestart_cpp. */
+const Vector3 s_restartPositions[4] = {
+    Vector3(400.0f, 20.0f, 0.0f),
+    Vector3(-400.0f, 20.0f, 0.0f),
+    Vector3(0.0f, 20.0f, 400.0f),
+    Vector3(0.0f, 20.0f, -400.0f),
+};
 
 ControlRestart::ControlRestart(const boost::shared_ptr<BossSonicWork> &work)
     : ControlBase(work->m_npc.lock(), s_name, Player::Control::Type::Restart), m_work(work) {}

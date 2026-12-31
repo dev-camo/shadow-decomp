@@ -63,6 +63,10 @@ using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
+/* The radius of the bomb's collision sphere and its gravity (names inferred). */
+static const float s_radius = MetersToUnits(0.32f);
+static const float s_gravity = MetersToUnits(-32.0f);
+
 /* The colour the model flashes to while the fuse runs out (red; the alpha scales the bomb's own
  * alpha; name inferred). */
 static const RwRGBAReal s_flashColor = {1.0f, 0.0f, 0.0f, 0.2f};
@@ -90,10 +94,6 @@ static const ThrowBombEffect s_effects[3] = {{COMMON_EFFECT_EGG_FIRE, 2000},
 /* The parts of KIND_STANDARD's model (RESOURCE_GUN_BEETLE; names inferred). */
 static const EnemyModelPartDesc s_parts[2] = {{GunBeetleFile::BOMB_DFF, -1},
                                               {GunBeetleFile::BOMBLIGHT_DFF, 2000}};
-
-/* The radius of the bomb's collision sphere and its gravity (names inferred). */
-static const float s_radius = MetersToUnits(0.32f);
-static const float s_gravity = MetersToUnits(-32.0f);
 
 /* The stage group of the current stage (g_gameState.currentStage.stageNumber) for s_effects:
  * STAGE_EFFECT_HORROR for stages 300 and 301 (matching EggPierrotData_horror.one),

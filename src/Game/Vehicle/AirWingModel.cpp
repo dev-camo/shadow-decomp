@@ -24,11 +24,6 @@ static const ExternalMotion s_motionCommands[BirdModelBase::MOTION_COUNT] = {
     {SH_DAM_F_WING, LTE_DAM_F_WING, RTE_DAM_F_WING},
 };
 
-static const u32 s_nodeIds[2] = {
-    0x1F40,
-    0,
-};
-
 static const VehicleModelMotionDesc s_bodyMotions[BirdModelBase::MOTION_COUNT] = {
     {VehicleFile::AIRWING_MTP, AW_IDLE - VEHICLE_MOTION_BASE, BirdModelBase::MOTION_IDLE},
     {VehicleFile::AIRWING_MTP, AW_FLY_WING - VEHICLE_MOTION_BASE, BirdModelBase::MOTION_FLY},
@@ -39,6 +34,11 @@ static const VehicleModelMotionDesc s_bodyMotions[BirdModelBase::MOTION_COUNT] =
 
 static const VehicleModelPartDesc s_part = {
     -1, VehicleFile::AW_DFF, VehicleFile::AW_BON, s_bodyMotions, BirdModelBase::MOTION_COUNT,
+};
+
+static const u32 s_nodeIds[2] = {
+    0x1F40,
+    0,
 };
 
 static const VehicleModelDesc s_desc = {

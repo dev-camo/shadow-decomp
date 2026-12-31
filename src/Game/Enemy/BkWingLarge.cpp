@@ -32,11 +32,6 @@ const MotionSequenceEntry s_waitMotions[2] = {
     {WINGBKLARGE_FLY, -1, -1, 15, MOTION_ONCE},
     {WINGBKLARGE_FLY, -1, -1, 0, MOTION_LOOP},
 };
-const MotionSequenceEntry s_deadMotions[3] = {
-    {WINGBKLARGE_DEADA, -1, -1, 10, MOTION_ONCE},
-    {WINGBKLARGE_DEADB, -1, -1, 10, MOTION_LOOP_IN_AIR},
-    {WINGBKLARGE_DEADC, -1, -1, 10, MOTION_ONCE},
-};
 const MotionSequenceEntry s_resistVacuumMotions[1] = {
     {WINGBKLARGE_FLY, -1, -1, 20, MOTION_LOOP},
 };
@@ -45,6 +40,11 @@ const MotionSequenceEntry s_attackMotions[1] = {
 };
 const MotionSequenceEntry s_damageMotions[1] = {
     {WINGBKLARGE_DEADA, -1, -1, 10, MOTION_ONCE},
+};
+const MotionSequenceEntry s_deadMotions[3] = {
+    {WINGBKLARGE_DEADA, -1, -1, 10, MOTION_ONCE},
+    {WINGBKLARGE_DEADB, -1, -1, 10, MOTION_LOOP_IN_AIR},
+    {WINGBKLARGE_DEADC, -1, -1, 10, MOTION_ONCE},
 };
 const MotionSequence s_motionSequences[5] = {
     {s_waitMotions, 2, NEXT_SEQUENCE_DEFAULT},   {s_attackMotions, 1, NEXT_SEQUENCE_DEFAULT},

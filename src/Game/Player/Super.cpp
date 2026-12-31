@@ -13,12 +13,6 @@
 #include "Game/Math/Geometry.h"
 #include <cmath>
 
-/* The length of the player's velocity at which UpdateAccel's factor reaches 1, and the length of
- * the part along the vector at 0x1C8 of the offset of the player's vector at 0xDC from its
- * position, beyond which UpdateActive adds that part to the acceleration (names inferred). */
-static const float s_fullSpeed = MetersToUnits(75.0f);
-static const float s_offsetLimit = MetersToUnits(1.0f);
-
 namespace Player {
 namespace Behavior {
 
@@ -28,6 +22,12 @@ static const CharacterResourceManager::Kind kSuperManagerEntry =
     CharacterResourceManager::KIND_SUPER_SHADOW;
 
 const char *Super::s_name = "Super";
+
+/* The length of the player's velocity at which UpdateAccel's factor reaches 1, and the length of
+ * the part along the vector at 0x1C8 of the offset of the player's vector at 0xDC from its
+ * position, beyond which UpdateActive adds that part to the acceleration (names inferred). */
+static const float s_fullSpeed = MetersToUnits(75.0f);
+static const float s_offsetLimit = MetersToUnits(1.0f);
 
 Super::Super(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, Type::Super) {}
 

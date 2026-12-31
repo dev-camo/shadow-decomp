@@ -46,6 +46,10 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 class Chao;
 class ChaoHolder;
 
+/* The two sounds that a walking Chao plays at random intervals (ids as passed to
+ * AudioManager::Play). */
+static const u16 s_idleSounds[2] = {SE_Z4071_CHAOVOICE1, SE_Z4093_CHAOVOICE3};
+
 /* The height of the character info (the centre of the collision sphere) above the Chao's position,
  * the radius of the collision sphere around the character info, the height of the mission target
  * above the character info, the distance beyond which that target is not drawn, and the movement
@@ -198,10 +202,6 @@ class ChaoHolder : public Gadget {
     /* 0x44 */ u32 field_0x44; /* not accessed here; the object is 0x48 bytes */
 };
 CHECK_SIZEOF(ChaoHolder, 0x48);
-
-/* The two sounds that a walking Chao plays at random intervals (ids as passed to
- * AudioManager::Play). */
-static const u16 s_idleSounds[2] = {SE_Z4071_CHAOVOICE1, SE_Z4093_CHAOVOICE3};
 
 Chao::Chao(ChaoHolder *holder, SetAdapter *owner)
     : m_holder(holder), m_entry(&s_modelEntries[m_holder->GetParams()->type]), m_touched(false),

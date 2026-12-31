@@ -48,6 +48,12 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 static const char *s_expressName = "GunLiftExpress";
 static const char *s_localName = "GunLiftLocal";
 
+/* Points in the gun's space (names inferred): Update starts the shots at the first, and
+ * OnCameraUpdate places the camera at the second and aims it at the first moved by (0, 1, 0) turned
+ * by the gun's rotation. */
+static const Vector3 s_muzzleOffset(0.0f, 2.92f, -55.491f);
+static const Vector3 s_cameraOffset(0.0f, 13.039f, 0.3f);
+
 /* The speeds of the two types (names inferred, see GunLiftSpeeds). */
 static const float s_expressMaxSpeed = 400.0f;
 static const float s_expressAcceleration = 200.0f;
@@ -64,12 +70,6 @@ static const Vehicle::GunLiftSpeeds s_speeds[2] = {
      &s_expressCruiseAcceleration},
     {&s_localMaxSpeed, &s_localAcceleration, &s_localCruiseSpeed, &s_localCruiseAcceleration},
 };
-
-/* Points in the gun's space (names inferred): Update starts the shots at the first, and
- * OnCameraUpdate places the camera at the second and aims it at the first moved by (0, 1, 0)
- * turned by the gun's rotation. */
-static const Vector3 s_muzzleOffset(0.0f, 2.92f, -55.491f);
-static const Vector3 s_cameraOffset(0.0f, 13.039f, 0.3f);
 
 namespace Vehicle {
 
@@ -610,5 +610,6 @@ GadgetTypeInfo g_gunLiftGadgetTypeInfo = {"GunLift",
                                           0};
 
 /* The static initialiser copies the names into the two gun lift descriptions. */
-const Vehicle::Description g_gunLiftExpressDescription = {s_expressName, Vehicle::GunLift::CreateExpress};
+const Vehicle::Description g_gunLiftExpressDescription = {s_expressName,
+                                                          Vehicle::GunLift::CreateExpress};
 const Vehicle::Description g_gunLiftLocalDescription = {s_localName, Vehicle::GunLift::CreateLocal};

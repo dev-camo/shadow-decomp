@@ -70,6 +70,12 @@ class RP_Light {
 };
 CHECK_SIZEOF(RP_Light, 0x40);
 
+/* The RenderWare light type of each LightType, sign-extended when it is passed on: RpLightCreate
+ * keeps only the low byte. */
+static s8 RPLightType[LIGHT_TYPE_COUNT] = {
+    rpLIGHTAMBIENT, rpLIGHTDIRECTIONAL, static_cast<s8>(rpLIGHTPOINT), static_cast<s8>(rpLIGHTSPOT),
+    static_cast<s8>(rpLIGHTSPOTSOFT)};
+
 static RwV3d Xaxis = {1.0f, 0.0f, 0.0f};
 static RwV3d Yaxis = {0.0f, 1.0f, 0.0f};
 
@@ -79,12 +85,6 @@ static REGLIGHT_STRUCT NormalLight = {
     {0.4f, 0.4f, 0.4f, 0.2f}, {1.0f, 1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 1.0f}, {0, 0}};
 static REGLIGHT_STRUCT IgnoreLight = {
     {1.0f, 1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0, 0}};
-
-/* The RenderWare light type of each LightType, sign-extended when it is passed on: RpLightCreate
- * keeps only the low byte. */
-static s8 RPLightType[LIGHT_TYPE_COUNT] = {
-    rpLIGHTAMBIENT, rpLIGHTDIRECTIONAL, static_cast<s8>(rpLIGHTPOINT), static_cast<s8>(rpLIGHTSPOT),
-    static_cast<s8>(rpLIGHTSPOTSOFT)};
 
 inline void RP_Light::DestroyLight() {
     if (m_light) {

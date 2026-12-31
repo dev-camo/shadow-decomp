@@ -15,6 +15,8 @@
 #include "Game/Weapon/WeaponAirBolt.h"
 #include "Game/Resource/ResourceRequest.h"
 
+const char *Vehicle::BirdBase::AirBolt::s_name = "AirBolt";
+
 /* The parameters of this bird type (layout in BirdBase.h; name inferred). */
 static Vehicle::BirdBase::BirdBaseParams s_params = {
     MetersToUnits(1.5f),
@@ -41,8 +43,6 @@ static Vehicle::BirdBase::BirdBaseParams s_params = {
     2.0f,
     1.0f,
 };
-
-const char *Vehicle::BirdBase::AirBolt::s_name = "AirBolt";
 
 namespace Vehicle {
 namespace BirdBase {

@@ -168,6 +168,14 @@ struct ADXEndTime {
 };
 CHECK_SIZEOF(ADXEndTime, 0x8);
 
+/* The partition information of the voice archive (name inferred). */
+static u8 s_voicePartition[0x2420];
+TObjBGM *IsndADX::BGMTask[2] = {0, 0};
+void *IsndADX::BGMWork[2] = {0, 0};
+TObjSERIF *IsndADX::SerifTask[2] = {0, 0};
+void *IsndADX::SerifWork[2] = {0, 0};
+Language IsndADX::local_speach = LANGUAGE_COUNT;
+
 /* Ended by a negative seconds value. */
 ADXEndTime Adx_EndTimeTblList[] = {
     {"sng_speedup.adx", 12, 90},
@@ -175,19 +183,12 @@ ADXEndTime Adx_EndTimeTblList[] = {
     {"", -1, -1},
 };
 
-TObjBGM *IsndADX::BGMTask[2] = {0, 0};
-void *IsndADX::BGMWork[2] = {0, 0};
-TObjSERIF *IsndADX::SerifTask[2] = {0, 0};
-void *IsndADX::SerifWork[2] = {0, 0};
-Language IsndADX::local_speach = LANGUAGE_COUNT;
 static const char *s_voiceFileJ = "PRS_VOICE_J.afs";
 static const char *s_voiceFileE = "PRS_VOICE_E.afs";
 
 const char *TObjBGM::s_name = "TObjBGM";
 const char *TObjSERIF::s_name = "TObjSERIF";
 
-/* The partition information of the voice archive (name inferred). */
-static u8 s_voicePartition[0x2420];
 s8 IsndADX::special_mode;
 s8 IsndADX::now_current;
 
