@@ -1,3 +1,11 @@
+/* BossVarParam::AddCtrlUnit and the callbacks of MotionCallbackContainer and
+ * AttackCallbackContainer. The file name is inferred: the North American Xbox release links files
+ * of this folder in alphabetical order, from BossAfterCtrl (0xD0EA0) to BossTarget (0xD47E0), and
+ * then this one (0xD4D40).
+ *
+ * The definitions are in reverse address order: the compiler emits a file's non-inline functions
+ * from last to first. The weak copies it keeps (boost::function and shared_ptr helpers, and the
+ * empty MotionCallbackContainer slot) follow the code. */
 #include "Game/Boss/AttackCallbackContainer.h"
 #include "Game/Boss/BossCtrlUnit.h"
 #include "Game/Boss/BossVarParam.h"
@@ -8,11 +16,6 @@
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
-
-/* The file's name is a placeholder (its first function's address). The definitions are in reverse
- * address order: the compiler emits a file's non-inline functions from last to first. The weak
- * copies it keeps (boost::function and shared_ptr helpers, and the empty
- * MotionCallbackContainer slot) follow the code. */
 
 boost::function1<void, _stMtnCallbackParam &> MotionCallbackContainer::GetMotionCallback() {
     return boost::bind(&MotionCallbackContainer::OnMotionCallback, this, _1);

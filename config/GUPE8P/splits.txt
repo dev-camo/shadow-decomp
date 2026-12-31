@@ -3633,7 +3633,7 @@ Game/Common/GameSystem.cpp:
 	.sbss       start:0x805EF9A8 end:0x805EF9E8
 	.sdata2     start:0x805F6028 end:0x805F6048
 
-Game/Common/fn_801E29CC.cpp:
+Game/Common/UnkObject_801E29CC.cpp:
 	.text       start:0x801E29CC end:0x801E29D8
 	.sbss       start:0x805EF9E8 end:0x805EF9F0
 
@@ -3658,7 +3658,7 @@ Game/Common/SaveData.cpp:
 	.data       start:0x8053D9B0 end:0x8053DBA8
 	.sdata2     start:0x805F6080 end:0x805F6088
 
-Game/Common/fn_801E5840.cpp:
+Game/Common/SystemModeManager.cpp:
 	.text       start:0x801E5840 end:0x801E7094
 	.bss        start:0x80583918 end:0x80583AF8
 	.sbss       start:0x805EFA08 end:0x805EFA60
@@ -6590,7 +6590,7 @@ Game/Vehicle/VehicleCharaColliMove.cpp:
 Game/Stage/Status/KeyCount.cpp:
 	.text       start:0x803357B0 end:0x80335844
 
-Game/Boss/fn_80335844.cpp:
+Game/Boss/BossVarParam.cpp:
 	.text       start:0x80335844 end:0x80336888
 	.rodata     start:0x8050FAB0 end:0x8050FD28
 	.data       start:0x8055D318 end:0x8055D3A0
@@ -6937,7 +6937,7 @@ Game/Stage/Sequence/StageSequencePlayFlashback.cpp:
 	.sdata      start:0x805EDA40 end:0x805EDA50
 	.sbss       start:0x805F0E10 end:0x805F0E18
 
-Game/Stage/Sequence/fn_803546C0.cpp:
+Game/Stage/Sequence/StageSequencePlayFlashbackQueue.cpp:
 	.text       start:0x803546C0 end:0x80354788
 	.sdata      start:0x805EDA50 end:0x805EDA58
 	.sbss       start:0x805F0E18 end:0x805F0E20

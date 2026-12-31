@@ -1,11 +1,12 @@
-/* USA (GUPE8P) 0x801E5840 to 0x801E7094 (the original file name is unknown): SystemModeManager,
- * which creates the next GameSystem, the start-up function CreateSingletons that calls the game's
- * singleton accessors, and the out-of-line copies of the accessors, destructors and container
- * functions that CreateSingletons is the first in the link to use.
+/* SystemModeManager, which creates the next GameSystem, the start-up function CreateSingletons that
+ * calls the game's singleton accessors, and the out-of-line copies of the accessors, destructors
+ * and container functions that CreateSingletons is the first in the link to use.
  *
- * SaveData.cpp ends at 0x801E5840. The two are separate files: the North American Xbox release
- * links ScoreData.cpp (0x5C400) between SaveData.cpp (0x5BC20) and the members of
- * SystemModeManager (0x5C5D0).
+ * The file name is inferred from the class and from the place of the file: here the files are
+ * linked in alphabetical order, and USA (GUPE8P, 0x801E5840) and the PS2 release (SLUS-21261,
+ * 0x2D1FE0) have this one between SaveData and Target. SaveData.cpp is another file: the North
+ * American Xbox release links ScoreData.cpp (0x5C400) between SaveData.cpp (0x5BC20) and the
+ * members of SystemModeManager (0x5C5D0).
  *
  * Definitions are in reverse address order because MWCC with -inline deferred emits functions
  * last-defined first. The out-of-line copies come after CreateSingletons in the reverse order of

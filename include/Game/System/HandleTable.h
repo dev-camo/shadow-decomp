@@ -99,10 +99,10 @@ CHECK_SIZEOF(HandleListNode, 0x10);
 
 /* A pool of list nodes for handles (name inferred): the node array, the first free node, the number
  * of nodes and the number in use, the layout of SharedListPool. Nothing in the game takes nodes
- * from it: fn_801E5840.cpp only creates it at startup. The constructor and destructor are
+ * from it: SystemModeManager.cpp only creates it at startup. The constructor and destructor are
  * inline (inferred): the original's creating function (USA (GUPE8P) 0x80045B04) calls out-of-line
- * copies of both, kept from HandleListPool.cpp (0x80045BBC and 0x80045B60), which
- * Singleton.h's pattern gives when the constructor is inline. */
+ * copies of both, kept from HandleListPool.cpp (0x80045BBC and 0x80045B60), which Singleton.h's
+ * pattern gives when the constructor is inline. */
 class HandleListPool {
   public:
     /* Allocates capacity zeroed nodes (AllocateClearedMemory), resets their handles and links them

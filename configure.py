@@ -1029,7 +1029,7 @@ config.libs = [
             Object(Matching, "Game/Weapon/WeaponAutoRifle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Weapon/WeaponBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Common/SaveData.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/Common/fn_801E5840.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Common/SystemModeManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Weapon/WeaponBazooka.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Weapon/WeaponBigBarrel.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Weapon/WeaponEggBazooka.cpp", cflags=cflags_game_cpp),
@@ -1163,7 +1163,7 @@ config.libs = [
             Object(Matching, "Game/Common/GameSystem.cpp", cflags=cflags_game_cpp),
             # The constructor of UnkObject_801E29CC and its Singleton pointer; the original file
             # name is unknown.
-            Object(Matching, "Game/Common/fn_801E29CC.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Common/UnkObject_801E29CC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Common/LineTarget.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Common/TPauseManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Common/Target.cpp", cflags=cflags_game_cpp),
@@ -1278,7 +1278,7 @@ config.libs = [
             ),
             Object(Matching, "Game/Vehicle/VehicleCharaColliMove.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Stage/Status/KeyCount.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/Boss/fn_80335844.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Boss/BossVarParam.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Boss/MaterialBlink.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching,
@@ -1450,7 +1450,7 @@ config.libs = [
                 "Game/Stage/Sequence/StageSequencePlayFlashback.cpp",
                 cflags=cflags_game_cpp,
             ),
-            Object(Matching, "Game/Stage/Sequence/fn_803546C0.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Stage/Sequence/StageSequencePlayFlashbackQueue.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching, "Game/Stage/Sequence/StageSequencePlayHard.cpp", cflags=cflags_game_cpp
             ),
