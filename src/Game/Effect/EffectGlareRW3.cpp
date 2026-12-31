@@ -106,8 +106,22 @@ GlareParam EffectManagerRW3::GetGlareParam() {
 }
 
 Glare::Glare(EffectManagerRW3 *manager, const GlareParam *parameters) : m_manager(manager) {
+    //! @bug The original early returns at USA (GUPE8P) 0x804305B0 / 0x804305D4 (Japan (GUPJ8P)
+    //! 0x80430BF0 / 0x80430C14, PAL (GUPP8P) 0x80431600 / 0x80431624) leave m_ownedRasters,
+    //! m_rasters, m_indices, and field_0x44 uninitialized; ~Glare reads m_ownedRasters and
+    //! field_0x44, and PreGlare/PostGlare check m_rasters[0][0]. Portable builds clear those
+    //! fields before checking system and camera.
+#ifndef SHADOW_MATCHING
+    for (int k = 0; k < 3; k++) {
+        for (int j = 0; j < 2; j++) {
+            m_ownedRasters[k][j] = 0;
+            m_rasters[k][j] = 0;
+        }
+        m_indices[k] = 0;
+    }
+    field_0x44 = 0;
+#endif
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
-    // The original early exits leave the raster storage uninitialized.
     if (!system) {
         return;
     }
@@ -115,6 +129,7 @@ Glare::Glare(EffectManagerRW3 *manager, const GlareParam *parameters) : m_manage
         return;
     }
     int i;
+#ifdef SHADOW_MATCHING
     for (i = 0; i < 3; i++) {
         for (int j = 0; j < 2; j++) {
             m_ownedRasters[i][j] = 0;
@@ -123,6 +138,7 @@ Glare::Glare(EffectManagerRW3 *manager, const GlareParam *parameters) : m_manage
         m_indices[i] = 0;
     }
     field_0x44 = 0;
+#endif
     RwRect rectangle = {0, 0, m_camera->frameBuffer->width, m_camera->frameBuffer->height};
     RwRaster *raster = manager->GetRaster();
     if (raster) {
