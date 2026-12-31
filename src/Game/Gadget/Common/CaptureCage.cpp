@@ -50,8 +50,7 @@ static void SelectNearest(boost::shared_ptr<CharInfo> hit, void *arg) {
     CaptureCageHitContext *context = static_cast<CaptureCageHitContext *>(arg);
 
     if (context) {
-        const Vector3 &offset = context->m_position - hit->m_position;
-        float distanceSquared = offset.LengthSquared();
+        float distanceSquared = (context->m_position - hit->m_position).LengthSquared();
 
         if (distanceSquared < context->m_distanceSquared) {
             context->m_distanceSquared = distanceSquared;
@@ -222,24 +221,18 @@ void CaptureCage::StartCrashEffect() {
 }
 
 void CaptureCage::OnCollision(ColliDetectArgs &args) {
-    if (m_stateFlags.Test(FLAG_BROKEN)) {
-        return;
-    }
+    if (!m_stateFlags.Test(FLAG_BROKEN) && !m_stateFlags.Test(FLAG_CAPTURED)) {
+        CaptureCageHitContext context;
 
-    if (m_stateFlags.Test(FLAG_CAPTURED)) {
-        return;
-    }
+        context.m_position = m_charInfo->m_position;
+        ForEachHitOfCategory(args, SelectNearest, &context, CharInfo::CATEGORY_ENEMY);
 
-    CaptureCageHitContext context;
+        if (context.m_found) {
+            m_captured = context.m_nearest;
 
-    context.m_position = m_charInfo->m_position;
-    ForEachHitOfCategory(args, SelectNearest, &context, CharInfo::CATEGORY_ENEMY);
-
-    if (context.m_found) {
-        m_captured = context.m_nearest;
-
-        if (boost::shared_ptr<CharInfo> captured = m_captured.lock()) {
-            captured->ReceiveCommand(new BindCommand(boost::weak_ptr<CharInfo>(m_charInfo)));
+            if (boost::shared_ptr<CharInfo> captured = m_captured.lock()) {
+                captured->ReceiveCommand(new BindCommand(boost::weak_ptr<CharInfo>(m_charInfo)));
+            }
         }
     }
 }

@@ -104,7 +104,7 @@ static void SaveStage(boost::shared_ptr<CharInfo> hit, void *arg) {
             matrix.RotateY(info->m_rotation.y);
             matrix.RotateX(info->m_rotation.x);
             matrix.RotateZ(info->m_rotation.z);
-            position = matrix * position;
+            position = matrix.TransformPoint(position);
             StageStatus::Instance()->m_savePoints.Save(position, info->m_rotation,
                                                        *context->m_priority);
             AudioManager::Instance()->Play(SE_SY19_CHECKPOINT, 0, 0);
@@ -324,7 +324,7 @@ bool SavePoint::CanSave() {
         return false;
     }
 
-    if (!Singleton<ResultManager, CreateStatic<ResultManager> >::Instance()->IsFinished()) {
+    if (Singleton<ResultManager, CreateStatic<ResultManager> >::Instance()->IsFinished() == false) {
         return false;
     }
 
@@ -332,11 +332,11 @@ bool SavePoint::CanSave() {
         return false;
     }
 
-    if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->IsHidden()) {
-        return true;
+    if (!Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->IsHidden()) {
+        return false;
     }
 
-    return false;
+    return true;
 }
 
 } // namespace SavePoint

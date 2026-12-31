@@ -83,8 +83,6 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     }
 
     Matrix34 matrix;
-    Vector3 direction;
-    Vector3 acceleration;
 
     matrix = g_identityMatrix;
     matrix.RotateY(boardInfo->m_rotation.y);
@@ -92,8 +90,8 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     matrix.RotateZ(boardInfo->m_rotation.z);
     matrix.RotateX(context->m_params->angle * (g_pi / 180.0f));
 
-    direction.Set(0.0f, 0.0f, -1.0f);
-    direction = matrix * direction;
+    Vector3 direction(0.0f, 0.0f, -1.0f);
+    direction = matrix.TransformPoint(direction);
     direction *= speed;
 
     hit->ReceiveCommand(new SetVelocityCommand(direction, 4));
@@ -107,8 +105,8 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
         scale += step * (context->m_params->level - index);
     }
 
-    acceleration.Set(0.0f, 0.0f, -1.0f);
-    acceleration = matrix * acceleration;
+    Vector3 acceleration(0.0f, 0.0f, -1.0f);
+    acceleration = matrix.TransformPoint(acceleration);
     acceleration *= scale;
 
     hit->ReceiveCommand(
@@ -174,8 +172,8 @@ void JumpBoard::ResetFromOwner(SetAdapter *owner) {
         Vector3 end(0.0f, 5.0f, -1000000.0f);
 
         matrix.RotateX(m_params.angle * (g_pi / 180.0f));
-        start = matrix * start;
-        end = matrix * end;
+        start = matrix.TransformPoint(start);
+        end = matrix.TransformPoint(end);
         DrawDebugLine(Line(start, end), g_defaultDebugColor);
     }
 }

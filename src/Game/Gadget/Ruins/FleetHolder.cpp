@@ -547,7 +547,7 @@ EggFleet::~EggFleet() {
 void EggFleet::Update(float dt) {
     if (!m_destroyedCannons.empty()) {
         for (std::vector<u32>::iterator it = m_destroyedCannons.begin();
-             it != m_destroyedCannons.end(); ++it) {
+             it != m_destroyedCannons.end(); it++) {
             RemoveCannon(*it);
         }
         m_destroyedCannons.clear();
@@ -645,7 +645,7 @@ void EggFleet::Update(float dt) {
         m_flags.Reset(FLAG_BLINK_END);
     }
     for (std::vector<boost::shared_ptr<EggCannon> >::iterator it = m_cannons.begin();
-         it != m_cannons.end(); ++it) {
+         it != m_cannons.end(); it++) {
         (*it)->Update(dt);
     }
 }
@@ -657,7 +657,7 @@ void EggFleet::ResetFromOwner() {
     m_model->DrawDebug();
     DrawDebug();
     for (std::vector<boost::shared_ptr<EggCannon> >::iterator it = m_cannons.begin();
-         it != m_cannons.end(); ++it) {
+         it != m_cannons.end(); it++) {
         (*it)->UpdateModels();
     }
 }
@@ -686,8 +686,7 @@ void EggFleet::UpdateModelMatrix() {
     }
     if (m_missionTarget) {
         Vector3 offset = matrix.TransformDirection(*m_config->m_missionTargetOffset);
-        const Vector3 &targetPosition = offset + m_charInfo->m_position;
-        m_missionTarget->SetPosition(targetPosition);
+        m_missionTarget->SetPosition(offset + m_charInfo->m_position);
     }
     if (m_sound.m_owner) {
         m_sound.SetPosition(&position);
@@ -748,7 +747,7 @@ void EggFleet::Destroy() {
     AudioManager::Instance()->Play(m_config->m_destroySoundId, &position, 0, SE_OPTION_POSITION);
 
     for (std::vector<boost::shared_ptr<EggCannon> >::iterator it = m_cannons.begin();
-         it != m_cannons.end(); ++it) {
+         it != m_cannons.end(); it++) {
         (*it)->Destroy();
     }
     m_cannons.clear();
@@ -797,7 +796,7 @@ void EggFleet::ShowDestruction() {
 bool EggFleet::IsCannonDestroyed(u32 index) {
     if (!m_destroyedCannons.empty()) {
         for (std::vector<u32>::iterator it = m_destroyedCannons.begin();
-             it != m_destroyedCannons.end(); ++it) {
+             it != m_destroyedCannons.end(); it++) {
             if (*it == index) {
                 return true;
             }
@@ -812,7 +811,7 @@ void EggFleet::AddDestroyedCannon(u32 index) {
 
 void EggFleet::RemoveCannon(u32 index) {
     for (std::vector<boost::shared_ptr<EggCannon> >::iterator it = m_cannons.begin();
-         it != m_cannons.end(); ++it) {
+         it != m_cannons.end(); it++) {
         if (index == (*it)->m_index) {
             (*it)->Destroy();
             m_cannons.erase(it);

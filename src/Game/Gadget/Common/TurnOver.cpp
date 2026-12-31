@@ -296,7 +296,7 @@ void TurnOverTask::UpdateLineTarget() {
         matrix.SetIdentity();
         matrix.RotateY(m_charInfo->m_rotation.y);
 
-        axis = matrix * axis;
+        axis = matrix.TransformPoint(axis);
         m_lineTarget->SetDirection(axis);
     }
 }

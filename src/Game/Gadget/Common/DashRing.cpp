@@ -156,8 +156,8 @@ void DashRing::ResetFromOwner(SetAdapter *owner) {
         Vector3 start(0.0f, 0.0f, 0.0f);
         Vector3 end(0.0f, 0.0f, -1000000.0f);
 
-        start = matrix * start;
-        end = matrix * end;
+        start = matrix.TransformPoint(start);
+        end = matrix.TransformPoint(end);
         DrawDebugLine(Line(start, end), g_defaultDebugColor);
     }
 }

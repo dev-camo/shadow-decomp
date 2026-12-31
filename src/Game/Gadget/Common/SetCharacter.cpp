@@ -98,8 +98,9 @@ void SetCharacterTask::SetCharacter(SetAdapter *owner) {
     /* The weak pointer to the mission is released before the character info is looked up (its
      * destructor call at 0x80119C9C). */
     {
+        Mission::Type::Id missionId = GetCharacterMission(character);
         boost::weak_ptr<Mission::Mission> mission =
-            MissionManager::Instance()->GetMission(GetCharacterMission(character));
+            MissionManager::Instance()->GetMission(missionId);
 
         if (!mission.expired() && mission.lock()->IsFailed()) {
             return;

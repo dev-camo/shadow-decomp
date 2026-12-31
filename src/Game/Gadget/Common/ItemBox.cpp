@@ -87,29 +87,31 @@ CHECK_SIZEOF(ItemBoxHitContext, 0x14);
 static void GiveItem(boost::shared_ptr<CharInfo> hit, void *context) {
     ItemBoxHitContext *give = static_cast<ItemBoxHitContext *>(context);
 
-    if (!give->done) {
-        int count = 1;
-
-        if (give->item == ItemBox::TYPE_RING5) {
-            count = 5;
-        } else if (give->item == ItemBox::TYPE_RING10) {
-            count = 10;
-        } else if (give->item == ItemBox::TYPE_RING20) {
-            count = 20;
-        }
-
-        SendGetItemCommand(hit, s_itemKinds[give->item], count, true);
-        AddScore(hit, s_scoreIds[give->item]);
-        PlayCommonEffect(&give->position, COMMON_EFFECT_OBJ_CRASH);
-        AudioManager::Instance()->Play(SE_SY28_ITEMBOX, 0, 0);
-
-        if (hit->IsPlayerCharacter() && !IsPlayerOnGround(hit)) {
-            Vector3 zero(0.0f, 0.0f, 0.0f);
-            hit->ReceiveCommand(new Player::HomingJumpCommand(zero, 4));
-        }
-
-        give->done = true;
+    if (give->done) {
+        return;
     }
+
+    int count = 1;
+
+    if (give->item == ItemBox::TYPE_RING5) {
+        count = 5;
+    } else if (give->item == ItemBox::TYPE_RING10) {
+        count = 10;
+    } else if (give->item == ItemBox::TYPE_RING20) {
+        count = 20;
+    }
+
+    SendGetItemCommand(hit, s_itemKinds[give->item], count, true);
+    AddScore(hit, s_scoreIds[give->item]);
+    PlayCommonEffect(&give->position, COMMON_EFFECT_OBJ_CRASH);
+    AudioManager::Instance()->Play(SE_SY28_ITEMBOX, 0, 0);
+
+    if (hit->IsPlayerCharacter() && !IsPlayerOnGround(hit)) {
+        Vector3 zero(0.0f, 0.0f, 0.0f);
+        hit->ReceiveCommand(new Player::HomingJumpCommand(zero, 4));
+    }
+
+    give->done = true;
 }
 
 namespace SetItem {
@@ -451,7 +453,7 @@ namespace SetItem {
 
 void ItemBoxTask::Create(ItemBox::Type type, const Vector3 *position, Angle3 *rotation,
                          float delay) {
-    if (type >= 0 && type < ItemBox::TYPE_COUNT) {
+    if (0 <= type && type < ItemBox::TYPE_COUNT) {
         boost::shared_ptr<ItemBox> box = boost::shared_ptr<ItemBox>(new ItemBox(type, delay));
 
         box->SetTransform(position, rotation);
@@ -467,7 +469,7 @@ void ItemBoxTask::Create(ItemBox::Type type, const Vector3 *position, Angle3 *ro
 }
 
 const char *ItemBox::GetItemName(Type type) {
-    if (type >= 0 && type < TYPE_COUNT) {
+    if (0 <= type && type < TYPE_COUNT) {
         return s_itemNames[type];
     }
     return 0;

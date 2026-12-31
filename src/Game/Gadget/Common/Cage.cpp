@@ -45,14 +45,12 @@ CHECK_SIZEOF(CageHitContext, 0xC);
 static void BindOrRelease(boost::shared_ptr<CharInfo> hit, void *arg) {
     CageHitContext *context = static_cast<CageHitContext *>(arg);
 
-    if (!context) {
-        return;
-    }
-
-    if (context->m_command == CageHitContext::COMMAND_BIND) {
-        hit->ReceiveCommand(new BindCommand(boost::weak_ptr<CharInfo>(context->m_charInfo)));
-    } else if (context->m_command == CageHitContext::COMMAND_RELEASE) {
-        hit->ReceiveCommand(new ReleaseCommand(boost::weak_ptr<CharInfo>(context->m_charInfo)));
+    if (context) {
+        if (context->m_command == CageHitContext::COMMAND_BIND) {
+            hit->ReceiveCommand(new BindCommand(boost::weak_ptr<CharInfo>(context->m_charInfo)));
+        } else if (context->m_command == CageHitContext::COMMAND_RELEASE) {
+            hit->ReceiveCommand(new ReleaseCommand(boost::weak_ptr<CharInfo>(context->m_charInfo)));
+        }
     }
 }
 

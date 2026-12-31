@@ -148,8 +148,7 @@ bool ElecBlock::IsCharInfoInRange() {
     if (nearest) {
         float rangeSquared = m_params.searchRange * m_params.searchRange;
 
-        const Vector3 &offset = m_charInfo->m_position - nearest->m_position;
-        return offset.LengthSquared() <= rangeSquared;
+        return (m_charInfo->m_position - nearest->m_position).LengthSquared() <= rangeSquared;
     }
 
     return false;

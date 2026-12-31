@@ -71,23 +71,25 @@ CHECK_SIZEOF(BalloonHitContext, 0x14);
 static void GiveItem(boost::shared_ptr<CharInfo> hit, void *context) {
     BalloonHitContext *give = static_cast<BalloonHitContext *>(context);
 
-    if (!give->done) {
-        int count = 1;
-
-        if (give->item == BalloonParams::ITEM_RING5) {
-            count = 5;
-        } else if (give->item == BalloonParams::ITEM_RING10) {
-            count = 10;
-        } else if (give->item == BalloonParams::ITEM_RING20) {
-            count = 20;
-        }
-
-        SendGetItemCommand(hit, s_itemKinds[give->item], count, true);
-        PlayCommonEffect(&give->position, COMMON_EFFECT_OBJ_CRASH);
-        AudioManager::Instance()->Play(SE_SY29_BALLOON, 0, 0);
-
-        give->done = true;
+    if (give->done) {
+        return;
     }
+
+    int count = 1;
+
+    if (give->item == BalloonParams::ITEM_RING5) {
+        count = 5;
+    } else if (give->item == BalloonParams::ITEM_RING10) {
+        count = 10;
+    } else if (give->item == BalloonParams::ITEM_RING20) {
+        count = 20;
+    }
+
+    SendGetItemCommand(hit, s_itemKinds[give->item], count, true);
+    PlayCommonEffect(&give->position, COMMON_EFFECT_OBJ_CRASH);
+    AudioManager::Instance()->Play(SE_SY29_BALLOON, 0, 0);
+
+    give->done = true;
 }
 
 namespace Balloon {

@@ -206,36 +206,35 @@ void Stick::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (!m_model) {
-        return;
-    }
+    if (m_model) {
+        if (m_params.model != previousModel) {
+            m_model->DisableAllCollisionSettings();
+            m_model->DeleteAllModels();
+            m_crashInfo.reset();
+            m_sound.Stop();
+            if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_params.model)) {
+                return;
+            }
 
-    if (m_params.model != previousModel) {
-        m_model->DisableAllCollisionSettings();
-        m_model->DeleteAllModels();
-        m_crashInfo.reset();
-        m_sound.Stop();
-        if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_params.model)) {
-            return;
-        }
+            m_crashInfo = GadgetBuilder::CreateCrashInfoCtrl(m_gadgetData, m_params.model);
+            m_loadedModel = m_params.model;
+            m_model->CreateModel(m_crashInfo->GetModelName(), 0);
 
-        m_crashInfo = GadgetBuilder::CreateCrashInfoCtrl(m_gadgetData, m_params.model);
-        m_loadedModel = m_params.model;
-        m_model->CreateModel(m_crashInfo->GetModelName(), 0);
+            if (m_model->EnableCollisionSetting(m_crashInfo->GetCollisionName(),
+                                                boost::weak_ptr<CharInfo>(m_charInfo))) {
+                boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(m_loadedModel);
 
-        if (m_model->EnableCollisionSetting(m_crashInfo->GetCollisionName(),
-                                            boost::weak_ptr<CharInfo>(m_charInfo))) {
-            boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(m_loadedModel);
-
-            if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
-                attack->m_attackEnabled = false;
-                attack->m_damageEnabled = true;
-                attack->m_damageCallback = AttackCallback(boost::bind(&Stick::OnDamage, this, _1));
+                if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
+                    attack->m_attackEnabled = false;
+                    attack->m_damageEnabled = true;
+                    attack->m_damageCallback =
+                        AttackCallback(boost::bind(&Stick::OnDamage, this, _1));
+                }
             }
         }
-    }
 
-    m_model->DrawDebug();
+        m_model->DrawDebug();
+    }
 }
 
 void Stick::ReadOwner(SetAdapter *owner) {

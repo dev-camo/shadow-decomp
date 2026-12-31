@@ -218,59 +218,61 @@ bool Ring::IsTouched(ColliDetectArgs &args, bool ghost) {
 }
 
 void Ring::CreateRings(const RingParams &params) {
-    if (params.num > 0) {
-        m_count = params.num;
-        m_rings = new RingElement[m_count];
+    if (params.num <= 0) {
+        return;
+    }
 
-        RpClump *clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
-            RESOURCE_COMMON_GADGET, CommonGadgetFile::RING_DFF));
-        RpClump *ghostClump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
-            RESOURCE_COMMON_GADGET, CommonGadgetFile::GHOSTRING_DFF));
+    m_count = params.num;
+    m_rings = new RingElement[m_count];
 
-        for (int i = 0; i < m_count; i++) {
-            m_rings[i].m_position.Clear();
-            m_rings[i].field_0xC.Clear();
-            m_rings[i].m_rotation.Clear();
-            m_rings[i].m_phase = 0.0f;
-            m_rings[i].m_clump = clump;
-            m_rings[i].m_ghostClump = ghostClump;
+    RpClump *clump = static_cast<RpClump *>(
+        ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, CommonGadgetFile::RING_DFF));
+    RpClump *ghostClump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+        RESOURCE_COMMON_GADGET, CommonGadgetFile::GHOSTRING_DFF));
+
+    for (int i = 0; i < m_count; i++) {
+        m_rings[i].m_position.Clear();
+        m_rings[i].field_0xC.Clear();
+        m_rings[i].m_rotation.Clear();
+        m_rings[i].m_phase = 0.0f;
+        m_rings[i].m_clump = clump;
+        m_rings[i].m_ghostClump = ghostClump;
+    }
+
+    if (RingState *state = dynamic_cast<RingState *>(m_owner->m_adapterState)) {
+        /* ghost is read from m_params and num from params, as the bytes show (lwz r0,0x50(r31) with
+         * this in r31, at 0x80113698); reading params.ghost here keeps params in one more saved
+         * register through the whole function, which is one word longer. */
+        /* The original has two calls that differ only in the last argument (0x801136A0-0x801136C4).
+         * The E3 2005 prototype (G9SJ8P) expands both, each with its own loop (0x80152CF8 and
+         * 0x80152D60). */
+        if (m_params.ghost == GHOST_OFF) {
+            state->Apply(m_rings, m_count, false);
+        } else {
+            state->Apply(m_rings, m_count, true);
         }
+    }
 
-        if (RingState *state = dynamic_cast<RingState *>(m_owner->m_adapterState)) {
-            /* ghost is read from m_params and num from params, as the bytes show (lwz r0,0x50(r31)
-             * with this in r31, at 0x80113698); reading params.ghost here keeps params in one more
-             * saved register through the whole function, which is one word longer. */
-            /* The original has two calls that differ only in the last argument
-             * (0x801136A0-0x801136C4). The E3 2005 prototype (G9SJ8P) expands both, each with its
-             * own loop (0x80152CF8 and 0x80152D60). */
-            if (m_params.ghost == GHOST_OFF) {
-                state->Apply(m_rings, m_count, false);
+    for (int i = 0; i < m_count; i++) {
+        if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT)) {
+            if (m_rings[i].m_flags.Test(RingElement::FLAG_GHOST)) {
+                m_rings[i].m_target = Target::Create(m_charInfo, Target::Status::LightDash);
             } else {
-                state->Apply(m_rings, m_count, true);
+                m_rings[i].m_target =
+                    Target::Create(m_charInfo, Target::Status::LightDash | Target::Status::Vacuum |
+                                                   Target::Status::Magnet);
             }
-        }
 
-        for (int i = 0; i < m_count; i++) {
-            if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT)) {
-                if (m_rings[i].m_flags.Test(RingElement::FLAG_GHOST)) {
-                    m_rings[i].m_target = Target::Create(m_charInfo, Target::Status::LightDash);
-                } else {
-                    m_rings[i].m_target = Target::Create(m_charInfo, Target::Status::LightDash |
-                                                                         Target::Status::Vacuum |
-                                                                         Target::Status::Magnet);
-                }
-
-                m_rings[i].m_colli = CharaColliManagerSingleton::Instance()->CreateSphere(
-                    m_rings[i].m_position, 5.0f, 0x40000, CULLING_GROUP_TRIGGER, 0, g_noOwner,
-                    g_zeroVector);
-            }
+            m_rings[i].m_colli = CharaColliManagerSingleton::Instance()->CreateSphere(
+                m_rings[i].m_position, 5.0f, 0x40000, CULLING_GROUP_TRIGGER, 0, g_noOwner,
+                g_zeroVector);
         }
+    }
 
-        if (!m_layer) {
-            m_layer = CreateNamedRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq),
-                                        "SetRing");
-            m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&Ring::OnDraw, this, _1));
-        }
+    if (!m_layer) {
+        m_layer = CreateNamedRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq),
+                                    "SetRing");
+        m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&Ring::OnDraw, this, _1));
     }
 }
 
@@ -324,7 +326,7 @@ void Ring::PlaceRings(const RingParams &params) {
         for (int i = 0; i < m_count; i++) {
             if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT)) {
                 offset.z = -spacing * i;
-                m_rings[i].m_position = matrix * offset;
+                m_rings[i].m_position = matrix.TransformPoint(offset);
                 m_rings[i].m_rotation.y = m_charInfo->m_rotation.y;
             }
         }
@@ -334,8 +336,8 @@ void Ring::PlaceRings(const RingParams &params) {
     case TYPE_CIRCLE: {
         /* The rings are spread evenly around the character info's y axis, at the radius along
          * its z axis. */
-        float radius = params.param0;
         float angleStep = DegreesToRadians(360.0f / m_count);
+        float radius = params.param0;
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -350,7 +352,7 @@ void Ring::PlaceRings(const RingParams &params) {
                 matrix.RotateX(m_charInfo->m_rotation.x);
                 matrix.RotateZ(m_charInfo->m_rotation.z);
                 matrix.RotateY(angleStep * i);
-                m_rings[i].m_position = matrix * offset;
+                m_rings[i].m_position = matrix.TransformPoint(offset);
                 m_rings[i].m_rotation.y = m_charInfo->m_rotation.y;
             }
         }
@@ -361,8 +363,8 @@ void Ring::PlaceRings(const RingParams &params) {
         /* The rings are spaced along the character info's z axis over the length, and offset
          * along its x axis by the height times the sine of an angle that goes from 0 towards 180
          * degrees. */
-        float spacing = params.param0 / m_count;
         float height = params.param1;
+        float spacing = params.param0 / m_count;
         float angleStep = DegreesToRadians(180.0f / m_count);
         Matrix34 matrix;
 
@@ -379,7 +381,7 @@ void Ring::PlaceRings(const RingParams &params) {
                 matrix.RotateY(m_charInfo->m_rotation.y);
                 matrix.RotateX(m_charInfo->m_rotation.x);
                 matrix.RotateZ(m_charInfo->m_rotation.z);
-                m_rings[i].m_position = matrix * offset;
+                m_rings[i].m_position = matrix.TransformPoint(offset);
                 m_rings[i].m_rotation.y = m_charInfo->m_rotation.y;
             }
         }

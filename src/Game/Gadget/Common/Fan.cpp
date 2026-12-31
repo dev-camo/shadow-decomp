@@ -76,7 +76,7 @@ static void BlowChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     matrix.RotateY(charInfo->m_rotation.y);
     matrix.RotateX(charInfo->m_rotation.x);
     matrix.RotateZ(charInfo->m_rotation.z);
-    acceleration = matrix * acceleration;
+    acceleration = matrix.TransformPoint(acceleration);
     acceleration *= context->m_params->power;
 
     if (context->m_params->type == FanParams::TYPE_UPPER_WAY) {
@@ -462,7 +462,7 @@ bool Fan::IsInRange(Vector3 *position, Vector3 *center) {
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix = matrix.Inverse();
-        offset = matrix * offset;
+        offset = matrix.TransformPoint(offset);
 
         float halfWidth = 7.5f + m_params.x;
         float halfDepth = 7.5f + m_params.z;
@@ -477,9 +477,7 @@ bool Fan::IsInRange(Vector3 *position, Vector3 *center) {
         Vector3 flatPosition(position->x, 0.0f, position->z);
         Vector3 flatCenter(center->x, 0.0f, center->z);
 
-        const Vector3 &offset = flatPosition - flatCenter;
-
-        if (offset.Length() <= 7.5f + m_params.x) {
+        if ((flatPosition - flatCenter).Length() <= 7.5f + m_params.x) {
             inRange = true;
         }
         break;

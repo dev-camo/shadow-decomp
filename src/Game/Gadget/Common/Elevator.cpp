@@ -179,31 +179,29 @@ void Elevator::ResetFromOwner(SetAdapter *owner) {
 
     ReadOwner(owner);
     UpdateModelMatrix();
-    if (!m_model) {
-        return;
-    }
+    if (m_model) {
+        if (m_params.model != loadedModel) {
+            m_particleCtrl.reset();
+            ReleaseModel();
+            if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_params.model)) {
+                return;
+            }
 
-    if (m_params.model != loadedModel) {
-        m_particleCtrl.reset();
-        ReleaseModel();
-        if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_params.model)) {
-            return;
+            m_loadedModelIndex = m_params.model;
+            SetupModel();
         }
 
-        m_loadedModelIndex = m_params.model;
-        SetupModel();
+        Vector3 end(m_charInfo->m_position);
+        end.y += m_params.distance;
+        DrawDebugLine(Line(m_charInfo->m_position, end), g_defaultDebugColor);
+
+        Vector3 center(m_charInfo->m_position);
+        Angle3 rotation = m_charInfo->m_rotation;
+        rotation.x += DegreesToRadians(90.0f);
+        DrawDebugCylinder(center, 10.0f, m_params.range, rotation, ROTATE_ORDER_XYZ);
+
+        m_model->DrawDebug();
     }
-
-    Vector3 end(m_charInfo->m_position);
-    end.y += m_params.distance;
-    DrawDebugLine(Line(m_charInfo->m_position, end), g_defaultDebugColor);
-
-    Vector3 center(m_charInfo->m_position);
-    Angle3 rotation = m_charInfo->m_rotation;
-    rotation.x += DegreesToRadians(90.0f);
-    DrawDebugCylinder(center, 10.0f, m_params.range, rotation, ROTATE_ORDER_XYZ);
-
-    m_model->DrawDebug();
 }
 
 void Elevator::ReadOwner(SetAdapter *owner) {

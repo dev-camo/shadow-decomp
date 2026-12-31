@@ -90,14 +90,14 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
         speed += step * (level - index);
     }
 
-    Vector3 front = matrix * Vector3(0.0f, 0.0f, -1.0f);
-    Vector3 top = matrix * Vector3(0.0f, 1.0f, 0.0f);
+    Vector3 front = matrix.TransformPoint(Vector3(0.0f, 0.0f, -1.0f));
+    Vector3 top = matrix.TransformPoint(Vector3(0.0f, 1.0f, 0.0f));
     Angle3 angles = ForwardUpToRotation(&front, &top, ROTATE_ORDER_ZXY);
     hit->ReceiveCommand(new SetAngleCommand(angles, ROTATE_ORDER_ZXY, 4));
 
     /* The launch direction points 3 degrees down from the panel's forward direction. */
     Vector3 velocity = Vector3(0.0f, -0.052335955f, -0.9986295f) * speed;
-    velocity = matrix * velocity;
+    velocity = matrix.TransformPoint(velocity);
     hit->ReceiveCommand(new SetVelocityCommand(velocity, 4));
 
     float factor = s_pushFactors[index];
@@ -109,7 +109,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     }
 
     Vector3 push(0.0f, 0.0f, -1.0f);
-    push = matrix * push;
+    push = matrix.TransformPoint(push);
     push *= factor;
     hit->ReceiveCommand(
         new Player::ActingAccelerateCommand(context->m_params->noControlTime, push));
@@ -172,8 +172,8 @@ void DashPanel::ResetFromOwner(SetAdapter *owner) {
         Vector3 start(0.0f, 0.0f, 0.0f);
         Vector3 end(0.0f, 0.0f, -1000000.0f);
 
-        start = matrix * start;
-        end = matrix * end;
+        start = matrix.TransformPoint(start);
+        end = matrix.TransformPoint(end);
         DrawDebugLine(Line(start, end), g_defaultDebugColor);
     }
 }

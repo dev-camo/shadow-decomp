@@ -335,7 +335,7 @@ void ContainerNormal::UpdateMotion(float dt) {
         CharaColliManagerSingleton::Instance();
         if (MoveSphereWithCollision(0, &position, &movement, &m_sweepFlags, 10.0f, 0)) {
             m_charInfo->m_position = position;
-            m_charInfo->m_velocity = movement * (1.0f / dt);
+            m_charInfo->m_velocity = movement / dt;
             m_state = STATE_BROKEN;
         }
     }
@@ -429,7 +429,7 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
             return s_ringNum;
         } else if (s_select == Container::SELECT_HEAL_UNIT) {
         } else if (s_select == Container::SELECT_ENERGY_CORE) {
-            if (cursor->m_value >= 0 && cursor->m_value <= 1) {
+            if (0 <= cursor->m_value && cursor->m_value <= 1) {
                 return s_energyCoreLabels[cursor->m_value];
             }
         }

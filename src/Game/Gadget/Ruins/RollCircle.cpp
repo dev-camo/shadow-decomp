@@ -294,7 +294,7 @@ void RollCircle::CreateObjs() {
 
 bool RollCircle::IsQueued(u32 index) {
     if (!m_queued.empty()) {
-        for (std::vector<u32>::iterator it = m_queued.begin(); it != m_queued.end(); ++it) {
+        for (std::vector<u32>::iterator it = m_queued.begin(); it != m_queued.end(); it++) {
             if (*it == index) {
                 return true;
             }
@@ -310,7 +310,7 @@ void RollCircle::Queue(u32 index) {
 
 void RollCircle::BreakQueued() {
     if (!m_queued.empty()) {
-        for (std::vector<u32>::iterator it = m_queued.begin(); it != m_queued.end(); ++it) {
+        for (std::vector<u32>::iterator it = m_queued.begin(); it != m_queued.end(); it++) {
             BreakObj(*it);
         }
 
@@ -333,9 +333,10 @@ void RollCircle::BreakObj(u32 index) {
         }
     }
 
-    if (it != m_objs.end()) {
-        m_objs.erase(it);
+    if (it == m_objs.end()) {
+        return;
     }
+    m_objs.erase(it);
 }
 
 static GadgetParamInfo s_paramInfo[] = {
