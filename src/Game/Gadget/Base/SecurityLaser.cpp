@@ -87,7 +87,7 @@ SetSecurityLaser::SetSecurityLaser(Task *parent, SetAdapter *owner)
 
         Vector3 direction(0.0f, 0.0f, -1.0f);
 
-        m_effect = PlayStageEffect(&position, &direction, STAGE_EFFECT_LASEER_FX);
+        m_effect = PlayStageEffect(position, direction, STAGE_EFFECT_LASEER_FX);
     }
 
     FindLoopSound();

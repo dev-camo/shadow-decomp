@@ -84,7 +84,7 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
     }
 
     if (m_data->m_flags.Test(GiantLanternSetState::FLAG_LIT)) {
-        m_effect = PlayStageEffect(&m_charInfo->m_position, &s_effectDirection,
+        m_effect = PlayStageEffect(m_charInfo->m_position, s_effectDirection,
                                    STAGE_EFFECT_BLUE_FIRE_LARGE);
         m_sound = PlayLoopAt(SE_Z4048_TORCHFIRE, &m_charInfo->m_position, this);
 
@@ -139,7 +139,7 @@ void GiantLantern::Create(SetAdapter *owner) {
 void GiantLantern::UpdateBody(float dt) {
     if (m_flags.Test(FLAG_IGNITE_PENDING)) {
         if (m_effect.expired()) {
-            m_effect = PlayStageEffect(&m_charInfo->m_position, &s_effectDirection,
+            m_effect = PlayStageEffect(m_charInfo->m_position, s_effectDirection,
                                        STAGE_EFFECT_BLUE_FIRE_LARGE);
         }
 

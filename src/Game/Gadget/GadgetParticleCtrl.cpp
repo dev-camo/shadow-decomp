@@ -125,7 +125,7 @@ void GadgetParticleCtrl::Play(int num) {
         boost::weak_ptr<Effect::System::EffectElement> element;
         switch (it->category) {
         case CATEGORY_STAGE:
-            element = PlayStageEffect(&position, &direction, it->id);
+            element = PlayStageEffect(position, direction, it->id);
             break;
         case CATEGORY_COMMON:
             element = PlayCommonEffect(&position, &direction, it->id);
@@ -154,7 +154,7 @@ void GadgetParticleCtrl::PlayRef(int num) {
         Vector3 direction(0.0f, 0.0f, -1.0f);
         switch (it->category) {
         case CATEGORY_STAGE:
-            it->element = PlayStageEffect(&position, &direction, it->id);
+            it->element = PlayStageEffect(position, direction, it->id);
             break;
         case CATEGORY_COMMON:
             it->element = PlayCommonEffect(&position, &direction, it->id);
@@ -186,7 +186,7 @@ void GadgetParticleCtrl::PlayExternal(int num) {
         Vector3 direction(0.0f, 0.0f, -1.0f);
         switch (it->category) {
         case CATEGORY_STAGE:
-            it->element = PlayStageEffect(&position, &direction, it->id);
+            it->element = PlayStageEffect(position, direction, it->id);
             break;
         case CATEGORY_COMMON:
             it->element = PlayCommonEffect(&position, &direction, it->id);
@@ -217,7 +217,7 @@ void GadgetParticleCtrl::PlayRefExternal(int num) {
         Vector3 direction(0.0f, 0.0f, -1.0f);
         switch (it->category) {
         case CATEGORY_STAGE:
-            it->element = PlayStageEffect(&position, &direction, it->id);
+            it->element = PlayStageEffect(position, direction, it->id);
             break;
         case CATEGORY_COMMON:
             it->element = PlayCommonEffect(&position, &direction, it->id);

@@ -444,7 +444,7 @@ void LightColliMasterTask::Update(float) {
             if (source->m_effect.expired()) {
                 Vector3 direction(0.0f, 1.0f, 0.0f);
 
-                source->m_effect = PlayStageEffect(&source->m_charInfo->m_position, &direction,
+                source->m_effect = PlayStageEffect(source->m_charInfo->m_position, direction,
                                                    source->m_params.effectNumber);
 
                 if (!source->m_effect.expired()) {

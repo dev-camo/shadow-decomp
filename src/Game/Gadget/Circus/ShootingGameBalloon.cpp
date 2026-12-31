@@ -115,7 +115,7 @@ void Balloon::Update(float dt) {
         Vector3 position = m_charInfo->m_position;
 
         Vector3 up(0.0f, 1.0f, 0.0f);
-        PlayStageEffect(&position, &up, s_effects[m_param.m_kind]);
+        PlayStageEffect(position, up, s_effects[m_param.m_kind]);
 
         if (m_param.m_kind == Kind::Normal || m_param.m_kind == Kind::Bonus) {
             AudioManager::Instance()->Play(SE_Z4051_BRKBALLOON, &m_charInfo->m_position, 0,

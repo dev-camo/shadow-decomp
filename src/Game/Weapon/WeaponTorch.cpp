@@ -218,7 +218,7 @@ void Torch::UpdateEffect() {
 void Torch::StartEffect() {
     if (m_flame.expired()) {
         Vector3 direction(0.0f, 1.0f, 0.0f);
-        m_flame = PlayStageEffect(&m_flamePosition, &direction, STAGE_EFFECT_BLUE_FIRE_MIDIUM);
+        m_flame = PlayStageEffect(m_flamePosition, direction, STAGE_EFFECT_BLUE_FIRE_MIDIUM);
     }
 }
 
@@ -327,7 +327,7 @@ void TorchItem::UpdateEffect() {
 void TorchItem::StartEffect() {
     if (m_flame.expired()) {
         Vector3 direction(0.0f, 1.0f, 0.0f);
-        m_flame = PlayStageEffect(&m_flamePosition, &direction, STAGE_EFFECT_BLUE_FIRE_MIDIUM);
+        m_flame = PlayStageEffect(m_flamePosition, direction, STAGE_EFFECT_BLUE_FIRE_MIDIUM);
     }
 }
 

@@ -80,7 +80,7 @@ void FinalizeGadgetStageDataEnd() {
     ResourceManager::Instance()->Remove(RESOURCE_STAGE_GADGET);
 }
 
-boost::weak_ptr<EffectElement> PlayStageEffect(const Vector3 *position, const Vector3 *direction,
+boost::weak_ptr<EffectElement> PlayStageEffect(const Vector3 &position, const Vector3 &direction,
                                                int id) {
     boost::weak_ptr<EffectElement> result;
 
@@ -89,12 +89,11 @@ boost::weak_ptr<EffectElement> PlayStageEffect(const Vector3 *position, const Ve
     boost::shared_ptr<EffectElement> effect(result.lock());
 
     if (effect) {
-        const Vector3 &negated = -*direction;
         Vector3 rotation;
 
-        GetAngleXY(negated, &rotation.x, &rotation.y);
+        GetAngleXY(-direction, &rotation.x, &rotation.y);
         rotation.z = 0.0f;
-        effect->SetBasePosition(*position);
+        effect->SetBasePosition(position);
         effect->SetBaseRotation(rotation);
         effect->Resume();
     }
@@ -102,7 +101,7 @@ boost::weak_ptr<EffectElement> PlayStageEffect(const Vector3 *position, const Ve
     return result;
 }
 
-boost::weak_ptr<EffectElement> PlayStageEffect(const Vector3 *position, const Angle3 *rotation,
+boost::weak_ptr<EffectElement> PlayStageEffect(const Vector3 &position, const Angle3 &rotation,
                                                int id) {
     boost::weak_ptr<EffectElement> result;
 
@@ -111,8 +110,8 @@ boost::weak_ptr<EffectElement> PlayStageEffect(const Vector3 *position, const An
     boost::shared_ptr<EffectElement> effect(result.lock());
 
     if (effect) {
-        effect->SetBasePosition(*position);
-        effect->SetBaseRotation(Vector3(rotation->x, rotation->y, rotation->z));
+        effect->SetBasePosition(position);
+        effect->SetBaseRotation(Vector3(rotation.x, rotation.y, rotation.z));
         effect->Resume();
     }
 
