@@ -11,7 +11,7 @@
 # Usage:
 #   uv run tools/portable.py                            # check the USA version
 #   uv run tools/portable.py --version GUPJ8P           # check another version
-#   uv run tools/portable.py src/CRI src/Game/Task.cpp  # check certain files
+#   uv run tools/portable.py src/CRI src/Game/System/Task.cpp  # check certain files
 #
 # It needs Clang and the headers of a PowerPC toolchain. On Ubuntu:
 #   sudo apt install clang g++-powerpc-linux-gnu

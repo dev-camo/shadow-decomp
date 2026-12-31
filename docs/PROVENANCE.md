@@ -88,6 +88,8 @@ Every reconstructed file is still verified against this game's own executable.
 
 `src/Game/` and `include/Game/` without the CSD library.
 
+The subfolders are inferred: from the order in which the North American Xbox release links the files, from the namespaces of the classes, and from the subject of the files.
+
 | Project | Used for |
 | --- | --- |
 | An unstripped PS2 binary of Sonic Heroes | Names of classes, functions and variables that the two games share: the sound module (`AudioManager`, `AudioTableUnit`, `IsndADX`, `IsndCallSE`), the light manager (`CLIGHT`), the atomic plugin (`RpAtomicMCC`), the clump functions (`ClumpUtility`), the framework (`RsFramework`, `gcn.c`, `main` and `MemoryFunctions`), and the memory card code (`TMemoryCardCtrl`, `TMemoryCardDrive`, `TMemoryCardHeader`, `TDes` and `TMD5`) |
