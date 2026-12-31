@@ -55,20 +55,20 @@ void SwitchManager::Save() {
 }
 
 void SwitchManager::SetState(int comId, u32 state) {
-    if (m_entries && comId >= 0 && comId < ENTRY_MAX) {
+    if (m_entries && 0 <= comId && comId < ENTRY_MAX) {
         m_entries[comId].state = state;
     }
 }
 
 void SwitchManager::SetStateAndKeep(int comId, u32 state) {
-    if (m_entries && comId >= 0 && comId < ENTRY_MAX) {
+    if (m_entries && 0 <= comId && comId < ENTRY_MAX) {
         m_entries[comId].state = state;
         m_entries[comId].flags.Set(Entry::FLAG_KEEP);
     }
 }
 
 u32 SwitchManager::GetState(int comId) const {
-    if (m_entries && comId >= 0 && comId < ENTRY_MAX) {
+    if (m_entries && 0 <= comId && comId < ENTRY_MAX) {
         return m_entries[comId].state;
     }
     return 0;

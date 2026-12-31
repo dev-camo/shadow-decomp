@@ -70,7 +70,7 @@ Monster::Monster(Task *parent, SetAdapter *owner)
     m_charInfo->m_rotateOrder = ROTATE_ORDER_YXZ;
 
     m_charInfo->m_position = m_path->GetPosition();
-    m_charInfo->m_rotation = m_path.get()->GetRotation(true, PATH_DIRECTION_FORWARD);
+    m_charInfo->m_rotation = m_path->GetRotation(true, PATH_DIRECTION_FORWARD);
     m_charInfo->m_velocity.Clear();
     CharInfoTableSingleton::Instance()->Add(m_charInfo);
 

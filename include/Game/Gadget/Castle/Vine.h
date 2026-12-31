@@ -129,6 +129,15 @@ class Vine : public Gadget {
     /* The squared distance beyond which a target is dropped: the radius plus 10, squared. */
     float GetLoseDistanceSq();
 
+    /* The squared distance within which a target is taken: the radius squared.
+     * Matching workaround: an inferred inline function (its name follows GetLoseDistanceSq). With
+     * the product written out in UpdateTarget, 5 of the 139 words differ on USA (GUPE8P). Named
+     * before or after the call, with the two sides exchanged or with DistanceSquared, the code of
+     * the PS2 release (SLUS-21261) differs as well. Revisit if a plain form gives both. */
+    float GetFindDistanceSq() {
+        return m_params.radius * m_params.radius;
+    }
+
     /* The state functions that UpdateBody calls for m_state (see each definition). */
     void UpdateDamage(float dt);
     void UpdateRevive(float dt);

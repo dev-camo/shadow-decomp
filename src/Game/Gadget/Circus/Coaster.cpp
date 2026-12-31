@@ -255,7 +255,7 @@ void Coaster::Initialize() {
 
     Stage::Id stage = g_gameState.currentStage.stage;
 
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < sizeof(s_stages) / sizeof(s_stages[0]); i++) {
         if (stage == s_stages[i].stage) {
             s_stage = &s_stages[i];
             break;
@@ -308,7 +308,7 @@ void Coaster::UpdateBody(float dt) {
     case STATE_AT_END: {
         /* Waiting: stays at the path's current position. */
         m_charInfo->m_position = m_path->GetPosition();
-        m_rotation = m_path.get()->GetRotation(true, PATH_DIRECTION_FORWARD);
+        m_rotation = m_path->GetRotation(true, PATH_DIRECTION_FORWARD);
         BuildMatrices();
         break;
     }
@@ -322,9 +322,7 @@ void Coaster::UpdateBody(float dt) {
         if (arrived) {
             StageCameraSystem::Instance()->ClearExternalBaseCamera(m_camera);
 
-            Vector3 launch;
-
-            launch.Set(0.0f, 0.0f, -1.0f);
+            Vector3 launch(0.0f, 0.0f, -1.0f);
 
             float pitch = m_params.launchAngle;
             float angle = m_rotation.y;
@@ -560,7 +558,7 @@ void Coaster::SetupPath() {
         m_path->MoveToStart();
 
         m_charInfo->m_position = m_path->GetPosition();
-        m_rotation = m_path.get()->GetRotation(true, PATH_DIRECTION_FORWARD);
+        m_rotation = m_path->GetRotation(true, PATH_DIRECTION_FORWARD);
     }
     if (s_stage->hasMotion) {
         m_model->ReleaseAllMotions();
@@ -635,11 +633,11 @@ void Coaster::OnCameraUpdate(CameraUpdateEventArgs &args) {
     Vector3 look(0.0f, s_stage->hangHeight, 0.0f);
     look.y += s_stage->lookOffsetY;
     look = matrix * look + m_charInfo->m_position;
-    m_camera.get()->m_view.SetPoints(eye, look);
+    m_camera->m_view.SetPoints(eye, look);
 
     Vector3 up(0.0f, 1.0f, 0.0f);
     up = matrix * up;
-    m_camera.get()->m_view.SetUp(up);
+    m_camera->m_view.SetUp(up);
 }
 
 void Coaster::SendCommand(boost::shared_ptr<CharInfo> hit) {

@@ -223,9 +223,10 @@ void CityLaser::Update(float dt) {
                     m_hits.erase(std::remove_if(m_hits.begin(), m_hits.end(), IsExpired),
                                  m_hits.end());
 
-                    const Vector3 &position = m_charInfo->m_position;
-                    Line segment(Vector3(position.x, s_hitHeight + position.y, position.z),
-                                 position);
+                    Line segment(Vector3(m_charInfo->m_position.x,
+                                         s_hitHeight + m_charInfo->m_position.y,
+                                         m_charInfo->m_position.z),
+                                 m_charInfo->m_position);
 
                     for (CollisionResultIterator iterator(hits->Begin()); iterator != hits->End();
                          iterator++) {
@@ -234,7 +235,7 @@ void CityLaser::Update(float dt) {
                         if (target) {
                             std::vector<boost::weak_ptr<CharaColliBase> >::iterator known;
 
-                            for (known = m_hits.begin(); known != m_hits.end(); ++known) {
+                            for (known = m_hits.begin(); known != m_hits.end(); known++) {
                                 boost::shared_ptr<CharaColliBase> listed = known->lock();
 
                                 if (listed && listed == target) {

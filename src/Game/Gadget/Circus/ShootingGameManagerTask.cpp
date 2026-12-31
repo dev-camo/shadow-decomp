@@ -24,7 +24,7 @@ GameTable::GameTable() {
 }
 
 void GameTable::AddCount(int id, int delta) {
-    if (id >= 0 && id < kGameEntryCount) {
+    if (0 <= id && id < kGameEntryCount) {
         m_entries[id].m_count += delta;
 
         if (delta <= 0) {
@@ -34,7 +34,7 @@ void GameTable::AddCount(int id, int delta) {
 }
 
 s32 GameTable::GetCount(int id) const {
-    if (id >= 0 && id < kGameEntryCount) {
+    if (0 <= id && id < kGameEntryCount) {
         return m_entries[id].m_count;
     }
 
@@ -42,7 +42,7 @@ s32 GameTable::GetCount(int id) const {
 }
 
 void GameTable::Start(int id) {
-    if (id >= 0 && id < kGameEntryCount) {
+    if (0 <= id && id < kGameEntryCount) {
         m_entries[id].m_count = 0;
         m_entries[id].m_state = GameEntry::STATE_STARTED;
         m_entries[id].m_flags.Clear();
@@ -51,7 +51,7 @@ void GameTable::Start(int id) {
 }
 
 void GameTable::Finish(int id, boost::weak_ptr<CharInfo> player) {
-    if (id >= 0 && id < kGameEntryCount) {
+    if (0 <= id && id < kGameEntryCount) {
         m_entries[id].m_state = GameEntry::STATE_FINISHED;
 
         if (!m_entries[id].m_flags.Test(GameEntry::FLAG_FINISHED)) {
@@ -91,7 +91,7 @@ void GameTable::Finish(int id, boost::weak_ptr<CharInfo> player) {
 }
 
 void GameTable::Reset(int id) {
-    if (id >= 0 && id < kGameEntryCount) {
+    if (0 <= id && id < kGameEntryCount) {
         m_entries[id].m_count = 0;
         m_entries[id].m_state = GameEntry::STATE_RESET;
         m_entries[id].m_flags.Clear();
@@ -99,13 +99,13 @@ void GameTable::Reset(int id) {
 }
 
 void GameTable::SetHitMotionEnded(int id) {
-    if (id >= 0 && id < kGameEntryCount) {
+    if (0 <= id && id < kGameEntryCount) {
         m_entries[id].m_flags.Set(GameEntry::FLAG_HIT_MOTION_ENDED);
     }
 }
 
 bool GameTable::HasHitMotionEnded(int id) const {
-    if (id >= 0 && id < kGameEntryCount) {
+    if (0 <= id && id < kGameEntryCount) {
         return m_entries[id].m_flags.Test(GameEntry::FLAG_HIT_MOTION_ENDED);
     }
 
@@ -113,7 +113,7 @@ bool GameTable::HasHitMotionEnded(int id) const {
 }
 
 void GameTable::SetRange(int id, MotionRange *range) {
-    if (id >= 0 && id < kGameEntryCount) {
+    if (0 <= id && id < kGameEntryCount) {
         m_entries[id].m_startFrame = range->startFrame;
         m_entries[id].m_endFrame = range->endFrame;
         m_entries[id].m_currentFrame = range->currentFrame;
@@ -122,7 +122,7 @@ void GameTable::SetRange(int id, MotionRange *range) {
 }
 
 float GameTable::GetCurrentFrame(int id) const {
-    if (id >= 0 && id < kGameEntryCount) {
+    if (0 <= id && id < kGameEntryCount) {
         return m_entries[id].m_currentFrame;
     }
 

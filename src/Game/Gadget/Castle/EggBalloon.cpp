@@ -30,6 +30,7 @@
 #include "Game/Resource/ResourceRequest.h"
 #include "Game/Common/ThrowBomb.h"
 #include "Game/Math/Geometry.h"
+#include "Game/Math/ToRwMatrix.h"
 #include "Game/Player/PlayerManager.h"
 #include "Game/Common/TaskManager.h"
 #include "Game/Sound/SoundId.h"
@@ -272,9 +273,8 @@ void SetEggBalloon::UpdateModelMatrix() {
     for (int i = 0; i < 6; i++) {
         if (m_targets[i]) {
             RwMatrix *ltm = RwFrameGetLTM(m_aimFrames[i]);
-            Vector3 position(ltm->pos.x, ltm->pos.y, ltm->pos.z);
 
-            m_targets[i]->SetPosition(position);
+            m_targets[i]->SetPosition(Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z));
         }
     }
 }
@@ -492,24 +492,13 @@ void SetEggBalloon::AimAt(int first, int last) {
     float step = DegreesToRadians(0.5f);
 
     for (int i = first; i < last; i++) {
-        RwMatrix *ltm = RwFrameGetLTM(m_sightFrames[i]);
         Matrix34 matrix;
 
-        matrix.values[0][0] = ltm->right.x;
-        matrix.values[0][1] = ltm->up.x;
-        matrix.values[0][2] = ltm->at.x;
-        matrix.values[0][3] = ltm->pos.x;
-        matrix.values[1][0] = ltm->right.y;
-        matrix.values[1][1] = ltm->up.y;
-        matrix.values[1][2] = ltm->at.y;
-        matrix.values[1][3] = ltm->pos.y;
-        matrix.values[2][0] = ltm->right.z;
-        matrix.values[2][1] = ltm->up.z;
-        matrix.values[2][2] = ltm->at.z;
-        matrix.values[2][3] = ltm->pos.z;
+        ToMatrix34(&matrix, RwFrameGetLTM(m_sightFrames[i]));
 
         Vector3 local = matrix.Inverse() * target;
-        Angle3 angles = ZAxisToRotation(&local);
+        Angle3 angles;
+        angles = ZAxisToRotation(&local);
 
         if (angles.y < minY) {
             angles.y = minY;
@@ -529,20 +518,17 @@ void SetEggBalloon::AimAt(int first, int last) {
 
 void SetEggBalloon::Fire() {
     if (m_flags.Test(FLAG_FIRE_RIGHT_GUN)) {
-        if (m_shotTimer > 0.0f) {
-            return;
+        if (!(m_shotTimer > 0.0f)) {
+            m_shotTimer = FireShots();
         }
-        m_shotTimer = FireShots();
     } else if (m_flags.Test(FLAG_FIRE_LEFT_GUN)) {
-        if (m_shotTimer > 0.0f) {
-            return;
+        if (!(m_shotTimer > 0.0f)) {
+            m_shotTimer = FireShots();
         }
-        m_shotTimer = FireShots();
     } else if (m_flags.Test(FLAG_BOMB_ATTACK)) {
-        if (m_shotTimer > 0.0f) {
-            return;
+        if (!(m_shotTimer > 0.0f)) {
+            m_shotTimer = Drop();
         }
-        m_shotTimer = Drop();
     } else if (m_flags.Test(FLAG_FAN_ATTACK)) {
         /* The original tests the flag and does nothing for it (the body, if there was one, is
          * unknown; revisit if found). */
@@ -662,7 +648,10 @@ float SetEggBalloon::Drop() {
                        ThrowBomb::KIND_STANDARD, &params);
     }
 
-    return m_shotInterval <= 0.0f ? 2.0f : m_shotInterval;
+    if (m_shotInterval <= 0.0f) {
+        return 2.0f;
+    }
+    return m_shotInterval;
 }
 
 /* The direction of a shot in the space of its frame (name inferred). */

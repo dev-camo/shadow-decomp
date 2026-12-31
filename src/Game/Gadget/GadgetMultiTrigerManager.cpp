@@ -62,7 +62,8 @@ void GadgetMultiTrigerManager::Reset() {
 void GadgetMultiTrigerManager::AddCounter(u8 comunicationId, int target, int count) {
     boost::shared_ptr<TrigerCounter> counter(new TrigerCounter(target, count));
 
-    m_counters.insert(std::pair<u8, boost::shared_ptr<TrigerCounter> >(comunicationId, counter));
+    std::pair<u8, boost::shared_ptr<TrigerCounter> > entry(comunicationId, counter);
+    m_counters.insert(entry);
 }
 
 bool GadgetMultiTrigerManager::HasCounter(u8 comunicationId) const {

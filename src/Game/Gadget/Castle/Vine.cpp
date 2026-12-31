@@ -313,9 +313,7 @@ bool Vine::UpdateTarget() {
             infoPosition.y = 0.0f;
             position = m_charInfo->m_position;
             position.y = 0.0f;
-            const Vector3 &offset = infoPosition - position;
-            float radiusSq = m_params.radius * m_params.radius;
-            if (offset.LengthSquared() < radiusSq) {
+            if ((infoPosition - position).LengthSquared() < GetFindDistanceSq()) {
                 m_targetInfo = info;
                 m_targetPosition = info->m_position;
                 return true;
@@ -329,8 +327,7 @@ bool Vine::UpdateTarget() {
         infoPosition.y = 0.0f;
         position = m_charInfo->m_position;
         position.y = 0.0f;
-        const Vector3 &offset = infoPosition - position;
-        if (offset.LengthSquared() > GetLoseDistanceSq()) {
+        if ((infoPosition - position).LengthSquared() > GetLoseDistanceSq()) {
             m_targetInfo.reset();
             return false;
         }

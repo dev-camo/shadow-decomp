@@ -22,9 +22,11 @@ Gadget::~Gadget() {
 }
 
 void Gadget::Update(float dt) {
-    if (!IsFinished()) {
-        UpdateBody(dt);
+    if (IsFinished()) {
+        return;
     }
+
+    UpdateBody(dt);
 }
 
 bool Gadget::IsFinished() {

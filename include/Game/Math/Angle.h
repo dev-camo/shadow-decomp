@@ -26,11 +26,10 @@ CHECK_SIZEOF(Angle2, 0x8);
  * name from RTTI) carries one of these, and an unstripped PS2 binary of Sonic Heroes has a type of
  * three float angles with the name sRealAngle3.
  *
- * The unit depends on the use: radians in CharInfo::m_rotation, degrees in
- * SetAdapterRecord::rotation (SetAdapter::GetRotation converts them), angular rates in
- * MeteorsParams::m_rotateSpeed. It is a type of its own because the original copies
- * these values inline, member by member, in places where it copies positions and directions through
- * the out-of-line copy members of Vector3: for example by value to LoadTransformedPath, in the
+ * The unit depends on the use: radians in CharInfo::m_rotation, angular rates in
+ * MeteorsParams::m_rotateSpeed. It is a type of its own because the original copies these values
+ * inline, member by member, in places where it copies positions and directions through the
+ * out-of-line copy members of Vector3: for example by value to LoadTransformedPath, in the
  * interpolation SlerpRotation, and in the EnergyCoreTask constructor, which does both one after the
  * other. This is not universal: stMtnSetPositionAndRotation copies the angles it stores through the
  * assignment (0x800091D0 at 0x804173E8). */

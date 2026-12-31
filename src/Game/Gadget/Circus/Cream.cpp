@@ -271,8 +271,7 @@ void Cream::UpdateModelMatrix() {
     if (m_missionTarget) {
         Vector3 above(0.0f, s_missionTargetHeight, 0.0f);
 
-        const Vector3 &missionTargetPosition = above + m_charInfo->m_position;
-        m_missionTarget->SetPosition(missionTargetPosition);
+        m_missionTarget->SetPosition(above + m_charInfo->m_position);
     }
 }
 

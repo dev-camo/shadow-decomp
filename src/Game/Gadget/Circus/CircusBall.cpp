@@ -268,8 +268,8 @@ void CircusBall::ResetFromOwner(SetAdapter *owner) {
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(-m_params.angle * (g_pi / 180.0f));
-        start = matrix * start;
-        end = matrix * end;
+        start = matrix.TransformPoint(start);
+        end = matrix.TransformPoint(end);
         DrawDebugLine(Line(start, end), g_defaultDebugColor);
     }
 }
@@ -293,7 +293,7 @@ void CircusBall::UpdateModelMatrix() {
 
         Vector3 origin(0.0f, 0.0f, 0.0f);
 
-        m_position = matrix * origin;
+        m_position = matrix.TransformPoint(origin);
 
         if (m_target) {
             m_target->SetPosition(m_position);

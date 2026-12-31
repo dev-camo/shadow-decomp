@@ -27,26 +27,28 @@ void GadgetCharInfo::PrepareReceiveCommand() {
 }
 
 void GadgetCharInfo::GetMatrix(Matrix34 *matrix) const {
-    if (matrix) {
-        matrix->SetIdentity();
-        matrix->Translate(m_position);
-        switch (m_rotateOrder) {
-        case ROTATE_ORDER_ZXY:
-            matrix->RotateY(m_rotation.y);
-            matrix->RotateX(m_rotation.x);
-            matrix->RotateZ(m_rotation.z);
-            break;
-        case ROTATE_ORDER_XYZ:
-            matrix->RotateZ(m_rotation.z);
-            matrix->RotateY(m_rotation.y);
-            matrix->RotateX(m_rotation.x);
-            break;
-        case ROTATE_ORDER_YXZ:
-            matrix->RotateZ(m_rotation.z);
-            matrix->RotateX(m_rotation.x);
-            matrix->RotateY(m_rotation.y);
-            break;
-        }
+    if (!matrix) {
+        return;
+    }
+
+    matrix->SetIdentity();
+    matrix->Translate(m_position);
+    switch (m_rotateOrder) {
+    case ROTATE_ORDER_ZXY:
+        matrix->RotateY(m_rotation.y);
+        matrix->RotateX(m_rotation.x);
+        matrix->RotateZ(m_rotation.z);
+        break;
+    case ROTATE_ORDER_XYZ:
+        matrix->RotateZ(m_rotation.z);
+        matrix->RotateY(m_rotation.y);
+        matrix->RotateX(m_rotation.x);
+        break;
+    case ROTATE_ORDER_YXZ:
+        matrix->RotateZ(m_rotation.z);
+        matrix->RotateX(m_rotation.x);
+        matrix->RotateY(m_rotation.y);
+        break;
     }
 }
 

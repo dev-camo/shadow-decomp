@@ -25,7 +25,8 @@ static RpAtomic *ApplyAtomicObjParm(RpAtomic *atomic, void *) {
             RpUserDataArray *array = RpGeometryGetUserDataArray(geometry, i);
             if (array && fn_80452C80(array) == rpINTUSERDATA &&
                 strcmp(RpUserDataArrayGetName(array), s_attrObjParm) == 0) {
-                if ((fn_80452C88(array, 0) & 1) != 0) {
+                RwInt32 value = fn_80452C88(array, 0);
+                if (value & 1) {
                     geometry->flags &= ~rpGEOMETRYLIGHT;
                 }
                 return atomic;

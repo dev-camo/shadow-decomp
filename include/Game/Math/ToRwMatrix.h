@@ -54,15 +54,37 @@ inline RwMatrix ToRwMatrix(const Matrix34 &matrix) {
     return result;
 }
 
-/* The reverse: the RenderWare matrix as a Matrix34 whose columns are its right, up, at and pos
- * vectors (inline function; the name is inferred). The only copy in the GameCube releases (USA
- * (GUPE8P) 0x800635A4) follows the first function in the link that calls it, in
- * WeaponModel.cpp. The PS2 release (SLUS-21261) has no copy: it expands the function in other
- * files, for example in GadgetCrash3D.cpp (0x2DF66C), and only the calls of Matrix34's
- * constructor (0x2DF8C0) are left. The result by value is supported by the copy in the North
- * American Xbox release (0x27340), which returns the hidden result pointer in eax while callers
- * pass the result slot and matrix pointer on the stack (cdecl); in USA (GUPE8P) every caller passes
- * a stack slot, except ToMatrix34(RwFrame *), which forwards its own result pointer. */
+/* The reverse: stores the RenderWare matrix in a Matrix34 whose columns are its right, up, at and
+ * pos vectors.
+ * Matching workaround: an inferred inline function (name inferred), of which no copy is known. The
+ * PS2 release shows that the seven places share one definition: each of them also stores the fourth
+ * row that the matrices of that release have (0, 0, 0, 1) behind the twelve elements, for example
+ * GadgetParticle::GadgetParticleCtrl::Update at 0x3CE1B0. Revisit when a release with a copy turns
+ * up. */
+inline void ToMatrix34(Matrix34 *out, const RwMatrix *matrix) {
+    out->values[0][0] = matrix->right.x;
+    out->values[0][1] = matrix->up.x;
+    out->values[0][2] = matrix->at.x;
+    out->values[0][3] = matrix->pos.x;
+    out->values[1][0] = matrix->right.y;
+    out->values[1][1] = matrix->up.y;
+    out->values[1][2] = matrix->at.y;
+    out->values[1][3] = matrix->pos.y;
+    out->values[2][0] = matrix->right.z;
+    out->values[2][1] = matrix->up.z;
+    out->values[2][2] = matrix->at.z;
+    out->values[2][3] = matrix->pos.z;
+}
+
+/* The same conversion with the matrix as the result (inline function; the name is inferred). The
+ * only copy in the GameCube releases (USA (GUPE8P) 0x800635A4) follows the first function in the
+ * link that calls it, in WeaponModel.cpp. The PS2 release (SLUS-21261) has no copy: it expands the
+ * function in other files, for example in GadgetCrash3D.cpp (0x2DF66C), and only the calls of
+ * Matrix34's constructor (0x2DF8C0) are left. The result by value is supported by the copy in the
+ * North American Xbox release (0x27340), which returns the hidden result pointer in eax while
+ * callers pass the result slot and matrix pointer on the stack (cdecl); in USA (GUPE8P) every
+ * caller passes a stack slot, except ToMatrix34(RwFrame *), which forwards its own result
+ * pointer. */
 inline Matrix34 ToMatrix34(const RwMatrix *matrix) {
     Matrix34 dst(matrix->right.x, matrix->up.x, matrix->at.x, matrix->pos.x, matrix->right.y,
                  matrix->up.y, matrix->at.y, matrix->pos.y, matrix->right.z, matrix->up.z,

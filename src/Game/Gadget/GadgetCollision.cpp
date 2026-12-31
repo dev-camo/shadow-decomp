@@ -21,9 +21,9 @@ bool ProbeSegment(Vector3 *hit, const Vector3 &start, const Vector3 &end) {
     CollisionResult *result = CollisionManagerSingleton::Instance()->FindNearestHit(
         &segment, COLLISION_QUERY_LAND, CULLING_GROUP_8, 0, 0);
     if (result) {
-        if (result->GetDetail() != NULL) {
+        if (result->m_detail != NULL) {
             if (hit) {
-                *hit = result->GetDetail()->GetPoint();
+                *hit = result->m_detail->GetPoint();
             }
             found = true;
         }

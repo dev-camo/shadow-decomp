@@ -15,6 +15,7 @@
 #include "Game/Gadget/GadgetParticleCtrl.h"
 #include "Game/System/ClumpUtility.h"
 #include "Game/Math/Geometry.h"
+#include "Game/Math/ToRwMatrix.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -78,19 +79,7 @@ GadgetModelPart *CopyPartFrameMatrix(GadgetModelPart *part, void *userData) {
                 if (frame) {
                     RwMatrix *ltm = RwFrameGetLTM(frame);
                     if (ltm) {
-                        Matrix34 *dst = search->matrix;
-                        dst->values[0][0] = ltm->right.x;
-                        dst->values[0][1] = ltm->up.x;
-                        dst->values[0][2] = ltm->at.x;
-                        dst->values[0][3] = ltm->pos.x;
-                        dst->values[1][0] = ltm->right.y;
-                        dst->values[1][1] = ltm->up.y;
-                        dst->values[1][2] = ltm->at.y;
-                        dst->values[1][3] = ltm->pos.y;
-                        dst->values[2][0] = ltm->right.z;
-                        dst->values[2][1] = ltm->up.z;
-                        dst->values[2][2] = ltm->at.z;
-                        dst->values[2][3] = ltm->pos.z;
+                        ToMatrix34(search->matrix, ltm);
                         search->found = true;
                     }
                 }
@@ -152,7 +141,10 @@ bool IsFarFromCameras(const Vector3 *position, float squaredDistance) {
         }
         return outOfRange;
     }
-    return !((CameraManager::Instance()->GetEye(0) - *position).LengthSquared() < squaredDistance);
+    if ((CameraManager::Instance()->GetEye(0) - *position).LengthSquared() < squaredDistance) {
+        return false;
+    }
+    return true;
 }
 
 boost::weak_ptr<Vibration::RequestHandle> StartVibration(const boost::weak_ptr<CharInfo> &target,

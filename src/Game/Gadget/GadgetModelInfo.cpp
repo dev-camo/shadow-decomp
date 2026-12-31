@@ -735,7 +735,7 @@ bool GadgetModelInfo::EnableCollisionSettingSub(int index, boost::weak_ptr<CharI
     if (m_gadgetData->collisionSettingCount <= 0) {
         return false;
     }
-    if (index < 0 || index >= m_gadgetData->collisionSettingCount) {
+    if (!(0 <= index && index < m_gadgetData->collisionSettingCount)) {
         return false;
     }
 
@@ -1286,7 +1286,7 @@ void GadgetModelInfo::SetOpacity(float opacity) {
     if (!m_flags.Test(FLAG_TRANSPARENT)) {
         Detach();
         AttachToWorld(WORLD_AL);
-        int alpha = 255.0f * opacity;
+        u8 alpha = 255.0f * opacity;
         for (std::list<PartEntry>::iterator it = m_parts.begin(); it != m_parts.end(); ++it) {
             if (it->materialState) {
                 it->materialState->SetAlpha(alpha);
@@ -1295,7 +1295,7 @@ void GadgetModelInfo::SetOpacity(float opacity) {
         }
         m_flags.Set(FLAG_TRANSPARENT);
     } else {
-        int alpha = 255.0f * opacity;
+        u8 alpha = 255.0f * opacity;
         for (std::list<PartEntry>::iterator it = m_parts.begin(); it != m_parts.end(); ++it) {
             if (it->materialState) {
                 it->materialState->SetAlpha(alpha);
