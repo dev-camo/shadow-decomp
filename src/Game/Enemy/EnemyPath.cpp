@@ -10,7 +10,7 @@ EnemyPath::~EnemyPath() {
     Unload();
 }
 
-SonicteamUSA::System::PathPointList *EnemyPath::GetPointList(int index) const {
+SonicteamUSA::System::PathPointList *EnemyPath::GetPointList(PathId index) const {
     signed char fileIndices[9] = {
         EnemyPathFile::ENEPATH01_EN_PTB,   EnemyPathFile::ENEPATH02_EN_PTB,
         EnemyPathFile::ENEPATH03_EN_PTB,   EnemyPathFile::ENEPATH04_EN_PTB,
@@ -21,7 +21,7 @@ SonicteamUSA::System::PathPointList *EnemyPath::GetPointList(int index) const {
         ResourceManager::Instance()->GetData(RESOURCE_ENEMY_PATH, fileIndices[index]));
 }
 
-void EnemyPath::Load(const Vector3 *position, const Angle3 &rotation, int index, bool mirrored,
+void EnemyPath::Load(const Vector3 *position, const Angle3 &rotation, PathId index, bool mirrored,
                      int reversed) {
     Unload();
     PathManager *pathManager = PathManager::Instance();

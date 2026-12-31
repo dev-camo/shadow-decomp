@@ -30,7 +30,9 @@ template <class T> class SharedList;
 struct BossCollisionDesc {
     /* 0x00 */ const SonicteamUSA::System::Range::RangeDesc *ranges;
     /* 0x04 */ s32 collisionDataIndex;
-    /* 0x08 */ s32 cullingGroup;
+    /* Unsigned: the PS2 release (SLUS-21261) loads cullingGroup before ranges for CreateGeneralBone
+     * (0x441660 in BossCharaColli::Impl::Impl); with s32 the loads swap. */
+    /* 0x08 */ u32 cullingGroup;
     /* 0x0C */ float damage;
     /* 0x10 */ AttackLevel strength;
     /* 0x14 */ s32 kindFlags;
@@ -145,8 +147,10 @@ struct BossVarParam {
     /* 0x40 */ float field_0x40;         /* initialized to 1.0f; never read or written elsewhere */
     /* BossVarParam leaves this unset. BossMotion::Impl subtracts firstMotionNumber from the
      * result of GetMotionId. Mode units add the motion number to this base and pass the 16-bit
-     * sum to stMtnRequestSingleMotion with m_motion. The signedness of the base is inferred. */
-    /* 0x44 */ s32 m_motionIdBase;
+     * sum to stMtnRequestSingleMotion with m_motion. Unsigned: the PS2 release (SLUS-21261) loads
+     * belowHalfMotion before m_motionIdBase (0x58819C in EggMecaModeCtrlUnit_BELOW_HALF::Update);
+     * with s32 the loads swap. */
+    /* 0x44 */ u32 m_motionIdBase;
     /* 0x48 */ Vector3 m_modelOffset;
     /* BossCharaColli::Impl sets this pointer (0x801797E4) and clears it on destruction. */
     /* 0x54 */ BossCharaColli::Impl *m_charaColli;

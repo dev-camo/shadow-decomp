@@ -8,6 +8,23 @@
  * link order, after EnemyParamCommon and before EnemyShield. The other names are inferred too. */
 class EnemyPath {
   public:
+    /* The nine paths in enemy/EnemyPath.one (type and enumerator names inferred). An enum with
+     * values 0 to 8: the PS2 release (SLUS-21261) passes it as an unsigned byte in
+     * FlyerCommonBase::ApplySetData (lbu at 0x422724) and masks it to 8 bits in GetPointList
+     * (andi 0xff at 0x4245FC), while GameCube passes and indexes it as a 32-bit word without
+     * masking. */
+    enum PathId {
+        PATH_0 = 0,
+        PATH_1 = 1,
+        PATH_2 = 2,
+        PATH_3 = 3,
+        PATH_4 = 4,
+        PATH_5 = 5,
+        PATH_6 = 6,
+        PATH_7 = 7,
+        PATH_8 = 8
+    };
+
     /* Leaves m_direction as it is: only Load sets it. */
     EnemyPath();
     /* Unloads the path. */
@@ -15,11 +32,11 @@ class EnemyPath {
 
     /* The points of the path with the number index, 0 to 8 (the files of EnemyPathFile). The
      * original does not check index. const is inferred: the function does not read the object. */
-    SonicteamUSA::System::PathPointList *GetPointList(int index) const;
+    SonicteamUSA::System::PathPointList *GetPointList(PathId index) const;
     /* Loads the path with the number index in place of the current one. mirrored exchanges its left
      * and its right before it is moved to position and rotation. A path loaded with reversed runs
      * from its end to its start; the only caller passes 0. */
-    void Load(const Vector3 *position, const Angle3 &rotation, int index, bool mirrored,
+    void Load(const Vector3 *position, const Angle3 &rotation, PathId index, bool mirrored,
               int reversed);
     void Unload();
     /* Stores the place at distance from the beginning of the path in position and, when it is not

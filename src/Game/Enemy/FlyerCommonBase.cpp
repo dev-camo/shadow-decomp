@@ -22,7 +22,8 @@ void FlyerCommonBase::CheckAppearance() {
 void FlyerCommonBase::ApplySetData(FlyerSetData *setData) {
     if (FollowsPath()) {
         m_path.Load(&m_enemy->GetHomePosition(), m_enemy->GetHomeRotation(),
-                    setData->directionOrPath, setData->pathMirror != 0, 0);
+                    static_cast<EnemyPath::PathId>(setData->directionOrPath),
+                    setData->pathMirror != 0, 0);
         m_pathSpeed = setData->moveSpeedRatio * m_enemy->m_parameter->GetMoveSpeed();
         m_pathDistance = 0.0f;
         m_pathMovement.Clear();
