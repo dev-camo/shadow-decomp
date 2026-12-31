@@ -21,6 +21,18 @@ template <class T> struct SharedListNode {
     boost::shared_ptr<T> GetValue() const {
         return m_value;
     }
+    /* The PS2 release (SLUS-21261) keeps copies of these three (names inferred): of GetNext and
+     * IsAllocated for the boss control units (0x440650 and 0x440A00) and of SetAllocated for the
+     * collision objects (0x441A00). */
+    SharedListNode *GetNext() const {
+        return m_next;
+    }
+    bool IsAllocated() const {
+        return m_allocated;
+    }
+    void SetAllocated() {
+        m_allocated = true;
+    }
 
     /* 0x00 */ boost::shared_ptr<T> m_value;
     /* 0x08 */ T *m_ptr;
@@ -54,6 +66,22 @@ struct SharedListPool {
     SharedListPool(s32 capacity = 0x200);
     /* Destroys the node array (USA (GUPE8P) 0x8004E870). */
     ~SharedListPool();
+
+    /* Takes the first free node and stores it in *out, or stores null while only one node is left
+     * free: the last one is never handed out (name inferred; the PS2 release (SLUS-21261) keeps the
+     * copy for the collision objects at 0x441A50). */
+    template <class T> void Take(SharedListNode<T> **out) {
+        SharedListPoolNode *node = m_free;
+        if (m_used == m_capacity - 1) {
+            *out = 0;
+            return;
+        }
+        node->m_next->m_prev = 0;
+        m_used++;
+        m_free = node->m_next;
+        node->m_next = 0;
+        *out = reinterpret_cast<SharedListNode<T> *>(node);
+    }
 
     /* Releases the node's element, puts the node back at the head of the free list, resets its
      * pointer again as a pool node and counts it as free. The second reset is
@@ -102,7 +130,7 @@ template <class T> struct SharedListIterator {
     SharedListIterator operator++(int) {
         SharedListIterator previous(*this);
 
-        m_node = m_node ? m_node->m_next : 0;
+        m_node = m_node ? m_node->GetNext() : 0;
         return previous;
     }
     boost::shared_ptr<T> operator*() const {
@@ -142,7 +170,7 @@ template <class T> class SharedList {
     }
     ~SharedList() {
         Clear();
-        if (!m_first->m_allocated) {
+        if (!m_first->IsAllocated()) {
             m_pool->Free(m_first);
         } else {
             delete m_first;
@@ -185,10 +213,13 @@ template <class T> class SharedList {
         m_count++;
     }
 
-    /* Removes the element at it. it must be at a live element or null (EraseNode does nothing for
-     * a null node). The end node is not an element: passed here, EraseNode would free the sentinel
-     * and leave m_end at the last element. */
-    void Erase(Iterator it) {
+    /* Removes the element at it. it must be at a live element or null (EraseNode does nothing for a
+     * null node). The end node is not an element: passed here, EraseNode would free the sentinel
+     * and leave m_end at the last element. That the parameter is a reference is inferred: with a
+     * value, neither Erase(it++) nor a local for the old position gives the code of both releases
+     * in the update of BossCtrl's object (USA (GUPE8P) 0x80179BB0, PS2 release (SLUS-21261)
+     * 0x4401E0). */
+    void Erase(const Iterator &it) {
         EraseNode(it.m_node);
     }
 
@@ -200,7 +231,7 @@ template <class T> class SharedList {
         while (node != m_end) {
             Node *next = node->m_next;
 
-            if (!node->m_allocated) {
+            if (!node->IsAllocated()) {
                 m_pool->Free(node);
             } else {
                 delete node;
@@ -227,7 +258,7 @@ template <class T> class SharedList {
             } else {
                 m_end = node->m_prev;
             }
-            if (!node->m_allocated) {
+            if (!node->IsAllocated()) {
                 m_pool->Free(node);
             } else {
                 delete node;
@@ -242,22 +273,11 @@ template <class T> class SharedList {
      * the null result (USA (GUPE8P) 0x8017B3F4 skips the constructor, 0x8017B408 stores the flag
      * in BossTarget's copy). */
     void AllocateNode(Node *&node) {
-        Node *result;
-        SharedListPool *pool = m_pool;
-
-        result = reinterpret_cast<Node *>(pool->m_free);
-        if (pool->m_used == pool->m_capacity - 1) {
-            result = 0;
-        } else {
-            result->m_next->m_prev = 0;
-            pool->m_used++;
-            pool->m_free = reinterpret_cast<SharedListPoolNode *>(result->m_next);
-            result->m_next = 0;
-        }
-
+        Node *result = 0;
+        m_pool->Take(&result);
         if (!result) {
             result = new Node;
-            result->m_allocated = true;
+            result->SetAllocated();
         }
         node = result;
     }

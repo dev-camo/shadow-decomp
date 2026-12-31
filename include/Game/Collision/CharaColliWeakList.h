@@ -18,6 +18,18 @@ class CharaColliWeakListNode {
         return m_value;
     }
 
+    /* The PS2 release (SLUS-21261) keeps copies of these three: 0x36D910, 0x36E230 and 0x36E0C0
+     * (names inferred). */
+    CharaColliWeakListNode *GetNext() const {
+        return m_next;
+    }
+    bool IsAllocated() const {
+        return m_allocated;
+    }
+    void SetAllocated() {
+        m_allocated = true;
+    }
+
     /* 0x00 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_value;
     /* 0x08 */ SonicteamUSA::System::CharaColli::CharaColliBase *m_ptr;
     /* 0x0C */ CharaColliWeakListNode *m_prev;
@@ -32,11 +44,18 @@ class CharaColliWeakListIterator {
   public:
     CharaColliWeakListIterator() : m_node(0) {}
     CharaColliWeakListIterator(CharaColliWeakListNode *node) : m_node(node) {}
+    /* Matching workaround: written out, which is inferred. CharaColliManager::Remove of the PS2
+     * release (SLUS-21261) stores the node that it has just compared (0x36D9F4); the assignment
+     * that the compiler makes loads it again. Revisit when a release with a copy turns up. */
+    CharaColliWeakListIterator &operator=(const CharaColliWeakListIterator &other) {
+        m_node = other.m_node;
+        return *this;
+    }
 
     /* Advances to m_node->m_next and returns the previous iterator (name inferred). */
     CharaColliWeakListIterator operator++(int) {
         CharaColliWeakListIterator prev = *this;
-        m_node = m_node ? m_node->m_next : 0;
+        m_node = m_node ? m_node->GetNext() : 0;
         return prev;
     }
     /* Returns a copy of m_node->m_value (name inferred). */
@@ -54,16 +73,6 @@ class CharaColliWeakListIterator {
     /* 0x0 */ CharaColliWeakListNode *m_node;
 };
 CHECK_SIZEOF(CharaColliWeakListIterator, 0x4);
-
-inline void WeakListPool::Free(CharaColliWeakListNode *node) {
-    WeakListPoolNode *poolNode = reinterpret_cast<WeakListPoolNode *>(node);
-    m_free->m_prev = poolNode;
-    poolNode->m_next = m_free;
-    poolNode->m_prev = 0;
-    m_free = poolNode;
-    node->m_value.reset();
-    m_used--;
-}
 
 /* The collision objects of one group of the CharaColliManager: a list of weak pointers that takes
  * its nodes from the attack list's pool (name inferred). Its code is AttackWeakList's with this
@@ -85,7 +94,7 @@ class CharaColliWeakList {
     }
     ~CharaColliWeakList() {
         Clear();
-        if (!m_first->m_allocated) {
+        if (!m_first->IsAllocated()) {
             m_pool->Free(m_first);
         } else {
             delete m_first;
@@ -97,7 +106,7 @@ class CharaColliWeakList {
         CharaColliWeakListNode *node = m_first;
         while (node != m_end) {
             CharaColliWeakListNode *next = node->m_next;
-            if (!node->m_allocated) {
+            if (!node->IsAllocated()) {
                 m_pool->Free(node);
             } else {
                 delete node;
@@ -121,25 +130,24 @@ class CharaColliWeakList {
     /* Unlinks node, returns it to the pool or deletes it and decrements the count; a null node is
      * ignored (name inferred; out-of-line copy at USA (GUPE8P) 0x800C4A48). */
     void Erase(CharaColliWeakListNode *node) {
-        if (!node) {
-            return;
+        if (node) {
+            if (node->m_prev) {
+                node->m_prev->m_next = node->m_next;
+            } else {
+                m_first = node->m_next;
+            }
+            if (node->m_next) {
+                node->m_next->m_prev = node->m_prev;
+            } else {
+                m_end = node->m_prev;
+            }
+            if (!node->IsAllocated()) {
+                m_pool->Free(node);
+            } else {
+                delete node;
+            }
+            m_count--;
         }
-        if (node->m_prev) {
-            node->m_prev->m_next = node->m_next;
-        } else {
-            m_first = node->m_next;
-        }
-        if (node->m_next) {
-            node->m_next->m_prev = node->m_prev;
-        } else {
-            m_end = node->m_prev;
-        }
-        if (!node->m_allocated) {
-            m_pool->Free(node);
-        } else {
-            delete node;
-        }
-        m_count--;
     }
     /* The same for the iterator's node (name inferred; copy at USA (GUPE8P) 0x800C4A24). */
     void Erase(const CharaColliWeakListIterator &it) {
@@ -167,20 +175,11 @@ class CharaColliWeakList {
     /* Stores the next free node or a heap allocation in *out (name inferred). The allocation must
      * succeed. */
     void AllocateNode(CharaColliWeakListNode **out) {
-        CharaColliWeakListNode *node;
-        WeakListPool *pool = m_pool;
-        node = reinterpret_cast<CharaColliWeakListNode *>(pool->m_free);
-        if (pool->m_used == pool->m_capacity - 1) {
-            node = 0;
-        } else {
-            node->m_next->m_prev = 0;
-            pool->m_used++;
-            pool->m_free = reinterpret_cast<WeakListPoolNode *>(node->m_next);
-            node->m_next = 0;
-        }
+        CharaColliWeakListNode *node = 0;
+        m_pool->Take(&node);
         if (!node) {
             node = new CharaColliWeakListNode();
-            node->m_allocated = true;
+            node->SetAllocated();
         }
         *out = node;
     }

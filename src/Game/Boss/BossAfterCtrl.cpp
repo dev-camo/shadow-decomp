@@ -32,10 +32,9 @@ void BossAfterCtrl::Impl::Update(float arg) {
     SharedList<BossCtrlUnit>::Iterator it(m_param->m_ctrlUnits->Begin());
 
     while (it != m_param->m_ctrlUnits->End()) {
-        BossCtrlUnit::Phase unitPhase = (*it)->m_phase;
-
-        if (unitPhase == BossCtrlUnit::PHASE_AFTER_CTRL && (*it)->Update(arg)) {
-            m_param->m_ctrlUnits->Erase(it++);
+        if ((*it)->GetPhase() == BossCtrlUnit::PHASE_AFTER_CTRL && (*it)->Update(arg)) {
+            SharedList<BossCtrlUnit>::Iterator finished = it++;
+            m_param->m_ctrlUnits->Erase(finished);
         } else {
             it++;
         }

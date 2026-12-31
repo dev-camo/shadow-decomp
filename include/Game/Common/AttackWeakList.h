@@ -25,7 +25,7 @@ class AttackWeakList {
     /* Clears the list and releases the end node (0x8005A610). */
     ~AttackWeakList() {
         Clear();
-        if (!m_first->m_allocated) {
+        if (!m_first->IsAllocated()) {
             m_pool->Free(m_first);
         } else {
             delete m_first;
@@ -37,7 +37,7 @@ class AttackWeakList {
         AttackWeakListNode *node = m_first;
         while (node != m_end) {
             AttackWeakListNode *next = node->m_next;
-            if (!node->m_allocated) {
+            if (!node->IsAllocated()) {
                 m_pool->Free(node);
             } else {
                 delete node;
@@ -73,20 +73,11 @@ class AttackWeakList {
 CHECK_SIZEOF(AttackWeakList, 0x10);
 
 inline void AttackWeakList::AllocateNode(AttackWeakListNode **out) {
-    AttackWeakListNode *node;
-    WeakListPool *pool = m_pool;
-    node = reinterpret_cast<AttackWeakListNode *>(pool->m_free);
-    if (pool->m_used == pool->m_capacity - 1) {
-        node = 0;
-    } else {
-        node->m_next->m_prev = 0;
-        pool->m_used++;
-        pool->m_free = reinterpret_cast<WeakListPoolNode *>(node->m_next);
-        node->m_next = 0;
-    }
+    AttackWeakListNode *node = 0;
+    m_pool->Take(&node);
     if (!node) {
         node = new AttackWeakListNode();
-        node->m_allocated = true;
+        node->SetAllocated();
     }
     *out = node;
 }
@@ -117,7 +108,7 @@ class AttackWeakListIterator {
     /* Advances to m_node->m_next and returns the previous iterator (name inferred). */
     AttackWeakListIterator operator++(int) {
         AttackWeakListIterator prev = *this;
-        m_node = m_node ? m_node->m_next : 0;
+        m_node = m_node ? m_node->GetNext() : 0;
         return prev;
     }
     /* Returns a copy of m_node->m_value (name inferred). */

@@ -54,10 +54,9 @@ void BossCtrl::Impl::Update(float dt) {
         SharedList<BossCtrlUnit>::Iterator it(m_units.Begin());
 
         while (it != m_units.End()) {
-            BossCtrlUnit::Phase unitPhase = (*it)->m_phase;
-
-            if (phase == unitPhase && (*it)->Update(dt)) {
-                m_units.Erase(it++);
+            if (phase == (*it)->GetPhase() && (*it)->Update(dt)) {
+                SharedList<BossCtrlUnit>::Iterator finished = it++;
+                m_units.Erase(finished);
             } else {
                 it++;
             }
