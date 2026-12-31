@@ -247,7 +247,10 @@ void MessageManager::Clear() {
 
 bool MessageManager::IsFinished(int number) {
     if (number < 0) {
-        return !m_queue.empty();
+        if (m_queue.empty()) {
+            return false;
+        }
+        return true;
     }
 
     if (number == m_currentId * 1000 + m_currentBranch * 100) {

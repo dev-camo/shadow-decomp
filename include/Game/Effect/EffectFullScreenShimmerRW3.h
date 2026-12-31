@@ -4,6 +4,7 @@
 #include "Game/Effect/EffectManagerRW3.h"
 #include "Game/Effect/EffectScreenParamsRW3.h"
 #include "rw/rwcore.h"
+#include <dolphin/types.h>
 #include "layout_check.h"
 
 namespace Effect {
@@ -50,11 +51,12 @@ struct FullScreenShimmer {
     /* 0xC0 */ float m_phaseH; // Wrapped by m_parameters.m_height.m_cycle; drives m_columnOffsets.
     /* 0xC4 */ int m_baseWidth;
     /* 0xC8 */ int m_baseHeight;
-    /* The size LayoutGrid last laid out the grid for. long, not int: Draw compares it with
-     * RwRect's int width and then loads that width again to store it here (0x80435C4C). The
-     * compiler would share one load between two ints. */
-    /* 0xCC */ long m_gridWidth;
-    /* 0xD0 */ long m_gridHeight;
+    /* The size LayoutGrid last laid out the grid for. s32 (signed long on GameCube, 32-bit int in
+     * the PS2 release (SLUS-21261), 0x5CDB80 and 0x5CDB8C): on GameCube Draw compares it with
+     * RwRect's int width and then loads that width again to store it here (USA (GUPE8P)
+     * 0x80435C4C); two ints would share one load. */
+    /* 0xCC */ s32 m_gridWidth;
+    /* 0xD0 */ s32 m_gridHeight;
 };
 CHECK_SIZEOF(FullScreenShimmer, 0xD4);
 

@@ -103,14 +103,16 @@ void WeaponVacuumBase::SetHeldObject(const boost::weak_ptr<VacuumObject> &object
 }
 
 void WeaponVacuumBase::Shoot(const Vector3 *velocity) {
-    if (!m_heldObject.expired()) {
-        boost::shared_ptr<VacuumObject> object = m_heldObject.lock();
-        Matrix34 matrix(*m_model->GetFrameMatrix(0));
-        Vector3 launchVelocity = matrix.TransformDirection(Vector3(0.0f, 0.0f, s_shootSpeed));
-
-        launchVelocity += *velocity;
-        object->Shoot(&launchVelocity);
+    if (m_heldObject.expired()) {
+        return;
     }
+
+    boost::shared_ptr<VacuumObject> object = m_heldObject.lock();
+    Matrix34 matrix(*m_model->GetFrameMatrix(0));
+    Vector3 launchVelocity = matrix.TransformDirection(Vector3(0.0f, 0.0f, s_shootSpeed));
+
+    launchVelocity += *velocity;
+    object->Shoot(&launchVelocity);
 }
 
 boost::weak_ptr<Target> WeaponVacuumBase::FindVacuumTarget(float radius) {

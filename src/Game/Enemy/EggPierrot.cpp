@@ -150,11 +150,10 @@ void BakudanManager::Update() {
 
 void BakudanManager::SpawnAll() {
     for (int i = 0; i < 3; i++) {
-        boost::weak_ptr<ThrowBomb> &slot = m_bombs[i];
-        if (slot.expired()) {
-            slot = CreateThrowBomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy),
-                                   ThrowBomb::KIND_EGG_PIERROT);
-            if (boost::shared_ptr<ThrowBomb> bomb = slot.lock()) {
+        if (m_bombs[i].expired()) {
+            m_bombs[i] = CreateThrowBomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy),
+                                         ThrowBomb::KIND_EGG_PIERROT);
+            if (boost::shared_ptr<ThrowBomb> bomb = m_bombs[i].lock()) {
                 bomb->SetAlpha(0.0f);
             }
         }
@@ -294,8 +293,7 @@ void PierrotBall::Update() {
         }
         Quat current(RotationToQuat(&m_rotation, ROTATE_ORDER_ZXY));
         Quat spin(axis.x, axis.y, axis.z, 0.0f);
-        float dt = m_owner->GetDeltaTime();
-        current += spin * current * 0.5f * dt;
+        current += spin * current * 0.5f * m_owner->GetDeltaTime();
         current.Normalize();
         m_rotation = QuatToRotation(current, ROTATE_ORDER_ZXY);
         SetTransform(center, m_rotation);
