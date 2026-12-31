@@ -93,7 +93,7 @@ void SubControlJump::Update(float dt) {
 void SubControlJump::Start() {
     boost::shared_ptr<Npc> npc = m_work->m_npc.lock();
     m_name = "SubControlJump";
-    if (m_slot != NULL && *m_slot == NULL) {
+    if (m_slot && !*m_slot) {
         *m_slot = this;
     }
     m_work->m_state.SetLocked(true);
@@ -109,7 +109,7 @@ void SubControlJump::Start() {
 /* Clears m_work->m_state.m_locked and gives up the slot if this task holds it. */
 void SubControlJump::End() {
     m_work->m_state.SetLocked(false);
-    if (m_slot != NULL && *m_slot == this) {
+    if (m_slot && *m_slot == this) {
         *m_slot = NULL;
     }
 }

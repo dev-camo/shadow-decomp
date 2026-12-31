@@ -53,7 +53,7 @@ class DarkHammer : public WeaponStickBase {
     /* Calls the trail's DetachPoints, which stops it reading m_points, and forgets it, if there is
      * one. */
     void ReleaseTrail() {
-        if (m_trail != 0) {
+        if (m_trail) {
             m_trail->DetachPoints();
             m_trail = 0;
         }
@@ -120,27 +120,27 @@ void DarkHammer::Update(float dt) {
 }
 
 void DarkHammer::Show() {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Show();
     }
-    if (m_trail != 0) {
+    if (m_trail) {
         m_trail->Show();
     }
     m_hidden = false;
 }
 
 void DarkHammer::Hide() {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Hide();
     }
-    if (m_trail != 0) {
+    if (m_trail) {
         m_trail->Hide();
     }
     m_hidden = true;
 }
 
 void DarkHammer::StartAttack() {
-    if (m_trail == 0 && !m_hidden) {
+    if (!m_trail && !m_hidden) {
         ColorARGB color(0x80, 0x20, 0);
         m_trail = new Test::EffLocusMultiVtx(10, 2, m_points, 0, color);
         UpdateLine();
@@ -159,7 +159,7 @@ void DarkHammer::UpdateLine() {
 
     SetLine(start, end);
 
-    if (m_trail != 0) {
+    if (m_trail) {
         if (!m_trail->IsAlive()) {
             m_trail = 0;
         } else {

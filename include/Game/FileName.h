@@ -14,7 +14,7 @@ namespace nFileName {
  * 0x80172258), also in the PS2 release; the others expand it. */
 inline bool CheckFileExt(const char *name, const char *extension) {
     const char *dot = strchr(name, '.');
-    if (dot != NULL && strncmp(dot, extension, 4) == 0) {
+    if (dot && strncmp(dot, extension, 4) == 0) {
         return true;
     }
     return false;

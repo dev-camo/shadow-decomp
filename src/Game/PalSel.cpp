@@ -40,7 +40,7 @@ void PalSel::Execute(const PalSelParams *params) {
     PalSel *screen = new PalSel(params);
 
     /* When the allocation fails, the 50 Hz default is kept. */
-    if (screen != NULL) {
+    if (screen) {
         is50Hz = screen->Run();
         delete screen;
     }
@@ -188,7 +188,7 @@ void PalSel::ReadTextureFile() {
     sprintf(path, "palSel/PalSel%s.txd", suffixes[m_params.language]);
     checkedPath = RsPathnameCreate(path);
     file = static_cast<RtFile *>(RwFopen(checkedPath, "r"));
-    if (file != NULL) {
+    if (file) {
         /* Only the low word of the file's length is used. */
         length = static_cast<RwUInt32>(file->length.supportValue);
         m_txd.start = static_cast<RwUInt8 *>(RwMalloc(OSRoundUp32B(length), 0));
@@ -211,19 +211,19 @@ void PalSel::ReadTextureFile() {
 BOOL PalSel::ReadTextures() {
     RwStream *stream;
     BOOL loaded = FALSE;
-    if (m_txd.start != NULL) {
+    if (m_txd.start) {
         stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &m_txd);
         if (RwStreamFindChunk(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
             RwTexDictionary *dictionary = RwTexDictionaryStreamRead(stream);
-            if (dictionary != NULL) {
+            if (dictionary) {
                 if (m_state == STATE_TEST) {
                     m_texture = RwTexDictionaryFindNamedTexture(dictionary, "Test");
-                    if (m_texture != NULL) {
+                    if (m_texture) {
                         m_texture->refCount++;
                     }
                 } else {
                     m_texture = RwTexDictionaryFindNamedTexture(dictionary, "ScreenTest");
-                    if (m_texture != NULL) {
+                    if (m_texture) {
                         m_texture->refCount++;
                     }
                 }
@@ -242,7 +242,7 @@ void PalSel::CreateRaster() {
     RwInt32 width = m_videoMode.width;
     RwInt32 height = m_videoMode.height;
 
-    if (m_raster != NULL) {
+    if (m_raster) {
         RwRasterDestroy(m_raster);
     }
     m_raster = RwRasterCreate(width, height, 0, 2);
@@ -250,11 +250,11 @@ void PalSel::CreateRaster() {
 }
 
 void PalSel::Release() {
-    if (m_raster != NULL) {
+    if (m_raster) {
         RwRasterDestroy(m_raster);
         m_raster = NULL;
     }
-    if (m_camera != NULL) {
+    if (m_camera) {
         RwFrame *frame = RwCameraGetFrame(m_camera);
         _rwObjectHasFrameSetFrame(m_camera, NULL);
         RwFrameDestroy(frame);
@@ -262,7 +262,7 @@ void PalSel::Release() {
         m_camera = NULL;
     }
     DestroyTexture();
-    if (m_txd.start != NULL) {
+    if (m_txd.start) {
         RwFree(m_txd.start);
         m_txd.start = NULL;
     }
@@ -273,7 +273,7 @@ void PalSel::Release() {
  * That there was one shows in the calls of Release (PAL 0x80306A9C), which stay calls because its
  * body calls this one. Revisit if a build with a copy turns up. */
 void PalSel::DestroyTexture() {
-    if (m_texture != NULL) {
+    if (m_texture) {
         RwTextureDestroy(m_texture);
         m_texture = NULL;
     }
@@ -358,7 +358,7 @@ BOOL PalSel::Update() {
         GetPadManager()->Update();
         for (unsigned int i = 0; i < GetPadManager()->GetCount(); i++) {
             PadEntry *entry = GetPadManager()->GetEntry(i);
-            if (entry != NULL && entry->status == SAMPLE_STATUS_OK) {
+            if (entry && entry->status == SAMPLE_STATUS_OK) {
                 pressed = TRUE;
                 input.pressed |= entry->state.pressed;
             }

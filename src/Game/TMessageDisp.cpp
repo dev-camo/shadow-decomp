@@ -85,7 +85,7 @@ void TMessageDisp::Init() {
  * Writing out the cleanup makes Init expand CreateBrush and grow by 56 bytes. Revisit
  * if a release keeps a separate copy of the cleanup. */
 inline void TMessageDisp::DestroyBrush() {
-    if (m_brush != NULL) {
+    if (m_brush) {
         Rt2dBrushDestroy(m_brush);
         m_brush = NULL;
     }
@@ -97,7 +97,7 @@ void TMessageDisp::Shutdown() {
 }
 
 bool TMessageDisp::Load(const char *name) {
-    if (name == NULL) {
+    if (!name) {
         return false;
     }
 
@@ -109,7 +109,7 @@ bool TMessageDisp::Load(const char *name) {
 
     sprintf(path, "fonts/%s/%s%s.txd", name, name, g_languageSuffixes[g_textLanguage]);
     m_txd = TextureManagerSingleton::Instance()->LoadTexDictionaryFile(path);
-    if (m_txd == NULL) {
+    if (!m_txd) {
         return false;
     }
 
@@ -123,7 +123,7 @@ bool TMessageDisp::Load(const char *name) {
         mem.start = static_cast<RwUInt8 *>(FileManager::Instance()->Load(path, &size));
         mem.length = size;
         RwStream *stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &mem);
-        if (stream == NULL) {
+        if (!stream) {
             return false;
         }
         while (RwStreamFindChunk(stream, rwID_2DFONT, NULL, NULL) != 0) {
@@ -136,7 +136,7 @@ bool TMessageDisp::Load(const char *name) {
         sprintf(path, "%s/%s%s%02d", name, name, g_languageSuffixes[g_textLanguage], index);
         char metPath[0x100];
         for (;;) {
-            if (LoadFont(path) == NULL) {
+            if (!LoadFont(path)) {
                 return false;
             }
             index++;
@@ -156,11 +156,11 @@ bool TMessageDisp::Load(const char *name) {
 void TMessageDisp::Unload() {
     ReleaseFont(NULL);
 
-    if (m_txd != NULL) {
+    if (m_txd) {
         RasterCacheDestroyTexDictionary(m_txd);
         m_txd = NULL;
     }
-    if (m_table != NULL) {
+    if (m_table) {
         FreeMemory(m_table);
         m_table = NULL;
     }
@@ -193,7 +193,7 @@ bool TMessageDisp::LoadTable(const char *path) {
     char fntPath[0x100];
     sprintf(fntPath, "%s.fnt", path);
     m_table = static_cast<MessageTable *>(FileManager::Instance()->Load(fntPath, NULL));
-    if (m_table == NULL) {
+    if (!m_table) {
         return false;
     }
 
@@ -239,7 +239,7 @@ Rt2dFont *TMessageDisp::LoadFont(const char *path) {
         return NULL;
     }
     Rt2dFont *font = Rt2dFontRead(path);
-    if (font != NULL) {
+    if (font) {
         m_fonts[slot].font = font;
         m_fonts[slot].charTable =
             static_cast<int *>(AllocateClearedMemory(256 * sizeof(int), 1, HEAP_EVENT));
@@ -254,7 +254,7 @@ Rt2dFont *TMessageDisp::ReadFont(RwStream *stream) {
         return NULL;
     }
     Rt2dFont *font = fn_80472C14(stream);
-    if (font != NULL) {
+    if (font) {
         m_fonts[slot].font = font;
         m_fonts[slot].charTable =
             static_cast<int *>(AllocateClearedMemory(256 * sizeof(int), 1, HEAP_EVENT));
@@ -267,10 +267,10 @@ Rt2dFont *TMessageDisp::ReadFont(RwStream *stream) {
  * Xbox release (0x1E030) keep the single-font path as well. */
 void TMessageDisp::ReleaseFont(Rt2dFont *font) {
     for (int i = 0; i < MAX_FONTS; i++) {
-        if (m_fonts[i].font != NULL && (font == NULL || m_fonts[i].font == font)) {
+        if (m_fonts[i].font && (!font || m_fonts[i].font == font)) {
             Rt2dFontDestroy(m_fonts[i].font);
             m_fonts[i].font = NULL;
-            if (m_fonts[i].charTable != NULL) {
+            if (m_fonts[i].charTable) {
                 FreeMemory(m_fonts[i].charTable);
                 m_fonts[i].charTable = NULL;
             }
@@ -298,7 +298,7 @@ void TMessageDisp::GetBounds(RwV2d *origin, float *width, float *height) const {
  * ends at the first zero left by the cleared allocation in LoadFont or ReadFont. */
 inline Rt2dFont *TMessageDisp::FindFontForChar(u16 ch) const {
     for (int i = 0; i < MAX_FONTS; i++) {
-        if (m_fonts[i].charTable == NULL) {
+        if (!m_fonts[i].charTable) {
             continue;
         }
         for (int j = 0; m_fonts[i].charTable[j] != 0; j++) {
@@ -398,7 +398,7 @@ bool TMessageDisp::DrawText(float x, float y, const u16 *text) {
     const u16 *p = text;
 
     /* Skip the shadow pass while the movie manager is active. */
-    if (g_movieManager == NULL) {
+    if (!g_movieManager) {
         s_drawCache.cursor = 0;
         RwRenderStateSet(rwRENDERSTATESRCBLEND, reinterpret_cast<void *>(rwBLENDZERO));
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, reinterpret_cast<void *>(rwBLENDINVSRCCOLOR));
@@ -441,7 +441,7 @@ bool TMessageDisp::DrawText(float x, float y, const u16 *text) {
 bool TMessageDisp::DrawCharacter(u16 ch, RwV2d *pos, bool draw) {
     Rt2dFont *font = s_drawCache.fonts[s_drawCache.cursor];
     s_drawCache.cursor++;
-    if (font == NULL) {
+    if (!font) {
         return false;
     }
     SetFont(font);
@@ -499,7 +499,7 @@ void TMessageDisp::CreateBrush() {
 }
 
 const MessageEntry *TMessageDisp::FindEntry(int id, int branch, int index) const {
-    if (m_table == NULL) {
+    if (!m_table) {
         return NULL;
     }
 
@@ -532,11 +532,11 @@ const MessageEntry *TMessageDisp::FindEntry(int id, int branch, int index) const
 inline const u16 *TMessageDisp::GetText(int id, int branch, int index, s32 *outDuration,
                                         s32 *outVoiceId) const {
     const MessageEntry *entry = FindEntry(id, branch, index);
-    if (entry != NULL) {
-        if (outDuration != NULL) {
+    if (entry) {
+        if (outDuration) {
             *outDuration = entry->duration;
         }
-        if (outVoiceId != NULL) {
+        if (outVoiceId) {
             *outVoiceId = entry->voiceId;
         }
 #ifdef SHADOW_MATCHING
@@ -556,11 +556,11 @@ const MessageEntry *TMessageDisp::DrawMessage(int id, int branch, int index, flo
 
     int selectedBranch = branch;
     const u16 *text = GetText(id, selectedBranch, index, NULL, outVoiceId);
-    if (text == NULL && selectedBranch != 0) {
+    if (!text && selectedBranch != 0) {
         selectedBranch = 0;
         text = GetText(id, selectedBranch, index, NULL, outVoiceId);
     }
-    if (text == NULL) {
+    if (!text) {
         return NULL;
     }
 

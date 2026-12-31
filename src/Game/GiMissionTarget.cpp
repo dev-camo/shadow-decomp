@@ -98,13 +98,13 @@ GiMissionTargetImpl::GiMissionTargetImpl(Mission::Type::Id missionType,
         break;
     }
 
-    if (source != 0) {
+    if (source) {
         m_model = RpClumpClone(source);
-        if (m_model != 0) {
+        if (m_model) {
             m_frame = static_cast<RwFrame *>(m_model->object.parent);
             objRpClumpForAllGeometrysToIgnoreLights(m_model);
             m_materialParam = new MaterialParam;
-            if (m_materialParam != 0) {
+            if (m_materialParam) {
                 m_materialParam->SetAlpha(0.8f);
                 m_materialParam->ResetFactors();
                 SetClumpMaterialParam(m_model, m_materialParam);
@@ -114,15 +114,15 @@ GiMissionTargetImpl::GiMissionTargetImpl(Mission::Type::Id missionType,
 }
 
 GiMissionTargetImpl::~GiMissionTargetImpl() {
-    if (m_model != 0) {
+    if (m_model) {
         RpWorld *world = RpClumpGetWorld(m_model);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, m_model);
         }
         RpClumpDestroy(m_model);
         m_frame = 0;
         m_model = 0;
-        if (m_materialParam != 0) {
+        if (m_materialParam) {
             delete m_materialParam;
         }
     }
@@ -130,7 +130,7 @@ GiMissionTargetImpl::~GiMissionTargetImpl() {
 
 void GiMissionTargetImpl::OnDraw(RednerDrawArgs &args) {
     if (g_gameState.displayFlags.isShown[0] && m_visible &&
-        m_missionType == MissionManager::Instance()->m_selected && m_model != 0 && m_frame != 0) {
+        m_missionType == MissionManager::Instance()->m_selected && m_model && m_frame) {
         RwMatrix *matrix = &m_frame->modelling;
         matrix->pos.x = m_position.x;
         matrix->pos.y = m_position.y;
@@ -232,7 +232,7 @@ void GiMissionTarget::LoadModel(Mission::Type::Id missionType) {
     RwStream *stream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, path);
     RsPathnameDestroy(path);
 
-    if (stream != 0) {
+    if (stream) {
         if (RwStreamFindChunk(stream, rwID_CLUMP, 0, 0)) {
             s_models[index] = RpClumpStreamRead(stream);
         }
@@ -242,9 +242,9 @@ void GiMissionTarget::LoadModel(Mission::Type::Id missionType) {
 
 void GiMissionTarget::UnloadModels() {
     for (int i = 0; i < 2; ++i) {
-        if (s_models[i] != 0) {
+        if (s_models[i]) {
             RpWorld *world = RpClumpGetWorld(s_models[i]);
-            if (world != 0) {
+            if (world) {
                 RpWorldRemoveClump(world, s_models[i]);
             }
             RpClumpDestroy(s_models[i]);

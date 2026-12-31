@@ -22,7 +22,7 @@ CHECK_SIZEOF(StrIDTable, 0x4);
 StrIDTable *StrIDTableCreate() {
     StrIDTable *table = static_cast<StrIDTable *>(MotionCalloc(1, sizeof(StrIDTable)));
 
-    if (table != 0) {
+    if (table) {
         table->first = 0;
     }
     return table;
@@ -32,12 +32,12 @@ void StrIDTableDestroy(StrIDTable *table) {
     StrIDTableEntry *entry;
     StrIDTableEntry *next;
 
-    if (table == 0) {
+    if (!table) {
         return;
     }
 
     entry = table->first;
-    while (entry != 0) {
+    while (entry) {
         next = entry->next;
         MotionFree(entry->string);
         MotionFree(entry);
@@ -51,20 +51,20 @@ unsigned int StrIDTableAdd(StrIDTable *table, const char *string) {
     StrIDTableEntry *last = 0;
     unsigned int id;
 
-    if (table == 0 || string == 0) {
+    if (!table || !string) {
         return 0;
     }
 
-    if (table->first == 0) {
+    if (!table->first) {
         entry = table->first =
             static_cast<StrIDTableEntry *>(MotionCalloc(1, sizeof(StrIDTableEntry)));
     } else {
-        for (entry = table->first; entry != 0; entry = entry->next) {
+        for (entry = table->first; entry; entry = entry->next) {
             if (std::strcmp(entry->string, string) == 0) {
                 entry->referenceCount++;
                 return entry->id;
             }
-            if (entry->next == 0) {
+            if (!entry->next) {
                 last = entry;
                 entry = static_cast<StrIDTableEntry *>(MotionCalloc(1, sizeof(StrIDTableEntry)));
                 break;
@@ -72,16 +72,16 @@ unsigned int StrIDTableAdd(StrIDTable *table, const char *string) {
         }
     }
 
-    if (entry != 0) {
+    if (entry) {
         for (id = 1; id <= 0xFFFFFFFF; id++) {
             StrIDTableEntry *user;
 
-            for (user = table->first; user != 0; user = user->next) {
+            for (user = table->first; user; user = user->next) {
                 if (id == user->id) {
                     break;
                 }
             }
-            if (user == 0) {
+            if (!user) {
                 break;
             }
         }
@@ -92,7 +92,7 @@ unsigned int StrIDTableAdd(StrIDTable *table, const char *string) {
         entry->referenceCount = 1;
         std::strcpy(entry->string, string);
         entry->id = id;
-        if (last != 0) {
+        if (last) {
             last->next = entry;
         }
         return entry->id;
@@ -104,20 +104,20 @@ unsigned int StrIDTableAddPair(StrIDTable *table, const char *string, unsigned i
     StrIDTableEntry *entry;
     StrIDTableEntry *last = 0;
 
-    if (table == 0 || string == 0) {
+    if (!table || !string) {
         return 0;
     }
 
-    if (table->first == 0) {
+    if (!table->first) {
         entry = table->first =
             static_cast<StrIDTableEntry *>(MotionCalloc(1, sizeof(StrIDTableEntry)));
     } else {
-        for (entry = table->first; entry != 0; entry = entry->next) {
+        for (entry = table->first; entry; entry = entry->next) {
             if (std::strcmp(entry->string, string) == 0 && entry->id == id) {
                 entry->referenceCount++;
                 return entry->id;
             }
-            if (entry->next == 0) {
+            if (!entry->next) {
                 last = entry;
                 entry = static_cast<StrIDTableEntry *>(MotionCalloc(1, sizeof(StrIDTableEntry)));
                 break;
@@ -125,14 +125,14 @@ unsigned int StrIDTableAddPair(StrIDTable *table, const char *string, unsigned i
         }
     }
 
-    if (entry != 0) {
+    if (entry) {
         entry->field_0x08 = 0;
         entry->string = static_cast<char *>(MotionCalloc(1, std::strlen(string) + 1));
         entry->next = 0;
         std::strcpy(entry->string, string);
         entry->id = id;
         entry->referenceCount = 1;
-        if (last != 0) {
+        if (last) {
             last->next = entry;
         }
         return entry->id;
@@ -144,14 +144,14 @@ void StrIDTableRemovePair(StrIDTable *table, const char *string, unsigned int id
     StrIDTableEntry *entry;
     StrIDTableEntry *previous = 0;
 
-    if (table == 0 || string == 0) {
+    if (!table || !string) {
         return;
     }
 
-    for (entry = table->first; entry != 0; entry = entry->next) {
+    for (entry = table->first; entry; entry = entry->next) {
         if (std::strcmp(entry->string, string) == 0 && entry->id == id) {
             if (--entry->referenceCount == 0) {
-                if (previous != 0) {
+                if (previous) {
                     previous->next = entry->next;
                 } else {
                     table->first = entry->next;
@@ -168,11 +168,11 @@ void StrIDTableRemovePair(StrIDTable *table, const char *string, unsigned int id
 unsigned int StrIDTableFindId(StrIDTable *table, const char *string) {
     StrIDTableEntry *entry;
 
-    if (table == 0 || string == 0) {
+    if (!table || !string) {
         return 0;
     }
 
-    for (entry = table->first; entry != 0; entry = entry->next) {
+    for (entry = table->first; entry; entry = entry->next) {
         if (std::strcmp(entry->string, string) == 0) {
             return entry->id;
         }

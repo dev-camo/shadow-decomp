@@ -81,7 +81,7 @@ TailImpl::TailImpl(const boost::shared_ptr<Npc> &owner, const MaterialParam *par
 }
 
 TailImpl::~TailImpl() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
@@ -93,7 +93,7 @@ void TailImpl::Update(float dt) {
 
 void TailImpl::LoadModel(const MaterialParam *parameters) {
     m_model = new WeaponModel(m_owner->GetResourceKey(), &s_tailModel);
-    if (m_model != 0) {
+    if (m_model) {
         m_model->SetMaterialParam(parameters);
     }
 }
@@ -101,7 +101,7 @@ void TailImpl::LoadModel(const MaterialParam *parameters) {
 /* Places the model at the node matrix, through the owner's GetDisappearMatrix unless the owner is
  * gone, and advances it by dt. */
 void TailImpl::UpdateModel(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix;
         if (m_owner.get()->GetDisappearRatio() < 1.0f) {
             matrix = m_owner->GetDisappearMatrix() * *m_nodeMatrix;
@@ -127,20 +127,20 @@ void Tail::Update(float dt) {
 void Tail::CollectClumps(std::vector<void *> &) {}
 
 void Tail::SetMotion(int motion) {
-    if (m_impl->m_model != 0) {
+    if (m_impl->m_model) {
         m_impl->m_model->SetMotion(motion);
         m_impl->m_model->EnableMotionLoop();
     }
 }
 
 void Tail::Show() {
-    if (m_impl->m_model != 0) {
+    if (m_impl->m_model) {
         m_impl->m_model->Show();
     }
 }
 
 void Tail::Hide() {
-    if (m_impl->m_model != 0) {
+    if (m_impl->m_model) {
         m_impl->m_model->Hide();
     }
 }

@@ -12,7 +12,7 @@ int GetEventCutNumber(const char *fileName) {
     int number = 0;
     char *copy = CopyNameWithoutExtension(fileName);
     char *found = strstr(copy, g_eventCutTag);
-    if (found != NULL) {
+    if (found) {
         found += strlen(g_eventCutTag);
         number = (found[0] - '0') * 10 + found[1] - '0';
     }

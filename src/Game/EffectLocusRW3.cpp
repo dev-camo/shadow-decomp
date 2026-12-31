@@ -21,7 +21,7 @@ EffectLocusRW3::EffectLocusRW3(System::EffectElementDefinition *definition,
     }
     m_vertices = static_cast<RwIm3DVertex *>(System::EffectSystem::GetInstance()->Allocate(
         m_capacity * m_pointCount * 2 * sizeof(RwIm3DVertex)));
-    if (m_vertices == 0) {
+    if (!m_vertices) {
         Deactivate();
         return;
     }
@@ -36,7 +36,7 @@ EffectLocusRW3::EffectLocusRW3(System::EffectElementDefinition *definition,
 }
 
 EffectLocusRW3::~EffectLocusRW3() {
-    if (m_vertices != 0) {
+    if (m_vertices) {
         System::EffectSystem::GetInstance()->Free(m_vertices);
         m_vertices = 0;
     }
@@ -53,7 +53,7 @@ void EffectLocusRW3::Update(float deltaTime) {
     if (m_unitCount == 0) {
         return;
     }
-    if (m_previousUnit == 0) {
+    if (!m_previousUnit) {
         return;
     }
     if ((m_definitionFlags & System::EFFECT_DEF_BILLBOARD) == 0) {
@@ -71,7 +71,7 @@ void EffectLocusRW3::Render() {
     if (m_unitCount == 0) {
         return;
     }
-    if (m_previousUnit == 0) {
+    if (!m_previousUnit) {
         return;
     }
     if ((m_definitionFlags & System::EFFECT_DEF_BILLBOARD) != 0) {
@@ -100,9 +100,9 @@ void EffectLocusRW3::Render() {
     if (m_capacity <= m_pointCount) {
         int index = 0;
         System::EffectLocusExecUnit *unit = m_head;
-        while (unit != 0) {
+        while (unit) {
             if (RwIm3DTransform(&m_vertices[index * m_pointCount * 2], m_pointCount * 2, NULL,
-                                rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA) != 0) {
+                                rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA)) {
                 RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
             }
             unit = unit->m_next;
@@ -112,7 +112,7 @@ void EffectLocusRW3::Render() {
     } else {
         for (int index = 0; index < m_pointCount - 1; index++) {
             if (RwIm3DTransform(&m_vertices[index * m_capacity * 2], (m_unitCount + 1) * 2, NULL,
-                                rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA) != 0) {
+                                rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA)) {
                 RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
             }
         }
@@ -166,7 +166,7 @@ void EffectLocusRW3::BuildVertices() {
     int vertexIndex;
     int previousIndex;
     bool updatePositions = false;
-    while (unit != 0) {
+    while (unit) {
         if ((m_definitionFlags & System::EFFECT_DEF_GRADIENT_COLOR) != 0) {
             float ratio = static_cast<float>(row) / m_unitCount;
             color.red = (1.0f - ratio) * lastColor.red + ratio * topColor.red;
@@ -207,7 +207,7 @@ void EffectLocusRW3::BuildVertices() {
         command = definition->points;
         int stride = 0;
         pointIndex = 0;
-        while (command != 0) {
+        while (command) {
             if (command->type == System::COMMAND_LOCUS_POINT) {
                 if (m_capacity <= m_pointCount) {
                     vertexIndex = (row * m_pointCount + pointIndex) * 2;
@@ -276,7 +276,7 @@ void EffectLocusRW3::BuildVertices() {
             }
             pointIndex++;
         }
-        if (unit->m_next == 0) {
+        if (!unit->m_next) {
             if (unit != m_previousUnit) {
                 unit = m_previousUnit;
                 color = topColor;

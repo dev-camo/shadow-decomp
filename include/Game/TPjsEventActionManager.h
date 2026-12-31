@@ -78,7 +78,7 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
      * GetSlot() or with the slot in a local of its own, into a variable that the condition
      * declares, and twice without a variable. Revisit when a copy of the function is found. */
     TPjsEventActionScene *GetScene() const {
-        return s_scenes[m_slot] != 0 ? s_scenes[m_slot] : 0;
+        return s_scenes[m_slot] ? s_scenes[m_slot] : 0;
     }
 
     /* Sets or clears m_isPaused of the running scene, if there is one (USA 0x80172F48; name

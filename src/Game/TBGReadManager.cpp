@@ -39,12 +39,12 @@ void TFileControlAsycManager::Create(TBGRead *thread, FileRequest *request, RtFi
 
 void TFileControlAsycManager::Update(float dt) {
     if (m_flags & FLAG_CONSTRUCTED) {
-        if (m_thread != NULL) {
+        if (m_thread) {
             m_thread = NULL;
         }
-        if (m_file != NULL) {
+        if (m_file) {
             RwFclose(m_file);
-            if (m_request.callback != NULL) {
+            if (m_request.callback) {
                 m_request.callback(&m_request);
             }
             m_file = NULL;
@@ -70,11 +70,11 @@ void TBGRead::PostNotice() {
 
 bool TBGRead::Step() {
     OSThreadQueue *queue = GetDiscErrorThreadQueue();
-    if (queue != NULL) {
+    if (queue) {
         OSSleepThread(queue);
     }
     RtFile *file = m_file;
-    if (file != NULL) {
+    if (file) {
         m_request.size =
             FileManager::Instance()->Read(file, &m_request.data, m_request.size, 0x2000);
     }
@@ -91,7 +91,7 @@ bool TBGRead::Step() {
  * with a copy turns up. */
 static inline void Dequeue(ReadPriority queue) {
     FileQueueEntry *entry = s_queues[queue];
-    if (entry != NULL) {
+    if (entry) {
         FileQueueEntry *next = entry->next;
         FreeMemory(entry);
         s_queues[queue] = next;
@@ -111,15 +111,15 @@ bool TBGReadManager::Enqueue(FileRequest *request, ReadPriority queue) {
     entry->queue = queue;
     entry->next = NULL;
     FileQueueEntry *last = s_queues[queue];
-    if (last != NULL) {
-        while (last->next != NULL) {
+    if (last) {
+        while (last->next) {
             last = last->next;
         }
         last->next = entry;
     } else {
         s_queues[queue] = entry;
     }
-    if (entry == NULL) {
+    if (!entry) {
         return false;
     }
     entry->request = *request;
@@ -136,7 +136,7 @@ void TBGReadManager::Update(float dt) {
 
     int queue;
     for (queue = 0; queue < 3; queue++) {
-        if (s_queues[queue] != NULL) {
+        if (s_queues[queue]) {
             break;
         }
     }
@@ -148,8 +148,8 @@ void TBGReadManager::Update(float dt) {
 
     FileRequest *request = &s_queues[queue]->request;
     RtFile *file = RtFSManagerFOpen(request->path, RTFILE_ACCESS_OPEN_READ, NULL, request);
-    if (file != NULL) {
-        if (request->data == NULL) {
+    if (file) {
+        if (!request->data) {
             request->size = static_cast<s32>(file->length.supportValue);
             request->size = (request->size + 31) & ~31;
             request->data = AllocateMemory(request->size, HEAP_ETC);

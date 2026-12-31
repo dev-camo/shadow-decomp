@@ -45,7 +45,7 @@ bool CurrentStage::SetStage(int number) {
 
     const StageInfo *record = StageInfoTable::Instance()->GetRecord(stage);
 
-    if (record == 0) {
+    if (!record) {
         Reset();
         return false;
     }

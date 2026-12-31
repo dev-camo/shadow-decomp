@@ -73,7 +73,7 @@ static bool FilterCallback(const CollisionFilterRecord *record) {
     if ((record->flags & param->excludeMask) != 0) {
         return false;
     }
-    if (record->target != NULL) {
+    if (record->target) {
         for (CharaColliList::const_iterator it = param->ignored.begin(); it != param->ignored.end();
              it++) {
             if (record->target == it->get()) {
@@ -83,7 +83,7 @@ static bool FilterCallback(const CollisionFilterRecord *record) {
         if (param->player) {
             CharaColliBaseCharInfo *colliInfo =
                 dynamic_cast<CharaColliBaseCharInfo *>(record->target);
-            if (colliInfo != NULL) {
+            if (colliInfo) {
                 boost::shared_ptr<CharInfo> info = colliInfo->GetOwner().lock();
                 if (info) {
                     CharInfo::Category category = info->GetCategory();
@@ -128,17 +128,17 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
     filterParam.includeMask = includeMask;
     filterParam.excludeMask = excludeMask;
     filterParam.player = player;
-    if (player && player->m_charaColli != NULL) {
+    if (player && player->m_charaColli) {
         filterParam.ignored.push_back(player->m_charaColli->GetCollision());
     }
-    if (ignored != NULL) {
+    if (ignored) {
         filterParam.ignored.insert(filterParam.ignored.end(), ignored->begin(), ignored->end());
     }
 
     float normalCount = 0.0f;
     Vector3 bestNormal(g_zeroVector);
     float bestNormalCount = 0.0f;
-    if (outMoveRecord != NULL) {
+    if (outMoveRecord) {
         outMoveRecord->ClearTarget();
     }
 
@@ -147,19 +147,19 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
     do {
         keepGoing = false;
         hitAny = false;
-        if (outLastMotion != NULL) {
+        if (outLastMotion) {
             *outLastMotion = curMotion;
         }
         Vector3 stepMotion(curMotion);
         hits = collisionManager->FindHitsAlongMotion(
             &sphere, &curMotion, COLLISION_QUERY_ALL, CULLING_GROUP_PLAYER, prevHits,
             FilterCallback, reinterpret_cast<std::intptr_t>(&filterParam), false);
-        if (prevHits != NULL) {
+        if (prevHits) {
             delete prevHits;
             prevHits = NULL;
         }
         sphere.center += curMotion;
-        if (hits != NULL) {
+        if (hits) {
             outNormal->Clear();
             normalCount = 0.0f;
             Vector3 remaining(stepMotion - curMotion);
@@ -234,7 +234,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                         boost::dynamic_pointer_cast<CharaColliBaseCharInfo>(colliBase);
                     hitCharInfo = colliCharInfo->GetOwner();
                 }
-                if (outMoveRecord != NULL && !hitCharInfo.expired()) {
+                if (outMoveRecord && !hitCharInfo.expired()) {
                     outMoveRecord->Set(hitCharInfo, node->GetTarget(), node->m_range);
                 }
                 if (player->m_collisionEventHandler) {
@@ -271,10 +271,10 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
         }
     } while (keepGoing && maxSteps > 0);
 
-    if (hits != NULL) {
+    if (hits) {
         delete hits;
     }
-    if (prevHits != NULL) {
+    if (prevHits) {
         delete prevHits;
     }
     if (normalCount < 1.0f) {
@@ -318,7 +318,7 @@ static void CheckGroundEffect(const boost::shared_ptr<Player::PlayerBase> &playe
         if ((attr & 0x20) != 0) {
             player->m_touchFlags.Set(Player::PlayerTouch::FallDead);
         }
-        if (player->m_effect != NULL) {
+        if (player->m_effect) {
             player->m_effect->CreateContactEffect(kind, &hitPoint, &hitNormal);
         }
     }
@@ -346,7 +346,7 @@ static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &playe
         CollisionResultList *hits = collisionManager->FindHits(
             &sphere, COLLISION_QUERY_LAND, CULLING_GROUP_PLAYER, FilterCallback,
             reinterpret_cast<std::intptr_t>(&filterParam), &extraHits);
-        if (hits != NULL) {
+        if (hits) {
             CollisionDetail *detail = hits->GetFirst()->GetDetail();
             if (detail->GetDistance() < radius) {
                 pos = detail->GetPoint() + detail->GetNormal() * pushRadius;
@@ -365,7 +365,7 @@ static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &playe
             CollisionResult *ray = collisionManager->FindNearestHit(
                 &seg, COLLISION_QUERY_LAND, CULLING_GROUP_PLAYER, FilterCallback,
                 reinterpret_cast<std::intptr_t>(&filterParam));
-            if (ray != NULL) {
+            if (ray) {
                 delete ray;
             } else {
                 pos = detail->GetPoint() + detail->GetNormal() * pushRadius;
@@ -420,7 +420,7 @@ bool FindHangEdge(Vector3 *outPos, Vector3 *outNormal, boost::weak_ptr<CharInfo>
         boost::weak_ptr<CharaColliBaseCharInfo> hitColli;
         float wallDist = FindLineHit(player, NULL, outNormal, &hitColli, NULL, NULL, seg, NULL, -1,
                                      0x40200, CULLING_GROUP_PLAYER);
-        if (outTarget != NULL) {
+        if (outTarget) {
             boost::shared_ptr<CharaColliBaseCharInfo> locked = hitColli.lock();
             if (locked) {
                 *outTarget = locked->GetOwner();
@@ -445,38 +445,38 @@ float FindLineHit(const boost::shared_ptr<Player::PlayerBase> &player, Vector3 *
     filterParam.includeMask = includeMask;
     filterParam.excludeMask = excludeMask;
     filterParam.player = player;
-    if (player && player->m_charaColli != NULL) {
+    if (player && player->m_charaColli) {
         filterParam.ignored.push_back(player->m_charaColli->GetCollision());
     }
-    if (ignored != NULL) {
+    if (ignored) {
         filterParam.ignored.insert(filterParam.ignored.end(), ignored->begin(), ignored->end());
     }
     CollisionResult *result = CollisionManagerSingleton::Instance()->FindNearestHit(
         &segment, COLLISION_QUERY_ALL, group, FilterCallback,
         reinterpret_cast<std::intptr_t>(&filterParam));
-    if (result != NULL) {
+    if (result) {
         CollisionDetail *detail = result->GetDetail();
         float dist = detail->GetDistance();
         if (dist <= 0.0f) {
             dist = -1.0f;
         } else {
-            if (outPoint != NULL) {
+            if (outPoint) {
                 *outPoint = detail->GetPoint();
             }
-            if (outNormal != NULL) {
+            if (outNormal) {
                 *outNormal = detail->GetNormal();
             }
-            if (outColli != NULL) {
+            if (outColli) {
                 outColli->reset();
                 boost::shared_ptr<CharaColliBase> base = result->GetTarget().lock();
                 if (base) {
                     *outColli = boost::dynamic_pointer_cast<CharaColliBaseCharInfo>(base);
                 }
             }
-            if (outAttribute != NULL) {
+            if (outAttribute) {
                 *outAttribute = result->GetRangeAttr();
             }
-            if (outKind != NULL) {
+            if (outKind) {
                 *outKind = result->GetSurfaceKind();
             }
         }
@@ -644,7 +644,7 @@ bool CanStartChaosControl(const Vector3 &position) {
     Sphere sphere(&position, MetersToUnits(1.5f));
     CollisionResultList *hits = collisionManager->FindHits(&sphere, COLLISION_QUERY_OBJECTS,
                                                            CULLING_GROUP_ALL, NULL, 0, NULL);
-    if (hits != NULL) {
+    if (hits) {
         for (CollisionResultIterator it(hits->Begin()); it != hits->End(); it++) {
             boost::shared_ptr<CharaColliBase> base = (*it)->GetTarget().lock();
             if (base) {
@@ -699,7 +699,7 @@ bool FindCliffEdge(Vector3 *outPos, const boost::shared_ptr<Player::PlayerBase> 
                     dist = backLen;
                 }
                 back = back.Normalized() * dist;
-                if (outPos != NULL) {
+                if (outPos) {
                     *outPos = player->m_position + back;
                 }
                 return true;

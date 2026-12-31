@@ -5,7 +5,7 @@ EnemyMotion::EnemyMotion()
     : m_control(0), m_boneId(0), m_firstMotionId(0), m_enabled(true), m_matrices(), m_callback() {}
 
 EnemyMotion::~EnemyMotion() {
-    if (m_control != 0) {
+    if (m_control) {
         stMtnDestroyPlayWork(m_control);
         m_control = 0;
     }
@@ -14,25 +14,25 @@ EnemyMotion::~EnemyMotion() {
 void EnemyMotion::Init(unsigned int boneId, unsigned int firstMotionId, int playerCount) {
     m_boneId = boneId;
     m_firstMotionId = firstMotionId;
-    if (m_control == 0) {
+    if (!m_control) {
         m_control = stMtnCreatePlayWork(boneId, playerCount);
         stMtnControlWorkFlag(m_control, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
     }
 }
 
 void EnemyMotion::DestroyPlayWork() {
-    if (m_control != 0) {
+    if (m_control) {
         stMtnDestroyPlayWork(m_control);
         m_control = 0;
     }
 }
 
 void EnemyMotion::Update() {
-    if (m_control != 0 && m_enabled) {
+    if (m_control && m_enabled) {
         stMtnUpdatePlayWork(m_control);
         for (MatrixMap::iterator it = m_matrices.begin(); it != m_matrices.end(); ++it) {
             MotionTransform *transform = stMtnGetNodeTransform(m_control, it->first);
-            if (transform != 0) {
+            if (transform) {
                 MotionMatrixToMatrix34(&m_matrices[it->first], &transform->matrix);
             }
         }
@@ -72,7 +72,7 @@ bool EnemyMotion::HasReachedMotionEnd() {
 
 Matrix34 *EnemyMotion::GetNodeMatrix(unsigned int nodeId) {
     MotionTransform *transform = stMtnGetNodeTransform(m_control, nodeId);
-    if (transform == 0) {
+    if (!transform) {
         return 0;
     }
     if (m_matrices.find(nodeId) == m_matrices.end()) {

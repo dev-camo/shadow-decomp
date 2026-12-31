@@ -111,28 +111,28 @@ BulletParam::BulletParam(const boost::weak_ptr<CharInfo> &owner,
 
 void Initialize(Kind::Id kind) {
     const Description *description = s_bulletTable[kind];
-    if (description != 0 && description->initialize != 0) {
+    if (description && description->initialize) {
         description->initialize();
     }
 }
 
 void Finalize(Kind::Id kind) {
     const Description *description = s_bulletTable[kind];
-    if (description != 0 && description->finalize != 0) {
+    if (description && description->finalize) {
         description->finalize();
     }
 }
 
 void Create(Kind::Id kind, const BulletParam &params) {
     const Description *description = s_bulletTable[kind];
-    if (description != 0 && description->create != 0) {
+    if (description && description->create) {
         description->create(params);
     }
 }
 
 BulletHit EstimateHit(Kind::Id kind, const BulletParam &params, float time) {
     const Description *description = s_bulletTable[kind];
-    if (description != 0 && description->estimateHit != 0) {
+    if (description && description->estimateHit) {
         return description->estimateHit(params, time);
     }
     return BulletHit(false);
@@ -140,7 +140,7 @@ BulletHit EstimateHit(Kind::Id kind, const BulletParam &params, float time) {
 
 float GetRange(Kind::Id kind) {
     const Description *description = s_bulletTable[kind];
-    if (description != 0) {
+    if (description) {
         return description->range;
     }
     return 0.0f;

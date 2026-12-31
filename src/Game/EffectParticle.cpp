@@ -38,7 +38,7 @@ EffectParticleExecUnit::~EffectParticleExecUnit() {
     EffectCommandExec *command = m_commandHead;
     EffectCommandExec *next;
     EffectPool *previousPool = EffectSystem::GetInstance()->SetPool(m_commandPool);
-    while (command != 0) {
+    while (command) {
         next = command->m_next;
         delete command;
         command = next;
@@ -48,12 +48,12 @@ EffectParticleExecUnit::~EffectParticleExecUnit() {
 
 void EffectParticleExecUnit::UpdateCommands(float deltaTime) {
     EffectCommandExec *command = m_commandHead;
-    while (command != 0) {
+    while (command) {
         if (!command->Update(deltaTime)) {
-            if (command->m_prev != 0) {
+            if (command->m_prev) {
                 command->m_prev->m_next = command->m_next;
             }
-            if (command->m_next != 0) {
+            if (command->m_next) {
                 command->m_next->m_prev = command->m_prev;
             }
             if (command == m_commandHead) {
@@ -72,8 +72,8 @@ void EffectParticleExecUnit::UpdateCommands(float deltaTime) {
 }
 
 void EffectParticleExecUnit::ParseCommands() {
-    while (m_command != 0) {
-        if (m_commandTail != 0 && dynamic_cast<EffCmdWaitExec *>(m_commandTail) != 0) {
+    while (m_command) {
+        if (m_commandTail && dynamic_cast<EffCmdWaitExec *>(m_commandTail)) {
             return;
         }
         EffectCommandExec *command = 0;
@@ -126,7 +126,7 @@ void EffectParticleExecUnit::ParseCommands() {
         case COMMAND_LOOP_END: {
             const EffectCommandData *restart = 0;
             command = new EffCmdLoopEndExec(m_command, &m_flags, m_commandTail, &restart);
-            if (restart != 0) {
+            if (restart) {
                 m_command = restart;
                 stride = sizeof(EffectLoopStartData);
             } else {
@@ -139,8 +139,8 @@ void EffectParticleExecUnit::ParseCommands() {
             stride = COMMAND_CALLBACK_STRIDE;
             break;
         }
-        if (command != 0) {
-            if (m_commandTail != 0) {
+        if (command) {
+            if (m_commandTail) {
                 m_commandTail->m_next = command;
                 command->m_prev = m_commandTail;
                 m_commandTail = command;
@@ -193,7 +193,7 @@ EffectParticle::EffectParticle(EffectElementDefinition *definition, EffectLaunch
     m_genQuantity = m_emitterData->generationRate;
     m_definitionFlags |= m_emitterData->flags;
     m_definitionFlags |= m_particleData->flags;
-    if (m_emitterData->shape != 0) {
+    if (m_emitterData->shape) {
         m_definitionFlags |= m_emitterData->shape->flags;
     }
     if ((m_definitionFlags & EFFECT_DEF_USE_GRAVITY) != 0) {
@@ -203,7 +203,7 @@ EffectParticle::EffectParticle(EffectElementDefinition *definition, EffectLaunch
         m_friction = m_particleData->friction;
     }
     m_particlePool = new EffectPool(sizeof(EffectParticleExecUnit), m_maxCount);
-    if (m_particlePool == 0 || (m_maxCount != 0 && m_particlePool->GetBufferSize() == 0)) {
+    if (!m_particlePool || (m_maxCount != 0 && m_particlePool->GetBufferSize() == 0)) {
         Deactivate();
         return;
     }
@@ -215,7 +215,7 @@ EffectParticle::EffectParticle(EffectElementDefinition *definition, EffectLaunch
     }
     /* The largest allocated command executor used by this effect occupies 0x30 bytes. */
     m_commandPool = new EffectPool(0x30, commandCount);
-    if (m_commandPool == 0 || (commandCount != 0 && m_commandPool->GetBufferSize() == 0)) {
+    if (!m_commandPool || (commandCount != 0 && m_commandPool->GetBufferSize() == 0)) {
         Deactivate();
         return;
     }
@@ -226,7 +226,7 @@ EffectParticle::EffectParticle(EffectElementDefinition *definition, EffectLaunch
 EffectParticle::~EffectParticle() {
     EffectSystem::GetInstance()->SetPool(m_particlePool);
     EffectParticleExecUnit *particle = m_head;
-    while (particle != 0) {
+    while (particle) {
         EffectParticleExecUnit *next = particle->m_next;
         delete particle;
         particle = next;
@@ -235,27 +235,27 @@ EffectParticle::~EffectParticle() {
     m_tail = 0;
     EffectCommandExec *command = m_commandHead;
     EffectSystem::GetInstance()->SetPool(m_commandPool);
-    while (command != 0) {
+    while (command) {
         EffectCommandExec *next = command->m_next;
         delete command;
         command = next;
     }
-    if (m_particlePool != 0) {
+    if (m_particlePool) {
         delete m_particlePool;
     }
-    if (m_commandPool != 0) {
+    if (m_commandPool) {
         delete m_commandPool;
     }
 }
 
 void EffectParticle::UpdateCommands(float deltaTime) {
     EffectCommandExec *command = m_commandHead;
-    while (command != 0) {
+    while (command) {
         if (!command->Update(deltaTime)) {
-            if (command->m_prev != 0) {
+            if (command->m_prev) {
                 command->m_prev->m_next = command->m_next;
             }
-            if (command->m_next != 0) {
+            if (command->m_next) {
                 command->m_next->m_prev = command->m_prev;
             }
             if (command == m_commandHead) {
@@ -274,8 +274,8 @@ void EffectParticle::UpdateCommands(float deltaTime) {
 }
 
 void EffectParticle::ParseCommands() {
-    while (m_command != 0) {
-        if (m_commandTail != 0 && dynamic_cast<EffCmdWaitExec *>(m_commandTail) != 0) {
+    while (m_command) {
+        if (m_commandTail && dynamic_cast<EffCmdWaitExec *>(m_commandTail)) {
             return;
         }
         EffectCommandExec *command = 0;
@@ -332,7 +332,7 @@ void EffectParticle::ParseCommands() {
                 command =
                     new EffCmdLoopEndExec(m_command, &m_commandFlags, m_commandTail, &restart);
             }
-            if (restart != 0) {
+            if (restart) {
                 m_command = restart;
                 stride = sizeof(EffectLoopStartData);
             } else {
@@ -356,8 +356,8 @@ void EffectParticle::ParseCommands() {
         default:
             return;
         }
-        if (command != 0) {
-            if (m_commandTail != 0) {
+        if (command) {
+            if (m_commandTail) {
                 m_commandTail->m_next = command;
                 command->m_prev = m_commandTail;
                 m_commandTail = command;
@@ -411,11 +411,11 @@ void EffectParticle::EmitParticles(float deltaTime) {
                     static_cast<const EffectParticle3DDefinition *>(m_definition), m_commandPool);
                 break;
             }
-            if (particle == 0) {
+            if (!particle) {
                 break;
             }
             ++m_count;
-            if (m_tail != 0) {
+            if (m_tail) {
                 m_tail->m_next = particle;
                 particle->m_prev = m_tail;
                 m_tail = particle;
@@ -544,7 +544,7 @@ void EffectParticle::UpdateParticles(float deltaTime) {
     if ((m_definitionFlags & EFFECT_DEF_INFINITE_LIFETIME) == 0) {
         float lifetime = m_particleData->lifetime + 0.0001f;
         particle = m_head;
-        while (particle != 0) {
+        while (particle) {
             if ((m_flags & ELEMENT_UPDATED) != 0) {
                 particle->m_elapsed += deltaTime;
             }
@@ -557,7 +557,7 @@ void EffectParticle::UpdateParticles(float deltaTime) {
 
     particle = m_head;
     EffectSystem::GetInstance()->SetPool(m_commandPool);
-    while (particle != 0) {
+    while (particle) {
         do {
             if ((particle->m_flags & COMMAND_STOP_REQUESTED) != 0) {
                 break;
@@ -576,13 +576,13 @@ void EffectParticle::UpdateParticles(float deltaTime) {
 
     particle = m_head;
     EffectSystem::GetInstance()->SetPool(m_particlePool);
-    while (particle != 0) {
+    while (particle) {
         EffectParticleExecUnit *next = particle->m_next;
         if ((particle->m_flags & COMMAND_STOP_REQUESTED) != 0) {
-            if (particle->m_prev != 0) {
+            if (particle->m_prev) {
                 particle->m_prev->m_next = particle->m_next;
             }
-            if (particle->m_next != 0) {
+            if (particle->m_next) {
                 particle->m_next->m_prev = particle->m_prev;
             }
             if (particle == m_head) {
@@ -598,7 +598,7 @@ void EffectParticle::UpdateParticles(float deltaTime) {
     }
 
     particle = m_head;
-    while (particle != 0) {
+    while (particle) {
         particle->m_position += particle->m_velocity * deltaTime;
         if (m_friction != 0.0f) {
             float speed = particle->m_velocity.Length();
@@ -644,7 +644,7 @@ void EffectParticle::Update(float deltaTime) {
     }
     UpdateTransform(deltaTime);
     if (IsStopRequested()) {
-        if ((m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) != 0 && m_commandHead != 0) {
+        if ((m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) != 0 && m_commandHead) {
             EmitParticles(deltaTime);
             UpdateParticles(deltaTime);
         } else {

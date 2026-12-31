@@ -273,7 +273,7 @@ void EnemyDispCommon::SetRootMotionEnabled(bool enabled) {
 void EnemyDispCommon::OnMotionEvent(EnemyMotionEventArg &event) {
     if ((event.eventId == MOTION_EVENT_DISPLAY_FRAME ||
          event.eventId == MOTION_EVENT_DISPLAY_WINDOW) &&
-        event.payload != 0) {
+        event.payload) {
         OnDisplayEvent(static_cast<EnemyDisplayEvent *>(event.payload));
     }
 }

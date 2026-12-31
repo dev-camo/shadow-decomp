@@ -163,7 +163,7 @@ void SetRailSwitch::OnDamage(AttackCallbackParam &param) {
 
         CharInfoNode *node =
             CharInfoTableSingleton::Instance()->Find(CharInfo::ID_ESCAPE_PLANE_CONTROLLER);
-        if (node != 0) {
+        if (node) {
             if (boost::shared_ptr<CharInfo> charInfo = node->charInfo.lock()) {
                 charInfo->ReceiveCommand(new SwitchCommand(m_params.route));
             }

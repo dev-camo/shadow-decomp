@@ -112,7 +112,7 @@ TExpandNotice::TExpandNotice(TExpandBG *thread, Task *parent, ExpandCallback cal
 
 void TExpandNotice::Update(float dt) {
     if (m_flags & FLAG_CONSTRUCTED) {
-        if (m_thread != NULL) {
+        if (m_thread) {
             m_thread = NULL;
         }
         m_callback(m_size, m_arg);
@@ -140,7 +140,7 @@ void TExpandBG::PostNotice() {
 
 bool TExpandBG::Step() {
     OSThreadQueue *queue = GetDiscErrorThreadQueue();
-    if (queue != NULL) {
+    if (queue) {
         OSSleepThread(queue);
     }
     m_size = Expand2(m_source, m_destination);

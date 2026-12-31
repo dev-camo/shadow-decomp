@@ -33,9 +33,9 @@ class MotionEyelid {
                  MaterialParam *parameters, const MotionResources &resources);
     ~MotionEyelid() {
         for (int i = 0; i < MotionResources::EYELID_FRAME_MAX; i++) {
-            if (m_clumps[i] != 0) {
+            if (m_clumps[i]) {
                 RpWorld *world = RpClumpGetWorld(m_clumps[i]);
-                if (world != 0) {
+                if (world) {
                     RpWorldRemoveClump(world, m_clumps[i]);
                 }
                 RpClumpDestroy(m_clumps[i]);
@@ -48,14 +48,14 @@ class MotionEyelid {
     void UpdateBlink(float dt);
 
     void Hide() {
-        if (m_clumps[m_frame] != 0) {
+        if (m_clumps[m_frame]) {
             objRpClumpForAllAtomicsToHide(m_clumps[m_frame]);
         }
         m_hidden = true;
     }
 
     void Show() {
-        if (m_clumps[m_frame] != 0) {
+        if (m_clumps[m_frame]) {
             objRpClumpForAllAtomicsToRender(m_clumps[m_frame]);
         }
         m_hidden = false;
@@ -113,11 +113,11 @@ MotionEyelid::MotionEyelid(const boost::shared_ptr<PlayerBase> &owner, PlayerMot
     }
     LandManager *worlds = LandManager::Instance();
     for (int i = 0; i < MotionResources::EYELID_FRAME_MAX; i++) {
-        if (m_clumps[i] != 0) {
+        if (m_clumps[i]) {
             m_clumps[i] = RpClumpClone(m_clumps[i]);
             WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clumps[i]));
             RpWorld *world = worlds->GetWorld(index);
-            if (world != 0) {
+            if (world) {
                 SetClumpWorld(world, m_clumps[i]);
             }
             objRpClumpForAllAtomicsToHide(m_clumps[i]);
@@ -134,7 +134,7 @@ void MotionEyelid::Update(float dt) {
     case MODE_FIXED:
         break;
     }
-    if (m_clumps[m_frame] != 0) {
+    if (m_clumps[m_frame]) {
         RwFrame *frame = static_cast<RwFrame *>(m_clumps[m_frame]->object.parent);
         frame->modelling = ToRwMatrix(*m_headNode->matrix);
         RwFrameUpdateObjects(frame);
@@ -143,7 +143,7 @@ void MotionEyelid::Update(float dt) {
 
 void MotionEyelid::CollectClumps(std::vector<void *> &objects) {
     void *clump = m_clumps[m_frame];
-    if (clump != 0) {
+    if (clump) {
         objects.push_back(clump);
     }
 }
@@ -180,11 +180,11 @@ void MotionEyelid::UpdateBlink(float dt) {
             break;
         }
         if (m_frame != nextFrame) {
-            if (m_clumps[m_frame] != 0) {
+            if (m_clumps[m_frame]) {
                 objRpClumpForAllAtomicsToHide(m_clumps[m_frame]);
             }
             m_frame = nextFrame;
-            if (m_clumps[m_frame] != 0) {
+            if (m_clumps[m_frame]) {
                 objRpClumpForAllAtomicsToRender(m_clumps[m_frame]);
             }
         }
@@ -194,7 +194,7 @@ void MotionEyelid::UpdateBlink(float dt) {
 MotionEyeImpl::MotionEyeImpl(const boost::shared_ptr<PlayerBase> &owner,
                              const MotionResources &resources)
     : m_eyelid(0), m_owner(owner), m_resources(resources) {
-    if (m_owner->m_motion != 0) {
+    if (m_owner->m_motion) {
         PlayerMotion *motion = m_owner->m_motion;
         m_eyelid = new MotionEyelid(m_owner, motion->GetNode(PlayerMotion::NODE_HEAD),
                                     motion->GetMaterialParam(), m_resources);
@@ -211,7 +211,7 @@ MotionEyeImpl::~MotionEyeImpl() {
 
 void MotionEyeImpl::Update() {
     for (int i = 0; i < MotionResources::EYE_MAX; i++) {
-        if (m_eyeClumps[i] != 0) {
+        if (m_eyeClumps[i]) {
             RwFrame *frame = static_cast<RwFrame *>(m_eyeClumps[i]->object.parent);
             frame->modelling = ToRwMatrix(*m_headNode->matrix);
             RwFrameUpdateObjects(frame);
@@ -229,10 +229,10 @@ void MotionEyeImpl::CollectClumps(std::vector<void *> &objects) {
 void MotionEyeImpl::Show() {
     LandManager *worlds = LandManager::Instance();
     for (int i = 0; i < MotionResources::EYE_MAX; i++) {
-        if (m_eyeClumps[i] != 0) {
+        if (m_eyeClumps[i]) {
             WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_eyeClumps[i]));
             RpWorld *world = worlds->GetWorld(index);
-            if (world != 0) {
+            if (world) {
                 SetClumpWorld(world, m_eyeClumps[i]);
             }
         }
@@ -242,9 +242,9 @@ void MotionEyeImpl::Show() {
 
 void MotionEyeImpl::Hide() {
     for (int i = 0; i < MotionResources::EYE_MAX; i++) {
-        if (m_eyeClumps[i] != 0) {
+        if (m_eyeClumps[i]) {
             RpWorld *world = RpClumpGetWorld(m_eyeClumps[i]);
-            if (world != 0) {
+            if (world) {
                 RpWorldRemoveClump(world, m_eyeClumps[i]);
             }
         }
@@ -254,7 +254,7 @@ void MotionEyeImpl::Hide() {
 
 void MotionEyeImpl::LoadResources() {
     int i;
-    if (m_owner->m_motion != 0) {
+    if (m_owner->m_motion) {
         PlayerMotion *motion = m_owner->m_motion;
         m_headNode = motion->GetNode(PlayerMotion::NODE_HEAD);
         ResourceManager *manager = ResourceManager::Instance();
@@ -265,7 +265,7 @@ void MotionEyeImpl::LoadResources() {
             }
         }
         for (i = 0; i < MotionResources::EYE_MAX; i++) {
-            if (m_eyeClumps[i] != 0) {
+            if (m_eyeClumps[i]) {
                 m_eyeClumps[i] = RpClumpClone(m_eyeClumps[i]);
                 SetClumpMaterialParam(m_eyeClumps[i], motion->GetMaterialParam());
             }
@@ -277,7 +277,7 @@ void MotionEyeImpl::LoadResources() {
 void MotionEyeImpl::ReleaseClumps() {
     Hide();
     for (int i = 0; i < MotionResources::EYE_MAX; i++) {
-        if (m_eyeClumps[i] != 0) {
+        if (m_eyeClumps[i]) {
             RpClumpDestroy(m_eyeClumps[i]);
             m_eyeClumps[i] = 0;
         }

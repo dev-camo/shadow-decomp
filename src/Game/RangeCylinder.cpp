@@ -68,7 +68,7 @@ bool RangeCylinder::DetectIntersectionByMyMethods(RangeBase *other, CollisionHit
     switch (other->m_type) {
     case RANGE_SPHERE: {
         bool hit = false;
-        if (otherInfo != NULL) {
+        if (otherInfo) {
             float radius;
             other->GetSize(&radius, NULL, NULL);
             hit = TestSphere(Sphere(&other->m_position, radius), otherInfo);
@@ -107,7 +107,7 @@ bool RangeCylinder::TestLineCapsAndSide(const Line *segment, CollisionHitInfo *i
         Vector3 hit;
         if (IntersectSegmentPlane(segment, &cap, &hit)) {
             if (DistanceSquared(m_axis.start, hit) < radius * radius) {
-                if (info != NULL) {
+                if (info) {
                     info->SetPoint(hit);
                     info->m_distance = Distance(segment->start, hit);
                     info->SetSeparation(info->GetDistance());
@@ -125,7 +125,7 @@ bool RangeCylinder::TestLineCapsAndSide(const Line *segment, CollisionHitInfo *i
         Vector3 hit;
         if (IntersectSegmentPlane(segment, &cap, &hit)) {
             if (DistanceSquared(m_axis.end, hit) < radius * radius) {
-                if (info != NULL) {
+                if (info) {
                     info->SetPoint(hit);
                     info->m_distance = Distance(segment->start, hit);
                     info->SetSeparation(info->GetDistance());
@@ -158,7 +158,7 @@ bool RangeCylinder::TestSphere(const Sphere &sphere, CollisionHitInfo *info) {
         if (distance < sphere.radius) {
             float fromAxis = Distance(m_axis.start, closest);
             if (fromAxis < radius) {
-                if (info != NULL) {
+                if (info) {
                     info->SetPoint(closest);
                     info->m_distance = distance;
                     info->SetSeparation(distance - sphere.radius);
@@ -171,7 +171,7 @@ bool RangeCylinder::TestSphere(const Sphere &sphere, CollisionHitInfo *info) {
                 Vector3 rim(m_axis.start + (closest - m_axis.start) * (radius / fromAxis));
                 float rimSquared = DistanceSquared(sphere.center, rim);
                 if (rimSquared < sphere.radius * sphere.radius) {
-                    if (info != NULL) {
+                    if (info) {
                         info->SetPoint(rim);
                         info->m_distance = std::sqrt(rimSquared);
                         info->SetSeparation(info->GetDistance() - sphere.radius);
@@ -199,7 +199,7 @@ bool RangeCylinder::TestSphere(const Sphere &sphere, CollisionHitInfo *info) {
         if (distance < sphere.radius) {
             float fromAxis = Distance(m_axis.end, closest);
             if (fromAxis < radius) {
-                if (info != NULL) {
+                if (info) {
                     info->SetPoint(closest);
                     info->m_distance = distance;
                     info->SetSeparation(distance - sphere.radius);
@@ -212,7 +212,7 @@ bool RangeCylinder::TestSphere(const Sphere &sphere, CollisionHitInfo *info) {
                 Vector3 rim(m_axis.end + (closest - m_axis.end) * (radius / fromAxis));
                 float rimSquared = DistanceSquared(sphere.center, rim);
                 if (rimSquared < sphere.radius * sphere.radius) {
-                    if (info != NULL) {
+                    if (info) {
                         info->SetPoint(rim);
                         info->m_distance = std::sqrt(rimSquared);
                         info->SetSeparation(info->GetDistance() - sphere.radius);
@@ -238,7 +238,7 @@ bool RangeCylinder::TestSphere(const Sphere &sphere, CollisionHitInfo *info) {
     float outer = radius + sphere.radius;
     if (footSquared < radius * radius) {
         /* The centre is inside the cylinder. */
-        if (info != NULL) {
+        if (info) {
             info->SetPoint(sphere.center);
             info->m_distance = 0.0f;
             info->SetSeparation(-sphere.radius - (radius - std::sqrt(footSquared)));
@@ -253,7 +253,7 @@ bool RangeCylinder::TestSphere(const Sphere &sphere, CollisionHitInfo *info) {
         return true;
     }
     if (footSquared < outer * outer) {
-        if (info != NULL) {
+        if (info) {
             Vector3 normal((sphere.center - foot).Normalized());
             info->SetPoint(foot + normal * radius);
             info->SetNormal(normal);
@@ -273,7 +273,7 @@ bool RangeCylinder::TestLineSide(const Line *segment, CollisionHitInfo *info) {
     float radius = m_cylinder.GetRadius();
     if (start.x * start.x + start.y * start.y <= 1.0001f * (radius * radius)) {
         if (std::fabs(start.z) <= m_cylinder.GetHalfLength()) {
-            if (info != NULL) {
+            if (info) {
                 info->SetPoint(segment->start);
                 info->m_distance = 0.0f;
                 info->SetSeparation(0.0f);
@@ -309,7 +309,7 @@ bool RangeCylinder::TestLineSide(const Line *segment, CollisionHitInfo *info) {
             }
             Vector3 point(start + delta * t);
             if (std::fabs(point.z) <= m_cylinder.GetHalfLength()) {
-                if (info != NULL) {
+                if (info) {
                     info->SetPoint(m_world * point);
                     info->m_distance = t * delta.Length();
                     info->SetSeparation(info->GetDistance());
@@ -405,7 +405,7 @@ bool RangeCylinder::SweepSphereRim(float capZ, const Sphere *sphere, Vector3 *mo
         }
         if (0.0f <= t && t <= 1.0f) {
             *motion *= t;
-            if (info != NULL) {
+            if (info) {
                 Vector3 point(*delta * t + *start);
                 Vector3 rim(point.x, point.y, 0.0f);
                 rim = rim.Normalized() * m_cylinder.GetRadius();
@@ -442,7 +442,7 @@ bool RangeCylinder::SweepSphereEndCap(const Sphere *sphere, Vector3 *motion, con
             return false;
         }
         *motion *= t;
-        if (info != NULL) {
+        if (info) {
             info->SetNormal(m_direction);
             point.z -= sphere->radius;
             info->SetPoint(m_world * point);
@@ -474,7 +474,7 @@ bool RangeCylinder::SweepSphereStartCap(const Sphere *sphere, Vector3 *motion, c
             return false;
         }
         *motion *= t;
-        if (info != NULL) {
+        if (info) {
             info->SetNormal(-m_direction);
             point.z += sphere->radius;
             info->SetPoint(m_world * point);
@@ -562,7 +562,7 @@ bool RangeCylinder::SweepSphere(const Sphere *sphere, Vector3 *motion, Collision
                     Vector3 point(start + delta * t);
                     if (std::fabs(point.z) <= m_cylinder.GetHalfLength()) {
                         *motion *= t;
-                        if (info != NULL) {
+                        if (info) {
                             Vector3 normal(Vector3(point.x, point.y, 0.0f).Normalized());
                             Vector3 contact(normal * m_cylinder.GetRadius());
                             contact.z = point.z;
@@ -661,10 +661,10 @@ void RangeCylinder::Scale(const Vector3 *scale) {
 }
 
 void RangeCylinder::GetSize(float *x, float *y, float *z) {
-    if (x != NULL) {
+    if (x) {
         *x = m_cylinder.GetRadius();
     }
-    if (z != NULL) {
+    if (z) {
         *z = m_cylinder.GetHalfLength();
     }
 }

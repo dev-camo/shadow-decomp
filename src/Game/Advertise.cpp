@@ -43,7 +43,7 @@ int Advertise::Update() {
  * (e.g. caller zero-initialization or restricting entry to those kinds) is unresolved; native
  * behavior is preserved. */
 bool Advertise::Finalize() {
-    if (m_task != 0) {
+    if (m_task) {
         m_task->Finish();
     }
     AudioManager::Instance()->EndStageSE(0);
@@ -57,7 +57,7 @@ void Advertise::RequestExit() {
 
 bool FinishAdvertise() {
     Advertise *adv = dynamic_cast<Advertise *>(g_gameSystem);
-    if (adv != 0) {
+    if (adv) {
         adv->RequestExit();
         return true;
     }

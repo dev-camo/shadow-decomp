@@ -102,10 +102,10 @@ EggLastMechSlotDisp2D::Impl::Impl()
     m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteFront));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&Impl::OnDraw, this, _1));
 
-    if (s_project != 0) {
+    if (s_project) {
         m_project = new CProject(*s_project);
 
-        if (m_project != 0) {
+        if (m_project) {
             m_project->CreateScenes(0);
 
             m_displayLg = m_project->GetScene("DisplayLg");
@@ -130,14 +130,14 @@ EggLastMechSlotDisp2D::Impl::Impl()
 }
 
 EggLastMechSlotDisp2D::Impl::~Impl() {
-    if (m_project != 0) {
+    if (m_project) {
         delete m_project;
         m_project = 0;
     }
 }
 
 void EggLastMechSlotDisp2D::Impl::ShowResult(SlotMark mark, SlotSide side) {
-    if (m_displayLg != NULL) {
+    if (m_displayLg) {
         m_displayLg->SetMotion(side);
         m_displayLg->SetFrame(0.0f);
         m_displayLg->Resume();
@@ -153,7 +153,7 @@ void EggLastMechSlotDisp2D::Impl::ShowResult(SlotMark mark, SlotSide side) {
 }
 
 void EggLastMechSlotDisp2D::Impl::SetReelPosition(SlotId slot, float value) {
-    if (m_iconScenes[slot] != NULL) {
+    if (m_iconScenes[slot]) {
         float frame = 60.0f * value;
 
         if (frame > 50.0f) {
@@ -166,7 +166,7 @@ void EggLastMechSlotDisp2D::Impl::SetReelPosition(SlotId slot, float value) {
 }
 
 void EggLastMechSlotDisp2D::Impl::CloseSmallDisplay() {
-    if (m_displaySml != NULL) {
+    if (m_displaySml) {
         m_displaySml->SetSpeed(-1.0f);
         m_displaySml->Resume();
         m_state = STATE_CLOSING;
@@ -206,7 +206,7 @@ void EggLastMechSlotDisp2D::Impl::UpdateSmallDisplay(float step) {
 }
 
 void EggLastMechSlotDisp2D::Impl::OnDraw(RednerDrawArgs &args) {
-    if (m_project != 0 && !m_hidden) {
+    if (m_project && !m_hidden) {
         UpdateSmallDisplay(args.dt);
         m_project->Update(args.dt);
         m_project->Draw();
@@ -238,7 +238,7 @@ void EggLastMechSlotDisp2D::LoadProject() {
 }
 
 void EggLastMechSlotDisp2D::UnloadProject() {
-    if (s_project != 0) {
+    if (s_project) {
         delete s_project;
         s_project = 0;
     }

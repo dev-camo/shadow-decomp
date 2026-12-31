@@ -52,7 +52,7 @@ const char *TornadoCollision::s_name = "TornadoCollision";
 
 TornadoCollision::TornadoCollision(Task *parent, SetAdapter *owner) : Task(parent) {
     m_name = s_name;
-    if (owner != 0) {
+    if (owner) {
         m_owner = owner;
         m_owner->AttachTask(this);
         m_owner->GetPosition(&m_position);
@@ -64,7 +64,7 @@ TornadoCollision::TornadoCollision(Task *parent, SetAdapter *owner) : Task(paren
 }
 
 TornadoCollision::~TornadoCollision() {
-    if (m_owner != 0) {
+    if (m_owner) {
         m_owner->DetachTask();
         m_owner = 0;
     }
@@ -79,7 +79,7 @@ void TornadoCollision::Create(SetAdapter *owner) {
 }
 
 void TornadoCollision::Update(float dt) {
-    if (m_owner != 0) {
+    if (m_owner) {
         /* Reads the settings from the owner again when its record has changed (as in
          * TestNakazawa::Update; SetAdapter::IsEditing always returns false in this build). */
         if (m_owner->IsEditing() && m_owner->IsChanged()) {
@@ -110,7 +110,7 @@ void TornadoCollision::ProcessHits(float) {
     if (m_target) {
         CollisionResultList *hits = m_target->GetHits();
 
-        if (hits != 0) {
+        if (hits) {
             for (CollisionResultIterator iterator(hits->Begin()); iterator != hits->End();
                  iterator++) {
                 boost::shared_ptr<CharInfo> charInfo = CharaColliManagerSingleton::Instance()
@@ -147,7 +147,7 @@ void TornadoCollision::ProcessHits(float) {
 bool TornadoCollision::AddToTornado(boost::shared_ptr<CharInfo> charInfo) {
     CharInfoNode *node = CharInfoTableSingleton::Instance()->Find(CharInfo::ID_TORNADO);
 
-    while (node != 0) {
+    while (node) {
         boost::shared_ptr<TornadoCharInfo> tornadoInfo =
             boost::static_pointer_cast<TornadoCharInfo>(node->charInfo.lock());
 

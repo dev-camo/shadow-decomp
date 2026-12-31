@@ -42,14 +42,14 @@ static inline void copyFrameMatrix(Matrix34 &matrix, RwFrame *frame) {
  * inferred). */
 static RpAtomic *AddEmitter(RpAtomic *atomic, void *data) {
     std::vector<ParticleEmitter> *emitters = static_cast<std::vector<ParticleEmitter> *>(data);
-    if (emitters != 0) {
+    if (emitters) {
         ParticleEmitter emitter;
         RpGeometry *geometry = atomic->geometry;
-        if (geometry != 0) {
+        if (geometry) {
             int count = RpGeometryGetUserDataArrayCount(geometry);
             for (int i = 0; i < count; i++) {
                 RpUserDataArray *array = RpGeometryGetUserDataArray(geometry, i);
-                if (array == 0) {
+                if (!array) {
                     continue;
                 }
                 if (fn_80452C80(array) == rpINTUSERDATA &&
@@ -84,7 +84,7 @@ static RpAtomic *AddEmitter(RpAtomic *atomic, void *data) {
 }
 
 GadgetParticleCtrl::GadgetParticleCtrl(RpClump *clump) {
-    if (clump != 0) {
+    if (clump) {
         RpClumpForAllAtomics(clump, AddEmitter, &m_emitters);
     }
 }
@@ -104,7 +104,7 @@ void GadgetParticleCtrl::Update(float dt) {
             continue;
         }
         boost::shared_ptr<Effect::System::EffectElement> effect = it->element.lock();
-        if (effect && it->frame != 0) {
+        if (effect && it->frame) {
             copyFrameMatrix(it->matrix, it->frame);
             effect->SetBaseMatrix(it->matrix);
         }

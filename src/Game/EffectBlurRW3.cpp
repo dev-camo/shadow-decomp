@@ -16,7 +16,7 @@ namespace RW3 {
 struct Blur {
     Blur(EffectManagerRW3 *manager, const BlurParam *parameters);
     ~Blur() {
-        if (m_raster != 0) {
+        if (m_raster) {
             if (m_raster->parent != m_raster) {
                 RwRasterDestroy(m_raster->parent);
             }
@@ -51,38 +51,38 @@ void EffectManagerRW3::CreateBlur(const BlurParam *parameters) {
 }
 
 void EffectManagerRW3::DestroyBlur() {
-    if (m_blur != 0) {
+    if (m_blur) {
         delete m_blur;
         m_blur = 0;
     }
 }
 
 void EffectManagerRW3::DrawBlur() {
-    if (m_blur != 0) {
+    if (m_blur) {
         m_blur->Draw();
     }
 }
 
 void EffectManagerRW3::SaveScreen() {
-    if (m_blur != 0) {
+    if (m_blur) {
         m_blur->SaveScreen();
     }
 }
 
 void EffectManagerRW3::SetBlurParam(const BlurParam *parameters) {
-    if (m_blur != 0) {
+    if (m_blur) {
         m_blur->SetParam(parameters);
     }
 }
 
 void EffectManagerRW3::SetBlurParam(const BlurParam &parameters) {
-    if (m_blur != 0) {
+    if (m_blur) {
         m_blur->SetParam(parameters);
     }
 }
 
 BlurParam EffectManagerRW3::GetBlurParam() {
-    if (m_blur != 0) {
+    if (m_blur) {
         return m_blur->GetParam();
     }
     BlurParam result;
@@ -91,11 +91,11 @@ BlurParam EffectManagerRW3::GetBlurParam() {
 
 Blur::Blur(EffectManagerRW3 *manager, const BlurParam *parameters) : m_manager(manager) {
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
-    if (system == 0) {
+    if (!system) {
         return;
     }
     RwCamera *camera = system->GetCamera();
-    if (camera == 0) {
+    if (!camera) {
         return;
     }
     // The original early returns leave the remaining record storage untouched.
@@ -174,7 +174,7 @@ Blur::Blur(EffectManagerRW3 *manager, const BlurParam *parameters) : m_manager(m
     RwRasterSubRaster(
         m_raster, RwRasterCreate(rect.w, rect.h, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888),
         &rect);
-    if (parameters != 0) {
+    if (parameters) {
         SetParam(parameters);
     } else {
         m_parameters.m_enable = false;
@@ -184,7 +184,7 @@ Blur::Blur(EffectManagerRW3 *manager, const BlurParam *parameters) : m_manager(m
 }
 
 void Blur::SetParam(const BlurParam *parameters) {
-    if (parameters != 0) {
+    if (parameters) {
         m_parameters = *parameters;
     }
 }
@@ -206,11 +206,11 @@ void Blur::SaveScreen() {
         return;
     }
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
-    if (system == 0) {
+    if (!system) {
         return;
     }
     RwCamera *camera = system->GetCamera();
-    if (camera == 0) {
+    if (!camera) {
         return;
     }
     RwRaster *raster = m_manager->GetRaster()->parent;
@@ -241,11 +241,11 @@ void Blur::Draw() {
         return;
     }
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
-    if (system == 0) {
+    if (!system) {
         return;
     }
     RwCamera *camera = system->GetCamera();
-    if (camera == 0) {
+    if (!camera) {
         return;
     }
     if (!m_hasSavedScreen) {

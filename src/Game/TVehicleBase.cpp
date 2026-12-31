@@ -282,19 +282,19 @@ void TVehicleBase::SetTransform(const Vector3 *position, const Angle3 *rotation)
 }
 
 void TVehicleBase::GetTransform(Vector3 *position, Angle3 *rotation) const {
-    if (position != 0) {
+    if (position) {
         *position = m_position;
     }
-    if (rotation != 0) {
+    if (rotation) {
         *rotation = m_rotation;
     }
 }
 
 void TVehicleBase::GetSeatTransform(Vector3 *position, Angle3 *rotation) {
-    if (position != 0) {
+    if (position) {
         *position = m_position;
     }
-    if (rotation != 0) {
+    if (rotation) {
         rotation->x = m_rotation.x;
         rotation->y = m_rotation.y;
         rotation->z = m_rotation.z;
@@ -418,32 +418,32 @@ void TVehicleBase::Show() {}
 void TVehicleBase::SetMaterialParam(const MaterialParam *parameters) {}
 
 void TVehicleBase::SetMoveCallback(const CharaColliMoveCallback &callback) {
-    if (m_colliMove != 0) {
+    if (m_colliMove) {
         m_colliMove->SetCallback(callback);
     }
 }
 
 void TVehicleBase::SetMoveRecord(const CharaColliMoveRecord &record) {
-    if (m_colliMove != 0) {
+    if (m_colliMove) {
         m_colliMove->SetRecord(record);
     }
 }
 
 void TVehicleBase::ClearMoveRecord() {
-    if (m_colliMove != 0) {
+    if (m_colliMove) {
         m_colliMove->ClearRecord();
     }
 }
 
 CharaColliMoveRecord *TVehicleBase::GetMoveRecord() const {
-    if (m_colliMove != 0) {
+    if (m_colliMove) {
         return m_colliMove->GetRecord();
     }
     return 0;
 }
 
 Vector3 TVehicleBase::GetVelocity() const {
-    if (m_colliMove != 0) {
+    if (m_colliMove) {
         return m_colliMove->GetVelocity();
     }
     return g_zeroVector;
@@ -453,7 +453,7 @@ void TVehicleBase::MakeDriverJump(const Vector3 *direction) {
     boost::shared_ptr<CharInfo> character = m_driver.lock();
 
     if (character) {
-        if (direction != 0) {
+        if (direction) {
             character->ReceiveCommand(new Player::StartJumpCommand(*direction, 4));
         } else {
             character->ReceiveCommand(new Player::StartJumpCommand(4));
@@ -504,7 +504,7 @@ VehicleTask::VehicleTask(Task *parent, const boost::shared_ptr<TVehicleBase> &ve
 /* Clears the vehicle's pointer to this task and marks its CharaColliMove finished. */
 VehicleTask::~VehicleTask() {
     m_vehicle->m_task = 0;
-    if (m_vehicle->m_colliMove != 0) {
+    if (m_vehicle->m_colliMove) {
         m_vehicle->m_colliMove->Finish();
     }
 }

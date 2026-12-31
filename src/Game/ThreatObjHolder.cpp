@@ -182,7 +182,7 @@ ThreatObj::ThreatObj(ThreatObjHolder *holder, SetAdapter *owner) : m_holder(hold
             ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "THREATOBJ.BIN")),
         SOUND_INTERVAL);
 
-    if (soundInfo != 0) {
+    if (soundInfo) {
         m_intervalSoundId = soundInfo->soundId;
         m_intervalTimer = RandomRange(2.5f, 3.0f);
     }
@@ -222,7 +222,7 @@ void ThreatObj::Update(float dt) {
                     ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "THREATOBJ.BIN")),
                 SOUND_APPEAR);
 
-            if (soundInfo != 0) {
+            if (soundInfo) {
                 AudioManager::Instance()->Play(soundInfo->soundId, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
@@ -329,7 +329,7 @@ void ThreatObj::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &
                     ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "THREATOBJ.BIN")),
                 SOUND_BREAK);
 
-            if (soundInfo != 0) {
+            if (soundInfo) {
                 AudioManager::Instance()->Play(soundInfo->soundId, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
@@ -397,7 +397,7 @@ void ThreatObjHolder::ResetFromOwner(SetAdapter *owner) {
 void ThreatObjHolder::ReadParams(SetAdapter *owner) {
     owner->GetParams(&m_params, sizeof(m_params));
 
-    if (s_modelTable != 0 && m_params.modelType >= s_modelTable->count) {
+    if (s_modelTable && m_params.modelType >= s_modelTable->count) {
         m_params.modelType = s_modelTable->count - 1;
         owner->SetParams(&m_params, sizeof(m_params));
     }

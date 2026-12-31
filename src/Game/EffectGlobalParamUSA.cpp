@@ -24,7 +24,7 @@ EffectGlobalParamUSA::EffectGlobalParamUSA(::Effect::System::EffectElementDefini
         return;
     }
     EffectManagerUSA *usaManager = dynamic_cast<EffectManagerUSA *>(m_manager);
-    if (usaManager != 0) {
+    if (usaManager) {
         switch (m_paramData->type) {
         case ::Effect::System::EFFECT_GLOBAL_PARAM_VOLUME_SHADOW: {
             m_initialVolumeShadow = usaManager->GetVolumeShadowParam();
@@ -55,7 +55,7 @@ EffectGlobalParamUSA::EffectGlobalParamUSA(::Effect::System::EffectElementDefini
  * be non-null in the first case. */
 EffectGlobalParamUSA::~EffectGlobalParamUSA() {
     EffectManagerUSA *manager = dynamic_cast<EffectManagerUSA *>(m_manager);
-    if (manager != 0) {
+    if (manager) {
         switch (m_paramData->type) {
         case ::Effect::System::EFFECT_GLOBAL_PARAM_VOLUME_SHADOW:
             manager->SetVolumeShadowParam(m_targetVolumeShadow);
@@ -79,7 +79,7 @@ void EffectGlobalParamUSA::Update(float dt) {
         return;
     }
     EffectManagerUSA *manager = dynamic_cast<EffectManagerUSA *>(m_manager);
-    if (manager == 0) {
+    if (!manager) {
         return;
     }
     switch (m_paramData->type) {

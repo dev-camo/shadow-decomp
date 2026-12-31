@@ -477,9 +477,9 @@ s32 InitDiscErrorDisplay(void) {
     g_discErrorFontAllocated = 1;
     g_discErrorFontBuffer = 0;
     g_discErrorFontBuffer = RwMalloc(g_discErrorFontBufferSize, 0);
-    if (g_discErrorFontBuffer == 0) {
+    if (!g_discErrorFontBuffer) {
         g_discErrorFontAllocated = 0;
-        if (g_effectPoolBuffer != 0) {
+        if (g_effectPoolBuffer) {
             DCStoreRange(g_effectPoolBuffer, g_discErrorFontBufferSize);
             g_discErrorFontBuffer = g_effectPoolBuffer;
         } else {
@@ -589,9 +589,9 @@ s32 ShowDiscErrorScreen(s32 arg0, s32 arg1) {
     /* Stop the rumble, the sound and whatever movie or event is playing. */
     Vibration::Manager::Instance()->StopAll();
     PADControlAllMotors(s_stopAllMotors);
-    if (AudioManager::Instance()->m_audio != 0) {
+    if (AudioManager::Instance()->m_audio) {
         const char *name = AudioManager::Instance()->GetBGMFileName();
-        if (name != 0) {
+        if (name) {
             strcpy(music, name);
         } else {
             music[0] = '\0';
@@ -599,7 +599,7 @@ s32 ShowDiscErrorScreen(s32 arg0, s32 arg1) {
         AudioManager::Instance()->StopAllSerif();
         AudioManager::Instance()->StopBGM();
         AudioManager::Instance()->StopAll();
-        if (g_movieManager != 0 && !IsMoviePaused()) {
+        if (g_movieManager && !IsMoviePaused()) {
             PauseMovie();
             moviePaused = true;
         } else if (EventControl::Instance()->m_manager != 0) {
@@ -640,7 +640,7 @@ s32 ShowDiscErrorScreen(s32 arg0, s32 arg1) {
     ShutdownDiscErrorDisplay();
     OSWakeupThread(&g_discErrorWaitQueue);
     OSWakeupThread(&g_discErrorFileThreadQueue);
-    if (AudioManager::Instance()->m_audio != 0) {
+    if (AudioManager::Instance()->m_audio) {
         if (moviePaused) {
             ResumeMovie();
         } else if (!eventSkipped && music[0] != '\0') {
@@ -726,23 +726,23 @@ void HandleResetButton(bool deferReset) {
                 VIWaitForRetrace();
                 Vibration::Manager::Instance()->StopAll();
                 PADControlAllMotors(s_stopAllMotors);
-                if (AudioManager::Instance()->m_audio != 0) {
+                if (AudioManager::Instance()->m_audio) {
                     AudioManager::Instance()->StopAllSerif();
                 }
                 blackedOut = 1;
                 g_gameState.frameTime.frameInterval = 0;
             }
             if (!deferReset && CARDGetResultCode(0) != CARD_RESULT_BUSY) {
-                if (AudioManager::Instance()->m_audio != 0) {
+                if (AudioManager::Instance()->m_audio) {
                     FinalizeMovieSystem();
                     AudioManager::Instance()->DestroyADXTask();
                     AudioManager::Instance()->ReleaseCommonSE();
                     AudioManager::Instance()->Finalize();
                     OSYieldThread();
-                    if (GetDiscErrorThreadQueue() != 0) {
+                    if (GetDiscErrorThreadQueue()) {
                         OSResetSystem(OS_RESET_HOTRESET, 0, FALSE);
                     }
-                    if (TaskManager::Instance()->GetTaskRoot(TaskRoot::System) != 0) {
+                    if (TaskManager::Instance()->GetTaskRoot(TaskRoot::System)) {
                         TaskManager::Instance()->ResetScene();
                     }
                 }
@@ -762,7 +762,7 @@ void ResetPreRetraceCallback(u32 retraceCount) {
     if (OSGetResetButtonState()) {
         g_resetButtonPressed = 1;
     }
-    if (g_prevPreRetraceCallback != 0) {
+    if (g_prevPreRetraceCallback) {
         g_prevPreRetraceCallback(retraceCount);
     }
 }

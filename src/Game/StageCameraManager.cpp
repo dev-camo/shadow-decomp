@@ -274,7 +274,7 @@ void StageCameraManagerImpl::UpdateExternal(float dt, boost::shared_ptr<CharInfo
 void StageCameraManagerImpl::UpdateBase(float dt, boost::shared_ptr<CharInfo> charInfo) {
     if (m_baseCamera.m_kind == StageBaseCamera::KIND_SET_CAMERA) {
         bool inside = false;
-        if (m_currentTrigger != 0) {
+        if (m_currentTrigger) {
             inside = m_currentTrigger->CheckHit(charInfo, m_target, false);
         }
         if (inside) {
@@ -330,7 +330,7 @@ void StageCameraManagerImpl::UpdateUtilityCamera() {
     if (!m_utilityCamera.m_active) {
         switch (m_state) {
         case STATE_SET_CAMERA:
-            if (m_currentTrigger != 0) {
+            if (m_currentTrigger) {
                 if (m_currentTrigger->m_data->m_setFlag.Test(SetCameraData::FLAG_NO_UTILITY)) {
                     return;
                 }
@@ -450,7 +450,7 @@ void StageCameraManagerImpl::EndUtilityCamera() {
 bool StageCameraManagerImpl::TryTriggers(boost::shared_ptr<CharInfo> charInfo, int minLevel,
                                          bool testPlanes, ExternalCameraRequest *endedRequest) {
     SetCameraTrigger *trigger = FindCameraTrigger(charInfo, minLevel, testPlanes);
-    if (trigger != 0) {
+    if (trigger) {
         if (trigger != m_currentTrigger) {
             if (trigger->m_data->m_level == -1) {
                 SetState(STATE_BASE, trigger, endedRequest);
@@ -469,8 +469,7 @@ void StageCameraManagerImpl::SetState(State state, SetCameraTrigger *trigger,
 
     switch (m_state) {
     case STATE_EXTERNAL:
-        if (endedRequest != 0 &&
-            (endedRequest->m_flags & ExternalCameraRequest::FLAG_NO_POST_PROCESS)) {
+        if (endedRequest && (endedRequest->m_flags & ExternalCameraRequest::FLAG_NO_POST_PROCESS)) {
             m_postProcess->m_enabled = true;
         }
         break;
@@ -519,7 +518,7 @@ void StageCameraManagerImpl::SetState(State state, SetCameraTrigger *trigger,
         m_postProcess->ResetTransparency();
         break;
     case STATE_BASE: {
-        if (trigger != 0) {
+        if (trigger) {
             m_baseCamera.SetData(trigger->m_data, m_unitIndex);
         }
         boost::shared_ptr<CameraMode> mode = m_baseCamera.GetMode();
@@ -529,7 +528,7 @@ void StageCameraManagerImpl::SetState(State state, SetCameraTrigger *trigger,
                                             0, flags | CameraRequest::FLAG_RESET_START);
             break;
         }
-        if (m_state == STATE_EXTERNAL && endedRequest != 0 &&
+        if (m_state == STATE_EXTERNAL && endedRequest &&
             endedRequest->m_returnAdjustId != Adjust::Void) {
             flags |= endedRequest->m_returnFlags;
             m_request = CreateCameraRequest(mode, StageCameraManager::PRIORITY_BASE,
@@ -553,7 +552,7 @@ void StageCameraManagerImpl::SetState(State state, SetCameraTrigger *trigger,
                 Adjust::None, 0, flags | CameraRequest::FLAG_RESET_START);
             break;
         }
-        if (m_state == STATE_EXTERNAL && endedRequest != 0 &&
+        if (m_state == STATE_EXTERNAL && endedRequest &&
             endedRequest->m_returnAdjustId != Adjust::Void) {
             flags |= endedRequest->m_returnFlags;
             m_request = CreateCameraRequest(
@@ -592,7 +591,7 @@ void StageCameraManagerImpl::SetState(State state, SetCameraTrigger *trigger,
             break;
         }
         case STATE_SET_CAMERA:
-            if (trigger != 0) {
+            if (trigger) {
                 if (trigger->m_data->m_setFlag.Test(SetCameraData::FLAG_NO_UTILITY) ||
                     trigger->m_data->m_setFlag.Test(SetCameraData::FLAG_CANCEL_UTIL)) {
                     m_utilityCamera.Deactivate();
@@ -752,7 +751,7 @@ StageCameraManager::StageCameraManager(Task *parent, int unitIndex)
 }
 
 StageCameraManager::~StageCameraManager() {
-    if (field_0x2C != 0) {
+    if (field_0x2C) {
         delete field_0x2C;
         field_0x2C = 0;
     }

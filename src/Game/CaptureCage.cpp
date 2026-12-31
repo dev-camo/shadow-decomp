@@ -49,7 +49,7 @@ CHECK_SIZEOF(CaptureCageHitContext, 0x1C);
 static void SelectNearest(boost::shared_ptr<CharInfo> hit, void *arg) {
     CaptureCageHitContext *context = static_cast<CaptureCageHitContext *>(arg);
 
-    if (context != 0) {
+    if (context) {
         const Vector3 &offset = context->m_position - hit->m_position;
         float distanceSquared = offset.LengthSquared();
 
@@ -207,7 +207,7 @@ void CaptureCage::StartCrashEffect() {
     RpClump *clump = static_cast<RpClump *>(
         ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, s_crashFile));
 
-    if (clump != 0) {
+    if (clump) {
         EffectCrash3DRParams effect(m_charInfo, 0);
 
         effect.position.y += 20.0f;

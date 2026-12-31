@@ -20,7 +20,7 @@ JointPathData *JointPathList::SelectJoint(u32 mask, bool reversed) {
             }
             if (it->GetFlags() & PATH_FLAG_PRIORITY) {
                 fallback = &*it;
-            } else if (fallback == 0) {
+            } else if (!fallback) {
                 fallback = &*it;
             }
         }

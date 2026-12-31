@@ -28,15 +28,15 @@ EffectParticleRW3::EffectParticleRW3(System::EffectElementDefinition *definition
                          rpPTANKDFLAG2DROTATE | rpPTANKDFLAGVTX2TEXCOORDS;
     RwUInt32 platformFlags = 0;
     m_atomic = static_cast<EffectManagerRW3 *>(m_manager)->AcquirePTank(m_maxCount);
-    if (m_atomic == 0) {
+    if (!m_atomic) {
         m_atomic = RpPTankAtomicCreate(m_maxCount, dataFlags, platformFlags);
     }
-    if (m_atomic == 0) {
+    if (!m_atomic) {
         Deactivate();
         return;
     }
     m_frame = RwFrameCreate();
-    if (m_frame == 0) {
+    if (!m_frame) {
         Deactivate();
         return;
     }
@@ -67,12 +67,12 @@ EffectParticleRW3::EffectParticleRW3(System::EffectElementDefinition *definition
         /* The tank keeps its blend modes (EffectParticleUSA picks RENDER_GROUP_SUB for it). */
         break;
     }
-    if ((m_definitionFlags & System::EFFECT_DEF_USE_TEXTURE) != 0 && data->texture != 0) {
+    if ((m_definitionFlags & System::EFFECT_DEF_USE_TEXTURE) != 0 && data->texture) {
         EffectLaunchInfoRW3 *rwInfo = dynamic_cast<EffectLaunchInfoRW3 *>(info);
-        if (rwInfo != 0 && rwInfo->m_dictionary != 0) {
+        if (rwInfo && rwInfo->m_dictionary) {
             RwTexture *texture =
                 RwTexDictionaryFindNamedTexture(rwInfo->m_dictionary, data->texture->name);
-            if (texture != 0) {
+            if (texture) {
                 RpPTankAtomicSetTexture(m_atomic, texture);
             }
         }
@@ -87,17 +87,16 @@ EffectParticleRW3::EffectParticleRW3(System::EffectElementDefinition *definition
     RpPTankAtomicLock(m_atomic, &size, rpPTANKDFLAGSIZE, rpPTANKLOCKWRITE);
     RpPTankAtomicLock(m_atomic, &rotation, rpPTANKDFLAG2DROTATE, rpPTANKLOCKWRITE);
     RpPTankAtomicLock(m_atomic, &texCoords, rpPTANKDFLAGVTX2TEXCOORDS, rpPTANKLOCKWRITE);
-    if (position.data == 0 || color.data == 0 || size.data == 0 || rotation.data == 0 ||
-        texCoords.data == 0) {
+    if (!position.data || !color.data || !size.data || !rotation.data || !texCoords.data) {
         Deactivate();
     }
     RpPTankAtomicUnlock(m_atomic);
 }
 
 EffectParticleRW3::~EffectParticleRW3() {
-    if (m_atomic != 0) {
+    if (m_atomic) {
         RpWorld *world = RpAtomicGetWorld(m_atomic);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveAtomic(world, m_atomic);
         }
         RpAtomicSetFrame(m_atomic, 0);
@@ -105,7 +104,7 @@ EffectParticleRW3::~EffectParticleRW3() {
         RpPTankAtomicSetTexture(m_atomic, 0);
         static_cast<EffectManagerRW3 *>(m_manager)->ReleasePTank(m_atomic, m_maxCount);
     }
-    if (m_frame != 0) {
+    if (m_frame) {
         RwFrameDestroy(m_frame);
     }
 }
@@ -121,7 +120,7 @@ void EffectParticleRW3::Update(float deltaTime) {
     if (m_count == 0) {
         return;
     }
-    if (m_frame != 0) {
+    if (m_frame) {
         RwMatrix *matrix = &m_frame->modelling;
         matrix->right.x = m_baseTransform.values[0][0];
         matrix->right.y = m_baseTransform.values[1][0];
@@ -164,7 +163,7 @@ void EffectParticleRW3::Render() {
     System::EffectParticleExecUnit *particle = m_head;
     if ((m_definitionFlags & System::EFFECT_DEF_LINK_TRANSFORM) != 0) {
         Vector3 transformed;
-        while (particle != 0) {
+        while (particle) {
             transformed = m_transform * particle->m_position;
             outputPosition = reinterpret_cast<RwV3d *>(position.data);
             position.data += position.stride;
@@ -174,7 +173,7 @@ void EffectParticleRW3::Render() {
             particle = particle->m_next;
         }
     } else {
-        while (particle != 0) {
+        while (particle) {
             outputPosition = reinterpret_cast<RwV3d *>(position.data);
             position.data += position.stride;
             outputPosition->x = particle->m_position.x;
@@ -184,7 +183,7 @@ void EffectParticleRW3::Render() {
         }
     }
     particle = m_head;
-    while (particle != 0) {
+    while (particle) {
         RwRGBA *outputColor = reinterpret_cast<RwRGBA *>(color.data);
         color.data += color.stride;
         outputColor->red =
@@ -219,7 +218,7 @@ void EffectParticleRW3::Render() {
     }
     RpPTankAtomicUnlock(m_atomic);
     RpPTankAtomicSetActiveParticlesCount(m_atomic, m_count);
-    if (m_world == 0) {
+    if (!m_world) {
         RwBool fog;
         RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fog);
         if ((m_definitionFlags & System::EFFECT_DEF_DISABLE_FOG) != 0) {
@@ -245,7 +244,7 @@ EffectParticle3DRW3::EffectParticle3DRW3(System::EffectElementDefinition *defini
         return;
     }
     m_particles = new EffectParticle3DRW3Data[m_maxCount];
-    if (m_particles == 0) {
+    if (!m_particles) {
         Deactivate();
         return;
     }
@@ -261,11 +260,11 @@ EffectParticle3DRW3::EffectParticle3DRW3(System::EffectElementDefinition *defini
 }
 
 EffectParticle3DRW3::~EffectParticle3DRW3() {
-    if (m_particles != 0) {
+    if (m_particles) {
         for (int i = 0; i < m_maxCount; i++) {
-            if (m_particles[i].clump != 0) {
+            if (m_particles[i].clump) {
                 RpWorld *world = RpClumpGetWorld(m_particles[i].clump);
-                if (world != 0) {
+                if (world) {
                     RpWorldRemoveClump(world, m_particles[i].clump);
                 }
                 RpClumpDestroy(m_particles[i].clump);
@@ -284,13 +283,13 @@ void EffectParticle3DRW3::Update(float deltaTime) {
     if (IsPaused()) {
         return;
     }
-    if (m_clump != 0) {
+    if (m_clump) {
         System::EffectParticleExecUnit *particle = m_head;
         for (int i = 0; i < m_maxCount; i++) {
-            if (particle == 0) {
+            if (!particle) {
                 break;
             }
-            if (m_particles[i].clump == 0) {
+            if (!m_particles[i].clump) {
                 m_particles[i].clump = RpClumpClone(m_clump);
             }
             Matrix34 transform(g_identityMatrix);
@@ -323,7 +322,7 @@ void EffectParticle3DRW3::Update(float deltaTime) {
     } else {
         System::EffectParticleExecUnit *particle = m_head;
         for (int i = 0; i < m_maxCount; i++) {
-            if (particle == 0) {
+            if (!particle) {
                 break;
             }
             Matrix34 transform(g_identityMatrix);
@@ -358,11 +357,11 @@ void EffectParticle3DRW3::Update(float deltaTime) {
 
 void EffectParticle3DRW3::Render() {
     if (!IsActive() || IsHidden()) {
-        if (m_world != 0) {
+        if (m_world) {
             for (int i = 0; i < m_maxCount; i++) {
-                if (m_particles[i].clump != 0 && m_particles[i].inWorld) {
+                if (m_particles[i].clump && m_particles[i].inWorld) {
                     RpWorld *world = RpClumpGetWorld(m_particles[i].clump);
-                    if (world != 0) {
+                    if (world) {
                         RpWorldRemoveClump(world, m_particles[i].clump);
                     }
                     m_particles[i].inWorld = false;
@@ -371,11 +370,11 @@ void EffectParticle3DRW3::Render() {
         }
         return;
     }
-    if (m_clump != 0) {
+    if (m_clump) {
         System::EffectParticleExecUnit *particle = m_head;
         for (int i = 0; i < m_maxCount; i++) {
-            if (particle != 0) {
-                if (m_world != 0) {
+            if (particle) {
+                if (m_world) {
                     if (!m_particles[i].inWorld) {
                         RpWorldAddClump(m_world, m_particles[i].clump);
                         m_particles[i].inWorld = true;
@@ -386,7 +385,7 @@ void EffectParticle3DRW3::Render() {
                 particle = particle->m_next;
             } else if (m_particles[i].inWorld) {
                 RpWorld *world = RpClumpGetWorld(m_particles[i].clump);
-                if (world != 0) {
+                if (world) {
                     RpWorldRemoveClump(world, m_particles[i].clump);
                 }
                 m_particles[i].inWorld = false;
@@ -416,18 +415,18 @@ void EffectParticle3DRW3::Render() {
             RwRenderStateSet(rwRENDERSTATEFOGENABLE,
                              reinterpret_cast<void *>(std::uintptr_t(TRUE)));
         }
-        if (m_texture != 0) {
+        if (m_texture) {
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_texture->raster);
         } else {
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
         }
         System::EffectParticleExecUnit *particle = m_head;
         for (int i = 0; i < m_maxCount; i++) {
-            if (particle == 0) {
+            if (!particle) {
                 break;
             }
             if (RwIm3DTransform(m_particles[i].vertices, 4, 0,
-                                rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA) != 0) {
+                                rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA)) {
                 RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
             }
             particle = particle->m_next;

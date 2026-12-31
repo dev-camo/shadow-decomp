@@ -244,7 +244,7 @@ void LoadKeys() {
 
     SaveData *save = SaveData::Instance();
 
-    if (save != 0) {
+    if (save) {
         Stage::Id stage = g_gameState.currentStage.stage;
 
         for (int i = 0; i < KEY_COUNT; i++) {
@@ -256,7 +256,7 @@ void LoadKeys() {
 bool SaveKeys() {
     SaveData *save = SaveData::Instance();
 
-    if (save != 0) {
+    if (save) {
         Stage::Id stage = g_gameState.currentStage.stage;
 
         for (int i = 0; i < KEY_COUNT; i++) {

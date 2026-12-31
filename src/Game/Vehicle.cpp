@@ -45,7 +45,7 @@ bool IsAvailable(Kind::Id kind) {
 const char *GetName(Kind::Id kind) {
     Description *description = s_vehicleKinds[kind].description;
 
-    if (description != 0) {
+    if (description) {
         return description->name;
     }
     return "";
@@ -54,7 +54,7 @@ const char *GetName(Kind::Id kind) {
 VehicleTask *CreateVehicle(Kind::Id kind) {
     Description *description = s_vehicleKinds[kind].description;
 
-    if (s_vehicleKinds[kind].available && description != 0 && description->create != 0) {
+    if (s_vehicleKinds[kind].available && description && description->create) {
         Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Vehicle);
         TVehicleBase *created = description->create(kind);
         boost::shared_ptr<TVehicleBase> vehicle = boost::shared_ptr<TVehicleBase>(created);

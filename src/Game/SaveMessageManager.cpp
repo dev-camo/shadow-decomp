@@ -57,7 +57,7 @@ class SaveMessageState {
           m_minTime(0.0f), m_time(0.0f), m_drawTask(NULL), m_isClosing(1) {}
 
     ~SaveMessageState() {
-        if (m_drawTask != NULL) {
+        if (m_drawTask) {
             m_drawTask->Finish();
             m_drawTask = NULL;
         }
@@ -212,14 +212,14 @@ SaveMessageManager::SaveMessageManager() {
 }
 
 SaveMessageManager::~SaveMessageManager() {
-    if (m_state != NULL) {
+    if (m_state) {
         delete m_state;
         m_state = NULL;
     }
 }
 
 void SaveMessageManager::CreateDrawTask() {
-    if (m_state->m_drawTask == NULL) {
+    if (!m_state->m_drawTask) {
         m_state->m_drawTask = new SaveCycle::MessageDrawTask(
             RenderLevelManager::Instance()->GetLevel(RenderLevel_Gindows));
     }

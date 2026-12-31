@@ -224,7 +224,7 @@ class CScene : public CResourceBase<Scene>,
 
     /* The same for one layer (name inferred; a function of its own in the Xbox version). */
     int HasRootMatrix(const MotionPaletteLayer &layer, const LayerData &data) const {
-        if (layer.entries[data.rootIndex].matrix.sub0 != NULL) {
+        if (layer.entries[data.rootIndex].matrix.sub0) {
             return 1;
         }
         return 0;

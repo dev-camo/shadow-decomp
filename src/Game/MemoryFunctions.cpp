@@ -43,7 +43,7 @@ static inline void InitHeap() {
 }
 
 static void private_free(void *mem) {
-    if (mem != NULL) {
+    if (mem) {
 #ifndef VERSION_GUPE8P
         BeginCriticalRegion();
 #endif
@@ -80,7 +80,7 @@ static void *private_malloc(size_t size, RwUInt32 hint) {
 static void *private_calloc(size_t count, size_t size, RwUInt32 hint) {
     size_t total = count * size;
     void *mem = private_malloc(total, hint);
-    if (mem != NULL) {
+    if (mem) {
         memset(mem, 0, total);
     }
     return mem;
@@ -95,9 +95,9 @@ static void *private_realloc(void *mem, size_t newSize, RwUInt32 hint) {
     }
     /* The heap has a header of 0x20 bytes before each block. Its size field at 0x08 (0x18 bytes
      * before mem) includes the header. */
-    u32 oldSize = (mem != NULL) ? (*(u32 *)((u8 *)mem - 0x18) - 0x20) : 0;
+    u32 oldSize = (mem) ? (*(u32 *)((u8 *)mem - 0x18) - 0x20) : 0;
     void *newMem = private_malloc(newSize, hint);
-    if (newMem != NULL && oldSize != 0) {
+    if (newMem && oldSize != 0) {
         if (oldSize >= newSize) {
             memcpy(newMem, mem, newSize);
         } else {

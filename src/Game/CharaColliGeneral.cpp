@@ -27,7 +27,7 @@ CharaColliGeneral::CharaColliGeneral(const RangeDesc *descs, const Vector3 &posi
      * UpdateBoundingRadius below reads the first range. CreateRange returns null for an unknown
      * shape type; that null would be stored and counted like a range, and UpdateBoundingRadius,
      * called at the end of this constructor, reads every range unchecked. */
-    for (; descs->shape.data != 0; descs++) {
+    for (; descs->shape.data; descs++) {
         m_ranges.push_back(CreateRange(descs, position, rotation, order));
         m_rangeCount++;
     }
@@ -57,7 +57,7 @@ void CharaColliGeneral::SetRangeFlags(int flags, int index) {
         }
     } else {
         RangeBase *range = GetRange(index);
-        if (range != 0) {
+        if (range) {
             range->m_flags = flags;
         }
     }
@@ -65,7 +65,7 @@ void CharaColliGeneral::SetRangeFlags(int flags, int index) {
 
 void CharaColliGeneral::SetRangeFlagsById(int flags, u32 selector) {
     RangeBase *range = GetRangeById(selector);
-    if (range != 0) {
+    if (range) {
         range->m_flags = flags;
     }
 }
@@ -81,7 +81,7 @@ void CharaColliGeneral::Enable(u32 selector) {
         }
     } else {
         RangeBase *range = GetRangeById(selector);
-        if (range != 0 && selector == range->m_id && !range->m_enabled) {
+        if (range && selector == range->m_id && !range->m_enabled) {
             m_wasEnabled = false;
             range->m_enabled = true;
             UpdateBoundingRadius();
@@ -95,7 +95,7 @@ void CharaColliGeneral::Disable(u32 selector) {
         m_enabled = false;
     } else {
         RangeBase *range = GetRangeById(selector);
-        if (range != 0 && selector == range->m_id && range->m_enabled) {
+        if (range && selector == range->m_id && range->m_enabled) {
             m_wasEnabled = false;
             range->m_enabled = false;
             UpdateBoundingRadius();
@@ -141,11 +141,11 @@ RangeBase *CharaColliGeneral::TestLine(const Line *segment, CollisionHitInfo *in
      * info, nearest keeps the one with the smallest distance (a later equal one replaces it) and
      * hitRange its range, and info gets nearest back at the end when a farther hit overwrote it.
      * TestVerticalLine, TestSphere and SweepSphere do the same with their own tests. */
-    if (info == 0) {
+    if (!info) {
         std::list<RangeBase *>::iterator it;
         for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
             RangeBase *range = *it;
-            if (filter != 0) {
+            if (filter) {
                 CollisionFilterRecord record = {0, range, this, range->m_flags, context};
                 if (!filter(&record)) {
                     continue;
@@ -164,17 +164,17 @@ RangeBase *CharaColliGeneral::TestLine(const Line *segment, CollisionHitInfo *in
     std::list<RangeBase *>::iterator it;
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
         RangeBase *range = *it;
-        if (filter != 0) {
+        if (filter) {
             CollisionFilterRecord record = {0, range, this, range->m_flags, context};
             if (!filter(&record)) {
                 continue;
             }
         }
         if (range->TestLine(segment, info)) {
-            if (hitRange != 0 && info->m_distance > nearest.m_distance) {
+            if (hitRange && info->m_distance > nearest.m_distance) {
                 restore = true;
             }
-            if (hitRange == 0 || info->m_distance <= nearest.m_distance) {
+            if (!hitRange || info->m_distance <= nearest.m_distance) {
                 hitRange = range;
                 nearest = *info;
             }
@@ -194,11 +194,11 @@ RangeBase *CharaColliGeneral::TestVerticalLine(const Line *segment, CollisionHit
     }
 
     UpdateRangeTransforms();
-    if (info == 0) {
+    if (!info) {
         std::list<RangeBase *>::iterator it;
         for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
             RangeBase *range = *it;
-            if (filter != 0) {
+            if (filter) {
                 CollisionFilterRecord record = {0, range, this, range->m_flags, context};
                 if (!filter(&record)) {
                     continue;
@@ -217,17 +217,17 @@ RangeBase *CharaColliGeneral::TestVerticalLine(const Line *segment, CollisionHit
     std::list<RangeBase *>::iterator it;
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
         RangeBase *range = *it;
-        if (filter != 0) {
+        if (filter) {
             CollisionFilterRecord record = {0, range, this, range->m_flags, context};
             if (!filter(&record)) {
                 continue;
             }
         }
         if (range->TestVerticalLine(segment, info)) {
-            if (hitRange != 0 && info->m_distance > nearest.m_distance) {
+            if (hitRange && info->m_distance > nearest.m_distance) {
                 restore = true;
             }
-            if (hitRange == 0 || info->m_distance <= nearest.m_distance) {
+            if (!hitRange || info->m_distance <= nearest.m_distance) {
                 hitRange = range;
                 nearest = *info;
             }
@@ -248,11 +248,11 @@ RangeBase *CharaColliGeneral::TestSphere(const Sphere *sphere, CollisionHitInfo 
     }
 
     UpdateRangeTransforms();
-    if (info == 0) {
+    if (!info) {
         std::list<RangeBase *>::iterator it;
         for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
             RangeBase *range = *it;
-            if (filter != 0) {
+            if (filter) {
                 CollisionFilterRecord record = {0, range, this, range->m_flags, context};
                 if (!filter(&record)) {
                     continue;
@@ -271,17 +271,17 @@ RangeBase *CharaColliGeneral::TestSphere(const Sphere *sphere, CollisionHitInfo 
     std::list<RangeBase *>::iterator it;
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
         RangeBase *range = *it;
-        if (filter != 0) {
+        if (filter) {
             CollisionFilterRecord record = {0, range, this, range->m_flags, context};
             if (!filter(&record)) {
                 continue;
             }
         }
         if (range->TestSphere(*sphere, info)) {
-            if (hitRange != 0 && info->m_distance > nearest.m_distance) {
+            if (hitRange && info->m_distance > nearest.m_distance) {
                 restore = true;
             }
-            if (hitRange == 0 || info->m_distance <= nearest.m_distance) {
+            if (!hitRange || info->m_distance <= nearest.m_distance) {
                 hitRange = range;
                 nearest = *info;
             }
@@ -308,11 +308,11 @@ RangeBase *CharaColliGeneral::SweepSphere(const Sphere *sphere, Vector3 *motion,
     }
 
     UpdateRangeTransforms();
-    if (info == 0) {
+    if (!info) {
         std::list<RangeBase *>::iterator it;
         for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
             RangeBase *range = *it;
-            if (filter != 0) {
+            if (filter) {
                 CollisionFilterRecord record = {0, range, this, range->m_flags, context};
                 if (!filter(&record)) {
                     continue;
@@ -331,17 +331,17 @@ RangeBase *CharaColliGeneral::SweepSphere(const Sphere *sphere, Vector3 *motion,
     std::list<RangeBase *>::iterator it;
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
         RangeBase *range = *it;
-        if (filter != 0) {
+        if (filter) {
             CollisionFilterRecord record = {0, range, this, range->m_flags, context};
             if (!filter(&record)) {
                 continue;
             }
         }
         if (range->SweepSphere(sphere, motion, info)) {
-            if (hitRange != 0 && info->m_distance > nearest.m_distance) {
+            if (hitRange && info->m_distance > nearest.m_distance) {
                 restore = true;
             }
-            if (hitRange == 0 || info->m_distance <= nearest.m_distance) {
+            if (!hitRange || info->m_distance <= nearest.m_distance) {
                 hitRange = range;
                 nearest = *info;
             }
@@ -425,10 +425,10 @@ bool CharaColliGeneral::DetectIntersection(CharaColliBase *other, RangeBase **ra
             } else if (first->DetectIntersectionByMyMethods(second)) {
                 *range = mine;
                 *otherRange = theirs;
-                if (detail != 0) {
+                if (detail) {
                     *detail = 0;
                 }
-                if (otherDetail != 0) {
+                if (otherDetail) {
                     *otherDetail = 0;
                 }
                 return true;

@@ -25,7 +25,7 @@ boost::weak_ptr<EffectElement> Launcher::LaunchFollowingMatrix(const Matrix34 *m
         effect->SetMatrixSource(matrix);
         effect->Resume();
 
-        if (timeScale != 0) {
+        if (timeScale) {
             effect->SetTimeScaleSource(timeScale);
         }
     }
@@ -47,7 +47,7 @@ boost::weak_ptr<EffectElement> Launcher::LaunchFollowingTransform(const Vector3 
         effect->SetRotationSource(rotation);
         effect->Resume();
 
-        if (timeScale != 0) {
+        if (timeScale) {
             effect->SetTimeScaleSource(timeScale);
         }
     }
@@ -65,7 +65,7 @@ boost::weak_ptr<EffectElement> Launcher::Launch(int id, const float *timeScale) 
     if (effect) {
         effect->Resume();
 
-        if (timeScale != 0) {
+        if (timeScale) {
             effect->SetTimeScaleSource(timeScale);
         }
     }
@@ -85,7 +85,7 @@ boost::weak_ptr<EffectElement> Launcher::LaunchAtMatrix(const Matrix34 *matrix, 
         effect->SetBaseMatrix(*matrix);
         effect->Resume();
 
-        if (timeScale != 0) {
+        if (timeScale) {
             effect->SetTimeScaleSource(timeScale);
         }
     }
@@ -107,7 +107,7 @@ boost::weak_ptr<EffectElement> Launcher::LaunchAtRotation(const Vector3 *positio
         effect->SetBaseRotation(Vector3(rotation->x, rotation->y, 0.0f));
         effect->Resume();
 
-        if (timeScale != 0) {
+        if (timeScale) {
             effect->SetTimeScaleSource(timeScale);
         }
     }
@@ -131,7 +131,7 @@ boost::weak_ptr<EffectElement> Launcher::LaunchAtDirection(const Vector3 *positi
         effect->SetBaseRotation(Vector3(angles.x, angles.y, 0.0f));
         effect->Resume();
 
-        if (timeScale != 0) {
+        if (timeScale) {
             effect->SetTimeScaleSource(timeScale);
         }
     }

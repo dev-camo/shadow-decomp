@@ -60,14 +60,14 @@ GunBuilding::GunBuilding(Task *parent, SetAdapter *owner) : Gadget(parent, owner
 }
 
 GunBuilding::~GunBuilding() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
 }
 
 void GunBuilding::UpdateBody(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -104,7 +104,7 @@ void GunBuilding::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
 
-    if (m_model != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
         m_model->DrawDebug();
     }
@@ -118,7 +118,7 @@ void GunBuilding::ReadOwner(SetAdapter *owner) {
 }
 
 void GunBuilding::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix(Matrix34::Translation(m_charInfo->m_position));
         matrix.RotateY(m_charInfo->m_rotation.y);
         m_model->SetMatrix(&matrix);
@@ -143,10 +143,10 @@ void GunBuilding::OnDamage(AttackCallbackParam &param) {
 }
 
 void GunBuilding::ShowBreakEffect() {
-    if (m_model != 0) {
+    if (m_model) {
         GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(2);
 
-        if (partInfo != 0) {
+        if (partInfo) {
             ResourceManager *resources = ResourceManager::Instance();
             EffectCrash3DRParams effect(m_charInfo, 0);
 

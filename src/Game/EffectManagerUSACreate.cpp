@@ -28,7 +28,7 @@ namespace Effect {
 EffectManagerUSA::CreateElement(::Effect::System::EffectElementDefinition *definition,
                                 ::Effect::System::EffectLaunchInfo *info) {
     EffectLaunchInfoUSA *usaInfo = dynamic_cast<EffectLaunchInfoUSA *>(info);
-    if (usaInfo != 0) {
+    if (usaInfo) {
         switch (definition->type) {
         case ::Effect::System::EFFECT_ELEMENT_PARTICLE:
             return new EffectParticleUSA(definition, usaInfo, this);
@@ -76,9 +76,9 @@ void EffectManagerUSA::DrawSub() {
 void EffectManagerUSA::DrawGlare() {
     EffectSystemUSA *system =
         dynamic_cast<EffectSystemUSA *>(::Effect::System::EffectSystem::GetInstance());
-    if (system != 0) {
+    if (system) {
         RwCamera *camera = system->GetCamera();
-        if (RwCameraBeginUpdate(camera) != 0) {
+        if (RwCameraBeginUpdate(camera)) {
             Render(::Effect::System::RENDER_GROUP_GLARE);
             RwCameraEndUpdate(camera);
         }

@@ -95,7 +95,7 @@ static inline const MotionState *FindMotionState(PlayerMotion::State state) {
 MotionImpl::~MotionImpl() {
     NpcMotion::DestroyModel(m_model);
     m_model = 0;
-    if (m_playWork != 0) {
+    if (m_playWork) {
         stMtnDestroyPlayWork(m_playWork);
     }
     m_playWork = 0;
@@ -155,7 +155,7 @@ void MotionImpl::UpdateMotion(float dt) {
         return;
     }
 
-    if (m_playWork != 0) {
+    if (m_playWork) {
         Vector3 offset = m_npcOwner->GetModelOffset();
         if (m_preUpdateFn != 0) {
             (this->*m_preUpdateFn)();
@@ -166,11 +166,11 @@ void MotionImpl::UpdateMotion(float dt) {
 
         if (m_npcOwner->GetDisappearRatio() < 1.0f) {
             Matrix34 matrix = m_npcOwner->GetDisappearMatrix();
-            if (m_model != 0) {
+            if (m_model) {
                 m_model->Update(&matrix);
             }
         } else {
-            if (m_model != 0) {
+            if (m_model) {
                 m_model->Update();
             }
         }
@@ -219,7 +219,7 @@ void MotionImpl::PostUpdateDefault() {
 void MotionImpl::Show() {
     if (m_stateFlags.Test(FLAG_HIDDEN)) {
         m_stateFlags.Reset(FLAG_HIDDEN);
-        if (m_model != 0) {
+        if (m_model) {
             objRpClumpForAllAtomicsToRender(m_model->GetClump());
         }
     }
@@ -228,7 +228,7 @@ void MotionImpl::Show() {
 void MotionImpl::Hide() {
     if (!m_stateFlags.Test(FLAG_HIDDEN)) {
         m_stateFlags.Set(FLAG_HIDDEN);
-        if (m_model != 0) {
+        if (m_model) {
             objRpClumpForAllAtomicsToHide(m_model->GetClump());
         }
     }

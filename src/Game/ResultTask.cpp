@@ -622,7 +622,7 @@ bool ResultTask::Init() {
 
 void ResultTask::OnLoaded(FileRequest *request) {
     ResultTask *task = static_cast<ResultTask *>(request->userData);
-    if (request->data == 0) {
+    if (!request->data) {
         task->m_state = STATE_FAILED;
         return;
     }
@@ -849,9 +849,9 @@ bool ResultManager::Open(ResultType type) {
 }
 
 bool ResultManager::IsFinished() {
-    if (m_task != 0) {
+    if (m_task) {
         ResultTask *task = dynamic_cast<ResultTask *>(m_task);
-        if (task != 0) {
+        if (task) {
             if (task->m_state == ResultTask::STATE_DONE ||
                 task->m_state == ResultTask::STATE_FAILED) {
                 return true;

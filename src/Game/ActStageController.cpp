@@ -94,7 +94,7 @@ ActStageController::ActStageController(Task *parent, int stageNumber) : Task(par
             break;
         }
     }
-    if (file != 0) {
+    if (file) {
         strcpy(s_songFile, file);
     } else {
         sprintf(s_songFile, "sng_stg%04d.adx", s_stageNumber);

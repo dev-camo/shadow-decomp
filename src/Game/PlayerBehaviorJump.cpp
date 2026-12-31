@@ -278,7 +278,7 @@ void Jump::Update(float dt) {
 }
 
 void Jump::StartSpin() {
-    if (m_player->m_motion != 0) {
+    if (m_player->m_motion) {
         m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 2.0f);
         boost::weak_ptr< ::Effect::System::EffectElement> &effect =
             m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_JUMP];

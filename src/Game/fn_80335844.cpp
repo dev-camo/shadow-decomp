@@ -42,7 +42,7 @@ void BossVarParam::AddCtrlUnit(BossCtrlUnit *unit) {
 void DispatchMotionCallback(_stMtnCallbackParam *param) {
     CallbackSlot<void, _stMtnCallbackParam &> *callback =
         static_cast<CallbackSlot<void, _stMtnCallbackParam &> *>(param->argument);
-    if (callback != NULL && !callback->IsEmpty()) {
+    if (callback && !callback->IsEmpty()) {
         (*callback)(*param);
     }
 }

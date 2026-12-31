@@ -12,7 +12,7 @@ namespace Weapon {
 WeaponCannonBase::WeaponCannonBase(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind,
                                    const WeaponModelDesc *desc)
     : WeaponBase(owner, kind, Type::Cannon) {
-    if (desc != 0) {
+    if (desc) {
         m_model = new WeaponModel(owner, desc);
     } else {
         m_model = 0;
@@ -20,21 +20,21 @@ WeaponCannonBase::WeaponCannonBase(const boost::weak_ptr<CharInfo> &owner, Kind:
 }
 
 WeaponCannonBase::~WeaponCannonBase() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
     }
 }
 
 void WeaponCannonBase::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     WeaponBase::SetTransform(position, rotation);
-    if (m_model != 0) {
+    if (m_model) {
         m_model->SetTransform(position, rotation);
     }
 }
 
 void WeaponCannonBase::Update(float dt) {
     m_firedCount = 0;
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 }

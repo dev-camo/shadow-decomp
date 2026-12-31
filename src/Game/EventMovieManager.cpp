@@ -357,7 +357,7 @@ void EventMovieManager::QueueStageMovies(Stage::Id prevStage, Stage::Id nextStag
     }
     int i;
     for (i = 0; i < 7; i++) {
-        if (s_stageMovies[index].movies[0][i] != 0) {
+        if (s_stageMovies[index].movies[0][i]) {
             EventMovieEntry entry;
             entry.movie = *s_stageMovies[index].movies[0][i];
             entry.kind = EVENT_MOVIE_PRE_STAGE;
@@ -365,7 +365,7 @@ void EventMovieManager::QueueStageMovies(Stage::Id prevStage, Stage::Id nextStag
         }
     }
     for (i = 0; i < 7; i++) {
-        if (s_stageMovies[index].movies[1][i] != 0) {
+        if (s_stageMovies[index].movies[1][i]) {
             EventMovieEntry entry;
             entry.movie = *s_stageMovies[index].movies[1][i];
             entry.kind = EVENT_MOVIE_POST_STAGE;
@@ -385,7 +385,7 @@ bool EventMovieManager::GetNext(EventMovieEntry *outEntry, EventMovieKind filter
         }
         std::vector<EventMovieEntry>::iterator entry = m_entries.begin();
         if (filter == EVENT_MOVIE_ANY || filter == entry->kind) {
-            if (outEntry != 0) {
+            if (outEntry) {
                 *outEntry = *entry;
             }
             if (pop) {
@@ -409,7 +409,7 @@ int EventMovieManager::GetGoalEventId(int character) {
         character = CHARACTER_NONE;
     }
     const StageInfo *record = StageInfoTable::Instance()->FindRecord(-1);
-    if (record != 0) {
+    if (record) {
         if (record->flags & StageInfo::FLAG_TWO_PLAYER) {
             return s_alternateGoalEvents[g_gameState.clock.frameCount & 1][1];
         }

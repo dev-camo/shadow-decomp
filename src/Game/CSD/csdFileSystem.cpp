@@ -11,7 +11,7 @@ namespace CSD {
 static CFileSystem *s_pFileSystem;
 
 CFileSystem *SetFileSystem(CFileSystem *fileSystem) {
-    if (fileSystem != NULL) {
+    if (fileSystem) {
         CFileSystem *previous = s_pFileSystem;
         s_pFileSystem = fileSystem;
         return previous;

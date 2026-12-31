@@ -67,29 +67,29 @@ bool RangeBase::IsNearVerticalLine(const Vector3 *point, const Line *segment, fl
     float along = Dot(offset, direction);
     if (along > 0.0f) {
         if (along >= Dot(direction, direction)) {
-            if (closest != 0) {
+            if (closest) {
                 *closest = segment->end;
             }
             float endSq = DistanceSquared(*point, segment->end);
-            if (distanceSq != 0) {
+            if (distanceSq) {
                 *distanceSq = endSq;
             }
             return endSq <= radiusSq;
         }
-        if (closest != 0) {
+        if (closest) {
             closest->Set(segment->start.x, point->y, segment->start.z);
         }
-        if (distanceSq != 0) {
+        if (distanceSq) {
             *distanceSq = horizontalSq;
         }
         return true;
     }
 
-    if (closest != 0) {
+    if (closest) {
         *closest = segment->start;
     }
     float startSq = offset.LengthSquared();
-    if (distanceSq != 0) {
+    if (distanceSq) {
         *distanceSq = startSq;
     }
     return startSq <= radiusSq;

@@ -36,7 +36,7 @@ CHECK_SIZEOF(PoisonGasHitContext, 0xC);
 static void AddTouchScore(boost::shared_ptr<CharInfo> hit, void *arg) {
     PoisonGasHitContext *context = static_cast<PoisonGasHitContext *>(arg);
 
-    if (context != 0) {
+    if (context) {
         AddScore(hit, SCORE_BK_GAS_TOUCH);
         context->m_hit = true;
     }

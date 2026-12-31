@@ -29,7 +29,7 @@ Manager::Manager() : m_state(STATE_STOPPED), m_activeCount(1), m_task(NULL) {
 
 Manager::~Manager() {
     m_units.clear();
-    if (m_task != NULL) {
+    if (m_task) {
         delete m_task;
     }
     m_task = NULL;

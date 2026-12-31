@@ -133,7 +133,7 @@ bool LockonTarget::IsValid() {
 }
 
 void LockonTarget::UpdateMarkReference(const Vector3 &referencePos) {
-    if (m_mark != 0) {
+    if (m_mark) {
         if (!m_mark->IsAlive()) {
             m_mark = 0;
         } else {
@@ -159,7 +159,7 @@ void LockonTarget::CreateMark() {
 }
 
 void LockonTarget::DestroyMark() {
-    if (m_mark != 0) {
+    if (m_mark) {
         m_mark->DetachOwner();
         m_mark->Finish();
         m_mark = 0;
@@ -190,7 +190,7 @@ boost::shared_ptr<LockonTarget> LockonTargetList::Get(int index) {
 }
 
 void LockonTargetList::Add(const boost::weak_ptr<Target> &target) {
-    if (m_owner != 0) {
+    if (m_owner) {
         m_owner->OnLockon();
     }
     /* Matching workaround: copy-initialisation reproduces the temporary shared_ptr copy and

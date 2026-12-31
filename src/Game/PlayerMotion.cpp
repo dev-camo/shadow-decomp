@@ -20,7 +20,7 @@ namespace Player {
 
 void PlayerMotionNode::Update() {
     if (isUsed) {
-        if (matrix != 0) {
+        if (matrix) {
             Vector3 newPosition(GetTranslation(matrix));
             forward = matrix->TransformDirection(Vector3(0.0f, 0.0f, -1.0f));
             up = matrix->TransformDirection(Vector3(0.0f, 1.0f, 0.0f));
@@ -161,7 +161,7 @@ void PlayerMotion::SetLight(int lightNum) {
 }
 
 void PlayerMotion::UpdateLight() {
-    if (m_owner->m_weapon != 0 && m_owner->m_weapon->HasFired()) {
+    if (m_owner->m_weapon && m_owner->m_weapon->HasFired()) {
         m_materialParam.lightNum = 3;
     } else {
         m_materialParam.lightNum = m_lightNum;
@@ -178,7 +178,7 @@ MaterialParam *PlayerMotion::GetMaterialParam() {
 }
 
 void PlayerMotion::ApplyRequestedMotions() {
-    if (m_playWork != 0) {
+    if (m_playWork) {
         bool changed = false;
         for (int i = 0; i < 2; ++i) {
             if (m_currentMotions[i] != m_requestedMotions[i]) {
@@ -277,8 +277,8 @@ void PlayerMotion::DispatchMotionEvents() {
             break;
         }
     }
-    if (m_owner->m_attack != 0 && !m_owner->m_status.Test(PlayerStatus::BehaviorAttack)) {
-        if (attackEvent != 0) {
+    if (m_owner->m_attack && !m_owner->m_status.Test(PlayerStatus::BehaviorAttack)) {
+        if (attackEvent) {
             m_owner->m_attack->Start(attackEvent->part, attackEvent->field_0x4,
                                      attackEvent->damage);
         } else {

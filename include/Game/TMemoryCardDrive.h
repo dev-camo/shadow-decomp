@@ -26,7 +26,7 @@ struct TMemoryCardDriveWork {
         searchFileNo = 0;
     }
     ~TMemoryCardDriveWork() {
-        if (workAreaBuffer != NULL) {
+        if (workAreaBuffer) {
             delete[] workAreaBuffer;
         }
     }

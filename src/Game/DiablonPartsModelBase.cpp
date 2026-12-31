@@ -68,7 +68,7 @@ class Boss::Diablon::Parts::Model {
      * with the body written out in ModelBase::PlayMotion the function has another size
      * (measured). Revisit if the original's inline structure is confirmed. */
     void PlayMotion(int motion, float frames) {
-        if (motion < m_motionCount && m_player != 0) {
+        if (motion < m_motionCount && m_player) {
             if (m_flags.Test(FLAG_SYNC_BLEND)) {
                 m_flags.Reset(FLAG_SYNC_BLEND);
                 m_motion = -1;
@@ -164,17 +164,17 @@ Model::Model(const boost::shared_ptr<Diablon> &diablon, const ModelDesc *desc)
 
 Model::~Model() {
     fn_802DABEC();
-    if (m_motionBinding != 0) {
+    if (m_motionBinding) {
         delete m_motionBinding;
     }
-    if (m_player != 0) {
+    if (m_player) {
         stMtnDestroyPlayWork(m_player);
     }
     m_motionBinding = 0;
     m_player = 0;
-    if (m_clump != 0) {
+    if (m_clump) {
         RpWorld *world = RpClumpGetWorld(m_clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, m_clump);
         }
         RpClumpDestroy(m_clump);
@@ -202,7 +202,7 @@ void Model::CreateClump(const ModelDesc *desc) {
     LandManager *worlds = LandManager::Instance();
     m_clump =
         static_cast<RpClump *>(resources->GetData(m_diablon->m_resourceKey, desc->clumpResourceId));
-    if (m_clump != 0) {
+    if (m_clump) {
         m_clump = RpClumpClone(m_clump);
         objClumpHierarchyAttach(m_clump);
         WorldIndex worldIndex = GetWorldIndex(GetClumpWorldParm(m_clump));
@@ -249,15 +249,15 @@ void Model::PlayBlend(int motion, int blendMotion, float frames) {
  * diablon's speed, the others through their root frame. The diablon's m_frameTime must be readable
  * while there is a motion player. */
 void Model::UpdateTransform() {
-    if (m_clump != 0 && m_rootMatrix != 0) {
+    if (m_clump && m_rootMatrix) {
         RwFrame *root = RwFrameGetRoot(static_cast<RwFrame *>(m_clump->object.parent));
-        if (m_player != 0) {
+        if (m_player) {
             Matrix34 matrix;
             Matrix34ToMotionMatrix(&matrix, m_rootMatrix);
             stMtnSetMatrix(m_player, &matrix);
             stMtnRequestFrameSpeed(m_player, 0, m_diablon->GetFrameTime()->scale);
             stMtnUpdatePlayWork(m_player);
-            if (m_motionBinding != 0) {
+            if (m_motionBinding) {
                 m_motionBinding->Update();
             }
         } else {
@@ -312,7 +312,7 @@ void Model::fn_802DABEC() {
 ModelBase::ModelBase(PartsBase *parent, const char *name, const boost::shared_ptr<Diablon> &diablon,
                      const ModelDesc *desc, Matrix34 *rootMatrix)
     : PartsBase(parent, name, diablon), m_model(new Model(diablon, desc)) {
-    if (rootMatrix != 0) {
+    if (rootMatrix) {
         SetRootMatrix(rootMatrix);
     }
 }

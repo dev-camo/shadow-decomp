@@ -39,7 +39,7 @@ TaskManager::~TaskManager() {
 }
 
 void TaskManager::Update(float dt) {
-    if (m_root != 0) {
+    if (m_root) {
         m_root->UpdateDescendants(dt);
     }
 }

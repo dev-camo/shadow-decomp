@@ -75,24 +75,24 @@ SetEnemyBase::SetEnemyBase(Task *parent, SetAdapter *owner) : Task(parent) {
     m_name = s_name;
     m_owner = 0;
     m_blocks = 0;
-    if (owner != 0) {
+    if (owner) {
         m_owner = owner;
         m_owner->AttachTask(this);
     }
 }
 
 SetEnemyBase::~SetEnemyBase() {
-    if (m_blocks != 0) {
+    if (m_blocks) {
         FreeMemory(m_blocks);
     }
-    if (m_owner != 0) {
+    if (m_owner) {
         m_owner->DetachTask();
         m_owner = 0;
     }
 }
 
 void SetEnemyBase::Update(float dt) {
-    if (m_owner != 0) {
+    if (m_owner) {
         if (m_owner->MustFinish()) {
             Finish();
             return;
@@ -159,7 +159,7 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
 
 /* Stops the movement sound if it still plays, releasing its place in the generator's count. */
 BkLarva::~BkLarva() {
-    if (m_moveSound.m_owner != 0) {
+    if (m_moveSound.m_owner) {
         m_generator->m_soundCount--;
         m_moveSound.Stop();
     }
@@ -296,7 +296,7 @@ void BkLarva::Update(float dt) {
         if (m_timer < 0.0f) {
             m_timer = RandomRange(0.5f, 1.0f);
             m_charInfo->m_velocity.Clear();
-            if (m_moveSound.m_owner != 0) {
+            if (m_moveSound.m_owner) {
                 m_generator->m_soundCount--;
                 m_moveSound.Stop();
             }
@@ -319,7 +319,7 @@ void BkLarva::Update(float dt) {
     case STATE_SPIN:
         if (m_timer < 0.0f) {
             RwMatrix *modelling = &m_model.GetFrame()->modelling;
-            if (modelling != 0) {
+            if (modelling) {
                 Matrix34 matrix = ToMatrix34(modelling);
                 AudioManager::Instance()->Play(SE_EN009_BKEXPLOSION, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
@@ -361,7 +361,7 @@ void BkLarva::AccumulateCollisionPush() {
         return;
     }
     SonicteamUSA::System::Collision::CollisionResultList *hits = m_collision->GetHits();
-    if (hits != 0 && hits->Size() > 0) {
+    if (hits && hits->Size() > 0) {
         CollisionResultIterator it(hits->Begin());
         static BkLarvaPush s_pushes[16];
         static int s_count = 0;
@@ -369,7 +369,7 @@ void BkLarva::AccumulateCollisionPush() {
         float total = 0.0f;
         for (; it != hits->End(); ++it) {
             CollisionDetail *detail = (*it)->GetDetail();
-            if (detail == 0 || (*it)->GetRangeFlags() == 0 ||
+            if (!detail || (*it)->GetRangeFlags() == 0 ||
                 ((*it)->GetRangeFlags() & 0x140000) != 0) {
                 continue;
             }
@@ -508,7 +508,7 @@ BkLarvaGenerator::BkLarvaGenerator(Task *parent, SetAdapter *owner)
         u16 motion = resources->GetMotionId(RESOURCE_BK_LARVA, BkLarvaFile::BKLARVA_MTP);
         for (int i = 0; i < 5; i++) {
             _stMtnPlayWork *work = stMtnCreatePlayWork(boneId, 1);
-            if (work != 0) {
+            if (work) {
                 stMtnRequestCurrentFrame(work, 0, 12.0f * i);
                 stMtnRequestFrameSpeed(work, 0, 1.0f + (0.2f * RandomFloat() - 0.1f));
                 stMtnRequestSingleMotion(work, motion);
@@ -522,7 +522,7 @@ BkLarvaGenerator::BkLarvaGenerator(Task *parent, SetAdapter *owner)
 
 BkLarvaGenerator::~BkLarvaGenerator() {
     SaveState();
-    if (m_owner != 0 && m_larvaCount <= 0) {
+    if (m_owner && m_larvaCount <= 0) {
         m_owner->ClearFlags(SetAdapter::FLAG_SAVED);
         m_owner->SetFlags(SetAdapter::FLAG_KEEP_STATE_ON_CONTINUE);
         m_owner->DeactivateAndKeepState();
@@ -537,17 +537,17 @@ BkLarvaGenerator::~BkLarvaGenerator() {
 
 /* ReadOwner uses this count as Num the next time the generator is loaded. */
 void BkLarvaGenerator::SaveState() {
-    if (m_owner == 0) {
+    if (!m_owner) {
         return;
     }
     if (m_owner->m_adapterState == 0) {
         SBkLarvaStateData *state = new SBkLarvaStateData(m_larvaCount);
-        if (state != 0) {
+        if (state) {
             m_owner->SetState(state);
         }
     } else {
         SBkLarvaStateData *state = dynamic_cast<SBkLarvaStateData *>(m_owner->m_adapterState);
-        if (state != 0) {
+        if (state) {
             state->larvaCount = m_larvaCount;
         }
     }
@@ -579,7 +579,7 @@ void BkLarvaGenerator::UpdateBody(float dt) {
         if (!loaded) {
             break;
         }
-        if (m_blocks != 0) {
+        if (m_blocks) {
             FreeMemory(m_blocks);
             m_blocks = 0;
         }
@@ -636,7 +636,7 @@ void BkLarvaGenerator::ReadOwner(SetAdapter *owner) {
     m_charInfo->m_rotation = m_rotation;
     if (owner->m_adapterState != 0) {
         SBkLarvaStateData *state = dynamic_cast<SBkLarvaStateData *>(owner->m_adapterState);
-        if (state != 0) {
+        if (state) {
             m_setData.num = state->larvaCount;
         }
     }

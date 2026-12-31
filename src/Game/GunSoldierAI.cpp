@@ -40,7 +40,7 @@ EnemyAIState_GunSoldierAI_ToHinshi::EnemyAIState_GunSoldierAI_ToHinshi() : m_ai(
 
 void EnemyAIState_GunSoldierAI_ToHinshi::SetOwner(EnemyBaseAI *ai) {
     GunSoldierAI *owner = dynamic_cast<GunSoldierAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -67,7 +67,7 @@ EnemyAIState_GunSoldierAI_Hinshi::EnemyAIState_GunSoldierAI_Hinshi() : m_ai(0) {
 
 void EnemyAIState_GunSoldierAI_Hinshi::SetOwner(EnemyBaseAI *ai) {
     GunSoldierAI *owner = dynamic_cast<GunSoldierAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -94,7 +94,7 @@ EnemyAIState_GunSoldierAI_Thanks::EnemyAIState_GunSoldierAI_Thanks() : m_ai(0) {
 
 void EnemyAIState_GunSoldierAI_Thanks::SetOwner(EnemyBaseAI *ai) {
     GunSoldierAI *owner = dynamic_cast<GunSoldierAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -121,7 +121,7 @@ EnemyAIState_GunSoldierAI_Caution::EnemyAIState_GunSoldierAI_Caution() : m_ai(0)
 
 void EnemyAIState_GunSoldierAI_Caution::SetOwner(EnemyBaseAI *ai) {
     GunSoldierAI *owner = dynamic_cast<GunSoldierAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -148,7 +148,7 @@ EnemyAIState_GunSoldierAI_ChaseTarget::EnemyAIState_GunSoldierAI_ChaseTarget() :
 
 void EnemyAIState_GunSoldierAI_ChaseTarget::SetOwner(EnemyBaseAI *ai) {
     GunSoldierAI *owner = dynamic_cast<GunSoldierAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -175,7 +175,7 @@ EnemyAIState_GunSoldierAI_NearAttack::EnemyAIState_GunSoldierAI_NearAttack() : m
 
 void EnemyAIState_GunSoldierAI_NearAttack::SetOwner(EnemyBaseAI *ai) {
     GunSoldierAI *owner = dynamic_cast<GunSoldierAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -202,7 +202,7 @@ EnemyAIState_GunSoldierAI_Attack::EnemyAIState_GunSoldierAI_Attack() : m_ai(0) {
 
 void EnemyAIState_GunSoldierAI_Attack::SetOwner(EnemyBaseAI *ai) {
     GunSoldierAI *owner = dynamic_cast<GunSoldierAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -229,7 +229,7 @@ EnemyAIState_GunSoldierAI_GoHome::EnemyAIState_GunSoldierAI_GoHome() : m_ai(0) {
 
 void EnemyAIState_GunSoldierAI_GoHome::SetOwner(EnemyBaseAI *ai) {
     GunSoldierAI *owner = dynamic_cast<GunSoldierAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -253,7 +253,7 @@ EnemyAIState_GunSoldierAI_AppearHome::EnemyAIState_GunSoldierAI_AppearHome() : m
 
 void EnemyAIState_GunSoldierAI_AppearHome::SetOwner(EnemyBaseAI *ai) {
     GunSoldierAI *owner = dynamic_cast<GunSoldierAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }

@@ -21,7 +21,7 @@ Item::~Item() {
 }
 
 void Item::SetTransform(const Vector3 *position, const Angle3 *rotation) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->SetTransform(position, rotation);
         m_model->Update(0.0f);
     }
@@ -29,7 +29,7 @@ void Item::SetTransform(const Vector3 *position, const Angle3 *rotation) {
 
 void Item::GetTransformFromGrip(Vector3 *outPosition, Angle3 *outRotation,
                                 const Vector3 *inPosition, const Angle3 *inRotation) {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix;
         matrix = Matrix34::Translation(*inPosition);
         matrix = GetRotatedMatrix(matrix, inRotation, ROTATE_ORDER_ZXY);
@@ -47,13 +47,13 @@ void Item::GetTransformFromGrip(Vector3 *outPosition, Angle3 *outRotation,
 }
 
 void Item::Update(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 }
 
 void Item::StartBlink() {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->StartBlink();
     }
 }

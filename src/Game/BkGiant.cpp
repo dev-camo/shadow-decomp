@@ -148,7 +148,7 @@ BkGiant::BkGiant()
 }
 
 BkGiant::~BkGiant() {
-    if (m_weapon != NULL) {
+    if (m_weapon) {
         delete m_weapon;
         m_weapon = NULL;
     }
@@ -172,11 +172,11 @@ void BkGiant::CheckAppearance() {
     if (m_setData.appearType == APPEAR_DROP && !IsInBoundary(m_control->GetTargetPosition())) {
         m_status->SetHidden(true);
         m_status->SetAppeared(false);
-        if (m_weapon != NULL) {
+        if (m_weapon) {
             m_weapon->Hide();
         }
     } else {
-        if (m_weapon != NULL) {
+        if (m_weapon) {
             m_weapon->Show();
         }
         m_status->SetHidden(false);
@@ -194,7 +194,7 @@ void BkGiant::CreateRender() {
 
 void BkGiant::SetupDisplay() {
     EnemyDispCommon::SetupDisplay();
-    if (m_weapon == NULL) {
+    if (!m_weapon) {
         m_weapon = new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()),
                                    s_weaponKinds[GetWeaponType()]);
     }
@@ -203,7 +203,7 @@ void BkGiant::SetupDisplay() {
 void BkGiant::OnDeath() {
     EnemyStatusCommon::OnDeath();
     PlayVoice(SE_EN053_BIGVOICE4);
-    if (m_weapon != NULL) {
+    if (m_weapon) {
         float yaw = GetRotation().y;
         if (m_enemy->m_status->GetDamageDirection() == DAMAGE_BACK) {
             yaw = -yaw;
@@ -235,7 +235,7 @@ void BkGiant::UpdateDisplay(float dt) {
             PlaySound(SE_EN050_BIGVOICE1);
         }
     }
-    if (m_weapon != NULL) {
+    if (m_weapon) {
         Matrix34 *matrix = m_display->GetMotion()->GetNodeMatrix(BkGiantNode::LEFT_HAND);
         m_weapon->SetMountPose(matrix);
         m_weapon->SetAlpha(GetAlpha());
@@ -246,7 +246,7 @@ void BkGiant::UpdateDisplay(float dt) {
 void BkGiant::OnMotionEvent(EnemyMotionEventArg &event) {
     EnemyDispCommon::OnMotionEvent(event);
     EnemyWeapon *weapon = m_weapon;
-    if (weapon != NULL && event.eventId == MOTION_EVENT_ATTRIBUTE &&
+    if (weapon && event.eventId == MOTION_EVENT_ATTRIBUTE &&
         static_cast<const EnemyMotionAttribute *>(event.payload)->kind ==
             EnemyMotionAttribute::ATTACK) {
         weapon->m_aimAtPlayer = false;
@@ -351,7 +351,7 @@ ScoreId BkGiant::GetScoreId() {
 
 void BkGiant::PlayDeathEffect() {
     Matrix34 *matrix = GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId());
-    if (matrix != 0) {
+    if (matrix) {
         PlaySound(SE_EN010_HUGEBKEXPL);
         LaunchEnemyEffectAtMatrix(matrix, COMMON_EFFECT_BKGIANT_DEAD);
     }

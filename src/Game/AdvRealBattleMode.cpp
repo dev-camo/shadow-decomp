@@ -172,7 +172,7 @@ void Phase::phaseImpl::ChangeState(State state, bool restart) {
 bool Phase::phaseImpl::LoadProject() {
     m_project =
         Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Load(s_projectName);
-    if (m_project != NULL) {
+    if (m_project) {
         RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
         return true;
     }

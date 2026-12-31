@@ -82,7 +82,7 @@ void MonsterControl::OnCollision(ColliDetectArgs &args) {
     if (IsTouchedByPlayerCharacter(args.m_hits)) {
         CharInfoNode *node = CharInfoTableSingleton::Instance()->Find(CharInfo::ID_MONSTER);
 
-        if (node != 0) {
+        if (node) {
             boost::shared_ptr<MonsterCharInfo> monster =
                 boost::static_pointer_cast<MonsterCharInfo>(node->charInfo.lock());
 

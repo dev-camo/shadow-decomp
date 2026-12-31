@@ -182,7 +182,7 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
         SonicteamUSA::System::Collision::CollisionResult *hit =
             CollisionManagerSingleton::Instance()->FindNearestHit(&segment, COLLISION_QUERY_LAND,
                                                                   CULLING_GROUP_ALL, 0, 0);
-        if (hit == 0) {
+        if (!hit) {
             return true;
         }
         bool clear = false;

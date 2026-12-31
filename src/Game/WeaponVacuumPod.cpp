@@ -111,7 +111,7 @@ VacuumPod::VacuumPod(const boost::weak_ptr<CharInfo> &owner, const WeaponModelDe
 }
 
 VacuumPod::~VacuumPod() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
     }
     if (!m_effect.expired()) {
@@ -176,14 +176,14 @@ void VacuumPod::Update(float dt) {
 }
 
 void VacuumPod::Show() {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Show();
     }
     m_hidden = false;
 }
 
 void VacuumPod::Hide() {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Hide();
     }
     m_hidden = true;

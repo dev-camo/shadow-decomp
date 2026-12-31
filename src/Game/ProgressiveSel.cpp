@@ -28,7 +28,7 @@ BOOL ProgressiveSel::ReadInput(PadState *input) {
     GetPadManager()->Update();
     for (unsigned int i = 0; i < GetPadManager()->GetCount(); i++) {
         PadEntry *entry = GetPadManager()->GetEntry(i);
-        if (entry != NULL && entry->status == SAMPLE_STATUS_OK) {
+        if (entry && entry->status == SAMPLE_STATUS_OK) {
             *input = entry->GetState();
             found = TRUE;
             break;
@@ -96,7 +96,7 @@ void ProgressiveSel::Execute(RwEngineOpenParams *openParams) {
     BOOL skipQuestion = restarted & (OSGetProgressiveMode() == OS_PROGRESSIVE_MODE_ON);
     ProgressiveSel *screen = new ProgressiveSel(openParams, skipQuestion);
 
-    if (screen != NULL) {
+    if (screen) {
         isProgressive = screen->Run();
         delete screen;
     }

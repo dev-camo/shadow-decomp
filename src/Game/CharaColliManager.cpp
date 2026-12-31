@@ -225,7 +225,7 @@ void CharaColliManager::SetGroupCount(u32 count) {
     if (m_groupCount != count) {
         m_groupCount = count;
         m_groupTable = BitTable(count, count, false);
-        if (m_groups != 0) {
+        if (m_groups) {
             delete[] m_groups;
         }
         m_groups = new CharaColliWeakList[m_groupCount];
@@ -417,20 +417,20 @@ void CharaColliManager::Update() {
 }
 
 Vector3 CharaColliManager::GetHitPoint(const CollisionResult *result) {
-    if (result == 0) {
+    if (!result) {
         return g_zeroVector;
     }
     if (result->GetDetail() != 0) {
         return result->GetDetail()->GetPoint();
     }
-    if (result->m_range != 0) {
+    if (result->m_range) {
         return result->m_range->m_position;
     }
     return g_zeroVector;
 }
 
 Vector3 CharaColliManager::GetHitNormal(const CollisionResult *result) {
-    if (result == 0) {
+    if (!result) {
         return g_zeroVector;
     }
     if (result->GetDetail() != 0) {
@@ -473,7 +473,7 @@ void CharaColliManager::RunAttackCallbacks(CharaColliBase *first, CharaColliBase
     CharaColliAttack *firstAttack = firstLocked.get();
     boost::shared_ptr<CharaColliAttack> secondLocked = secondColli->GetAttack().lock();
     CharaColliAttack *secondAttack = secondLocked.get();
-    if (firstColli != 0 && firstAttack != 0 && secondColli != 0 && secondAttack != 0) {
+    if (firstColli && firstAttack && secondColli && secondAttack) {
         AttackCallbackParam param;
         /* first hits second. */
         if (firstAttack->m_attackEnabled && secondAttack->m_damageEnabled &&
@@ -487,7 +487,7 @@ void CharaColliManager::RunAttackCallbacks(CharaColliBase *first, CharaColliBase
             param.m_attackerRange = firstResult->m_ownRange;
             /* FindResult returns null when second has no result for first, and the result is read
              * unchecked: it must exist. */
-            if (secondResult == 0) {
+            if (!secondResult) {
                 secondResult = FindResult(second, first);
             }
             param.m_defenderRange = secondResult->m_ownRange;
@@ -516,7 +516,7 @@ void CharaColliManager::RunAttackCallbacks(CharaColliBase *first, CharaColliBase
             param.m_defender = firstLocked;
             param.m_attackerRange = firstResult->m_ownRange;
             /* The same requirement as above: second must have a result for first. */
-            if (secondResult == 0) {
+            if (!secondResult) {
                 secondResult = FindResult(second, first);
             }
             param.m_defenderRange = secondResult->m_ownRange;
@@ -545,7 +545,7 @@ void CharaColliManager::RunAttackCallbacks(boost::weak_ptr<CharaColliAttack> att
         return;
     }
     CharaColliAttack *ownAttack = attack.lock().get();
-    if (ownAttack == 0) {
+    if (!ownAttack) {
         return;
     }
 
@@ -556,7 +556,7 @@ void CharaColliManager::RunAttackCallbacks(boost::weak_ptr<CharaColliAttack> att
     CharaColliBaseCharInfo *targetColli = dynamic_cast<CharaColliBaseCharInfo *>(target);
     boost::shared_ptr<CharaColliAttack> targetLocked = targetColli->GetAttack().lock();
     CharaColliAttack *targetAttack = targetLocked.get();
-    if (targetColli != 0 && targetAttack != 0) {
+    if (targetColli && targetAttack) {
         AttackCallbackParam param;
         /* attack hits the target. Its own range (m_attackerRange) is not known and stays unset. */
         if (ownAttack->m_attackEnabled && targetAttack->m_damageEnabled &&
@@ -606,7 +606,7 @@ void CharaColliManager::RunAttackCallbacks(boost::weak_ptr<CharaColliAttack> att
 bool CharaColliManager::IsHit(const Line *segment, boost::weak_ptr<CharaColliBase> collision,
                               CollisionHitInfo *info) {
     CharaColliBase *object;
-    if (collision.expired() || (object = collision.lock().get()) == 0) {
+    if (collision.expired() || !(object = collision.lock().get())) {
         return false;
     }
     object->UpdateTransform();
@@ -640,15 +640,15 @@ CollisionResultList *CharaColliManager::FindHits(const Line *segment, u32 group,
             if (withDetail) {
                 CollisionHitInfo info;
                 Range::RangeBase *range = collision->TestLine(segment, &info, filter, context);
-                if (range != 0) {
+                if (range) {
                     CollisionDetail *detail = new CollisionDetail(range, info);
                     CollisionResult *result = new CollisionResult(target, range, detail, 0);
-                    if (hits == 0) {
+                    if (!hits) {
                         hits = new CollisionResultList();
                     }
                     if (!attack.expired()) {
                         CharaColliAttack *attacker = attack.lock().get();
-                        if (attacker != 0) {
+                        if (attacker) {
                             RunAttackCallbacks(attack, collision, result, 0);
                         }
                     }
@@ -656,14 +656,14 @@ CollisionResultList *CharaColliManager::FindHits(const Line *segment, u32 group,
                 }
             } else {
                 Range::RangeBase *range = collision->TestLine(segment, 0, 0, 0);
-                if (range != 0) {
+                if (range) {
                     CollisionResult *result = new CollisionResult(target, range, 0, 0);
-                    if (hits == 0) {
+                    if (!hits) {
                         hits = new CollisionResultList();
                     }
                     if (!attack.expired()) {
                         CharaColliAttack *attacker = attack.lock().get();
-                        if (attacker != 0) {
+                        if (attacker) {
                             RunAttackCallbacks(attack, collision, result, 0);
                         }
                     }
@@ -709,7 +709,7 @@ CollisionResult *CharaColliManager::FindNearestHit(const Line *segment, u32 grou
             if (withDetail) {
                 CollisionHitInfo info;
                 Range::RangeBase *range = collision->TestLine(&ray, &info, filter, context);
-                if (range != 0) {
+                if (range) {
                     nearestRange = range;
                     nearest = target.lock();
                     nearestInfo = info;
@@ -721,7 +721,7 @@ CollisionResult *CharaColliManager::FindNearestHit(const Line *segment, u32 grou
                 }
             } else {
                 Range::RangeBase *range = collision->TestLine(&ray, 0, 0, 0);
-                if (range != 0) {
+                if (range) {
                     nearestRange = range;
                     nearest = target.lock();
                 }
@@ -729,7 +729,7 @@ CollisionResult *CharaColliManager::FindNearestHit(const Line *segment, u32 grou
         }
     }
 
-    if (nearestRange != 0) {
+    if (nearestRange) {
         if (withDetail) {
             CollisionDetail *detail = new CollisionDetail(nearestRange, nearestInfo);
             result = new CollisionResult(nearest, nearestRange, detail, 0);
@@ -738,7 +738,7 @@ CollisionResult *CharaColliManager::FindNearestHit(const Line *segment, u32 grou
         }
         if (!attack.expired()) {
             CharaColliAttack *attacker = attack.lock().get();
-            if (attacker != 0) {
+            if (attacker) {
                 RunAttackCallbacks(attack, nearest.get(), result, 0);
             }
         }
@@ -749,7 +749,7 @@ CollisionResult *CharaColliManager::FindNearestHit(const Line *segment, u32 grou
 bool CharaColliManager::IsHit(const Sphere *sphere, boost::weak_ptr<CharaColliBase> collision,
                               CollisionHitInfo *info) {
     CharaColliBase *object;
-    if (collision.expired() || (object = collision.lock().get()) == 0) {
+    if (collision.expired() || !(object = collision.lock().get())) {
         return false;
     }
     if (!object->m_enabled) {
@@ -786,15 +786,15 @@ CollisionResultList *CharaColliManager::FindHits(const Sphere *sphere, u32 group
             if (withDetail) {
                 CollisionHitInfo info;
                 Range::RangeBase *range = collision->TestSphere(sphere, &info, filter, context);
-                if (range != 0) {
+                if (range) {
                     CollisionDetail *detail = new CollisionDetail(range, info);
                     CollisionResult *result = new CollisionResult(target, range, detail, 0);
-                    if (hits == 0) {
+                    if (!hits) {
                         hits = new CollisionResultList();
                     }
                     if (!attack.expired()) {
                         CharaColliAttack *attacker = attack.lock().get();
-                        if (attacker != 0) {
+                        if (attacker) {
                             RunAttackCallbacks(attack, collision, result, 0);
                         }
                     }
@@ -802,14 +802,14 @@ CollisionResultList *CharaColliManager::FindHits(const Sphere *sphere, u32 group
                 }
             } else {
                 Range::RangeBase *range = collision->TestSphere(sphere, 0, 0, 0);
-                if (range != 0) {
+                if (range) {
                     CollisionResult *result = new CollisionResult(target, range, 0, 0);
-                    if (hits == 0) {
+                    if (!hits) {
                         hits = new CollisionResultList();
                     }
                     if (!attack.expired()) {
                         CharaColliAttack *attacker = attack.lock().get();
-                        if (attacker != 0) {
+                        if (attacker) {
                             RunAttackCallbacks(attack, collision, result, 0);
                         }
                     }
@@ -828,10 +828,10 @@ CollisionResultList *CharaColliManager::FindHitsAlongMotion(
     /* Once the sphere does not move, the objects are tested in place. That is so from the start
      * when the sphere already overlaps what the first of the given results hit. */
     bool stationary = false;
-    if (hits != 0 && withDetail) {
+    if (hits && withDetail) {
         CollisionResultIterator first(hits->Begin());
         CollisionDetail *firstDetail = (*first)->GetDetail();
-        if (firstDetail != 0 && firstDetail->GetContact() == COLLISION_CONTACT_OVERLAPPING) {
+        if (firstDetail && firstDetail->GetContact() == COLLISION_CONTACT_OVERLAPPING) {
             stationary = true;
         }
     }
@@ -858,7 +858,7 @@ CollisionResultList *CharaColliManager::FindHitsAlongMotion(
             }
 
             /* Skip the objects that previous already holds. */
-            if (previous != 0) {
+            if (previous) {
                 bool found = false;
                 CollisionResultIterator hit;
                 hit = previous->Begin();
@@ -885,10 +885,10 @@ CollisionResultList *CharaColliManager::FindHitsAlongMotion(
                 } else {
                     range = collision->SweepSphere(sphere, motion, &info, filter, context);
                 }
-                if (range != 0) {
+                if (range) {
                     if (!stationary && motion->LengthSquared() == 0.0f) {
                         stationary = true;
-                        if (hits != 0) {
+                        if (hits) {
                             delete hits;
                             hits = 0;
                         }
@@ -896,12 +896,12 @@ CollisionResultList *CharaColliManager::FindHitsAlongMotion(
                     CollisionDetail *detail =
                         new CollisionDetail(range, motion->LengthSquared(), info);
                     CollisionResult *result = new CollisionResult(target, range, detail, 0);
-                    if (hits == 0) {
+                    if (!hits) {
                         hits = new CollisionResultList();
                     }
                     if (!attack.expired()) {
                         CharaColliAttack *attacker = attack.lock().get();
-                        if (attacker != 0) {
+                        if (attacker) {
                             RunAttackCallbacks(attack, collision, result, 0);
                         }
                     }
@@ -914,21 +914,21 @@ CollisionResultList *CharaColliManager::FindHitsAlongMotion(
                 } else {
                     range = collision->SweepSphere(sphere, motion, 0, 0, 0);
                 }
-                if (range != 0) {
+                if (range) {
                     if (!stationary && motion->LengthSquared() == 0.0f) {
                         stationary = true;
-                        if (hits != 0) {
+                        if (hits) {
                             delete hits;
                             hits = 0;
                         }
                     }
                     CollisionResult *result = new CollisionResult(target, range, 0, 0);
-                    if (hits == 0) {
+                    if (!hits) {
                         hits = new CollisionResultList();
                     }
                     if (!attack.expired()) {
                         CharaColliAttack *attacker = attack.lock().get();
-                        if (attacker != 0) {
+                        if (attacker) {
                             RunAttackCallbacks(attack, collision, result, 0);
                         }
                     }
@@ -976,10 +976,10 @@ void CharaColliManager::Remove(CharaColliBase *collision) {
                 continue;
             }
             CharaColliBase *other = (*it).lock().get();
-            if (other == 0) {
+            if (!other) {
                 continue;
             }
-            if (other != 0) {
+            if (other) {
                 CollisionResultList *hits = &other->m_hits;
                 for (hit = hits->Begin(); hit != hits->End(); hit = nextHit) {
                     nextHit = hit;
@@ -1006,11 +1006,11 @@ void CharaColliManager::DrawDebug() {
 
 boost::weak_ptr<CharInfo> CharaColliManager::GetOwner(boost::weak_ptr<CharaColliBase> collision) {
     CharaColliBase *object;
-    if (collision.expired() || (object = collision.lock().get()) == 0) {
+    if (collision.expired() || !(object = collision.lock().get())) {
         return g_noOwner;
     }
     CharaColliBaseCharInfo *colli = dynamic_cast<CharaColliBaseCharInfo *>(object);
-    if (colli != 0) {
+    if (colli) {
         return colli->GetOwner();
     }
     return g_noOwner;
@@ -1019,7 +1019,7 @@ boost::weak_ptr<CharInfo> CharaColliManager::GetOwner(boost::weak_ptr<CharaColli
 boost::weak_ptr<CharaColliAttack>
 CharaColliManager::CreateAttack(boost::shared_ptr<CharaColliBase> collision) {
     CharaColliBaseCharInfo *colli = dynamic_cast<CharaColliBaseCharInfo *>(collision.get());
-    if (colli != 0) {
+    if (colli) {
         boost::shared_ptr<CharaColliAttack> attack(new CharaColliAttack());
         colli->m_attack = attack;
         attack->m_collision = collision;
@@ -1032,7 +1032,7 @@ CharaColliManager::CreateAttack(boost::shared_ptr<CharaColliBase> collision) {
 boost::weak_ptr<CharaColliAttack>
 CharaColliManager::GetAttack(boost::shared_ptr<CharaColliBase> collision) {
     CharaColliBaseCharInfo *colli = dynamic_cast<CharaColliBaseCharInfo *>(collision.get());
-    if (colli != 0) {
+    if (colli) {
         return colli->m_attack;
     }
     return g_noAttack;
@@ -1042,7 +1042,7 @@ bool CharaColliManager::SetDamageCallback(boost::weak_ptr<CharaColliAttack> atta
                                           AttackLevel defense, AttackCallback callback) {
     boost::shared_ptr<CharaColliAttack> locked = attack.lock();
     CharaColliAttack *object = locked.get();
-    if (object == 0) {
+    if (!object) {
         return false;
     }
     object->m_damageEnabled = true;
@@ -1064,7 +1064,7 @@ void CharaColliManager::RunAttackCallbacks(boost::weak_ptr<CharaColliAttack> att
                                            CollisionResult *result, void *payload) {
     boost::shared_ptr<CharaColliBase> target = result->GetTarget().lock();
     CharaColliBase *object = target.get();
-    if (object == 0) {
+    if (!object) {
         return;
     }
     /* The original tests the pointer a second time (USA (GUPE8P) 0x800C413C). */

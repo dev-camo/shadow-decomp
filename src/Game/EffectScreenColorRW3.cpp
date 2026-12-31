@@ -13,26 +13,26 @@ void EffectManagerRW3::CreateScreenColor(const ScreenColorParam *parameters) {
 }
 
 void EffectManagerRW3::DestroyScreenColor() {
-    if (m_screenColor != 0) {
+    if (m_screenColor) {
         delete m_screenColor;
         m_screenColor = 0;
     }
 }
 
 void EffectManagerRW3::DrawScreenColor() {
-    if (m_screenColor != 0) {
+    if (m_screenColor) {
         m_screenColor->Draw();
     }
 }
 
 void EffectManagerRW3::SetScreenColorParam(const ScreenColorParam &parameters) {
-    if (m_screenColor != 0) {
+    if (m_screenColor) {
         m_screenColor->SetParam(parameters);
     }
 }
 
 ScreenColorParam EffectManagerRW3::GetScreenColorParam() {
-    if (m_screenColor != 0) {
+    if (m_screenColor) {
         return m_screenColor->GetParam();
     }
     ScreenColorParam result;
@@ -43,16 +43,16 @@ ScreenColor::ScreenColor(EffectManagerRW3 *manager, const ScreenColorParam *para
     : m_manager(manager) {
     // The original leaves raster and vertex storage untouched when no camera is available.
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
-    if (system == 0) {
+    if (!system) {
         return;
     }
     RwCamera *camera = system->GetCamera();
-    if (camera == 0) {
+    if (!camera) {
         return;
     }
     RwRect rect = {0, 0, camera->frameBuffer->width, camera->frameBuffer->height};
     RwRaster *raster = manager->GetRaster();
-    if (raster != 0) {
+    if (raster) {
         m_raster = raster;
         m_ownedRaster = 0;
     } else {
@@ -75,13 +75,13 @@ ScreenColor::ScreenColor(EffectManagerRW3 *manager, const ScreenColorParam *para
     RwIm2DVertexSetIntRGBA(&m_vertices[1], 0xFF, 0xFF, 0xFF, 0xFF);
     RwIm2DVertexSetIntRGBA(&m_vertices[2], 0xFF, 0xFF, 0xFF, 0xFF);
     RwIm2DVertexSetIntRGBA(&m_vertices[3], 0xFF, 0xFF, 0xFF, 0xFF);
-    if (parameters != 0) {
+    if (parameters) {
         SetParam(parameters);
     }
 }
 
 void ScreenColor::SetParam(const ScreenColorParam *parameters) {
-    if (parameters != 0) {
+    if (parameters) {
         m_parameters = *parameters;
     }
 }
@@ -98,15 +98,15 @@ void ScreenColor::Draw() {
     if (!m_parameters.m_enable && !m_parameters.m_inverse) {
         return;
     }
-    if (m_raster == 0) {
+    if (!m_raster) {
         return;
     }
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
-    if (system == 0) {
+    if (!system) {
         return;
     }
     RwCamera *camera = system->GetCamera();
-    if (camera == 0) {
+    if (!camera) {
         return;
     }
     RwRaster *cameraRaster = camera->frameBuffer;

@@ -49,13 +49,13 @@ void CameraView::GetAxes(Vector3 *side, Vector3 *up, Vector3 *forward) const {
         upDirection = roll * upDirection;
     }
 
-    if (side != 0) {
+    if (side) {
         *side = sideDirection;
     }
-    if (up != 0) {
+    if (up) {
         *up = upDirection;
     }
-    if (forward != 0) {
+    if (forward) {
         *forward = forwardDirection;
     }
 }

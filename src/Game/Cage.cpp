@@ -45,7 +45,7 @@ CHECK_SIZEOF(CageHitContext, 0xC);
 static void BindOrRelease(boost::shared_ptr<CharInfo> hit, void *arg) {
     CageHitContext *context = static_cast<CageHitContext *>(arg);
 
-    if (context == 0) {
+    if (!context) {
         return;
     }
 
@@ -60,7 +60,7 @@ static void BindOrRelease(boost::shared_ptr<CharInfo> hit, void *arg) {
  * the sphere when the atomic's interpolator marks it dirty; does nothing when atomic or data is
  * null. Returns atomic, so the walk goes on (name inferred). */
 static RpAtomic *ScaleAtomicBoundingSphere(RpAtomic *atomic, void *data) {
-    if (atomic != NULL && data != NULL) {
+    if (atomic && data) {
         RpAtomicGetBoundingSphere(atomic)->radius *= *static_cast<float *>(data);
     }
     return atomic;

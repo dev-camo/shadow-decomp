@@ -15,7 +15,7 @@ static const char DESKEY[8] = {'\xEE', '\xB0', '\x6C', '\xAE', '\xA4', '\x78', '
 namespace nMemoryCardUtil {
 
 void Crypt(SAVEDATA *save, int encrypt) {
-    if (save != 0) {
+    if (save) {
         char in[8];
         char out[8];
         TDes cipher;

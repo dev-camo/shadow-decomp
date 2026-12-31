@@ -34,7 +34,7 @@ EnemyAIState_GunRobotAI_WeaponAttack::EnemyAIState_GunRobotAI_WeaponAttack() : m
 
 void EnemyAIState_GunRobotAI_WeaponAttack::SetOwner(EnemyBaseAI *ai) {
     GunRobotAI *owner = dynamic_cast<GunRobotAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }

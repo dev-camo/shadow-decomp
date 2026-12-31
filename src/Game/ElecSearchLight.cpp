@@ -102,7 +102,7 @@ ElecSearchLight::ElecSearchLight(Task *parent, SetAdapter *owner) : Gadget(paren
 }
 
 ElecSearchLight::~ElecSearchLight() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
@@ -159,7 +159,7 @@ void ElecSearchLight::FadeIn(float dt) {
 /* The two inner switches repeat the cases from STATE_PULLING on: the original has a separate copy
  * of each in both. */
 void ElecSearchLight::UpdateBody(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -284,7 +284,7 @@ void ElecSearchLight::ResetFromOwner(SetAdapter *owner) {
     Sweep();
     UpdateModelMatrix();
 
-    if (m_model != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
         m_model->DrawDebug();
     }
@@ -298,7 +298,7 @@ void ElecSearchLight::CopyFromOwner(SetAdapter *owner) {
 }
 
 void ElecSearchLight::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix(g_identityMatrix);
 
         matrix.Translate(m_charInfo->m_position);
@@ -335,10 +335,10 @@ float ElecSearchLight::GetSegmentDistance(const Vector3 *point, const Line *segm
         float lengthSquared = Dot(direction, direction);
 
         if (projection >= lengthSquared) {
-            if (closest != 0) {
+            if (closest) {
                 *closest = segment->end;
             }
-            if (fraction != 0) {
+            if (fraction) {
                 *fraction = 0.0f;
             }
             return DistanceSquared(*point, segment->end);
@@ -347,19 +347,19 @@ float ElecSearchLight::GetSegmentDistance(const Vector3 *point, const Line *segm
         projection /= lengthSquared;
 
         Vector3 nearest = segment->start + direction * projection;
-        if (closest != 0) {
+        if (closest) {
             *closest = nearest;
         }
-        if (fraction != 0) {
+        if (fraction) {
             *fraction = projection;
         }
         return DistanceSquared(*point, nearest);
     }
 
-    if (closest != 0) {
+    if (closest) {
         *closest = segment->start;
     }
-    if (fraction != 0) {
+    if (fraction) {
         *fraction = 1.0f;
     }
     return offset.LengthSquared();
@@ -441,10 +441,10 @@ void ElecSearchLight::Sweep() {
 }
 
 void ElecSearchLight::StartBreakEffect() {
-    if (m_model != 0) {
+    if (m_model) {
         GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(4);
 
-        if (partInfo != 0) {
+        if (partInfo) {
             ResourceManager *resources = ResourceManager::Instance();
             EffectCrash3DRParams parameters(m_charInfo, 0);
 

@@ -89,7 +89,7 @@ void WallHang::OnCommand(CharCommand *command) {
         if (m_lockTimer <= 0.0f) {
             Vector3 jumpDir(GetJumpDirection());
             CharaColliMoveRecord *record = m_player->GetMoveRecord();
-            if (record != 0) {
+            if (record) {
                 boost::shared_ptr<CharInfo> wallChar(record->m_charInfo.lock());
                 if (wallChar) {
                     wallChar->ReceiveCommand(

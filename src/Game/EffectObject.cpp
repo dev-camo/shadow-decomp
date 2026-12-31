@@ -19,7 +19,7 @@ EffectObject::EffectObject(EffectElementDefinition *definition, EffectLaunchInfo
     const EffectObjectDefinition *data = static_cast<const EffectObjectDefinition *>(definition);
     m_definitionFlags = data->flags;
     m_pool = new EffectPool(sizeof(EffCmdVector3Exec), data->commandCount);
-    if (m_pool == 0 || (data->commandCount != 0 && m_pool->GetBufferSize() == 0)) {
+    if (!m_pool || (data->commandCount != 0 && m_pool->GetBufferSize() == 0)) {
         Deactivate();
         return;
     }
@@ -34,24 +34,24 @@ EffectObject::EffectObject(EffectElementDefinition *definition, EffectLaunchInfo
 EffectObject::~EffectObject() {
     EffectCommandExec *command = m_commandHead;
     EffectSystem::GetInstance()->SetPool(m_pool);
-    while (command != 0) {
+    while (command) {
         EffectCommandExec *next = command->m_next;
         delete command;
         command = next;
     }
-    if (m_pool != 0) {
+    if (m_pool) {
         delete m_pool;
     }
 }
 
 void EffectObject::UpdateCommands(float deltaTime) {
     EffectCommandExec *command = m_commandHead;
-    while (command != 0) {
+    while (command) {
         if (!command->Update(deltaTime)) {
-            if (command->m_prev != 0) {
+            if (command->m_prev) {
                 command->m_prev->m_next = command->m_next;
             }
-            if (command->m_next != 0) {
+            if (command->m_next) {
                 command->m_next->m_prev = command->m_prev;
             }
             if (command == m_commandHead) {
@@ -70,8 +70,8 @@ void EffectObject::UpdateCommands(float deltaTime) {
 }
 
 void EffectObject::ParseCommands() {
-    while (m_command != 0) {
-        if (m_commandTail != 0 && dynamic_cast<EffCmdWaitExec *>(m_commandTail) != 0) {
+    while (m_command) {
+        if (m_commandTail && dynamic_cast<EffCmdWaitExec *>(m_commandTail)) {
             return;
         }
         EffectCommandExec *command = 0;
@@ -128,7 +128,7 @@ void EffectObject::ParseCommands() {
                 command =
                     new EffCmdLoopEndExec(m_command, &m_commandFlags, m_commandTail, &restart);
             }
-            if (restart != 0) {
+            if (restart) {
                 m_command = restart;
                 stride = sizeof(EffectLoopStartData);
             } else {
@@ -148,8 +148,8 @@ void EffectObject::ParseCommands() {
         default:
             return;
         }
-        if (command != 0) {
-            if (m_commandTail != 0) {
+        if (command) {
+            if (m_commandTail) {
                 m_commandTail->m_next = command;
                 command->m_prev = m_commandTail;
                 m_commandTail = command;
@@ -177,7 +177,7 @@ void EffectObject::Update(float deltaTime) {
         return;
     }
     if (IsStopRequested() &&
-        (!(m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) || m_commandHead == 0)) {
+        (!(m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) || !m_commandHead)) {
         Deactivate();
         return;
     }

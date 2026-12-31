@@ -83,19 +83,19 @@ UpdateTask::UpdateTask(UpdateTask **owner, Boss::Camera::Lamborghini *camera)
     : Task(TaskManager::Instance()->GetTaskRoot(TaskRoot::PostManager)), m_owner(owner),
       m_camera(camera) {
     m_name = "LamborghiniUpdate";
-    if (m_owner != 0) {
+    if (m_owner) {
         *m_owner = this;
     }
 }
 
 UpdateTask::~UpdateTask() {
-    if (m_owner != 0) {
+    if (m_owner) {
         *m_owner = 0;
     }
 }
 
 void UpdateTask::Update(float dt) {
-    if (m_camera != 0) {
+    if (m_camera) {
         m_camera->Update(dt);
     }
 }
@@ -107,11 +107,11 @@ namespace Diablon {
 namespace Parts {
 
 CameraControl::~CameraControl() {
-    if (m_camera != 0) {
+    if (m_camera) {
         m_camera->Stop();
         delete m_camera;
     }
-    if (m_task != 0) {
+    if (m_task) {
         m_task->Detach();
         m_task->Finish();
     }
@@ -132,7 +132,7 @@ void CameraControl::Update(float dt) {
         }
         break;
     }
-    if (m_camera != 0) {
+    if (m_camera) {
         boost::shared_ptr<CharInfo> target(m_diablon->m_target.lock());
         if (target) {
             float height = (target->m_position.y - 5.0f) / 100.0f;
@@ -148,7 +148,7 @@ void CameraControl::OnAction(const Action &action) {
     case Action::TYPE_EVENT_INTRO:
         break;
     case Action::TYPE_EVENT_TO_UNDER:
-        if (m_camera != 0) {
+        if (m_camera) {
             m_camera->SetSecondOffset(Vector3(0.0f, 10.0f, 0.0f));
             m_camera->SetSecondLimits(Vector2(80.0f, 10.0f));
         }

@@ -122,10 +122,10 @@ void LandManager::FreePart(BlockPart *part) {
     if (part->state == BLOCK_PART_LOADED) {
         for (int i = 0; i < WORLD_COUNT; i++) {
             BlockModel *model = &part->models[i];
-            if (FindHandleUser(model->handle) != NULL) {
+            if (FindHandleUser(model->handle)) {
                 TTextureChangeManagerSingleton::Instance()->FinishTextureChange(model->handle);
             }
-            if (model->world != NULL) {
+            if (model->world) {
                 TDestroyManager::DestroyWorld(model->world, __FILE__, 300);
                 model->world = NULL;
             }
@@ -133,7 +133,7 @@ void LandManager::FreePart(BlockPart *part) {
                 ReleaseTexDict(model->texIndex);
             }
         }
-        if (part->collisionWorld != NULL) {
+        if (part->collisionWorld) {
             TDestroyManager::DestroyWorld(part->collisionWorld, __FILE__, 313);
             part->collisionWorld = NULL;
         }
@@ -153,7 +153,7 @@ void LandManager::Render(RwCamera *camera, WorldIndex index) {
         return;
     }
     TBlockManage *const blockManager = TBlockManage::s_instances[0];
-    if (blockManager == NULL) {
+    if (!blockManager) {
         return;
     }
     for (int i = 0; i < PART_MAX; i++) {
@@ -167,7 +167,7 @@ void LandManager::Render(RwCamera *camera, WorldIndex index) {
         } else {
             world = part->collisionWorld;
         }
-        if (part->state == BLOCK_PART_LOADED && world != NULL &&
+        if (part->state == BLOCK_PART_LOADED && world &&
             blockManager->IsInside(part->block, TBlockManage::INSIDE_CURRENT_ROW)) {
             RpWorldAddCamera(world, camera);
             RwCameraBeginUpdate(camera);
@@ -179,7 +179,7 @@ void LandManager::Render(RwCamera *camera, WorldIndex index) {
     }
     if (!m_showCollision) {
         RpWorld *world = GetWorld(index);
-        if (world != NULL && world->numClumpsInWorld > 0) {
+        if (world && world->numClumpsInWorld > 0) {
             RpWorldAddCamera(world, camera);
             RwCameraBeginUpdate(camera);
             SetRenderState(s_worldTable[index].renderFlags, world);
@@ -193,7 +193,7 @@ void LandManager::Render(RwCamera *camera, WorldIndex index) {
 /* RENDER_STATE_LIGHT sets rpWORLDNORMALS and rpWORLDLIGHT and passes the world to
  * CLIGHT::ChangeWorld; without it the two flags are cleared and no world is passed. */
 void LandManager::SetRenderState(u32 flags, RpWorld *world) {
-    if (world != NULL) {
+    if (world) {
         RwUInt32 worldFlags = world->flags;
         if (flags & RENDER_STATE_LIGHT) {
             world->flags = worldFlags | rpWORLDNORMALS | rpWORLDLIGHT;
@@ -298,7 +298,7 @@ void LandManager::CreateWorlds() {
  * it would stay a call in the destructor. Revisit when a release with a copy turns up. */
 void LandManager::DestroyWorlds() {
     for (int i = 0; i < WORLD_COUNT; i++) {
-        if (s_worldTable[i].world != NULL) {
+        if (s_worldTable[i].world) {
             RpWorldDestroy(s_worldTable[i].world);
             s_worldTable[i].world = NULL;
         }
@@ -306,7 +306,7 @@ void LandManager::DestroyWorlds() {
 }
 
 bool LandManager::LoadBlockTextures(const char *path, const char *dictName) {
-    if (m_blockDict != NULL) {
+    if (m_blockDict) {
         FreeBlockDict();
     }
     m_blockDict = LoadTexDict(path, dictName);
@@ -317,19 +317,19 @@ bool LandManager::LoadBlockTextures(const char *path, const char *dictName) {
 
 RwTexDictionary *LandManager::LoadTexDict(const char *path, const char *dictName) {
     TOneFile *file = new TOneFile(path, NULL);
-    if (file == NULL) {
+    if (!file) {
         return NULL;
     }
     RwTexDictionary *dict = NULL;
-    if (dictName != NULL) {
+    if (dictName) {
         dict = file->OneFileLoadTextureDictionay(file->CheckFileID(dictName), NULL, NULL);
     } else {
         for (int i = TOneFile::FIRST_FILE; i < 15; i++) {
             const OneFileEntry *entry = file->GetEntry(i);
-            if (entry == NULL) {
+            if (!entry) {
                 break;
             }
-            if (strstr(entry->name, ".TXD") != NULL) {
+            if (strstr(entry->name, ".TXD")) {
                 dict = file->OneFileLoadTextureDictionay(i, NULL, NULL);
                 break;
             }
@@ -340,7 +340,7 @@ RwTexDictionary *LandManager::LoadTexDict(const char *path, const char *dictName
 }
 
 void LandManager::FreeBlockDict() {
-    if (m_blockDict != NULL) {
+    if (m_blockDict) {
         TDestroyManager::DestroyTexDictionary(m_blockDict, __FILE__, 785);
         m_blockDict = NULL;
     }
@@ -350,7 +350,7 @@ void LandManager::ReleaseTexDict(int index) {
     if (s_texDicts[index].count != 0) {
         s_texDicts[index].count--;
         if (s_texDicts[index].count == 0) {
-            if (s_texDicts[index].dict != NULL) {
+            if (s_texDicts[index].dict) {
                 TDestroyManager::DestroyTexDictionary(s_texDicts[index].dict, __FILE__, 803);
             }
             s_texDicts[index].dict = NULL;
@@ -360,7 +360,7 @@ void LandManager::ReleaseTexDict(int index) {
 
 int LandManager::GetTexIndex(const char *name) {
     const char *digits = strstr(name, "_TEX");
-    if (digits != NULL) {
+    if (digits) {
         digits += strlen("_TEX");
         return (digits[0] - '0') * 10 + (digits[1] - '0');
     }
@@ -403,10 +403,10 @@ LandALoadMananger::LandALoadMananger(Task *parent, const char *name, int block, 
 }
 
 LandALoadMananger::~LandALoadMananger() {
-    if (m_file != NULL) {
+    if (m_file) {
         delete m_file;
     }
-    if (m_texFile != NULL) {
+    if (m_texFile) {
         delete m_texFile;
     }
     InitManagerSingleton::Instance()->Unregister(this);
@@ -422,7 +422,7 @@ void LandALoadMananger::Update(float dt) {
     case STATE_READ_ARCHIVE:
         m_part->state = BLOCK_PART_LOADING_MODELS;
         m_file = new TOneFile(NULL, NULL);
-        if (m_file != NULL) {
+        if (m_file) {
             if (m_file->LoadOneFileAsync(m_path, NULL, NULL, 0, 0)) {
                 m_state = STATE_READING_ARCHIVE;
             } else {
@@ -446,7 +446,7 @@ void LandALoadMananger::Update(float dt) {
             if (m_texIndex != 0) {
                 if (LandManager::Instance()->GetTexRefCount(m_texIndex) == 0) {
                     m_texFile = new TOneFile(NULL, NULL);
-                    if (m_texFile != NULL) {
+                    if (m_texFile) {
                         char path[0x40];
                         //! @bug The format takes the block's name twice, but only one name is
                         //! passed: the index fills the second %s and %02d reads a missing
@@ -469,7 +469,7 @@ void LandALoadMananger::Update(float dt) {
     }
     case STATE_READING_TEXTURES:
         if (m_texFile->Exist()) {
-            if (LandManager::Instance()->GetTexDict(m_texIndex) == NULL) {
+            if (!LandManager::Instance()->GetTexDict(m_texIndex)) {
                 m_texFile->OneFileLoadTextureDictionay(TOneFile::FIRST_FILE, OnTexDictLoaded, this);
             }
             m_state = STATE_LOADING_TEXTURES;
@@ -546,7 +546,7 @@ static void OnModelLoaded(void *result, void *user) {
     ModelRequest *request = static_cast<ModelRequest *>(user);
     BlockModel *model = &request->part->models[request->index];
     model->world = static_cast<RpWorld *>(result);
-    if (model->world != NULL) {
+    if (model->world) {
         model->handle = TTextureChangeManagerSingleton::Instance()->CreateTextureChangeForWorld(
             model->world, NULL, request->task->m_path, false, NULL);
         ReduceWorldEnvMapCoefficients(model->world);
@@ -591,7 +591,7 @@ BlockPart *LandManager::CreatePart(BlockFile *file, s32 block) {
         return NULL;
     }
     BlockPart *part = FindFreePart();
-    if (part != NULL) {
+    if (part) {
         memset(part, 0, sizeof(*part));
         new LandALoadMananger(TaskManager::Instance()->GetTaskRoot(TaskRoot::Landscape), file->name,
                               block, part);
@@ -641,7 +641,7 @@ void LandDispManager::CreateAll() {
 void LandDispManager::FinishAll() {
     for (int i = 0; i < WORLD_COUNT; i++) {
         LandDispManager *disp = dynamic_cast<LandDispManager *>(FindHandleUser(s_dispHandles[i]));
-        if (disp != NULL) {
+        if (disp) {
             disp->Finish();
         }
     }

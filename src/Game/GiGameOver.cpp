@@ -25,7 +25,7 @@ static const char *s_projectName = "csdFiles/GameOver";
 static GiGameOver *s_instance;
 
 bool GiGameOver::Create() {
-    if (s_instance != 0) {
+    if (s_instance) {
         return false;
     }
     new GiGameOver(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene));
@@ -33,7 +33,7 @@ bool GiGameOver::Create() {
 }
 
 bool GiGameOver::Close() {
-    if (s_instance == 0) {
+    if (!s_instance) {
         return false;
     }
     s_instance->Finish();
@@ -41,20 +41,20 @@ bool GiGameOver::Close() {
 }
 
 bool GiGameOver::IsBusy() {
-    if (s_instance != 0) {
+    if (s_instance) {
         return s_instance->m_busy;
     }
     return false;
 }
 
 void GiGameOver::SetChoice(bool yes) {
-    if (s_instance != 0) {
+    if (s_instance) {
         s_instance->m_yes = yes;
     }
 }
 
 void GiGameOver::Confirm() {
-    if (s_instance != 0) {
+    if (s_instance) {
         s_instance->m_confirmed = true;
         s_instance->m_busy = true;
     }
@@ -69,14 +69,14 @@ GiGameOver::GiGameOver(Task *parent) : Task(parent) {
     s_instance = this;
 
     m_project = new CProject;
-    if (m_project != 0) {
+    if (m_project) {
         TCsdSystem::Instance()->LoadTexDictionary(m_project,
                                                   GetLocalizedTxdFileName(s_projectName));
         m_project->LoadFile(TCsdSystem::Instance()->GetProjectFileName(s_projectName, false));
         m_project->CreateScenes(0);
 
         RCPtr<CScene> scene = m_project->GetScene("GameOver");
-        if (scene != NULL) {
+        if (scene) {
             if (g_gameState.currentStage.isTwoPlayer) {
                 scene->SetMotion("ContinueOpen");
                 m_state = STATE_CONTINUE_OPEN;
@@ -88,7 +88,7 @@ GiGameOver::GiGameOver(Task *parent) : Task(parent) {
         }
 
         scene = m_project->GetScene("Loop");
-        if (scene != NULL) {
+        if (scene) {
             scene->SetMotion("Loop");
             scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
         }
@@ -99,7 +99,7 @@ GiGameOver::GiGameOver(Task *parent) : Task(parent) {
 }
 
 GiGameOver::~GiGameOver() {
-    if (m_project != 0) {
+    if (m_project) {
         delete m_project;
     }
     s_instance = 0;
@@ -117,7 +117,7 @@ static u32 s_noTint = 0xFFFFFFFF;
 static u32 s_yesTint = 0xFFFFFFFF;
 
 void GiGameOver::Update(float dt) {
-    if (m_project == 0) {
+    if (!m_project) {
         Finish();
         return;
     }
@@ -206,7 +206,7 @@ void GiGameOver::Update(float dt) {
 }
 
 void GiGameOver::OnDraw(RednerDrawArgs &args) {
-    if (m_project != 0) {
+    if (m_project) {
         m_project->Draw();
     }
 }

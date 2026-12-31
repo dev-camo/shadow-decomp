@@ -33,7 +33,7 @@ EnemyAIState_GunBigfootAI_WaitCrouching::EnemyAIState_GunBigfootAI_WaitCrouching
 
 void EnemyAIState_GunBigfootAI_WaitCrouching::SetOwner(EnemyBaseAI *ai) {
     GunBigfootAI *owner = dynamic_cast<GunBigfootAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -59,7 +59,7 @@ EnemyAIState_GunBigfootAI_WaitHovering::EnemyAIState_GunBigfootAI_WaitHovering()
 
 void EnemyAIState_GunBigfootAI_WaitHovering::SetOwner(EnemyBaseAI *ai) {
     GunBigfootAI *owner = dynamic_cast<GunBigfootAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -85,7 +85,7 @@ EnemyAIState_GunBigfootAI_WaitActAttack::EnemyAIState_GunBigfootAI_WaitActAttack
 
 void EnemyAIState_GunBigfootAI_WaitActAttack::SetOwner(EnemyBaseAI *ai) {
     GunBigfootAI *owner = dynamic_cast<GunBigfootAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -111,7 +111,7 @@ EnemyAIState_GunBigfootAI_GunAttack::EnemyAIState_GunBigfootAI_GunAttack() : m_a
 
 void EnemyAIState_GunBigfootAI_GunAttack::SetOwner(EnemyBaseAI *ai) {
     GunBigfootAI *owner = dynamic_cast<GunBigfootAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -137,7 +137,7 @@ EnemyAIState_GunBigfootAI_HoverAttack::EnemyAIState_GunBigfootAI_HoverAttack() :
 
 void EnemyAIState_GunBigfootAI_HoverAttack::SetOwner(EnemyBaseAI *ai) {
     GunBigfootAI *owner = dynamic_cast<GunBigfootAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }

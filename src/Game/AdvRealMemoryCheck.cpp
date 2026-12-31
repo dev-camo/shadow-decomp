@@ -38,7 +38,7 @@ class Phase::phaseImpl {
     /* Defined in the class: Phase::Draw contains this body, and the scoped_ptr operator->
      * that it reaches the Pimpl through stays out of line (USA 0x80305DB8). */
     bool Draw() {
-        if (m_check != 0) {
+        if (m_check) {
             m_check->Draw();
         }
         return true;
@@ -58,7 +58,7 @@ Phase::phaseImpl::phaseImpl() : m_state(STATE_CHECKING) {
 }
 
 Phase::phaseImpl::~phaseImpl() {
-    if (m_check != 0) {
+    if (m_check) {
         delete m_check;
     }
 #if !defined(VERSION_GUPE8P)
@@ -68,7 +68,7 @@ Phase::phaseImpl::~phaseImpl() {
 }
 
 bool Phase::phaseImpl::Update() {
-    if (m_check != 0) {
+    if (m_check) {
         switch (m_state) {
         case STATE_CHECKING:
             m_check->Update();

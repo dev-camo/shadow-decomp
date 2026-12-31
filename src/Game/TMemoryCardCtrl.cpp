@@ -43,12 +43,12 @@ void TMemoryCardCtrl::Initialize() {
 
 void TMemoryCardCtrl::Finalize() {
     s_saveObject = 0;
-    if (s_banner != 0) {
+    if (s_banner) {
         FreeMemory(s_banner);
         s_banner = 0;
     }
     for (int i = 0; i != 3; i++) {
-        if (s_icons[i] != 0) {
+        if (s_icons[i]) {
             FreeMemory(s_icons[i]);
             s_icons[i] = 0;
         }
@@ -79,7 +79,7 @@ TMemoryCardCtrl::TMemoryCardCtrl(Task *parent) : Task(parent) {
     m_result = RESULT_OK;
     m_drive = TMemoryCardDrive::Create(0);
     CreateHeader("GAMENAME", "FILEINFO");
-    if (m_drive != 0) {
+    if (m_drive) {
         switch (g_gameState.buildSettings.area) {
         case AREA_US:
             m_drive->SetGameCode(s_makerCode, s_gameCodeE);
@@ -108,23 +108,23 @@ TMemoryCardCtrl::TMemoryCardCtrl(Task *parent) : Task(parent) {
 }
 
 TMemoryCardCtrl::~TMemoryCardCtrl() {
-    if (m_fileBuffer != 0) {
+    if (m_fileBuffer) {
         FreeMemory(m_fileBuffer);
     }
-    if (m_exWork != 0) {
+    if (m_exWork) {
         FreeMemory(m_exWork);
     }
-    if (m_header != 0) {
+    if (m_header) {
         delete m_header;
     }
-    if (m_drive != 0) {
+    if (m_drive) {
         delete m_drive;
     }
     g_IsWrite = false;
 }
 
 void TMemoryCardCtrl::Update(float dt) {
-    if (m_drive != 0) {
+    if (m_drive) {
         m_drive->Exec();
         if (m_drive->GetDriveErr() != TMemoryCardDrive::RESULT_OK) {
             for (int i = 0; i < 100; i++) {
@@ -274,7 +274,7 @@ void TMemoryCardCtrl::ExecExist(eMC_SUBMODE subMode) {
 void TMemoryCardCtrl::ExecExistNum(eMC_SUBMODE subMode) {
     switch (subMode) {
     case MC_SUBMODE_0:
-        if (m_exWork == 0) {
+        if (!m_exWork) {
             m_readBuffer = m_fileBuffer;
         } else {
             m_readBuffer = m_exWork + m_fileSize * m_slotIndex;
@@ -578,7 +578,7 @@ void TMemoryCardCtrl::CreateHeaderTitle() {
     char comment[0x40];
     char title[0x40];
 
-    if (m_header != 0) {
+    if (m_header) {
         delete m_header;
     }
     if (g_gameState.buildSettings.area == AREA_JP) {

@@ -199,7 +199,7 @@ void PlayerTarget::Impl::SearchTargets() {
         }
     }
 
-    if (m_owner->m_weapon != 0) {
+    if (m_owner->m_weapon) {
         /* The original asks for the type of the weapon and does not use it. */
         m_owner->m_weapon->GetType();
         if (m_owner->m_status.Test(PlayerStatus::SearchWeaponTarget)) {

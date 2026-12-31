@@ -125,27 +125,27 @@ GiHPGaugeEnemyImpl::GiHPGaugeEnemyImpl() {
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&GiHPGaugeEnemyImpl::OnDraw, this, _1));
 
-    if (s_project != 0) {
+    if (s_project) {
         m_project = new CProject(*s_project);
 
-        if (m_project != 0) {
+        if (m_project) {
             m_project->CreateScenes(0);
 
             RCPtr<CScene> scene = m_project->GetScene("HPBar");
             RCPtr<CNode> node;
 
             node = scene->GetNode("outline");
-            if (node != NULL) {
+            if (node) {
                 m_outlineX = node->GetTranslateX();
             }
 
             node = scene->GetNode("outlinel");
-            if (node != NULL) {
+            if (node) {
                 m_outlineLeftX = node->GetTranslateX();
             }
 
             node = scene->GetNode("outliner");
-            if (node != NULL) {
+            if (node) {
                 m_outlineRightX = node->GetTranslateX();
             }
         }
@@ -153,7 +153,7 @@ GiHPGaugeEnemyImpl::GiHPGaugeEnemyImpl() {
 }
 
 GiHPGaugeEnemyImpl::~GiHPGaugeEnemyImpl() {
-    if (m_project != 0) {
+    if (m_project) {
         delete m_project;
     }
 }
@@ -219,10 +219,10 @@ void GiHPGaugeEnemyImpl::UpdateOutline(RCPtr<CScene> scene) {
 }
 
 void GiHPGaugeEnemyImpl::OnDraw(RednerDrawArgs &args) {
-    if (g_gameState.displayFlags.isShown[0] && m_enabled && m_project != 0) {
+    if (g_gameState.displayFlags.isShown[0] && m_enabled && m_project) {
         RCPtr<CScene> scene = m_project->GetScene("HPBar");
 
-        if (scene != NULL) {
+        if (scene) {
             int screenType = CameraScreenManager::Instance()->GetCurrentScreenType();
 
             if (!PlaceScene(scene, screenType)) {
@@ -284,7 +284,7 @@ void GiHPGaugeEnemy::LoadProject() {
 }
 
 void GiHPGaugeEnemy::ReleaseProject() {
-    if (s_project != 0) {
+    if (s_project) {
         delete s_project;
     }
     s_project = 0;

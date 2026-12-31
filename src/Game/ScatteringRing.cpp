@@ -96,7 +96,7 @@ void ScatteringRing::Create(ScatteringRingParams &params, bool givesScore) {
 static void GiveRing(boost::shared_ptr<CharInfo> hit, void *arg) {
     HitContext *context = static_cast<HitContext *>(arg);
 
-    if (hit->CanGetItem() && context != 0 && !context->hit) {
+    if (hit->CanGetItem() && context && !context->hit) {
         SendGetItemCommand(hit, ITEM_RING, 1, false);
 
         if (context->givesScore) {
@@ -138,7 +138,7 @@ void ScatteringRing::Update(float dt) {
     if (m_flags.Test(FLAG_COLLECTABLE) && m_colli != 0) {
         CollisionResultList *hits = m_colli->GetHits();
 
-        if (hits != 0 && hits->Size() > 0) {
+        if (hits && hits->Size() > 0) {
             ColliDetectArgs args;
 
             args.m_hits = hits;
@@ -225,11 +225,11 @@ float ScatteringRing::GetGroundHeight(const Vector3 &position) {
     CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
         &segment, COLLISION_QUERY_LAND, CULLING_GROUP_ALL, 0, 0);
 
-    if (hits != 0) {
+    if (hits) {
         for (CollisionResultIterator it(hits->Begin()); it != hits->End(); ++it) {
             CollisionResult *result = *it;
 
-            if (result != 0 && result->m_range != 0 && result->GetDetail() != 0) {
+            if (result && result->m_range && result->GetDetail() != 0) {
                 Vector3 point(result->GetDetail()->GetPoint());
 
                 delete hits;
@@ -253,7 +253,7 @@ void ScatteringRing::OnDraw(RednerDrawArgs &args) {
     CLIGHT::Instance()->SetCurrentNum(5);
     CLIGHT::Instance()->SetLightCurrent();
 
-    if (m_param.clump != 0) {
+    if (m_param.clump) {
         sphere.center.x = m_param.position.x;
         sphere.center.y = m_param.position.y;
         sphere.center.z = m_param.position.z;

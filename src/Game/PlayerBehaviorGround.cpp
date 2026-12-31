@@ -55,7 +55,7 @@ void Ground::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case PlayerCommand::TYPE_SET_LOOP_PATH: {
         SetLoopPathCommand *loopCmd = dynamic_cast<SetLoopPathCommand *>(command);
-        if (loopCmd != 0) {
+        if (loopCmd) {
             if (m_player->m_touchFlags.Test(PlayerTouch::Loop) &&
                 m_player->m_abilities.Test(PlayerAbility::StickToGround)) {
                 EnterLoopPath(loopCmd->m_path);
@@ -111,7 +111,7 @@ void Ground::Finalize(Type::Id) {
     m_player->m_abilities.Reset(PlayerAbility::SpinDash);
     m_player->m_abilities.Reset(PlayerAbility::Attack);
     m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
-    if (m_player->m_motion != 0) {
+    if (m_player->m_motion) {
         m_player->m_motion->SetLookAtTarget(false);
     }
     LeaveLoopPath();

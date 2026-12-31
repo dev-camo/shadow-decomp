@@ -181,7 +181,7 @@ void WeaponModel::Impl::Update(float dt) {
 
 void WeaponModel::Impl::EnableMotionLoop() {
     for (int i = 0; i < m_partCount; ++i) {
-        if (m_parts[i].playWork != 0) {
+        if (m_parts[i].playWork) {
             stMtnControlWorkFlag(m_parts[i].playWork, 0, ST_MTN_FLG_LOOP, ST_MTN_FLAG_CTRL_SET);
         }
     }
@@ -192,7 +192,7 @@ void WeaponModel::Impl::SetMotion(int motion) {
         m_motion = motion;
         for (int i = 0; i < m_partCount; ++i) {
             Part *part = &m_parts[i];
-            if (part->playWork != 0) {
+            if (part->playWork) {
                 stMtnRequestSingleMotion(part->playWork,
                                          static_cast<unsigned short>(part->motions[m_motion].id));
                 stMtnControlWorkFlag(part->playWork, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
@@ -205,7 +205,7 @@ void WeaponModel::Impl::SetMotion(int motion) {
     } else {
         for (int i = 0; i < m_partCount; ++i) {
             Part *part = &m_parts[i];
-            if (part->playWork != 0) {
+            if (part->playWork) {
                 MotionRange range;
                 if (MotionGetRange(&range,
                                    static_cast<unsigned short>(part->motions[m_motion].id)) != 0) {
@@ -233,7 +233,7 @@ void WeaponModel::Impl::StopBlink() {
 void WeaponModel::Impl::Hide() {
     if (!m_flags.Test(FLAG_HIDDEN)) {
         for (int i = 0; i < m_partCount; ++i) {
-            if (m_parts[i].clump != 0) {
+            if (m_parts[i].clump) {
                 objRpClumpForAllAtomicsToHide(m_parts[i].clump);
             }
         }
@@ -244,7 +244,7 @@ void WeaponModel::Impl::Hide() {
 void WeaponModel::Impl::Show() {
     if (m_flags.Test(FLAG_HIDDEN)) {
         for (int i = 0; i < m_partCount; ++i) {
-            if (m_parts[i].clump != 0) {
+            if (m_parts[i].clump) {
                 objRpClumpForAllAtomicsToRender(m_parts[i].clump);
             }
         }
@@ -254,7 +254,7 @@ void WeaponModel::Impl::Show() {
 
 void WeaponModel::Impl::SetMaterialParam(const MaterialParam *parameters) {
     for (int i = 0; i < m_partCount; ++i) {
-        if (m_parts[i].clump != 0) {
+        if (m_parts[i].clump) {
             SetClumpMaterialParam(m_parts[i].clump, parameters);
         }
     }
@@ -263,18 +263,18 @@ void WeaponModel::Impl::SetMaterialParam(const MaterialParam *parameters) {
 void WeaponModel::Impl::UpdateParts(float dt, float motionSpeed) {
     for (int i = 0; i < m_partCount; ++i) {
         Part *part = &m_parts[i];
-        if (part->clump != 0) {
-            if (part->playWork != 0) {
+        if (part->clump) {
+            if (part->playWork) {
                 Matrix34 matrix;
                 const RwMatrix *ltm = RwFrameGetLTM(part->parentFrame);
                 RwMatrixToMotionMatrix(&matrix, ltm);
                 stMtnSetMatrix(part->playWork, &matrix);
                 stMtnRequestFrameSpeed(part->playWork, 0, motionSpeed);
                 stMtnUpdatePlayWork(part->playWork);
-                if (part->motionBinding != 0) {
+                if (part->motionBinding) {
                     part->motionBinding->Update();
                 }
-            } else if (part->clumpFrame != 0) {
+            } else if (part->clumpFrame) {
                 RwMatrix *modelling = &part->clumpFrame->modelling;
                 *modelling = *RwFrameGetLTM(part->parentFrame);
                 if (part->scale.x != 1.0f || part->scale.y != 1.0f || part->scale.z != 1.0f) {
@@ -303,7 +303,7 @@ void WeaponModel::Impl::CreateParts(int resourceKey, const WeaponModelDesc *desc
         Part *part = &m_parts[i];
         RpClump *srcClump =
             static_cast<RpClump *>(resMgr->GetData(resourceKey, partDesc->clumpResourceIndex));
-        if (srcClump != 0) {
+        if (srcClump) {
             part->clump = RpClumpClone(srcClump);
             WorldIndex worldIndex = GetWorldIndex(GetClumpWorldParm(part->clump));
             objClumpHierarchyAttach(part->clump);
@@ -312,13 +312,13 @@ void WeaponModel::Impl::CreateParts(int resourceKey, const WeaponModelDesc *desc
                 part->parentFrame =
                     objClumpGetFrameFromNodeID(m_parts[0].clump, partDesc->parentNodeId);
             }
-            if (part->parentFrame == 0) {
+            if (!part->parentFrame) {
                 part->parentFrame = m_rootFrame;
             }
             if (partDesc->nodeId >= 0) {
                 part->clumpFrame = objClumpGetFrameFromNodeID(part->clump, partDesc->nodeId);
             }
-            if (part->clumpFrame == 0) {
+            if (!part->clumpFrame) {
                 part->clumpFrame =
                     RwFrameGetRoot(static_cast<RwFrame *>(part->clump->object.parent));
             }
@@ -331,17 +331,17 @@ void WeaponModel::Impl::CreateParts(int resourceKey, const WeaponModelDesc *desc
 void WeaponModel::Impl::DestroyParts() {
     for (int i = 0; i < m_partCount; ++i) {
         Part *part = &m_parts[i];
-        if (part->motionBinding != 0) {
+        if (part->motionBinding) {
             delete part->motionBinding;
         }
-        if (part->playWork != 0) {
+        if (part->playWork) {
             stMtnDestroyPlayWork(part->playWork);
         }
         part->motionBinding = 0;
         part->playWork = 0;
-        if (part->clump != 0) {
+        if (part->clump) {
             RpWorld *world = RpClumpGetWorld(part->clump);
-            if (world != 0) {
+            if (world) {
                 RpWorldRemoveClump(world, part->clump);
             }
             RpClumpDestroy(part->clump);

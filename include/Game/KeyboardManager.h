@@ -81,7 +81,7 @@ CHECK_OFFSETOF(KeyboardManager, m_manager, 0x60);
 inline Sonicteam::System::Peripheral::KeyboardManager *GetKeyboardManager() {
     static Sonicteam::System::Peripheral::KeyboardManager *s_instance;
 
-    if (s_instance == 0) {
+    if (!s_instance) {
         s_instance = Sonicteam::System::CreateStatic<
             Sonicteam::System::Peripheral::KeyboardManager>::Create();
     }

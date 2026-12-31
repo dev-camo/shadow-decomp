@@ -41,7 +41,7 @@ EffCmdSingleExec::EffCmdSingleExec(const EffectCommandData *command, unsigned in
 }
 
 bool EffCmdSingleExec::Update(float deltaTime) {
-    if (m_target == 0) {
+    if (!m_target) {
         if (m_command->stop != 0) {
             *m_flags |= COMMAND_STOP_REQUESTED;
         }
@@ -102,7 +102,7 @@ EffCmdVector2Exec::EffCmdVector2Exec(const EffectCommandData *command, unsigned 
 }
 
 bool EffCmdVector2Exec::Update(float deltaTime) {
-    if (m_target == 0) {
+    if (!m_target) {
         if (m_command->stop != 0) {
             *m_flags |= COMMAND_STOP_REQUESTED;
         }
@@ -159,7 +159,7 @@ EffCmdVector3Exec::EffCmdVector3Exec(const EffectCommandData *command, unsigned 
 }
 
 bool EffCmdVector3Exec::Update(float deltaTime) {
-    if (m_target == 0) {
+    if (!m_target) {
         if (m_command->stop != 0) {
             *m_flags |= COMMAND_STOP_REQUESTED;
         }
@@ -327,7 +327,7 @@ EffCmd3DSclExec::EffCmd3DSclExec(const EffectCommandData *command, unsigned int 
 }
 
 bool EffCmd3DSclExec::Update(float deltaTime) {
-    if (m_target == 0) {
+    if (!m_target) {
         if (m_command->stop != 0) {
             *m_flags |= COMMAND_STOP_REQUESTED;
         }
@@ -391,7 +391,7 @@ EffCmd2DSclExec::EffCmd2DSclExec(const EffectCommandData *command, unsigned int 
 }
 
 bool EffCmd2DSclExec::Update(float deltaTime) {
-    if (m_target == 0) {
+    if (!m_target) {
         if (m_command->stop != 0) {
             *m_flags |= COMMAND_STOP_REQUESTED;
         }
@@ -490,7 +490,7 @@ EffCmdMatColorExec::EffCmdMatColorExec(const EffectCommandData *command, unsigne
 }
 
 bool EffCmdMatColorExec::Update(float deltaTime) {
-    if (m_target == 0) {
+    if (!m_target) {
         if (m_command->stop != 0) {
             *m_flags |= COMMAND_STOP_REQUESTED;
         }
@@ -566,7 +566,7 @@ EffCmdMatAlphaExec::EffCmdMatAlphaExec(const EffectCommandData *command, unsigne
 }
 
 bool EffCmdMatAlphaExec::Update(float deltaTime) {
-    if (m_target == 0) {
+    if (!m_target) {
         if (m_command->stop != 0) {
             *m_flags |= COMMAND_STOP_REQUESTED;
         }
@@ -610,7 +610,7 @@ EffCmdWaitExec::EffCmdWaitExec(const EffectCommandData *command, unsigned int *f
 
 bool EffCmdWaitExec::Update(float deltaTime) {
     if (m_duration < 0.0001f) {
-        if (m_last == 0 || m_last != m_prev) {
+        if (!m_last || m_last != m_prev) {
             if (m_command->stop != 0) {
                 *m_flags |= COMMAND_STOP_REQUESTED;
             }
@@ -652,14 +652,14 @@ EffCmdLoopEndExec::EffCmdLoopEndExec(const EffectCommandData *command, unsigned 
                                      EffectCommandExec *last, const EffectCommandData **restart)
     : EffectCommandExec(command), m_flags(flags), m_finished(false) {
     EffectCommandExec *current = last;
-    while (current != 0) {
-        if (dynamic_cast<EffCmdLoopStartExec *>(current) != 0) {
+    while (current) {
+        if (dynamic_cast<EffCmdLoopStartExec *>(current)) {
             EffCmdLoopStartExec *loop = dynamic_cast<EffCmdLoopStartExec *>(current);
             if (loop->m_finished) {
                 current = current->m_prev;
                 continue;
             }
-            if (restart == 0) {
+            if (!restart) {
                 current = 0;
                 loop->m_finished = true;
             } else if (loop->m_count != 0) {
@@ -677,7 +677,7 @@ EffCmdLoopEndExec::EffCmdLoopEndExec(const EffectCommandData *command, unsigned 
         }
         current = current->m_prev;
     }
-    if (current == 0) {
+    if (!current) {
         m_finished = true;
     }
 }
@@ -826,7 +826,7 @@ bool EffCmdLaunchExec::Update(float deltaTime) {
 EffCmdRequestStopExec::EffCmdRequestStopExec(const EffectCommandData *command, unsigned int *flags,
                                              EffectElement *target)
     : EffectCommandExec(command), m_flags(flags) {
-    if (target != 0) {
+    if (target) {
         target->RequestStop();
     }
 }
@@ -843,7 +843,7 @@ bool EffCmdRequestStopExec::Update(float) {
 unsigned int CountCommands(const EffectCommandData *command) {
     unsigned int count = 0;
 
-    while (command != 0) {
+    while (command) {
         unsigned int size = 0;
 
         switch (command->type) {

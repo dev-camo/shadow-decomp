@@ -17,32 +17,32 @@ void EffectManagerRW3::CreateFullScreenShimmer(const FullScreenShimmerParam *par
 }
 
 void EffectManagerRW3::DestroyFullScreenShimmer() {
-    if (m_fullScreenShimmer != 0) {
+    if (m_fullScreenShimmer) {
         delete m_fullScreenShimmer;
         m_fullScreenShimmer = 0;
     }
 }
 
 void EffectManagerRW3::UpdateFullScreenShimmer(float deltaTime) {
-    if (m_fullScreenShimmer != 0) {
+    if (m_fullScreenShimmer) {
         m_fullScreenShimmer->Update(deltaTime);
     }
 }
 
 void EffectManagerRW3::DrawFullScreenShimmer() {
-    if (m_fullScreenShimmer != 0) {
+    if (m_fullScreenShimmer) {
         m_fullScreenShimmer->Draw();
     }
 }
 
 void EffectManagerRW3::SetFullScreenShimmerParam(const FullScreenShimmerParam &parameters) {
-    if (m_fullScreenShimmer != 0) {
+    if (m_fullScreenShimmer) {
         m_fullScreenShimmer->SetParam(parameters);
     }
 }
 
 FullScreenShimmerParam EffectManagerRW3::GetFullScreenShimmerParam() {
-    if (m_fullScreenShimmer != 0) {
+    if (m_fullScreenShimmer) {
         return m_fullScreenShimmer->GetParam();
     }
     FullScreenShimmerParam result;
@@ -54,16 +54,16 @@ FullScreenShimmer::FullScreenShimmer(EffectManagerRW3 *manager,
     : m_manager(manager) {
     // The original leaves the remaining storage untouched when no camera is available.
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
-    if (system == 0) {
+    if (!system) {
         return;
     }
     RwCamera *camera = system->GetCamera();
-    if (camera == 0) {
+    if (!camera) {
         return;
     }
     RwRect rect = {0, 0, camera->frameBuffer->width, camera->frameBuffer->height};
     RwRaster *raster = manager->GetRaster();
-    if (raster != 0) {
+    if (raster) {
         m_raster = raster;
         m_ownedRaster = 0;
     } else {
@@ -88,7 +88,7 @@ FullScreenShimmer::FullScreenShimmer(EffectManagerRW3 *manager,
     m_dynamicVertices = 0;
     m_rowOffsets = 0;
     m_columnOffsets = 0;
-    if (parameters != 0) {
+    if (parameters) {
         SetParam(parameters);
     } else {
         m_parameters.m_enable = false;
@@ -97,7 +97,7 @@ FullScreenShimmer::FullScreenShimmer(EffectManagerRW3 *manager,
 
 FullScreenShimmer::~FullScreenShimmer() {
     ReleaseGrid();
-    if (m_ownedRaster != 0) {
+    if (m_ownedRaster) {
         if (m_ownedRaster->parent != m_ownedRaster) {
             RwRasterDestroy(m_ownedRaster->parent);
         }
@@ -108,7 +108,7 @@ FullScreenShimmer::~FullScreenShimmer() {
 }
 
 void FullScreenShimmer::SetParam(const FullScreenShimmerParam *parameters) {
-    if (parameters != 0) {
+    if (parameters) {
         SetParam(*parameters);
     }
 }
@@ -141,19 +141,19 @@ FullScreenShimmerParam FullScreenShimmer::GetParam() {
 }
 
 void FullScreenShimmer::ReleaseGrid() {
-    if (m_grid != NULL) {
+    if (m_grid) {
         delete[] m_grid;
         m_grid = NULL;
     }
-    if (m_dynamicVertices != NULL) {
+    if (m_dynamicVertices) {
         delete[] m_dynamicVertices;
         m_dynamicVertices = NULL;
     }
-    if (m_columnOffsets != NULL) {
+    if (m_columnOffsets) {
         delete[] m_columnOffsets;
         m_columnOffsets = NULL;
     }
-    if (m_rowOffsets != NULL) {
+    if (m_rowOffsets) {
         delete[] m_rowOffsets;
         m_rowOffsets = NULL;
     }
@@ -167,8 +167,7 @@ void FullScreenShimmer::AllocateGrid() {
     m_dynamicVertices = new RwIm2DVertex[m_vertexCount];
     m_columnOffsets = new float[m_parameters.m_width.m_divisions + 1];
     m_rowOffsets = new float[m_parameters.m_height.m_divisions + 1];
-    if (m_grid == NULL || m_dynamicVertices == NULL || m_columnOffsets == NULL ||
-        m_rowOffsets == NULL) {
+    if (!m_grid || !m_dynamicVertices || !m_columnOffsets || !m_rowOffsets) {
         ReleaseGrid();
     }
     // The original continues after allocation failure and checks neither the cast nor the camera.
@@ -240,9 +239,9 @@ void FullScreenShimmer::Update(float deltaTime) {
     if (!m_parameters.m_enable) {
         return;
     }
-    if (m_grid == 0 || m_dynamicVertices == 0 || m_columnOffsets == 0 || m_rowOffsets == 0) {
+    if (!m_grid || !m_dynamicVertices || !m_columnOffsets || !m_rowOffsets) {
         AllocateGrid();
-        if (m_grid == 0 || m_dynamicVertices == 0 || m_columnOffsets == 0 || m_rowOffsets == 0) {
+        if (!m_grid || !m_dynamicVertices || !m_columnOffsets || !m_rowOffsets) {
             return;
         }
     }
@@ -295,18 +294,18 @@ void FullScreenShimmer::Draw() {
     if (!m_parameters.m_enable) {
         return;
     }
-    if (m_grid == 0 || m_dynamicVertices == 0 || m_columnOffsets == 0 || m_rowOffsets == 0) {
+    if (!m_grid || !m_dynamicVertices || !m_columnOffsets || !m_rowOffsets) {
         return;
     }
-    if (m_raster == 0) {
+    if (!m_raster) {
         return;
     }
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
-    if (system == 0) {
+    if (!system) {
         return;
     }
     RwCamera *camera = system->GetCamera();
-    if (camera == 0) {
+    if (!camera) {
         return;
     }
     RwRaster *cameraRaster = camera->frameBuffer;
@@ -419,11 +418,11 @@ EffectShimmerRW3::EffectShimmerRW3(System::EffectElementDefinition *definition,
         return;
     }
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
-    if (system == 0) {
+    if (!system) {
         return;
     }
     RwCamera *camera = system->GetCamera();
-    if (camera == 0) {
+    if (!camera) {
         return;
     }
     float nearZ = RwIm2DGetNearScreenZ();
@@ -444,7 +443,7 @@ EffectShimmerRW3::EffectShimmerRW3(System::EffectElementDefinition *definition,
     m_phaseX = m_phaseY = 0.0f;
     m_gridCount = (m_divisions[0] + 1) * (m_divisions[1] + 1);
     m_grid = static_cast<RwV3d *>(system->Allocate(sizeof(RwV3d) * m_gridCount));
-    if (m_grid == 0) {
+    if (!m_grid) {
         Deactivate();
         return;
     }
@@ -466,7 +465,7 @@ EffectShimmerRW3::EffectShimmerRW3(System::EffectElementDefinition *definition,
     }
     m_vertices =
         static_cast<RwIm2DVertex *>(system->Allocate(sizeof(RwIm2DVertex) * m_vertexCount));
-    if (m_vertices == 0) {
+    if (!m_vertices) {
         Deactivate();
         return;
     }
@@ -488,7 +487,7 @@ EffectShimmerRW3::EffectShimmerRW3(System::EffectElementDefinition *definition,
 #else
         m_offsetsX = static_cast<float *>(system->Allocate(sizeof(float) * (m_divisions[0] + 1)));
 #endif
-        if (m_offsetsX == 0) {
+        if (!m_offsetsX) {
             Deactivate();
             return;
         }
@@ -499,7 +498,7 @@ EffectShimmerRW3::EffectShimmerRW3(System::EffectElementDefinition *definition,
         m_size += sizeof(float) * (m_divisions[0] + 1);
         m_offsetsY = static_cast<float *>(system->Allocate(sizeof(float) * (m_divisions[1] + 1)));
 #endif
-        if (m_offsetsY == 0) {
+        if (!m_offsetsY) {
             Deactivate();
             return;
         }
@@ -514,17 +513,17 @@ EffectShimmerRW3::EffectShimmerRW3(System::EffectElementDefinition *definition,
 
 EffectShimmerRW3::~EffectShimmerRW3() {
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
-    if (system != 0) {
-        if (m_grid != 0) {
+    if (system) {
+        if (m_grid) {
             system->Free(m_grid);
         }
-        if (m_vertices != 0) {
+        if (m_vertices) {
             system->Free(m_vertices);
         }
-        if (m_offsetsX != 0) {
+        if (m_offsetsX) {
             system->Free(m_offsetsX);
         }
-        if (m_offsetsY != 0) {
+        if (m_offsetsY) {
             system->Free(m_offsetsY);
         }
     }
@@ -538,7 +537,7 @@ void EffectShimmerRW3::Update(float deltaTime) {
     if (IsPaused()) {
         return;
     }
-    if (m_grid == 0 || m_vertices == 0) {
+    if (!m_grid || !m_vertices) {
         return;
     }
     float twoPi = 2.0f * g_pi;
@@ -587,25 +586,25 @@ void EffectShimmerRW3::Render() {
     if (IsHidden()) {
         return;
     }
-    if (m_grid == 0 || m_vertices == 0) {
+    if (!m_grid || !m_vertices) {
         return;
     }
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
-    if (system == 0) {
+    if (!system) {
         return;
     }
     RwCamera *camera = system->GetCamera();
-    if (camera == 0) {
+    if (!camera) {
         return;
     }
     RwRaster *cameraRaster = camera->frameBuffer;
     EffectManagerRW3 *manager = dynamic_cast<EffectManagerRW3 *>(m_manager);
     RwRaster *raster = manager->GetRaster();
-    if (raster == 0) {
+    if (!raster) {
         return;
     }
     RwRaster *parent = cameraRaster->parent;
-    if (parent == 0) {
+    if (!parent) {
         return;
     }
     RwMatrix *viewMatrix = &camera->viewMatrix;
@@ -816,7 +815,7 @@ void EffectShimmerRW3::Render() {
     }
     }
     RwGameCubeCameraTextureFlush(raster->parent, FALSE);
-    if (RwCameraBeginUpdate(camera) != 0) {
+    if (RwCameraBeginUpdate(camera)) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster->parent);
         RwRenderStateSet(rwRENDERSTATESRCBLEND,
                          reinterpret_cast<void *>(std::uintptr_t(rwBLENDSRCALPHA)));

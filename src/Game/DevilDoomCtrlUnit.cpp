@@ -773,7 +773,7 @@ DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *
 DevilDoomCtrlUnit_WingControl::~DevilDoomCtrlUnit_WingControl() {
     boost::shared_ptr<EffectElement> effect;
     for (int i = 0; i < 2; i++) {
-        if (m_motions[i] != 0) {
+        if (m_motions[i]) {
             stMtnDestroyPlayWork(m_motions[i]);
             m_motions[i] = 0;
         }
@@ -1093,7 +1093,7 @@ DevilDoomCtrlUnit_BallControl::DevilDoomCtrlUnit_BallControl(DevilDoomVarParam *
 }
 
 DevilDoomCtrlUnit_BallControl::~DevilDoomCtrlUnit_BallControl() {
-    if (m_motion != 0) {
+    if (m_motion) {
         stMtnDestroyPlayWork(m_motion);
         m_motion = 0;
     }
@@ -1123,7 +1123,7 @@ DevilDoomCtrlUnit_Cloud::DevilDoomCtrlUnit_Cloud(DevilDoomVarParam *param)
 
         RpClump *source = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
             RESOURCE_BOSS, DevilDoomFile::CT0710CLOUDHIGH_DFF + i));
-        if (source == 0) {
+        if (!source) {
             continue;
         }
         m_clumps[i] = RpClumpClone(source);
@@ -1135,7 +1135,7 @@ DevilDoomCtrlUnit_Cloud::DevilDoomCtrlUnit_Cloud(DevilDoomVarParam *param)
             stMtnCreatePlayWork(ResourceManager::Instance()->GetBoneId(
                                     RESOURCE_BOSS, DevilDoomFile::CT0710CLOUDHIGH_BON + i),
                                 1);
-        if (m_motions[i] != 0) {
+        if (m_motions[i]) {
             m_motionBindings[i] = new MotionBinding(m_clumps[i], m_motions[i]);
             stMtnRequestSingleMotion(m_motions[i], 30 + i + m_devilDoomParam->m_motionIdBase);
         }
@@ -1144,17 +1144,17 @@ DevilDoomCtrlUnit_Cloud::DevilDoomCtrlUnit_Cloud(DevilDoomVarParam *param)
 
 DevilDoomCtrlUnit_Cloud::~DevilDoomCtrlUnit_Cloud() {
     for (int i = 0; i < 3; i++) {
-        if (m_motionBindings[i] != 0) {
+        if (m_motionBindings[i]) {
             delete m_motionBindings[i];
             m_motionBindings[i] = 0;
         }
-        if (m_motions[i] != 0) {
+        if (m_motions[i]) {
             stMtnDestroyPlayWork(m_motions[i]);
             m_motions[i] = 0;
         }
-        if (m_clumps[i] != 0) {
+        if (m_clumps[i]) {
             RpWorld *world = RpClumpGetWorld(m_clumps[i]);
-            if (world != 0) {
+            if (world) {
                 RpWorldRemoveClump(world, m_clumps[i]);
             }
             RpClumpDestroy(m_clumps[i]);
@@ -1166,10 +1166,10 @@ DevilDoomCtrlUnit_Cloud::~DevilDoomCtrlUnit_Cloud() {
 /* Plays the three cloud motions (behaviour inferred). */
 bool DevilDoomCtrlUnit_Cloud::Update(float arg) {
     for (int i = 0; i < 3; i++) {
-        if (m_motions[i] != 0) {
+        if (m_motions[i]) {
             stMtnRequestFrameSpeed(m_motions[i], 0, g_gameState.frameTime.character.scale);
             stMtnUpdatePlayWork(m_motions[i]);
-            if (m_motionBindings[i] != 0) {
+            if (m_motionBindings[i]) {
                 m_motionBindings[i]->Update();
             }
         }
@@ -1243,16 +1243,16 @@ DevilDoomCtrlUnit_DoomsEye::DevilDoomCtrlUnit_DoomsEye(DevilDoomVarParam *param,
     RpClump *source = static_cast<RpClump *>(
         ResourceManager::Instance()->GetData(RESOURCE_BOSS, DevilDoomFile::DOOMSEYE0710_DFF));
     m_clump = 0;
-    if (source != 0) {
+    if (source) {
         m_clump = RpClumpClone(source);
     }
     m_motion = 0;
-    if (m_clump != 0) {
+    if (m_clump) {
         m_motion = stMtnCreatePlayWork(
             ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, DevilDoomFile::DOOMSEYE_BON), 1);
     }
     m_motionBinding = 0;
-    if (m_motion != 0) {
+    if (m_motion) {
         Vector3 position;
         Vector3 rotation;
         position.x = m_devilDoomParam->m_charInfo->m_position.x;
@@ -1274,17 +1274,17 @@ DevilDoomCtrlUnit_DoomsEye::DevilDoomCtrlUnit_DoomsEye(DevilDoomVarParam *param,
 }
 
 DevilDoomCtrlUnit_DoomsEye::~DevilDoomCtrlUnit_DoomsEye() {
-    if (m_motionBinding != 0) {
+    if (m_motionBinding) {
         delete m_motionBinding;
         m_motionBinding = 0;
     }
-    if (m_motion != 0) {
+    if (m_motion) {
         stMtnDestroyPlayWork(m_motion);
         m_motion = 0;
     }
-    if (m_clump != 0) {
+    if (m_clump) {
         RpWorld *world = RpClumpGetWorld(m_clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, m_clump);
         }
         RpClumpDestroy(m_clump);
@@ -1297,7 +1297,7 @@ DevilDoomCtrlUnit_DoomsEye::~DevilDoomCtrlUnit_DoomsEye() {
  * SE_ZH067_DSEYE_OUT. Then advances the motion; returns true when it has ended (behaviour
  * inferred). */
 bool DevilDoomCtrlUnit_DoomsEye::Update(float arg) {
-    if (RpClumpGetWorld(m_clump) == 0) {
+    if (!RpClumpGetWorld(m_clump)) {
         MotionRange range;
         stMtnGetRange(m_devilDoomParam->m_motion, 0, &range);
         if (range.currentFrame < m_startFrame) {
@@ -1315,7 +1315,7 @@ bool DevilDoomCtrlUnit_DoomsEye::Update(float arg) {
     stMtnRequestFrameSpeed(m_motion, 0, g_gameState.frameTime.character.scale);
     stMtnRequestBlendSpeed(m_motion, 0, g_gameState.frameTime.character.scale);
     stMtnUpdatePlayWork(m_motion);
-    if (m_motionBinding != 0) {
+    if (m_motionBinding) {
         m_motionBinding->Update();
     }
     if (stMtnControlWorkFlag(m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ)) {

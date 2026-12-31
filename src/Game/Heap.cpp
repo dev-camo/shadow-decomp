@@ -88,7 +88,7 @@ void *Heap::AllocAligned(u32 alignment, u32 size) {
 
 void *Heap::AllocZeroed(u32 size) {
     void *block = Alloc(size);
-    if (block != 0) {
+    if (block) {
         memset(block, 0, size);
     }
     return block;
@@ -97,7 +97,7 @@ void *Heap::AllocZeroed(u32 size) {
 void Heap::Unknown3() {}
 
 void Heap::Free(void *block) {
-    if (block == 0) {
+    if (!block) {
         return;
     }
 
@@ -106,11 +106,11 @@ void Heap::Free(void *block) {
     // Find the free blocks on either side of the returned one.
     HeapBlock *previous;
     HeapBlock *next;
-    for (previous = m_freeList; (next = previous->next) < freed && next != 0; previous = next) {
+    for (previous = m_freeList; (next = previous->next) < freed && next; previous = next) {
     }
 
     // Merge with the following free block when they touch.
-    if (next != 0) {
+    if (next) {
         if (freed->Offset(freed->size) == next) {
             freed->next = next->next;
             freed->size += next->size;
@@ -132,7 +132,7 @@ void Heap::Free(void *block) {
 
 u32 Heap::GetLargestFreeSize() {
     u32 largest = 0;
-    for (HeapBlock *block = m_freeList->next; block != 0; block = block->next) {
+    for (HeapBlock *block = m_freeList->next; block; block = block->next) {
         if (largest < block->size) {
             largest = block->size;
         }
@@ -141,7 +141,7 @@ u32 Heap::GetLargestFreeSize() {
 }
 
 void *Heap::Realloc(void *block, u32 size) {
-    if (block == 0) {
+    if (!block) {
         return Alloc(size);
     }
 
@@ -151,7 +151,7 @@ void *Heap::Realloc(void *block, u32 size) {
     }
 
     void *moved = Alloc(size);
-    if (moved == 0) {
+    if (!moved) {
         return 0;
     }
 
@@ -163,7 +163,7 @@ void *Heap::Realloc(void *block, u32 size) {
 
 u32 Heap::GetFreeSize() {
     u32 total = 0;
-    for (HeapBlock *block = m_freeList->next; block != 0; block = block->next) {
+    for (HeapBlock *block = m_freeList->next; block; block = block->next) {
         total += block->size;
     }
     return total;

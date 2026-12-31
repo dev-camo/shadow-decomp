@@ -321,7 +321,7 @@ class PathCtrl {
      * at 0x2A4630, the direct read at 0x2A44AC). */
     u32 GetTravelSegmentIndex() {
         PathData *data = GetData();
-        if (data == 0) {
+        if (!data) {
             return 0;
         }
         if (m_reversed && m_pointIndex == data->GetPointCount() - 1) {
@@ -380,7 +380,7 @@ class PathCtrl {
      * the joints at the start. */
     void SetTravelSegmentIndex(u32 index, bool stayOnPath) {
         PathData *data = GetData();
-        if (data == 0) {
+        if (!data) {
             return;
         }
         if (m_reversed && index == data->GetPointCount() - 1) {

@@ -293,7 +293,7 @@ void ItemBox::LoadIcon() {
 }
 
 void ItemBox::OnDraw(RednerDrawArgs &args) {
-    if (m_icon.m_clump == 0 || m_icon.m_sphereClump == 0) {
+    if (!m_icon.m_clump || !m_icon.m_sphereClump) {
         return;
     }
 
@@ -390,7 +390,7 @@ SetItemBoxTask::~SetItemBoxTask() {}
 void SetItemBoxTask::UpdateBody(float dt) {
     if (m_box) {
         if (m_box->IsTaken()) {
-            if (m_owner != 0) {
+            if (m_owner) {
                 m_owner->Deactivate();
             }
             Finish();

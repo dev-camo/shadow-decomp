@@ -193,12 +193,12 @@ class TPjsEventActionModelMotion {
         if (!m_attachment.isAttached) {
             return 0;
         }
-        if (m_attachment.target->m_motion.playWork == 0) {
+        if (!m_attachment.target->m_motion.playWork) {
             return 0;
         }
         MotionTransform *transform =
             stMtnGetNodeTransform(m_attachment.target->m_motion.playWork, m_attachment.nodeId);
-        if (transform == 0) {
+        if (!transform) {
             m_attachment.isAttached = false;
             return 0;
         }

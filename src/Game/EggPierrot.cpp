@@ -111,7 +111,7 @@ void BakudanManager::Update() {
     case STATE_THROW: {
         if (boost::shared_ptr<ThrowBomb> bomb = m_bombs[2].lock()) {
             EnemyMotion *motion = m_owner->GetMotion();
-            if (motion != 0 && motion->GetNodeMatrix(s_bombFrames[2]) != 0) {
+            if (motion && motion->GetNodeMatrix(s_bombFrames[2])) {
                 Vector3 start(GetMatrixTranslation(*motion->GetNodeMatrix(s_bombFrames[2])));
                 Vector3 toTarget(m_owner->m_control->GetTargetPosition() - start);
                 // Throws only when the target lies ahead: the dot product of the (unnormalized)
@@ -167,7 +167,7 @@ void BakudanManager::ClearAll() {
             m_bombs[i].reset();
         }
     }
-    if (m_sound.m_owner != 0) {
+    if (m_sound.m_owner) {
         m_sound.Stop();
     }
 }
@@ -188,7 +188,7 @@ void BakudanManager::Refill() {
             }
         }
     }
-    if (m_sound.m_owner == 0) {
+    if (!m_sound.m_owner) {
         m_sound = m_owner->PlayLoopSound(SE_EN071_PIERROT01);
     }
 }
@@ -205,7 +205,7 @@ void BakudanManager::FadeOut() {
             }
         }
     }
-    if (m_sound.m_owner != 0) {
+    if (m_sound.m_owner) {
         m_sound.Stop();
     }
 }
@@ -214,7 +214,7 @@ void BakudanManager::UpdatePositions() {
     for (int i = 0; i < 3; i++) {
         if (boost::shared_ptr<ThrowBomb> bomb = m_bombs[i].lock()) {
             EnemyMotion *motion = m_owner->GetMotion();
-            if (motion != 0 && motion->GetNodeMatrix(s_bombFrames[i]) != 0) {
+            if (motion && motion->GetNodeMatrix(s_bombFrames[i])) {
                 bomb->SetMatrix(motion->GetNodeMatrix(s_bombFrames[i]));
             }
         }
@@ -270,11 +270,11 @@ void PierrotBall::Update() {
             velocity *= 1.0f / m_owner->GetDeltaTime();
             if (velocity.LengthSquared() > 1.0f) {
                 if (m_hp <= 2.0f) {
-                    if (m_rollSound.m_owner == 0 || m_rollSound.m_id != SE_EN075_PIERROT05) {
+                    if (!m_rollSound.m_owner || m_rollSound.m_id != SE_EN075_PIERROT05) {
                         m_rollSound.Stop();
                         m_rollSound = m_owner->PlayLoopSound(SE_EN075_PIERROT05);
                     }
-                } else if (m_rollSound.m_owner == 0) {
+                } else if (!m_rollSound.m_owner) {
                     // s_variant is not checked here (the attack sound is): this relies on
                     // EggPierrotTask::Initialize having registered the variant; Finalize resets
                     // it to -1.
@@ -282,7 +282,7 @@ void PierrotBall::Update() {
                         SE_EN072_PIERROT02, SE_EN073_PIERROT03, SE_EN074_PIERROT04};
                     m_rollSound = m_owner->PlayLoopSound(s_rollSounds[s_variant]);
                 }
-            } else if (m_rollSound.m_owner != 0) {
+            } else if (m_rollSound.m_owner) {
                 m_rollSound.Stop();
             }
         }
@@ -419,7 +419,7 @@ void PierrotBall::SetTransform(const Vector3 &position, const Angle3 &rotation) 
 
 void PierrotBall::ApplyMatrix(const Matrix34 &matrix) {
     RwFrame *frame = m_model.FindFrame(PierrotBallNode::BALL);
-    if (frame != 0) {
+    if (frame) {
         RwMatrix transform;
         ToRwMatrix(&transform, matrix);
         RwMatrixUpdate(&transform);

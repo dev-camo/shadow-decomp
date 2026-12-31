@@ -34,7 +34,7 @@ EnemyAIState_BkGiantAI_ChaseTarget::EnemyAIState_BkGiantAI_ChaseTarget() : m_ai(
 
 void EnemyAIState_BkGiantAI_ChaseTarget::SetOwner(EnemyBaseAI *ai) {
     BkGiantAI *owner = dynamic_cast<BkGiantAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -60,7 +60,7 @@ EnemyAIState_BkGiantAI_StickAttack::EnemyAIState_BkGiantAI_StickAttack() : m_ai(
 
 void EnemyAIState_BkGiantAI_StickAttack::SetOwner(EnemyBaseAI *ai) {
     BkGiantAI *owner = dynamic_cast<BkGiantAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -86,7 +86,7 @@ EnemyAIState_BkGiantAI_GunAttack::EnemyAIState_BkGiantAI_GunAttack() : m_ai(0) {
 
 void EnemyAIState_BkGiantAI_GunAttack::SetOwner(EnemyBaseAI *ai) {
     BkGiantAI *owner = dynamic_cast<BkGiantAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -112,7 +112,7 @@ EnemyAIState_BkGiantAI_RejectAttack::EnemyAIState_BkGiantAI_RejectAttack() : m_a
 
 void EnemyAIState_BkGiantAI_RejectAttack::SetOwner(EnemyBaseAI *ai) {
     BkGiantAI *owner = dynamic_cast<BkGiantAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -178,7 +178,7 @@ void EnemyAIState_BkGiantAI_ChaseTarget::Exit() {}
 
 void EnemyAIState_BkGiantAI_StickAttack::Enter() {
     m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
-    if (m_ai->m_giant->m_weapon != 0) {
+    if (m_ai->m_giant->m_weapon) {
         m_ai->m_giant->m_weapon->StartStickAttack();
     }
 }
@@ -196,7 +196,7 @@ void EnemyAIState_BkGiantAI_StickAttack::Update() {
 }
 
 void EnemyAIState_BkGiantAI_StickAttack::Exit() {
-    if (m_ai->m_giant->m_weapon != 0) {
+    if (m_ai->m_giant->m_weapon) {
         m_ai->m_giant->m_weapon->EndStickAttack();
     }
 }
@@ -246,7 +246,7 @@ void EnemyAIState_BkGiantAI_GunAttack::Exit() {
 void EnemyAIState_BkGiantAI_RejectAttack::Enter() {
     m_ai->m_enemy->m_status->SetMotion(BkGiant::MOTION_REJECT_ATTACK, true);
     m_ai->m_step = 0;
-    if (m_ai->m_giant->m_weapon != 0) {
+    if (m_ai->m_giant->m_weapon) {
         m_ai->m_giant->m_weapon->StartStickAttack();
     }
 }
@@ -269,7 +269,7 @@ void EnemyAIState_BkGiantAI_RejectAttack::Update() {
 }
 
 void EnemyAIState_BkGiantAI_RejectAttack::Exit() {
-    if (m_ai->m_giant->m_weapon != 0) {
+    if (m_ai->m_giant->m_weapon) {
         m_ai->m_giant->m_weapon->EndStickAttack();
     }
 }

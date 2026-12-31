@@ -78,7 +78,7 @@ SonicTypeBehaviorFactory::SonicTypeBehaviorFactory(const boost::shared_ptr<Playe
     : m_player(player) {
     for (u32 i = 0; i < sizeof(s_behaviors) / sizeof(s_behaviors[0]); i++) {
         const BehaviorDesc *desc = s_behaviors[i].desc;
-        if (desc != 0 && desc->onFactoryCreate != 0) {
+        if (desc && desc->onFactoryCreate) {
             desc->onFactoryCreate(m_player);
         }
     }
@@ -87,7 +87,7 @@ SonicTypeBehaviorFactory::SonicTypeBehaviorFactory(const boost::shared_ptr<Playe
 SonicTypeBehaviorFactory::~SonicTypeBehaviorFactory() {
     for (u32 i = 0; i < sizeof(s_behaviors) / sizeof(s_behaviors[0]); i++) {
         const BehaviorDesc *desc = s_behaviors[i].desc;
-        if (desc != 0 && desc->onFactoryDestroy != 0) {
+        if (desc && desc->onFactoryDestroy) {
             desc->onFactoryDestroy(m_player);
         }
     }
@@ -109,7 +109,7 @@ static inline const BehaviorDesc *FindBehaviorDesc(Behavior::Type::Id id) {
 
 boost::shared_ptr<Behavior::Behavior> SonicTypeBehaviorFactory::Create(Behavior::Type::Id id) {
     const BehaviorDesc *desc = FindBehaviorDesc(id);
-    if (desc != 0 && desc->create != 0) {
+    if (desc && desc->create) {
         boost::shared_ptr<Behavior::Behavior> behavior(desc->create(m_player));
         behavior->SetSelf(behavior);
         return behavior;

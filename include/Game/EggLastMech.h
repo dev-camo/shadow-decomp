@@ -151,7 +151,7 @@ class StateMachine {
      * arg. Otherwise nothing changes and the request is dropped. */
     void ChangeState(EggLastMechAIStateBase *state, std::intptr_t arg) {
         if (!IsLocked() || m_updating) {
-            if (m_current != 0) {
+            if (m_current) {
                 m_previous = m_current;
                 m_current->Exit(m_mech);
                 m_current = state;

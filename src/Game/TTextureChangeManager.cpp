@@ -23,7 +23,7 @@ TTextureChangeManager::TTextureChangeManager() {
 TTextureChangeManager::~TTextureChangeManager() {}
 
 void TTextureChangeManager::ReleaseAll() {
-    while (m_first != NULL) {
+    while (m_first) {
         ReleaseAdsFile(m_first);
     }
     m_seen.clear();
@@ -38,7 +38,7 @@ TextureChangeNode *TTextureChangeManager::EntryAdsFile(void *data) {
     TextureChangeNode *node;
 
     anim = static_cast<TextureChangeData *>(data);
-    if (anim != NULL) {
+    if (anim) {
         SwapWords(&anim->totalTime, 4);
         SwapWords(&anim->startTimer, 4);
         SwapWords(&anim->numOfItem, 4);
@@ -49,13 +49,13 @@ TextureChangeNode *TTextureChangeManager::EntryAdsFile(void *data) {
         }
 
         cur = m_first;
-        if (cur == NULL) {
+        if (!cur) {
             m_first = static_cast<TextureChangeNode *>(
                 AllocateClearedMemory(sizeof(TextureChangeNode), 1, HEAP_EVENT));
             m_first->next = NULL;
             node = m_first;
         } else {
-            while (cur->next != NULL) {
+            while (cur->next) {
                 cur = cur->next;
             }
             node = static_cast<TextureChangeNode *>(
@@ -71,10 +71,10 @@ TextureChangeNode *TTextureChangeManager::EntryAdsFile(void *data) {
 bool TTextureChangeManager::ReleaseAdsFile(TextureChangeNode *node) {
     TextureChangeNode *cur = m_first;
     TextureChangeNode *prev = NULL;
-    while (cur != NULL) {
+    while (cur) {
         if (cur == node) {
             FreeMemory(cur->data);
-            if (prev != NULL) {
+            if (prev) {
                 prev->next = cur->next;
             } else {
                 m_first = cur->next;
@@ -111,11 +111,11 @@ void TTextureChangeManager::addStock(RpMaterial *material, TextureChangeNode *no
  * addStock). */
 static RpMaterial *AddMaterialStocks(RpMaterial *material, void *data) {
     RwTexture *tex = material->texture;
-    if (tex == NULL) {
+    if (!tex) {
         return material;
     }
     TextureChangeNode *node = static_cast<TextureChangeNode *>(data);
-    while (node != NULL) {
+    while (node) {
         TextureChangeData *anim = node->data;
         if (strcmp(tex->name, anim->originalTextureName) == 0) {
             TTextureChangeManager::addStock(material, node);
@@ -132,7 +132,7 @@ Handle TTextureChangeManager::CreateTextureChangeForWorld(RpWorld *world, Textur
     if (checkSeen && MarkSeen(world)) {
         return Handle();
     }
-    if (node != NULL) {
+    if (node) {
         RpWorldForAllMaterials(world, AddMaterialStocks, node);
     } else {
         RpWorldForAllMaterials(world, AddMaterialStocks, m_first);
@@ -143,21 +143,21 @@ Handle TTextureChangeManager::CreateTextureChangeForWorld(RpWorld *world, Textur
 /* The same for the materials of an atomic. */
 static RpAtomic *AddAtomicStocks(RpAtomic *atomic, void *data) {
     RpGeometry *geom = atomic->geometry;
-    if (geom == NULL) {
+    if (!geom) {
         return atomic;
     }
     s32 numMaterials = geom->matList.numMaterials;
     for (int i = 0; i < numMaterials; i++) {
         RpMaterial *mat = geom->matList.materials[i];
-        if (mat == NULL) {
+        if (!mat) {
             continue;
         }
         RwTexture *tex = mat->texture;
-        if (tex == NULL) {
+        if (!tex) {
             continue;
         }
         TextureChangeNode *node = static_cast<TextureChangeNode *>(data);
-        while (node != NULL) {
+        while (node) {
             TextureChangeData *anim = node->data;
             if (strcmp(tex->name, anim->originalTextureName) == 0) {
                 TTextureChangeManager::addStock(mat, node);
@@ -175,7 +175,7 @@ Handle TTextureChangeManager::CreateTextureChangeForClump(RpClump *clump, Textur
         return Handle();
     }
     s_stockCount = 0;
-    if (node != NULL) {
+    if (node) {
         RpClumpForAllAtomics(clump, AddAtomicStocks, node);
     } else {
         RpClumpForAllAtomics(clump, AddAtomicStocks, m_first);
@@ -185,7 +185,7 @@ Handle TTextureChangeManager::CreateTextureChangeForClump(RpClump *clump, Textur
 
 void TTextureChangeManager::FinishTextureChange(Handle handle) {
     HandleUser *user = FindHandleUser(handle);
-    if (user != NULL) {
+    if (user) {
         dynamic_cast<TTextureChange *>(user)->Finish();
     }
 }

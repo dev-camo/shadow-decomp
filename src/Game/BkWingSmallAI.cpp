@@ -33,7 +33,7 @@ EnemyAIState_BkWingSmallAI_Caution::EnemyAIState_BkWingSmallAI_Caution() : m_ai(
 
 void EnemyAIState_BkWingSmallAI_Caution::SetOwner(EnemyBaseAI *ai) {
     BkWingSmallAI *owner = dynamic_cast<BkWingSmallAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -59,7 +59,7 @@ EnemyAIState_BkWingSmallAI_Attack::EnemyAIState_BkWingSmallAI_Attack() : m_ai(0)
 
 void EnemyAIState_BkWingSmallAI_Attack::SetOwner(EnemyBaseAI *ai) {
     BkWingSmallAI *owner = dynamic_cast<BkWingSmallAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -85,7 +85,7 @@ EnemyAIState_BkWingSmallAI_MoveOnPath::EnemyAIState_BkWingSmallAI_MoveOnPath() :
 
 void EnemyAIState_BkWingSmallAI_MoveOnPath::SetOwner(EnemyBaseAI *ai) {
     BkWingSmallAI *owner = dynamic_cast<BkWingSmallAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }

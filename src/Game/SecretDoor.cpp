@@ -56,13 +56,13 @@ static GadgetModelPart *RemoveLockPart(GadgetModelPart *part, void *userData) {
         if (part->id != 0) {
             RpWorld *world = RpClumpGetWorld(part->clump);
 
-            if (world != 0) {
+            if (world) {
                 RpWorldRemoveClump(world, part->clump);
 
                 if (context->showEffect) {
                     RwFrame *frame = static_cast<RwFrame *>(part->clump->object.parent);
 
-                    if (frame != 0) {
+                    if (frame) {
                         RwMatrix *ltm = RwFrameGetLTM(frame);
                         Matrix34 matrix;
 
@@ -131,7 +131,7 @@ void SecretDoor::UpdateBody(float dt) {
         /* When the owner has FLAG_TYPE_SPECIFIC, the door removes up
          * to KEY_COUNT lock parts without effects and opens at once, without setting the owner
          * bits. */
-        if (m_owner != 0 && m_owner->TestFlags(SetAdapter::FLAG_TYPE_SPECIFIC)) {
+        if (m_owner && m_owner->TestFlags(SetAdapter::FLAG_TYPE_SPECIFIC)) {
             RemoveLocks(KEY_COUNT, false);
             m_model->DisableCollisionSetting(1);
             m_state = STATE_OPENING;
@@ -169,7 +169,7 @@ void SecretDoor::UpdateBody(float dt) {
                  * change it. */
                 SetAdapter *owner = m_owner;
 
-                if (owner != 0) {
+                if (owner) {
                     owner->SetFlags(SetAdapter::FLAG_TYPE_SPECIFIC);
                     owner->SetFlags(SetAdapter::FLAG_SAVED);
                 }

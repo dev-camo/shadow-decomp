@@ -94,7 +94,7 @@ static Angle3 s_colliRotation(0.5f * g_pi, 0.0f, 0.0f);
 static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     ElecCircuitEntranceHitContext *context = static_cast<ElecCircuitEntranceHitContext *>(arg);
 
-    if (hit && context != 0 && hit->GetId() == CharInfo::ID_PLAYER) {
+    if (hit && context && hit->GetId() == CharInfo::ID_PLAYER) {
         if (!context->m_owner->m_ignoredPlayer.expired()) {
             boost::shared_ptr<CharInfo> current(context->m_owner->m_ignoredPlayer);
 

@@ -35,7 +35,7 @@ void StageTriggerEventTask::Update(float dt) {
         }
     } else {
         TPjsEventActionManager *eventManager = EventControl::Instance()->GetManager();
-        if (eventManager != 0 && !eventManager->m_isSkipRequested && !m_fadeStarted &&
+        if (eventManager && !eventManager->m_isSkipRequested && !m_fadeStarted &&
             eventManager->m_state == TPjsEventActionManager::STATE_PLAY) {
             m_fadeStarted = true;
             FadeIn(TRUE, 0.0f);

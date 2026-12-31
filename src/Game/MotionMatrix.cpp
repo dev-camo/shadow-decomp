@@ -27,16 +27,16 @@ void MotionSetMatrixStack(MatrixStack *stack) {
 }
 
 void MotionMatrixMultiply(Matrix34 *result, const Matrix34 *base, const Matrix34 *other) {
-    if (result != 0) {
+    if (result) {
         g_motionMatrixStack->Push();
-        if (base != 0) {
+        if (base) {
             *g_motionMatrixStack->GetTop() = *base;
         }
         g_motionMatrixStack->GetTop()->Multiply(*other);
         *result = *g_motionMatrixStack->GetTop();
         g_motionMatrixStack->Pop();
     } else {
-        if (base != 0) {
+        if (base) {
             *g_motionMatrixStack->GetTop() = *base;
         }
         g_motionMatrixStack->GetTop()->Multiply(*other);
@@ -48,7 +48,7 @@ void MotionMatrixTransformDirection(Vector3 *destination, const Matrix34 *matrix
     Vector3 output;
     Matrix34 top;
 
-    if (matrix == 0) {
+    if (!matrix) {
         top = *g_motionMatrixStack->GetTop();
         matrix = &top;
     }
@@ -70,7 +70,7 @@ void MotionVectorAdd(Vector3 *destination, const Vector3 *left, const Vector3 *r
 }
 
 void MotionMatrixGetTranslation(Vector3 *translation, const Matrix34 *matrix) {
-    if (matrix != 0) {
+    if (matrix) {
         translation->x = matrix->values[0][3];
         translation->y = matrix->values[1][3];
         translation->z = matrix->values[2][3];
@@ -86,7 +86,7 @@ void MotionMatrixGetTranslation(Vector3 *translation, const Matrix34 *matrix) {
 void MotionMatrixCopyUpper3x3(Matrix34 *destination, const Matrix34 *source) {
     Matrix34 top;
 
-    if (destination != 0) {
+    if (destination) {
         destination->values[0][0] = source->values[0][0];
         destination->values[1][0] = source->values[1][0];
         destination->values[2][0] = source->values[2][0];
@@ -114,7 +114,7 @@ void MotionMatrixCopyUpper3x3(Matrix34 *destination, const Matrix34 *source) {
 void MotionMatrixGetScale(Vector3 *scale, const Matrix34 *matrix) {
     Matrix34 top;
 
-    if (matrix == 0) {
+    if (!matrix) {
         top = *g_motionMatrixStack->GetTop();
         matrix = &top;
     }
@@ -136,11 +136,11 @@ void MotionMatrixNormalizeAxes(Matrix34 *destination, const Matrix34 *source) {
     Matrix34 *result;
     float length;
 
-    if (source == 0) {
+    if (!source) {
         sourceTop = *g_motionMatrixStack->GetTop();
         source = &sourceTop;
     }
-    if (destination == 0) {
+    if (!destination) {
         destinationTop = *g_motionMatrixStack->GetTop();
         result = &destinationTop;
     } else {
@@ -183,7 +183,7 @@ void MotionMatrixNormalizeAxes(Matrix34 *destination, const Matrix34 *source) {
         result->values[2][2] *= inverseLength;
     }
 
-    if (destination == 0) {
+    if (!destination) {
         *g_motionMatrixStack->GetTop() = *result;
     }
 }

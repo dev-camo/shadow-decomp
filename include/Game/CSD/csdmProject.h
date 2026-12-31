@@ -51,7 +51,7 @@ class CProject : public CResourceBase<Project>, public CBase {
     template <class Release> void Attach(Project *project, unsigned char *block, Release release) {
         NormalizeProject(project);
         CResourceBase<Project>::Attach(project, block, release);
-        if (GetData()->fonts != NULL) {
+        if (GetData()->fonts) {
             CFontCollection *fonts = CSD_NEW(197) CFontCollection(GetData()->fonts, m_ref);
 
             SetFonts(fonts);
@@ -185,7 +185,7 @@ class CProject : public CResourceBase<Project>, public CBase {
      * order. */
     void QueueRemoval(CScene *scene) {
         RCPtr<CScene> reference = FindScene(scene);
-        if (reference != NULL) {
+        if (reference) {
             m_removals.push_back(reference);
         }
     }

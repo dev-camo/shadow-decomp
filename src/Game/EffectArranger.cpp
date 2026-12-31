@@ -21,13 +21,13 @@ EffectArranger::EffectArranger(EffectElementDefinition *definition, EffectLaunch
         static_cast<const EffectArrangerDefinition *>(definition);
     m_definitionFlags = data->flags;
     m_commandPool = new EffectPool(0x30, data->commandCount);
-    if (m_commandPool == 0 || (data->commandCount != 0 && m_commandPool->GetBufferSize() == 0)) {
+    if (!m_commandPool || (data->commandCount != 0 && m_commandPool->GetBufferSize() == 0)) {
         Deactivate();
         return;
     }
     m_size += m_commandPool->GetTotalSize();
     m_launchPool = new EffectPool(0x80, data->launchCount);
-    if (m_launchPool == 0 || (data->launchCount != 0 && m_launchPool->GetBufferSize() == 0)) {
+    if (!m_launchPool || (data->launchCount != 0 && m_launchPool->GetBufferSize() == 0)) {
         Deactivate();
         return;
     }
@@ -38,7 +38,7 @@ EffectArranger::EffectArranger(EffectElementDefinition *definition, EffectLaunch
 
 EffectArranger::~EffectArranger() {
     EffectCommandExec *command = m_commandHead;
-    while (command != 0) {
+    while (command) {
         EffectCommandExec *next = command->m_next;
         //! @bug ParseCommands allocates both COMMAND_LAUNCH and COMMAND_TIMED_LAUNCH from
         //! m_launchPool and UpdateLaunchCommands releases both through m_launchPool, but the
@@ -61,10 +61,10 @@ EffectArranger::~EffectArranger() {
         delete command;
         command = next;
     }
-    if (m_commandPool != 0) {
+    if (m_commandPool) {
         delete m_commandPool;
     }
-    if (m_launchPool != 0) {
+    if (m_launchPool) {
         delete m_launchPool;
     }
 }
@@ -72,17 +72,17 @@ EffectArranger::~EffectArranger() {
 void EffectArranger::UpdateCommands(float deltaTime) {
     EffectSystem::GetInstance()->SetPool(m_commandPool);
     EffectCommandExec *command = m_commandHead;
-    while (command != 0) {
+    while (command) {
         if (command->m_command->type == COMMAND_LAUNCH ||
             command->m_command->type == COMMAND_TIMED_LAUNCH) {
             command = command->m_next;
             continue;
         }
         if (!command->Update(deltaTime)) {
-            if (command->m_prev != 0) {
+            if (command->m_prev) {
                 command->m_prev->m_next = command->m_next;
             }
-            if (command->m_next != 0) {
+            if (command->m_next) {
                 command->m_next->m_prev = command->m_prev;
             }
             if (command == m_commandHead) {
@@ -103,17 +103,17 @@ void EffectArranger::UpdateCommands(float deltaTime) {
 void EffectArranger::UpdateLaunchCommands(float deltaTime) {
     EffectSystem::GetInstance()->SetPool(m_launchPool);
     EffectCommandExec *command = m_commandHead;
-    while (command != 0) {
+    while (command) {
         if (command->m_command->type != COMMAND_LAUNCH &&
             command->m_command->type != COMMAND_TIMED_LAUNCH) {
             command = command->m_next;
             continue;
         }
         if (!command->Update(deltaTime)) {
-            if (command->m_prev != 0) {
+            if (command->m_prev) {
                 command->m_prev->m_next = command->m_next;
             }
-            if (command->m_next != 0) {
+            if (command->m_next) {
                 command->m_next->m_prev = command->m_prev;
             }
             if (command == m_commandHead) {
@@ -133,8 +133,8 @@ void EffectArranger::UpdateLaunchCommands(float deltaTime) {
 
 void EffectArranger::ParseCommands() {
     EffectSystem::GetInstance()->SetPool(m_commandPool);
-    while (m_command != 0) {
-        if (m_commandTail != 0 && dynamic_cast<EffCmdWaitExec *>(m_commandTail) != 0) {
+    while (m_command) {
+        if (m_commandTail && dynamic_cast<EffCmdWaitExec *>(m_commandTail)) {
             return;
         }
         EffectCommandExec *command = 0;
@@ -179,7 +179,7 @@ void EffectArranger::ParseCommands() {
                 command =
                     new EffCmdLoopEndExec(m_command, &m_commandFlags, m_commandTail, &restart);
             }
-            if (restart != 0) {
+            if (restart) {
                 m_command = restart;
                 stride = sizeof(EffectLoopStartData);
             } else {
@@ -217,8 +217,8 @@ void EffectArranger::ParseCommands() {
         default:
             return;
         }
-        if (command != 0) {
-            if (m_commandTail != 0) {
+        if (command) {
+            if (m_commandTail) {
                 m_commandTail->m_next = command;
                 command->m_prev = m_commandTail;
                 m_commandTail = command;
@@ -240,7 +240,7 @@ void EffectArranger::ParseCommands() {
 
 bool EffectArranger::HasLaunchCommand() const {
     EffectCommandExec *command = m_commandHead;
-    while (command != 0) {
+    while (command) {
         if (command->m_command->type == COMMAND_LAUNCH ||
             command->m_command->type == COMMAND_TIMED_LAUNCH) {
             return true;
@@ -280,7 +280,7 @@ void EffectArranger::Update(float deltaTime) {
     UpdateLaunchCommands(deltaTime);
     if (IsStopRequested()) {
         if (!HasLaunchCommand() &&
-            ((m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) == 0 || m_commandHead == 0)) {
+            ((m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) == 0 || !m_commandHead)) {
             Deactivate();
         }
     }

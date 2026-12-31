@@ -20,9 +20,9 @@ bool ProbeSegment(Vector3 *hit, const Vector3 &start, const Vector3 &end) {
     Line segment(start, end);
     CollisionResult *result = CollisionManagerSingleton::Instance()->FindNearestHit(
         &segment, COLLISION_QUERY_LAND, CULLING_GROUP_8, 0, 0);
-    if (result != NULL) {
+    if (result) {
         if (result->GetDetail() != NULL) {
-            if (hit != NULL) {
+            if (hit) {
                 *hit = result->GetDetail()->GetPoint();
             }
             found = true;
@@ -52,7 +52,7 @@ bool IsAttackedByPlayerOrNpc(AttackCallbackParam &param) {
 }
 
 bool IsTouchedByPlayerOrNpc(CollisionResultList *hits) {
-    if (hits != NULL) {
+    if (hits) {
         for (CollisionResultIterator it(hits->Begin()); it != hits->End(); it++) {
             boost::shared_ptr<CharInfo> info(
                 CharaColliManagerSingleton::Instance()->GetOwner((*it)->GetTarget()).lock());
@@ -65,7 +65,7 @@ bool IsTouchedByPlayerOrNpc(CollisionResultList *hits) {
 }
 
 bool IsTouchedByPlayerCharacter(CollisionResultList *hits) {
-    if (hits != NULL) {
+    if (hits) {
         for (CollisionResultIterator it(hits->Begin()); it != hits->End(); it++) {
             boost::shared_ptr<CharInfo> info(
                 CharaColliManagerSingleton::Instance()->GetOwner((*it)->GetTarget()).lock());

@@ -59,7 +59,7 @@ bool Phase::Impl::Update() {
     if (!m_isCancelling) {
         m_stage.reset();
         FlashbackEntry *entry = g_stageSequenceArgs.m_flashbackQueue.Front();
-        if (entry != 0) {
+        if (entry) {
             if (entry->stageNumber == 0) {
                 char filename[32];
                 sprintf(filename, "E%04d.sfd", entry->eventId);

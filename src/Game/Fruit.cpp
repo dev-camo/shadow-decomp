@@ -85,7 +85,7 @@ void FruitTask::UpdateBody(float dt) {
         if (SetupPart2000()) {
             m_state = STATE_PART_2000;
         } else {
-            if (m_owner != 0) {
+            if (m_owner) {
                 m_owner->Deactivate();
             }
             Finish();
@@ -160,7 +160,7 @@ void FruitTask::StartBreakEffect() {
     if (m_model) {
         GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1000);
 
-        if (partInfo != 0) {
+        if (partInfo) {
             ResourceManager *resources = ResourceManager::Instance();
             EffectCrash3DRParams parameters(m_charInfo, 0);
 

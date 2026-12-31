@@ -48,7 +48,7 @@ struct TextureChangeEntry {
      * 0x8004F3F8), which the compiler does only to a function that contains a call that could be
      * expanded as well. Revisit when a release with a copy turns up. */
     void Release() {
-        if (textures != NULL) {
+        if (textures) {
             FreeMemory(textures);
         }
     }

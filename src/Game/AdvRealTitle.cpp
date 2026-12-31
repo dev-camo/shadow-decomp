@@ -154,7 +154,7 @@ Phase::phaseImpl::phaseImpl()
 }
 
 Phase::phaseImpl::~phaseImpl() {
-    if (field_0x30 != NULL) {
+    if (field_0x30) {
         delete field_0x30;
         field_0x30 = NULL;
     }
@@ -579,7 +579,7 @@ void Phase::phaseImpl::StartHardMode(bool resume) {
 bool Phase::phaseImpl::LoadProject() {
     m_project =
         Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Load(s_projectName);
-    if (m_project != NULL) {
+    if (m_project) {
         RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
         m_tours.AddScenes(scenes, s_sceneNames, SCENE_COUNT);
         m_effect = boost::shared_ptr<AdvCsdEffect>(new AdvCsdEffect(scenes));
@@ -649,7 +649,7 @@ bool Phase::phaseImpl::HasTwoPads() {
     unsigned int count = 0;
     for (unsigned int i = 0; i < 2; i++) {
         PadEntry *entry = GamePeripheralSingleton::Instance()->m_entries[i];
-        if (entry != NULL && entry->status != SAMPLE_STATUS_DISCONNECTED) {
+        if (entry && entry->status != SAMPLE_STATUS_DISCONNECTED) {
             count++;
         }
     }

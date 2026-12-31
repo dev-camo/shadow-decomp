@@ -286,8 +286,7 @@ static void CreateVacuumThrowBomb(VacuumCommand *command,
 /* The filter of the bomb's collision tests (name inferred): rejects the bomb's own collision
  * object, which is the context, and what has one of the flags 0x140000. */
 static bool IsBombTarget(const CollisionFilterRecord *record) {
-    if (record->target != 0 &&
-        record->target == reinterpret_cast<CharaColliBase *>(record->context)) {
+    if (record->target && record->target == reinterpret_cast<CharaColliBase *>(record->context)) {
         return false;
     }
     if (record->flags & 0x140000) {
@@ -318,7 +317,7 @@ ThrowBombImpl::ThrowBombImpl(ThrowBomb::Kind kind)
 }
 
 ThrowBombImpl::~ThrowBombImpl() {
-    if (m_contacts != 0) {
+    if (m_contacts) {
         delete m_contacts;
         m_contacts = 0;
     }
@@ -429,7 +428,7 @@ void ThrowBombImpl::SetMatrix(const Matrix34 *matrix) {
     if (m_model.m_count > 0) {
         RwFrame *frame = m_model.GetFrame();
 
-        if (frame != 0) {
+        if (frame) {
             RwMatrix transform;
 
             ToRwMatrix(&transform, *matrix);
@@ -444,10 +443,10 @@ void ThrowBombImpl::SetMatrix(const Matrix34 *matrix) {
             if (s_effects[GetStageGroup()].node >= 0) {
                 RwFrame *nodeFrame = m_model.FindFrame(s_effects[GetStageGroup()].node);
 
-                if (nodeFrame != 0) {
+                if (nodeFrame) {
                     RwMatrix *nodeMatrix = &nodeFrame->modelling;
 
-                    if (nodeMatrix != 0) {
+                    if (nodeMatrix) {
                         Matrix34 local(ToMatrix34(nodeMatrix));
                         Vector3 position = GetMatrixTranslation(Matrix34::Product(*matrix, local));
 
@@ -474,7 +473,7 @@ Vector3 ThrowBombImpl::RandomSpin() {
 }
 
 void ThrowBombImpl::UpdateContacts() {
-    if (m_contacts != 0) {
+    if (m_contacts) {
         delete m_contacts;
         m_contacts = 0;
     }
@@ -546,7 +545,7 @@ void ThrowBombImpl::Sweep(float dt) {
             &sphere, &motion, COLLISION_QUERY_ALL, CULLING_GROUP_1, m_contacts, IsBombTarget,
             reinterpret_cast<std::intptr_t>(m_colli.get()), true);
 
-        if (list == 0) {
+        if (!list) {
             break;
         }
 
@@ -554,7 +553,7 @@ void ThrowBombImpl::Sweep(float dt) {
         CollisionResultIterator first(list->Begin());
         CollisionDetail *detail = (*first)->GetDetail();
 
-        if (detail != 0) {
+        if (detail) {
             Vector3 normal = detail->GetFaceNormal();
             Vector3 point = detail->GetPoint();
 
@@ -591,7 +590,7 @@ void ThrowBombImpl::Sweep(float dt) {
                     CharaColliBaseCharInfo *colli =
                         dynamic_cast<CharaColliBaseCharInfo *>(other.lock().get());
 
-                    if (colli != 0 && !colli->GetOwner().expired()) {
+                    if (colli && !colli->GetOwner().expired()) {
                         boost::shared_ptr<CharInfo> charInfo = colli->GetOwner().lock();
 
                         if (charInfo->GetId() == CharInfo::ID_THROW_BOMB) {
@@ -617,7 +616,7 @@ void ThrowBombImpl::Sweep(float dt) {
         if (m_explodeOnTouch) {
             m_timer = 0.0f;
         }
-        if (m_contacts != 0) {
+        if (m_contacts) {
             delete m_contacts;
             m_contacts = 0;
         }
@@ -831,7 +830,7 @@ void ThrowBombImpl::Explode() {
 }
 
 void ThrowBombImpl::Kill() {
-    if (m_task != 0) {
+    if (m_task) {
         m_task->Finish();
     }
 }

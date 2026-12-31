@@ -66,7 +66,7 @@ ThreadBank::ThreadBank() {
 }
 
 ThreadBank::~ThreadBank() {
-    if (m_entries != 0) {
+    if (m_entries) {
         delete[] m_entries;
         m_entries = 0;
     }

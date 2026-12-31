@@ -22,7 +22,7 @@ TGiNumberDisplay::TGiNumberDisplay() {
 TGiNumberDisplay::~TGiNumberDisplay() {}
 
 bool TGiNumberDisplay::FindTexture(RwTexDictionary *dict, const char *name) {
-    if (dict != NULL) {
+    if (dict) {
         m_raster = NULL;
         s_foundRaster = &m_raster;
         s_foundTexture = &m_texture;
@@ -36,7 +36,7 @@ bool TGiNumberDisplay::FindTexture(RwTexDictionary *dict, const char *name) {
 /* The callback of FindTexture's pass over the dictionary's textures (name inferred): data is the
  * name to look for. */
 static RwTexture *FindTextureCallback(RwTexture *texture, void *data) {
-    if (strstr(texture->name, (const char *)data) != NULL) {
+    if (strstr(texture->name, (const char *)data)) {
         *s_foundTexture = texture;
         *s_foundRaster = texture->raster;
     }
@@ -84,7 +84,7 @@ bool TGiNumberDisplay::SetupGlyphs(int textureWidth, int textureHeight, int char
 }
 
 void TGiNumberDisplay::SetColors(const Color *colors) {
-    if (colors != NULL) {
+    if (colors) {
         for (int i = 0; i < 4; i++) {
             m_style.colors[i].red = colors[i].red;
             m_style.colors[i].green = colors[i].green;

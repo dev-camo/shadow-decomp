@@ -60,7 +60,7 @@ class SetEnergyCoreTask : public Gadget {
     /* Copies the owner's position, rotation and parameter, when there is an owner (name
      * inferred). */
     void CopyFromOwner(SetAdapter *owner) {
-        if (owner != 0) {
+        if (owner) {
             owner->GetPosition(&m_position);
             owner->GetRotation(&m_rotation);
             owner->GetParams(&m_type, sizeof(m_type));

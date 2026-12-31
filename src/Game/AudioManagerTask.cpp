@@ -34,7 +34,7 @@ void AudioManager::Initialize() {
 }
 
 void AudioManager::Finalize() {
-    if (m_slots != 0) {
+    if (m_slots) {
         delete[] m_slots;
         m_slots = 0;
     }
@@ -44,7 +44,7 @@ void AudioManager::Finalize() {
 }
 
 void AudioManager::LoadCommonSE() {
-    if (m_audio != 0) {
+    if (m_audio) {
         m_audio->LoadBank(IAudio::BANK_SYSTEM, 0);
         m_table = new AudioTableUnit;
         m_table->LoadGroup(Stage::None, AudioTableUnit::GROUP_SYSTEM);
@@ -59,10 +59,10 @@ void AudioManager::LoadCommonSE() {
 }
 
 void AudioManager::ReleaseCommonSE() {
-    if (m_audio != 0) {
+    if (m_audio) {
         m_audio->ReleaseBank(IAudio::BANK_SYSTEM);
     }
-    if (m_table != 0) {
+    if (m_table) {
         m_table->ReleaseTable(AudioTableUnit::GROUP_PLAYER_DARK);
         m_table->ReleaseTable(AudioTableUnit::GROUP_PLAYER_HERO);
         m_table->ReleaseTable(AudioTableUnit::GROUP_ENEMY);
@@ -89,7 +89,7 @@ void AudioManager::SetStageSE(Stage::Id stage, int stageNumber, bool keepBgm) {
     if (!keepBgm) {
         IsndADX::BGM_Stop();
     }
-    if (m_audio != 0 && stage != Stage::None) {
+    if (m_audio && stage != Stage::None) {
         m_audio->LoadBank(IAudio::BANK_SHADOW, stageNumber);
         m_audio->LoadBank(IAudio::BANK_SUBDARK, stageNumber);
         m_audio->LoadBank(IAudio::BANK_SUBHERO, stageNumber);
@@ -113,7 +113,7 @@ void AudioManager::EndStageSE(bool keepBgm) {
     if (!keepBgm) {
         IsndADX::BGM_Stop();
     }
-    if (m_audio != 0) {
+    if (m_audio) {
         m_audio->ReleaseBank(IAudio::BANK_STAGE);
         m_audio->ReleaseBank(IAudio::BANK_COMMON);
         m_audio->ReleaseBank(IAudio::BANK_WEAPONS);
@@ -122,7 +122,7 @@ void AudioManager::EndStageSE(bool keepBgm) {
         m_audio->ReleaseBank(IAudio::BANK_SUBDARK);
         m_audio->ReleaseBank(IAudio::BANK_SHADOW);
     }
-    if (m_table != 0) {
+    if (m_table) {
         m_table->ReleaseTable(AudioTableUnit::GROUP_STAGE);
     }
 }
@@ -136,7 +136,7 @@ AudioManager::AudioManager() {
 AudioManager::~AudioManager() {}
 
 void AudioManager::ResetSE() {
-    if (m_audio != 0) {
+    if (m_audio) {
         m_audio->Reset();
     }
     for (int i = 0; i < SLOT_COUNT; i++) {
@@ -186,7 +186,7 @@ void AudioManager::Update(float dt) {
 }
 
 void AudioManager::Exec() {
-    if (m_table != 0) {
+    if (m_table) {
         m_table->ClearUseCounts();
     }
     if (m_pauseMode == PAUSE_ALL) {
@@ -217,55 +217,55 @@ void AudioManager::Exec() {
         sound++;
     }
 
-    if (m_audio != 0) {
+    if (m_audio) {
         m_audio->Exec();
     }
 }
 
 void AudioManager::PlayVoice(s8 bank, s8 number, u8 priority, s8 player, s8 channel, float range) {
-    if (m_audio != 0) {
+    if (m_audio) {
         m_audio->PlayVoice(bank, number, priority, player, channel, range);
     }
 }
 
 void AudioManager::StopVoice(s8 player, s8 channel) {
-    if (m_audio != 0) {
+    if (m_audio) {
         m_audio->StopVoice(player, channel);
     }
 }
 
 void AudioManager::SetVoicePan(s8 pan, s8 player, s8 channel) {
-    if (m_audio != 0) {
+    if (m_audio) {
         m_audio->SetVoicePan(pan, player, channel);
     }
 }
 
 void AudioManager::SetVoiceRear(s8 rear, s8 player, s8 channel) {
-    if (m_audio != 0) {
+    if (m_audio) {
         m_audio->SetVoiceRear(rear, player, channel);
     }
 }
 
 void AudioManager::SetVoiceVolume(s8 volume, s8 player, s8 channel) {
-    if (m_audio != 0) {
+    if (m_audio) {
         m_audio->SetVoiceVolume(volume, player, channel);
     }
 }
 
 void AudioManager::SetVoicePitch(s16 pitch, s8 player, s8 channel) {
-    if (m_audio != 0) {
+    if (m_audio) {
         m_audio->SetVoicePitch(pitch, player, channel);
     }
 }
 
 void AudioManager::ResetVoicePan(s8 player, s8 channel) {
-    if (m_audio != 0) {
+    if (m_audio) {
         m_audio->ResetVoicePan(player, channel);
     }
 }
 
 void AudioManager::SetVoiceTone(s8 player, s8 channel, s8 bank, s8 number) {
-    if (m_audio != 0) {
+    if (m_audio) {
         m_audio->SetVoiceTone(player, channel, bank, number);
     }
 }
@@ -274,9 +274,9 @@ IsndCallSE *AudioManager::CreateNewCall(u16 id, u8 priority, const Vector3 *posi
     if (!isGoalTone(id)) {
         return 0;
     }
-    if (m_table != 0) {
+    if (m_table) {
         SE_TABLE *entry = m_table->GetDataFromID(id);
-        if (entry == 0) {
+        if (!entry) {
             return 0;
         }
         return CreateNewCall(id, entry, priority, position);
@@ -286,10 +286,10 @@ IsndCallSE *AudioManager::CreateNewCall(u16 id, u8 priority, const Vector3 *posi
 
 IsndCallSE *AudioManager::CreateNewCall(u16 id, SE_TABLE *entry, u8 priority,
                                         const Vector3 *position) {
-    if (entry == 0) {
+    if (!entry) {
         return 0;
     }
-    if ((entry->flags & SE_TABLE_RANGE_LIMIT) && position != 0 &&
+    if ((entry->flags & SE_TABLE_RANGE_LIMIT) && position &&
         GetDistanceFromOffsetVolume(position) > GetRange(entry)) {
         return 0;
     }
@@ -340,7 +340,7 @@ IsndCallSE *AudioManager::GetAlreadyCall(const u16 id, const void *owner) {
  * in this search (0x303054 to 0x3030DC), while it calls the flags' Test further on (0x3032BC).
  * Revisit when the original slot search is known. */
 s8 AudioManager::GetNewHandleNum(SE_TABLE *entry, u8 priority) {
-    if (entry == 0) {
+    if (!entry) {
         return -1;
     }
 
@@ -467,7 +467,7 @@ bool AudioManager::Play(u16 id, s8 volume, const void *owner) {
         return false;
     }
     IsndCallSE *sound = CreateNewCall(id, 0, 0);
-    if (sound == 0) {
+    if (!sound) {
         return false;
     }
     sound->RequestStart();
@@ -481,9 +481,9 @@ bool AudioManager::Play(u16 id, const Vector3 *position, const void *owner, u16 
         return false;
     }
 
-    if (owner != 0) {
+    if (owner) {
         IsndCallSE *sound = GetAlreadyCall(id, owner);
-        if (sound != 0) {
+        if (sound) {
             GetOptionFromTable(sound, &option);
             sound->SetPosition(position);
             if (sound->IsOutOfRange() == true) {
@@ -495,7 +495,7 @@ bool AudioManager::Play(u16 id, const Vector3 *position, const void *owner, u16 
     }
 
     IsndCallSE *sound = CreateNewCall(id, 0, position);
-    if (sound == 0) {
+    if (!sound) {
         return false;
     }
     GetOptionFromTable(sound, &option);
@@ -512,9 +512,9 @@ bool AudioManager::Play(u16 id, const Vector3 *position, const void *owner, cons
         return false;
     }
 
-    if (owner != 0) {
+    if (owner) {
         IsndCallSE *sound = GetAlreadyCall(id, owner);
-        if (sound != 0) {
+        if (sound) {
             sound->SetPosition(position);
             sound->m_currentVolume = volume;
             if (sound->IsOutOfRange() == true) {
@@ -531,7 +531,7 @@ bool AudioManager::Play(u16 id, const Vector3 *position, const void *owner, cons
     } else {
         sound = CreateNewCall(id, 0, position);
     }
-    if (sound == 0) {
+    if (!sound) {
         return false;
     }
     sound->RequestStart();
@@ -549,7 +549,7 @@ bool AudioManager::PlayRing() {
         return false;
     }
     IsndCallSE *sound = CreateNewCall(SE_SY11_GETRING, 0, 0);
-    if (sound == 0) {
+    if (!sound) {
         return false;
     }
     sound->m_flags = SE_FLAG_START | SE_FLAG_STOP | SE_FLAG_CHANGE_PAN;
@@ -689,7 +689,7 @@ void AudioManager::ReleaseMuteForEvent(EventMute mute) {
 
 void AudioManager::ChangeSoundMode(int mode) {
     StopAll();
-    if (m_audio != 0) {
+    if (m_audio) {
         m_audio->ChangeSoundMode(mode);
     }
     IsndADX::ChangeSoundMode(mode);
@@ -710,7 +710,7 @@ void AudioManager::StopAll() {
     }
     m_nextSlot = 0;
     m_nextSequenceSlot = FIRST_SEQUENCE_SLOT;
-    if (m_audio != 0) {
+    if (m_audio) {
         m_audio->StopAll();
     }
     m_pauseMode = PAUSE_NONE;

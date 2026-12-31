@@ -37,20 +37,20 @@ CScene::~CScene() {
         (entry++)->second->ClearScene();
     }
 
-    if (m_motion != NULL) {
+    if (m_motion) {
         m_motion->~CMotion();
         m_motion = NULL;
     }
-    if (m_fonts != NULL) {
+    if (m_fonts) {
         m_fonts->~CFontCollection();
         m_fonts = NULL;
     }
-    if (m_palette != NULL) {
+    if (m_palette) {
         m_palette->~CMotionPalette();
         m_palette = NULL;
     }
     Free(m_objects);
-    if (m_rootPattern != NULL) {
+    if (m_rootPattern) {
         delete m_rootPattern;
         m_rootPattern = NULL;
     }
@@ -60,18 +60,18 @@ void CScene::Copy(const CResourceBase<Scene> &other) {
     const CScene &scene = static_cast<const CScene &>(other);
 
     CResourceBase<Scene>::Copy(other);
-    if (m_motion != NULL) {
+    if (m_motion) {
         m_motion->~CMotion();
         m_motion = NULL;
     }
-    if (scene.m_motion != NULL) {
+    if (scene.m_motion) {
         m_motion = ::new (&m_objects->motion) CMotion(*scene.m_motion);
     }
-    if (m_fonts != NULL) {
+    if (m_fonts) {
         m_fonts->~CFontCollection();
         m_fonts = NULL;
     }
-    if (scene.m_fonts != NULL) {
+    if (scene.m_fonts) {
         m_fonts = ::new (&m_objects->fonts) CFontCollection(*scene.m_fonts);
     }
     CreatePalette();
@@ -102,7 +102,7 @@ void CScene::Initialize() {
     m_name = NULL;
     m_drawOrder = 0.0f;
     m_project = NULL;
-    if (m_objects == NULL) {
+    if (!m_objects) {
         m_objects = static_cast<SceneObjects *>(Alloc(sizeof(SceneObjects), __FILE__, 173));
     }
 }
@@ -126,7 +126,7 @@ void CScene::SetMotion(int index) {
     CMotion *motion = NULL;
 
     if (index < GetData()->nameCount) {
-        if (m_motion != NULL) {
+        if (m_motion) {
             m_motion->~CMotion();
             m_motion = NULL;
         }
@@ -136,7 +136,7 @@ void CScene::SetMotion(int index) {
         if (GetData()->version >= 2) {
             const FrameRange *ranges = GetData()->frameRanges;
 
-            if (ranges != NULL) {
+            if (ranges) {
                 SetMotionStart(ranges[index].start);
                 SetMotionEnd(ranges[index].end);
             }
@@ -156,7 +156,7 @@ void CScene::SetMotion(const char *name) {
  * the destructors of CMotion and CResourceBase<Motion> (0x8036716C, 0x803671D4) stand between
  * SetMotion and FindMotion. Revisit if the real body is found. */
 static void CScene_StrippedClearMotion(CScene *scene) {
-    if (scene->m_motion != NULL) {
+    if (scene->m_motion) {
         scene->m_motion->~CMotion();
         scene->m_motion = NULL;
     }
@@ -175,12 +175,12 @@ f32 CScene::GetSpeed() const {
 }
 
 void CScene::CreatePalette() {
-    if (m_palette != NULL) {
+    if (m_palette) {
         m_palette->~CMotionPalette();
         m_palette = NULL;
     }
-    if (GetData() != NULL) {
-        if (m_fonts != NULL) {
+    if (GetData()) {
+        if (m_fonts) {
             m_palette = ::new (&m_objects->palette) CMotionPalette(GetData(), m_fonts->GetData());
         } else {
             m_palette = ::new (&m_objects->palette) CMotionPalette(GetData(), NULL);
@@ -193,7 +193,7 @@ void CScene::Update() {
 }
 
 void CScene::Update(f32 step) {
-    if (GetData() == NULL) {
+    if (!GetData()) {
         return;
     }
 
@@ -234,20 +234,20 @@ void CScene::Update(f32 step) {
     }
 
     const Motion *motion = NULL;
-    if (m_motion != NULL) {
+    if (m_motion) {
         motion = m_motion->GetData();
     }
 
     MotionPattern *parent = NULL;
-    if (m_parent != NULL) {
+    if (m_parent) {
         parent = m_parent->GetMotionPattern()->GetData();
-    } else if (m_rootPattern != NULL) {
+    } else if (m_rootPattern) {
         m_rootPattern->UpdateTransform();
         parent = m_rootPattern->GetData();
     }
 
     const FontCollection *fonts = NULL;
-    if (m_fonts != NULL) {
+    if (m_fonts) {
         fonts = m_fonts->GetData();
     }
 
@@ -285,7 +285,7 @@ void CScene::Update(f32 step) {
 }
 
 void CScene::Draw(const RCPtr<CTexList> &textures) {
-    if (GetData() == NULL) {
+    if (!GetData()) {
         return;
     }
 
@@ -301,7 +301,7 @@ void CScene::Draw(const RCPtr<CTexList> &textures) {
 
     GetPlatform()->Begin();
     const FontCollection *fonts = NULL;
-    if (m_fonts != NULL) {
+    if (m_fonts) {
         fonts = m_fonts->GetData();
     }
     DrawScene(GetData(), textures, fonts, m_palette->GetData());
@@ -352,7 +352,7 @@ f32 CScene::GetMotionEnd() const {
 RCPtr<CNode> CScene::GetNode(const char *name) {
     NodeEntry element = FindNodeEntry(name);
 
-    if (element.name != NULL) {
+    if (element.name) {
         return GetNode(&element);
     }
     return RCPtr<CNode>(NULL);
@@ -361,7 +361,7 @@ RCPtr<CNode> CScene::GetNode(const char *name) {
 NodeEntry CScene::FindNodeEntry(const char *name) {
     const NodeEntry *node = FindNode(name, GetData());
 
-    if (node != NULL) {
+    if (node) {
         return *node;
     }
     /* The original only clears the name; failed lookups leave both indices unspecified. */
@@ -371,7 +371,7 @@ NodeEntry CScene::FindNodeEntry(const char *name) {
 }
 
 RCPtr<CNode> CScene::GetNode(const NodeEntry *elementRef) {
-    if (elementRef != NULL) {
+    if (elementRef) {
         SceneNodeKey key(elementRef->layer, elementRef->element);
         NodeMap::iterator found = m_nodes.find(key);
 
@@ -389,10 +389,10 @@ RCPtr<CNode> CScene::GetNode(const NodeEntry *elementRef) {
 
 void CScene::SetParent(const RCPtr<CNode> &node) {
     m_parent = node;
-    if (m_parent != NULL && HasRootMatrix()) {
+    if (m_parent && HasRootMatrix()) {
         m_parent->AllocExtraMatrices();
     }
-    if (m_rootPattern != NULL) {
+    if (m_rootPattern) {
         delete m_rootPattern;
         m_rootPattern = NULL;
     }
@@ -411,18 +411,18 @@ int CScene::HasRootMatrix() const {
 }
 
 void CScene::SetRootPattern(const CMotionPattern *pattern) {
-    if (m_rootPattern != NULL) {
+    if (m_rootPattern) {
         delete m_rootPattern;
         m_rootPattern = NULL;
     }
     m_parent.Reset(NULL);
-    if (pattern != NULL) {
+    if (pattern) {
         m_rootPattern = CSD_NEW(1102) CMotionPattern(*pattern);
     }
 }
 
 CMotionPattern *CScene::GetRootPattern() {
-    if (m_rootPattern != NULL) {
+    if (m_rootPattern) {
         return m_rootPattern;
     }
 
@@ -580,7 +580,7 @@ void CScene::Attach(Scene *scene, const RCPtr<unsigned char> &ref, const char *n
     Initialize();
     CResourceBase<Scene>::Attach(scene, ref);
     m_name = name;
-    if (fonts != NULL) {
+    if (fonts) {
         m_fonts = ::new (&m_objects->fonts) CFontCollection(*fonts);
     }
     CreatePalette();
@@ -590,7 +590,7 @@ void CScene::Attach(Scene *scene, const RCPtr<unsigned char> &ref, const char *n
 }
 
 void CScene::SetFonts(const CFontCollection *fonts) {
-    if (m_fonts != NULL) {
+    if (m_fonts) {
         m_fonts->~CFontCollection();
         m_fonts = NULL;
     }
@@ -599,7 +599,7 @@ void CScene::SetFonts(const CFontCollection *fonts) {
         node->second->SetFonts(fonts);
     }
 
-    if (fonts != NULL) {
+    if (fonts) {
         m_fonts = ::new (&m_objects->fonts) CFontCollection(*fonts);
         BuildPalette(m_palette->GetData(), GetData(), m_fonts->GetData());
     }

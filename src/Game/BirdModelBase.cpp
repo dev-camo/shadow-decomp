@@ -54,7 +54,7 @@ struct BirdModelBase::Impl {
     }
 
     void DestroyModel() {
-        if (m_model != 0) {
+        if (m_model) {
             delete m_model;
         }
         m_model = 0;
@@ -207,7 +207,7 @@ void BirdModelBase::Impl::UpdateDamage(float dt) {
 }
 
 void BirdModelBase::Impl::CreateModel(const VehicleModelDesc *desc) {
-    if (m_model != 0) {
+    if (m_model) {
         DestroyModel();
     }
     m_model = new VehicleModel(m_owner, RESOURCE_VEHICLE, desc);

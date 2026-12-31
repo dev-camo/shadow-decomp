@@ -20,15 +20,15 @@ EffectArrangerRW3::EffectArrangerRW3(System::EffectElementDefinition *definition
         return;
     }
     EffectLaunchInfoRW3 *rwInfo = dynamic_cast<EffectLaunchInfoRW3 *>(info);
-    if (rwInfo != 0) {
+    if (rwInfo) {
         m_launchInfo = new EffectLaunchInfoRW3(rwInfo->m_file, rwInfo->m_dictionary,
                                                rwInfo->m_clump, rwInfo->field_0x10);
     }
 }
 
 EffectArrangerRW3::~EffectArrangerRW3() {
-    if (m_launchInfo != 0) {
-        if (dynamic_cast<EffectLaunchInfoRW3 *>(m_launchInfo) != 0) {
+    if (m_launchInfo) {
+        if (dynamic_cast<EffectLaunchInfoRW3 *>(m_launchInfo)) {
             delete m_launchInfo;
             m_launchInfo = 0;
         }

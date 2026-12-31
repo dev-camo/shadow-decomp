@@ -98,23 +98,23 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
 
     RpClump *source = static_cast<RpClump *>(
         ResourceManager::Instance()->GetData(RESOURCE_BOSS, HeavyDog0410File::BOMB_DFF));
-    if (source != 0) {
+    if (source) {
         m_clumps[0] = RpClumpClone(source);
     }
     source = static_cast<RpClump *>(
         ResourceManager::Instance()->GetData(RESOURCE_BOSS, HeavyDog0410File::BOMBLIGHT_DFF));
-    if (source != 0) {
+    if (source) {
         m_clumps[1] = RpClumpClone(source);
     }
 
     for (int i = 0; i < 2; i++) {
-        if (m_clumps[i] != 0) {
+        if (m_clumps[i]) {
             WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clumps[i]));
             RpWorld *world = LandManager::Instance()->GetWorld(index);
             SetClumpWorld(world, m_clumps[i]);
 
             m_frames[i] = static_cast<RwFrame *>(m_clumps[i]->object.parent);
-            if (m_frames[i] != 0) {
+            if (m_frames[i]) {
                 RwV3d *translation = &m_frames[i]->modelling.pos;
                 translation->x = m_position.x;
                 translation->y = m_position.y;
@@ -151,9 +151,9 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
  * and the character info, in that order. */
 HeavyDog0410CtrlUnit_Mine::~HeavyDog0410CtrlUnit_Mine() {
     for (int i = 0; i < 2; i++) {
-        if (m_clumps[i] != 0) {
+        if (m_clumps[i]) {
             RpWorld *world = RpClumpGetWorld(m_clumps[i]);
-            if (world != 0) {
+            if (world) {
                 RpWorldRemoveClump(world, m_clumps[i]);
             }
             RpClumpDestroy(m_clumps[i]);
@@ -242,7 +242,7 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
      * in each for statement the second loop's counter takes the first one's register. */
     int i;
     for (i = 0; i < 2; i++) {
-        if (m_clumps[i] != 0) {
+        if (m_clumps[i]) {
             SetClumpRenderColor(m_clumps[i], &color);
         }
     }
@@ -256,7 +256,7 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
     }
 
     for (i = 0; i < 2; i++) {
-        if (m_frames[i] != 0) {
+        if (m_frames[i]) {
             RwV3d *translation = &m_frames[i]->modelling.pos;
             translation->x = m_position.x;
             translation->y = m_position.y;

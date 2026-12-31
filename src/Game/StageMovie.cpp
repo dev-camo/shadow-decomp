@@ -47,14 +47,14 @@ StageMovie::SubtitlePlayer::SubtitlePlayer(const char *path) : m_script(0) {
         char scriptPath[64];
         std::sprintf(scriptPath, "event/event%04d.scr", eventId);
         m_script = static_cast<PjsEventScriptData *>(FileManager::Instance()->Load(scriptPath, 0));
-        if (m_script != 0) {
+        if (m_script) {
             SwapEventScript(m_script);
         }
     }
 }
 
 StageMovie::SubtitlePlayer::~SubtitlePlayer() {
-    if (m_script != 0) {
+    if (m_script) {
         FreeMemory(m_script);
         m_script = 0;
     }
@@ -62,7 +62,7 @@ StageMovie::SubtitlePlayer::~SubtitlePlayer() {
 }
 
 void StageMovie::SubtitlePlayer::Update(s32 prevFrame, s32 curFrame) {
-    if (m_script == 0) {
+    if (!m_script) {
         return;
     }
     for (int i = 0; i < m_script->entryCount; i++) {
@@ -85,7 +85,7 @@ StageMovie::StageMovie(const char *path)
 }
 
 StageMovie::~StageMovie() {
-    if (g_movieManager != 0) {
+    if (g_movieManager) {
         GetMovieManager()->Finish();
     }
     MessageManager *manager = MessageManager::Instance();
@@ -121,7 +121,7 @@ StageBase::EndMode::Id StageMovie::Update() {
         return StageBase::EndMode::Running;
 
     case STATE_PLAYING:
-        if (g_movieManager != 0) {
+        if (g_movieManager) {
             if ((!m_unskippable &&
                  GamePeripheralSingleton::Instance()->IsPressed(4, PadState::BUTTON_START)) ||
                 m_forceStop) {
@@ -153,9 +153,9 @@ void StageMovie::RequestExit() {
 }
 
 void StageMovie::Draw(RednerDrawArgs & /* args */) {
-    if (g_movieManager != 0) {
+    if (g_movieManager) {
         DrawMovie(0, 0, 1.0f, 1.0f);
-        if (g_movieManager != 0) {
+        if (g_movieManager) {
             m_curFrame = g_movieManager->m_frame.frmid;
             m_subtitles->Update(m_prevFrame, m_curFrame);
             m_prevFrame = m_curFrame;

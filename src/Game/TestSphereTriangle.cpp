@@ -58,30 +58,30 @@ bool IntersectSegments(const RwV3d *point, const RwV3d *motion, const RwV3d *axi
                 return false;
             }
             if (0.0f <= startAlong && startAlong <= axisLengthSq) {
-                if (result != 0) {
+                if (result) {
                     *result = *point;
                 }
                 return true;
             }
             if (0.0f <= endAlong && endAlong <= axisLengthSq) {
                 if (startAlong < 0.0f) {
-                    if (result != 0) {
+                    if (result) {
                         result->x = 0.0f;
                         result->y = 0.0f;
                         result->z = 0.0f;
                     }
                     return true;
                 }
-                if (result != 0) {
+                if (result) {
                     *result = *axis;
                 }
                 return true;
             }
             if (startAlong < 0.0f) {
-                if (result != 0) {
+                if (result) {
                     result->x = result->y = result->z = 0.0f;
                 }
-            } else if (result != 0) {
+            } else if (result) {
                 *result = *axis;
             }
             return true;
@@ -100,7 +100,7 @@ bool IntersectSegments(const RwV3d *point, const RwV3d *motion, const RwV3d *axi
     if (side * after > 0.0f) {
         return false;
     }
-    if (result != 0) {
+    if (result) {
         RwV3dScale(result, axis, RwRealAbs(side / (side - after)));
     }
     return true;
@@ -140,28 +140,28 @@ bool IntersectSegments(const Vector3 *point, const Vector3 *motion, const Vector
                 return false;
             }
             if (0.0f <= startAlong && startAlong <= axisLengthSq) {
-                if (result != 0) {
+                if (result) {
                     *result = *point;
                 }
                 return true;
             }
             if (0.0f <= endAlong && endAlong <= axisLengthSq) {
                 if (startAlong < 0.0f) {
-                    if (result != 0) {
+                    if (result) {
                         *result = g_zeroVector;
                     }
                     return true;
                 }
-                if (result != 0) {
+                if (result) {
                     *result = *axis;
                 }
                 return true;
             }
             if (startAlong < 0.0f) {
-                if (result != 0) {
+                if (result) {
                     *result = g_zeroVector;
                 }
-            } else if (result != 0) {
+            } else if (result) {
                 *result = *axis;
             }
             return true;
@@ -180,7 +180,7 @@ bool IntersectSegments(const Vector3 *point, const Vector3 *motion, const Vector
     if (side * after > 0.0f) {
         return false;
     }
-    if (result != 0) {
+    if (result) {
         *result = *axis * std::fabs(side / (side - after));
     }
     return true;
@@ -211,7 +211,7 @@ bool TestSphereTriangle(const RwSphere *sphere, float radius, RwV3d **corners, R
     RwV3dSub(&rel, &sphere->center, corners[0]);
     RwV3dCrossProduct(&normal, &edge1, &edge2);
 
-    if (planes != 0) {
+    if (planes) {
         for (CollisionPlaneList::iterator it = planes->begin(); it != planes->end(); it++) {
             if (!bothSides) {
                 if (PlaneDistance(corners[0], it->point, it->normal) < 0.0001f &&
@@ -225,7 +225,7 @@ bool TestSphereTriangle(const RwSphere *sphere, float radius, RwV3d **corners, R
                 return false;
             }
         }
-    } else if (previous != 0) {
+    } else if (previous) {
         CollisionResultIterator it;
         for (it = previous->Begin(); it != previous->End(); it++) {
             SonicteamUSA::System::Collision::CollisionResult *result = *it;
@@ -233,7 +233,7 @@ bool TestSphereTriangle(const RwSphere *sphere, float radius, RwV3d **corners, R
             if (range->m_type == RANGE_TRIANGLE) {
                 if (!bothSides) {
                     CollisionDetail *detail = result->m_detail;
-                    if (detail != 0) {
+                    if (detail) {
                         const Vector3 *point = &detail->GetPoint();
                         SonicteamUSA::System::Range::RangeTriangle *triangle =
                             static_cast<SonicteamUSA::System::Range::RangeTriangle *>(range);
@@ -245,7 +245,7 @@ bool TestSphereTriangle(const RwSphere *sphere, float radius, RwV3d **corners, R
                     }
                 } else {
                     CollisionDetail *detail = result->m_detail;
-                    if (detail != 0) {
+                    if (detail) {
                         const Vector3 *point = &detail->GetPoint();
                         if (IsSamePlane(reinterpret_cast<const Vector3 *>(corners[0]),
                                         reinterpret_cast<const Vector3 *>(&normal), point,
@@ -257,7 +257,7 @@ bool TestSphereTriangle(const RwSphere *sphere, float radius, RwV3d **corners, R
             } else if (!bothSides) {
                 if (useObjectHits) {
                     CollisionDetail *detail = result->m_detail;
-                    if (detail != 0) {
+                    if (detail) {
                         const Vector3 *point = &detail->GetPoint();
                         const Vector3 *hitNormal = &detail->GetNormal();
                         if (PlaneDistance(corners[0], *point, *hitNormal) < 0.0001f &&
@@ -269,7 +269,7 @@ bool TestSphereTriangle(const RwSphere *sphere, float radius, RwV3d **corners, R
                 }
             } else {
                 CollisionDetail *detail = result->m_detail;
-                if (detail != 0) {
+                if (detail) {
                     const Vector3 *point = &detail->GetPoint();
                     const Vector3 *hitNormal = &detail->GetNormal();
                     if (IsSamePlane(reinterpret_cast<const Vector3 *>(corners[0]),
@@ -281,7 +281,7 @@ bool TestSphereTriangle(const RwSphere *sphere, float radius, RwV3d **corners, R
         }
     }
 
-    if (motion != 0 && RwV3dDotProduct(motion, &normal) >= -0.0001f) {
+    if (motion && RwV3dDotProduct(motion, &normal) >= -0.0001f) {
         return false;
     }
     float centerAlong = RwV3dDotProduct(&rel, &normal);
@@ -387,9 +387,9 @@ bool TestSphereTriangle(const RwSphere *sphere, float radius, RwV3d **corners, R
     switch (region) {
     case REGION_FACE:
         RwV3dSub(&nearest, &sphere->center, &proj);
-        if (kind != 0) {
+        if (kind) {
             *kind = COLLISION_HIT_FACE;
-            if (index != 0) {
+            if (index) {
                 *index = 0;
             }
         }
@@ -399,9 +399,9 @@ bool TestSphereTriangle(const RwSphere *sphere, float radius, RwV3d **corners, R
             return false;
         }
         RwV3dSub(&nearest, &sphere->center, &rel);
-        if (kind != 0) {
+        if (kind) {
             *kind = COLLISION_HIT_CORNER;
-            if (index != 0) {
+            if (index) {
                 *index = 0;
             }
         }
@@ -412,9 +412,9 @@ bool TestSphereTriangle(const RwSphere *sphere, float radius, RwV3d **corners, R
             return false;
         }
         RwV3dSub(&nearest, &sphere->center, &rel);
-        if (kind != 0) {
+        if (kind) {
             *kind = COLLISION_HIT_CORNER;
-            if (index != 0) {
+            if (index) {
                 *index = 1;
             }
         }
@@ -425,9 +425,9 @@ bool TestSphereTriangle(const RwSphere *sphere, float radius, RwV3d **corners, R
             return false;
         }
         RwV3dSub(&nearest, &sphere->center, &rel);
-        if (kind != 0) {
+        if (kind) {
             *kind = COLLISION_HIT_CORNER;
-            if (index != 0) {
+            if (index) {
                 *index = 2;
             }
         }
@@ -441,9 +441,9 @@ bool TestSphereTriangle(const RwSphere *sphere, float radius, RwV3d **corners, R
         FindNearestPointOnSegment(&onPlane, &edge1, &onEdge);
         RwV3dSub(&nearest, &onEdge, &rel);
         RwV3dAdd(&nearest, &nearest, &sphere->center);
-        if (kind != 0) {
+        if (kind) {
             *kind = COLLISION_HIT_EDGE;
-            if (index != 0) {
+            if (index) {
                 *index = 0;
             }
         }
@@ -458,9 +458,9 @@ bool TestSphereTriangle(const RwSphere *sphere, float radius, RwV3d **corners, R
         FindNearestPointOnSegment(&onPlane, &edge2, &onEdge);
         RwV3dSub(&nearest, &onEdge, &rel);
         RwV3dAdd(&nearest, &nearest, &sphere->center);
-        if (kind != 0) {
+        if (kind) {
             *kind = COLLISION_HIT_EDGE;
-            if (index != 0) {
+            if (index) {
                 *index = 1;
             }
         }
@@ -477,9 +477,9 @@ bool TestSphereTriangle(const RwSphere *sphere, float radius, RwV3d **corners, R
         FindNearestPointOnSegment(&onPlane, &edge2, &onEdge);
         RwV3dSub(&nearest, &onEdge, &rel);
         RwV3dAdd(&nearest, &nearest, &sphere->center);
-        if (kind != 0) {
+        if (kind) {
             *kind = COLLISION_HIT_EDGE;
-            if (index != 0) {
+            if (index) {
                 *index = 2;
             }
         }
@@ -487,10 +487,10 @@ bool TestSphereTriangle(const RwSphere *sphere, float radius, RwV3d **corners, R
     }
     }
 
-    if (contactPoint != 0) {
+    if (contactPoint) {
         *contactPoint = nearest;
     }
-    if (distance != 0) {
+    if (distance) {
         *distance = Distance(&sphere->center, &nearest);
     }
     return true;
@@ -538,7 +538,7 @@ float FindNearestPointOnSegment(const RwV3d *point, const RwV3d *end, RwV3d *nea
     if (along > 0.0f) {
         float lengthSq = end->x * end->x + end->y * end->y + end->z * end->z;
         if (lengthSq < 0.001f) {
-            if (nearest != 0) {
+            if (nearest) {
                 nearest->x = nearest->y = nearest->z = 0.0f;
             }
             return point->x * point->x + point->y * point->y + point->z * point->z;
@@ -547,7 +547,7 @@ float FindNearestPointOnSegment(const RwV3d *point, const RwV3d *end, RwV3d *nea
             float dx = point->x - end->x;
             float dy = point->y - end->y;
             float dz = point->z - end->z;
-            if (nearest != 0) {
+            if (nearest) {
                 *nearest = *end;
             }
             return dx * dx + dy * dy + dz * dz;
@@ -556,7 +556,7 @@ float FindNearestPointOnSegment(const RwV3d *point, const RwV3d *end, RwV3d *nea
         float x = t * end->x;
         float y = t * end->y;
         float z = t * end->z;
-        if (nearest != 0) {
+        if (nearest) {
             nearest->x = x;
             nearest->y = y;
             nearest->z = z;
@@ -566,7 +566,7 @@ float FindNearestPointOnSegment(const RwV3d *point, const RwV3d *end, RwV3d *nea
         float dz = point->z - z;
         return dx * dx + dy * dy + dz * dz;
     }
-    if (nearest != 0) {
+    if (nearest) {
         nearest->x = nearest->y = nearest->z = 0.0f;
     }
     return point->x * point->x + point->y * point->y + point->z * point->z;

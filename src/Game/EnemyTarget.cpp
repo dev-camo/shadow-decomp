@@ -69,7 +69,7 @@ void EnemyTarget::UpdatePositions() {
         if (target && target->TestFlags(Target::Status::Enabled)) {
             Matrix34 *matrix = m_enemy->m_display->GetNodeMatrix(m_descs[i].nodeId);
 
-            if (matrix != 0) {
+            if (matrix) {
                 target->SetPosition(GetTranslation(matrix));
             }
         }

@@ -44,13 +44,13 @@ ArtWork::Ornament::Ornament(Task *parent, SetAdapter *owner, const char *fileNam
         m_model->EnableMotionYMove();
         m_model->RequestMotion(modelName, 1);
         m_hasMotion = true;
-        if (collisionName != 0) {
+        if (collisionName) {
             m_model->EnableCollisionSetting(collisionName, boost::weak_ptr<CharInfo>(m_charInfo),
                                             modelName);
         }
     } else {
         m_hasMotion = false;
-        if (collisionName != 0) {
+        if (collisionName) {
             m_model->EnableCollisionSetting(collisionName, boost::weak_ptr<CharInfo>(m_charInfo));
         }
     }
@@ -85,7 +85,7 @@ void ArtWork::Ornament::UpdateBody(float dt) {
         }
         const char *modelName = m_crashInfo->GetModelName();
         GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(m_gadgetData, modelName);
-        if (soundInfo != 0) {
+        if (soundInfo) {
             Vector3 position(soundInfo->offset.x, soundInfo->offset.y, soundInfo->offset.z);
             position += m_charInfo->m_position;
             m_sound = PlayLoopAt(static_cast<u16>(soundInfo->soundId), &position, this);
@@ -141,11 +141,11 @@ void ArtWork::Ornament::ResetFromOwner(SetAdapter *owner) {
             if (m_model->SetupMotion(modelName)) {
                 m_model->EnableMotionYMove();
                 m_model->RequestMotion(modelName, 1);
-                if (collisionName != 0) {
+                if (collisionName) {
                     m_model->EnableCollisionSetting(
                         collisionName, boost::weak_ptr<CharInfo>(m_charInfo), modelName);
                 }
-            } else if (collisionName != 0) {
+            } else if (collisionName) {
                 m_model->EnableCollisionSetting(collisionName,
                                                 boost::weak_ptr<CharInfo>(m_charInfo));
             }

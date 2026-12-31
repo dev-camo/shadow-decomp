@@ -35,13 +35,13 @@ void SetVehicleTask::UpdateBody(float dt) {
     if (m_vehicleCreated == 0) {
         if (!m_blockCheck || !TBlockManage::IsCheckLoading(m_blockCheck)) {
             CreateVehicle();
-            if (m_vehicle != 0) {
+            if (m_vehicle) {
                 m_vehicle->SetTransform(&m_position, &m_rotation);
             }
         }
     } else {
         CheckVehicle();
-        if (m_vehicle == 0) {
+        if (!m_vehicle) {
             Finish();
         }
     }
@@ -50,7 +50,7 @@ void SetVehicleTask::UpdateBody(float dt) {
 void SetVehicleTask::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     CreateVehicle();
-    if (m_vehicle != 0) {
+    if (m_vehicle) {
         m_vehicle->SetTransform(&m_position, &m_rotation);
     }
     CheckVehicle();
@@ -61,7 +61,7 @@ bool SetVehicleTask::CheckComId() {
 
     if (comId != 0 && SwitchManager::Instance()->GetState(comId) != 1) {
         ReleaseVehicle();
-        if (m_owner != 0) {
+        if (m_owner) {
             m_owner->DeactivateUntilOutOfRange();
         }
         return false;
@@ -75,7 +75,7 @@ void SetVehicleTask::CreateVehicle() {
         return;
     }
 
-    if (m_vehicle != 0) {
+    if (m_vehicle) {
         if (m_vehicle->GetKind() == m_vehicleKind) {
             return;
         }
@@ -86,7 +86,7 @@ void SetVehicleTask::CreateVehicle() {
 
     if (Vehicle::IsAvailable(kind)) {
         m_vehicle = Vehicle::CreateVehicle(kind);
-        if (m_vehicle != 0) {
+        if (m_vehicle) {
             m_vehicle->SetRemovalRange(m_owner->GetRangeWithMargin());
         }
         m_vehicleCreated = 1;
@@ -94,7 +94,7 @@ void SetVehicleTask::CreateVehicle() {
 }
 
 void SetVehicleTask::ReleaseVehicle() {
-    if (m_vehicle != 0) {
+    if (m_vehicle) {
         m_vehicle->Finish();
         m_vehicle = 0;
     }

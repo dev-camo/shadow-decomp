@@ -31,7 +31,7 @@ void TPjsEventActionFade::Create(int kind) {
     if (!s_stopped) {
         TPjsEventActionManager *manager = EventControl::Instance()->GetManager();
 
-        if (manager != 0) {
+        if (manager) {
             new TPjsEventActionFade(manager, kind);
         }
     }

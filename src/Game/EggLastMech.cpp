@@ -89,27 +89,27 @@ EggLastMech::EggLastMech(Task *task)
 
 EggLastMech::~EggLastMech() {
     m_task = 0;
-    if (m_effectController != 0) {
+    if (m_effectController) {
         delete m_effectController;
         m_effectController = 0;
     }
-    if (m_arenaGrid != 0) {
+    if (m_arenaGrid) {
         delete m_arenaGrid;
         m_arenaGrid = 0;
     }
-    if (m_pathNavigator != 0) {
+    if (m_pathNavigator) {
         delete m_pathNavigator;
         m_pathNavigator = 0;
     }
-    if (m_slotManager != 0) {
+    if (m_slotManager) {
         delete m_slotManager;
         m_slotManager = 0;
     }
-    if (m_camera != 0) {
+    if (m_camera) {
         delete m_camera;
         m_camera = 0;
     }
-    if (m_stateMachine != 0) {
+    if (m_stateMachine) {
         delete m_stateMachine;
         m_stateMachine = 0;
     }
@@ -165,7 +165,7 @@ void EggLastMech::CheckDefeated() {
     if (!m_playedEvents.Test(EVENT_END) && m_health <= 0.0f) {
         field_0xC4.Set(0);
         m_slotManager->HideDisplay();
-        if (m_effectController != 0) {
+        if (m_effectController) {
             m_effectController->StartEffect(EFFECT_MODE_BOSS_END);
         }
         ChangeState(AIState::End::Instance(), 0);
@@ -182,7 +182,7 @@ void EggLastMech::Update(float dt) {
     if ((m_hitCancelTimer -= dt) < 0.0f) {
         m_hitCancelTimer = 0.0f;
     }
-    if (m_arenaGrid != 0) {
+    if (m_arenaGrid) {
         m_arenaGrid->Update();
     }
     if (!m_hasTakenDamage && m_health < 150.0f) {
@@ -190,12 +190,12 @@ void EggLastMech::Update(float dt) {
         ShowMessage(MESSAGE_FIRST_DAMAGE);
     }
     CheckDefeated();
-    if (m_stateMachine != 0) {
+    if (m_stateMachine) {
         /* Runs the current state's Execute with m_updating set, when there is a current state. The
          * state machine's pointer is read once: with m_stateMachine written at each use MWCC
          * reloads it and Update is 0x268 bytes instead of 0x260. */
         StateMachine *machine = m_stateMachine;
-        if (machine->m_current != 0) {
+        if (machine->m_current) {
             machine->m_updating = true;
             machine->m_current->Execute(machine->m_mech);
             machine->m_updating = false;
@@ -267,7 +267,7 @@ void EggLastMech::StartReactionState(SlotReaction reaction) {
         state = AIState::BreakTime::Instance();
         break;
     }
-    if (state != 0) {
+    if (state) {
         ChangeState(AIState::Brake::Instance(), reinterpret_cast<std::intptr_t>(state));
     } else {
         ChangeState(AIState::Idle::Instance(), 0);
@@ -278,8 +278,7 @@ void EggLastMech::StartReactionState(SlotReaction reaction) {
  * as a separate bool (USA 0x802FCE9C to 0x802FCEA8). */
 bool EggLastMech::IsPlayingHalfHealthEvent() {
     bool inEvent;
-    if (m_stateMachine->m_current != 0 &&
-        m_stateMachine->m_current->GetId() == AIState::STATE_EVENT) {
+    if (m_stateMachine->m_current && m_stateMachine->m_current->GetId() == AIState::STATE_EVENT) {
         inEvent = true;
     } else {
         inEvent = false;
@@ -346,7 +345,7 @@ void EggLastMech::InitModel() {
 void EggLastMech::InitCollision() {
     const RangeDesc *ranges =
         GetEnemyCollisionData(RESOURCE_BOSS, EggLastMechFile::EGGLASTBOSS_CCL);
-    if (m_model && ranges != 0) {
+    if (m_model && ranges) {
         m_colli = CharaColliManagerSingleton::Instance()->CreateGeneralBone(
             GetWeakSelf(), ranges, m_model->GetPlayWork(), CULLING_GROUP_ENEMY, 0);
         m_colli->SetWantsHitInfo(true);
@@ -403,7 +402,7 @@ void EggLastMech::OnDamage(AttackCallbackParam &param) {
         } else {
             m_effectController->PlaySoundAtMech(SE_EN003_MECHDAMAGE2);
         }
-    } else if (part != 0 && part->m_id == kTargetFrame) {
+    } else if (part && part->m_id == kTargetFrame) {
         param.m_result = ATTACK_RESULT_DAMAGED;
         m_effectController->PlaySoundAtMech(SE_ZF054_DAMAGE1);
     }
@@ -432,7 +431,7 @@ void EggLastMech::ApplyDamage(AttackCallbackParam &param) {
         m_health = 0.0f;
     }
     StageStatus *stageStatus = StageStatus::Instance();
-    if (stageStatus != 0) {
+    if (stageStatus) {
         stageStatus->m_gauges.Add(HeroDarkGauges::HERO, 100.0f * (health - m_health));
     }
     m_velocity *= 0.5f;
@@ -453,11 +452,11 @@ void EggLastMech::OnMotionEvent(EnemyMotionEventArg &event) {
     case MOTION_EVENT_ATTRIBUTE: {
         const EnemyMotionAttribute *attribute =
             static_cast<const EnemyMotionAttribute *>(event.payload);
-        if (attribute != 0) {
+        if (attribute) {
             switch (attribute->kind) {
             case 1: {
                 PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(0);
-                if (playerStatus != 0 && playerStatus->m_lives.Get() == 0) {
+                if (playerStatus && playerStatus->m_lives.Get() == 0) {
                     m_slotManager->SelectSlot(m_slotManager->GetFirstSpinningSlot(),
                                               SLOT_SIDE_PLAYER, SLOT_MARK_MISSILE);
                 } else {
@@ -476,7 +475,7 @@ void EggLastMech::OnMotionEvent(EnemyMotionEventArg &event) {
     case MOTION_EVENT_DISPLAY_FRAME:
     case MOTION_EVENT_DISPLAY_WINDOW: {
         const EnemyDisplayEvent *display = static_cast<const EnemyDisplayEvent *>(event.payload);
-        if (display != 0) {
+        if (display) {
             switch (display->id) {
             case EnemyDisplayEvent::EGG_LAST_MECH_START:
                 m_effectController->PlaySoundAtMech(SE_ZF046_START);
@@ -492,13 +491,13 @@ void EggLastMech::OnMotionEvent(EnemyMotionEventArg &event) {
 }
 
 void EggLastMech::StartEffect(EffectMode mode) {
-    if (m_effectController != 0) {
+    if (m_effectController) {
         m_effectController->StartEffect(mode);
     }
 }
 
 void EggLastMech::StopEffect(EffectMode mode) {
-    if (m_effectController != 0) {
+    if (m_effectController) {
         m_effectController->StopEffect(mode);
     }
 }
@@ -539,7 +538,7 @@ void EggLastMech::FireMissile(SlotSide side, int index) {
         boost::shared_ptr<CharInfo> player = GetPlayer().lock();
         boost::shared_ptr<Player::PlayerBase> playerBase =
             boost::dynamic_pointer_cast<Player::PlayerBase>(player);
-        if (playerBase && playerBase->m_target != 0) {
+        if (playerBase && playerBase->m_target) {
             target = playerBase->m_target->GetTarget();
         }
     } else {

@@ -23,15 +23,15 @@ StaffRollText::StaffRollText(const StaffRollState *roll) : m_font(NULL), m_dict(
 }
 
 StaffRollText::~StaffRollText() {
-    if (m_font != NULL) {
+    if (m_font) {
         delete m_font;
         m_font = NULL;
     }
-    if (m_dict != NULL) {
+    if (m_dict) {
         RwTexDictionaryDestroy(m_dict);
         m_dict = NULL;
     }
-    if (m_request.data != NULL) {
+    if (m_request.data) {
         FreeMemory(m_request.data);
         m_request.data = NULL;
     }
@@ -39,7 +39,7 @@ StaffRollText::~StaffRollText() {
 
 int StaffRollText::PrepareFont(const StaffRollState *roll) {
     if (m_loaded != 0) {
-        if (m_font == NULL) {
+        if (!m_font) {
             m_font = new StaffRollFont(roll, m_dict);
         }
         return 1;
@@ -52,7 +52,7 @@ void StaffRollText::Update(const StaffRollState *roll) {}
 /* Lines of KIND_HIGHLIGHT are drawn in yellow, the others in white, with the roll's alpha; the
  * page's layout selects the text origin. Requires the font (created by PrepareFont). */
 void StaffRollText::Draw(const StaffRollState *roll) {
-    if (m_dict != NULL) {
+    if (m_dict) {
         s32 positions[5][2] = {{320, 16}, {320, 16}, {32, 16}, {32, 16}, {320, 16}};
         RwRGBA white = {255, 255, 255, 255};
         RwRGBA yellow = {255, 255, 0, 255};
@@ -108,7 +108,7 @@ void StaffRollText::Draw(const StaffRollState *roll) {
  * not closed and m_dict stays null; m_loaded is set either way. */
 void StaffRollText::OnLoadComplete(FileRequest *request) {
     StaffRollText *text = static_cast<StaffRollText *>(request->userData);
-    if (request->data != NULL) {
+    if (request->data) {
         RwMemory memory;
         memory.start = static_cast<RwUInt8 *>(request->data);
         if (request->size != 0) {
@@ -123,7 +123,7 @@ void StaffRollText::OnLoadComplete(FileRequest *request) {
         }
     }
     text->m_loaded = 1;
-    if (request != NULL && request->data != NULL) {
+    if (request && request->data) {
         FreeMemory(request->data);
         request->data = NULL;
     }

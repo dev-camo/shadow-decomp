@@ -266,7 +266,7 @@ void ShadowMotion::SetMotion(State state, float blendFrames) {
         m_postUpdateFn = entry->functions->postUpdate;
         m_phase = 0;
         m_owner->m_motionWorkFlags.Clear();
-        if (m_motionHand != 0) {
+        if (m_motionHand) {
             m_motionHand->SetMotion(entry->handState, m_blendFrames);
         }
     }
@@ -277,7 +277,7 @@ void ShadowMotion::CollectClumps(std::vector<void *> &objects) {
         objects.push_back(m_motionBinding->GetClump());
         m_motionHand->CollectClumps(objects);
         m_motionEye->CollectClumps(objects);
-        if (m_motionSub != 0) {
+        if (m_motionSub) {
             m_motionSub->CollectClumps(objects);
         }
     }
@@ -286,19 +286,19 @@ void ShadowMotion::CollectClumps(std::vector<void *> &objects) {
 void ShadowMotion::Show() {
     if (m_stateFlags.Test(FLAG_HIDDEN)) {
         m_stateFlags.Reset(FLAG_HIDDEN);
-        if (m_motionBinding != 0) {
+        if (m_motionBinding) {
             objRpClumpForAllAtomicsToRender(m_motionBinding->GetClump());
         }
-        if (m_motionHand != 0) {
+        if (m_motionHand) {
             m_motionHand->Show();
         }
-        if (m_motionEye != 0) {
+        if (m_motionEye) {
             m_motionEye->Show();
         }
-        if (m_motionSub != 0) {
+        if (m_motionSub) {
             m_motionSub->Show();
         }
-        if (m_owner->m_weapon != 0) {
+        if (m_owner->m_weapon) {
             m_owner->m_weapon->Show();
         }
     }
@@ -307,26 +307,26 @@ void ShadowMotion::Show() {
 void ShadowMotion::Hide() {
     if (!m_stateFlags.Test(FLAG_HIDDEN)) {
         m_stateFlags.Set(FLAG_HIDDEN);
-        if (m_motionBinding != 0) {
+        if (m_motionBinding) {
             objRpClumpForAllAtomicsToHide(m_motionBinding->GetClump());
         }
-        if (m_motionHand != 0) {
+        if (m_motionHand) {
             m_motionHand->Hide();
         }
-        if (m_motionEye != 0) {
+        if (m_motionEye) {
             m_motionEye->Hide();
         }
-        if (m_motionSub != 0) {
+        if (m_motionSub) {
             m_motionSub->Hide();
         }
-        if (m_owner->m_weapon != 0) {
+        if (m_owner->m_weapon) {
             m_owner->m_weapon->Hide();
         }
     }
 }
 
 void ShadowMotion::SelectHandPair(int pair) {
-    if (m_motionHand != 0) {
+    if (m_motionHand) {
         m_motionHand->SelectPair(pair);
     }
 }
@@ -335,7 +335,7 @@ void ShadowMotion::SetExternalMotion(const ExternalMotion &motion, float blendFr
     SetMotion(STATE_EXTERNAL, blendFrames);
     m_blendFrames = blendFrames;
     m_requestedMotions[0] = motion.body;
-    if (m_motionHand != 0) {
+    if (m_motionHand) {
         m_motionHand->SetExternalMotion(motion, blendFrames);
     }
 }
@@ -370,13 +370,13 @@ float ShadowMotion::GetIKWeight(Limb limb) {
 }
 
 void ShadowMotion::GetHandPlayWorks(_stMtnPlayWork *&left, _stMtnPlayWork *&right) {
-    if (m_motionHand != 0) {
+    if (m_motionHand) {
         m_motionHand->GetPlayWorks(left, right);
     }
 }
 
 int ShadowMotion::GetEyelidFrame() {
-    if (m_motionEye != 0) {
+    if (m_motionEye) {
         return m_motionEye->GetEyelidFrame();
     }
     return 0;
@@ -407,7 +407,7 @@ void ShadowMotion::TrySetup() {
  * (m_usesRootMotion). */
 void ShadowMotion::UpdateMotion(float dt) {
     m_stateFlags.Reset(FLAG_UPDATED);
-    if (m_playWork != 0) {
+    if (m_playWork) {
         m_playerMatrix = m_owner->m_smoothNormalMatrix;
         m_playerMatrix.RotateY(m_owner->m_rotation.y);
         m_playerMatrix.RotateX(m_owner->m_rotation.x);
@@ -441,7 +441,7 @@ void ShadowMotion::UpdateMotion(float dt) {
         }
         stMtnRequestFrameSpeed(m_playWork, 0, m_frameSpeed);
         stMtnUpdatePlayWork(m_playWork);
-        if (m_motionBinding != 0) {
+        if (m_motionBinding) {
             m_motionBinding->Update();
         }
         UpdateBodyNodes();
@@ -461,7 +461,7 @@ void ShadowMotion::UpdateMotion(float dt) {
     }
     m_motionHand->UpdateModels();
     m_motionEye->UpdateModels();
-    if (m_motionSub != 0) {
+    if (m_motionSub) {
         m_motionSub->UpdateModels();
     }
     UpdateHandNodes();
@@ -500,7 +500,7 @@ void ShadowMotion::CreateModel() {
         manager->GetMotionId(m_resources.motions.resourceKey, m_resources.motions.index);
     RpClump *clump = static_cast<RpClump *>(
         manager->GetData(m_resources.body.resourceKey, m_resources.body.index));
-    if (clump != 0) {
+    if (clump) {
         clump = RpClumpClone(clump);
         LandManager *worlds = LandManager::Instance();
         WorldIndex index = GetWorldIndex(GetClumpWorldParm(clump));
@@ -508,8 +508,8 @@ void ShadowMotion::CreateModel() {
         SetClumpMaterialParam(clump, GetMaterialParam());
     }
     m_playWork = stMtnCreatePlayWork(boneId, 2);
-    if (m_playWork != 0) {
-        if (clump != 0) {
+    if (m_playWork) {
+        if (clump) {
             m_motionBinding = new MotionBinding(clump, m_playWork);
         }
         stMtnSetNodeCallback(m_playWork, 25, UpdateLeftUpperArm, this);
@@ -532,16 +532,16 @@ void ShadowMotion::CreateModel() {
 
 void ShadowMotion::DestroyModel() {
     RpClump *clump = 0;
-    if (m_motionBinding != 0) {
+    if (m_motionBinding) {
         clump = m_motionBinding->GetClump();
         delete m_motionBinding;
     }
-    if (m_playWork != 0) {
+    if (m_playWork) {
         stMtnDestroyPlayWork(m_playWork);
     }
-    if (clump != 0) {
+    if (clump) {
         RpWorld *world = RpClumpGetWorld(clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, clump);
         }
         RpClumpDestroy(clump);
@@ -551,7 +551,7 @@ void ShadowMotion::DestroyModel() {
 }
 
 void ShadowMotion::SetNodes() {
-    if (m_playWork != 0) {
+    if (m_playWork) {
         int group;
         switch (m_owner->GetCharacter()) {
         case CHARACTER_SHADOW:
@@ -580,7 +580,7 @@ void ShadowMotion::SetNodes() {
                 break;
             default: {
                 MotionTransform *transform = stMtnGetNodeTransform(m_playWork, id);
-                if (transform == 0) {
+                if (!transform) {
                     matrix = m_motionHand->FindNodeMatrix(id);
                     isBodyNode = false;
                 } else {
@@ -670,7 +670,7 @@ void ShadowMotion::PreUpdateIdle() {
             m_phase = 1;
         }
     case 3:
-        if (m_owner->m_weapon != 0 && m_owner->m_weapon->HasFired()) {
+        if (m_owner->m_weapon && m_owner->m_weapon->HasFired()) {
             if (Weapon::GetShootReaction(m_owner->m_weapon->GetKind()) > 0.7f) {
                 m_requestedMotions[0] = MOTION_SH_FIRE_M + (m_firstMotionId - 1);
             } else {
@@ -688,7 +688,7 @@ void ShadowMotion::PreUpdateIdle() {
             m_requestedMotions[0] = MOTION_SH_IDLE_F + (m_firstMotionId - 1);
         } else {
             m_requestedMotions[0] = MOTION_SH_IDLE_B + (m_firstMotionId - 1);
-            if (m_motionHand != 0) {
+            if (m_motionHand) {
                 m_motionHand->SetMotion(MotionHand::STATE_IDLE_B, 0.0f);
             }
         }
@@ -765,7 +765,7 @@ void ShadowMotion::PreUpdateSpeedBlend() {
             ApplyRequestedMotions();
             SetMotionProgress(progress);
         }
-        if (m_motionHand != 0) {
+        if (m_motionHand) {
             m_motionHand->SetMotion(handState, 10.0f);
         }
         m_phase = phase;

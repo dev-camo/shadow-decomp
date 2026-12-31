@@ -38,9 +38,9 @@ static volatile int s_transferDone;
 
 /* Makes the block that follows the previous one, or the first one without a previous. */
 AramBlock::AramBlock(AramBlock *previous, unsigned int size) {
-    if (previous != 0) {
+    if (previous) {
         m_next = previous->m_next;
-        if (m_next != 0) {
+        if (m_next) {
             m_next->m_previous = this;
         }
         //! @bug A new last block does not become the m_previous of the first one, which only the
@@ -66,7 +66,7 @@ AramBlock::~AramBlock() {
         m_size = 0;
         s_firstBlock = 0;
     } else {
-        if (m_next != 0) {
+        if (m_next) {
             m_next->m_previous = m_previous;
         } else {
             s_firstBlock->m_previous = m_previous;
@@ -88,8 +88,8 @@ void MotionAramStartup() {
 }
 
 void MotionAramShutdown() {
-    if (s_firstBlock != 0) {
-        while (s_firstBlock != 0 && s_firstBlock->m_previous != 0) {
+    if (s_firstBlock) {
+        while (s_firstBlock && s_firstBlock->m_previous) {
             delete s_firstBlock->m_previous;
         }
         delete s_firstBlock;
@@ -104,13 +104,13 @@ unsigned int MotionAramAlloc(unsigned int size) {
     if (size == 0) {
         return 0;
     }
-    if (s_firstBlock == 0) {
+    if (!s_firstBlock) {
         return 0;
     }
 
     alignedSize = (size + 31) & ~31;
     block = s_firstBlock;
-    while (block != 0 && block->m_next != 0) {
+    while (block && block->m_next) {
         AramBlock *next = block->m_next;
 
         if (next->m_address - (block->m_address + block->m_size) >= alignedSize) {
@@ -137,14 +137,14 @@ void MotionAramFree(unsigned int address) {
     if (address == 0) {
         return;
     }
-    if (s_firstBlock == 0) {
+    if (!s_firstBlock) {
         return;
     }
 
     block = s_firstBlock;
     while (block->m_address != address || block->m_size == 0) {
         block = block->m_next;
-        if (block == 0) {
+        if (!block) {
             return;
         }
     }

@@ -50,7 +50,7 @@ void Bomb::Initialize(s32, const InitializeArgs &) {
 /* Preconditions: m_diablon must be non-null; Initialize() must have initialized m_active. */
 void Bomb::Exit(s32) {
     m_diablon->m_flags.Reset(Diablon::FLAG_PAUSE_DESIRE_UPDATE);
-    if (m_active && m_diablon->m_executer != 0) {
+    if (m_active && m_diablon->m_executer) {
         Parts::Action action(Parts::Action::TYPE_BOMB_END);
         m_diablon->m_executer->SendAction(action);
     }

@@ -29,10 +29,10 @@ static const char *s_songs[5] = {
 static const float s_totalTimes[5] = {205.0f, 203.75f, 208.5f, 200.5f, 280.0f};
 
 void StaffRollDrawTask::Update(float dt) {
-    if (m_movies != NULL) {
+    if (m_movies) {
         m_movies->Draw(m_roll);
     }
-    if (m_text != NULL) {
+    if (m_text) {
         m_text->Draw(m_roll);
     }
 }
@@ -42,7 +42,7 @@ StaffRollDrawTask::~StaffRollDrawTask() {}
 StaffRollTask *StaffRollTask::s_instance;
 
 void StaffRollTask::Create(int route, int noSkip) {
-    if (s_instance == NULL) {
+    if (!s_instance) {
         s_instance =
             new StaffRollTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene), route, noSkip);
     }
@@ -53,7 +53,7 @@ int StaffRollTask::IsFinished() {
 }
 
 void StaffRollTask::RequestSkip() {
-    if (s_instance != NULL) {
+    if (s_instance) {
         s_instance->m_skip = 1;
     }
 }
@@ -93,19 +93,19 @@ StaffRollTask::StaffRollTask(Task *parent, s32 route, s32 noSkip)
 }
 
 StaffRollTask::~StaffRollTask() {
-    if (m_drawTask != NULL) {
+    if (m_drawTask) {
         m_drawTask->Finish();
         m_drawTask = NULL;
     }
-    if (m_text != NULL) {
+    if (m_text) {
         delete m_text;
         m_text = NULL;
     }
-    if (m_movies != NULL) {
+    if (m_movies) {
         delete m_movies;
         m_movies = NULL;
     }
-    if (m_request.data != NULL) {
+    if (m_request.data) {
         FreeMemory(m_request.data);
         m_request.data = NULL;
     }
@@ -117,7 +117,7 @@ void StaffRollTask::Update(float dt) {
     switch (m_state) {
     case STATE_LOADING:
         if (m_loaded != 0) {
-            if (m_text == NULL) {
+            if (!m_text) {
                 m_text = new StaffRollText(&m_roll);
             }
             if (m_text->PrepareFont(&m_roll) != 0) {

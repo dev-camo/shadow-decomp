@@ -46,13 +46,13 @@ BlackDoomCtrlUnit_AlterEgo::BlackDoomCtrlUnit_AlterEgo(BlackDoomVarParam *param)
     RpClump *source = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
         RESOURCE_BOSS, m_blackDoomParam->m_paramTable->modelIndex));
     m_clump = 0;
-    if (source != 0) {
+    if (source) {
         m_clump = RpClumpClone(source);
     }
     m_playWork = 0;
-    if (m_clump != 0) {
+    if (m_clump) {
         m_materialParam = new MaterialParam;
-        if (m_materialParam != 0) {
+        if (m_materialParam) {
             m_materialParam->lightNum = 12;
             SetClumpMaterialParam(m_clump, m_materialParam);
         }
@@ -61,7 +61,7 @@ BlackDoomCtrlUnit_AlterEgo::BlackDoomCtrlUnit_AlterEgo(BlackDoomVarParam *param)
         m_playWork = stMtnCreatePlayWork(boneId, 1);
     }
     m_motionBinding = 0;
-    if (m_playWork != 0) {
+    if (m_playWork) {
         m_motionBinding = new MotionBinding(m_clump, m_playWork);
     }
 }
@@ -75,21 +75,21 @@ BlackDoomCtrlUnit_AlterEgo::~BlackDoomCtrlUnit_AlterEgo() {
             effect.reset();
         }
     }
-    if (m_motionBinding != 0) {
+    if (m_motionBinding) {
         delete m_motionBinding;
         m_motionBinding = 0;
     }
-    if (m_playWork != 0) {
+    if (m_playWork) {
         stMtnDestroyPlayWork(m_playWork);
         m_playWork = 0;
     }
-    if (m_materialParam != 0) {
+    if (m_materialParam) {
         delete m_materialParam;
         m_materialParam = 0;
     }
-    if (m_clump != 0) {
+    if (m_clump) {
         RpWorld *world = RpClumpGetWorld(m_clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, m_clump);
         }
         RpClumpDestroy(m_clump);
@@ -148,7 +148,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             break;
         }
         m_blackDoomParam->m_alterEgos[m_slot].m_state = BlackDoomAlterEgoSlot::STATE_FADE_IN;
-        if (RpClumpGetWorld(m_clump) == 0) {
+        if (!RpClumpGetWorld(m_clump)) {
             RpWorld *world = LandManager::Instance()->GetWorld(WORLD_GL);
             SetClumpWorld(world, m_clump);
         }
@@ -164,7 +164,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             m_blackDoomParam->m_alterEgos[m_slot].m_state = BlackDoomAlterEgoSlot::STATE_FOLLOW;
             m_blackDoomParam->m_activeAlterEgoCount++;
         }
-        if (m_materialParam != 0) {
+        if (m_materialParam) {
             m_materialParam->SetAlpha(m_fade);
         }
     case BlackDoomAlterEgoSlot::STATE_FOLLOW: {
@@ -394,13 +394,13 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         if (m_fade < 0.0f) {
             m_fade = 0.0f;
             RpWorld *world = RpClumpGetWorld(m_clump);
-            if (world != 0) {
+            if (world) {
                 RpWorldRemoveClump(world, m_clump);
             }
             m_blackDoomParam->m_alterEgos[m_slot].m_state =
                 BlackDoomAlterEgoSlot::STATE_WAIT_PREV_IDLE;
         }
-        if (m_materialParam != 0) {
+        if (m_materialParam) {
             m_materialParam->SetAlpha(m_fade);
         }
         break;
@@ -447,7 +447,7 @@ void BlackDoomCtrlUnit_AlterEgo::UpdateMotion(float) {
     stMtnRequestFrameSpeed(m_playWork, 0, g_gameState.frameTime.character.scale);
     stMtnRequestBlendSpeed(m_playWork, 0, g_gameState.frameTime.character.scale);
     stMtnUpdatePlayWork(m_playWork);
-    if (m_motionBinding != NULL) {
+    if (m_motionBinding) {
         m_motionBinding->Update();
     }
 

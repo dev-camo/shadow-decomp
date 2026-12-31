@@ -56,12 +56,12 @@ AirBolt::~AirBolt() {
 }
 
 void AirBolt::GetSeatTransform(Vector3 *position, Angle3 *rotation) {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 *matrix = m_model->GetFrameMatrix(0);
-        if (position != 0) {
+        if (position) {
             *position = GetTranslation(matrix);
         }
-        if (rotation != 0) {
+        if (rotation) {
             Vector3 up(matrix->TransformDirection(Vector3(0.0f, 1.0f, 0.0f)));
             Vector3 forward(matrix->TransformDirection(Vector3(0.0f, 0.0f, -1.0f)));
             *rotation = ForwardUpToRotation(&forward, &up, ROTATE_ORDER_ZXY);
@@ -124,12 +124,12 @@ bool AirBolt::HasWeapon() {
 }
 
 void AirBolt::CreateModel() {
-    if (m_model != 0) {
+    if (m_model) {
         DeleteModel();
     }
     m_model = new AirBoltModel(this);
     m_model->ChangeState(BirdModelBase::STATE_IDLE);
-    if (m_vehicleEffect != 0) {
+    if (m_vehicleEffect) {
         static_cast<Effect *>(m_vehicleEffect)->SetMatrix(m_model->GetFrameMatrix(0));
     }
 }

@@ -58,7 +58,7 @@ CHECK_SIZEOF(PadManager, 0xBC);
 inline Sonicteam::System::Peripheral::PadManager *GetPadManager() {
     static Sonicteam::System::Peripheral::PadManager *s_instance;
 
-    if (s_instance == 0) {
+    if (!s_instance) {
         s_instance =
             Sonicteam::System::CreateStatic<Sonicteam::System::Peripheral::PadManager>::Create();
     }

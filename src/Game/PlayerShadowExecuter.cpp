@@ -168,7 +168,7 @@ void ShadowExecuter::UpdateSuper() {
         return;
     }
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->GetUserID());
-    if (playerStatus == 0) {
+    if (!playerStatus) {
         return;
     }
 

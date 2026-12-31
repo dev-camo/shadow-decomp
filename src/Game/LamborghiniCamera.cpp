@@ -173,7 +173,7 @@ LamborghiniImpl::~LamborghiniImpl() {}
 
 void LamborghiniImpl::Start(const CameraAdjustParam *params) {
     if (m_request.expired()) {
-        if (params != 0) {
+        if (params) {
             m_request = CreateExternalCameraRequest(m_cameraMode, 0, PJSCamera::Adjust::CosRot,
                                                     params, PJSCamera::Adjust::None, 0, 0);
         } else {

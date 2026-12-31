@@ -115,7 +115,7 @@ class IsndCallSE {
      * 0x801D55C4), which the compiler would expand if it contained no call that could be expanded
      * as well. Revisit when a release with a copy turns up. */
     bool HasEntryFlag(u8 flag) const {
-        return m_entry != 0 && (m_entry->flags & flag) != 0;
+        return m_entry && (m_entry->flags & flag) != 0;
     }
 
     /* The bit of m_state that Exec sets when the sound starts (name inferred). */

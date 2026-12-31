@@ -166,7 +166,7 @@ void ClipToSurface(Vector3 *position, Vector3 *velocity, const Vector3 &origin) 
 
     CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
         &segment, COLLISION_QUERY_LAND, CULLING_GROUP_1, IsScatterTarget, 0);
-    if (hits != 0) {
+    if (hits) {
         CollisionDetail *detail = hits->GetFirst()->GetDetail();
         *position = detail->GetPoint();
         Vector3 normal(detail->GetNormal());

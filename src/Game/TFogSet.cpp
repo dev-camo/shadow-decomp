@@ -157,7 +157,7 @@ void TFogSet::Update(float) {
 
 void TFogSet::GetActiveRecords(u8 *active) {
     TBlockManage *blockManager = TBlockManage::s_instances[m_blockManageIndex];
-    if (blockManager == 0) {
+    if (!blockManager) {
         //! @bug The original returns without filling the buffer that Update reads.
         /* Matching workaround: the original branches straight to the epilogue. Treat all
          * records as inactive in portable builds. Revisit if the caller initialises active. */

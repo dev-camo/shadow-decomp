@@ -53,7 +53,7 @@ bool Phase::phaseImpl::Update() {
 bool Phase::phaseImpl::Draw() {
     switch (m_state) {
     case STATE_START:
-        if (g_movieManager != 0) {
+        if (g_movieManager) {
             m_state = STATE_PLAYING;
             SaveData::Instance()->SetAudioFlag("Op.sfd");
             ResumeMovie();
@@ -67,7 +67,7 @@ bool Phase::phaseImpl::Draw() {
 
     case STATE_PLAYING: {
         TMovieManager *mgr = g_movieManager;
-        if (mgr != 0) {
+        if (mgr) {
             if (IsMenuButtonPressed(MENU_BUTTON_START, 4)) {
                 mgr->Finish();
                 m_state = STATE_FINISHED;

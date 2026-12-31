@@ -39,7 +39,7 @@ class MotionImpl : public NpcMotion {
             NpcMotion::DestroyModel(m_models[i]);
             m_models[i] = 0;
         }
-        if (m_playWork != 0) {
+        if (m_playWork) {
             stMtnDestroyPlayWork(m_playWork);
         }
         m_playWork = 0;
@@ -158,9 +158,9 @@ void MotionImpl::SetMotion(State state, float blendFrames) {
 void MotionImpl::CollectClumps(std::vector<void *> &objects) {
     if (m_stateFlags.Test(FLAG_UPDATED)) {
         for (int i = 0; i < 5; i++) {
-            if (m_models[i] != 0) {
+            if (m_models[i]) {
                 void *clump = m_models[i]->GetClump();
-                if (clump != 0) {
+                if (clump) {
                     objects.push_back(clump);
                 }
             }
@@ -178,7 +178,7 @@ void MotionImpl::UpdateMotion(float dt) {
         return;
     }
 
-    if (m_playWork != 0) {
+    if (m_playWork) {
         Vector3 offset = m_npcOwner->GetModelOffset();
         if (m_preUpdateFn != 0) {
             (this->*m_preUpdateFn)();
@@ -190,13 +190,13 @@ void MotionImpl::UpdateMotion(float dt) {
         if (m_npcOwner->GetDisappearRatio() < 1.0f) {
             Matrix34 matrix = m_npcOwner->GetDisappearMatrix();
             for (int i = 0; i < 5; i++) {
-                if (m_models[i] != 0) {
+                if (m_models[i]) {
                     m_models[i]->Update(&matrix);
                 }
             }
         } else {
             for (int i = 0; i < 5; i++) {
-                if (m_models[i] != 0) {
+                if (m_models[i]) {
                     m_models[i]->Update();
                 }
             }
@@ -214,7 +214,7 @@ void MotionImpl::UpdateMotion(float dt) {
     }
 
     for (int i = 0; i < 5; i++) {
-        if (m_models[i] != 0 && m_models[i]->GetClump() != 0) {
+        if (m_models[i] && m_models[i]->GetClump()) {
             UpdateClumpUVAnim(m_models[i]->GetClump(), dt, -1.0f);
         }
     }
@@ -253,7 +253,7 @@ void MotionImpl::Show() {
     if (m_stateFlags.Test(FLAG_HIDDEN)) {
         m_stateFlags.Reset(FLAG_HIDDEN);
         for (int i = 0; i < 5; i++) {
-            if (m_models[i] != 0) {
+            if (m_models[i]) {
                 objRpClumpForAllAtomicsToRender(m_models[i]->GetClump());
             }
         }
@@ -264,7 +264,7 @@ void MotionImpl::Hide() {
     if (!m_stateFlags.Test(FLAG_HIDDEN)) {
         m_stateFlags.Set(FLAG_HIDDEN);
         for (int i = 0; i < 5; i++) {
-            if (m_models[i] != 0) {
+            if (m_models[i]) {
                 objRpClumpForAllAtomicsToHide(m_models[i]->GetClump());
             }
         }

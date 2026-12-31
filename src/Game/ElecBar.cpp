@@ -100,7 +100,7 @@ void ElecBar::CreateBars() {
     for (int i = 0; i < m_barCount; i++) {
         ElecBarSub *bar = new ElecBarSub(this);
 
-        if (bar != 0) {
+        if (bar) {
             bar->m_phase = i * (1.0f / m_params.numberOfBars);
             m_bars.insert(bar);
         }
@@ -171,10 +171,10 @@ CHECK_SIZEOF(ElecBarHitContext, 0x10);
 static void SendTouchLine(boost::shared_ptr<CharInfo> hit, void *arg) {
     ElecBarHitContext *context = static_cast<ElecBarHitContext *>(arg);
 
-    if (hit && context != 0 && !IsPlayerUnderExternalControl(hit)) {
+    if (hit && context && !IsPlayerUnderExternalControl(hit)) {
         Player::PlayerBase *player = dynamic_cast<Player::PlayerBase *>(hit.get());
 
-        if (player != 0) {
+        if (player) {
             boost::shared_ptr<Line> line = context->m_line.lock();
 
             if (line) {
@@ -236,7 +236,7 @@ ElecBarSub::ElecBarSub(ElecBar *parent) : m_parent(parent) {
 }
 
 ElecBarSub::~ElecBarSub() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
@@ -246,7 +246,7 @@ ElecBarSub::~ElecBarSub() {
 static float TimeInCycle(float time, float period);
 
 void ElecBarSub::Update(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -359,7 +359,7 @@ void ElecBarSub::UpdateModelMatrix() {
         matrix.TransformPoint(left * m_parent->m_params.scale + Vector3(3.75f, 0.0f, 0.0f));
 
     matrix.Scale(m_parent->m_params.scale, 0.75f, 0.75f);
-    if (m_model != 0) {
+    if (m_model) {
         m_model->SetMatrix(&matrix);
     }
 
@@ -379,7 +379,7 @@ void ElecBarSub::OnCommand(CharCommand &command) {
     if (command.m_type == CharCommand::TYPE_RIDE) {
         RideCommand *ride = dynamic_cast<RideCommand *>(&command);
 
-        if (ride != 0) {
+        if (ride) {
             m_rider = ride->m_rider;
         }
     } else if (command.m_type == CharCommand::TYPE_LEAVE) {

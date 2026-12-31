@@ -140,7 +140,7 @@ void BreakableOrnament::UpdateBody(float dt) {
 
         GadgetBuilder::SoundInfo *soundInfo =
             GadgetBuilder::FindSoundInfo(m_gadgetData, m_crashInfo->GetModelName());
-        if (soundInfo != 0) {
+        if (soundInfo) {
             Vector3 position(soundInfo->offset.x, soundInfo->offset.y, soundInfo->offset.z);
 
             position += m_charInfo->m_position;
@@ -358,11 +358,11 @@ void BreakableOrnament::StartCrashEffect() {
     if (m_crashInfo) {
         const GadgetBuilder::ModelPartInfo *partInfo = m_crashInfo->GetCrashPart();
 
-        if (partInfo != 0) {
+        if (partInfo) {
             RpClump *clump = static_cast<RpClump *>(
                 ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
 
-            if (clump != 0) {
+            if (clump) {
                 EffectCrash3DRParams parameters(m_charInfo, 0);
 
                 parameters.position.x += partInfo->position.x;
@@ -382,7 +382,7 @@ void BreakableOrnament::StartCrashEffect() {
 
         const GadgetBuilder::SoundInfo *soundInfo = m_crashInfo->GetCrashSound();
 
-        if (soundInfo != 0) {
+        if (soundInfo) {
             Vector3 position = m_charInfo->m_position;
 
             position.x += soundInfo->offset.x;
@@ -394,7 +394,7 @@ void BreakableOrnament::StartCrashEffect() {
 }
 
 bool BreakableOrnament::ShowBrokenModel() {
-    if (m_crashInfo && m_crashInfo->GetWreckModelName() != 0) {
+    if (m_crashInfo && m_crashInfo->GetWreckModelName()) {
         m_model->DisableAllCollisionSettings();
         m_model->ReleaseAllMotions();
         m_model->DeleteAllModels();
@@ -408,7 +408,7 @@ bool BreakableOrnament::ShowBrokenModel() {
             m_model->RequestMotion(m_crashInfo->GetWreckModelName());
             UpdateModelMatrix();
             m_state = STATE_WRECK_MOTION;
-        } else if (m_crashInfo->GetWreckCollisionName() != 0) {
+        } else if (m_crashInfo->GetWreckCollisionName()) {
             m_model->EnableCollisionSetting(m_crashInfo->GetWreckCollisionName(),
                                             boost::weak_ptr<CharInfo>(m_charInfo));
             m_state = STATE_BROKEN;
@@ -429,7 +429,7 @@ bool BreakableOrnament::ShowBrokenModel() {
 
         GadgetBuilder::SoundInfo *soundInfo =
             GadgetBuilder::FindSoundInfo(m_gadgetData, m_crashInfo->GetWreckModelName());
-        if (soundInfo != 0) {
+        if (soundInfo) {
             Vector3 position(soundInfo->offset.x, soundInfo->offset.y, soundInfo->offset.z);
 
             position += m_charInfo->m_position;

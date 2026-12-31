@@ -67,7 +67,7 @@ bool RangeCapsule::DetectIntersectionByMyMethods(RangeBase *other, CollisionHitI
     switch (other->m_type) {
     case RANGE_SPHERE: {
         bool hit = false;
-        if (otherInfo != NULL) {
+        if (otherInfo) {
             float radius;
             other->GetSize(&radius, NULL, NULL);
             hit = TestSphere(Sphere(&other->m_position, radius), otherInfo);
@@ -95,7 +95,7 @@ bool RangeCapsule::TestLine(const Line *segment, CollisionHitInfo *info) {
     int startRegion;
     if (startAlong < 0.0f) {
         if (DistanceSquared(m_axis.start, segment->start) < radius * radius) {
-            if (info != NULL) {
+            if (info) {
                 info->SetPoint(segment->start);
                 info->m_distance = 0.0f;
                 info->SetSeparation(0.0f);
@@ -107,7 +107,7 @@ bool RangeCapsule::TestLine(const Line *segment, CollisionHitInfo *info) {
         startRegion = REGION_START_CAP;
     } else if (startAlong > Dot(axis, axis)) {
         if (DistanceSquared(m_axis.end, segment->start) < radius * radius) {
-            if (info != NULL) {
+            if (info) {
                 info->SetPoint(segment->start);
                 info->m_distance = 0.0f;
                 info->SetSeparation(0.0f);
@@ -197,7 +197,7 @@ bool RangeCapsule::TestLineCap(const Vector3 &center, const Vector3 &direction, 
         if (Dot(closest - center, direction) < -0.0001f) {
             return false;
         }
-        if (info != NULL) {
+        if (info) {
             info->SetPoint(closest);
             info->m_distance = Distance(closest, segment->start);
             info->SetSeparation(info->GetDistance());
@@ -216,7 +216,7 @@ bool RangeCapsule::TestLineSide(const Line *segment, bool *inside, CollisionHitI
     float radius = m_capsule.GetRadius();
     if (start.x * start.x + start.y * start.y <= 1.0001f * (radius * radius)) {
         if (std::fabs(start.z) <= m_capsule.GetHalfLength()) {
-            if (info != NULL) {
+            if (info) {
                 info->SetPoint(segment->start);
                 info->m_distance = 0.0f;
                 info->SetSeparation(0.0f);
@@ -247,7 +247,7 @@ bool RangeCapsule::TestLineSide(const Line *segment, bool *inside, CollisionHitI
             }
             Vector3 point = start + delta * t;
             if (std::fabs(point.z) <= m_capsule.GetHalfLength()) {
-                if (info != NULL) {
+                if (info) {
                     info->SetPoint(m_world * point);
                     info->m_distance = t * delta.Length();
                     Vector2 radial(point.x, point.y);
@@ -282,7 +282,7 @@ bool RangeCapsule::TestVerticalLine(const Line *segment, CollisionHitInfo *info)
     int startRegion;
     if (startAlong < 0.0f) {
         if (DistanceSquared(m_axis.start, segment->start) < radius * radius) {
-            if (info != NULL) {
+            if (info) {
                 info->SetPoint(segment->start);
                 info->m_distance = 0.0f;
                 info->SetSeparation(0.0f);
@@ -294,7 +294,7 @@ bool RangeCapsule::TestVerticalLine(const Line *segment, CollisionHitInfo *info)
         startRegion = REGION_START_CAP;
     } else if (startAlong > Dot(axis, axis)) {
         if (DistanceSquared(m_axis.end, segment->start) < radius * radius) {
-            if (info != NULL) {
+            if (info) {
                 info->SetPoint(segment->start);
                 info->m_distance = 0.0f;
                 info->SetSeparation(0.0f);
@@ -384,7 +384,7 @@ bool RangeCapsule::TestVerticalLineCap(const Vector3 &center, const Vector3 &dir
         if (Dot(closest - center, direction) < -0.0001f) {
             return false;
         }
-        if (info != NULL) {
+        if (info) {
             info->SetPoint(closest);
             info->m_distance = std::fabs(closest.y - segment->start.y);
             info->SetSeparation(info->GetDistance());
@@ -461,10 +461,10 @@ void RangeCapsule::Scale(const Vector3 *scale) {
 }
 
 void RangeCapsule::GetSize(float *x, float *y, float *z) {
-    if (x != NULL) {
+    if (x) {
         *x = m_capsule.GetRadius();
     }
-    if (z != NULL) {
+    if (z) {
         *z = m_capsule.GetHalfLength();
     }
 }
@@ -668,7 +668,7 @@ bool TestSphereCapsule(const Line *segment, float radius, float halfLength, cons
         float outer = radius + sphere->radius;
         float distanceSq = DistanceSquared(segment->start, sphere->center);
         if (distanceSq < radius * radius) {
-            if (info != NULL) {
+            if (info) {
                 info->SetPoint(sphere->center);
                 info->m_distance = 0.0f;
                 info->SetSeparation(-sphere->radius - (radius - std::sqrt(distanceSq)));
@@ -683,7 +683,7 @@ bool TestSphereCapsule(const Line *segment, float radius, float halfLength, cons
             return true;
         }
         if (distanceSq < outer * outer) {
-            if (info != NULL) {
+            if (info) {
                 Vector3 normal = (sphere->center - segment->start).Normalized();
                 info->SetPoint(segment->start + normal * radius);
                 info->SetNormal(normal);
@@ -699,7 +699,7 @@ bool TestSphereCapsule(const Line *segment, float radius, float halfLength, cons
         float outer = radius + sphere->radius;
         float distanceSq = DistanceSquared(segment->end, sphere->center);
         if (distanceSq < radius * radius) {
-            if (info != NULL) {
+            if (info) {
                 info->SetPoint(sphere->center);
                 info->m_distance = 0.0f;
                 info->SetSeparation(-sphere->radius - (radius - std::sqrt(distanceSq)));
@@ -714,7 +714,7 @@ bool TestSphereCapsule(const Line *segment, float radius, float halfLength, cons
             return true;
         }
         if (distanceSq < outer * outer) {
-            if (info != NULL) {
+            if (info) {
                 Vector3 normal = (sphere->center - segment->end).Normalized();
                 info->SetPoint(segment->end + normal * radius);
                 info->SetNormal(normal);
@@ -730,7 +730,7 @@ bool TestSphereCapsule(const Line *segment, float radius, float halfLength, cons
     float distanceSq = DistanceSquared(sphere->center, nearest);
     float outer = radius + sphere->radius;
     if (distanceSq < radius * radius) {
-        if (info != NULL) {
+        if (info) {
             info->SetPoint(sphere->center);
             info->m_distance = 0.0f;
             info->SetSeparation(-sphere->radius - (radius - std::sqrt(distanceSq)));
@@ -745,7 +745,7 @@ bool TestSphereCapsule(const Line *segment, float radius, float halfLength, cons
         return true;
     }
     if (distanceSq < outer * outer) {
-        if (info != NULL) {
+        if (info) {
             Vector3 normal = (sphere->center - nearest).Normalized();
             info->SetPoint(nearest + normal * radius);
             info->SetNormal(normal);
@@ -802,7 +802,7 @@ bool SweepSphereCapsule(const Line *segment, float radius, float halfLength, con
         Vector3 hitPoint;
         if (IntersectSegments(&nearest, motion, &axis, &hitPoint)) {
             *motion = hitPoint - nearest;
-            if (info != NULL) {
+            if (info) {
                 info->SetNormal(normal.Normalized());
                 info->SetPoint(hitPoint + info->m_normal * radius + segment->start);
                 info->m_distance = sphere->radius;
@@ -826,7 +826,7 @@ bool SweepSphereCapsule(const Line *segment, float radius, float halfLength, con
     Vector3 hitPoint;
     if (!tangent && IntersectSegments(&entry, motion, &axis, &hitPoint)) {
         *motion = hitPoint - entry;
-        if (info != NULL) {
+        if (info) {
             info->SetNormal((toCenter + *motion - hitPoint).Normalized());
             info->SetPoint(hitPoint + info->m_normal * radius + segment->start);
             info->m_distance = sphere->radius;

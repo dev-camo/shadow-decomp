@@ -403,7 +403,7 @@ void Helicopter::OnCollisionBarB(ColliDetectArgs &args) {
 }
 
 void Helicopter::OnCollision(ColliDetectArgs &args, bool barA) {
-    if (args.m_hits == 0) {
+    if (!args.m_hits) {
         return;
     }
 

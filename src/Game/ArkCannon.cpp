@@ -304,7 +304,7 @@ void ArkCannon::Fire(u32 index, boost::shared_ptr<CharInfo> target) {
         boost::shared_ptr<Player::PlayerBase> character =
             boost::static_pointer_cast<Player::PlayerBase>(target);
 
-        if (character->m_target != 0) {
+        if (character->m_target) {
             lockon->SetTarget(character->m_target->GetTarget());
             lockon->CreateMark();
 

@@ -115,7 +115,7 @@ static const MessageChoice *GetStageMessageChoice(Voice::Slot slot) {
  * that word is the first id of s_city1AttackIds, 0x74F. */
 static void RequestStageMessage(Voice::Slot slot) {
     const MessageChoice *choice = GetStageMessageChoice(slot);
-    if (choice != 0) {
+    if (choice) {
         int i = 0;
         if (choice->count > 1) {
             i = RandomInt(choice->count);

@@ -60,14 +60,14 @@ ElecCircuit::ElecCircuit(Task *parent, SetAdapter *owner) : Gadget(parent, owner
 }
 
 ElecCircuit::~ElecCircuit() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
 }
 
 void ElecCircuit::UpdateBody(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -105,7 +105,7 @@ void ElecCircuit::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     m_state = STATE_CLOSED;
     UpdateModelMatrix();
-    if (m_model != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
         m_model->DrawDebug();
     }
@@ -118,7 +118,7 @@ void ElecCircuit::CopyFromOwner(SetAdapter *owner) {
 }
 
 void ElecCircuit::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;

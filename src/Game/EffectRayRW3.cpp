@@ -25,7 +25,7 @@ EffectRayRW3::EffectRayRW3(System::EffectElementDefinition *definition,
         return;
     }
     m_vertices = new RwIm3DVertex[m_capacity][4];
-    if (m_vertices == 0) {
+    if (!m_vertices) {
         Deactivate();
         return;
     }
@@ -42,7 +42,7 @@ EffectRayRW3::EffectRayRW3(System::EffectElementDefinition *definition,
 }
 
 EffectRayRW3::~EffectRayRW3() {
-    if (m_vertices != 0) {
+    if (m_vertices) {
         delete[] m_vertices;
         m_vertices = 0;
     }
@@ -86,7 +86,7 @@ void EffectRayRW3::Render() {
     /* Both degenerate paths leave the slice unwritten; the later draw loop still submits it
      * (zeroed on allocation in portable builds; earlier vertices stay on later skips in both). */
     for (int i = 0; i < m_capacity; i++, ray = ray->m_next) {
-        if (ray == 0) {
+        if (!ray) {
             break;
         }
         position = ray->m_position;
@@ -174,7 +174,7 @@ void EffectRayRW3::Render() {
     }
     ray = m_head;
     for (int i = 0; i < m_capacity; i++) {
-        if (ray == 0) {
+        if (!ray) {
             break;
         }
         if (RwIm3DTransform(m_vertices[i], 4, 0, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA) != 0) {

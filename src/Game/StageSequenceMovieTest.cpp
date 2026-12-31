@@ -109,7 +109,7 @@ void phaseImpl::Draw(RednerDrawArgs & /* args */) {
         break;
 
     case STATE_PLAYING:
-        if (g_movieManager != 0) {
+        if (g_movieManager) {
             TMovieManager *mgr = g_movieManager;
             DrawMovieStat("frmid", mgr->m_frame.frmid, -13);
             DrawMovieStat("width", mgr->m_frame.width, -12);
@@ -147,9 +147,9 @@ void phaseImpl::CollectMovieFiles() {
     int count = FileManager::Instance()->ReadDirectory(&entries, ".", 0);
     m_movieCount = 0;
     m_selectedIndex = 0;
-    if (entries != 0) {
+    if (entries) {
         for (int i = 0; i < count; i++) {
-            if ((entries[i].flags & 2) != 0 && strstr(entries[i].name, ".sfd") != 0) {
+            if ((entries[i].flags & 2) != 0 && strstr(entries[i].name, ".sfd")) {
                 m_movieNames[m_movieCount] = entries[i].name;
                 m_movieCount++;
             }

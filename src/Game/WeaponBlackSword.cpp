@@ -52,7 +52,7 @@ class BlackSword : public WeaponStickBase {
     /* Calls the trail's DetachPoints, which stops it reading m_points, and forgets it, if there is
      * one. */
     void ReleaseTrail() {
-        if (m_trail != 0) {
+        if (m_trail) {
             m_trail->DetachPoints();
             m_trail = 0;
         }
@@ -127,27 +127,27 @@ void BlackSword::Update(float dt) {
 }
 
 void BlackSword::Show() {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Show();
     }
-    if (m_trail != 0) {
+    if (m_trail) {
         m_trail->Show();
     }
     m_hidden = false;
 }
 
 void BlackSword::Hide() {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Hide();
     }
-    if (m_trail != 0) {
+    if (m_trail) {
         m_trail->Hide();
     }
     m_hidden = true;
 }
 
 void BlackSword::StartAttack() {
-    if (m_trail == 0 && !m_hidden) {
+    if (!m_trail && !m_hidden) {
         ColorARGB color(0x80, 0x0, 0x60);
         m_trail = new Test::EffLocusMultiVtx(10, 7, m_points, 0, color);
         UpdateLine();
@@ -166,7 +166,7 @@ void BlackSword::UpdateLine() {
 
     SetLine(start, end);
 
-    if (m_trail != 0) {
+    if (m_trail) {
         if (!m_trail->IsAlive()) {
             m_trail = 0;
         } else {

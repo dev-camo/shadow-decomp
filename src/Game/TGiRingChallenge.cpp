@@ -73,12 +73,12 @@ TGiRingChallengeImpl::TGiRingChallengeImpl() {
         m_project->CreateScenes(0);
 
         scene = m_project->GetScene("Ring1P");
-        if (scene != NULL) {
+        if (scene) {
             scene->SetFrame(scene->GetMotionEnd("OpenRing"));
             scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         }
         scene = m_project->GetScene("Ring2P");
-        if (scene != NULL) {
+        if (scene) {
             scene->SetFrame(scene->GetMotionEnd("OpenRing"));
             scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         }
@@ -89,7 +89,7 @@ TGiRingChallengeImpl::TGiRingChallengeImpl() {
         m_project->CreateScenes(0);
 
         scene = m_project->GetScene("Ring");
-        if (scene != NULL) {
+        if (scene) {
             scene->SetMotion("Open");
             scene->SetFrame(scene->GetMotionStart("Open"));
             scene->SetSpeed(1.0f);
@@ -97,7 +97,7 @@ TGiRingChallengeImpl::TGiRingChallengeImpl() {
             scene->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         }
         scene = m_project->GetScene("Zanki");
-        if (scene != NULL) {
+        if (scene) {
             scene->SetMotion("Open");
             scene->SetFrame(scene->GetMotionStart("Open"));
             scene->SetSpeed(1.0f);
@@ -118,7 +118,7 @@ TGiRingChallengeImpl::TGiRingChallengeImpl() {
 }
 
 TGiRingChallengeImpl::~TGiRingChallengeImpl() {
-    if (m_project != 0) {
+    if (m_project) {
         delete m_project;
     }
 }
@@ -138,40 +138,40 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
     char text[8];
 
     if (g_gameState.currentStage.isTwoPlayer) {
-        if (m_project == 0) {
+        if (!m_project) {
             return;
         }
         m_project->Update();
         m_project->Draw();
 
         scene = m_project->GetScene("Ring1P");
-        if (scene != NULL && (playerStatus = StageStatus::Instance()->GetPlayer(0)) != 0 &&
+        if (scene && (playerStatus = StageStatus::Instance()->GetPlayer(0)) != 0 &&
             scene->IsPaused()) {
             sprintf(text, "%03d", playerStatus->m_rings.Get());
             m_numbers[0]->Draw(84.0f, 68.0f, text, TGiNumberDisplay::ALIGN_CENTER);
         }
         scene = m_project->GetScene("Ring2P");
-        if (scene != NULL && (playerStatus = StageStatus::Instance()->GetPlayer(1)) != 0 &&
+        if (scene && (playerStatus = StageStatus::Instance()->GetPlayer(1)) != 0 &&
             scene->IsPaused()) {
             sprintf(text, "%03d", playerStatus->m_rings.Get());
             m_numbers[1]->Draw(560.0f, 68.0f, text, TGiNumberDisplay::ALIGN_CENTER);
         }
     } else {
         playerStatus = StageStatus::Instance()->GetPlayer(0);
-        if (playerStatus == 0) {
+        if (!playerStatus) {
             return;
         }
         m_project->Update();
         m_project->Draw();
 
         scene = m_project->GetScene("Ring");
-        if (scene != NULL && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
+        if (scene && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
             sprintf(text, "%03d", playerStatus->m_rings.Get());
             m_numbers[0]->Draw(78.0f, 395.0f, text, TGiNumberDisplay::ALIGN_CENTER);
         }
 
         scene = m_project->GetScene("Zanki");
-        if (scene != NULL && scene->IsPaused()) {
+        if (scene && scene->IsPaused()) {
             if (scene->GetSpeed() > 0.0f) {
                 sprintf(text, "%d", playerStatus->m_lives.Get());
                 m_numbers[1]->Draw(78.0f, 332.0f, text, TGiNumberDisplay::ALIGN_CENTER);

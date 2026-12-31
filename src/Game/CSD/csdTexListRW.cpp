@@ -23,12 +23,12 @@ static RwTexture *StoreTexture(RwTexture *texture, void *cursor) {
 }
 
 TexArray::TexArray(RwTexDictionary *dict) : m_rasters(NULL), m_count(0) {
-    if (dict == NULL) {
+    if (!dict) {
         return;
     }
     RwTexDictionaryForAllTextures(dict, CountTexture, &m_count);
     m_rasters = static_cast<RwRaster **>(Alloc(m_count * sizeof(RwRaster *), __FILE__, 70));
-    if (m_rasters == NULL) {
+    if (!m_rasters) {
         return;
     }
     RwRaster **first = m_rasters;
@@ -37,17 +37,17 @@ TexArray::TexArray(RwTexDictionary *dict) : m_rasters(NULL), m_count(0) {
 }
 
 TexArray::~TexArray() {
-    if (m_rasters != NULL) {
+    if (m_rasters) {
         Free(m_rasters);
     }
 }
 
 CTexListRW::~CTexListRW() {
     /* The explicit test matters: a bare delete compiles to one branch fewer than the original. */
-    if (m_textures != NULL) {
+    if (m_textures) {
         delete m_textures;
     }
-    if (m_dict != NULL) {
+    if (m_dict) {
         RwTexDictionaryDestroy(m_dict);
     }
 }
@@ -58,18 +58,18 @@ int CTexListRW::Load(const void *data, u32 size) {
         memory.length = size;
         memory.start = const_cast<RwUInt8 *>(static_cast<const RwUInt8 *>(data));
         RwStream *stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &memory);
-        if (stream != NULL) {
+        if (stream) {
             if (RwStreamFindChunk(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
                 m_dict = RwTexDictionaryStreamRead(stream);
             }
             RwStreamClose(stream, &memory);
         }
-        if (stream == NULL || m_dict == NULL) {
+        if (!stream || !m_dict) {
             return 0;
         }
     }
     m_textures = new TexArray(m_dict);
-    if (m_textures == NULL) {
+    if (!m_textures) {
         return 0;
     }
     return 1;
@@ -82,9 +82,9 @@ void CTexListRW::SetTexture(int texture, const std::int32_t *values, int valueCo
         return;
     }
     RwTexDictionarySetCurrent(m_dict);
-    if (m_textures != NULL) {
+    if (m_textures) {
         RwRaster *raster = m_textures->Get(texture);
-        if (raster != NULL) {
+        if (raster) {
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
         }
     }

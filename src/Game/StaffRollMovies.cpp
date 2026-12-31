@@ -46,15 +46,15 @@ StaffRollMovies::~StaffRollMovies() {
     TMovieManager *player;
     StaffRollMovie *movie = m_head;
     player = g_movieManager;
-    if (movie != NULL) {
-        while (movie != NULL) {
+    if (movie) {
+        while (movie) {
             StaffRollMovie *dead = movie;
             movie = movie->next;
             delete dead;
         }
         m_head = NULL;
     }
-    if (player != NULL) {
+    if (player) {
         player->Finish();
     }
 }
@@ -65,7 +65,7 @@ void StaffRollMovies::Update(const StaffRollState *roll) {
 
 void StaffRollMovies::Draw(const StaffRollState *roll) {
     const s32 *position = s_moviePositions[roll->layout];
-    if (g_movieManager != NULL) {
+    if (g_movieManager) {
         DrawMovie(position[0], position[1], 0.425f, 0.425f);
     }
     DrawBorder(position[0], position[1], 0.425f);
@@ -79,13 +79,13 @@ void StaffRollMovies::Draw(const StaffRollState *roll) {
  * the head. During a movie's first page fade-in and its last page fade-out, m_alpha follows
  * 1 - the text's alpha. */
 void StaffRollMovies::UpdatePlayback(const StaffRollState *roll) {
-    if (m_current != NULL) {
+    if (m_current) {
         if (roll->page > m_current->lastPage) {
-            if (g_movieManager != NULL) {
+            if (g_movieManager) {
                 g_movieManager->Finish();
             } else {
                 StaffRollMovie *next = m_current->next;
-                if (next == NULL) {
+                if (!next) {
                     next = m_head;
                 }
                 if (PlayMovie(s_movieFiles[next->movie], MOVIE_SIZE_640X480, NULL, NULL)) {
@@ -226,8 +226,8 @@ void StaffRollMovies::DrawFade(int x, int y, float scale) {
  * page. Requires live save data and a non-zero page count. */
 void StaffRollMovies::BuildRouteList(const StaffRollState *roll) {
     StaffRollMovie *movie = m_head;
-    if (movie != NULL) {
-        while (movie != NULL) {
+    if (movie) {
+        while (movie) {
             StaffRollMovie *dead = movie;
             movie = movie->next;
             delete dead;
@@ -277,7 +277,7 @@ void StaffRollMovies::BuildRouteList(const StaffRollState *roll) {
         movie->lastPage = page;
         movie = movie->next;
         movie->firstPage = page + 1;
-    } while (movie->next != NULL);
+    } while (movie->next);
 }
 
 /* Route 4 plays movie 6 first, then movies 0 to 7 in order (7 repeating) each time the page

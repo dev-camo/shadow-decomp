@@ -54,9 +54,9 @@ static const int s_switchModelIds[5] = {
 
 /* Takes clump out of its world, if it is in one. */
 inline void RemoveClumpFromWorld(RpClump *clump) {
-    if (clump != 0) {
+    if (clump) {
         RpWorld *world = RpClumpGetWorld(clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, clump);
         }
     }
@@ -118,7 +118,7 @@ Super::Impl::Impl(const boost::shared_ptr<PlayerBase> &player) : m_player(player
     }
     m_fade = 1.0f;
     m_materialParam.SetAlpha(m_fade);
-    if (m_player->m_motion != 0) {
+    if (m_player->m_motion) {
         m_player->m_motion->SetAlpha(0.0f);
     }
     m_player->m_status.Set(PlayerStatus::Super);
@@ -174,7 +174,7 @@ void Super::Impl::WaitForResources() {
             CharacterResourceManager::KIND_SUPER_SHADOW)) {
         Load();
         m_state = STATE_ACTIVE;
-        if (m_player->m_motion != 0) {
+        if (m_player->m_motion) {
             ResourceManager *manager = ResourceManager::Instance();
             int key = CharacterResourceManagerSingleton::Instance()->GetResourceKey(
                 CharacterResourceManager::KIND_SUPER_SHADOW);
@@ -187,7 +187,7 @@ void Super::Impl::WaitForResources() {
 void Super::Impl::ResetFade() {
     m_fade = 1.0f;
     m_materialParam.SetAlpha(m_fade);
-    if (m_player->m_motion != 0) {
+    if (m_player->m_motion) {
         m_player->m_motion->SetAlpha(0.0f);
     }
 }
@@ -196,7 +196,7 @@ void Super::Impl::FadeOut(float dt) {
     m_fade -= dt / 0.3f;
     m_fade = Max(m_fade, 0.0f);
     m_materialParam.SetAlpha(m_fade);
-    if (m_player->m_motion != 0) {
+    if (m_player->m_motion) {
         m_player->m_motion->SetAlpha(1.0f - m_fade);
     }
 }
@@ -205,7 +205,7 @@ void Super::Impl::Load() {
     ResourceManager *manager = ResourceManager::Instance();
     int key = CharacterResourceManagerSingleton::Instance()->GetResourceKey(
         CharacterResourceManager::KIND_SUPER_SHADOW);
-    if (m_player->m_motion != 0) {
+    if (m_player->m_motion) {
         _stMtnPlayWork *controls[4];
         _stMtnPlayWork *control = m_player->m_motion->GetPlayWork();
         controls[0] = control;
@@ -213,7 +213,7 @@ void Super::Impl::Load() {
         m_player->m_motion->GetHandPlayWorks(controls[2], controls[3]);
         for (int i = 0; i < 4; i++) {
             RpClump *clump = static_cast<RpClump *>(manager->GetData(key, s_motionModelIds[i]));
-            if (clump != 0 && controls[i] != 0) {
+            if (clump && controls[i]) {
                 clump = RpClumpClone(clump);
                 m_motionBindings[i] = new MotionBinding(clump, controls[i]);
                 SetClumpMaterialParam(clump, &m_materialParam);
@@ -225,7 +225,7 @@ void Super::Impl::Load() {
         m_models[1] =
             static_cast<RpClump *>(manager->GetData(key, SuperShadowFile::SUPERSHADOW_EYE_R_DFF));
         for (int i = 0; i < 2; i++) {
-            if (m_models[i] != 0) {
+            if (m_models[i]) {
                 m_models[i] = RpClumpClone(m_models[i]);
                 SetClumpMaterialParam(m_models[i], &m_materialParam);
             }
@@ -234,7 +234,7 @@ void Super::Impl::Load() {
             if (s_switchModelIds[i] >= 0) {
                 m_switchModels[i] =
                     static_cast<RpClump *>(manager->GetData(key, s_switchModelIds[i]));
-                if (m_switchModels[i] != 0) {
+                if (m_switchModels[i]) {
                     m_switchModels[i] = RpClumpClone(m_switchModels[i]);
                     SetClumpMaterialParam(m_switchModels[i], &m_materialParam);
                     objRpClumpForAllAtomicsToHide(m_switchModels[i]);
@@ -248,7 +248,7 @@ void Super::Impl::Load() {
 void Super::Impl::Release() {
     RemoveAll();
     for (int i = 0; i < 4; i++) {
-        if (m_motionBindings[i] != 0) {
+        if (m_motionBindings[i]) {
             RpClump *clump = m_motionBindings[i]->GetClump();
             delete m_motionBindings[i];
             m_motionBindings[i] = 0;
@@ -256,13 +256,13 @@ void Super::Impl::Release() {
         }
     }
     for (int i = 0; i < 2; i++) {
-        if (m_models[i] != 0) {
+        if (m_models[i]) {
             RpClumpDestroy(m_models[i]);
             m_models[i] = 0;
         }
     }
     for (int i = 0; i < 5; i++) {
-        if (m_switchModels[i] != 0) {
+        if (m_switchModels[i]) {
             RpClumpDestroy(m_switchModels[i]);
             m_switchModels[i] = 0;
         }
@@ -271,22 +271,22 @@ void Super::Impl::Release() {
 
 void Super::Impl::UpdateModels(float dt) {
     for (int i = 0; i < 4; i++) {
-        if (m_motionBindings[i] != 0) {
+        if (m_motionBindings[i]) {
             UpdateClumpUVAnim(m_motionBindings[i]->GetClump(), dt, -1.0f);
             m_motionBindings[i]->Update();
         }
     }
-    if (m_headNode != 0) {
+    if (m_headNode) {
         RwMatrix modelling = ToRwMatrix(*m_headNode->matrix);
         for (int i = 0; i < 2; i++) {
-            if (m_models[i] != 0) {
+            if (m_models[i]) {
                 RwFrame *frame = static_cast<RwFrame *>(m_models[i]->object.parent);
                 frame->modelling = modelling;
                 RwFrameUpdateObjects(frame);
             }
         }
         for (int i = 0; i < 5; i++) {
-            if (m_switchModels[i] != 0) {
+            if (m_switchModels[i]) {
                 RwFrame *frame = static_cast<RwFrame *>(m_switchModels[i]->object.parent);
                 frame->modelling = modelling;
                 RwFrameUpdateObjects(frame);
@@ -295,11 +295,11 @@ void Super::Impl::UpdateModels(float dt) {
         if (!m_hidden) {
             int index = m_player->m_motion->GetEyelidFrame();
             if (m_switchIndex != index) {
-                if (m_switchModels[m_switchIndex] != 0) {
+                if (m_switchModels[m_switchIndex]) {
                     objRpClumpForAllAtomicsToHide(m_switchModels[m_switchIndex]);
                 }
                 m_switchIndex = index;
-                if (m_switchModels[m_switchIndex] != 0) {
+                if (m_switchModels[m_switchIndex]) {
                     objRpClumpForAllAtomicsToRender(m_switchModels[m_switchIndex]);
                 }
             }
@@ -314,32 +314,32 @@ void Super::Impl::UpdateVisibility() {
         if (!m_hidden) {
             m_hidden = true;
             for (int i = 0; i < 4; i++) {
-                if (m_motionBindings[i] != 0 && m_motionBindings[i]->GetClump() != 0) {
+                if (m_motionBindings[i] && m_motionBindings[i]->GetClump()) {
                     objRpClumpForAllAtomicsToHide(m_motionBindings[i]->GetClump());
                 }
             }
             for (int i = 0; i < 2; i++) {
-                if (m_models[i] != 0) {
+                if (m_models[i]) {
                     objRpClumpForAllAtomicsToHide(m_models[i]);
                 }
             }
-            if (m_switchModels[m_switchIndex] != 0) {
+            if (m_switchModels[m_switchIndex]) {
                 objRpClumpForAllAtomicsToHide(m_switchModels[m_switchIndex]);
             }
         }
     } else if (m_hidden) {
         m_hidden = false;
         for (int i = 0; i < 4; i++) {
-            if (m_motionBindings[i] != 0 && m_motionBindings[i]->GetClump() != 0) {
+            if (m_motionBindings[i] && m_motionBindings[i]->GetClump()) {
                 objRpClumpForAllAtomicsToRender(m_motionBindings[i]->GetClump());
             }
         }
         for (int i = 0; i < 2; i++) {
-            if (m_models[i] != 0) {
+            if (m_models[i]) {
                 objRpClumpForAllAtomicsToRender(m_models[i]);
             }
         }
-        if (m_switchModels[m_switchIndex] != 0) {
+        if (m_switchModels[m_switchIndex]) {
             objRpClumpForAllAtomicsToRender(m_switchModels[m_switchIndex]);
         }
     }
@@ -347,17 +347,17 @@ void Super::Impl::UpdateVisibility() {
 
 void Super::Impl::AddAll() {
     for (int i = 0; i < 4; i++) {
-        if (m_motionBindings[i] != 0) {
+        if (m_motionBindings[i]) {
             AddToWorld(m_motionBindings[i]->GetClump());
         }
     }
     for (int i = 0; i < 2; i++) {
-        if (m_models[i] != 0) {
+        if (m_models[i]) {
             AddToWorld(m_models[i]);
         }
     }
     for (int i = 0; i < 5; i++) {
-        if (m_switchModels[i] != 0) {
+        if (m_switchModels[i]) {
             AddToWorld(m_switchModels[i]);
         }
     }
@@ -365,28 +365,28 @@ void Super::Impl::AddAll() {
 
 void Super::Impl::RemoveAll() {
     for (int i = 0; i < 4; i++) {
-        if (m_motionBindings[i] != 0) {
+        if (m_motionBindings[i]) {
             RemoveClumpFromWorld(m_motionBindings[i]->GetClump());
         }
     }
     for (int i = 0; i < 2; i++) {
-        if (m_models[i] != 0) {
+        if (m_models[i]) {
             RemoveClumpFromWorld(m_models[i]);
         }
     }
     for (int i = 0; i < 5; i++) {
-        if (m_switchModels[i] != 0) {
+        if (m_switchModels[i]) {
             RemoveClumpFromWorld(m_switchModels[i]);
         }
     }
 }
 
 void Super::Impl::AddToWorld(RpClump *clump) {
-    if (clump != 0) {
+    if (clump) {
         WorldIndex index = GetWorldIndex(GetClumpWorldParm(clump));
         LandManager *worlds = LandManager::Instance();
         RpWorld *world = worlds->GetWorld(index);
-        if (world != 0) {
+        if (world) {
             SetClumpWorld(world, clump);
         }
     }
@@ -396,13 +396,13 @@ Super::Super(Task *parent, const boost::shared_ptr<PlayerBase> &player, Super **
     : Task(parent), m_impl(new Impl(player)) {
     m_name = "Super";
     m_impl->m_slot = slot;
-    if (m_impl->m_slot != 0) {
+    if (m_impl->m_slot) {
         *m_impl->m_slot = this;
     }
 }
 
 Super::~Super() {
-    if (m_impl->m_slot != 0) {
+    if (m_impl->m_slot) {
         *m_impl->m_slot = 0;
     }
 }
@@ -414,7 +414,7 @@ void Super::Update(float dt) {
 }
 
 void Super::End() {
-    if (m_impl->m_slot != 0) {
+    if (m_impl->m_slot) {
         *m_impl->m_slot = 0;
         m_impl->m_slot = 0;
     }
@@ -422,7 +422,7 @@ void Super::End() {
     m_impl->m_player->m_status.Reset(PlayerStatus::SuperFlight);
     m_impl->m_player->SetUnlimitedBullet(false);
     m_impl->m_player->m_status.Reset(PlayerStatus::WeaponLocked);
-    if (m_impl->m_player->m_weapon != 0) {
+    if (m_impl->m_player->m_weapon) {
         m_impl->m_player->m_weapon->CastWeapon();
     }
     m_impl->m_state = Impl::STATE_FADE_OUT;

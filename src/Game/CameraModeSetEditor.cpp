@@ -41,7 +41,7 @@ void CameraModeSetEditor::OnUpdate(float, CameraRequest *) {
         Vector3 move(moveX, 0.0f, moveZ);
         RwCamera *camera = CameraScreenManager::Instance()->m_camera;
 
-        if (camera != NULL) {
+        if (camera) {
             RwFrame *frame = RwCameraGetFrame(camera);
 
             move = RotateY(move, std::atan2(frame->modelling.at.x, frame->modelling.at.z) -

@@ -425,7 +425,7 @@ void Phase::phaseImpl::UpdateGrid(bool panelOpen) {
             stage = GetRouteStage(column, row, false);
             if (stage != Stage::None) {
                 const StageInfo *record = StageInfoTable::Instance()->GetRecord(stage);
-                if (record != NULL) {
+                if (record) {
                     bool atCursor =
                         column == s_settings.Get().column && row == s_settings.Get().row;
                     bool selected = atCursor;
@@ -439,7 +439,7 @@ void Phase::phaseImpl::UpdateGrid(bool panelOpen) {
             stage = GetRouteBoss(column, row, true);
             if (stage != Stage::None) {
                 const StageInfo *record = StageInfoTable::Instance()->GetRecord(stage);
-                if (record != NULL) {
+                if (record) {
                     bool atCursor =
                         column == s_settings.Get().column && row == s_settings.Get().row;
                     bool selected = atCursor;
@@ -455,7 +455,7 @@ void Phase::phaseImpl::UpdateGrid(bool panelOpen) {
         Stage::Id stage = GetFinalStage(slot, false);
         if (stage != Stage::None) {
             const StageInfo *record = StageInfoTable::Instance()->GetRecord(stage);
-            if (record != NULL) {
+            if (record) {
                 UpdateExtraStage(stage, record->stageNumber, slot,
                                  s_settings.Get().extra && slot == s_settings.Get().slot,
                                  panelOpen);
@@ -673,7 +673,7 @@ void Phase::phaseImpl::UpdateStoryStage(Stage::Id stage, int stageNumber, bool s
 
     SaveData *save = SaveData::Instance();
     const StageInfo *record = StageInfoTable::Instance()->GetRecord(stage);
-    if (save != NULL &&
+    if (save &&
         (record->missions[Mission::Type::Dark].missionId == -1 ||
          save->m_current.game.stageRecords[stage].missions[Mission::Type::Dark].rank == RANK_A) &&
         (record->missions[Mission::Type::Normal].missionId == -1 ||
@@ -810,7 +810,7 @@ void Phase::phaseImpl::TintIconsAndLines(bool clearIcons, bool clearLines) {
                 continue;
             }
             const StageInfo *record = StageInfoTable::Instance()->GetRecord(stage);
-            if (record == NULL) {
+            if (!record) {
                 continue;
             }
             sprintf(name, "%04d", record->stageNumber);
@@ -830,7 +830,7 @@ void Phase::phaseImpl::TintIconsAndLines(bool clearIcons, bool clearLines) {
             continue;
         }
         const StageInfo *record = StageInfoTable::Instance()->GetRecord(stage);
-        if (record == NULL) {
+        if (!record) {
             continue;
         }
         sprintf(name, "%d", i + 1);
@@ -1079,7 +1079,7 @@ bool Phase::phaseImpl::LoadProject() {
     Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->ReleaseAll();
     m_project =
         Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Load(s_projectName);
-    if (m_project != NULL) {
+    if (m_project) {
         RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
         m_tours.AddScenes(scenes, s_tourNames, TOUR_COUNT);
         return true;

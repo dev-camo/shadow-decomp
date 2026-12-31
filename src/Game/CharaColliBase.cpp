@@ -72,7 +72,7 @@ int CharaColliBase::GetSize(float *x, float *y, float *z, u32 selector) {
         range->GetSize(x, y, z);
     } else {
         range = GetRangeById(selector);
-        if (range != NULL) {
+        if (range) {
             range->GetSize(x, y, z);
         } else {
             return -1;
@@ -86,7 +86,7 @@ void CharaColliBase::SetSize(float x, float y, float z, u32 selector) {
         GetRange(0)->SetSize(x, y, z);
     } else {
         Range::RangeBase *range = GetRangeById(selector);
-        if (range != NULL) {
+        if (range) {
             range->SetSize(x, y, z);
         } else {
             return;
@@ -103,7 +103,7 @@ Vector3 CharaColliBase::GetRangeCenter(u32 selector) {
         return range->GetCenter();
     }
     range = GetRangeById(selector);
-    if (range != NULL) {
+    if (range) {
         return range->GetCenter();
     }
     return g_zeroVector;
@@ -114,7 +114,7 @@ void CharaColliBase::SetRangeCenter(const Vector3 *center, u32 selector) {
         GetRange(0)->SetCenter(center);
     } else {
         Range::RangeBase *range = GetRangeById(selector);
-        if (range != NULL) {
+        if (range) {
             range->SetCenter(center);
         } else {
             return;

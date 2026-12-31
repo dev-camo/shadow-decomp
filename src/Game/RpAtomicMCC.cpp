@@ -86,7 +86,7 @@ static RwStream *MCCDataWriteStream(RwStream *stream, RwInt32 length, const void
     data.reserved[1] = 0;
 #endif
     RwMemLittleEndian32(&data, sizeof(data));
-    if (RwStreamWrite(stream, &data, sizeof(data)) != NULL) {
+    if (RwStreamWrite(stream, &data, sizeof(data))) {
         return stream;
     }
     return NULL;
@@ -186,7 +186,7 @@ static RpMaterial *SetMaterialColor(RpMaterial *material, void *data) {
  * RpAtomicMCCGetCustomRenderCallBack return NULL, which is not checked. */
 static RpAtomic *RenderWithColor(RpAtomic *atomic) {
     RpGeometry *geometry = atomic->geometry;
-    if (geometry != NULL) {
+    if (geometry) {
         geometry->flags |= rpGEOMETRYMODULATEMATERIALCOLOR;
         RpGeometryForAllMaterials(geometry, SetMaterialColor, RpAtomicMCCGetColor(atomic));
     }
@@ -231,7 +231,7 @@ static RpAtomic *AddAtomicDMorphTime(RpAtomic *atomic, void *data) {
  * RpDMorphAtomicGetDMorphValues returns, which are NULL when their allocation fails. */
 static RpAtomic *SetAtomicDMorphValues(RpAtomic *atomic, void *data) {
     RpGeometry *geometry = atomic->geometry;
-    if (geometry != NULL) {
+    if (geometry) {
         RwInt32 count = RpDMorphGeometryGetNumDMorphTargets(geometry);
         if (count > 0) {
             RwReal *values = RpDMorphAtomicGetDMorphValues(atomic);
@@ -244,13 +244,13 @@ static RpAtomic *SetAtomicDMorphValues(RpAtomic *atomic, void *data) {
 }
 
 void SetClumpDMorphAnimation(RpClump *clump, RpDMorphAnimation *animation) {
-    if (clump != NULL) {
+    if (clump) {
         RpClumpForAllAtomics(clump, SetAtomicDMorphAnimation, animation);
     }
 }
 
 void AddClumpDMorphTime(RpClump *clump, float time) {
-    if (clump != NULL) {
+    if (clump) {
         RpClumpForAllAtomics(clump, AddAtomicDMorphTime, &time);
     }
 }
@@ -261,7 +261,7 @@ void SetClumpDMorphValue(RpClump *clump, float value) {
     } else if (value > 1.0f) {
         value = 1.0f;
     }
-    if (clump != NULL) {
+    if (clump) {
         RpClumpForAllAtomics(clump, SetAtomicDMorphValues, &value);
     }
 }

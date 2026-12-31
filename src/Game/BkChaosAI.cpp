@@ -40,7 +40,7 @@ EnemyAIState_BkChaosAI_WaitChibi::EnemyAIState_BkChaosAI_WaitChibi() : m_ai(0) {
 
 void EnemyAIState_BkChaosAI_WaitChibi::SetOwner(EnemyBaseAI *ai) {
     BkChaosAI *owner = dynamic_cast<BkChaosAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -66,7 +66,7 @@ EnemyAIState_BkChaosAI_Wait::EnemyAIState_BkChaosAI_Wait() : m_ai(0) {}
 
 void EnemyAIState_BkChaosAI_Wait::SetOwner(EnemyBaseAI *ai) {
     BkChaosAI *owner = dynamic_cast<BkChaosAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -92,7 +92,7 @@ EnemyAIState_BkChaosAI_Caution::EnemyAIState_BkChaosAI_Caution() : m_ai(0) {}
 
 void EnemyAIState_BkChaosAI_Caution::SetOwner(EnemyBaseAI *ai) {
     BkChaosAI *owner = dynamic_cast<BkChaosAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -118,7 +118,7 @@ EnemyAIState_BkChaosAI_AttackStrech::EnemyAIState_BkChaosAI_AttackStrech() : m_a
 
 void EnemyAIState_BkChaosAI_AttackStrech::SetOwner(EnemyBaseAI *ai) {
     BkChaosAI *owner = dynamic_cast<BkChaosAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -144,7 +144,7 @@ EnemyAIState_BkChaosAI_AttackRolling::EnemyAIState_BkChaosAI_AttackRolling() : m
 
 void EnemyAIState_BkChaosAI_AttackRolling::SetOwner(EnemyBaseAI *ai) {
     BkChaosAI *owner = dynamic_cast<BkChaosAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }

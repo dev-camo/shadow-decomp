@@ -191,7 +191,7 @@ AttackJump::AttackJump(AttackJump **ownerSlot, const boost::shared_ptr<Npc> &npc
     : Task(npc->m_controller), m_ownerSlot(ownerSlot), m_npc(npc), m_target(target), m_timer(time),
       m_homing(homing) {
     m_name = "AttackJump";
-    if (m_ownerSlot != NULL) {
+    if (m_ownerSlot) {
         *m_ownerSlot = this;
     }
     m_state = 0;
@@ -205,7 +205,7 @@ AttackJump::AttackJump(AttackJump **ownerSlot, const boost::shared_ptr<Npc> &npc
 }
 
 AttackJump::~AttackJump() {
-    if (m_ownerSlot != NULL) {
+    if (m_ownerSlot) {
         *m_ownerSlot = NULL;
     }
 }
@@ -361,7 +361,7 @@ NpcSonicType::NpcSonicType(const boost::shared_ptr<PlayerBase> &player)
 }
 
 NpcSonicType::~NpcSonicType() {
-    if (m_attackJump != NULL) {
+    if (m_attackJump) {
         m_attackJump->m_ownerSlot = NULL;
         m_attackJump->Finish();
     }
@@ -555,7 +555,7 @@ void NpcSonicType::UpdateStateWithTarget(float) {
         }
         break;
     case STATE_ATTACK:
-        if (m_attackJump != NULL) {
+        if (m_attackJump) {
             break;
         }
         if (m_npc->m_abilities.Test(Player::PlayerAbility::HomingAttack) &&
@@ -693,7 +693,7 @@ void NpcSonicType::SendCommands(float dt) {
 }
 
 void NpcSonicType::UpdateAttack(float dt) {
-    if (m_npc && m_attackJump == NULL) {
+    if (m_npc && !m_attackJump) {
         MoveToPoint();
     }
 }

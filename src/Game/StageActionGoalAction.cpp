@@ -144,7 +144,7 @@ void GoalAction::Update() {
                 if (msgData) {
                     entry = msgData->FindEntry(record->missions[m_missionType].goalMessage, 1, 0);
                 }
-                if (entry != 0) {
+                if (entry) {
                     m_voiceId = entry->voiceId;
                 } else {
                     m_voiceId = -1;
@@ -161,7 +161,7 @@ void GoalAction::Update() {
         break;
     case STATE_WAIT_EVENT_START: {
         TPjsEventActionManager *ev = EventControl::Instance()->GetManager();
-        if (ev != 0) {
+        if (ev) {
             if (ev->m_state == TPjsEventActionManager::STATE_PLAY) {
                 ev->SetScenePaused(true);
                 m_state = STATE_WAIT_BLOCK_LOAD;
@@ -179,7 +179,7 @@ void GoalAction::Update() {
             TBlockManage *blockManager = TBlockManage::s_instances[0];
             if (!(blockManager->m_loading | (blockManager->m_waitFrames != 0))) {
                 TPjsEventActionManager *ev = EventControl::Instance()->GetManager();
-                if (ev != 0) {
+                if (ev) {
                     ev->SetScenePaused(false);
                 }
                 FadeIn(TRUE, 0.0f);
@@ -299,7 +299,7 @@ void GoalAction::Update() {
         break;
     case STATE_WAIT_POST_EVENT_START: {
         TPjsEventActionManager *ev = EventControl::Instance()->GetManager();
-        if (ev != 0 && ev->m_state == TPjsEventActionManager::STATE_PLAY) {
+        if (ev && ev->m_state == TPjsEventActionManager::STATE_PLAY) {
             FadeIn(TRUE, 0.0f);
             m_state = STATE_WAIT_POST_EVENT_END;
         }
@@ -415,7 +415,7 @@ void GoalAction::InitGoal() {
 
 void GoalAction::SaveResult() {
     SaveData *save = SaveData::Instance();
-    if (save == 0) {
+    if (!save) {
         return;
     }
     StoryProgress *progress = &save->m_current.game.progress;

@@ -56,7 +56,7 @@ BirdBase::BirdBase(Kind::Id kind, const BirdBaseParams *params)
 }
 
 BirdBase::~BirdBase() {
-    if (m_camera != 0) {
+    if (m_camera) {
         delete m_camera;
         m_camera = 0;
     }
@@ -164,7 +164,7 @@ void BirdBase::Update(float dt) {
     case STATE_DESTROYED:
         switch (m_substate) {
         case 0:
-            if (m_vehicleEffect != 0) {
+            if (m_vehicleEffect) {
                 /* m_vehicleEffect always holds the Vehicle::Effect task (see TVehicleBase). */
                 static_cast<Effect *>(m_vehicleEffect)
                     ->PlayDestroyedEffect(m_model->GetFrameMatrix(0));
@@ -250,7 +250,7 @@ void BirdBase::StopDriving() {
         m_state = STATE_STOP;
         m_substate = 0;
     }
-    if (m_camera != 0) {
+    if (m_camera) {
         delete m_camera;
         m_camera = 0;
     }
@@ -274,7 +274,7 @@ void BirdBase::SetMaterialParam(const MaterialParam *parameters) {
 
 void BirdBase::UpdateJoinPath(float dt) {
     m_flags.Set(FLAG_AUTO_LEVEL);
-    if (m_pathFollower.IsAttached() && m_camera == 0) {
+    if (m_pathFollower.IsAttached() && !m_camera) {
         m_camera = new AirWingCamera(&m_position, &m_pathFollower);
     }
 
@@ -292,7 +292,7 @@ void BirdBase::UpdateJoinPath(float dt) {
         m_pathFollower.AttachAtPosition(&m_position);
         Vector3 point;
         m_pathFollower.GetPose(&point, 0, 0);
-        if (Distance(m_position, point) < m_params->pathArriveDist && m_camera != 0) {
+        if (Distance(m_position, point) < m_params->pathArriveDist && m_camera) {
             NextStep();
         }
         break;
@@ -398,7 +398,7 @@ void BirdBase::OnHitBefore(AttackCallbackParam &param) {
 
     /* The payload is the hit normal that OnCollision passes. */
     const Vector3 *normal = static_cast<const Vector3 *>(param.m_payload);
-    if (normal != 0) {
+    if (normal) {
         float facing = -Dot(m_velocity.Normalized(), *normal);
         if (facing <= 0.0f) {
             param.m_damage = 0.0f;
@@ -425,7 +425,7 @@ void BirdBase::OnHitAfter(AttackCallbackParam &param) {
     }
     /* The payload is the hit normal that OnCollision passes. */
     const Vector3 *normal = static_cast<const Vector3 *>(param.m_payload);
-    if (normal != 0) {
+    if (normal) {
         ApplyImpactDamage(&param.m_point, normal, scale);
     }
 }
@@ -733,7 +733,7 @@ void BirdBase::CheckNoInput() {
     m_flags.Reset(FLAG_NO_INPUT);
     if (colli) {
         CollisionResultList *hits = colli->GetHits();
-        if (hits != 0) {
+        if (hits) {
             for (CollisionResultIterator iterator = hits->Begin(); iterator != hits->End();
                  iterator++) {
                 boost::weak_ptr<CharaColliBase> target = (*iterator)->GetTarget();

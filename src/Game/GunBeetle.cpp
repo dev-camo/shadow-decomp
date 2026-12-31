@@ -118,11 +118,11 @@ GunBeetleWeapon *GunBeetleWeapon::Create(const boost::weak_ptr<CharInfo> &owner,
 
 void GunBeetleWeapon::Update(float dt) {
     static Matrix34 s_matrix;
-    if (m_frame != 0) {
+    if (m_frame) {
         s_matrix.SetIdentity();
         s_matrix.Translate(m_param->offsetX, m_param->offsetY, 0.0f);
         s_matrix *= *m_frame;
-        if (m_weapon != 0) {
+        if (m_weapon) {
             m_weapon->SetPoseFromMatrix(&s_matrix);
             m_weapon->Update(dt);
         }
@@ -150,7 +150,7 @@ void GunBeetleWeapon::Update(float dt) {
         if ((m_timer -= dt) < 0.0f) {
             m_timer = m_param->interval;
             EnemyWeapon *weapon = m_weapon;
-            if (weapon != 0) {
+            if (weapon) {
                 weapon->m_aimAtPlayer = false;
                 weapon->Shoot();
             } else {
@@ -179,7 +179,7 @@ GunBeetleBase::GunBeetleBase() : FlyerCommonBase(ENEMY_GUN_BEETLE), m_weapon(0) 
 }
 
 GunBeetleBase::~GunBeetleBase() {
-    if (m_weapon != 0) {
+    if (m_weapon) {
         delete m_weapon;
         m_weapon = 0;
     }
@@ -187,10 +187,10 @@ GunBeetleBase::~GunBeetleBase() {
     if (effect) {
         effect->Deactivate();
     }
-    if (m_flySound.m_owner != 0) {
+    if (m_flySound.m_owner) {
         m_flySound.Stop();
     }
-    if (m_sparkSound.m_owner != 0) {
+    if (m_sparkSound.m_owner) {
         m_sparkSound.Stop();
     }
 }
@@ -215,10 +215,10 @@ ScoreId GunBeetleBase::GetScoreId() {
  * destroyed. */
 void GunBeetleBase::OnDeath() {
     EnemyStatusCommon::OnDeath();
-    if (m_weapon != 0) {
+    if (m_weapon) {
         if (s_weaponKinds[m_setData.weaponType] != Weapon::Kind::None) {
             Vector3 velocity = RotateY(Vector3(0.0f, 0.0f, 5.0f), GetRotation().y);
-            if (m_weapon->m_weapon != 0) {
+            if (m_weapon->m_weapon) {
                 m_weapon->m_weapon->Drop(velocity);
             }
         }
@@ -256,12 +256,12 @@ void GunBeetleBase::SetupDisplay() {
  * SE_EN058_KUMISPARK) for SparkDischarge seconds. */
 void GunBeetleBase::UpdateDisplay(float dt) {
     EnemyDispCommon::UpdateDisplay(dt);
-    if (m_weapon != 0) {
+    if (m_weapon) {
         m_weapon->m_frame = m_enemy->m_display->GetNodeMatrix(GunBeetleNode::BOMB);
         m_weapon->SetAlpha(GetAlpha());
         m_weapon->Update(dt);
     }
-    if (m_flySound.m_owner == 0) {
+    if (!m_flySound.m_owner) {
         m_flySound = PlayLoopSound(SE_EN054_KUMIFLYING);
     }
     if (m_setData.actionType != ACTION_SPARK) {
@@ -282,7 +282,7 @@ void GunBeetleBase::UpdateDisplay(float dt) {
             if (boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock()) {
                 effect->Resume();
             }
-            if (m_sparkSound.m_owner == 0) {
+            if (!m_sparkSound.m_owner) {
                 m_sparkSound = PlayLoopSound(SE_EN058_KUMISPARK);
             }
         }
@@ -298,7 +298,7 @@ void GunBeetleBase::UpdateDisplay(float dt) {
                 effect->RequestStop();
             }
             m_effect.reset();
-            if (m_sparkSound.m_owner != 0) {
+            if (m_sparkSound.m_owner) {
                 m_sparkSound.Stop();
             }
         }
@@ -313,7 +313,7 @@ void GunBeetleBase::ResetFromSetData(SetAdapter *owner) {
     LoadSetData(owner);
     SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
-    if (m_weapon != 0) {
+    if (m_weapon) {
         delete m_weapon;
         m_weapon = 0;
     }
@@ -339,24 +339,24 @@ void GunBeetleBase::LoadSetData(SetAdapter *owner) {
 void GunBeetleBase::CheckAppearance() {
     FlyerCommonBase::CheckAppearance();
     if (!HasAppeared()) {
-        if (m_weapon != 0 && m_weapon->m_weapon != 0) {
+        if (m_weapon && m_weapon->m_weapon) {
             m_weapon->m_weapon->Hide();
         }
     } else {
-        if (m_weapon != 0 && m_weapon->m_weapon != 0) {
+        if (m_weapon && m_weapon->m_weapon) {
             m_weapon->m_weapon->Show();
         }
     }
 }
 
 void GunBeetleBase::StartAttack() {
-    if (m_weapon != 0) {
+    if (m_weapon) {
         m_weapon->m_firing = true;
     }
 }
 
 void GunBeetleBase::StopAttack() {
-    if (m_weapon != 0) {
+    if (m_weapon) {
         m_weapon->m_firing = false;
     }
 }

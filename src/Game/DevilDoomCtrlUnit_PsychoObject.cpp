@@ -169,8 +169,8 @@ DevilDoomCtrlUnit_PsychoObjectControl::DevilDoomCtrlUnit_PsychoObjectControl(
 DevilDoomCtrlUnit_PsychoObjectControl::~DevilDoomCtrlUnit_PsychoObjectControl() {
     for (int i = 0; i < 2; i++) {
         DevilDoomPsychoObjectLink *first = m_devilDoomParam->m_psychoObjects[i];
-        if (first != 0) {
-            for (DevilDoomPsychoObjectLink *link = first; link != 0; link = link->m_next) {
+        if (first) {
+            for (DevilDoomPsychoObjectLink *link = first; link; link = link->m_next) {
                 link->m_state = DevilDoomPsychoObjectLink::STATE_FALL;
             }
         }
@@ -245,17 +245,17 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
         while (remaining != 0) {
             int index = RANDOM_INDEX(remaining);
             link = objects;
-            for (int i = 0; link != 0; i++) {
+            for (int i = 0; link; i++) {
                 if (i == index) {
                     break;
                 }
                 link = link->m_next;
             }
 
-            if (link->m_next != 0) {
+            if (link->m_next) {
                 link->m_next->m_previous = link->m_previous;
             }
-            if (link->m_previous != 0) {
+            if (link->m_previous) {
                 link->m_previous->m_next = link->m_next;
             }
             if (link == objects) {
@@ -263,12 +263,12 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
             }
 
             DevilDoomPsychoObjectLink *last = m_devilDoomParam->m_psychoObjects[list];
-            if (last == 0) {
+            if (!last) {
                 m_devilDoomParam->m_psychoObjects[list] = link;
                 link->m_previous = 0;
                 link->m_next = 0;
             } else {
-                while (last->m_next != 0) {
+                while (last->m_next) {
                     last = last->m_next;
                 }
                 last->m_next = link;
@@ -293,7 +293,7 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
         m_created = 1;
     }
 
-    if (m_devilDoomParam->m_psychoObjects[0] == 0 && m_devilDoomParam->m_psychoObjects[1] == 0) {
+    if (!m_devilDoomParam->m_psychoObjects[0] && !m_devilDoomParam->m_psychoObjects[1]) {
         return true;
     }
 
@@ -307,9 +307,9 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
         DevilDoomPsychoObjectLink *links[2];
         links[0] = m_devilDoomParam->m_psychoObjects[0];
         links[1] = m_devilDoomParam->m_psychoObjects[1];
-        while (links[0] != 0 || links[1] != 0) {
+        while (links[0] || links[1]) {
             for (int i = 0; i < 2; i++) {
-                if (links[i] != 0) {
+                if (links[i]) {
                     if (s_kinds[links[i]->m_kind].m_category >= 2) {
                         sent++;
                         links[i]->m_state = DevilDoomPsychoObjectLink::STATE_WINDUP;
@@ -329,7 +329,7 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
 
     if (m_devilDoomParam->m_psychoThrowRequest) {
         for (int i = 0; i < 2; i++) {
-            for (DevilDoomPsychoObjectLink *link = m_devilDoomParam->m_psychoObjects[i]; link != 0;
+            for (DevilDoomPsychoObjectLink *link = m_devilDoomParam->m_psychoObjects[i]; link;
                  link = link->m_next) {
                 if (link->m_state == DevilDoomPsychoObjectLink::STATE_WINDUP) {
                     link->m_state = DevilDoomPsychoObjectLink::STATE_THROW;
@@ -355,9 +355,9 @@ void DevilDoomCtrlUnit_PsychoObjectControl::ArrangeObjects() {
         link = m_devilDoomParam->m_psychoObjects[i];
         direction = i != 0 ? -1.0f : 1.0f;
 
-        while (link != 0) {
+        while (link) {
             float step;
-            if (previous == 0) {
+            if (!previous) {
                 link->m_angle = 0.0f;
                 step = 0.5f * DegreesToRadians(s_categoryAngles[s_kinds[link->m_kind].m_category]);
             } else {
@@ -415,13 +415,13 @@ DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam
         m_delay = m_devilDoomParam->m_params.psychoRingFallDelay;
     }
 
-    if (*list == 0) {
+    if (!*list) {
         *list = &m_link;
         m_link.m_previous = 0;
         m_link.m_next = 0;
     } else {
         DevilDoomPsychoObjectLink *last = *list;
-        while (last->m_next != 0) {
+        while (last->m_next) {
             last = last->m_next;
         }
         last->m_next = &m_link;
@@ -439,7 +439,7 @@ DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam
     m_alpha = 0.0f;
 #endif
     m_materialParam = new MaterialParam;
-    if (m_materialParam != 0) {
+    if (m_materialParam) {
         m_materialParam->lightNum = 4;
         m_materialParam->SetAlpha(m_alpha);
     }
@@ -455,15 +455,15 @@ DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam
 
         RpClump *source = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
             RESOURCE_BOSS, s_kinds[m_link.m_kind].m_models[i]));
-        if (source != 0) {
+        if (source) {
             m_clumps[i] = RpClumpClone(source);
         }
-        if (m_clumps[i] != 0) {
+        if (m_clumps[i]) {
             WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clumps[i]));
             RpWorld *world = LandManager::Instance()->GetWorld(index);
             SetClumpWorld(world, m_clumps[i]);
             m_frames[i] = static_cast<RwFrame *>(m_clumps[i]->object.parent);
-            if (m_materialParam != 0) {
+            if (m_materialParam) {
                 SetClumpMaterialParam(m_clumps[i], m_materialParam);
             }
         }
@@ -475,10 +475,10 @@ DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam
 /* Takes the object off its list, destroys its models and parameters, stops its effect and releases
  * the collision object and the Target. */
 DevilDoomCtrlUnit_PsychoObject::~DevilDoomCtrlUnit_PsychoObject() {
-    if (m_link.m_previous != 0) {
+    if (m_link.m_previous) {
         m_link.m_previous->m_next = m_link.m_next;
     }
-    if (m_link.m_next != 0) {
+    if (m_link.m_next) {
         m_link.m_next->m_previous = m_link.m_previous;
     }
     if (m_devilDoomParam->m_psychoObjects[0] == &m_link) {
@@ -491,9 +491,9 @@ DevilDoomCtrlUnit_PsychoObject::~DevilDoomCtrlUnit_PsychoObject() {
     m_link.m_next = 0;
 
     for (int i = 0; i < 2; i++) {
-        if (m_clumps[i] != 0) {
+        if (m_clumps[i]) {
             RpWorld *world = RpClumpGetWorld(m_clumps[i]);
-            if (world != 0) {
+            if (world) {
                 RpWorldRemoveClump(world, m_clumps[i]);
             }
             RpClumpDestroy(m_clumps[i]);
@@ -502,7 +502,7 @@ DevilDoomCtrlUnit_PsychoObject::~DevilDoomCtrlUnit_PsychoObject() {
         }
     }
 
-    if (m_materialParam != 0) {
+    if (m_materialParam) {
         delete m_materialParam;
         m_materialParam = 0;
     }
@@ -542,7 +542,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
 
         void *collision =
             ResourceManager::Instance()->GetData(RESOURCE_BOSS, s_kinds[m_link.m_kind].m_collision);
-        if (collision != 0) {
+        if (collision) {
             CharaColliManager *manager = CharaColliManagerSingleton::Instance();
             m_colli = manager->Create(collision, m_position, m_rotation, ROTATE_ORDER_XYZ,
                                       CULLING_GROUP_BOSS, 0, g_noOwner);
@@ -592,10 +592,10 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
             }
         }
 
-        if (m_link.m_previous != 0) {
+        if (m_link.m_previous) {
             m_link.m_previous->m_next = m_link.m_next;
         }
-        if (m_link.m_next != 0) {
+        if (m_link.m_next) {
             m_link.m_next->m_previous = m_link.m_previous;
         }
         if (m_devilDoomParam->m_psychoObjects[0] == &m_link) {
@@ -633,10 +633,10 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
             break;
         }
 
-        if (m_link.m_previous != 0) {
+        if (m_link.m_previous) {
             m_link.m_previous->m_next = m_link.m_next;
         }
-        if (m_link.m_next != 0) {
+        if (m_link.m_next) {
             m_link.m_next->m_previous = m_link.m_previous;
         }
         if (m_devilDoomParam->m_psychoObjects[0] == &m_link) {
@@ -660,7 +660,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
         if (s_kinds[m_link.m_kind].m_crashModel != -1) {
             RpClump *clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
                 RESOURCE_BOSS, s_kinds[m_link.m_kind].m_crashModel));
-            if (clump != 0) {
+            if (clump) {
                 EffectCrash3DRParams effect(
                     boost::shared_ptr<CharInfo>(m_devilDoomParam->m_charInfo), 0);
                 effect.position = m_position;
@@ -695,9 +695,9 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
         }
 
         for (i = 0; i < 2; i++) {
-            if (m_clumps[i] != 0) {
+            if (m_clumps[i]) {
                 RpWorld *world = RpClumpGetWorld(m_clumps[i]);
-                if (world != 0) {
+                if (world) {
                     RpWorldRemoveClump(world, m_clumps[i]);
                 }
             }
@@ -719,7 +719,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
     matrix.RotateX(m_rotation.x);
 
     for (i = 0; i < 2; i++) {
-        if (m_frames[i] != 0) {
+        if (m_frames[i]) {
             RwMatrix *transform = &m_frames[i]->modelling;
             ToRwMatrix(transform, matrix);
             RwMatrixUpdate(transform);
@@ -727,7 +727,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
         }
     }
 
-    if (m_materialParam != 0) {
+    if (m_materialParam) {
         m_materialParam->SetAlpha(m_alpha);
     }
     if (m_colli) {

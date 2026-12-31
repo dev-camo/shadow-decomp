@@ -84,7 +84,7 @@ inline void AttackWeakList::AllocateNode(AttackWeakListNode **out) {
         pool->m_free = reinterpret_cast<WeakListPoolNode *>(node->m_next);
         node->m_next = 0;
     }
-    if (node == 0) {
+    if (!node) {
         node = new AttackWeakListNode();
         node->m_allocated = true;
     }
@@ -117,7 +117,7 @@ class AttackWeakListIterator {
     /* Advances to m_node->m_next and returns the previous iterator (name inferred). */
     AttackWeakListIterator operator++(int) {
         AttackWeakListIterator prev = *this;
-        m_node = m_node != 0 ? m_node->m_next : 0;
+        m_node = m_node ? m_node->m_next : 0;
         return prev;
     }
     /* Returns a copy of m_node->m_value (name inferred). */

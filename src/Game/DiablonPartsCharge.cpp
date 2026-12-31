@@ -51,7 +51,7 @@ void Charge::Update(float dt) {
             MessageManager *manager = MessageManager::Instance();
             manager->EntryMessage(m_diablon->m_params->chargeStartMessageId, 0, 1, 0);
         }
-        if (m_sound.m_owner == 0) {
+        if (!m_sound.m_owner) {
             m_sound = PlayLoopFollowing(SE_ZE046_CHARGING_LP, &m_diablon->m_position, this);
         }
         m_timer += dt;
@@ -66,7 +66,7 @@ void Charge::Update(float dt) {
                                                SE_OPTION_POSITION);
             }
         }
-    } else if (m_sound.m_owner != 0) {
+    } else if (m_sound.m_owner) {
         m_sound.Stop();
     }
 

@@ -456,7 +456,7 @@ void SetBKTank::StartCrashEffect() {
     if (m_model) {
         GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1);
 
-        if (partInfo != 0) {
+        if (partInfo) {
             ResourceManager *resources = ResourceManager::Instance();
             EffectCrash3DRParams parameters(m_charInfo, 0);
 
@@ -544,7 +544,7 @@ void CreateController() {
 }
 
 void DestroyController() {
-    if (s_controller != 0) {
+    if (s_controller) {
         delete s_controller;
         s_controller = 0;
     }
@@ -553,7 +553,7 @@ void DestroyController() {
 void ResumeController() {}
 
 void RestartController() {
-    if (s_controller != 0) {
+    if (s_controller) {
         delete s_controller;
         s_controller = 0;
     }

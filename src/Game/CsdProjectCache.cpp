@@ -59,7 +59,7 @@ CProject *CsdProjectCache::Load(const char *name) {
     entry.name = GetProjectFileName(name);
 
     CProject *found = Find(entry.name.c_str());
-    if (found != 0) {
+    if (found) {
         return found;
     }
 
@@ -119,7 +119,7 @@ void CsdProjectCache::Register(const CsdProjectCacheEntry &entry) {
 
 bool CsdProjectCache::Release(CProject *project) {
     for (CsdProjectCacheIterator entry = m_entries.begin(); entry != m_entries.end(); entry++) {
-        if (entry->project == project || project == 0) {
+        if (entry->project == project || !project) {
             delete entry->project;
             m_entries.erase(entry);
             return true;

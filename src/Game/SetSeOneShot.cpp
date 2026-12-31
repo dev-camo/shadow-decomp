@@ -40,7 +40,7 @@ void SetSeOneShot::UpdateBody(float dt) {
     if (active) {
         CollisionResultList *hits = m_colli->GetHits();
 
-        if (hits != 0) {
+        if (hits) {
             for (CollisionResultIterator iterator(hits->Begin()); iterator != hits->End();
                  iterator++) {
                 boost::shared_ptr<CharInfo> charInfo = CharaColliManagerSingleton::Instance()

@@ -75,7 +75,7 @@ TPauseManager::~TPauseManager() {}
 /* The parent is fetched only when the allocation succeeds; when it fails, the null result is
  * stored and the next call tries again. */
 void TPauseManager::Create() {
-    if (s_instance == 0) {
+    if (!s_instance) {
         s_instance = new TPauseManager(TaskManager::Instance()->GetTaskRoot(TaskRoot::System));
     }
 }
@@ -471,7 +471,7 @@ TPauseManager::ConfirmResult TPauseManager::ConfirmQuit() {
 
 void TPauseManager::CheckStepKey() {
     KeyboardEntry *entry = GetKeyboardManager()->GetEntry(0);
-    if (entry != 0) {
+    if (entry) {
         switch (entry->m_pressedKey) {
         case 0x47: /* Scroll Lock (USB HID usage id) */
             m_request = REQUEST_RESUME;

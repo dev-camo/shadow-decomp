@@ -87,12 +87,12 @@ CHECK_SIZEOF(WarpHole::WarpStateTable, 0x400);
  * that owner's position and the user into the search and sets m_found. Nothing happens when search
  * is null or has no owner (behaviour inferred; the original name is unknown). */
 static void FindPartner(boost::shared_ptr<CharInfo> user, PartnerSearch *search) {
-    if (search != 0 && search->m_owner != 0) {
+    if (search && search->m_owner) {
         s32 comId;
 
         search->m_owner->GetComId(&comId);
 
-        for (SetAdapter *owner = SetManager::Instance()->GetAdapters(comId); owner != 0;
+        for (SetAdapter *owner = SetManager::Instance()->GetAdapters(comId); owner;
              owner = owner->m_next) {
             if (owner != search->m_owner && owner->GetKind() == 0x1F) {
                 owner->GetPosition(&search->m_position);
@@ -285,7 +285,7 @@ void ManagerTask::Update(float dt) {
             if (user) {
                 WarpCharacter(m_user, m_position, user->m_rotation);
 
-                if (TBlockManage::s_instances[0] != 0) {
+                if (TBlockManage::s_instances[0]) {
                     TBlockManage::s_instances[0]->m_waitFrames = 2;
                 }
             }
@@ -298,7 +298,7 @@ void ManagerTask::Update(float dt) {
         if (m_counter == 1) {
             TBlockManage *blockManager = TBlockManage::s_instances[0];
 
-            if (blockManager != 0) {
+            if (blockManager) {
                 blockManager->ForceUpdate();
                 blockManager->m_waitFrames = 2;
             }
@@ -311,7 +311,7 @@ void ManagerTask::Update(float dt) {
         boost::shared_ptr<Player::Player> user = m_user.lock();
         TBlockManage *blockManager = TBlockManage::s_instances[0];
 
-        if (blockManager != 0 && !(blockManager->m_loading | (blockManager->m_waitFrames != 0))) {
+        if (blockManager && !(blockManager->m_loading | (blockManager->m_waitFrames != 0))) {
             if (user) {
                 user->ReceiveCommand(new Player::EndExternalControlCommand(4));
             }

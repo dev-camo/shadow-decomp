@@ -9,7 +9,7 @@ namespace CSD {
 static CMemoryAlloc *s_pMemoryAlloc;
 
 CMemoryAlloc *SetMemoryAlloc(CMemoryAlloc *alloc) {
-    if (alloc != NULL) {
+    if (alloc) {
         CMemoryAlloc *previous = s_pMemoryAlloc;
         s_pMemoryAlloc = alloc;
         return previous;

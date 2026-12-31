@@ -122,7 +122,7 @@ void StoneStatue::UpdateBody(float dt) {
 
             if (IsSameAngle(previousRotation.y, m_charInfo->m_rotation.y)) {
                 m_sound.Stop();
-            } else if (m_sound.m_owner == 0) {
+            } else if (!m_sound.m_owner) {
                 m_sound = PlayLoopAt(SE_Z3055_STATUETURNING, &m_charInfo->m_position, this);
             }
         }

@@ -11,7 +11,7 @@ namespace CSD {
 /* Releases a palette's block: its entries, then the block itself. */
 static void ReleasePaletteBlock(unsigned char *block) {
     ReleasePalette(reinterpret_cast<MotionPalette *>(block));
-    if (block != NULL) {
+    if (block) {
         Free(block);
     }
 }
@@ -35,7 +35,7 @@ void CMotionPalette::Rebuild(const CResourceBase<Scene> &scene,
                              const CResourceBase<FontCollection> &fonts) {
     MotionPalette *palette = GetData();
 
-    if (palette->matrixPool != NULL) {
+    if (palette->matrixPool) {
         Free(palette->matrixPool);
         palette->matrixPool = NULL;
     }

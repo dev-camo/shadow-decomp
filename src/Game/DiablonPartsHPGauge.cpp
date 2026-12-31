@@ -47,7 +47,7 @@ HPGauge::~HPGauge() {}
  * value (SetValue), or clears the gauge once it or a task above it has finished. The gauge and
  * every task on its parent chain must still be live for that walk. dt is not used. */
 void HPGauge::Update(float dt) {
-    if (m_gauge != 0) {
+    if (m_gauge) {
         if (!m_gauge->IsAlive()) {
             m_gauge = 0;
         } else {

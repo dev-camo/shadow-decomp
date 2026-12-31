@@ -60,14 +60,14 @@ FallRoad::FallRoad(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 }
 
 FallRoad::~FallRoad() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
 }
 
 void FallRoad::UpdateBody(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -138,7 +138,7 @@ void FallRoad::ResetFromOwner(SetAdapter *owner) {
     m_position.y += m_height;
     UpdateModelMatrix();
 
-    if (m_model != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
     }
     if (m_colli) {
@@ -155,7 +155,7 @@ void FallRoad::ReadOwner(SetAdapter *owner) {
 }
 
 void FallRoad::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix(Matrix34::Translation(m_position));
         matrix.RotateY(m_charInfo->m_rotation.y);
 

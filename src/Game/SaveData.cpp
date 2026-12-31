@@ -248,7 +248,7 @@ SaveData::SaveData() {
 }
 
 void SaveData::Init(const SAVEDATA *source) {
-    if (source != 0) {
+    if (source) {
         memcpy(&m_current, source, sizeof(SAVEDATA));
     } else {
         memset(&m_current, 0, sizeof(SAVEDATA));

@@ -63,7 +63,7 @@ template <class T> class RCPtr : public CBase {
     }
 
     T *operator->() const {
-        if (m_holder != NULL) {
+        if (m_holder) {
             return m_holder->m_pObject;
         }
         return NULL;
@@ -72,7 +72,7 @@ template <class T> class RCPtr : public CBase {
     /* Pointers are equal when they share an object holder or hold the same object. The result is
      * an int: a bool result compiles to different code in RenderState::SetTexture. */
     int operator==(const RCPtr &other) const {
-        if (m_holder != NULL && other.m_holder != NULL) {
+        if (m_holder && other.m_holder != NULL) {
             return m_holder->m_pObject == other.m_holder->m_pObject;
         }
         return m_holder == other.m_holder;
@@ -84,7 +84,7 @@ template <class T> class RCPtr : public CBase {
      * call copies of this function (0x171A70 for a scene, 0x2B6710 for a texture list), and
      * CProject::ApplyOrderChange (0x2B5970) calls one for both sides of its comparison. */
     operator T *() const {
-        if (m_holder != NULL) {
+        if (m_holder) {
             return m_holder->m_pObject;
         }
         return NULL;
@@ -158,16 +158,16 @@ template <class T> class RCPtr : public CBase {
          * (name inferred). */
         void ReleaseRef() {
             if (--m_refCount == 0) {
-                if (m_pObject != NULL) {
+                if (m_pObject) {
                     switch (m_eDealloctor) {
                     case RELEASE_FREE:
-                        if (m_pObject != NULL) {
+                        if (m_pObject) {
                             Free(m_pObject);
                             m_pObject = NULL;
                         }
                         break;
                     case RELEASE_DELETE:
-                        if (m_pObject != NULL) {
+                        if (m_pObject) {
                             delete m_pObject;
                             m_pObject = NULL;
                         }
@@ -226,7 +226,7 @@ template <class T> class RCPtr : public CBase {
     /* The held object. Dereferencing a pointer that holds none reports an error and never
      * returns (the text is the library's; name inferred). */
     T &operator*() const {
-        if (m_holder != NULL) {
+        if (m_holder) {
             return *m_holder->m_pObject;
         }
         for (;;) {
@@ -240,7 +240,7 @@ template <class T> class RCPtr : public CBase {
     void Assign(const RCPtr &other) {
         RCObject<T> *holder = m_holder;
 
-        if (holder != NULL) {
+        if (holder) {
             if (other.m_holder != NULL && holder->m_pObject == other.m_holder->m_pObject) {
                 return;
             }
@@ -261,7 +261,7 @@ template <class T> class RCPtr : public CBase {
     template <class Policy> void Assign(T *object, const Policy &release) {
         RCObject<T> *holder = m_holder;
 
-        if (holder != NULL) {
+        if (holder) {
             if (holder->m_pObject == object) {
                 return;
             }
@@ -269,7 +269,7 @@ template <class T> class RCPtr : public CBase {
             m_holder = NULL;
         }
 
-        if (object != NULL) {
+        if (object) {
             m_holder = CSD_NEW(410) RCObject<T>(object, release);
             m_holder->AddRef();
         }
@@ -279,7 +279,7 @@ template <class T> class RCPtr : public CBase {
     void Assign(T *object) {
         RCObject<T> *holder = m_holder;
 
-        if (holder != NULL) {
+        if (holder) {
             if (holder->m_pObject == object) {
                 return;
             }
@@ -287,7 +287,7 @@ template <class T> class RCPtr : public CBase {
             m_holder = NULL;
         }
 
-        if (object != NULL) {
+        if (object) {
             m_holder = CSD_NEW(428) RCObject<T>(object);
             m_holder->AddRef();
         }
@@ -299,7 +299,7 @@ template <class T> class RCPtr : public CBase {
 template <class T> inline RCPtr<T>::~RCPtr() {
     RCObject<T> *holder = m_holder;
 
-    if (holder != NULL) {
+    if (holder) {
         holder->ReleaseRef();
         m_holder = NULL;
     }

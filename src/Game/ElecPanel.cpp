@@ -95,7 +95,7 @@ ElecPanel::~ElecPanel() {
     if (m_type == TYPE_MOVE) {
         SwitchManager::Instance()->SetState(m_comId, 0);
     }
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
@@ -104,7 +104,7 @@ ElecPanel::~ElecPanel() {
 }
 
 void ElecPanel::UpdateBody(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -188,7 +188,7 @@ void ElecPanel::UpdateBody(float dt) {
 void ElecPanel::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
 
-    if (m_model != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
         UpdateModelMatrix();
 
@@ -221,7 +221,7 @@ void ElecPanel::ReadOwner(SetAdapter *owner) {
 }
 
 void ElecPanel::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -290,7 +290,7 @@ void ElecPanel::OnDamage(AttackCallbackParam &param) {
                 boost::dynamic_pointer_cast<Player::PlayerBase>(nearest);
             if (player) {
                 CharaColliMoveRecord *record = player->GetMoveRecord();
-                if (record != 0 && record->IsValid()) {
+                if (record && record->IsValid()) {
                     boost::shared_ptr<CharInfo> vehicle = record->m_charInfo.lock();
                     if (vehicle == m_charInfo) {
                         riddenByPlayer = true;
@@ -356,7 +356,7 @@ void ElecPanel::NextColour() {
 void ElecPanel::Initialize() {
     RequestResource("PANEL.BIN", REQUEST_BIN);
     ElecPanelManagerSingleton::Instance()->CollectOwners();
-    if (ElecPanelManagerSingleton::Instance()->m_task == 0) {
+    if (!ElecPanelManagerSingleton::Instance()->m_task) {
         ElecPanelManagerSingleton::Instance()->m_task =
             new ElecPanelManagerTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::PostManager));
     }

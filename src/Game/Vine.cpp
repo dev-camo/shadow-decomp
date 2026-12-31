@@ -253,7 +253,7 @@ void Vine::UpdateModelMatrix() {
         }
     }
 
-    if (m_launchFrame != 0 && m_target) {
+    if (m_launchFrame && m_target) {
         RwMatrix *ltm = RwFrameGetLTM(m_launchFrame);
 
         m_target->SetPosition(Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z));
@@ -284,7 +284,7 @@ void Vine::OnDamage(AttackCallbackParam &param) {
 }
 
 void Vine::ShootFireBall() {
-    if (m_models[MODEL_VINE] && m_launchFrame != 0) {
+    if (m_models[MODEL_VINE] && m_launchFrame) {
         FireBallParam param;
         RwMatrix *ltm = RwFrameGetLTM(m_launchFrame);
 
@@ -505,7 +505,7 @@ void Vine::SetupSequences() {
  * function that uses it: between UpdateSequences and SetupSequences (USA (GUPE8P) 0x8014EFB4). */
 void Vine::DeleteSequences() {
     for (int i = 0; i < MODEL_COUNT; i++) {
-        if (m_sequences[i] != 0) {
+        if (m_sequences[i]) {
             delete m_sequences[i];
             m_sequences[i] = 0;
         }
@@ -514,7 +514,7 @@ void Vine::DeleteSequences() {
 
 void Vine::UpdateSequences(float dt) {
     for (int i = 0; i < MODEL_COUNT; i++) {
-        if (m_sequences[i] != 0) {
+        if (m_sequences[i]) {
             if (boost::shared_ptr<_stMtnPlayWork> motion = m_motions[i].lock()) {
                 m_sequences[i]->Update(motion.get(), m_motionBases[i], dt);
                 m_sequences[i]->CheckMotionEnd(motion.get());
@@ -524,13 +524,13 @@ void Vine::UpdateSequences(float dt) {
 }
 
 void Vine::SelectSequence(Model model, int sequence) {
-    if (m_sequences[model] != 0) {
+    if (m_sequences[model]) {
         m_sequences[model]->SelectSequence(sequence);
     }
 }
 
 bool Vine::IsSequenceFinished(Model model) {
-    if (m_sequences[model] != 0) {
+    if (m_sequences[model]) {
         return m_sequences[model]->IsFinished();
     }
     return false;
@@ -616,7 +616,7 @@ FireBall::FireBall(Task *parent, const FireBallParam &param) : Task(parent) {
 
 FireBall::~FireBall() {
     m_particleCtrl.reset();
-    if (m_clump != 0) {
+    if (m_clump) {
         if (RpWorld *world = RpClumpGetWorld(m_clump)) {
             RpWorldRemoveClump(world, m_clump);
         }

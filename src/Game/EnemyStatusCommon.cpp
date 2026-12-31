@@ -55,7 +55,7 @@ void EnemyCharaColliModule::Create() {
     int index = m_enemy->m_parameter->GetCollisionDataIndex();
     if (index >= 0) {
         const RangeDesc *ranges = GetEnemyCollisionData(m_enemy->GetResourceKey(), index);
-        if (ranges != 0) {
+        if (ranges) {
             collision = CharaColliManagerSingleton::Instance()->CreateGeneralBone(
                 m_enemy->GetCharInfo(), ranges, m_enemy->m_display->GetMotion()->GetControl(),
                 group, 0);
@@ -69,7 +69,7 @@ void EnemyCharaColliModule::Create() {
         ranges[0].shape.data = &sphere;
         ranges[0].id = m_enemy->m_parameter->GetCenterNodeId();
 
-        if (m_enemy->m_display->GetMotion() != 0) {
+        if (m_enemy->m_display->GetMotion()) {
             collision = CharaColliManagerSingleton::Instance()->CreateGeneralBone(
                 m_enemy->GetCharInfo(), ranges, m_enemy->m_display->GetMotion()->GetControl(),
                 group, 0);
@@ -118,7 +118,7 @@ void EnemyCharaColliModule::SetLifeStateAttackFlags(bool attackEnabled, bool dam
     if (m_collision) {
         CharaColliBaseCharInfo *info = dynamic_cast<CharaColliBaseCharInfo *>(m_collision.get());
 
-        if (info != 0) {
+        if (info) {
             boost::weak_ptr<CharaColliAttack> attackRef(info->GetAttack());
             boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
 
@@ -134,7 +134,7 @@ void EnemyCharaColliModule::SetAttackStrength(AttackLevel strength) {
     if (m_collision) {
         CharaColliBaseCharInfo *info = dynamic_cast<CharaColliBaseCharInfo *>(m_collision.get());
 
-        if (info != 0) {
+        if (info) {
             boost::weak_ptr<CharaColliAttack> attackRef(info->GetAttack());
             boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
 
@@ -149,7 +149,7 @@ void EnemyCharaColliModule::SetDefense(AttackLevel defense) {
     if (m_collision) {
         CharaColliBaseCharInfo *info = dynamic_cast<CharaColliBaseCharInfo *>(m_collision.get());
 
-        if (info != 0) {
+        if (info) {
             boost::weak_ptr<CharaColliAttack> attackRef(info->GetAttack());
             boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
 
@@ -164,7 +164,7 @@ void EnemyCharaColliModule::SetAttackAndDamageEnabled(bool attackEnabled, bool d
     if (m_collision) {
         CharaColliBaseCharInfo *info = dynamic_cast<CharaColliBaseCharInfo *>(m_collision.get());
 
-        if (info != 0) {
+        if (info) {
             boost::weak_ptr<CharaColliAttack> attackRef(info->GetAttack());
             boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
 
@@ -429,7 +429,7 @@ void EnemyStatusCommon::OnColliDetect(EnemyColliDetectArgs &args) {
             CollisionDetail *detail = (*iterator)->GetDetail();
             // EnemyAttack sets 0x40000 on its range. Enemies set 0x100000 on death.
             // Neither kind of contact pushes this enemy away.
-            if (detail != 0 && (*iterator)->GetRangeFlags() != 0 &&
+            if (detail && (*iterator)->GetRangeFlags() != 0 &&
                 !((*iterator)->GetRangeFlags() & 0x40000) &&
                 !((*iterator)->GetRangeFlags() & 0x100000)) {
                 Vector3 push(detail->GetFaceNormal());

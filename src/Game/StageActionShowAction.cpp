@@ -33,7 +33,7 @@ ShowAction::ShowAction() : m_state(STATE_START_P1) {
     m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteFront));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ShowAction::OnDraw, this, _1));
     m_project = new CProject();
-    if (m_project != 0) {
+    if (m_project) {
         TCsdSystem::Instance()->LoadTexDictionary(m_project,
                                                   GetLocalizedTxdFileName("CsdFiles/2P_Start"));
         m_project->LoadFile(TCsdSystem::Instance()->GetProjectFileName("CsdFiles/2P_Start", false));
@@ -46,7 +46,7 @@ ShowAction::ShowAction() : m_state(STATE_START_P1) {
 ShowAction::~ShowAction() {
     AudioManager::Instance()->ReleasePause();
     g_gameState.sequence.canSkipEvent = true;
-    if (m_project != 0) {
+    if (m_project) {
         delete m_project;
     }
     g_gameState.displayFlags.isShown[0] = 1;
@@ -95,7 +95,7 @@ void ShowAction::Update() {
                 break;
             }
             scene = m_project->GetScene("Start");
-            if (scene != NULL) {
+            if (scene) {
                 scene->SetMotion("1P");
                 scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
                 scene->SetFrame(scene->GetMotionStart("1P"));
@@ -141,7 +141,7 @@ void ShowAction::Update() {
                 break;
             }
             scene = m_project->GetScene("Start");
-            if (scene != NULL) {
+            if (scene) {
                 scene->SetMotion("2P");
                 scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
                 scene->SetFrame(scene->GetMotionStart("2P"));
@@ -166,7 +166,7 @@ void ShowAction::Update() {
                 break;
             }
             scene = m_project->GetScene("Start");
-            if (scene != NULL) {
+            if (scene) {
                 scene->SetMotion("Start");
                 scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
                 scene->SetFrame(scene->GetMotionStart("Start"));
@@ -181,13 +181,13 @@ void ShowAction::Update() {
         StageActionManager::Instance()->ChangeEntry(StageAction::Play, true);
         break;
     }
-    if (m_project != 0 && m_sceneStarted) {
+    if (m_project && m_sceneStarted) {
         m_project->Update();
     }
 }
 
 void ShowAction::OnDraw(RednerDrawArgs &args) {
-    if (m_project == 0 || !m_sceneStarted) {
+    if (!m_project || !m_sceneStarted) {
         return;
     }
     m_project->Draw();

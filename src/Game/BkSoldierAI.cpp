@@ -43,7 +43,7 @@ EnemyAIState_BkSoldierAI_WarpAppear::EnemyAIState_BkSoldierAI_WarpAppear() : m_a
 
 void EnemyAIState_BkSoldierAI_WarpAppear::SetOwner(EnemyBaseAI *ai) {
     BkSoldierAI *owner = dynamic_cast<BkSoldierAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -70,7 +70,7 @@ EnemyAIState_BkSoldierAI_Caution::EnemyAIState_BkSoldierAI_Caution() : m_ai(0) {
 
 void EnemyAIState_BkSoldierAI_Caution::SetOwner(EnemyBaseAI *ai) {
     BkSoldierAI *owner = dynamic_cast<BkSoldierAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -97,7 +97,7 @@ EnemyAIState_BkSoldierAI_ChaseTarget::EnemyAIState_BkSoldierAI_ChaseTarget() : m
 
 void EnemyAIState_BkSoldierAI_ChaseTarget::SetOwner(EnemyBaseAI *ai) {
     BkSoldierAI *owner = dynamic_cast<BkSoldierAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -124,7 +124,7 @@ EnemyAIState_BkSoldierAI_NearAttack::EnemyAIState_BkSoldierAI_NearAttack() : m_a
 
 void EnemyAIState_BkSoldierAI_NearAttack::SetOwner(EnemyBaseAI *ai) {
     BkSoldierAI *owner = dynamic_cast<BkSoldierAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -151,7 +151,7 @@ EnemyAIState_BkSoldierAI_Attack::EnemyAIState_BkSoldierAI_Attack() : m_ai(0) {}
 
 void EnemyAIState_BkSoldierAI_Attack::SetOwner(EnemyBaseAI *ai) {
     BkSoldierAI *owner = dynamic_cast<BkSoldierAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -178,7 +178,7 @@ EnemyAIState_BkSoldierAI_AttackVacuum::EnemyAIState_BkSoldierAI_AttackVacuum() :
 
 void EnemyAIState_BkSoldierAI_AttackVacuum::SetOwner(EnemyBaseAI *ai) {
     BkSoldierAI *owner = dynamic_cast<BkSoldierAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -205,7 +205,7 @@ EnemyAIState_BkSoldierAI_GoHome::EnemyAIState_BkSoldierAI_GoHome() : m_ai(0) {}
 
 void EnemyAIState_BkSoldierAI_GoHome::SetOwner(EnemyBaseAI *ai) {
     BkSoldierAI *owner = dynamic_cast<BkSoldierAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -232,7 +232,7 @@ EnemyAIState_BkSoldierAI_AppearHome::EnemyAIState_BkSoldierAI_AppearHome() : m_a
 
 void EnemyAIState_BkSoldierAI_AppearHome::SetOwner(EnemyBaseAI *ai) {
     BkSoldierAI *owner = dynamic_cast<BkSoldierAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }

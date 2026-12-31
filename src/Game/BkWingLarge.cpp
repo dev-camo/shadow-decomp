@@ -104,7 +104,7 @@ BkWingLargeAirCutter *CreateBkWingLargeAirCutter(const Vector3 &position, const 
 
     // EFFWINGCUTTER_COL_DMG.CCL contains a cylinder and a terminator. The launch
     // replaces the flags on the shared range itself, so later shots see the same change.
-    for (RangeDesc *range = s_airCutterAttack.ranges; range->shape.data != 0; range++) {
+    for (RangeDesc *range = s_airCutterAttack.ranges; range->shape.data; range++) {
         range->flags = 0x100000;
     }
 
@@ -162,7 +162,7 @@ bool BkWingLargeAirCutter::CheckLandCollision() {
     SonicteamUSA::System::Collision::CollisionResultList *hits =
         CollisionManagerSingleton::Instance()->FindHits(&sphere, COLLISION_QUERY_LAND,
                                                         CULLING_GROUP_ENEMY_ATTACK, 0, 0, 0);
-    if (hits != 0) {
+    if (hits) {
         hit = true;
         FinishAttack();
         delete hits;
@@ -177,7 +177,7 @@ BkWingLargeBase::BkWingLargeBase() : FlyerCommonBase(ENEMY_BK_WING_LARGE) {
 }
 
 BkWingLargeBase::~BkWingLargeBase() {
-    if (m_wingSound.m_owner != 0) {
+    if (m_wingSound.m_owner) {
         m_wingSound.Stop();
     }
 }
@@ -270,7 +270,7 @@ void BkWingLargeBase::StopAttack() {
 void BkWingLargeBase::UpdateDisplay(float dt) {
     EnemyDispCommon::UpdateDisplay(dt);
     if (m_movingOnPath) {
-        if (m_wingSound.m_owner == 0) {
+        if (!m_wingSound.m_owner) {
             m_wingSound = PlayLoopSound(SE_EN067_AIRBOLT2);
         }
     } else {

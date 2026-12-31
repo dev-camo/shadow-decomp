@@ -295,7 +295,7 @@ void Chao::Update(float dt) {
                         m_missionTarget.reset();
                         SwitchManager::Instance()->SetStateAndKeep(m_comId, 1);
 
-                        if (m_holder->m_owner != 0) {
+                        if (m_holder->m_owner) {
                             m_holder->m_owner->KeepState();
                         }
                     }
@@ -453,7 +453,7 @@ void Chao::UpdateModelMatrix() {
 }
 
 void Chao::SetMotion(const ChaoMotion *motion, bool blend) {
-    if (m_motion == 0) {
+    if (!m_motion) {
         m_model->CreateModel(motion->id, 0);
         m_model->SetupMotion(motion->id);
         m_model->EnableMotionYMove();

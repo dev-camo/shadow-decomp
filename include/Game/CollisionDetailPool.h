@@ -15,11 +15,11 @@ namespace Collision {
 inline void *CollisionDetail::operator new(size_t size) {
     CollisionDetail *block = 0;
     CollisionDetailPoolSingleton::Instance()->Take(&block);
-    if (block != 0) {
+    if (block) {
         block->m_poolHeap = false;
     } else {
         block = static_cast<CollisionDetail *>(AllocateMemory(size, HEAP_ETC));
-        if (block != 0) {
+        if (block) {
             block->m_poolHeap = true;
         }
     }

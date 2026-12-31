@@ -137,7 +137,7 @@ void AttackImpl::OnHitAfter(AttackCallbackParam &param) {
 void AttackImpl::OnDamage(AttackCallbackParam &param) {
     boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 
-    if (attack && m_vehicle != 0) {
+    if (attack && m_vehicle) {
         boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock();
 
         if (attacker) {

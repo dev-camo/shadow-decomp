@@ -166,7 +166,7 @@ float Bazooka::Shoot() {
 Weapon::Bullet::BulletHit Bazooka::EstimateHit() {
     if (!m_player.expired()) {
         Player::PlayerMotionNode *muzzle = m_player.lock()->m_motion->GetNode(kMuzzleNode);
-        if (muzzle->matrix != 0) {
+        if (muzzle->matrix) {
             return g_bazookaBulletDescription.estimateHit(
                 Weapon::MakeBulletParam(this, muzzle->matrix), 2.0f);
         }

@@ -59,13 +59,13 @@ bool AirSaucerPathFollower::Impl::Advance(float distance) {
 
 void AirSaucerPathFollower::Impl::GetPose(Vector3 *position, Vector3 *forward, Vector3 *up) {
     if (m_path.IsValid()) {
-        if (position != 0) {
+        if (position) {
             *position = m_position;
         }
-        if (up != 0) {
+        if (up) {
             *up = m_up;
         }
-        if (forward != 0) {
+        if (forward) {
             *forward = m_forward;
         }
     }

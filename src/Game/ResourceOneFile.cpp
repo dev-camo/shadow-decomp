@@ -40,7 +40,7 @@ static void FreeMotionData(void *data) {
 }
 
 static void OnArchiveRead(void *user) {
-    if (user != NULL) {
+    if (user) {
         *static_cast<ResourceOneFile::ReadParam *>(user)->state = Resource::LOAD_READ;
     }
 }
@@ -69,14 +69,14 @@ void ResourceOneFile::Read() {
     case LOAD_NOT_STARTED:
         if (!m_flags.Test(FLAG_ASYNCHRONOUS)) {
             TOneFile *file = new TOneFile(m_fileName.c_str(), NULL);
-            if (file != NULL) {
+            if (file) {
                 LoadFiles(file);
                 delete file;
             }
             m_state = LOAD_FINISHED;
         } else {
             TOneFile *file = new TOneFile(NULL, NULL);
-            if (file != NULL) {
+            if (file) {
                 m_readParam.file = file;
                 m_readParam.state = &m_state;
                 const char *name = m_fileName.c_str();
@@ -95,7 +95,7 @@ void ResourceOneFile::Read() {
     case LOAD_READING:
         break;
     case LOAD_READ:
-        if (m_readParam.file != NULL) {
+        if (m_readParam.file) {
             LoadFiles(m_readParam.file);
             delete m_readParam.file;
             m_readParam.file = NULL;
@@ -119,7 +119,7 @@ Resource::LoadState ResourceOneFile::GetLoadState() {
 }
 
 void *ResourceOneFile::GetData(int index) {
-    if (m_records != NULL) {
+    if (m_records) {
         if (m_records[index - TOneFile::FIRST_FILE].type == Record::TYPE_PTB_CCL) {
             return m_records[index - TOneFile::FIRST_FILE].relocatableFile->m_data;
         }
@@ -157,7 +157,7 @@ int ResourceOneFile::GetIndex(const char *name) {
 
 unsigned int ResourceOneFile::GetBoneId(int index) {
     int i = index - TOneFile::FIRST_FILE;
-    if (m_records != NULL && m_records[i].type == Record::TYPE_BON_BOP) {
+    if (m_records && m_records[i].type == Record::TYPE_BON_BOP) {
         return m_records[i].boneId;
     }
     return 0;
@@ -174,7 +174,7 @@ unsigned int ResourceOneFile::GetBoneId(const char *name) {
 
 unsigned int ResourceOneFile::GetMotionId(int index) {
     int i = index - TOneFile::FIRST_FILE;
-    if (m_records != NULL && m_records[i].type == Record::TYPE_MTN_MTP) {
+    if (m_records && m_records[i].type == Record::TYPE_MTN_MTP) {
         return m_records[i].motionId;
     }
     return 0;
@@ -191,7 +191,7 @@ unsigned int ResourceOneFile::GetMotionId(const char *name) {
 
 KeyFrameMotion *ResourceOneFile::GetCameraMotion(int index) {
     int i = index - TOneFile::FIRST_FILE;
-    if (m_records != NULL && m_records[i].data != NULL) {
+    if (m_records && m_records[i].data) {
         return GetKeyFrameMotion(static_cast<KeyFrameFile *>(m_records[i].data),
                                  KeyFrameMotion::TYPE_CAMERA);
     }
@@ -203,7 +203,7 @@ KeyFrameMotion *ResourceOneFile::GetCameraMotion(const char *name) {
     for (int i = m_recordCount - 1; i >= 0; i--) {
         if (strcmp(m_records[i].name, name) == 0) {
             void *data = m_records[i].data;
-            if (data != NULL) {
+            if (data) {
                 return GetKeyFrameMotion(static_cast<KeyFrameFile *>(data),
                                          KeyFrameMotion::TYPE_CAMERA);
             }
@@ -213,7 +213,7 @@ KeyFrameMotion *ResourceOneFile::GetCameraMotion(const char *name) {
 }
 
 u32 ResourceOneFile::GetDataSize(int index) {
-    if (m_records != NULL) {
+    if (m_records) {
         return m_records[index - TOneFile::FIRST_FILE].size;
     }
     return 0;
@@ -249,9 +249,9 @@ bool ResourceOneFile::LoadFiles(TOneFile *file) {
     for (int i = 0; i < m_recordCount; i++) {
         index = i + TOneFile::FIRST_FILE;
         entry = file->GetEntry(index);
-        if (entry != NULL && nFileName::CheckFileExt(entry->name, ".TXD")) {
+        if (entry && nFileName::CheckFileExt(entry->name, ".TXD")) {
             RwTexDictionary *textures = file->OneFileLoadTextureDictionay(index, NULL, NULL);
-            if (textures != NULL) {
+            if (textures) {
                 RwTexDictionarySetCurrent(textures);
                 TextureManagerSingleton::Instance()->ChangeTextureFilterMode(
                     textures, rwFILTERLINEARMIPLINEAR);
@@ -266,7 +266,7 @@ bool ResourceOneFile::LoadFiles(TOneFile *file) {
     for (int i = 0; i < m_recordCount; i++) {
         index = i + TOneFile::FIRST_FILE;
         entry = file->GetEntry(index);
-        if (entry == NULL) {
+        if (!entry) {
             continue;
         }
         memset(m_records[i].name, 0, sizeof(m_records[i].name));
@@ -353,7 +353,7 @@ bool ResourceOneFile::UnloadFiles() {
             break;
         case Record::TYPE_DFF: {
             RpWorld *world = RpClumpGetWorld(static_cast<RpClump *>(m_records[i].data));
-            if (world != NULL) {
+            if (world) {
                 RpWorldRemoveClump(world, static_cast<RpClump *>(m_records[i].data));
             }
             RpClumpDestroy(static_cast<RpClump *>(m_records[i].data));
@@ -362,12 +362,12 @@ bool ResourceOneFile::UnloadFiles() {
         case Record::TYPE_TXD:
             continue;
         case Record::TYPE_UVA:
-            if (m_records[i].data != NULL) {
+            if (m_records[i].data) {
                 RtDictDestroy(static_cast<RtDict *>(m_records[i].data));
             }
             break;
         case Record::TYPE_PTB_CCL:
-            if (m_records[i].relocatableFile != NULL) {
+            if (m_records[i].relocatableFile) {
                 delete m_records[i].relocatableFile;
             }
             FreeMemory(m_records[i].data);
@@ -377,7 +377,7 @@ bool ResourceOneFile::UnloadFiles() {
             break;
         case Record::TYPE_SNB:
         case Record::TYPE_EFD:
-            if (m_records[i].data != NULL) {
+            if (m_records[i].data) {
                 FreeMemory(m_records[i].data);
             }
             break;
@@ -399,7 +399,7 @@ bool ResourceOneFile::UnloadFiles() {
         }
     }
 
-    if (m_records != NULL) {
+    if (m_records) {
         delete[] m_records;
         m_records = NULL;
     }

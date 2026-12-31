@@ -74,15 +74,15 @@ EnemyShield::Impl::Impl(Enemy *owner) : m_owner(owner), m_model(), m_state(ATTAC
 }
 
 void EnemyShield::Impl::CreateModel(const EnemyModelDesc &parts, int frameId) {
-    if (m_owner == 0) {
+    if (!m_owner) {
         return;
     }
 
     m_model.Create(m_owner->GetResourceKey(), parts, 0);
     EnemyModel *ownerModel = m_owner->m_display->GetModel();
-    if (ownerModel != 0) {
+    if (ownerModel) {
         RwFrame *frame = ownerModel->FindFrame(frameId);
-        if (frame != 0) {
+        if (frame) {
             m_model.AttachTo(frame);
         }
     }
@@ -131,12 +131,12 @@ void EnemyShield::Impl::Detach() {
 
 void EnemyShield::Impl::Launch() {
     RwFrame *frame = m_model.GetFrame();
-    if (frame != 0) {
+    if (frame) {
         Matrix34 transform = ToMatrix34(frame);
         m_position = GetTranslation(&transform);
         GetRotZXY(&m_rotation, &transform);
     }
-    if (m_owner != 0) {
+    if (m_owner) {
         m_velocity = RotateY(Vector3(0.0f, 50.0f, 5.0f), m_owner->GetRotation().y);
     }
     m_model.Detach();
@@ -159,7 +159,7 @@ float EnemyShield::Impl::GetAlpha() const {
     if (m_state >= DETACHED) {
         return std::cos(0.5f * ((1.0f - m_timeLeft / 1.5f) * g_pi));
     }
-    if (m_owner != 0) {
+    if (m_owner) {
         return m_owner->GetAlpha();
     }
     return 0.0f;

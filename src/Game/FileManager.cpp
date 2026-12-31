@@ -25,8 +25,8 @@ void FileManager::Init(Task *parent) {
 }
 
 u32 FileManager::Read(RtFile *file, void **buffer, u32 bufferSize, int chunkSize) {
-    if (file != NULL) {
-        if (*buffer == NULL) {
+    if (file) {
+        if (!*buffer) {
             *buffer = AllocateMemory(static_cast<u32>(file->length.supportValue), HEAP_ETC);
         }
 
@@ -58,9 +58,9 @@ void *FileManager::Load(const char *path, u32 *size) {
     RtFile *file;
     void *buffer = NULL;
     file = static_cast<RtFile *>(RsFopen(path, "rb"));
-    if (file != NULL) {
+    if (file) {
         u32 bytes = Read(file, &buffer, 0, 0);
-        if (size != NULL) {
+        if (size) {
             *size = bytes;
         }
         RwFclose(file);
@@ -97,7 +97,7 @@ int FileManager::ReadDirectory(DirectoryEntry **outEntries, const char *dirPath,
             AllocateMemory(s_maxDirEntries * sizeof(DirectoryEntry), HEAP_ETC));
         count = 0;
         while (DVDReadDir(&dir, &dirEntry)) {
-            if (filter != NULL && strstr(dirEntry.name, filter) == NULL) {
+            if (filter && !strstr(dirEntry.name, filter)) {
                 continue;
             }
             entry = &entries[count];
@@ -132,7 +132,7 @@ bool FileManager::Exists(const char *path) {
 
 u32 FileManager::GetFileSize(const char *path) {
     RtFile *file = static_cast<RtFile *>(RsFopen(path, "rb"));
-    if (file != NULL) {
+    if (file) {
         u32 size = static_cast<u32>(file->length.supportValue);
         RwFclose(file);
         return size;

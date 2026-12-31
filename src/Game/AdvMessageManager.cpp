@@ -110,7 +110,7 @@ int AdvMessageManager::DrawAtNode(int id, int branch, Chao::CSD::RCPtr<Chao::CSD
 }
 
 int AdvMessageManager::SetColor(TextColor colour, float alpha) {
-    if (m_message && m_message->m_brush != NULL) {
+    if (m_message && m_message->m_brush) {
         if (alpha >= 1.0f) {
             RwRGBA *rgba = &s_colours[colour];
             Rt2dBrushSetRGBA(m_message->m_brush, rgba, rgba, rgba, rgba);

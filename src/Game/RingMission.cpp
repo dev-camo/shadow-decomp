@@ -13,7 +13,7 @@ RingMission::~RingMission() {}
 
 void RingMission::OnUpdate(float dt) {
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(0);
-    if (playerStatus != 0) {
+    if (playerStatus) {
         SetCount(playerStatus->m_rings.Get(), Counter::Success);
     }
 }

@@ -53,14 +53,14 @@ void TBlockManage::SetPosition(const Vector3 *position) {
 
 bool TBlockManage::Load(const char *path) {
     Unload();
-    if (path != NULL) {
+    if (path) {
         return SetBlockFile(static_cast<BlockFile *>(FileManager::Instance()->Load(path, NULL)));
     }
     return true;
 }
 
 bool TBlockManage::SetBlockFile(BlockFile *file) {
-    if (file == NULL) {
+    if (!file) {
         return false;
     }
     m_file = file;
@@ -177,18 +177,18 @@ void TBlockManage::UpdateParts() {
     m_loading = false;
     for (i = 0; i < BLOCK_MAX; i++) {
         if (IsInside(i, INSIDE_ANY_ROW)) {
-            if (m_parts[i] == NULL) {
+            if (!m_parts[i]) {
                 m_parts[i] = LandManager::Instance()->CreatePart(m_file, i);
             } else if (m_parts[i]->state == BLOCK_PART_LOADED) {
                 m_loadedBlocks[count++] = i;
             }
-        } else if (m_parts[i] != NULL && m_parts[i]->state == BLOCK_PART_LOADED) {
+        } else if (m_parts[i] && m_parts[i]->state == BLOCK_PART_LOADED) {
             LandManager::Instance()->FreePart(m_parts[i]);
             m_parts[i] = NULL;
         }
         if (IsInside(i, INSIDE_CURRENT_ROW)) {
             any = true;
-            if (m_parts[i] != NULL && m_parts[i]->state != BLOCK_PART_LOADED) {
+            if (m_parts[i] && m_parts[i]->state != BLOCK_PART_LOADED) {
                 m_loading = true;
             }
         }
@@ -201,7 +201,7 @@ void TBlockManage::UpdateParts() {
 
 bool TBlockManage::IsInsideBox(const Vector3 *min, const Vector3 *max,
                                const Vector3 *position) const {
-    if (position == NULL) {
+    if (!position) {
         const Vector3 &camera = CameraManager::Instance()->GetEye(0);
         if (camera.x < min->x) {
             return false;
@@ -255,7 +255,7 @@ void TBlockManage::ForceUpdate() {
 
 bool TBlockManage::IsLoaded(int block) {
     BlockPart *part = GetPart(block);
-    if (part != NULL && part->state == BLOCK_PART_LOADED) {
+    if (part && part->state == BLOCK_PART_LOADED) {
         return true;
     }
     return false;
@@ -263,7 +263,7 @@ bool TBlockManage::IsLoaded(int block) {
 
 bool TBlockManage::IsLoading(int block) {
     BlockPart *part = GetPart(block);
-    if (part != NULL) {
+    if (part) {
         switch (part->state) {
         case BLOCK_PART_CREATED:
         case BLOCK_PART_LOADING_MODELS:
@@ -311,13 +311,13 @@ boost::shared_ptr<TBlockManage::forBlockCheck>
 TBlockManage::CreateBlockCheck(const Vector3 *position) {
     TBlockManage *manager = s_instances[0];
     boost::shared_ptr<forBlockCheck> empty;
-    if (manager == NULL) {
+    if (!manager) {
         return empty;
     }
     forBlockCheck *check = new forBlockCheck;
     s16 *blocks;
     check->m_count = manager->FindBlocks(&blocks, position);
-    if (blocks == NULL) {
+    if (!blocks) {
         //! @bug check is not deleted.
         return empty;
     }
@@ -329,7 +329,7 @@ TBlockManage::CreateBlockCheck(const Vector3 *position) {
 
 bool TBlockManage::IsCheckLoading(boost::weak_ptr<forBlockCheck> check) {
     TBlockManage *const manager = s_instances[0];
-    if (manager == NULL) {
+    if (!manager) {
         return false;
     }
     boost::shared_ptr<forBlockCheck> blocks = check.lock();

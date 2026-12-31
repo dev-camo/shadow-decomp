@@ -25,7 +25,7 @@ void MotionSwapBytes16(void *destination, const void *source, int count) {
     char *out = static_cast<char *>(destination);
     int index = 0;
 
-    if (source == 0 || destination == 0) {
+    if (!source || !destination) {
         return;
     }
 
@@ -48,7 +48,7 @@ void MotionSwapBytes32(void *destination, const void *source, int count) {
     char *out = static_cast<char *>(destination);
     int index = 0;
 
-    if (source == 0 || destination == 0) {
+    if (!source || !destination) {
         return;
     }
 

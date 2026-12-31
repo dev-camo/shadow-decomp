@@ -403,7 +403,7 @@ void FallBuilding::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackPara
 
                 PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(0);
 
-                if (playerStatus != 0) {
+                if (playerStatus) {
                     playerStatus->m_scores.Add(ScoreCounters::DARK, 200);
                 }
             }

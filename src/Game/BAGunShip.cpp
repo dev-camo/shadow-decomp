@@ -381,7 +381,7 @@ void BAGunShip::StartCrashEffect() {
     RpClump *clump = static_cast<RpClump *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, s_crashFile));
 
-    if (clump != 0) {
+    if (clump) {
         Vector3 angles(0.0f, 0.0f, 0.0f);
         boost::weak_ptr<_stMtnPlayWork> motion = m_model->GetMotionPlayWork(0);
 
@@ -403,7 +403,7 @@ void BAGunShip::StartCrashEffect() {
 }
 
 float BAGunShip::Shoot() {
-    if (m_muzzleFrame != 0) {
+    if (m_muzzleFrame) {
         RwMatrix *ltm = RwFrameGetLTM(m_muzzleFrame);
         Vector3 muzzle(ltm->pos.x, ltm->pos.y, ltm->pos.z);
         Vector3 target(0.0f, 0.0f, 0.0f);

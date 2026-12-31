@@ -11,24 +11,24 @@ namespace RW3 {
 
 void EffectManagerRW3::DrawVolumeShadow(RpClump *clump, bool add, int overlapMax,
                                         const RwRGBA &color) {
-    if (m_volumeShadow != 0) {
+    if (m_volumeShadow) {
         m_volumeShadow->Draw(clump, add, overlapMax, color);
     }
 }
 
 void VolumeShadow::BeginFrontFacePass() {
-    if (m_shadowRaster == 0) {
+    if (!m_shadowRaster) {
         return;
     }
-    if (m_sceneRaster == 0) {
+    if (!m_sceneRaster) {
         return;
     }
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
-    if (system == 0) {
+    if (!system) {
         return;
     }
     m_camera = system->GetCamera();
-    if (m_camera == 0) {
+    if (!m_camera) {
         return;
     }
     m_cameraRaster = m_camera->frameBuffer;
@@ -79,7 +79,7 @@ void VolumeShadow::BeginFrontFacePass() {
     RwGameCubeCameraTextureFlush(m_sceneRaster, FALSE);
     RwRGBA clearColor = {0, 0, 0, 0};
     RwCameraClear(m_camera, &clearColor, rwCAMERACLEARIMAGE);
-    if (RwCameraBeginUpdate(m_camera) != 0) {
+    if (RwCameraBeginUpdate(m_camera)) {
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,
                          reinterpret_cast<void *>(std::uintptr_t(rwFILTERNEAREST)));
         RwRenderStateSet(rwRENDERSTATESHADEMODE,
@@ -100,16 +100,16 @@ void VolumeShadow::BeginFrontFacePass() {
 }
 
 void VolumeShadow::BeginBackFacePass() {
-    if (m_camera == 0) {
+    if (!m_camera) {
         return;
     }
-    if (m_shadowRaster == 0) {
+    if (!m_shadowRaster) {
         return;
     }
-    if (m_sceneRaster == 0) {
+    if (!m_sceneRaster) {
         return;
     }
-    if (RwCameraBeginUpdate(m_camera) != 0) {
+    if (RwCameraBeginUpdate(m_camera)) {
         RwRenderStateSet(rwRENDERSTATECULLMODE,
                          reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLFRONT)));
         if (m_debug) {
@@ -125,13 +125,13 @@ void VolumeShadow::BeginBackFacePass() {
 }
 
 void VolumeShadow::EndPass(bool add, int overlapMax, const RwRGBA &color) {
-    if (m_camera == 0) {
+    if (!m_camera) {
         return;
     }
-    if (m_shadowRaster == 0) {
+    if (!m_shadowRaster) {
         return;
     }
-    if (m_sceneRaster == 0) {
+    if (!m_sceneRaster) {
         return;
     }
     int i;
@@ -139,7 +139,7 @@ void VolumeShadow::EndPass(bool add, int overlapMax, const RwRGBA &color) {
         RwIm2DVertexSetIntRGBA(&m_vertices[i], 255, 255, 255, 255);
     }
     RwGameCubeCameraTextureFlush(m_shadowRaster, FALSE);
-    if (RwCameraBeginUpdate(m_camera) != 0) {
+    if (RwCameraBeginUpdate(m_camera)) {
         RwRenderStateSet(rwRENDERSTATECULLMODE,
                          reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLNONE)));
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_shadowRaster->parent);
@@ -155,7 +155,7 @@ void VolumeShadow::EndPass(bool add, int overlapMax, const RwRGBA &color) {
         RwCameraEndUpdate(m_camera);
     }
     RwGameCubeCameraTextureFlush(m_shadowRaster, FALSE);
-    if (RwCameraBeginUpdate(m_camera) != 0) {
+    if (RwCameraBeginUpdate(m_camera)) {
         RwRenderStateSet(rwRENDERSTATESRCBLEND,
                          reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
         RwRenderStateSet(rwRENDERSTATEDESTBLEND,
@@ -168,7 +168,7 @@ void VolumeShadow::EndPass(bool add, int overlapMax, const RwRGBA &color) {
     for (i = 0; i < 4; i++) {
         RwIm2DVertexSetIntRGBA(&m_vertices[i], color.red, color.green, color.blue, alpha);
     }
-    if (RwCameraBeginUpdate(m_camera) != 0) {
+    if (RwCameraBeginUpdate(m_camera)) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_shadowRaster->parent);
         if (add || m_debug) {
             RwRenderStateSet(rwRENDERSTATESRCBLEND,
@@ -203,20 +203,20 @@ void VolumeShadow::EndPass(bool add, int overlapMax, const RwRGBA &color) {
 
 void VolumeShadow::Draw(RpClump *clump, bool add, int overlapMax, const RwRGBA &color) {
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
-    if (system == 0) {
+    if (!system) {
         return;
     }
     RwCamera *camera = system->GetCamera();
-    if (camera == 0) {
+    if (!camera) {
         return;
     }
     BeginFrontFacePass();
-    if (RwCameraBeginUpdate(camera) != 0) {
+    if (RwCameraBeginUpdate(camera)) {
         RpClumpRender(clump);
         RwCameraEndUpdate(camera);
     }
     BeginBackFacePass();
-    if (RwCameraBeginUpdate(camera) != 0) {
+    if (RwCameraBeginUpdate(camera)) {
         RpClumpRender(clump);
         RwCameraEndUpdate(camera);
     }

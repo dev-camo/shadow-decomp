@@ -8,7 +8,7 @@ namespace CSD {
 
 CTexListRW2::~CTexListRW2() {
     m_dict = NULL;
-    if (m_textures != NULL) {
+    if (m_textures) {
         delete m_textures;
         m_textures = NULL;
     }
@@ -16,12 +16,12 @@ CTexListRW2::~CTexListRW2() {
 
 /* The data argument is the dictionary itself (it is not owned by the texture list). */
 int CTexListRW2::Load(const void *data, u32 size) {
-    if (data == NULL) {
+    if (!data) {
         return 0;
     }
     m_dict = static_cast<RwTexDictionary *>(const_cast<void *>(data));
     m_textures = new TexArray(m_dict);
-    if (m_textures == NULL) {
+    if (!m_textures) {
         return 0;
     }
     return 1;

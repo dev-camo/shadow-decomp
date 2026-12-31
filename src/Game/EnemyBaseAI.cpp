@@ -44,7 +44,7 @@ namespace ScreenType = SonicteamUSA::System::Camera::ScreenType;
 EnemyAIState_EnemyBaseAI_None::EnemyAIState_EnemyBaseAI_None() : m_ai(0) {}
 
 void EnemyAIState_EnemyBaseAI_None::SetOwner(EnemyBaseAI *ai) {
-    if (ai != 0) {
+    if (ai) {
         m_ai = ai;
     }
 }
@@ -52,7 +52,7 @@ void EnemyAIState_EnemyBaseAI_None::SetOwner(EnemyBaseAI *ai) {
 EnemyAIState_EnemyBaseAI_Idle::EnemyAIState_EnemyBaseAI_Idle() : m_ai(0) {}
 
 void EnemyAIState_EnemyBaseAI_Idle::SetOwner(EnemyBaseAI *ai) {
-    if (ai != 0) {
+    if (ai) {
         m_ai = ai;
     }
 }
@@ -60,7 +60,7 @@ void EnemyAIState_EnemyBaseAI_Idle::SetOwner(EnemyBaseAI *ai) {
 EnemyAIState_EnemyBaseAI_CaptureWait::EnemyAIState_EnemyBaseAI_CaptureWait() : m_ai(0) {}
 
 void EnemyAIState_EnemyBaseAI_CaptureWait::SetOwner(EnemyBaseAI *ai) {
-    if (ai != 0) {
+    if (ai) {
         m_ai = ai;
     }
 }
@@ -68,7 +68,7 @@ void EnemyAIState_EnemyBaseAI_CaptureWait::SetOwner(EnemyBaseAI *ai) {
 EnemyAIState_EnemyBaseAI_WarpWait::EnemyAIState_EnemyBaseAI_WarpWait() : m_ai(0) {}
 
 void EnemyAIState_EnemyBaseAI_WarpWait::SetOwner(EnemyBaseAI *ai) {
-    if (ai != 0) {
+    if (ai) {
         m_ai = ai;
     }
 }
@@ -76,7 +76,7 @@ void EnemyAIState_EnemyBaseAI_WarpWait::SetOwner(EnemyBaseAI *ai) {
 EnemyAIState_EnemyBaseAI_Wait::EnemyAIState_EnemyBaseAI_Wait() : m_ai(0) {}
 
 void EnemyAIState_EnemyBaseAI_Wait::SetOwner(EnemyBaseAI *ai) {
-    if (ai != 0) {
+    if (ai) {
         m_ai = ai;
     }
 }
@@ -84,7 +84,7 @@ void EnemyAIState_EnemyBaseAI_Wait::SetOwner(EnemyBaseAI *ai) {
 EnemyAIState_EnemyBaseAI_Guard::EnemyAIState_EnemyBaseAI_Guard() : m_ai(0) {}
 
 void EnemyAIState_EnemyBaseAI_Guard::SetOwner(EnemyBaseAI *ai) {
-    if (ai != 0) {
+    if (ai) {
         m_ai = ai;
     }
 }
@@ -92,7 +92,7 @@ void EnemyAIState_EnemyBaseAI_Guard::SetOwner(EnemyBaseAI *ai) {
 EnemyAIState_EnemyBaseAI_Caution::EnemyAIState_EnemyBaseAI_Caution() : m_ai(0) {}
 
 void EnemyAIState_EnemyBaseAI_Caution::SetOwner(EnemyBaseAI *ai) {
-    if (ai != 0) {
+    if (ai) {
         m_ai = ai;
     }
 }
@@ -100,7 +100,7 @@ void EnemyAIState_EnemyBaseAI_Caution::SetOwner(EnemyBaseAI *ai) {
 EnemyAIState_EnemyBaseAI_GoHome::EnemyAIState_EnemyBaseAI_GoHome() : m_ai(0) {}
 
 void EnemyAIState_EnemyBaseAI_GoHome::SetOwner(EnemyBaseAI *ai) {
-    if (ai != 0) {
+    if (ai) {
         m_ai = ai;
     }
 }
@@ -109,7 +109,7 @@ EnemyAIState_EnemyBaseAI_WaitFinishDamaged::EnemyAIState_EnemyBaseAI_WaitFinishD
     : m_ai(0) {}
 
 void EnemyAIState_EnemyBaseAI_WaitFinishDamaged::SetOwner(EnemyBaseAI *ai) {
-    if (ai != 0) {
+    if (ai) {
         m_ai = ai;
     }
 }
@@ -118,7 +118,7 @@ EnemyAIState_EnemyBaseAI_WaitFinishFalling::EnemyAIState_EnemyBaseAI_WaitFinishF
     : m_ai(0) {}
 
 void EnemyAIState_EnemyBaseAI_WaitFinishFalling::SetOwner(EnemyBaseAI *ai) {
-    if (ai != 0) {
+    if (ai) {
         m_ai = ai;
     }
 }
@@ -126,7 +126,7 @@ void EnemyAIState_EnemyBaseAI_WaitFinishFalling::SetOwner(EnemyBaseAI *ai) {
 EnemyAIState_EnemyBaseAI_Dead::EnemyAIState_EnemyBaseAI_Dead() : m_ai(0) {}
 
 void EnemyAIState_EnemyBaseAI_Dead::SetOwner(EnemyBaseAI *ai) {
-    if (ai != 0) {
+    if (ai) {
         m_ai = ai;
     }
 }
@@ -134,7 +134,7 @@ void EnemyAIState_EnemyBaseAI_Dead::SetOwner(EnemyBaseAI *ai) {
 EnemyAIState_EnemyBaseAI_Recover::EnemyAIState_EnemyBaseAI_Recover() : m_ai(0) {}
 
 void EnemyAIState_EnemyBaseAI_Recover::SetOwner(EnemyBaseAI *ai) {
-    if (ai != 0) {
+    if (ai) {
         m_ai = ai;
     }
 }
@@ -149,11 +149,11 @@ void EnemyAIStateMachine::Unlock() {
 
 void EnemyAIStateMachine::ChangeState(TEnemyAIState *state) {
     if (m_locked == 0) {
-        if (m_current != 0) {
+        if (m_current) {
             m_current->SetOwner(m_ai);
             m_current->Exit();
         }
-        if (state != 0) {
+        if (state) {
             m_previous = m_current;
             m_current = state;
             m_current->SetOwner(m_ai);
@@ -167,7 +167,7 @@ void EnemyAIStateMachine::ReturnToPreviousState() {
 }
 
 bool EnemyAIStateMachine::IsState(const TEnemyAIState *state) const {
-    if (m_current != 0 && state != 0 && m_current == state) {
+    if (m_current && state && m_current == state) {
         return true;
     }
     return false;
@@ -338,7 +338,7 @@ void EnemyBaseAI::PostUpdate() {}
 void EnemyBaseAI::UpdateCtrl(float dt) {
     m_deltaTime = dt;
     PreUpdate();
-    if (m_stateMachine.m_current != 0) {
+    if (m_stateMachine.m_current) {
         m_stateMachine.m_current->SetOwner(m_stateMachine.m_ai);
         m_stateMachine.m_current->Update();
     }
@@ -433,14 +433,14 @@ void EnemyBaseAI::OnCommand(CharCommand &command) {
         m_enemy->m_status->AddHp(recover.m_amount);
         Matrix34 *matrix =
             m_enemy->m_display->GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId());
-        if (matrix != 0) {
+        if (matrix) {
             LaunchEnemyEffectAtMatrix(matrix, COMMON_EFFECT_HEALSPHERE_GET);
             m_enemy->PlaySound(SE_SY47_HEALCANNON3);
         }
         if (!m_enemy->m_status->GetStatusFlags()->Test(EnemyStatFunc::BIT_RECOVERING) &&
             !recover.m_sender.expired()) {
             SetAdapter *owner = m_enemy->m_set->GetSetAdapter();
-            if (owner != 0 && !owner->TestFlags(SetAdapter::FLAG_RECOVERY_SCORED)) {
+            if (owner && !owner->TestFlags(SetAdapter::FLAG_RECOVERY_SCORED)) {
                 owner->SetFlags(SetAdapter::FLAG_RECOVERY_SCORED);
                 boost::shared_ptr<CharInfo> sender = recover.m_sender.lock();
                 m_enemy->m_status->AddRecoveryScore(sender);
@@ -467,7 +467,7 @@ void EnemyBaseAI::OnCommand(CharCommand &command) {
                 model->GetMotion()->SetLoop(true);
                 model->Show();
                 RwFrame *frame = model->GetModel()->GetFrame();
-                if (frame != 0) {
+                if (frame) {
                     RwFrameUpdateObjects(frame);
                 }
             }

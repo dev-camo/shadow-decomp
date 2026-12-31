@@ -53,7 +53,7 @@ CHECK_SIZEOF(DefaultDebugListener, 0x4);
 inline Sonicteam::System::Diagnostics::DefaultDebugListener *GetDefaultDebugListener() {
     static Sonicteam::System::Diagnostics::DefaultDebugListener *s_instance;
 
-    if (s_instance == 0) {
+    if (!s_instance) {
         s_instance = Sonicteam::System::CreateStatic<
             Sonicteam::System::Diagnostics::DefaultDebugListener>::Create();
     }

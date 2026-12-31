@@ -472,7 +472,7 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
     Line segment(previous, m_position);
     CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
         &segment, COLLISION_QUERY_LAND, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
-    if (hits != 0) {
+    if (hits) {
         CollisionDetail *detail = hits->GetFirst()->GetDetail();
         boost::shared_ptr<EffectElement> effect =
             Effect::PJS::EffectManagerPJS::Instance()
@@ -627,7 +627,7 @@ bool BlackDoomCtrlUnit_Meteor::Update(float arg) {
     Line segment(previous, m_position);
     CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
         &segment, COLLISION_QUERY_LAND, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
-    if (hits != 0) {
+    if (hits) {
         m_position = hits->GetFirst()->GetDetail()->GetPoint();
         delete hits;
         return true;
@@ -729,7 +729,7 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
     Line segment(previous, m_position);
     CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
         &segment, COLLISION_QUERY_LAND, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
-    if (hits != 0) {
+    if (hits) {
         CollisionDetail *detail = hits->GetFirst()->GetDetail();
         m_position = detail->GetPoint();
         boost::shared_ptr<EffectElement> effect =
@@ -809,16 +809,16 @@ BlackDoomCtrlUnit_DispEye::BlackDoomCtrlUnit_DispEye(BlackDoomVarParam *param)
     m_phase = PHASE_AFTER_CTRL;
     RpClump *source = static_cast<RpClump *>(
         ResourceManager::Instance()->GetData(RESOURCE_BOSS, BlackDoomFile::BLACKDOOMEYE_DFF));
-    if (source != 0) {
+    if (source) {
         m_clump = RpClumpClone(source);
     }
-    if (m_clump != 0) {
+    if (m_clump) {
         WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clump));
         RpWorld *world = LandManager::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         m_frame = static_cast<RwFrame *>(m_clump->object.parent);
         m_materialParam = new MaterialParam;
-        if (m_materialParam != 0) {
+        if (m_materialParam) {
             m_materialParam->lightNum = 8;
             m_materialParam->SetAlpha(m_blackDoomParam->m_alpha);
             SetClumpMaterialParam(m_clump, m_materialParam);
@@ -827,16 +827,16 @@ BlackDoomCtrlUnit_DispEye::BlackDoomCtrlUnit_DispEye(BlackDoomVarParam *param)
 }
 
 BlackDoomCtrlUnit_DispEye::~BlackDoomCtrlUnit_DispEye() {
-    if (m_clump != 0) {
+    if (m_clump) {
         RpWorld *world = RpClumpGetWorld(m_clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, m_clump);
         }
         RpClumpDestroy(m_clump);
         m_clump = 0;
         m_frame = 0;
     }
-    if (m_materialParam != 0) {
+    if (m_materialParam) {
         delete m_materialParam;
         m_materialParam = 0;
     }
@@ -845,7 +845,7 @@ BlackDoomCtrlUnit_DispEye::~BlackDoomCtrlUnit_DispEye() {
 /* Places the eye at the boss's motion node 30 moved by m_modelOffset, and fades it with the boss
  * (behaviour from the body). */
 bool BlackDoomCtrlUnit_DispEye::Update(float arg) {
-    if (m_blackDoomParam->m_motion == 0 || m_frame == 0) {
+    if (!m_blackDoomParam->m_motion || !m_frame) {
         return false;
     }
     MotionTransform *transform = stMtnGetNodeTransform(m_blackDoomParam->m_motion, 30);
@@ -855,7 +855,7 @@ bool BlackDoomCtrlUnit_DispEye::Update(float arg) {
     matrix->pos.y += m_blackDoomParam->m_modelOffset.y;
     matrix->pos.z += m_blackDoomParam->m_modelOffset.z;
     RwFrameUpdateObjects(m_frame);
-    if (m_materialParam != 0) {
+    if (m_materialParam) {
         m_materialParam->SetAlpha(m_blackDoomParam->m_alpha);
     }
     return false;
@@ -867,18 +867,18 @@ BlackDoomCtrlUnit_DispAura::BlackDoomCtrlUnit_DispAura(BlackDoomVarParam *param)
     m_phase = PHASE_AFTER_CTRL;
     RpClump *source = static_cast<RpClump *>(
         ResourceManager::Instance()->GetData(RESOURCE_BOSS, BlackDoomFile::BLACKDOOMGLARE_DFF));
-    if (source != 0) {
+    if (source) {
         m_clump = RpClumpClone(source);
     }
-    if (m_clump != 0) {
+    if (m_clump) {
         WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clump));
         RpWorld *world = LandManager::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
-        if (m_blackDoomParam->m_motion != 0) {
+        if (m_blackDoomParam->m_motion) {
             m_motionBinding = new MotionBinding(m_clump, m_blackDoomParam->m_motion);
         }
         m_materialParam = new MaterialParam;
-        if (m_materialParam != 0) {
+        if (m_materialParam) {
             m_materialParam->lightNum = 8;
             m_materialParam->SetAlpha(m_blackDoomParam->m_alpha);
             SetClumpMaterialParam(m_clump, m_materialParam);
@@ -887,19 +887,19 @@ BlackDoomCtrlUnit_DispAura::BlackDoomCtrlUnit_DispAura(BlackDoomVarParam *param)
 }
 
 BlackDoomCtrlUnit_DispAura::~BlackDoomCtrlUnit_DispAura() {
-    if (m_motionBinding != 0) {
+    if (m_motionBinding) {
         delete m_motionBinding;
         m_motionBinding = 0;
     }
-    if (m_clump != 0) {
+    if (m_clump) {
         RpWorld *world = RpClumpGetWorld(m_clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, m_clump);
         }
         RpClumpDestroy(m_clump);
         m_clump = 0;
     }
-    if (m_materialParam != 0) {
+    if (m_materialParam) {
         delete m_materialParam;
         m_materialParam = 0;
     }
@@ -908,10 +908,10 @@ BlackDoomCtrlUnit_DispAura::~BlackDoomCtrlUnit_DispAura() {
 /* Plays the aura's motion at the boss's motion offset, fades it with the boss and plays
  * SE_ZG048_BDAURA_LP at the boss while the boss is visible (behaviour from the body). */
 bool BlackDoomCtrlUnit_DispAura::Update(float arg) {
-    if (m_motionBinding != 0) {
+    if (m_motionBinding) {
         m_motionBinding->Update(&m_blackDoomParam->m_modelOffset);
     }
-    if (m_materialParam != 0) {
+    if (m_materialParam) {
         m_materialParam->SetAlpha(m_blackDoomParam->m_alpha);
     }
     if (m_blackDoomParam->m_alpha > 0.0f) {

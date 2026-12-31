@@ -289,13 +289,13 @@ Path Grind::FindSwitchRail(RelativeDirection *side) {
         switch (GetRelativeDirection(m_player, m_player->m_inputVector)) {
         case DIRECTION_RIGHT:
             localDir = Vector3(1.0f, 0.0f, 0.0f);
-            if (side != 0) {
+            if (side) {
                 *side = DIRECTION_RIGHT;
             }
             break;
         case DIRECTION_LEFT:
             localDir = Vector3(-1.0f, 0.0f, 0.0f);
-            if (side != 0) {
+            if (side) {
                 *side = DIRECTION_LEFT;
             }
             break;

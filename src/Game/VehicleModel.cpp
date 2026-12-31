@@ -152,12 +152,12 @@ VehicleModel::Impl::Impl(Vehicle::TVehicleBase *owner, int resourceKey,
     CreateFrames(desc);
     m_sourceMaterialParam = 0;
     for (int i = 0; i < m_partCount; i++) {
-        if (m_parts[i].clump != 0) {
+        if (m_parts[i].clump) {
             SetClumpMaterialParam(m_parts[i].clump, &m_materialParam);
         }
     }
     m_commands = desc->commands;
-    if (m_commands != 0) {
+    if (m_commands) {
         m_resourceOffset =
             ResourceManager::Instance()->GetMotionId(resourceKey, desc->commandResourceIndex) -
             desc->commandBaseId;
@@ -178,8 +178,8 @@ void VehicleModel::Impl::SetTransform(const Vector3 *position, const Angle3 *rot
     RwFrameUpdateObjects(m_frame);
     for (int i = 0; i < m_partCount; i++) {
         Part &part = m_parts[i];
-        if (part.clump != 0) {
-            if (part.control != 0) {
+        if (part.clump) {
+            if (part.control) {
                 Matrix34 frameMatrix;
                 const RwMatrix *ltm = RwFrameGetLTM(part.frame);
                 RwMatrixToMotionMatrix(&frameMatrix, ltm);
@@ -207,28 +207,28 @@ void VehicleModel::Impl::Update(float dt) {
     }
     for (int i = 0; i < m_partCount; i++) {
         Part &part = m_parts[i];
-        if (part.control != 0) {
+        if (part.control) {
             stMtnRequestFrameSpeed(part.control, 0, speed);
             stMtnUpdatePlayWork(part.control);
-            if (part.motionBinding != 0) {
+            if (part.motionBinding) {
                 part.motionBinding->Update();
             }
             if (stMtnControlWorkFlag(part.control, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
                 SetMotion(part.nextMotion, 0.0f);
             }
             HandleEvents(part.control);
-        } else if (part.clump != 0) {
+        } else if (part.clump) {
             RwFrame *root = RwFrameGetRoot(static_cast<RwFrame *>(part.clump->object.parent));
             root->modelling = *RwFrameGetLTM(part.frame);
             RwFrameUpdateObjects(root);
         }
-        if (part.clump != 0) {
+        if (part.clump) {
             UpdateClumpUVAnim(part.clump, dt, -1.0f);
         }
     }
     UpdateFrames();
     SendMotionCommand();
-    if (m_sourceMaterialParam != 0) {
+    if (m_sourceMaterialParam) {
         m_materialParam = *m_sourceMaterialParam;
     }
 }
@@ -243,7 +243,7 @@ void VehicleModel::Impl::SetMotion(int motion, float blend) {
         m_motion = motion;
         for (int i = 0; i < m_partCount; i++) {
             Part &part = m_parts[i];
-            if (part.control != 0) {
+            if (part.control) {
                 if (m_blend > 0.0f) {
                     stMtnPrepareBlendWithTarget(part.control, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
                     stMtnRequestBlendFrame(part.control, 0, m_blend);
@@ -256,7 +256,7 @@ void VehicleModel::Impl::SetMotion(int motion, float blend) {
     } else {
         for (int i = 0; i < m_partCount; i++) {
             Part &part = m_parts[i];
-            if (part.control != 0) {
+            if (part.control) {
                 MotionRange range;
                 if (MotionGetRange(&range, part.motions[m_motion].id) != 0) {
                     stMtnRequestCurrentFrame(part.control, 0, range.startFrame);
@@ -272,7 +272,7 @@ Matrix34 *VehicleModel::Impl::GetFrameMatrix(int index) {
 
 /* Reads part 0 unchecked: the descriptor must have at least one part. */
 float VehicleModel::Impl::GetFrame() const {
-    if (m_parts[0].control != 0) {
+    if (m_parts[0].control) {
         MotionRange range;
         stMtnGetRange(m_parts[0].control, 0, &range);
         return range.currentFrame;
@@ -283,7 +283,7 @@ float VehicleModel::Impl::GetFrame() const {
 void VehicleModel::Impl::Hide() {
     if (!m_flags.Test(FLAG_HIDDEN)) {
         for (int i = 0; i < m_partCount; i++) {
-            if (m_parts[i].clump != 0) {
+            if (m_parts[i].clump) {
                 objRpClumpForAllAtomicsToHide(m_parts[i].clump);
             }
         }
@@ -294,7 +294,7 @@ void VehicleModel::Impl::Hide() {
 void VehicleModel::Impl::Show() {
     if (m_flags.Test(FLAG_HIDDEN)) {
         for (int i = 0; i < m_partCount; i++) {
-            if (m_parts[i].clump != 0) {
+            if (m_parts[i].clump) {
                 objRpClumpForAllAtomicsToRender(m_parts[i].clump);
             }
         }
@@ -304,7 +304,7 @@ void VehicleModel::Impl::Show() {
 
 /* Reads part 0 unchecked: the descriptor must have at least one part. */
 bool VehicleModel::Impl::IsMotionFinished() {
-    if (m_parts[0].control != 0 &&
+    if (m_parts[0].control &&
         stMtnControlWorkFlag(m_parts[0].control, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
         return true;
     }
@@ -313,7 +313,7 @@ bool VehicleModel::Impl::IsMotionFinished() {
 
 void VehicleModel::Impl::SetMaterialParam(const MaterialParam *parameters) {
     m_sourceMaterialParam = parameters;
-    if (m_sourceMaterialParam == 0) {
+    if (!m_sourceMaterialParam) {
         m_materialParam.SetAlphaFactor(1.0f);
     }
 }
@@ -323,7 +323,7 @@ void VehicleModel::Impl::SetMaterialParam(const MaterialParam *parameters) {
  * time the entry is sent again. The entry is m_commands[m_motion]; the table must have one for
  * every motion played. */
 void VehicleModel::Impl::SendMotionCommand() {
-    if (m_commands != 0) {
+    if (m_commands) {
         boost::shared_ptr<CharInfo> info = m_owner->GetDriver().lock();
         if (info && m_owner->m_vehicleFlags.Test(Vehicle::TVehicleBase::FLAG_DRIVEN)) {
             if (m_commandMotion != m_motion) {
@@ -410,7 +410,7 @@ void VehicleModel::Impl::CreateParts(int resourceKey, const VehicleModelDesc *de
         Part &part = m_parts[i];
         RpClump *source =
             static_cast<RpClump *>(resources->GetData(resourceKey, partDesc.clumpResourceIndex));
-        if (source != 0) {
+        if (source) {
             part.clump = RpClumpClone(source);
             objClumpHierarchyAttach(part.clump);
             WorldIndex worldIndex = GetWorldIndex(GetClumpWorldParm(part.clump));
@@ -418,7 +418,7 @@ void VehicleModel::Impl::CreateParts(int resourceKey, const VehicleModelDesc *de
             if (partDesc.parentNodeId >= 0) {
                 part.frame = objClumpGetFrameFromNodeID(m_parts[0].clump, partDesc.parentNodeId);
             }
-            if (part.frame == 0) {
+            if (!part.frame) {
                 part.frame = m_frame;
             }
         }
@@ -430,17 +430,17 @@ void VehicleModel::Impl::CreateParts(int resourceKey, const VehicleModelDesc *de
 void VehicleModel::Impl::DestroyParts() {
     for (int i = 0; i < m_partCount; i++) {
         Part &part = m_parts[i];
-        if (part.motionBinding != 0) {
+        if (part.motionBinding) {
             delete part.motionBinding;
         }
-        if (part.control != 0) {
+        if (part.control) {
             stMtnDestroyPlayWork(part.control);
         }
         part.motionBinding = 0;
         part.control = 0;
-        if (part.clump != 0) {
+        if (part.clump) {
             RpWorld *world = RpClumpGetWorld(part.clump);
-            if (world != 0) {
+            if (world) {
                 RpWorldRemoveClump(world, part.clump);
             }
             RpClumpDestroy(part.clump);
@@ -491,7 +491,7 @@ void VehicleModel::Impl::CreateFrames(const VehicleModelDesc *desc) {
 
 void VehicleModel::Impl::UpdateFrames() {
     for (int i = 0; i < m_frameCount; i++) {
-        if (m_frames[i].frame != 0) {
+        if (m_frames[i].frame) {
             m_frames[i].matrix = ToMatrix34(m_frames[i].frame);
         }
     }

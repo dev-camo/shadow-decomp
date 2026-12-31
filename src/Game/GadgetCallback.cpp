@@ -36,7 +36,7 @@ void ForEachHitOfCategory(ColliDetectArgs &args, ColliHitCallback callback, void
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = CharaColliManagerSingleton::Instance()->GetOwner(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
-                if (category == charInfo->GetCategory() && callback != 0) {
+                if (category == charInfo->GetCategory() && callback) {
                     callback(charInfo, context);
                 }
             }
@@ -75,7 +75,7 @@ void ForEachRecoverableHit(ColliDetectArgs &args, ColliHitCallback callback, voi
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = CharaColliManagerSingleton::Instance()->GetOwner(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
-                if (charInfo->CanRecover() && callback != 0) {
+                if (charInfo->CanRecover() && callback) {
                     callback(charInfo, context);
                 }
             }
@@ -114,7 +114,7 @@ void ForEachPlayerOrNpcHit(ColliDetectArgs &args, ColliHitCallback callback, voi
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = CharaColliManagerSingleton::Instance()->GetOwner(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
-                if (charInfo->IsPlayerOrNpc() && callback != 0) {
+                if (charInfo->IsPlayerOrNpc() && callback) {
                     callback(charInfo, context);
                 }
             }
@@ -133,7 +133,7 @@ void ForEachPlayerCharacterHit(ColliDetectArgs &args, ColliHitCallback callback,
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = CharaColliManagerSingleton::Instance()->GetOwner(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
-                if (charInfo->IsPlayerCharacter() && callback != 0) {
+                if (charInfo->IsPlayerCharacter() && callback) {
                     callback(charInfo, context);
                 }
             }
@@ -172,7 +172,7 @@ void ForEachPlayerHit(ColliDetectArgs &args, ColliHitCallback callback, void *co
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = CharaColliManagerSingleton::Instance()->GetOwner(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
-                if (charInfo->IsPlayer() && callback != 0) {
+                if (charInfo->IsPlayer() && callback) {
                     callback(charInfo, context);
                 }
             }

@@ -12,7 +12,7 @@
 
 Handle TTextureChange::Create(TextureChangeStock *stocks, int count, const char *name,
                               Task *parent) {
-    if (parent != NULL) {
+    if (parent) {
         return *(new TTextureChange(parent, stocks, count, name))->GetHandle();
     }
     return *(new TTextureChange(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene), stocks,
@@ -62,10 +62,10 @@ bool TTextureChange::AddEntry(TextureChangeStock *stock) {
     TextureChangeEntry *entry = &m_entries[m_entryCount];
     entry->material = stock->material;
     RwTexDictionary *dict = RwTexDictionaryGetCurrent();
-    if (dict != NULL) {
+    if (dict) {
         RwTexture *baseTex =
             RwTexDictionaryFindNamedTexture(dict, stock->node->data->originalTextureName);
-        if (baseTex != NULL) {
+        if (baseTex) {
             entry->data = stock->node->data;
             entry->baseTexture = baseTex;
             entry->textures = static_cast<RwTexture **>(

@@ -45,17 +45,17 @@ void SpawnContainerDebris(boost::shared_ptr<GadgetModelInfo> model, int modelInd
 
     if (model) {
         GadgetBuilder::ModelPartInfo *partInfo = model->GetPartInfo(modelIndex + 1000);
-        if (partInfo != 0) {
+        if (partInfo) {
             clumps[0] = static_cast<RpClump *>(
                 ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, partInfo->clumpFile));
         }
         partInfo = model->GetPartInfo(modelIndex + 2000);
-        if (partInfo != 0) {
+        if (partInfo) {
             clumps[1] = static_cast<RpClump *>(
                 ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, partInfo->clumpFile));
         }
         partInfo = model->GetPartInfo(modelIndex + 3000);
-        if (partInfo != 0) {
+        if (partInfo) {
             clumps[2] = static_cast<RpClump *>(
                 ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, partInfo->clumpFile));
         }
@@ -63,7 +63,7 @@ void SpawnContainerDebris(boost::shared_ptr<GadgetModelInfo> model, int modelInd
 
     int count = 0;
     for (int i = 0; i < 3; ++i) {
-        if (clumps[i] != 0) {
+        if (clumps[i]) {
             count++;
         }
     }
@@ -85,10 +85,10 @@ void SpawnContainerDebris(boost::shared_ptr<GadgetModelInfo> model, int modelInd
         SetEffectCrash3D(&params);
     }
 
-    if (model->m_gadgetData != 0) {
+    if (model->m_gadgetData) {
         GadgetBuilder::SoundInfo *soundInfo =
             GadgetBuilder::FindSoundInfo(model->m_gadgetData, modelIndex);
-        if (soundInfo != 0) {
+        if (soundInfo) {
             AudioManager::Instance()->Play((u16)soundInfo->soundId, position, 0,
                                            SE_OPTION_POSITION);
         }

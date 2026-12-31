@@ -299,7 +299,7 @@ void Weight::UpdateModelMatrix() {
         Vector3 position;
         Angle3 rotation;
 
-        if (m_owner != 0) {
+        if (m_owner) {
             m_owner->GetPosition(&position);
             m_owner->GetRotation(&rotation);
         }

@@ -92,17 +92,17 @@ template <class T> class TOneFileAsync : public Task {
             /* The buffer comes from the third heap only when 0x4000 more bytes fit there. */
             OneFileEntry *entry = m_archive->GetEntry(m_index);
             m_buffer = AllocateMemory((entry->size + 0x401F) & ~0x1F, HEAP_ETC);
-            if (m_buffer != NULL) {
+            if (m_buffer) {
                 FreeMemory(m_buffer);
                 entry = m_archive->GetEntry(m_index);
                 m_buffer = AllocateMemory((entry->size + 0x1F) & ~0x1F, HEAP_ETC);
             }
-            if (m_buffer == NULL) {
+            if (!m_buffer) {
                 entry = m_archive->GetEntry(m_index);
                 m_buffer = AllocateMemory((entry->size + 0x1F) & ~0x1F, HEAP_EVENT);
             }
             TOneFileAsyncManagerSingleton::Instance()->Add(this, m_archive, m_index);
-            if (m_callback != NULL) {
+            if (m_callback) {
                 m_archive->OpenData(m_index, m_buffer, OnReadDone, this);
                 m_reading = true;
             } else {
@@ -144,18 +144,18 @@ template <class T> class TOneFileAsync : public Task {
             break;
         case STATE_FINISH:
             if (typeid(T *) != typeid(void *)) {
-                if (m_buffer != NULL) {
+                if (m_buffer) {
                     FreeMemory(m_buffer);
                     m_buffer = NULL;
                 }
             }
-            if (m_stream != NULL) {
+            if (m_stream) {
                 RwStreamClose(m_stream, NULL);
             }
-            if (result != NULL) {
+            if (result) {
                 *result = m_result;
             }
-            if (m_callback != NULL) {
+            if (m_callback) {
                 m_callback(m_result, m_user);
                 m_archive->m_loadCount--;
                 g_oneFileLoadCount--;
@@ -246,7 +246,7 @@ inline TOneFileAsync<T>::TOneFileAsync(Task *parent, TOneFile *archive, int inde
 #endif
     m_textures = RwTexDictionaryGetCurrent();
     SetUpdateWhilePaused();
-    if (m_callback != NULL) {
+    if (m_callback) {
         m_archive->m_loadCount++;
         g_oneFileLoadCount++;
     }
@@ -267,7 +267,7 @@ TOneFile::TOneFile(const char *name, Sonicteam::System::IHeap *heap) {
     memset(&m_data, 0, sizeof(m_data));
     m_header = NULL;
     m_loading = false;
-    if (name != NULL) {
+    if (name) {
         LoadOneFile(name);
     }
 }
@@ -278,7 +278,7 @@ TOneFile::~TOneFile() {
 
 inline void *TOneFile::AllocateBuffer(u32 size) {
     SetMemoryAlignment(0x40);
-    if (m_heap != NULL) {
+    if (m_heap) {
         void *buffer = m_heap->Alloc(size);
         ResetMemoryAlignment();
         return buffer;
@@ -292,7 +292,7 @@ bool TOneFile::LoadOneFile(const char *name) {
     if (m_loading) {
         return false;
     }
-    if (name == NULL) {
+    if (!name) {
         if (Exist()) {
             return true;
         }
@@ -305,7 +305,7 @@ bool TOneFile::LoadOneFile(const char *name) {
     ReleaseOneFile();
 
     RwStream *stream = FileManager::Instance()->OpenStream(name);
-    if (stream == NULL) {
+    if (!stream) {
         return false;
     }
     /* Nothing checks the chunk's type or that the name fits in m_name. The stream stays open when
@@ -313,7 +313,7 @@ bool TOneFile::LoadOneFile(const char *name) {
     RwChunkHeaderInfo chunk;
     RwStreamReadChunkHeaderInfo(stream, &chunk);
     void *buffer = AllocateBuffer(chunk.length);
-    if (buffer == NULL) {
+    if (!buffer) {
         return false;
     }
     chunk.length = RwStreamRead(stream, buffer, chunk.length);
@@ -347,7 +347,7 @@ static void ConvertHeader(TOneFile *file) {
 #endif
     for (int i = 0; i < file->m_header->entryCount + TOneFile::FIRST_FILE; i++) {
         OneFileEntry *entry = file->GetEntry(i);
-        if (entry != NULL) {
+        if (entry) {
             if (version <= 0.59f) {
 #ifdef SHADOW_MATCHING
                 OldOneFileEntry *old = reinterpret_cast<OldOneFileEntry *>(entry);
@@ -405,9 +405,9 @@ bool TOneFile::LoadOneFileAsync(const char *name, void (*callback)(void *user), 
 /* LoadOneFileAsync's callback for the file manager. */
 static void OnFileRead(FileRequest *request) {
     TOneFile *file = static_cast<TOneFile *>(request->userData);
-    if (request->data != NULL) {
+    if (request->data) {
         file->SetOneFile(request->data, request->size);
-        if (file->m_callback != NULL) {
+        if (file->m_callback) {
             file->m_callback(file->m_user);
         }
     } else {
@@ -419,8 +419,8 @@ static void OnFileRead(FileRequest *request) {
 
 bool TOneFile::ReleaseOneFile() {
     if (Exist()) {
-        if (m_file.start != NULL) {
-            if (m_heap != NULL) {
+        if (m_file.start) {
+            if (m_heap) {
                 m_heap->Free(m_file.start);
             } else {
                 FreeMemory(m_file.start);
@@ -428,7 +428,7 @@ bool TOneFile::ReleaseOneFile() {
             memset(&m_file, 0, sizeof(m_file));
         } else {
             void *buffer = m_data.start;
-            if (m_heap != NULL) {
+            if (m_heap) {
                 m_heap->Free(buffer);
             } else {
                 FreeMemory(buffer);
@@ -443,7 +443,7 @@ bool TOneFile::ReleaseOneFile() {
 }
 
 bool TOneFile::Exist() const {
-    if (m_file.start != NULL) {
+    if (m_file.start) {
         return true;
     }
     return m_name[0] != '\0';
@@ -479,7 +479,7 @@ int TOneFile::CheckFileID(const char *name) const {
     if (!Exist()) {
         return -1;
     }
-    if (name == NULL) {
+    if (!name) {
         return -1;
     }
     /* The copy has no terminator when the name is longer. */
@@ -497,7 +497,7 @@ int TOneFile::CheckFileID(const char *name) const {
     OneFileHeader *header = m_header;
     for (int i = FIRST_FILE; i < header->entryCount + FIRST_FILE; i++) {
         OneFileEntry *entry = GetEntry(i);
-        if (entry == NULL) {
+        if (!entry) {
             break;
         }
         if (strcmp(entry->name, upper) == 0) {
@@ -511,16 +511,16 @@ int TOneFile::SearchFileID(const char *substring, int start) const {
     if (!Exist()) {
         return -1;
     }
-    if (substring == NULL) {
+    if (!substring) {
         return -1;
     }
     OneFileHeader *header = m_header;
     for (int i = start; i < header->entryCount + FIRST_FILE; i++) {
         OneFileEntry *entry = GetEntry(i);
-        if (entry == NULL) {
+        if (!entry) {
             break;
         }
-        if (strstr(entry->name, substring) != NULL) {
+        if (strstr(entry->name, substring)) {
             return i;
         }
     }
@@ -546,9 +546,9 @@ u32 TOneFile::OpenData(unsigned int index, void *buffer, ExpandCallback callback
         return 0;
     }
     OneFileEntry *entry = GetEntry(index);
-    if (entry != NULL) {
+    if (entry) {
         if (entry->flags & 1) {
-            if (callback != NULL) {
+            if (callback) {
                 TExpandBG::fn_803591B8();
                 TExpandBG *bg = new TExpandBG(GetContents(this, entry), static_cast<u8 *>(buffer),
                                               callback, user);
@@ -558,7 +558,7 @@ u32 TOneFile::OpenData(unsigned int index, void *buffer, ExpandCallback callback
             }
         } else {
             memcpy(buffer, GetContents(this, entry), entry->size);
-            if (callback != NULL) {
+            if (callback) {
                 CreateOneFileNotice(callback, entry->size, user);
             }
             return entry->size;
@@ -570,7 +570,7 @@ u32 TOneFile::OpenData(unsigned int index, void *buffer, ExpandCallback callback
 void *TOneFile::OneFileLoadData(unsigned int index, OneFileCallback callback, void *user) {
     TOneFileAsync<void> *task =
         new TOneFileAsync<void>(g_oneFileTaskParent, this, index, callback, user);
-    if (callback != NULL) {
+    if (callback) {
         return NULL;
     }
     void *result;
@@ -583,7 +583,7 @@ RwTexDictionary *TOneFile::OneFileLoadTextureDictionay(unsigned int index, OneFi
                                                        void *user) {
     TOneFileAsync<RwTexDictionary> *task =
         new TOneFileAsync<RwTexDictionary>(g_oneFileTaskParent, this, index, callback, user);
-    if (callback != NULL) {
+    if (callback) {
         return NULL;
     }
     RwTexDictionary *result;
@@ -595,7 +595,7 @@ RwTexDictionary *TOneFile::OneFileLoadTextureDictionay(unsigned int index, OneFi
 RpClump *TOneFile::OneFileLoadClump(unsigned int index, OneFileCallback callback, void *user) {
     TOneFileAsync<RpClump> *task =
         new TOneFileAsync<RpClump>(g_oneFileTaskParent, this, index, callback, user);
-    if (callback != NULL) {
+    if (callback) {
         return NULL;
     }
     RpClump *result;
@@ -607,7 +607,7 @@ RpClump *TOneFile::OneFileLoadClump(unsigned int index, OneFileCallback callback
 RtDict *TOneFile::OneFileLoadUVAnim(unsigned int index, OneFileCallback callback, void *user) {
     TOneFileAsync<RtDict> *task =
         new TOneFileAsync<RtDict>(g_oneFileTaskParent, this, index, callback, user);
-    if (callback != NULL) {
+    if (callback) {
         return NULL;
     }
     RtDict *result;
@@ -619,7 +619,7 @@ RtDict *TOneFile::OneFileLoadUVAnim(unsigned int index, OneFileCallback callback
 RpWorld *TOneFile::OneFileLoadWorld(unsigned int index, OneFileCallback callback, void *user) {
     TOneFileAsync<RpWorld> *task =
         new TOneFileAsync<RpWorld>(g_oneFileTaskParent, this, index, callback, user);
-    if (callback != NULL) {
+    if (callback) {
         return NULL;
     }
     RpWorld *result;
@@ -632,7 +632,7 @@ RpDMorphAnimation *TOneFile::OneFileLoadDeltaMorph(unsigned int index, OneFileCa
                                                    void *user) {
     TOneFileAsync<RpDMorphAnimation> *task =
         new TOneFileAsync<RpDMorphAnimation>(g_oneFileTaskParent, this, index, callback, user);
-    if (callback != NULL) {
+    if (callback) {
         return NULL;
     }
     RpDMorphAnimation *result;

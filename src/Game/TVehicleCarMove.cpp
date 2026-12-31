@@ -353,7 +353,7 @@ void TVehicleCarMove::Update(float dt) {
 
     if (m_car->GetHealth() <= 0.0f) {
         AudioManager::Instance()->Play(SE_WV46_CARCRASH, 0, 0);
-        if (m_car->m_vehicleEffect != 0) {
+        if (m_car->m_vehicleEffect) {
             Matrix34 matrix = Matrix34::Translation(m_bodies[0].m_position);
             matrix.RotateZ(m_bodies[0].m_rotation.z);
             matrix.RotateX(m_bodies[0].m_rotation.x);
@@ -398,7 +398,7 @@ void TVehicleCarMove::UpdateModels() {
     RwMatrixTranslate(partMatrix, &pivot, rwCOMBINEPOSTCONCAT);
 
     for (i = 0; i < CAR_COMMON_MODEL_COUNT; i++) {
-        if (m_car->m_models.m_commonModels[i].m_clump != 0) {
+        if (m_car->m_models.m_commonModels[i].m_clump) {
             UpdateBlink(m_car->m_models.m_commonModels[i].m_clump);
             RwFrame *frame =
                 static_cast<RwFrame *>(m_car->m_models.m_commonModels[i].m_clump->object.parent);
@@ -432,9 +432,9 @@ void TVehicleCarMove::UpdateModels() {
 
     for (i = 0; i < CAR_DAMAGE_MODEL_COUNT; i++) {
         CarDamageLevel level = body->m_damageLevel;
-        if (m_car->m_models.m_damageModels[level][i].m_clump != 0) {
+        if (m_car->m_models.m_damageModels[level][i].m_clump) {
             UpdateBlink(m_car->m_models.m_damageModels[level][i].m_clump);
-            if (m_car->m_models.m_damageModels[level][i].m_motion != 0) {
+            if (m_car->m_models.m_damageModels[level][i].m_motion) {
                 Vector3 partPosition;
                 Vector3 partRotation;
                 partPosition.x = body->m_model.m_position.x;
@@ -475,7 +475,7 @@ void TVehicleCarMove::UpdateModels() {
         switch (wheel) {
         case 0: {
             RwFrame *frame = GetPartFrame(CAR_PART_FRONT_LEFT_TIRE);
-            if (frame != 0) {
+            if (frame) {
                 RwV3d position = frame->modelling.pos;
                 RwFrameRotate(frame, &s_xAxis, body->m_model.m_tireAngles[wheel] * (180.0f / g_pi),
                               rwCOMBINEREPLACE);
@@ -487,7 +487,7 @@ void TVehicleCarMove::UpdateModels() {
         }
         case 1: {
             RwFrame *frame = GetPartFrame(CAR_PART_FRONT_RIGHT_TIRE);
-            if (frame != 0) {
+            if (frame) {
                 RwV3d position = frame->modelling.pos;
                 RwFrameRotate(frame, &s_xAxis, body->m_model.m_tireAngles[wheel] * (180.0f / g_pi),
                               rwCOMBINEREPLACE);
@@ -499,7 +499,7 @@ void TVehicleCarMove::UpdateModels() {
         }
         case 2: {
             RwFrame *frame = GetPartFrame(CAR_PART_REAR_LEFT_TIRE);
-            if (frame != 0) {
+            if (frame) {
                 RwV3d position = frame->modelling.pos;
                 RwFrameRotate(frame, &s_xAxis, body->m_model.m_tireAngles[wheel] * (180.0f / g_pi),
                               rwCOMBINEREPLACE);
@@ -509,7 +509,7 @@ void TVehicleCarMove::UpdateModels() {
         }
         case 3: {
             RwFrame *frame = GetPartFrame(CAR_PART_REAR_RIGHT_TIRE);
-            if (frame != 0) {
+            if (frame) {
                 RwV3d position = frame->modelling.pos;
                 RwFrameRotate(frame, &s_xAxis, body->m_model.m_tireAngles[wheel] * (180.0f / g_pi),
                               rwCOMBINEREPLACE);
@@ -524,7 +524,7 @@ void TVehicleCarMove::UpdateModels() {
     RwMatrixDestroy(partMatrix);
 
     RwFrame *originFrame = GetPartFrame(CAR_PART_SEAT);
-    if (originFrame != 0) {
+    if (originFrame) {
         RwMatrix *ltm = RwFrameGetLTM(originFrame);
         m_seat.m_position.x = ltm->pos.x;
         m_seat.m_position.y = ltm->pos.y;
@@ -554,7 +554,7 @@ void TVehicleCarMove::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case CharCommand::TYPE_SET_ANGLE: {
         SetAngleCommand *angle = dynamic_cast<SetAngleCommand *>(command);
-        if (angle != 0) {
+        if (angle) {
             m_bodies[0].m_rotation.y = angle->m_angles.y;
         }
         command->SetReceived();
@@ -569,7 +569,7 @@ void TVehicleCarMove::OnCommand(CharCommand *command) {
         break;
     case CharCommand::TYPE_SET_VELOCITY: {
         SetVelocityCommand *velocity = dynamic_cast<SetVelocityCommand *>(command);
-        if (velocity != 0) {
+        if (velocity) {
             m_bodies[0].m_velocity = velocity->m_velocity * s_velocityCommandScale;
             m_bodies[0].m_speed = m_bodies[0].m_velocity.Length();
             m_bodies[0].m_wheels[0].m_velocity = velocity->m_velocity * s_velocityCommandScale;
@@ -1099,7 +1099,7 @@ void TVehicleCarMove::UpdateMotions(float dt) {
 
     if (body->m_damageLevel != CAR_DAMAGE_0) {
         for (int i = 0; i < CAR_DAMAGE_MODEL_COUNT; i++) {
-            if (m_car->m_models.m_damageModels[body->m_damageLevel][i].m_motion != 0) {
+            if (m_car->m_models.m_damageModels[body->m_damageLevel][i].m_motion) {
                 MotionRange range;
                 stMtnGetRange(m_car->m_models.m_damageModels[body->m_damageLevel][i].m_motion, 0,
                               &range);
@@ -1583,11 +1583,11 @@ void TVehicleCarMove::EndUpdate() {
 
 void TVehicleCarMove::Reset(const Vector3 *position, const Angle3 *rotation) {
     const CarMoveParams *param = &s_params[m_carType];
-    if (position != 0) {
+    if (position) {
         m_bodies[0].m_position = *position;
         m_bodies[0].m_model.m_position = *position;
     }
-    if (rotation != 0) {
+    if (rotation) {
         m_bodies[0].m_rotation.x = rotation->x;
         m_bodies[0].m_rotation.y = rotation->y;
         m_bodies[0].m_rotation.z = rotation->z;
@@ -1680,7 +1680,7 @@ inline RpClump *TVehicleCarMove::GetPartClump(CarPart part) const {
 RwFrame *TVehicleCarMove::GetPartFrame(CarPart part) const {
     const VehicleCarKindData &data = g_vehicleCarKindData[m_carType];
     RpClump *clump = GetPartClump(part);
-    if (clump != 0) {
+    if (clump) {
         return nRenderWare::SearchFrameFromFrameID(
             reinterpret_cast<RwFrame *>(clump->object.parent), data.m_parts[part].m_frame);
     }
@@ -1689,9 +1689,9 @@ RwFrame *TVehicleCarMove::GetPartFrame(CarPart part) const {
 
 void TVehicleCarMove::SetBrakeLights(bool on) const {
     RpClump *clump = GetPartClump(CAR_PART_BRAKE_LIGHTS);
-    if (clump != 0) {
+    if (clump) {
         RwFrame *frame = GetPartFrame(CAR_PART_BRAKE_LIGHTS);
-        if (frame != 0) {
+        if (frame) {
             if (on) {
                 objRpClumpForTheAtomicsToRender(clump, frame, 0);
             } else {
@@ -1740,7 +1740,7 @@ static bool IsVehicleObstacle(const CollisionFilterRecord *record) {
     const CarFilterParam *param = reinterpret_cast<const CarFilterParam *>(record->context);
     u32 mask = param->mask;
 
-    if (record->target != 0) {
+    if (record->target) {
         if (record->target == param->ignored2.get()) {
             return false;
         }
@@ -1805,7 +1805,7 @@ static bool SweepSphere(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
 
     filterParam.mask = mask;
     filterParam.vehicle = vehicle;
-    if (vehicle != 0) {
+    if (vehicle) {
         filterParam.ignored1 = vehicle->GetRideColli();
         filterParam.ignored2 = vehicle->GetHitColli();
     }
@@ -1820,11 +1820,11 @@ static bool SweepSphere(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
             &sphere, &motion, COLLISION_QUERY_ALL, CULLING_GROUP_1, previousHits, IsVehicleObstacle,
             reinterpret_cast<std::intptr_t>(&filterParam), false);
         sphere.center += motion;
-        if (hitOwner != 0) {
+        if (hitOwner) {
             hitOwner->reset();
         }
 
-        if (hits != 0) {
+        if (hits) {
             hit = true;
             Vector3 remaining = start - motion;
             Vector3 push(0.0f, 0.0f, 0.0f);
@@ -1843,7 +1843,7 @@ static bool SweepSphere(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
                         CharaColliBaseCharInfo *info =
                             dynamic_cast<CharaColliBaseCharInfo *>(colli.get());
 
-                        if (info != 0) {
+                        if (info) {
                             boost::weak_ptr<CharInfo> ownerRef(info->GetOwner());
                             boost::shared_ptr<CharInfo> owner(ownerRef.lock());
 
@@ -1862,12 +1862,12 @@ static bool SweepSphere(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
 
                 Vector3 normal(detail->GetNormal());
 
-                if (ground != 0) {
+                if (ground) {
                     if (Dot(normal, Vector3(0.0f, 1.0f, 0.0f)) >= 0.5f &&
                         Dot(normal, *ground) >= 0.5f) {
                         groundFound = true;
                         groundSum += normal;
-                        if (hitPoint != 0) {
+                        if (hitPoint) {
                             *hitPoint = detail->GetPoint();
                         }
                     } else {
@@ -1885,7 +1885,7 @@ static bool SweepSphere(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
                     Vector3 across;
 
                     SplitVector(&along, &across, *movement, normal);
-                    if (vehicle != 0) {
+                    if (vehicle) {
                         Vehicle::CollisionEventArgs args;
                         args.result = result;
                         vehicle->OnCollision(args);
@@ -1926,7 +1926,7 @@ static bool SweepSphere(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
 
                     owner = info->GetOwner();
                 }
-                if (hitOwner != 0) {
+                if (hitOwner) {
                     *hitOwner = owner;
                 }
             }
@@ -1940,7 +1940,7 @@ static bool SweepSphere(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
                 again = true;
                 motion = remaining;
             }
-            if (previousHits != 0) {
+            if (previousHits) {
                 delete previousHits;
             }
             previousHits = hits;
@@ -1949,16 +1949,16 @@ static bool SweepSphere(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
         maxHits--;
     } while (again && maxHits > 0);
 
-    if (hits != 0) {
+    if (hits) {
         delete hits;
     }
-    if (previousHits != 0) {
+    if (previousHits) {
         delete previousHits;
     }
     *position = sphere.center;
     if (groundFound) {
         flags->Set(CarWheel::FLAG_GROUND);
-        if (ground != 0) {
+        if (ground) {
             *ground = groundSum.Normalized();
         }
     }
@@ -1974,7 +1974,7 @@ bool TVehicleCarMove::SweepWheel(Vector3 *hitPoint, Vector3 *ground, TVehicleBas
     boost::weak_ptr<CharInfo> hitOwner;
     flags->Reset(CarWheel::FLAG_GROUND);
     flags->Reset(CarWheel::FLAG_STEEP);
-    if (defaultGround != 0) {
+    if (defaultGround) {
         *ground = *defaultGround;
     } else {
         *ground = Vector3(0.0f, 1.0f, 0.0f);
@@ -2007,7 +2007,7 @@ bool TVehicleCarMove::FindGround(Line segment, Vector3 *point, u32 *surfaceKind)
     CollisionResult *result = collisionManager->FindNearestHit(
         &segment, COLLISION_QUERY_ALL, CULLING_GROUP_1, IsVehicleObstacle,
         reinterpret_cast<std::intptr_t>(&filterParam));
-    if (result != 0) {
+    if (result) {
         if (result->GetDetail() != 0) {
             *point = result->GetDetail()->GetPoint();
             *surfaceKind = result->m_range->m_flags >> 28;

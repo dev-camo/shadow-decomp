@@ -17,19 +17,19 @@ EnemyModelPart::~EnemyModelPart() {
 }
 
 void EnemyModelPart::Create(int resourceKey, int clumpIndex) {
-    if (m_clump == 0) {
+    if (!m_clump) {
         RpClump *source =
             static_cast<RpClump *>(ResourceManager::Instance()->GetData(resourceKey, clumpIndex));
-        if (source != 0) {
+        if (source) {
             m_clump = RpClumpClone(source);
-            if (m_clump != 0) {
+            if (m_clump) {
                 m_frame = static_cast<RwFrame *>(m_clump->object.parent);
                 WorldIndex worldIndex = GetWorldIndex(GetClumpWorldParm(m_clump));
                 if (worldIndex == WORLD_A) {
                     worldIndex = WORLD_AL;
                 }
                 RpWorld *world = LandManager::Instance()->GetWorld(worldIndex);
-                if (world != 0) {
+                if (world) {
                     m_defaultWorldIndex = worldIndex;
                     m_worldIndex = worldIndex;
                 }
@@ -42,7 +42,7 @@ void EnemyModelPart::Create(int resourceKey, int clumpIndex) {
 }
 
 void EnemyModelPart::SetMatrix(const Matrix34 &matrix) {
-    if (m_frame != 0) {
+    if (m_frame) {
         RwMatrix transform;
         ToRwMatrix(&transform, matrix);
         RwMatrixUpdate(&transform);
@@ -53,9 +53,9 @@ void EnemyModelPart::SetMatrix(const Matrix34 &matrix) {
 void EnemyModelPart::Release() {
     ReleaseMotion();
     Detach();
-    if (m_clump != 0) {
+    if (m_clump) {
         RpWorld *world = RpClumpGetWorld(m_clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, m_clump);
         }
         RpClumpDestroy(m_clump);
@@ -65,14 +65,14 @@ void EnemyModelPart::Release() {
 }
 
 void EnemyModelPart::SetAlpha(float alpha) {
-    if (m_clump != 0) {
+    if (m_clump) {
         m_alpha = alpha;
         m_materialParam.SetAlpha(m_alpha);
         if (m_alpha < 1.0f) {
             if (m_worldIndex == WORLD_OL) {
                 m_worldIndex = WORLD_AL;
                 RpWorld *current = RpClumpGetWorld(m_clump);
-                if (current != 0) {
+                if (current) {
                     RpWorldRemoveClump(current, m_clump);
                 }
                 RpWorld *world = LandManager::Instance()->GetWorld(m_worldIndex);
@@ -82,7 +82,7 @@ void EnemyModelPart::SetAlpha(float alpha) {
         } else if (m_worldIndex != m_defaultWorldIndex) {
             m_worldIndex = m_defaultWorldIndex;
             RpWorld *current = RpClumpGetWorld(m_clump);
-            if (current != 0) {
+            if (current) {
                 RpWorldRemoveClump(current, m_clump);
             }
             RpWorld *world = LandManager::Instance()->GetWorld(m_worldIndex);
@@ -93,7 +93,7 @@ void EnemyModelPart::SetAlpha(float alpha) {
 }
 
 void EnemyModelPart::SetColor(float red, float green, float blue, float alpha) {
-    if (m_clump == 0) {
+    if (!m_clump) {
         return;
     }
     m_materialParam.SetAlpha(alpha);
@@ -101,8 +101,8 @@ void EnemyModelPart::SetColor(float red, float green, float blue, float alpha) {
 }
 
 void EnemyModelPart::BindMotion(_stMtnPlayWork *control) {
-    if (m_clump != 0 && control != 0) {
-        if (m_motionBinding != 0) {
+    if (m_clump && control) {
+        if (m_motionBinding) {
             ReleaseMotion();
         }
         m_motionBinding = new MotionBinding(m_clump, control);
@@ -127,17 +127,17 @@ void EnemyModel::Create(int resourceKey, const EnemyModelDesc &descriptor,
     for (int i = 0; i < descriptor.m_count; ++i) {
         m_parts[i].Create(resourceKey, entries[i].m_clumpIndex);
     }
-    if (control != 0) {
+    if (control) {
         m_parts[0].BindMotion(control);
     }
     for (int i = 1; i < descriptor.m_count; ++i) {
         int parentFrameId = entries[i].m_parentFrameId;
         if (parentFrameId >= 0) {
             RwFrame *frame = m_parts[0].FindFrame(parentFrameId);
-            if (frame != 0) {
+            if (frame) {
                 m_parts[i].AttachTo(frame);
             }
-        } else if (control != 0) {
+        } else if (control) {
             m_parts[i].BindMotion(control);
         }
     }

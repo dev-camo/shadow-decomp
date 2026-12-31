@@ -92,7 +92,7 @@ void PickUpWeapons(Vehicle::TVehicleBase *vehicle, boost::shared_ptr<CharaColliB
 
     /* The original tests the list's address as well (0x801C06C0 in USA (GUPE8P)), although it
      * cannot be null here. */
-    if (hits == 0) {
+    if (!hits) {
         return;
     }
     if (!CanPlayerPickUpWeapons(vehicle->GetDriver().lock())) {

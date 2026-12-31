@@ -251,7 +251,7 @@ FadeManager::FadeManager()
 }
 
 FadeManager::~FadeManager() {
-    if (m_logoRaster != NULL) {
+    if (m_logoRaster) {
         RwRasterDestroy(m_logoRaster);
         m_logoRaster = NULL;
     }
@@ -296,7 +296,7 @@ void FadeManager::LoadLogo() {
     fn_804799B8(fileSystem, FALSE);
     path = RsPathnameCreate("FadeLogo.txd");
     file = static_cast<RtFile *>(RwFopen(path, "r"));
-    if (file != NULL) {
+    if (file) {
         size = static_cast<RwUInt32>(file->length.supportValue);
         buffer = static_cast<RwUInt8 *>(RwMalloc(size, 0));
         memory.start = buffer;
@@ -307,9 +307,9 @@ void FadeManager::LoadLogo() {
         stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &memory);
         if (RwStreamFindChunk(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
             dictionary = RwTexDictionaryStreamRead(stream);
-            if (dictionary != NULL) {
+            if (dictionary) {
                 texture = RwTexDictionaryFindNamedTexture(dictionary, "logo");
-                if (texture != NULL) {
+                if (texture) {
                     m_logoRaster = texture->raster;
                     RwTextureSetRaster(texture, NULL);
                 }

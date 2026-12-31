@@ -213,7 +213,7 @@ bool SetDoor::IsTouched() {
     if (m_colli) {
         CollisionResultList *hits = m_colli->GetHits();
 
-        if (hits != 0 && hits->Size() > 0) {
+        if (hits && hits->Size() > 0) {
             ColliDetectArgs args;
 
             args.m_hits = hits;
@@ -273,7 +273,7 @@ void SetDoor::PlayStateSound(Sound sound) {
         strcat(name, "_open");
 
         GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(m_gadgetData, name);
-        if (soundInfo != 0) {
+        if (soundInfo) {
             Vector3 position = m_charInfo->m_position;
             position.x += soundInfo->offset.x;
             position.y += soundInfo->offset.y;
@@ -291,7 +291,7 @@ void SetDoor::PlayStateSound(Sound sound) {
         strcat(name, "_close");
 
         GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(m_gadgetData, name);
-        if (soundInfo != 0) {
+        if (soundInfo) {
             Vector3 position = m_charInfo->m_position;
             position.x += soundInfo->offset.x;
             position.y += soundInfo->offset.y;
@@ -309,7 +309,7 @@ void SetDoor::PlayStateSound(Sound sound) {
         strcat(name, "_openend");
 
         GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(m_gadgetData, name);
-        if (soundInfo != 0) {
+        if (soundInfo) {
             Vector3 position = m_charInfo->m_position;
             position.x += soundInfo->offset.x;
             position.y += soundInfo->offset.y;
@@ -327,7 +327,7 @@ void SetDoor::PlayStateSound(Sound sound) {
         strcat(name, "_closestart");
 
         GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(m_gadgetData, name);
-        if (soundInfo != 0) {
+        if (soundInfo) {
             Vector3 position = m_charInfo->m_position;
             position.x += soundInfo->offset.x;
             position.y += soundInfo->offset.y;

@@ -15,32 +15,32 @@ void EffectManagerRW3::CreateGlobalLensFlare(const GlobalLensFlareParam *paramet
 }
 
 void EffectManagerRW3::DestroyGlobalLensFlare() {
-    if (m_globalLensFlare != 0) {
+    if (m_globalLensFlare) {
         delete m_globalLensFlare;
         m_globalLensFlare = 0;
     }
 }
 
 void EffectManagerRW3::UpdateGlobalLensFlare() {
-    if (m_globalLensFlare != 0) {
+    if (m_globalLensFlare) {
         m_globalLensFlare->Update();
     }
 }
 
 void EffectManagerRW3::DrawGlobalLensFlare(bool glare) {
-    if (m_globalLensFlare != 0) {
+    if (m_globalLensFlare) {
         m_globalLensFlare->Draw(glare);
     }
 }
 
 void EffectManagerRW3::SetGlobalLensFlareParam(const GlobalLensFlareParam &parameters) {
-    if (m_globalLensFlare != 0) {
+    if (m_globalLensFlare) {
         m_globalLensFlare->SetParam(parameters);
     }
 }
 
 GlobalLensFlareParam EffectManagerRW3::GetGlobalLensFlareParam() {
-    if (m_globalLensFlare != 0) {
+    if (m_globalLensFlare) {
         return m_globalLensFlare->GetParam();
     }
     GlobalLensFlareParam result;
@@ -49,7 +49,7 @@ GlobalLensFlareParam EffectManagerRW3::GetGlobalLensFlareParam() {
 
 void EffectManagerRW3::SetGlobalLensFlareItems(RwTexDictionary *dictionary,
                                                GlobalLensFlareItem *items, int count) {
-    if (m_globalLensFlare != 0) {
+    if (m_globalLensFlare) {
         m_globalLensFlare->SetItems(dictionary, items, count);
     }
 }
@@ -57,11 +57,11 @@ void EffectManagerRW3::SetGlobalLensFlareItems(RwTexDictionary *dictionary,
 GlobalLensFlare::GlobalLensFlare(EffectManagerRW3 *manager, const GlobalLensFlareParam *parameters)
     : m_manager(manager), m_textures(0), m_vertices(0) {
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
-    if (system == 0) {
+    if (!system) {
         return;
     }
     RwCamera *camera = system->GetCamera();
-    if (camera == 0) {
+    if (!camera) {
         return;
     }
     float recipZ = 1.0f / camera->nearPlane;
@@ -77,7 +77,7 @@ GlobalLensFlare::GlobalLensFlare(EffectManagerRW3 *manager, const GlobalLensFlar
     m_quad[3].z = RwIm2DGetNearScreenZ();
     RwIm2DVertexSetRecipCameraZ(&m_quad[3], recipZ);
     RwIm2DVertexSetIntRGBA(&m_quad[3], 0xFF, 0xFF, 0xFF, 0xFF);
-    if (parameters != 0) {
+    if (parameters) {
         SetParam(parameters);
     } else {
         m_parameters.m_enable = false;
@@ -90,7 +90,7 @@ GlobalLensFlare::GlobalLensFlare(EffectManagerRW3 *manager, const GlobalLensFlar
 }
 
 void GlobalLensFlare::SetParam(const GlobalLensFlareParam *parameters) {
-    if (parameters != 0) {
+    if (parameters) {
         m_parameters = *parameters;
     }
 }
@@ -106,10 +106,10 @@ GlobalLensFlareParam GlobalLensFlare::GetParam() {
 void GlobalLensFlare::SetItems(RwTexDictionary *dictionary, GlobalLensFlareItem *items, int count) {
     m_items = items;
     m_dictionary = dictionary;
-    if (m_dictionary == 0 || m_items == 0) {
+    if (!m_dictionary || !m_items) {
         //! @bug When resetting an instance that already allocated its arrays, the original clears
         //! m_count without zeroing m_vertices or m_textures, so ~GlobalLensFlare() deletes both
-        //! again and an enabled Update() passes the m_vertices == 0 check with m_count == 0.
+        //! again and an enabled Update() passes the null check of m_vertices with m_count == 0.
         //! Normal loading (EffectDrawGlobalLensFlareTask::Update) starts with both pointers null
         //! and stops calling SetGlobalLensFlareItems once m_txd is non-null. Builds without
         //! SHADOW_MATCHING clear both pointers.
@@ -124,18 +124,18 @@ void GlobalLensFlare::SetItems(RwTexDictionary *dictionary, GlobalLensFlareItem 
     }
     m_count = count;
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
-    if (system == 0) {
+    if (!system) {
         return;
     }
     RwCamera *camera = system->GetCamera();
-    if (camera == 0) {
+    if (!camera) {
         return;
     }
     m_vertices = new RwIm2DVertex[count * 4];
     m_textures = new RwTexture *[count];
     float recipZ = 1.0f / camera->nearPlane;
     for (int i = 0; i < m_count; i++) {
-        if (m_items[i].m_name == 0) {
+        if (!m_items[i].m_name) {
             continue;
         }
         m_textures[i] = RwTexDictionaryFindNamedTexture(m_dictionary, m_items[i].m_name);
@@ -162,13 +162,13 @@ void GlobalLensFlare::Update() {
     m_sunCulled = true;
     m_flareCulled = true;
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
-    if (system == 0) {
+    if (!system) {
         return;
     }
     if (!m_parameters.m_enable) {
         return;
     }
-    if (m_vertices == 0) {
+    if (!m_vertices) {
         return;
     }
     // Zero count passes this guard; the first-item path below can still run.
@@ -176,7 +176,7 @@ void GlobalLensFlare::Update() {
         return;
     }
     RwCamera *camera = system->GetCamera();
-    if (camera == 0) {
+    if (!camera) {
         return;
     }
     RwV3d position;
@@ -278,14 +278,14 @@ void GlobalLensFlare::Update() {
 
 void GlobalLensFlare::Draw(bool glare) {
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
-    if (system == 0) {
+    if (!system) {
         return;
     }
     if (!m_parameters.m_enable) {
         return;
     }
     RwCamera *camera = system->GetCamera();
-    if (camera == 0) {
+    if (!camera) {
         return;
     }
     if (m_sunCulled && m_flareCulled) {
@@ -370,7 +370,7 @@ EffectLensFlareRW3::EffectLensFlareRW3(System::EffectElementDefinition *definiti
         return;
     }
     EffectManagerRW3 *rwManager = dynamic_cast<EffectManagerRW3 *>(m_manager);
-    if (rwManager != 0) {
+    if (rwManager) {
         m_initial = rwManager->GetGlobalLensFlareParam();
         const System::EffectLensFlareDefinition *data =
             static_cast<const System::EffectLensFlareDefinition *>(definition);
@@ -398,7 +398,7 @@ void EffectLensFlareRW3::Update(float deltaTime) {
         return;
     }
     EffectManagerRW3 *manager = dynamic_cast<EffectManagerRW3 *>(m_manager);
-    if (manager == 0) {
+    if (!manager) {
         return;
     }
     GlobalLensFlareParam result = m_target;

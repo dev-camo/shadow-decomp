@@ -54,7 +54,7 @@ static float s_angleStep = 2.0f * g_pi / 32.0f;
 static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     ElecCoreWallHitContext *context = static_cast<ElecCoreWallHitContext *>(arg);
 
-    if (hit && context != 0) {
+    if (hit && context) {
         context->m_owner->m_state = ElecCoreWall::STATE_FORWARD;
     }
 }
@@ -142,7 +142,7 @@ void ElecCoreWall::CopyFromOwner(SetAdapter *owner) {
 /* The atomic callback of OnDraw (name inferred): sets every delta morph target weight of the
  * atomic to the time that data points to, and the radius of its bounding sphere to 1000. */
 static RpAtomic *SetAtomicMorphWeight(RpAtomic *atomic, void *data) {
-    if (atomic->geometry != NULL) {
+    if (atomic->geometry) {
         RwInt32 numTargets = RpDMorphGeometryGetNumDMorphTargets(atomic->geometry);
 
         if (numTargets > 0) {
@@ -156,7 +156,7 @@ static RpAtomic *SetAtomicMorphWeight(RpAtomic *atomic, void *data) {
 
     RwSphere *sphere = RpAtomicGetBoundingSphere(atomic);
 
-    if (sphere != NULL) {
+    if (sphere) {
         sphere->radius = 1000.0f;
     }
     return atomic;

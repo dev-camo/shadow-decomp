@@ -15,7 +15,7 @@ u32 CFileSystemRW::GetFileSize(const char *path) {
     strcpy(fullPath, s_rootDirectory);
     strcat(fullPath, path);
     RtFile *file = static_cast<RtFile *>(RwFopen(fullPath, "rb"));
-    if (file != NULL) {
+    if (file) {
         u32 length = file->length.supportValue;
         RwFclose(file);
         return length;
@@ -30,7 +30,7 @@ int CFileSystemRW::ReadFile(void *buffer, const char *path) {
     strcpy(fullPath, s_rootDirectory);
     strcat(fullPath, path);
     RtFile *file = static_cast<RtFile *>(RwFopen(fullPath, "rb"));
-    if (file != NULL) {
+    if (file) {
         RwFread(buffer, size, 1, file);
         RwFclose(file);
         return 1;

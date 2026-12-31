@@ -87,13 +87,13 @@ static s8 RPLightType[LIGHT_TYPE_COUNT] = {
     static_cast<s8>(rpLIGHTSPOTSOFT)};
 
 inline void RP_Light::DestroyLight() {
-    if (m_light != NULL) {
+    if (m_light) {
         RpWorld *world = RpLightGetWorld(m_light);
         RwFrame *frame = RpLightGetFrame(m_light);
-        if (world != NULL) {
+        if (world) {
             RpWorldRemoveLight(world, m_light);
         }
-        if (frame != NULL) {
+        if (frame) {
             _rwObjectHasFrameSetFrame(m_light, NULL);
             RwFrameDestroy(frame);
         }
@@ -103,7 +103,7 @@ inline void RP_Light::DestroyLight() {
 }
 
 inline bool RP_Light::SetPosition(RwV3d *position) {
-    if (m_light == NULL) {
+    if (!m_light) {
         return false;
     }
     if (m_type == LIGHT_TYPE_AMBIENT || m_type == LIGHT_TYPE_DIRECTIONAL) {
@@ -128,7 +128,7 @@ inline bool RP_Light::SetPosition(RwV3d *position) {
 }
 
 inline bool RP_Light::SetAngle(f32 angleX, f32 angleY) {
-    if (m_light == NULL) {
+    if (!m_light) {
         return false;
     }
     if (m_type == LIGHT_TYPE_AMBIENT || m_type == LIGHT_TYPE_POINT) {
@@ -146,7 +146,7 @@ inline bool RP_Light::SetAngle(f32 angleX, f32 angleY) {
 }
 
 inline bool RP_Light::SetRadius(f32 radius) {
-    if (m_light == NULL) {
+    if (!m_light) {
         return false;
     }
     if (m_type == LIGHT_TYPE_AMBIENT || m_type == LIGHT_TYPE_DIRECTIONAL) {
@@ -158,7 +158,7 @@ inline bool RP_Light::SetRadius(f32 radius) {
 }
 
 inline bool RP_Light::SetConeAngle(f32 angle) {
-    if (m_light == NULL) {
+    if (!m_light) {
         return false;
     }
     if (m_type == LIGHT_TYPE_SPOT || m_type == LIGHT_TYPE_SOFT_SPOT) {
@@ -170,18 +170,18 @@ inline bool RP_Light::SetConeAngle(f32 angle) {
 }
 
 inline void RP_Light::Disable() {
-    if (m_light != NULL) {
+    if (m_light) {
         RpWorld *world = RpLightGetWorld(m_light);
-        if (world != NULL) {
+        if (world) {
             RpWorldRemoveLight(world, m_light);
         }
     }
 }
 
 inline void RP_Light::Enable(RpWorld *world) {
-    if (m_light != NULL) {
+    if (m_light) {
         RpWorld *oldWorld = RpLightGetWorld(m_light);
-        if (oldWorld != NULL) {
+        if (oldWorld) {
             RpWorldRemoveLight(oldWorld, m_light);
         }
         RpWorldAddLight(world, m_light);
@@ -190,7 +190,7 @@ inline void RP_Light::Enable(RpWorld *world) {
 }
 
 inline bool RP_Light::SetFlag(RwUInt32 flag) {
-    if (m_light == NULL) {
+    if (!m_light) {
         return false;
     }
     m_flag = flag;
@@ -203,7 +203,7 @@ CLIGHT::CLIGHT() {
 }
 
 CLIGHT::~CLIGHT() {
-    if (m_world != NULL) {
+    if (m_world) {
         RpWorldDestroy(m_world);
     }
 }
@@ -224,11 +224,11 @@ bool CLIGHT::LoadStageLights(int stageNumber) {
 bool CLIGHT::LoadLightData(REGLIGHT_STRUCT *entries, char *path) {
     u32 size;
 
-    if (entries == NULL) {
+    if (!entries) {
         entries = m_regTable;
     }
     void *data = FileManager::Instance()->Load(path, &size);
-    if (data != NULL) {
+    if (data) {
         if (size >= sizeof(REGLIGHT_STRUCT) * FILE_ENTRY_COUNT) {
             memcpy(entries, data, sizeof(REGLIGHT_STRUCT) * FILE_ENTRY_COUNT);
             SwapRecords(entries, "xxxxxxxxxxxii", FILE_ENTRY_COUNT);
@@ -243,7 +243,7 @@ bool CLIGHT::LoadLightData(REGLIGHT_STRUCT *entries, char *path) {
 }
 
 inline void CLIGHT::AssignData(REGLIGHT_STRUCT *data) {
-    if (data == NULL) {
+    if (!data) {
         data = m_regTable;
     }
     if (data != m_regTable) {
@@ -253,14 +253,14 @@ inline void CLIGHT::AssignData(REGLIGHT_STRUCT *data) {
 
 bool CLIGHT::CreateRegularLight() {
     RP_Light *light = new RP_Light(LIGHT_TYPE_AMBIENT);
-    if (light != NULL) {
+    if (light) {
         m_lights[0] = light;
     } else {
         return false;
     }
 
     light = new RP_Light(LIGHT_TYPE_DIRECTIONAL);
-    if (light != NULL) {
+    if (light) {
         m_lights[1] = light;
     } else {
         DestroyLight(0);
@@ -284,9 +284,9 @@ void CLIGHT::ClearNumPlayer() {
 
 s8 CLIGHT::CreateSpecialLight(RP_LightInfo *info) {
     for (s8 i = 2; i < LIGHT_COUNT; i++) {
-        if (m_lights[i] == NULL) {
+        if (!m_lights[i]) {
             RP_Light *light = new RP_Light(i, info);
-            if (light != NULL) {
+            if (light) {
                 m_lights[i] = light;
                 return i;
             }
@@ -297,7 +297,7 @@ s8 CLIGHT::CreateSpecialLight(RP_LightInfo *info) {
 }
 
 void CLIGHT::DestroyLight(s8 index) {
-    if (m_lights[index] != NULL) {
+    if (m_lights[index]) {
         delete m_lights[index];
         m_lights[index] = NULL;
     }
@@ -342,7 +342,7 @@ void CLIGHT::SetRegTableAngle(s8 index, f32 angleX, f32 angleY) {
 
 bool CLIGHT::SetColor(s8 index, RwRGBAReal *color) {
     RP_Light *light = m_lights[index];
-    if (light != NULL) {
+    if (light) {
         return light->SetColor(color);
     }
     return false;
@@ -350,7 +350,7 @@ bool CLIGHT::SetColor(s8 index, RwRGBAReal *color) {
 
 bool CLIGHT::SetAngle(s8 index, f32 angleX, f32 angleY) {
     RP_Light *light = m_lights[index];
-    if (light != NULL) {
+    if (light) {
         return light->SetAngle(angleX, angleY);
     }
     return false;
@@ -358,7 +358,7 @@ bool CLIGHT::SetAngle(s8 index, f32 angleX, f32 angleY) {
 
 bool CLIGHT::SetPosition(s8 index, RwV3d *position) {
     RP_Light *light = m_lights[index];
-    if (light != NULL) {
+    if (light) {
         return light->SetPosition(position);
     }
     return false;
@@ -376,7 +376,7 @@ void CLIGHT::InitRegTable() {
 
 void CLIGHT::Enable(s8 index, RpWorld *world) {
     RP_Light *light = m_lights[index];
-    if (light != NULL) {
+    if (light) {
         light->Enable(world);
     }
 }
@@ -384,7 +384,7 @@ void CLIGHT::Enable(s8 index, RpWorld *world) {
 void CLIGHT::RestoreAll() {
     for (s8 i = 0; i < LIGHT_COUNT; i++) {
         RP_Light *light = m_lights[i];
-        if (light != NULL) {
+        if (light) {
             light->Enable(light->m_world);
         }
     }
@@ -392,14 +392,14 @@ void CLIGHT::RestoreAll() {
 
 void CLIGHT::Disable(s8 index) {
     RP_Light *light = m_lights[index];
-    if (light != NULL) {
+    if (light) {
         light->Disable();
     }
 }
 
 void CLIGHT::ChangeWorld(RpWorld *world) {
     for (s8 i = 0; i < LIGHT_COUNT; i++) {
-        if (world == NULL) {
+        if (!world) {
             Disable(i);
         } else {
             Enable(i, world);
@@ -436,7 +436,7 @@ RP_Light::RP_Light(s8 index, RP_LightInfo *info) {
 }
 
 RP_Light::~RP_Light() {
-    if (m_light != NULL) {
+    if (m_light) {
         DestroyLight();
     }
 }
@@ -445,14 +445,14 @@ RpLight *RP_Light::CreateLight(s8 type) {
     if (type >= LIGHT_TYPE_COUNT || type < 0) {
         return NULL;
     }
-    if (m_light != NULL) {
+    if (m_light) {
         DestroyLight();
     }
     m_light = RpLightCreate(RPLightType[type]);
-    if (m_light != NULL) {
+    if (m_light) {
         if (type != LIGHT_TYPE_AMBIENT) {
             RwFrame *frame = RwFrameCreate();
-            if (frame == NULL) {
+            if (!frame) {
                 //! @bug DestroyLight leaves m_light pointing to the destroyed light, and the caller
                 //! keeps the object: the members that test m_light, except SetConeAngle, use it
                 //! again.
@@ -468,14 +468,14 @@ RpLight *RP_Light::CreateLight(s8 type) {
 }
 
 RpLight *RP_Light::CreateLightFromTable(RP_LightInfo *info) {
-    if (m_light != NULL) {
+    if (m_light) {
         DestroyLight();
     }
     m_light = RpLightCreate(RPLightType[info->type]);
-    if (m_light != NULL) {
+    if (m_light) {
         if (info->type != LIGHT_TYPE_AMBIENT) {
             RwFrame *frame = RwFrameCreate();
-            if (frame == NULL) {
+            if (!frame) {
                 //! @bug DestroyLight leaves m_light pointing to the destroyed light, and the caller
                 //! keeps the object: the members that test m_light, except SetConeAngle, use it
                 //! again.
@@ -496,7 +496,7 @@ RpLight *RP_Light::CreateLightFromTable(RP_LightInfo *info) {
 }
 
 bool RP_Light::SetColor(RwRGBAReal *color) {
-    if (m_light != NULL) {
+    if (m_light) {
         RwRGBAReal *lightColor = &m_color;
         *lightColor = *color;
         RpLightSetColor(m_light, lightColor);
@@ -508,7 +508,7 @@ bool RP_Light::SetColor(RwRGBAReal *color) {
 
 void CLIGHT::SetFlag(s8 index, RwUInt32 flag) {
     RP_Light *light = m_lights[index];
-    if (light != NULL) {
+    if (light) {
         light->SetFlag(flag);
     }
 }

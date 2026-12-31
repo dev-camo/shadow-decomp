@@ -38,7 +38,7 @@ EnemyAIState_BkNinjaAI_WaitWarp::EnemyAIState_BkNinjaAI_WaitWarp() : m_ai(0) {}
 
 void EnemyAIState_BkNinjaAI_WaitWarp::SetOwner(EnemyBaseAI *ai) {
     BkNinjaAI *owner = dynamic_cast<BkNinjaAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -64,7 +64,7 @@ EnemyAIState_BkNinjaAI_AppearHome::EnemyAIState_BkNinjaAI_AppearHome() : m_ai(0)
 
 void EnemyAIState_BkNinjaAI_AppearHome::SetOwner(EnemyBaseAI *ai) {
     BkNinjaAI *owner = dynamic_cast<BkNinjaAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -90,7 +90,7 @@ EnemyAIState_BkNinjaAI_MoveDisappear::EnemyAIState_BkNinjaAI_MoveDisappear() : m
 
 void EnemyAIState_BkNinjaAI_MoveDisappear::SetOwner(EnemyBaseAI *ai) {
     BkNinjaAI *owner = dynamic_cast<BkNinjaAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -116,7 +116,7 @@ EnemyAIState_BkNinjaAI_GunAttack::EnemyAIState_BkNinjaAI_GunAttack() : m_ai(0) {
 
 void EnemyAIState_BkNinjaAI_GunAttack::SetOwner(EnemyBaseAI *ai) {
     BkNinjaAI *owner = dynamic_cast<BkNinjaAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }

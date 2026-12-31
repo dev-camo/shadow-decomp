@@ -68,7 +68,7 @@ SetPickupBaseTask::SetPickupBaseTask(Task *parent, SetAdapter *owner,
 }
 
 SetPickupBaseTask::~SetPickupBaseTask() {
-    if (m_task != 0) {
+    if (m_task) {
         Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::PostManager);
         m_task->SetParent(parent);
         m_task->Finish();
@@ -76,7 +76,7 @@ SetPickupBaseTask::~SetPickupBaseTask() {
 }
 
 void SetPickupBaseTask::UpdateBody(float dt) {
-    if (m_task != 0) {
+    if (m_task) {
         m_task->Update(dt);
         if (m_task->IsPickedOrDone()) {
             Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -89,7 +89,7 @@ void SetPickupBaseTask::UpdateBody(float dt) {
 }
 
 void SetPickupBaseTask::ResetFromOwner(SetAdapter *owner) {
-    if (m_task != 0) {
+    if (m_task) {
         m_task->ResetFromOwner(owner);
 
         float radius = 0.0f;

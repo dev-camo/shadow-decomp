@@ -54,7 +54,7 @@ CHECK_SIZEOF(Executer::Impl, 0x40);
  * so it must be Type::None to Type::Event. */
 boost::shared_ptr<Behavior::BehaviorBase> Executer::Impl::CreateBehavior(s32 id) {
     const Behavior::BehaviorDesc *desc = s_behaviorDescs[id];
-    if (desc != 0 && desc->create != 0) {
+    if (desc && desc->create) {
         return desc->create(m_diablon);
     }
     return boost::shared_ptr<Behavior::BehaviorBase>();
@@ -71,7 +71,7 @@ boost::shared_ptr<Behavior::BehaviorBase> Executer::Impl::CreateBehavior(s32 id)
 inline void Executer::Impl::CallConstructionHooks() {
     for (u32 i = 0; i < Behavior::Type::Max; i++) {
         const Behavior::BehaviorDesc *desc = s_behaviorDescs[i];
-        if (desc != 0 && desc->onExecuterCreate != 0) {
+        if (desc && desc->onExecuterCreate) {
             desc->onExecuterCreate(this);
         }
     }
@@ -81,7 +81,7 @@ inline void Executer::Impl::CallConstructionHooks() {
 inline void Executer::Impl::CallDestructionHooks() {
     for (u32 i = 0; i < Behavior::Type::Max; i++) {
         const Behavior::BehaviorDesc *desc = s_behaviorDescs[i];
-        if (desc != 0 && desc->onExecuterDestroy != 0) {
+        if (desc && desc->onExecuterDestroy) {
             desc->onExecuterDestroy(this);
         }
     }
@@ -100,7 +100,7 @@ Executer::Impl::~Impl() {
         m_behavior.reset();
     }
     CallDestructionHooks();
-    if (m_diablon->m_partsRoot != 0) {
+    if (m_diablon->m_partsRoot) {
         delete m_diablon->m_partsRoot;
     }
     m_diablon->m_partsRoot = 0;

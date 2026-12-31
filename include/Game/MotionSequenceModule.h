@@ -68,7 +68,7 @@ class MotionSequenceModule {
      * bytes), where the kept copy (0x24 bytes) calls it. */
     bool SelectSequence(int index) {
         bool selected = false;
-        if (m_table != 0 && index < m_table->count) {
+        if (m_table && index < m_table->count) {
             m_sequenceIndex = index;
             selected = SetSequence(&m_table->sequences[index]);
         }

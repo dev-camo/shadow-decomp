@@ -110,11 +110,11 @@ static inline void ResolvePointers(std::uint32_t *data, const PointerTable *tabl
 }
 
 void ResolveProject(Project **project, void *file) {
-    if (project == NULL) {
+    if (!project) {
         return;
     }
     /* This test and the one in the loop are redundant, but the original has both branches. */
-    if (project != NULL) {
+    if (project) {
         *project = NULL;
     }
 
@@ -135,7 +135,7 @@ void ResolveProject(Project **project, void *file) {
         const FileChunk *chunk = reinterpret_cast<const FileChunk *>(position);
 
         if (chunk->tag == 'nCPJ') {
-            if (project != NULL) {
+            if (project) {
                 *project = reinterpret_cast<Project *>(data + chunk->projectOffset);
             }
         } else if (chunk->tag == g_csdEndChunkTag) {

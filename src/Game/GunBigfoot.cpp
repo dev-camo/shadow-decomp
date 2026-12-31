@@ -157,7 +157,7 @@ static void AimGun(_stMtnCallbackParam *data) {
     Matrix34 node;
     MotionMatrixToMatrix34(&node, data->matrix);
     GunBigfoot *bigfoot = static_cast<GunBigfoot *>(data->argument);
-    if (bigfoot != NULL && bigfoot->m_aiming) {
+    if (bigfoot && bigfoot->m_aiming) {
         Vector3 local(node.Inverse() * bigfoot->GetAimPosition());
         Vector3 direction(local.Normalized());
         Angle2 angles = ForwardToAngles(direction);
@@ -206,14 +206,14 @@ GunBigfoot::GunBigfoot() : EnemyWalkerCommon(ENEMY_GUN_BIGFOOT), m_weapon(NULL) 
 }
 
 GunBigfoot::~GunBigfoot() {
-    if (m_weapon != NULL) {
+    if (m_weapon) {
         delete m_weapon;
         m_weapon = NULL;
     }
     m_hoverSound.Stop();
     if (m_render) {
         _stMtnPlayWork *motion = m_render->GetPlayWork();
-        if (motion != 0) {
+        if (motion) {
             stMtnSetNodeCallback(motion, GunBigfootNode::GUN_PIVOT, NULL, NULL);
         }
     }
@@ -289,7 +289,7 @@ void GunBigfoot::CreateRender() {
                                    boneId, motionId);
     if (m_render) {
         _stMtnPlayWork *motion = m_render->GetPlayWork();
-        if (motion != 0) {
+        if (motion) {
             stMtnSetNodeCallback(motion, GunBigfootNode::GUN_PIVOT, AimGun, this);
         }
     }
@@ -302,7 +302,7 @@ void GunBigfoot::SetupDisplay() {
 void GunBigfoot::UpdateDisplay(float dt) {
     EnemyWalkerCommon::UpdateDisplay(dt);
     if (m_hoverSoundActive) {
-        if (m_hoverSound.m_owner == NULL) {
+        if (!m_hoverSound.m_owner) {
             m_hoverSound = PlayLoopSound(SE_EN034_BFHOVERING);
         }
     } else {
@@ -366,7 +366,7 @@ void GunBigfoot::FireMissile() {
             if (character) {
                 boost::shared_ptr<Player::PlayerBase> player =
                     boost::dynamic_pointer_cast<Player::PlayerBase>(character);
-                if (player && player->m_target != 0) {
+                if (player && player->m_target) {
                     target->SetTarget(player->m_target->GetTarget());
                     target->CreateMark();
                     AudioManager::Instance()->Play(SE_WV29_GUNLOCKON, 0, NULL);

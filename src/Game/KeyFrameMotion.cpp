@@ -105,7 +105,7 @@ KeyFrameMotion *GetKeyFrameMotion(KeyFrameFile *file, int type) {
         chunk = FindKeyFrameFileChunk(chunks, "NSML");
         break;
     }
-    if (chunk != NULL) {
+    if (chunk) {
         return reinterpret_cast<KeyFrameMotion *>(reinterpret_cast<u8 *>(chunk) +
                                                   chunk->dataOffset);
     }

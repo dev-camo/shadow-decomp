@@ -55,19 +55,19 @@ EffectParticleUSA::EffectParticleUSA(::Effect::System::EffectElementDefinition *
         m_renderGroup = ::Effect::System::RENDER_GROUP_ADD;
         break;
     }
-    if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_USE_TEXTURE) != 0 && data->texture != 0) {
+    if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_USE_TEXTURE) != 0 && data->texture) {
         EffectLaunchInfoUSA *infoUSA = dynamic_cast<EffectLaunchInfoUSA *>(info);
-        if (infoUSA != 0 && infoUSA->m_resource != 0) {
+        if (infoUSA && infoUSA->m_resource) {
             char fileName[0x24];
             std::strcpy(fileName, data->texture->dictionary);
             std::strcat(fileName, ".txd");
             strupr(fileName);
             RwTexDictionary *dictionary =
                 static_cast<RwTexDictionary *>(infoUSA->m_resource->GetData(fileName));
-            if (dictionary != 0) {
+            if (dictionary) {
                 RwTexture *texture =
                     RwTexDictionaryFindNamedTexture(dictionary, data->texture->name);
-                if (texture != 0) {
+                if (texture) {
                     RpMaterialSetTexture(m_atomic->geometry->matList.materials[0], texture);
                 }
             }
@@ -139,23 +139,23 @@ EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::EffectElementDefiniti
         m_renderGroup = ::Effect::System::RENDER_GROUP_ADD;
         break;
     }
-    if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_USE_TEXTURE) != 0 && data->texture != 0) {
+    if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_USE_TEXTURE) != 0 && data->texture) {
         EffectLaunchInfoUSA *infoUSA = dynamic_cast<EffectLaunchInfoUSA *>(info);
-        if (infoUSA != 0 && infoUSA->m_resource != 0) {
+        if (infoUSA && infoUSA->m_resource) {
             char fileName[0x24];
             std::strcpy(fileName, data->texture->dictionary);
             std::strcat(fileName, ".txd");
             strupr(fileName);
             RwTexDictionary *dictionary =
                 static_cast<RwTexDictionary *>(infoUSA->m_resource->GetData(fileName));
-            if (dictionary != 0) {
+            if (dictionary) {
                 m_texture = RwTexDictionaryFindNamedTexture(dictionary, data->texture->name);
             }
         }
     }
-    if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_USE_MODEL) != 0 && data->modelName != 0) {
+    if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_USE_MODEL) != 0 && data->modelName) {
         EffectLaunchInfoUSA *infoUSA = dynamic_cast<EffectLaunchInfoUSA *>(info);
-        if (infoUSA != 0 && infoUSA->m_resource != 0) {
+        if (infoUSA && infoUSA->m_resource) {
             char fileName[0x24];
             std::strcpy(fileName, data->modelName);
             std::strcat(fileName, ".dff");
@@ -165,7 +165,7 @@ EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::EffectElementDefiniti
     }
     m_materialParams = new MaterialParam[m_maxCount];
     m_materialParamSet = new s8[m_maxCount];
-    if (m_materialParamSet != 0) {
+    if (m_materialParamSet) {
         for (int i = 0; i < m_maxCount; i++) {
             m_materialParamSet[i] = 0;
         }
@@ -173,10 +173,10 @@ EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::EffectElementDefiniti
 }
 
 EffectParticle3DUSA::~EffectParticle3DUSA() {
-    if (m_materialParams != 0) {
+    if (m_materialParams) {
         delete[] m_materialParams;
     }
-    if (m_materialParamSet != 0) {
+    if (m_materialParamSet) {
         delete[] m_materialParamSet;
     }
 }
@@ -190,13 +190,13 @@ EffectParticle3DUSA::~EffectParticle3DUSA() {
 void EffectParticle3DUSA::Update(float deltaTime) {
     ::Effect::RW3::EffectParticle3DRW3::Update(deltaTime);
     if (IsActive() && !IsPaused()) {
-        if (m_clump != 0) {
+        if (m_clump) {
             ::Effect::System::EffectParticleExecUnit *unit = m_head;
             for (int i = 0; i < m_maxCount; i++) {
-                if (unit == 0) {
+                if (!unit) {
                     break;
                 }
-                if (m_particles[i].clump != 0 && m_materialParams != 0 && m_materialParamSet != 0) {
+                if (m_particles[i].clump && m_materialParams && m_materialParamSet) {
                     RwRGBA color;
                     color.red =
                         (unit->m_color[0] >> ::Effect::System::MATERIAL_FRACTION_BITS) & 0xFF;

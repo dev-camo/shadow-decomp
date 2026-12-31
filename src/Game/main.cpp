@@ -62,7 +62,7 @@ static RwBool Initialize3D(void *displayID) {
     }
 
     charSet_Debug = RtCharsetCreate(&ForegroundColor, &BackgroundColor);
-    if (charSet_Debug == NULL) {
+    if (!charSet_Debug) {
         RsErrorMessage("Cannot create raster charset.");
         return FALSE;
     }
@@ -77,7 +77,7 @@ static RwBool Initialize3D(void *displayID) {
 /* Shuts the game's systems down, destroys the debug charset and closes RenderWare. */
 static void Terminate3D(void) {
     if (FinalizeGame()) {
-        if (charSet_Debug != NULL) {
+        if (charSet_Debug) {
             RwRasterDestroy(charSet_Debug);
         }
         RsRwTerminate();

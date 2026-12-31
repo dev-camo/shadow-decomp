@@ -377,10 +377,10 @@ EggMecaCtrlUnit_DispCanopy::EggMecaCtrlUnit_DispCanopy(EggMecaVarParam *param, i
 
     RpClump *source =
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, resourceIndex));
-    if (source != 0) {
+    if (source) {
         m_clump = RpClumpClone(source);
     }
-    if (m_clump != 0) {
+    if (m_clump) {
         WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clump));
         RpWorld *world = LandManager::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
@@ -390,9 +390,9 @@ EggMecaCtrlUnit_DispCanopy::EggMecaCtrlUnit_DispCanopy(EggMecaVarParam *param, i
 }
 
 EggMecaCtrlUnit_DispCanopy::~EggMecaCtrlUnit_DispCanopy() {
-    if (m_clump != 0) {
+    if (m_clump) {
         RpWorld *world = RpClumpGetWorld(m_clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, m_clump);
         }
         RpClumpDestroy(m_clump);
@@ -402,7 +402,7 @@ EggMecaCtrlUnit_DispCanopy::~EggMecaCtrlUnit_DispCanopy() {
 }
 
 bool EggMecaCtrlUnit_DispCanopy::Update(float arg) {
-    if (m_eggMecaParam->m_motion == 0 || m_frame == 0 || m_clump == 0) {
+    if (!m_eggMecaParam->m_motion || !m_frame || !m_clump) {
         return false;
     }
     MotionMatrixToRwMatrix(&m_frame->modelling,
@@ -423,10 +423,10 @@ EggMecaCtrlUnit_DispEggman::EggMecaCtrlUnit_DispEggman(EggMecaVarParam *param, i
 
     RpClump *source =
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, resourceIndex));
-    if (source != 0) {
+    if (source) {
         m_clump = RpClumpClone(source);
     }
-    if (m_clump != 0) {
+    if (m_clump) {
         WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clump));
         RpWorld *world = LandManager::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
@@ -436,9 +436,9 @@ EggMecaCtrlUnit_DispEggman::EggMecaCtrlUnit_DispEggman(EggMecaVarParam *param, i
 }
 
 EggMecaCtrlUnit_DispEggman::~EggMecaCtrlUnit_DispEggman() {
-    if (m_clump != 0) {
+    if (m_clump) {
         RpWorld *world = RpClumpGetWorld(m_clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, m_clump);
         }
         RpClumpDestroy(m_clump);
@@ -448,7 +448,7 @@ EggMecaCtrlUnit_DispEggman::~EggMecaCtrlUnit_DispEggman() {
 }
 
 bool EggMecaCtrlUnit_DispEggman::Update(float arg) {
-    if (m_eggMecaParam->m_motion == 0 || m_frame == 0 || m_clump == 0) {
+    if (!m_eggMecaParam->m_motion || !m_frame || !m_clump) {
         return false;
     }
     MotionMatrixToRwMatrix(&m_frame->modelling,
@@ -460,7 +460,7 @@ bool EggMecaCtrlUnit_DispEggman::Update(float arg) {
 EggMecaCtrlUnit_DispEye::EggMecaCtrlUnit_DispEye(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
     m_phase = PHASE_POST_MODE;
-    if (m_eggMecaParam->m_motion != 0) {
+    if (m_eggMecaParam->m_motion) {
         m_callback = boost::function1<void, _stMtnCallbackParam &>(
             boost::bind(&EggMecaCtrlUnit_DispEye::OnMotionNode, this, _1));
         stMtnSetNodeCallback(m_eggMecaParam->m_motion, NODE_COCKPIT, DispatchMotionCallback,
@@ -525,16 +525,16 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
 
     RpClump *source = static_cast<RpClump *>(
         ResourceManager::Instance()->GetData(RESOURCE_BOSS, EggMecaFile::EGBOSSTOGEBALL_DFF));
-    if (source != 0) {
+    if (source) {
         m_clump = RpClumpClone(source);
     }
-    if (m_clump != 0) {
+    if (m_clump) {
         WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clump));
         RpWorld *world = LandManager::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         m_frame = static_cast<RwFrame *>(m_clump->object.parent);
         m_materialParam = new MaterialParam;
-        if (m_materialParam != 0) {
+        if (m_materialParam) {
             m_materialParam->lightNum = 8;
             SetClumpMaterialParam(m_clump, m_materialParam);
         }
@@ -544,16 +544,16 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
         source = static_cast<RpClump *>(
             ResourceManager::Instance()->GetData(RESOURCE_BOSS, EggMecaFile::TOGABALLGLARE_DFF));
         TextureUVAnimManager::Instance()->Register("IronBall", source);
-        if (source != 0) {
+        if (source) {
             m_auraClump = RpClumpClone(source);
         }
-        if (m_auraClump != 0) {
+        if (m_auraClump) {
             WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_auraClump));
             RpWorld *world = LandManager::Instance()->GetWorld(index);
             SetClumpWorld(world, m_auraClump);
             m_auraFrame = static_cast<RwFrame *>(m_auraClump->object.parent);
             m_auraMaterialParam = new MaterialParam;
-            if (m_auraMaterialParam != 0) {
+            if (m_auraMaterialParam) {
                 m_auraMaterialParam->lightNum = 8;
                 SetClumpMaterialParam(m_auraClump, m_auraMaterialParam);
             }
@@ -569,18 +569,18 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
 
 EggMecaCtrlUnit_IronBall::~EggMecaCtrlUnit_IronBall() {
     TextureUVAnimManager::Instance()->Unregister("IronBall");
-    if (m_clump != 0) {
+    if (m_clump) {
         RpWorld *world = RpClumpGetWorld(m_clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, m_clump);
         }
         RpClumpDestroy(m_clump);
         m_clump = 0;
         m_frame = 0;
     }
-    if (m_auraClump != 0) {
+    if (m_auraClump) {
         RpWorld *world = RpClumpGetWorld(m_auraClump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, m_auraClump);
         }
         RpClumpDestroy(m_auraClump);
@@ -598,10 +598,10 @@ EggMecaCtrlUnit_IronBall::~EggMecaCtrlUnit_IronBall() {
         effect->RequestStop();
         effect.reset();
     }
-    if (m_materialParam != 0) {
+    if (m_materialParam) {
         delete m_materialParam;
     }
-    if (m_auraMaterialParam != 0) {
+    if (m_auraMaterialParam) {
         delete m_auraMaterialParam;
     }
 }
@@ -610,9 +610,9 @@ EggMecaCtrlUnit_IronBall::~EggMecaCtrlUnit_IronBall() {
  * and those of gadgets when slot 10 of the collider gives none of the bits 0x40004 (behaviour from
  * the body). */
 static bool IsIronBallTarget(const CollisionFilterRecord *record) {
-    if (record->target != 0) {
+    if (record->target) {
         CharaColliBaseCharInfo *colli = dynamic_cast<CharaColliBaseCharInfo *>(record->target);
-        if (colli != 0) {
+        if (colli) {
             boost::shared_ptr<CharInfo> owner = colli->GetOwner().lock();
             if (owner != 0) {
                 CharInfo::Category category = owner->GetCategory();
@@ -628,7 +628,7 @@ static bool IsIronBallTarget(const CollisionFilterRecord *record) {
 }
 
 bool EggMecaCtrlUnit_IronBall::Update(float arg) {
-    if (m_eggMecaParam->m_motion == 0 || m_frame == 0 || m_clump == 0) {
+    if (!m_eggMecaParam->m_motion || !m_frame || !m_clump) {
         return false;
     }
 
@@ -687,17 +687,17 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
     m_previousPosition = m_eggMecaParam->m_ironBallPosition;
 
     if (m_eggMecaParam->m_auraVisible) {
-        if (!m_auraClumpVisible && m_auraClump != 0) {
+        if (!m_auraClumpVisible && m_auraClump) {
             WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_auraClump));
             RpWorld *world = LandManager::Instance()->GetWorld(index);
             SetClumpWorld(world, m_auraClump);
         }
-        if (m_auraMaterialParam != 0) {
+        if (m_auraMaterialParam) {
             m_auraMaterialParam->uvAnimTime = g_gameState.frameTime.character.time;
         }
-    } else if (m_auraClumpVisible && m_auraClump != 0) {
+    } else if (m_auraClumpVisible && m_auraClump) {
         RpWorld *world = RpClumpGetWorld(m_auraClump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, m_auraClump);
         }
     }
@@ -710,7 +710,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
         RwMatrix *matrix = &m_frame->modelling;
         MotionMatrixToRwMatrix(matrix, &transform->matrix);
         RwFrameUpdateObjects(m_frame);
-        if (m_auraFrame != 0) {
+        if (m_auraFrame) {
             matrix = &m_auraFrame->modelling;
             MotionMatrixToRwMatrix(matrix, &transform->matrix);
             RwFrameUpdateObjects(m_auraFrame);
@@ -727,11 +727,11 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
                 m_eggMecaParam->m_ironBallReady = 1;
             }
             float scale = m_time / m_eggMecaParam->m_params.ironBallFadeTime;
-            if (m_materialParam != 0) {
+            if (m_materialParam) {
                 m_materialParam->SetAlpha(scale);
                 m_materialParam->SetColor(scale, scale, scale);
             }
-            if (m_auraMaterialParam != 0) {
+            if (m_auraMaterialParam) {
                 m_auraMaterialParam->SetAlpha(scale);
                 m_auraMaterialParam->SetColor(scale, scale, scale);
             }
@@ -768,7 +768,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
             translation->y = m_eggMecaParam->m_ironBallPosition.y;
             translation->z = m_eggMecaParam->m_ironBallPosition.z;
             RwFrameUpdateObjects(m_frame);
-            if (m_auraFrame != 0) {
+            if (m_auraFrame) {
                 translation = &m_auraFrame->modelling.pos;
                 translation->x = m_eggMecaParam->m_ironBallPosition.x;
                 translation->y = m_eggMecaParam->m_ironBallPosition.y;
@@ -787,11 +787,11 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
             m_eggMecaParam->m_ironBallReady = 0;
         }
         float scale = m_time / m_eggMecaParam->m_params.ironBallFadeTime;
-        if (m_materialParam != 0) {
+        if (m_materialParam) {
             m_materialParam->SetAlpha(scale);
             m_materialParam->SetColor(scale, scale, scale);
         }
-        if (m_auraMaterialParam != 0) {
+        if (m_auraMaterialParam) {
             m_auraMaterialParam->SetAlpha(scale);
             m_auraMaterialParam->SetColor(scale, scale, scale);
         }
@@ -812,7 +812,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
     CollisionResultList *hits = collisionManager->FindHitsAlongMotion(
         &sphere, &motion, COLLISION_QUERY_OBJECTS, CULLING_GROUP_ENEMY_ATTACK, 0, IsIronBallTarget,
         0, false);
-    if (hits != 0) {
+    if (hits) {
         boost::shared_ptr<CharaColliAttack> attack(new CharaColliAttack);
         attack->SetAttack(
             ATTACK_LEVEL_4, 1.0f, ATTACK_KIND_BODY,
@@ -958,7 +958,7 @@ void EggMecaCtrlUnit_Laser::UpdateBeam(bool attack) {
 
     CollisionResultList *hits =
         collisionManager->FindHits(&segment, COLLISION_QUERY_ALL, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
-    if (hits != 0) {
+    if (hits) {
         CollisionResultIterator it;
         CollisionResultIterator next;
         for (it = CollisionResultIterator(hits->Begin()); it != hits->End(); it = next) {
@@ -1006,7 +1006,7 @@ void EggMecaCtrlUnit_Laser::UpdateBeam(bool attack) {
         Vector3 motion(m_previousEnd - m_end);
         hits = collisionManager->FindHitsAlongMotion(&sphere, &motion, COLLISION_QUERY_OBJECTS,
                                                      CULLING_GROUP_ENEMY_ATTACK, 0, 0, 0, false);
-        if (hits != 0) {
+        if (hits) {
             boost::shared_ptr<CharaColliAttack> sweepAttack(new CharaColliAttack);
             sweepAttack->SetAttack(
                 ATTACK_LEVEL_4, m_eggMecaParam->m_params.laserDamage, ATTACK_KIND_BODY,
@@ -1143,7 +1143,7 @@ bool EggMecaCtrlUnit_Bomb::Update(float arg) {
     if (m_eggMecaParam->m_attacksCanceled) {
         return true;
     }
-    if (m_eggMecaParam->m_motion == 0) {
+    if (!m_eggMecaParam->m_motion) {
         return false;
     }
     if (m_request != STATE_NONE) {
@@ -1198,7 +1198,7 @@ bool EggMecaCtrlUnit_Bomb::Update(float arg) {
     Vector3 motion(m_position - m_previousPosition);
     CollisionResultList *hits = collisionManager->FindHitsAlongMotion(
         &sphere, &motion, COLLISION_QUERY_OBJECTS, CULLING_GROUP_ENEMY_ATTACK, 0, 0, 0, false);
-    if (hits != 0) {
+    if (hits) {
         boost::shared_ptr<CharaColliAttack> attack(new CharaColliAttack);
         attack->SetAttack(ATTACK_LEVEL_4, 1.0f, ATTACK_KIND_BODY,
                           AttackCallback(boost::bind(&EggMecaCtrlUnit_Bomb::OnHitBefore, this, _1)),
@@ -1245,7 +1245,7 @@ EggMecaCtrlUnit_RollUpper::EggMecaCtrlUnit_RollUpper(EggMecaVarParam *param)
     m_phase = PHASE_POST_MODE;
     m_angle = 0.0f;
     m_angularVelocity = 0.0f;
-    if (m_eggMecaParam->m_motion != 0) {
+    if (m_eggMecaParam->m_motion) {
         m_callback = boost::function1<void, _stMtnCallbackParam &>(
             boost::bind(&EggMecaCtrlUnit_RollUpper::OnMotionNode, this, _1));
         stMtnSetNodeCallback(m_eggMecaParam->m_motion, NODE_UPPER_BODY, DispatchMotionCallback,
@@ -1420,18 +1420,18 @@ EggMecaCtrlUnit_DispAura::EggMecaCtrlUnit_DispAura(EggMecaVarParam *param)
     RpClump *source = static_cast<RpClump *>(
         ResourceManager::Instance()->GetData(RESOURCE_BOSS, EggMecaFile::EGGBOSSGLARE_DFF));
     TextureUVAnimManager::Instance()->Register("Aura", source);
-    if (source != 0) {
+    if (source) {
         m_clump = RpClumpClone(source);
     }
-    if (m_clump != 0) {
+    if (m_clump) {
         WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clump));
         RpWorld *world = LandManager::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
-        if (m_eggMecaParam->m_motion != 0) {
+        if (m_eggMecaParam->m_motion) {
             m_motionBinding = new MotionBinding(m_clump, m_eggMecaParam->m_motion);
         }
         m_materialParam = new MaterialParam;
-        if (m_materialParam != 0) {
+        if (m_materialParam) {
             m_materialParam->lightNum = 8;
             m_materialParam->SetAlpha(m_eggMecaParam->m_alpha);
             SetClumpMaterialParam(m_clump, m_materialParam);
@@ -1442,19 +1442,19 @@ EggMecaCtrlUnit_DispAura::EggMecaCtrlUnit_DispAura(EggMecaVarParam *param)
 
 EggMecaCtrlUnit_DispAura::~EggMecaCtrlUnit_DispAura() {
     TextureUVAnimManager::Instance()->Unregister("Aura");
-    if (m_motionBinding != 0) {
+    if (m_motionBinding) {
         delete m_motionBinding;
         m_motionBinding = 0;
     }
-    if (m_clump != 0) {
+    if (m_clump) {
         RpWorld *world = RpClumpGetWorld(m_clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, m_clump);
         }
         RpClumpDestroy(m_clump);
         m_clump = 0;
     }
-    if (m_materialParam != 0) {
+    if (m_materialParam) {
         delete m_materialParam;
         m_materialParam = 0;
     }
@@ -1462,21 +1462,21 @@ EggMecaCtrlUnit_DispAura::~EggMecaCtrlUnit_DispAura() {
 
 bool EggMecaCtrlUnit_DispAura::Update(float arg) {
     if (m_eggMecaParam->m_auraVisible) {
-        if (!m_visible && m_clump != 0) {
+        if (!m_visible && m_clump) {
             WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clump));
             RpWorld *world = LandManager::Instance()->GetWorld(index);
             SetClumpWorld(world, m_clump);
         }
-        if (m_motionBinding != 0) {
+        if (m_motionBinding) {
             m_motionBinding->Update(&m_eggMecaParam->m_modelOffset);
         }
-        if (m_materialParam != 0) {
+        if (m_materialParam) {
             m_materialParam->SetAlpha(m_eggMecaParam->m_alpha);
             m_materialParam->uvAnimTime = g_gameState.frameTime.character.time;
         }
-    } else if (m_visible && m_clump != 0) {
+    } else if (m_visible && m_clump) {
         RpWorld *world = RpClumpGetWorld(m_clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, m_clump);
         }
     }

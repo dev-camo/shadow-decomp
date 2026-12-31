@@ -38,7 +38,7 @@ StageCameraSystem::~StageCameraSystem() {}
 
 void StageCameraSystem::ResetCamera(u32 unitIndex) {
     StageCameraManager *manager = GetStageCameraManager(unitIndex);
-    if (manager != 0) {
+    if (manager) {
         manager->ResetCamera();
     }
 }
@@ -51,7 +51,7 @@ CreateExternalCameraRequest(boost::shared_ptr<CameraMode> mode, int flags, int a
         mode, flags, adjustId, adjustParams, returnAdjustId, returnAdjustParams, returnFlags));
     StageCameraManager *manager =
         StageCameraSystem::Instance()->GetStageCameraManager(mode->m_unitIndex);
-    if (manager != 0) {
+    if (manager) {
         manager->AddRequest(request);
         return boost::weak_ptr<ExternalCameraRequest>(request);
     }
@@ -64,7 +64,7 @@ void ReleaseExternalCameraRequest(boost::weak_ptr<ExternalCameraRequest> &reques
     if (locked) {
         StageCameraManager *manager =
             StageCameraSystem::Instance()->GetStageCameraManager(locked->GetMode()->GetUnitIndex());
-        if (manager != 0) {
+        if (manager) {
             manager->RemoveRequest(locked);
         }
     }
@@ -75,14 +75,14 @@ void StageCameraSystem::SetExternalBaseCamera(boost::shared_ptr<CameraMode> mode
                                               const CameraAdjustParam *adjustParams,
                                               u32 requestFlags, int flags) {
     StageCameraManager *manager = GetStageCameraManager(mode->m_unitIndex);
-    if (manager != 0) {
+    if (manager) {
         manager->SetExternalBaseCamera(mode, adjustId, adjustParams, requestFlags, flags);
     }
 }
 
 void StageCameraSystem::ClearExternalBaseCamera(boost::shared_ptr<CameraMode> mode) {
     StageCameraManager *manager = GetStageCameraManager(mode->m_unitIndex);
-    if (manager != 0) {
+    if (manager) {
         manager->ClearExternalBaseCamera(mode);
     }
 }
@@ -95,7 +95,7 @@ void StageCameraSystem::InitStage(int stageNumber) {
     } else {
         m_count = 1;
     }
-    if (m_setData == 0) {
+    if (!m_setData) {
         m_setData = new SetCameraDataManager(stageNumber);
         m_setData->RequestFileLoad();
     }
@@ -111,7 +111,7 @@ void StageCameraSystem::RemoveStageCameraManager(StageCameraManager *manager) {
         if (it != m_managers.end()) {
             m_managers.erase(it);
             if (m_managers.empty()) {
-                if (m_setData != 0) {
+                if (m_setData) {
                     delete m_setData;
                 }
                 m_setData = 0;

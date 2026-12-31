@@ -19,7 +19,7 @@ CardTaskOwner::CardTaskOwner() : m_task(0), m_references(0) {}
 
 Task *CardTaskOwner::Acquire() {
     m_references++;
-    if (m_task != 0) {
+    if (m_task) {
         return m_task;
     }
 
@@ -34,7 +34,7 @@ bool CardTaskOwner::Release() {
         return true;
     }
 
-    if (m_task == 0) {
+    if (!m_task) {
         return false;
     }
 

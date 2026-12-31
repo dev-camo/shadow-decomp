@@ -112,22 +112,22 @@ Result2PAction::Result2PAction() {
 Result2PAction::~Result2PAction() {
     g_gameState.sequence.canSkipEvent = m_savedCanSkipEvent;
     PlayerManager::Instance()->ShowPlayers();
-    if (m_project != 0) {
+    if (m_project) {
         delete m_project;
     }
-    if (m_texListData != 0) {
+    if (m_texListData) {
         FreeMemory(m_texListData);
     }
-    if (m_projectData != 0) {
+    if (m_projectData) {
         FreeMemory(m_projectData);
     }
 }
 
 void Result2PAction::Update() {
     RCPtr<CScene> scene;
-    if (m_project != 0) {
+    if (m_project) {
         m_project->Update();
-    } else if (m_texListData != 0 && m_projectData != 0) {
+    } else if (m_texListData && m_projectData) {
         m_project = new CProject();
         RCPtr<CTexList> texList(Chao::CSD::CreateTexList(0x2E525754));
         texList->LoadInDirectory(m_texListData, m_texListSize, 0);
@@ -146,7 +146,7 @@ void Result2PAction::Update() {
 
     switch (m_state) {
     case STATE_PLAY_TIME_UP:
-        if (m_project != 0) {
+        if (m_project) {
             scene = m_project->GetScene("TimeUp");
             scene->SetMotion("Default");
             scene->SetSpeed(1.0f);
@@ -176,7 +176,7 @@ void Result2PAction::Update() {
         }
         break;
     case STATE_PLAY_DRAW:
-        if (m_project != 0) {
+        if (m_project) {
             scene = m_project->GetScene("Result");
             scene->SetMotion("Draw");
             scene->SetSpeed(1.0f);
@@ -243,7 +243,7 @@ void Result2PAction::Update() {
         break;
     case STATE_WAIT_EVENT_START: {
         TPjsEventActionManager *ev = EventControl::Instance()->GetManager();
-        if (ev != 0) {
+        if (ev) {
             if (ev->m_state != TPjsEventActionManager::STATE_PLAY) {
                 break;
             }
@@ -262,7 +262,7 @@ void Result2PAction::Update() {
             TBlockManage *blockManager = TBlockManage::s_instances[0];
             if ((blockManager->m_loading | (blockManager->m_waitFrames != 0)) == 0) {
                 TPjsEventActionManager *ev = EventControl::Instance()->GetManager();
-                if (ev != 0) {
+                if (ev) {
                     ev->SetScenePaused(false);
                 }
                 FadeIn(TRUE, 0.0f);
@@ -273,7 +273,7 @@ void Result2PAction::Update() {
         }
         break;
     case STATE_SHOW_RESULT:
-        if (GetFadeState() == FadeManager::STATE_CLEAR && m_project != 0) {
+        if (GetFadeState() == FadeManager::STATE_CLEAR && m_project) {
             if (m_result == RESULT_MATCH_WIN) {
                 scene = m_project->GetScene("Result");
                 scene->SetMotion("Winner");
@@ -334,7 +334,7 @@ void Result2PAction::Update() {
 }
 
 void Result2PAction::OnDraw(RednerDrawArgs &args) {
-    if (m_project != 0) {
+    if (m_project) {
         m_project->Draw();
     }
 }
@@ -345,7 +345,7 @@ void Result2PAction::OnTexListLoaded(FileRequest *request) {
     u32 size = request->size;
     self->m_texListData = data;
     self->m_texListSize = size;
-    if (data == 0) {
+    if (!data) {
         self->m_texListLoadFailed = true;
     }
 }
@@ -356,7 +356,7 @@ void Result2PAction::OnProjectLoaded(FileRequest *request) {
     u32 size = request->size;
     self->m_projectData = data;
     self->m_projectSize = size;
-    if (data == 0) {
+    if (!data) {
         self->m_projectLoadFailed = true;
     }
 }

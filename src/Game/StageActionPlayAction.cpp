@@ -29,7 +29,7 @@ PlayAction::PlayAction() {
         g_gameState.splitScreen.screenMode = ScreenMode::Single;
     }
     TPauseManager *pause = TPauseManager::Instance();
-    if (pause != 0) {
+    if (pause) {
         pause->Enable();
     }
     g_gameState.sequence.keepBgm = false;

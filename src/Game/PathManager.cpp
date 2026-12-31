@@ -22,7 +22,7 @@ void PathManager::Clear() {
 
 void PathManager::RemovePath(PathCtrl *path) {
     PathGroup *group = path->GetGroup();
-    if (group != 0) {
+    if (group) {
         delete group;
     } else {
         /* Matching workaround: the block is empty. The original reads the sizes of both joint lists
@@ -37,7 +37,7 @@ void PathManager::RemovePath(PathCtrl *path) {
 }
 
 void PathManager::LoadPaths(PathPointList **resources) {
-    for (PathPointList *points = *resources++; points != 0; points = *resources++) {
+    for (PathPointList *points = *resources++; points; points = *resources++) {
         RegisterPath(points, 0, false);
     }
     GroupList::iterator it;
@@ -155,7 +155,7 @@ void PathManager::LoadTransformedPaths(const PathPointList *const *resources,
     const PathPointList *const *cursor = resources;
     while ((resource = *cursor++) != 0) {
         PathFilterRecord record = {resource->flags, arg};
-        if (filter == 0 || filter(&record)) {
+        if (!filter || filter(&record)) {
             LoadTransformedPath(resource, position, rotation, rotateOrder, path, mirror);
         }
     }
@@ -196,7 +196,7 @@ PathGroup *PathManager::RegisterPath(PathPointList *points, PathCtrl *path, bool
             }
         }
         data->BuildCumulativeDistances();
-        if (path != 0) {
+        if (path) {
             path->m_data = group->startPath;
             path->m_pointIndex = 0;
             path->m_fraction = 0.0f;
@@ -231,7 +231,7 @@ bool PathManager::FindNearestPath(PathCtrl *path, const Vector3 *pos, float radi
                 boost::shared_ptr<PathData> candidate = *data;
                 u32 flags = candidate->flags;
                 PathFilterRecord record = {flags, arg};
-                if (filter != 0 && !filter(&record)) {
+                if (filter && !filter(&record)) {
                     continue;
                 }
                 if (noLimit || (candidate->boxLow.x - radius <= pos->x &&
@@ -327,7 +327,7 @@ bool PathManager::FindNearestPath(PathCtrl *path, const Vector3 *pos, float radi
         path->m_reversed = false;
         bool hasDirection =
             dir->x != g_zeroVector.x || dir->y != g_zeroVector.y || dir->z != g_zeroVector.z;
-        if (hasDirection && outDir != 0) {
+        if (hasDirection && outDir) {
             PathPoint *start = &best->pointList->points[bestSegment];
             PathPoint *end = &best->pointList->points[bestSegment + 1];
             Vector3 segment(end->position.x - start->position.x,
@@ -391,14 +391,14 @@ bool PathManager::AdvanceAlongPath(PathCtrl *path, float distance, PathDirection
             *path = moving;
             path->m_fraction = path->m_reversed ? 1.0f - fraction : fraction;
             *position = path->GetPosition();
-            if (rotation != 0) {
+            if (rotation) {
                 *rotation = path->GetRotation(blend, direction);
             }
             return false;
         } while (!moving.StepForwardSegment());
         /* The path ended before the distance was used up. */
         *position = moving.GetPosition();
-        if (rotation != 0) {
+        if (rotation) {
             *rotation = moving.GetRotation(blend, direction);
         }
         *path = moving;
@@ -428,14 +428,14 @@ bool PathManager::AdvanceAlongPath(PathCtrl *path, float distance, PathDirection
             }
             path->m_fraction = fraction;
             *position = path->GetPosition();
-            if (rotation != 0) {
+            if (rotation) {
                 *rotation = path->GetRotation(blend, direction);
             }
             return false;
         } while (!moving.StepBackSegment());
         /* The path ended before the distance was used up. */
         *position = moving.GetPosition();
-        if (rotation != 0) {
+        if (rotation) {
             *rotation = moving.GetRotation(blend, direction);
         }
         *path = moving;

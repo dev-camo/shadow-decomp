@@ -149,7 +149,7 @@ EffBeltImpl::~EffBeltImpl() {}
 void EffBeltImpl::AddPoint(const Vector3 &position) {
     Vector3 direction;
     const EffBeltPoint *previous = m_points.Get(0);
-    if (previous != 0) {
+    if (previous) {
         direction = (previous->position - position).Normalized();
     } else {
         direction = Vector3(0.0f, 0.0f, -1.0f);
@@ -205,7 +205,7 @@ void EffBeltImpl::Draw() {
     const EffBeltPoint *next;
     int age = 1;
     next = m_points.Get(age);
-    if (m_visible && next != 0) {
+    if (m_visible && next) {
         int srcBlend;
         int destBlend;
         int cullMode;
@@ -243,7 +243,7 @@ void EffBeltImpl::Draw() {
             }
         }
         int side = 0;
-        while (next != 0) {
+        while (next) {
             Matrix34 turn(Matrix34::Rotation(next->rotation));
             Vector3 offset(next->offset);
             side ^= 1;
@@ -254,7 +254,7 @@ void EffBeltImpl::Draw() {
                                    next->position.y + offset.y, next->position.z + offset.z);
                 offset = turn * offset;
             }
-            if (RwIm3DTransform(vertices, 22, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA) != NULL) {
+            if (RwIm3DTransform(vertices, 22, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA)) {
                 RwIm3DRenderPrimitive(rwPRIMTYPETRISTRIP);
             }
             age++;

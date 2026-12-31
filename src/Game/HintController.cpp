@@ -105,7 +105,7 @@ void HintController::HintController::Initialize() {
     s_entries = 0;
 
     s_data = FileManager::Instance()->Load(path, &size);
-    if (s_data != 0) {
+    if (s_data) {
         s_file = new RelocatableFile(s_data);
         s_entries = static_cast<const HintEntry *>(s_file->m_data);
     }
@@ -115,12 +115,12 @@ void HintController::HintController::Initialize() {
  * clears the entries. Its signature is inferred from the descriptor's hook type
  * (GadgetTypeInfo::finalize). */
 void HintController::HintController::Finalize() {
-    if (s_file != 0) {
+    if (s_file) {
         delete s_file;
         s_file = 0;
     }
 
-    if (s_data != 0) {
+    if (s_data) {
         FreeMemory(s_data);
         s_data = 0;
     }

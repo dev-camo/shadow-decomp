@@ -50,14 +50,14 @@ ElecSmallCube::ElecSmallCube(Task *parent, SetAdapter *owner) : Gadget(parent, o
 }
 
 ElecSmallCube::~ElecSmallCube() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
 }
 
 void ElecSmallCube::UpdateBody(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
     switch (m_state) {
@@ -76,7 +76,7 @@ void ElecSmallCube::UpdateBody(float dt) {
 void ElecSmallCube::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
-    if (m_model != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
         m_model->DrawDebug();
     }
@@ -88,7 +88,7 @@ void ElecSmallCube::CopyFromOwner(SetAdapter *owner) {
 }
 
 void ElecSmallCube::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix;
         matrix = g_identityMatrix;
         matrix.Translate(m_charInfo->m_position);
@@ -150,9 +150,9 @@ void ElecSmallCube::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackPar
 }
 
 void ElecSmallCube::StartCrashEffect() {
-    if (m_model != 0) {
+    if (m_model) {
         GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1);
-        if (partInfo != 0) {
+        if (partInfo) {
             ResourceManager *resources = ResourceManager::Instance();
             EffectCrash3DRParams parameters(m_charInfo, 0);
             parameters.speed = 1.5f;

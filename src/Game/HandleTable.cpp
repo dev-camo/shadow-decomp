@@ -42,7 +42,7 @@ HandleTable::HandleTable() {
 }
 
 HandleTable::~HandleTable() {
-    if (m_slots != 0) {
+    if (m_slots) {
         FreeMemory(m_slots);
         m_slots = 0;
     }
@@ -56,7 +56,7 @@ bool HandleTable::Register(HandleUser *user) {
             m_cursor -= SLOT_COUNT;
         }
         HandleSlot *slot = &m_slots[m_cursor];
-        if (slot->m_user == 0) {
+        if (!slot->m_user) {
             slot->Assign(user);
             return true;
         }

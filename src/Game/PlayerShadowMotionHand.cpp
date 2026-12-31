@@ -105,9 +105,9 @@ struct HandPart {
         m_playWork = playWork;
     }
     void DetachFromWorld() {
-        if (m_clump != 0) {
+        if (m_clump) {
             RpWorld *world = RpClumpGetWorld(m_clump);
-            if (world != 0) {
+            if (world) {
                 RpWorldRemoveClump(world, m_clump);
             }
         }
@@ -123,22 +123,22 @@ void HandPart::Destroy() {
     DetachFromWorld();
     m_clump = 0;
     m_playWork = 0;
-    if (m_motionBinding != 0) {
+    if (m_motionBinding) {
         delete m_motionBinding;
         m_motionBinding = 0;
     }
 }
 
 bool HandPart::Update(int side, const PlayerMotionNode *node, const ScaledTime *frameTime) {
-    if (m_motionBinding == 0) {
-        if (m_clump != 0) {
+    if (!m_motionBinding) {
+        if (m_clump) {
             RwFrame *frame = reinterpret_cast<RwFrame *>(m_clump->object.parent);
             Matrix34 matrix(*node->matrix);
             matrix.RotateZ(DegreesToRadians(180.0f));
             frame->modelling = ToRwMatrix(matrix);
             RwFrameUpdateObjects(frame);
         }
-    } else if (node->matrix != 0) {
+    } else if (node->matrix) {
         Matrix34 matrix(*node->matrix);
         Vector3 offset;
         stMtnGetPosition(m_playWork, &offset);
@@ -159,16 +159,16 @@ bool HandPart::Update(int side, const PlayerMotionNode *node, const ScaledTime *
 }
 
 void HandPart::CollectClump(std::vector<void *> &objects) {
-    if (m_clump != 0) {
+    if (m_clump) {
         objects.push_back(m_clump);
     }
 }
 
 void HandPart::AttachToWorld() {
-    if (m_clump != 0) {
+    if (m_clump) {
         WorldIndex worldIndex = GetWorldIndex(GetClumpWorldParm(m_clump));
         RpWorld *world = LandManager::Instance()->GetWorld(worldIndex);
-        if (world != 0) {
+        if (world) {
             SetClumpWorld(world, m_clump);
         }
     }
@@ -199,9 +199,9 @@ class MotionHandImpl {
     }
     Matrix34 *FindNodeMatrix(int nodeId) {
         for (u32 i = 0; i < HAND_MODEL_MAX; i++) {
-            if (m_playWorks[i] != 0) {
+            if (m_playWorks[i]) {
                 MotionTransform *transform = stMtnGetNodeTransform(m_playWorks[i], nodeId);
-                if (transform != 0) {
+                if (transform) {
                     return &transform->matrix;
                 }
             }
@@ -231,7 +231,7 @@ class MotionHandImpl {
 
         for (int i = 0; i < 2; i++) {
             HandPart &part = m_pairs[0][i];
-            if (part.m_playWork != 0) {
+            if (part.m_playWork) {
                 stMtnControlWorkFlag(part.m_playWork, 0, ST_MTN_FLG_NOTMOVE, ST_MTN_FLAG_CTRL_SET);
                 stMtnControlWorkFlag(part.m_playWork, 0, ST_MTN_FLG_LOOP, ST_MTN_FLAG_CTRL_SET);
             }
@@ -283,7 +283,7 @@ void MotionHandImpl::UpdateModels() {
         return;
     }
 
-    if (m_owner->m_motion == 0) {
+    if (!m_owner->m_motion) {
         return;
     }
 
@@ -333,7 +333,7 @@ void MotionHandImpl::SelectPair(int pair) {
         m_activePair[0].AttachToWorld();
         m_activePair[1].AttachToWorld();
 
-        if (m_owner->m_motion != 0) {
+        if (m_owner->m_motion) {
             PlayerMotion *motion = m_owner->m_motion;
             ScaledTime zero;
             zero.time = 0.0f;
@@ -377,7 +377,7 @@ void MotionHandImpl::ApplyPendingMotion() {
 
     for (int i = 0; i < 2; i++) {
         HandPart &part = m_pairs[0][i];
-        if (part.m_playWork != 0) {
+        if (part.m_playWork) {
             if (m_blendFrames > 1.0f) {
                 stMtnPrepareBlendWithTarget(part.m_playWork, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
                 stMtnRequestBlendFrame(part.m_playWork, 0, m_blendFrames);
@@ -414,9 +414,9 @@ void MotionHandImpl::LoadResources() {
             m_clumps[i] = static_cast<RpClump *>(
                 manager->GetData(m_resources.hands[i].resourceKey, m_resources.hands[i].index));
         }
-        if (m_clumps[i] != 0) {
+        if (m_clumps[i]) {
             m_clumps[i] = RpClumpClone(m_clumps[i]);
-            if (m_owner->m_motion != 0) {
+            if (m_owner->m_motion) {
                 SetClumpMaterialParam(m_clumps[i], m_owner->m_motion->GetMaterialParam());
             }
             s32 bonIndex = s_handModelInfo[i].bonIndex;
@@ -431,7 +431,7 @@ void MotionHandImpl::LoadResources() {
             HandPart &part = m_pairs[p][s];
             s32 model = s_handPairs[p][s];
             part.Set(m_clumps[model], m_playWorks[model]);
-            if (part.m_clump != 0 && part.m_playWork != 0) {
+            if (part.m_clump && part.m_playWork) {
                 part.m_motionBinding = new MotionBinding(part.m_clump, part.m_playWork);
             } else {
                 part.m_motionBinding = 0;
@@ -450,9 +450,9 @@ void MotionHandImpl::ReleaseResources() {
     for (u32 i = 0; i < HAND_MODEL_MAX; i++) {
         stMtnDestroyPlayWork(m_playWorks[i]);
         m_playWorks[i] = 0;
-        if (m_clumps[i] != 0) {
+        if (m_clumps[i]) {
             RpWorld *world = RpClumpGetWorld(m_clumps[i]);
-            if (world != 0) {
+            if (world) {
                 RpWorldRemoveClump(world, m_clumps[i]);
             }
             RpClumpDestroy(m_clumps[i]);

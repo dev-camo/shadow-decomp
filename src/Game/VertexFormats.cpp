@@ -24,7 +24,7 @@ VertexFormats::VertexFormats() {
 VertexFormats::~VertexFormats() {}
 
 void VertexFormats::AttachToClump(RpClump *clump, int index) {
-    if (clump != 0) {
+    if (clump) {
         RpClumpForAllAtomics(clump, AttachFormat, &m_formats[index]);
     }
 }

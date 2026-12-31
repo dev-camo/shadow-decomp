@@ -107,7 +107,7 @@ AudioGCN::AudioGCN() {
 AudioGCN::~AudioGCN() {
     m_reverb.TurnOff();
     gcaxSndQuit();
-    if (m_work != NULL) {
+    if (m_work) {
         FreeMemory(m_work);
         m_work = NULL;
     }
@@ -122,14 +122,14 @@ AudioGCN::~AudioGCN() {
  * file has been read, the load request (when one was taken) and the file's buffer are released in
  * every case. */
 bool AudioGCN::LoadBankFile(const char *path) {
-    if (path == NULL) {
+    if (!path) {
         return false;
     }
 
     u32 size;
     void *load = NULL;
     void *file = FileManager::Instance()->Load(path, &size);
-    if (file == NULL) {
+    if (!file) {
         return false;
     }
 
@@ -142,7 +142,7 @@ bool AudioGCN::LoadBankFile(const char *path) {
             error = gcaxSndLoadBankList(load);
         }
     }
-    if (load != NULL) {
+    if (load) {
         gcaxSndCloseLoad(load);
     }
     FreeMemory(file);

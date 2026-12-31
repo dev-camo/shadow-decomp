@@ -48,7 +48,7 @@ CHECK_SIZEOF(HitContext, 0xC);
 static void StoreChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     HitContext *context = static_cast<HitContext *>(arg);
 
-    if (context != 0 && !context->m_found && hit) {
+    if (context && !context->m_found && hit) {
         context->m_hit = hit;
         context->m_found = true;
     }
@@ -268,14 +268,14 @@ RocketBase::RocketBase(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     GadgetUtility::FrameSearch mount;
     mount.id = 0x7D3;
     m_model->ForAllParts(GadgetUtility::FindFrame, &mount);
-    if (mount.frame != 0) {
+    if (mount.frame) {
         m_mountMatrix = RwFrameGetLTM(mount.frame);
     }
 
     GadgetUtility::FrameSearch base;
     base.id = 0x7D0;
     m_model->ForAllParts(GadgetUtility::FindFrame, &base);
-    if (base.frame != 0) {
+    if (base.frame) {
         m_baseFrame = base.frame;
         m_baseMatrix = m_baseFrame->modelling;
     }
@@ -352,12 +352,12 @@ void RocketBase::UpdateModelMatrix() {
         m_model->SetMatrix(&matrix);
     }
 
-    if (m_baseFrame != 0) {
+    if (m_baseFrame) {
         RotateX(m_baseFrame, rwCOMBINEREPLACE, DegreesToRadians(-m_params.angle));
         RwFrameTransform(m_baseFrame, &m_baseMatrix, rwCOMBINEPOSTCONCAT);
     }
 
-    if (m_mountMatrix != 0 && m_rocket) {
+    if (m_mountMatrix && m_rocket) {
         Vector3 position(m_mountMatrix->pos.x, m_mountMatrix->pos.y, m_mountMatrix->pos.z);
         Angle3 rotation;
 

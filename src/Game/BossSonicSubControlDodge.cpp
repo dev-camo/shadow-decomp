@@ -87,7 +87,7 @@ SubControlDodge::SubControlDodge(SubControlDodge **slot,
     : Task(work->m_npc.lock()->m_controller), m_slot(slot), m_work(work) {
     boost::shared_ptr<Npc> npc = m_work->m_npc.lock();
     m_name = "SubControlDodge";
-    if (m_slot != NULL && *m_slot == NULL) {
+    if (m_slot && !*m_slot) {
         *m_slot = this;
     }
     if (!IsPlayerOnGround(npc)) {
@@ -102,7 +102,7 @@ SubControlDodge::SubControlDodge(SubControlDodge **slot,
 SubControlDodge::~SubControlDodge() {
     EndDodge(m_work);
     m_work->m_state.SetLocked(false);
-    if (m_slot != NULL && *m_slot == this) {
+    if (m_slot && *m_slot == this) {
         *m_slot = NULL;
     }
 }

@@ -121,7 +121,7 @@ StageRouteDisplay::StageRouteDisplay(s32 stageNumber)
             scene = m_project->GetScene("Arrows");
             std::sprintf(name, "line%03d-%03d", prevStageNumber, curStageNumber);
             node = scene->GetNode(name);
-            if (node != NULL) {
+            if (node) {
                 node->SetHidden(0);
             }
         }
@@ -135,13 +135,13 @@ StageRouteDisplay::StageRouteDisplay(s32 stageNumber)
 }
 
 StageRouteDisplay::~StageRouteDisplay() {
-    if (m_project != 0) {
+    if (m_project) {
         delete m_project;
     }
 }
 
 StageBase::EndMode::Id StageRouteDisplay::Update() {
-    if (m_project == 0) {
+    if (!m_project) {
         return StageBase::EndMode::Exit;
     }
     m_project->Update();
@@ -180,7 +180,7 @@ StageBase::EndMode::Id StageRouteDisplay::Update() {
 
     case STATE_FADE_OUT:
         if (GetFadeState() == FadeManager::STATE_COVERED) {
-            if (m_project != 0) {
+            if (m_project) {
                 delete m_project;
                 m_project = 0;
             }
@@ -192,7 +192,7 @@ StageBase::EndMode::Id StageRouteDisplay::Update() {
 }
 
 void StageRouteDisplay::Draw(RednerDrawArgs & /* args */) {
-    if (m_project != 0) {
+    if (m_project) {
         m_project->Draw();
     }
 }

@@ -14,7 +14,7 @@ namespace Camera {
 CameraMode::CameraMode(const CameraModeParam *params, int unitIndex) {
     m_unitIndex = unitIndex;
     m_switchOnCount = 0;
-    if (params != 0) {
+    if (params) {
         m_params = *params;
     }
 }

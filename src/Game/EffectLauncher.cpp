@@ -49,7 +49,7 @@ static const LauncherArchiveEntry s_launcherEntries[EFFECT_LAUNCHER_COUNT] = {
 static boost::shared_ptr<Effect::PJS::Launcher> s_launchers[EFFECT_LAUNCHER_COUNT];
 
 void LoadEffectLauncher(EffectLauncherIndex index) {
-    if (s_launcherEntries[index].stagePaths != 0) {
+    if (s_launcherEntries[index].stagePaths) {
         Stage::Id stage = g_gameState.currentStage.stage;
         if (s_launcherEntries[index].firstStage > stage ||
             s_launcherEntries[index].lastStage < stage) {

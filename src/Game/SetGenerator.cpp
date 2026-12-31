@@ -43,7 +43,7 @@ CHECK_SIZEOF(SetGeneratorState, 0x8);
 
 /* SetManager::ForEachAdapter callback that records the first generator target (name inferred). */
 static SetAdapter *FindGeneratorTarget(SetAdapter *owner, SetAdapterEventArgs *args) {
-    if (owner->TestFlags(SetAdapter::FLAG_GENERATOR_TARGET) && args != 0) {
+    if (owner->TestFlags(SetAdapter::FLAG_GENERATOR_TARGET) && args) {
         static_cast<FindArgs *>(args)->m_found = owner;
         return 0;
     }
@@ -105,7 +105,7 @@ void ManagerImpl::Update(float dt) {
         args.m_comId = m_params.comId;
         SetManager::Instance()->ForEachAdapter(FindGeneratorTarget, &args);
         m_targetOwner = args.m_found;
-        if (m_targetOwner == 0) {
+        if (!m_targetOwner) {
             m_state = STATE_FINISHED;
         } else {
             m_timer = m_params.delay;
@@ -133,7 +133,7 @@ void ManagerImpl::Update(float dt) {
         }
         break;
     case STATE_WAKE_TARGET:
-        if (m_targetOwner != 0) {
+        if (m_targetOwner) {
             m_targetOwner->ClearFlags(SetAdapter::FLAG_ASLEEP);
             m_state = STATE_SEND_GENERATE;
         } else {
@@ -141,7 +141,7 @@ void ManagerImpl::Update(float dt) {
         }
         break;
     case STATE_SEND_GENERATE:
-        if (m_targetOwner != 0) {
+        if (m_targetOwner) {
             Vector3 pos;
             Angle3 rot;
             m_targetOwner->GetPosition(&pos);
@@ -151,7 +151,7 @@ void ManagerImpl::Update(float dt) {
         m_state = STATE_WAIT_TARGET_INACTIVE;
         break;
     case STATE_WAIT_TARGET_INACTIVE:
-        if (m_targetOwner != 0) {
+        if (m_targetOwner) {
             if (!m_targetOwner->TestFlags(SetAdapter::FLAG_ACTIVE)) {
                 m_timer = m_params.delay;
                 m_state = STATE_WAIT_DELAY;
@@ -269,7 +269,7 @@ SetGenerator::SetGenerator(Task *parent, SetAdapter *owner) : Gadget(parent, own
 SetGenerator::~SetGenerator() {
     if (m_manager) {
         SetGeneratorState *state = static_cast<SetGeneratorState *>(m_owner->m_adapterState);
-        if (state != 0) {
+        if (state) {
             state->m_num = m_manager->GetRemainingCount();
         }
     }
@@ -310,7 +310,7 @@ void SetGenerator::UpdateBody(float dt) {
         }
         m_manager->Update(dt);
         if (m_manager->IsFinished()) {
-            if (m_owner != 0) {
+            if (m_owner) {
                 s32 comId;
                 m_owner->GetComId(&comId);
                 if (comId > 0) {

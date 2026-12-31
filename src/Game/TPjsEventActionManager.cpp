@@ -99,7 +99,7 @@ TPjsEventActionManager::~TPjsEventActionManager() {
     AudioManager::Instance()->ResetBGMVolume();
     g_yieldOnFrameUpdate = false;
     SetLargeBoundingSpheres(false);
-    if (TBlockManage::s_instances[0] != 0) {
+    if (TBlockManage::s_instances[0]) {
         TBlockManage::s_instances[0]->m_waitFrames = 2;
     }
 }
@@ -151,9 +151,8 @@ void TPjsEventActionManager::Update(float) {
         }
         TPjsEventActionFade::Stop();
         FadeOut(FALSE, TRUE, 1.0f);
-        if (s_scenes[(m_slot + 1) % 2] == 0 ||
-            s_scenes[GetNextSlot()]->m_loadState ==
-                TPjsEventActionScene::LOAD_STATE_LOAD_SCENE_FINISH) {
+        if (!s_scenes[(m_slot + 1) % 2] || s_scenes[GetNextSlot()]->m_loadState ==
+                                               TPjsEventActionScene::LOAD_STATE_LOAD_SCENE_FINISH) {
             if (GetFadeState() == FadeManager::STATE_COVERED) {
                 Finish();
                 return;
@@ -165,8 +164,8 @@ void TPjsEventActionManager::Update(float) {
      * line here, which says whether the scene plays, has loaded or loads. For the next scene the
      * line needs the load state, and of that only the call for its slot is left. */
     for (int i = 0; i < m_sceneCount; i++) {
-        if (s_scenes[m_slot] == 0 || m_sceneIds[i] != s_scenes[m_slot]->m_sceneId) {
-            if (s_scenes[(m_slot + 1) % 2] != 0 &&
+        if (!s_scenes[m_slot] || m_sceneIds[i] != s_scenes[m_slot]->m_sceneId) {
+            if (s_scenes[(m_slot + 1) % 2] &&
                 m_sceneIds[i] == s_scenes[(m_slot + 1) % 2]->m_sceneId) {
                 GetNextSlot();
             }
@@ -250,14 +249,13 @@ void TPjsEventActionManager::Update(float) {
         m_state = STATE_PLAY;
         break;
     case STATE_PLAY:
-        if (s_scenes[m_slot] == 0) {
+        if (!s_scenes[m_slot]) {
             m_state = STATE_FINISH;
             break;
         }
         if (s_scenes[m_slot]->IsFinished()) {
             TPjsEventActionScene *next = s_scenes[(m_slot + 1) % 2];
-            if (next != 0 &&
-                next->m_loadState != TPjsEventActionScene::LOAD_STATE_LOAD_SCENE_FINISH) {
+            if (next && next->m_loadState != TPjsEventActionScene::LOAD_STATE_LOAD_SCENE_FINISH) {
                 break;
             }
             PjsEventActionEffectSingleton::Instance()->StopEffects();
@@ -265,7 +263,7 @@ void TPjsEventActionManager::Update(float) {
             s_scenes[m_slot] = 0;
             m_nearEndCount = 0;
             m_slot = (m_slot + 1) % 2;
-            if (s_scenes[m_slot] != 0) {
+            if (s_scenes[m_slot]) {
                 s_scenes[m_slot]->m_startFrame = m_sceneEndFrame;
                 s_sceneId = s_scenes[m_slot]->m_sceneId;
                 s_scenes[m_slot]->SetVisible(true);
@@ -281,9 +279,9 @@ void TPjsEventActionManager::Update(float) {
                 m_state = STATE_FINISH;
             }
         }
-        if (s_scenes[(m_slot + 1) % 2] == 0) {
+        if (!s_scenes[(m_slot + 1) % 2]) {
             TPjsEventActionScene *scene = s_scenes[m_slot];
-            if (scene != 0 && scene->m_endFrame - scene->m_subFrame - scene->m_startFrame < 50.0f) {
+            if (scene && scene->m_endFrame - scene->m_subFrame - scene->m_startFrame < 50.0f) {
                 m_nearEndCount++;
                 if (m_nearEndCount > 2) {
                     m_isNearEnd = true;
@@ -334,7 +332,7 @@ bool TPjsEventActionManager::CreateScene(int sceneId, int slot) {
     if (slot < 0) {
         slot = (m_slot + 1) % 2;
     }
-    if (s_scenes[slot] == 0) {
+    if (!s_scenes[slot]) {
         s_scenes[slot] = new TPjsEventActionScene(EventControl::Instance()->m_manager, sceneId);
         return true;
     }
@@ -362,7 +360,7 @@ bool TPjsEventActionManager::IsBattleEvent() {
 
 void TPjsEventActionManager::SetScenePaused(bool paused) {
     TPjsEventActionScene *scene = s_scenes[m_slot];
-    if (scene == 0) {
+    if (!scene) {
         return;
     }
     if (paused) {

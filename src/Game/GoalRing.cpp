@@ -31,7 +31,7 @@ static const s32 s_colorEffectIds[] = {COMMON_EFFECT_EMERALD_BLUE,   COMMON_EFFE
 static void CompleteMission(boost::shared_ptr<CharInfo> hit, void *context) {
     bool *touched = static_cast<bool *>(context);
 
-    if (touched != 0) {
+    if (touched) {
         *touched = true;
         MissionManager::Instance()->CompleteGoalMission();
     }
@@ -146,7 +146,7 @@ void GoalRing::UpdatePositions() {
         }
     }
 
-    if (m_sound.m_owner != 0) {
+    if (m_sound.m_owner) {
         m_sound.SetPosition(&m_charInfo->m_position);
     }
 }

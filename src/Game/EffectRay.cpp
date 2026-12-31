@@ -25,7 +25,7 @@ EffectRayExecUnit::~EffectRayExecUnit() {
     EffectCommandExec *command = m_commandHead;
     EffectCommandExec *next;
     EffectPool *previousPool = EffectSystem::GetInstance()->SetPool(m_commandPool);
-    while (command != 0) {
+    while (command) {
         next = command->m_next;
         delete command;
         command = next;
@@ -35,12 +35,12 @@ EffectRayExecUnit::~EffectRayExecUnit() {
 
 void EffectRayExecUnit::UpdateCommands(float deltaTime) {
     EffectCommandExec *command = m_commandHead;
-    while (command != 0) {
+    while (command) {
         if (!command->Update(deltaTime)) {
-            if (command->m_prev != 0) {
+            if (command->m_prev) {
                 command->m_prev->m_next = command->m_next;
             }
-            if (command->m_next != 0) {
+            if (command->m_next) {
                 command->m_next->m_prev = command->m_prev;
             }
             if (command == m_commandHead) {
@@ -59,8 +59,8 @@ void EffectRayExecUnit::UpdateCommands(float deltaTime) {
 }
 
 void EffectRayExecUnit::ParseCommands() {
-    while (m_command != 0) {
-        if (m_commandTail != 0 && dynamic_cast<EffCmdWaitExec *>(m_commandTail) != 0) {
+    while (m_command) {
+        if (m_commandTail && dynamic_cast<EffCmdWaitExec *>(m_commandTail)) {
             return;
         }
         EffectCommandExec *command = 0;
@@ -109,7 +109,7 @@ void EffectRayExecUnit::ParseCommands() {
         case COMMAND_LOOP_END: {
             const EffectCommandData *restart = 0;
             command = new EffCmdLoopEndExec(m_command, &m_flags, m_commandTail, &restart);
-            if (restart != 0) {
+            if (restart) {
                 m_command = restart;
                 stride = sizeof(EffectLoopStartData);
             } else {
@@ -130,8 +130,8 @@ void EffectRayExecUnit::ParseCommands() {
             stride = sizeof(EffectSingleData);
             break;
         }
-        if (command != 0) {
-            if (m_commandTail != 0) {
+        if (command) {
+            if (m_commandTail) {
                 m_commandTail->m_next = command;
                 command->m_prev = m_commandTail;
                 m_commandTail = command;
@@ -167,14 +167,14 @@ EffectRay::EffectRay(EffectElementDefinition *definition, EffectLaunchInfo *info
     m_definitionFlags |= data->emitter.flags;
     m_definitionFlags |= data->flags;
     m_definitionFlags |= data->renderFlags;
-    if (data->emitter.shape != 0) {
+    if (data->emitter.shape) {
         m_definitionFlags |= data->emitter.shape->flags;
     }
     if ((m_definitionFlags & EFFECT_DEF_USE_FRICTION) != 0) {
         m_friction = data->friction;
     }
     m_rayPool = new EffectPool(sizeof(EffectRayExecUnit), m_capacity);
-    if (m_rayPool == 0 || (m_capacity != 0 && m_rayPool->GetBufferSize() == 0)) {
+    if (!m_rayPool || (m_capacity != 0 && m_rayPool->GetBufferSize() == 0)) {
         Deactivate();
         return;
     }
@@ -185,7 +185,7 @@ EffectRay::EffectRay(EffectElementDefinition *definition, EffectLaunchInfo *info
         commandCount += CountCommands(data->emitter.command);
     }
     m_commandPool = new EffectPool(0x30, commandCount);
-    if (m_commandPool == 0 || (commandCount != 0 && m_commandPool->GetBufferSize() == 0)) {
+    if (!m_commandPool || (commandCount != 0 && m_commandPool->GetBufferSize() == 0)) {
         Deactivate();
         return;
     }
@@ -196,7 +196,7 @@ EffectRay::EffectRay(EffectElementDefinition *definition, EffectLaunchInfo *info
 EffectRay::~EffectRay() {
     EffectSystem::GetInstance()->SetPool(m_rayPool);
     EffectRayExecUnit *ray = m_head;
-    while (ray != 0) {
+    while (ray) {
         EffectRayExecUnit *next = ray->m_next;
         delete ray;
         ray = next;
@@ -205,27 +205,27 @@ EffectRay::~EffectRay() {
     m_tail = 0;
     EffectCommandExec *command = m_commandHead;
     EffectSystem::GetInstance()->SetPool(m_commandPool);
-    while (command != 0) {
+    while (command) {
         EffectCommandExec *next = command->m_next;
         delete command;
         command = next;
     }
-    if (m_rayPool != 0) {
+    if (m_rayPool) {
         delete m_rayPool;
     }
-    if (m_commandPool != 0) {
+    if (m_commandPool) {
         delete m_commandPool;
     }
 }
 
 void EffectRay::UpdateCommands(float deltaTime) {
     EffectCommandExec *command = m_commandHead;
-    while (command != 0) {
+    while (command) {
         if (!command->Update(deltaTime)) {
-            if (command->m_prev != 0) {
+            if (command->m_prev) {
                 command->m_prev->m_next = command->m_next;
             }
-            if (command->m_next != 0) {
+            if (command->m_next) {
                 command->m_next->m_prev = command->m_prev;
             }
             if (command == m_commandHead) {
@@ -244,8 +244,8 @@ void EffectRay::UpdateCommands(float deltaTime) {
 }
 
 void EffectRay::ParseCommands() {
-    while (m_command != 0) {
-        if (m_commandTail != 0 && dynamic_cast<EffCmdWaitExec *>(m_commandTail) != 0) {
+    while (m_command) {
+        if (m_commandTail && dynamic_cast<EffCmdWaitExec *>(m_commandTail)) {
             return;
         }
         EffectCommandExec *command = 0;
@@ -298,7 +298,7 @@ void EffectRay::ParseCommands() {
                 command =
                     new EffCmdLoopEndExec(m_command, &m_commandFlags, m_commandTail, &restart);
             }
-            if (restart != 0) {
+            if (restart) {
                 m_command = restart;
                 stride = sizeof(EffectLoopStartData);
             } else {
@@ -322,8 +322,8 @@ void EffectRay::ParseCommands() {
         default:
             return;
         }
-        if (command != 0) {
-            if (m_commandTail != 0) {
+        if (command) {
+            if (m_commandTail) {
                 m_commandTail->m_next = command;
                 command->m_prev = m_commandTail;
                 m_commandTail = command;
@@ -363,11 +363,11 @@ void EffectRay::EmitRays(float deltaTime) {
             EffectSystem::GetInstance()->SetPool(m_rayPool);
             EffectRayExecUnit *ray = new EffectRayExecUnit(
                 static_cast<const EffectRayDefinition *>(m_definition), m_commandPool);
-            if (ray == 0) {
+            if (!ray) {
                 break;
             }
             ++m_count;
-            if (m_tail != 0) {
+            if (m_tail) {
                 m_tail->m_next = ray;
                 ray->m_prev = m_tail;
                 m_tail = ray;
@@ -492,7 +492,7 @@ void EffectRay::UpdateRays(float deltaTime) {
     if ((m_definitionFlags & EFFECT_DEF_INFINITE_LIFETIME) == 0) {
         float lifetime = definition->lifetime + 0.0001f;
         ray = m_head;
-        while (ray != 0) {
+        while (ray) {
             if ((m_flags & ELEMENT_UPDATED) != 0) {
                 ray->m_elapsed += deltaTime;
             }
@@ -505,7 +505,7 @@ void EffectRay::UpdateRays(float deltaTime) {
 
     ray = m_head;
     EffectSystem::GetInstance()->SetPool(m_commandPool);
-    while (ray != 0) {
+    while (ray) {
         do {
             if ((ray->m_flags & COMMAND_STOP_REQUESTED) != 0) {
                 break;
@@ -524,13 +524,13 @@ void EffectRay::UpdateRays(float deltaTime) {
 
     ray = m_head;
     EffectSystem::GetInstance()->SetPool(m_rayPool);
-    while (ray != 0) {
+    while (ray) {
         EffectRayExecUnit *next = ray->m_next;
         if ((ray->m_flags & COMMAND_STOP_REQUESTED) != 0) {
-            if (ray->m_prev != 0) {
+            if (ray->m_prev) {
                 ray->m_prev->m_next = ray->m_next;
             }
-            if (ray->m_next != 0) {
+            if (ray->m_next) {
                 ray->m_next->m_prev = ray->m_prev;
             }
             if (ray == m_head) {
@@ -546,7 +546,7 @@ void EffectRay::UpdateRays(float deltaTime) {
     }
 
     ray = m_head;
-    while (ray != 0) {
+    while (ray) {
         ray->m_position += ray->m_velocity * deltaTime;
         if (m_friction != 0.0f) {
             float speed = ray->m_velocity.Length();
@@ -590,7 +590,7 @@ void EffectRay::Update(float deltaTime) {
     }
     UpdateTransform(deltaTime);
     if (IsStopRequested()) {
-        if ((m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) != 0 && m_commandHead != 0) {
+        if ((m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) != 0 && m_commandHead) {
             EmitRays(deltaTime);
             UpdateRays(deltaTime);
         } else {

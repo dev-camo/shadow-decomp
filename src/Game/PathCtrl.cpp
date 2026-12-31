@@ -15,7 +15,7 @@ PathCtrl::~PathCtrl() {
 
 Vector3 PathCtrl::GetPosition() {
     PathData *data = GetData();
-    if (data == 0) {
+    if (!data) {
         return g_zeroVector;
     }
     if (m_fraction == 0.0f) {
@@ -31,7 +31,7 @@ Vector3 PathCtrl::GetPosition() {
 
 Angle3 PathCtrl::GetRotation(bool blend, PathDirection unused) {
     PathData *data = GetData();
-    if (data == 0) {
+    if (!data) {
         return g_zeroRotation;
     }
     Angle3 rotation;
@@ -59,11 +59,11 @@ Angle3 PathCtrl::GetRotation(bool blend, PathDirection unused) {
 
 float PathCtrl::GetLength() {
     PathGroup *group = GetGroup();
-    if (group != 0) {
+    if (group) {
         return group->length;
     }
     PathData *data = GetData();
-    if (data != 0) {
+    if (data) {
         return data->pointList->length;
     }
     return 0.0f;
@@ -75,7 +75,7 @@ void PathCtrl::MoveToStart() {
         return;
     }
     PathGroup *group = GetGroup();
-    if (group != 0) {
+    if (group) {
         data = group->startPath.lock();
         if (!data) {
             return;
@@ -91,7 +91,7 @@ void PathCtrl::MoveToEnd() {
         return;
     }
     PathGroup *group = GetGroup();
-    if (group != 0) {
+    if (group) {
         data = group->endPath.lock();
         if (!data) {
             return;
@@ -104,7 +104,7 @@ void PathCtrl::MoveToEnd() {
 bool PathCtrl::MoveToNearestPoint(const Vector3 *pos, const Vector3 *dir, PathDirection *outDir,
                                   float radius) {
     PathGroup *group = GetGroup();
-    if (group != 0) {
+    if (group) {
         return group->FindNearestPoint(this, pos, dir, outDir, radius);
     }
     return false;
@@ -112,12 +112,12 @@ bool PathCtrl::MoveToNearestPoint(const Vector3 *pos, const Vector3 *dir, PathDi
 
 bool PathCtrl::IsAtStart() {
     PathData *data = GetData();
-    if (data == 0) {
+    if (!data) {
         return false;
     }
     if (m_fraction == 0.0f) {
         PathGroup *group = GetGroup();
-        if (group != 0) {
+        if (group) {
             if (group->startPath.expired()) {
                 return false;
             }
@@ -139,12 +139,12 @@ bool PathCtrl::IsAtStart() {
 
 bool PathCtrl::IsAtEnd() {
     PathData *data = GetData();
-    if (data == 0) {
+    if (!data) {
         return false;
     }
     if (m_fraction == 0.0f) {
         PathGroup *group = GetGroup();
-        if (group != 0) {
+        if (group) {
             if (group->endPath.expired()) {
                 return false;
             }
@@ -162,7 +162,7 @@ bool PathCtrl::IsAtEnd() {
         }
     } else if (m_fraction == 1.0f) {
         PathGroup *group = GetGroup();
-        if (group != 0) {
+        if (group) {
             if (group->endPath.expired()) {
                 return false;
             }
@@ -213,7 +213,7 @@ boost::weak_ptr<PathData> PathCtrl::GetStartJointPath(bool *reversed) {
             param.joints = &m_jointOwner->startJoints;
             param.arg = m_branchCallbackArg;
             JointPathData *joint = m_branchCallback(param);
-            if (joint != 0) {
+            if (joint) {
                 m_startJoint = *joint;
             }
         } else {
@@ -270,7 +270,7 @@ boost::weak_ptr<PathData> PathCtrl::GetEndJointPath(bool *reversed) {
             param.joints = &m_jointOwner->endJoints;
             param.arg = m_branchCallbackArg;
             JointPathData *joint = m_branchCallback(param);
-            if (joint != 0) {
+            if (joint) {
                 m_endJoint = *joint;
             }
         } else {
@@ -292,7 +292,7 @@ boost::weak_ptr<PathData> PathCtrl::GetEndJointPath(bool *reversed) {
 
 bool PathCtrl::StepForwardSegment() {
     PathData *data = GetData();
-    if (data == 0) {
+    if (!data) {
         return true;
     }
     u32 index = GetTravelSegmentIndex();
@@ -324,7 +324,7 @@ bool PathCtrl::StepForwardSegment() {
 }
 
 bool PathCtrl::StepBackSegment() {
-    if (GetData() == 0) {
+    if (!GetData()) {
         return true;
     }
     if (GetTravelSegmentIndex() == 0) {
@@ -353,7 +353,7 @@ bool PathCtrl::StepBackSegment() {
 
 float PathCtrl::GetSegmentLength() {
     PathData *data = GetData();
-    if (data == 0) {
+    if (!data) {
         return 0.0f;
     }
     int index = GetTravelSegmentIndex();
@@ -367,7 +367,7 @@ float PathCtrl::GetSegmentLength() {
             return 0.0f;
         }
     }
-    if (data == 0) {
+    if (!data) {
         return 0.0f;
     }
     int next = data->GetSegmentIndex(index, m_reversed);
@@ -377,11 +377,11 @@ float PathCtrl::GetSegmentLength() {
 JointPathList *PathCtrl::CollectBranchJoints(float distance, PathDirection direction,
                                              Vector3 *out) {
     PathData *data = GetData();
-    if (data == 0) {
+    if (!data) {
         return 0;
     }
     JointPathList *joints = FindJointsAhead(distance, direction, out);
-    if (joints == 0) {
+    if (!joints) {
         return 0;
     }
     JointPathList *result = new JointPathList;
@@ -410,7 +410,7 @@ JointPathList *PathCtrl::CollectBranchJoints(float distance, PathDirection direc
 
 JointPathList *PathCtrl::FindJointsAhead(float distance, PathDirection direction, Vector3 *out) {
     PathData *data = GetData();
-    if (data == 0) {
+    if (!data) {
         return 0;
     }
     /* The distance from the position to the end of the path that the walk meets first. While the
@@ -444,12 +444,12 @@ JointPathList *PathCtrl::FindJointsAhead(float distance, PathDirection direction
         }
         if (joints->size() > 1) {
             if (towardsStart) {
-                if (out != 0) {
+                if (out) {
                     *out = ToVector3(&data->GetPoint(0)->position);
                 }
                 return joints;
             }
-            if (out != 0) {
+            if (out) {
                 *out = ToVector3(&data->GetPoint(data->GetPointCount() - 1)->position);
             }
             return joints;

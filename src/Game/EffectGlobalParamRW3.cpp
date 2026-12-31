@@ -17,7 +17,7 @@ EffectGlobalParamRW3::EffectGlobalParamRW3(System::EffectElementDefinition *defi
         return;
     }
     EffectManagerRW3 *rwManager = dynamic_cast<EffectManagerRW3 *>(m_manager);
-    if (rwManager != 0) {
+    if (rwManager) {
         switch (m_paramData->type) {
         case System::EFFECT_GLOBAL_PARAM_GLARE: {
             m_initialGlare = rwManager->GetGlareParam();
@@ -131,7 +131,7 @@ EffectGlobalParamRW3::EffectGlobalParamRW3(System::EffectElementDefinition *defi
 
 EffectGlobalParamRW3::~EffectGlobalParamRW3() {
     EffectManagerRW3 *manager = dynamic_cast<EffectManagerRW3 *>(m_manager);
-    if (manager != 0) {
+    if (manager) {
         switch (m_paramData->type) {
         case System::EFFECT_GLOBAL_PARAM_GLARE:
             manager->SetGlareParam(m_targetGlare);
@@ -158,7 +158,7 @@ void EffectGlobalParamRW3::Update(float deltaTime) {
         return;
     }
     EffectManagerRW3 *manager = dynamic_cast<EffectManagerRW3 *>(m_manager);
-    if (manager == 0) {
+    if (!manager) {
         return;
     }
     switch (m_paramData->type) {

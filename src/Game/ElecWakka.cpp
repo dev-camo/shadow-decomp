@@ -53,14 +53,14 @@ ElecWakka::ElecWakka(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 }
 
 ElecWakka::~ElecWakka() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
 }
 
 void ElecWakka::UpdateBody(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
     Rotate(dt);
@@ -70,7 +70,7 @@ void ElecWakka::UpdateBody(float dt) {
 void ElecWakka::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
-    if (m_model != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
     }
 }
@@ -81,7 +81,7 @@ void ElecWakka::CopyFromOwner(SetAdapter *owner) {
 }
 
 void ElecWakka::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix(Matrix34::Translation(m_charInfo->m_position));
         matrix.RotateY(m_charInfo->m_rotation.y);
         m_model->SetMatrix(&matrix);

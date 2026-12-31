@@ -32,8 +32,7 @@ Score::Score(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_id(-1) 
     CopyFromOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
 
-    if (ManagerTask::s_table != 0 &&
-        ManagerTask::s_table->IsState(m_id, GameEntry::STATE_STARTED)) {
+    if (ManagerTask::s_table && ManagerTask::s_table->IsState(m_id, GameEntry::STATE_STARTED)) {
         if (!ManagerTask::s_table->HasHitMotionEnded(m_id)) {
             SetupModel(1);
             m_model->SetupMotion("hit");
@@ -79,7 +78,7 @@ void Score::UpdateBody(float dt) {
         break;
 
     case STATE_WAITING:
-        if (ManagerTask::s_table != 0) {
+        if (ManagerTask::s_table) {
             if (ManagerTask::s_table->IsState(m_id, GameEntry::STATE_STARTED)) {
                 ClearModel();
                 SetupModel(1);
@@ -95,8 +94,7 @@ void Score::UpdateBody(float dt) {
         break;
 
     case STATE_HIT_MOTION: {
-        if (ManagerTask::s_table != 0 &&
-            ManagerTask::s_table->IsState(m_id, GameEntry::STATE_RESET)) {
+        if (ManagerTask::s_table && ManagerTask::s_table->IsState(m_id, GameEntry::STATE_RESET)) {
             m_model->StartBlink(-1.0f);
             m_timer = 2.0f;
             m_state = STATE_FINISHING;
@@ -127,8 +125,7 @@ void Score::UpdateBody(float dt) {
     }
 
     case STATE_ACT_MOTION: {
-        if (ManagerTask::s_table != 0 &&
-            ManagerTask::s_table->IsState(m_id, GameEntry::STATE_RESET)) {
+        if (ManagerTask::s_table && ManagerTask::s_table->IsState(m_id, GameEntry::STATE_RESET)) {
             m_model->StartBlink(-1.0f);
             m_timer = 2.0f;
             m_state = STATE_FINISHING;
@@ -185,7 +182,7 @@ void Score::UpdateBody(float dt) {
         break;
 
     case STATE_FINISHED:
-        if (m_hitFlags.Test(HIT_FLAG_STARTED_GAME) && ManagerTask::s_table != 0) {
+        if (m_hitFlags.Test(HIT_FLAG_STARTED_GAME) && ManagerTask::s_table) {
             ManagerTask::s_table->Finish(m_id, m_attacker);
         }
         Deactivate();
@@ -229,7 +226,7 @@ void Score::OnDamage(AttackCallbackParam &param) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if (attack->m_kindFlags & ATTACK_KIND_CHAOS_BLAST) {
                 param.m_result = ATTACK_RESULT_DESTROYED;
-                if (ManagerTask::s_table != 0) {
+                if (ManagerTask::s_table) {
                     ManagerTask::s_table->Reset(m_id);
                 }
                 return;
@@ -250,7 +247,7 @@ void Score::OnDamage(AttackCallbackParam &param) {
             }
         }
 
-        if (ManagerTask::s_table != 0 &&
+        if (ManagerTask::s_table &&
             !ManagerTask::s_table->IsState(m_id, GameEntry::STATE_STARTED)) {
             ManagerTask::s_table->Start(m_id);
             m_hitFlags.Set(HIT_FLAG_STARTED_GAME);
@@ -259,7 +256,7 @@ void Score::OnDamage(AttackCallbackParam &param) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if (attack->m_kindFlags & ATTACK_KIND_CHAOS_BLAST) {
                 param.m_result = ATTACK_RESULT_DESTROYED;
-                if (ManagerTask::s_table != 0) {
+                if (ManagerTask::s_table) {
                     ManagerTask::s_table->Reset(m_id);
                 }
                 /* The original leaves this branch through a separate exit after releasing
@@ -297,7 +294,7 @@ void Score::ClearModel() {
 }
 
 bool Score::IsFinished() {
-    if (m_owner != 0) {
+    if (m_owner) {
         if (m_owner->MustFinish()) {
             Finish();
             return true;
@@ -305,7 +302,7 @@ bool Score::IsFinished() {
 
         /* A panel whose attack started the entry does not test the range while the entry stays
          * started. */
-        if (m_hitFlags.Test(HIT_FLAG_STARTED_GAME) && ManagerTask::s_table != 0 &&
+        if (m_hitFlags.Test(HIT_FLAG_STARTED_GAME) && ManagerTask::s_table &&
             ManagerTask::s_table->IsState(m_id, GameEntry::STATE_STARTED)) {
             return false;
         }

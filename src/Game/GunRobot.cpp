@@ -139,7 +139,7 @@ GunRobot::GunRobot() : EnemyWalker(ENEMY_GUN_ROBOT), m_weapon(0) {
 }
 
 GunRobot::~GunRobot() {
-    if (m_weapon != 0) {
+    if (m_weapon) {
         delete m_weapon;
         m_weapon = 0;
     }
@@ -184,7 +184,7 @@ void GunRobot::ResetFromSetData(SetAdapter *owner) {
         CreateRender();
     }
     if (previousWeaponType != m_setData.weaponType) {
-        if (m_weapon != 0) {
+        if (m_weapon) {
             delete m_weapon;
             m_weapon = 0;
         }
@@ -220,7 +220,7 @@ Vector3 GunRobot::GetWaitActPosition(WaitActPointIndex index) const {
 /* On destruction, throw the weapon up and forward. A hit from behind reverses the yaw. */
 void GunRobot::OnDeath() {
     EnemyStatusCommon::OnDeath();
-    if (m_weapon != 0) {
+    if (m_weapon) {
         float angle = GetRotation().y;
         if (m_enemy->m_status->GetDamageDirection() == DAMAGE_BACK) {
             angle = -angle;
@@ -244,7 +244,7 @@ void GunRobot::CreateRender() {
     u32 motionId = resources->GetMotionId(key, GunRobotFile::GUNROBOT_MTP);
     m_render = EnemyRender::Create(key, s_parts[m_setData.bodyType], boneId, motionId);
     _stMtnPlayWork *motion = m_render->GetPlayWork();
-    if (motion != 0) {
+    if (motion) {
         stMtnSetNodeCallback(motion, GunRobotNode::LEFT_UPPER_ARM, AimRobotArm, this);
     }
 }
@@ -253,7 +253,7 @@ void GunRobot::CreateRender() {
  * 0..5 from the parameter table). */
 void GunRobot::SetupDisplay() {
     EnemyDispCommon::SetupDisplay();
-    if (m_weapon != 0) {
+    if (m_weapon) {
         delete m_weapon;
         m_weapon = 0;
     }
@@ -265,7 +265,7 @@ void GunRobot::SetupDisplay() {
  * renews the request and play the sound when launching a new effect. */
 void GunRobot::UpdateDisplay(float dt) {
     EnemyWalkerCommon::UpdateDisplay(dt);
-    if (m_weapon != 0) {
+    if (m_weapon) {
         Matrix34 *matrix = m_enemy->m_display->GetMotion()->GetNodeMatrix(GunRobotNode::WEAPON);
         m_weapon->SetMountPose(matrix);
         m_weapon->SetAlpha(GetAlpha());
@@ -290,7 +290,7 @@ void GunRobot::PlayDeathEffect() {
 void GunRobot::OnMotionEvent(EnemyMotionEventArg &event) {
     EnemyDispCommon::OnMotionEvent(event);
     EnemyWeapon *weapon = m_weapon;
-    if (weapon != 0 && event.eventId == MOTION_EVENT_ATTRIBUTE &&
+    if (weapon && event.eventId == MOTION_EVENT_ATTRIBUTE &&
         static_cast<const EnemyMotionAttribute *>(event.payload)->kind ==
             EnemyMotionAttribute::ATTACK) {
         weapon->m_aimAtPlayer = false;
@@ -399,7 +399,7 @@ void GunRobot::CheckAppearance() {
     // The PS2 release (SLUS-21261, 0x4800DC) also tests WARP separately.
     if (m_setData.appearType != APPEAR_WAIT_ACT || m_setData.appearType == APPEAR_WARP) {
         if (!m_enemy->IsInBoundary(m_control->GetTargetPosition())) {
-            if (m_weapon != 0) {
+            if (m_weapon) {
                 m_weapon->Hide();
             }
             m_enemy->m_status->SetAppeared(false);
@@ -411,7 +411,7 @@ void GunRobot::CheckAppearance() {
                 m_appearEffectPlayed = true;
                 PlayAppearEffect();
             }
-            if (m_weapon != 0) {
+            if (m_weapon) {
                 m_weapon->Hide();
             }
             m_enemy->m_status->SetAppeared(false);
@@ -419,7 +419,7 @@ void GunRobot::CheckAppearance() {
             return;
         }
     }
-    if (m_weapon != 0) {
+    if (m_weapon) {
         m_weapon->Show();
     }
     m_status->SetHidden(false);

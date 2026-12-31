@@ -240,8 +240,8 @@ const char *GetEnemyKindName(EnemyKind kind) {
 
 const RangeDesc *GetEnemyCollisionData(int key, int index) {
     RangeDesc *ranges = static_cast<RangeDesc *>(ResourceManager::Instance()->GetData(key, index));
-    if (ranges != 0) {
-        for (RangeDesc *range = ranges; range->shape.data != 0; ++range) {
+    if (ranges) {
+        for (RangeDesc *range = ranges; range->shape.data; ++range) {
             range->flags = DEFAULT_COLLISION_FLAGS;
         }
     }

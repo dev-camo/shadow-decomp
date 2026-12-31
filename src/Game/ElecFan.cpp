@@ -82,7 +82,7 @@ void ElecFan::UpdateBody(float dt) {
         } else if (m_params.height < offset.y) {
             Player::PlayerBase *player = dynamic_cast<Player::PlayerBase *>(target.get());
 
-            if (player != 0) {
+            if (player) {
                 target->ReceiveCommand(new AccelerateCommand(player->m_worldUp * -30.0f, 4));
             }
         }

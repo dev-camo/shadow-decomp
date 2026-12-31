@@ -47,7 +47,7 @@ static GadgetModelPart *SetPartVisibility(GadgetModelPart *part, void *userData)
 static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     ElecAccessPanel **panel = static_cast<ElecAccessPanel **>(arg);
 
-    if (panel != 0) {
+    if (panel) {
         if (SwitchManager::Instance()->GetState((*panel)->m_comId) != 1) {
             SwitchManager::Instance()->SetState((*panel)->m_comId, 1);
             (*panel)->Activate();
@@ -103,14 +103,14 @@ ElecAccessPanel::ElecAccessPanel(Task *parent, SetAdapter *owner) : Gadget(paren
 }
 
 ElecAccessPanel::~ElecAccessPanel() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
 }
 
 void ElecAccessPanel::UpdateBody(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
 
@@ -163,14 +163,14 @@ void ElecAccessPanel::ResetFromOwner(SetAdapter *owner) {
 
 void ElecAccessPanel::UpdateDebug(float) {
     UpdateModelMatrix();
-    if (m_model != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
         m_model->DrawDebug();
     }
 }
 
 void ElecAccessPanel::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix(Matrix34::Translation(m_charInfo->m_position));
         matrix.RotateY(m_charInfo->m_rotation.y);
         m_model->SetMatrix(&matrix);
@@ -191,7 +191,7 @@ void ElecAccessPanel::ReadOwner(SetAdapter *owner) {
 }
 
 static GadgetModelPart *SetPartVisibility(GadgetModelPart *part, void *userData) {
-    if (userData != 0) {
+    if (userData) {
         objRpClumpForAllAtomicsToRender(part->clump);
     } else {
         objRpClumpForAllAtomicsToHide(part->clump);

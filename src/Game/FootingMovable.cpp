@@ -61,11 +61,11 @@ FootingMovable::FootingMovable(Task *parent, SetAdapter *owner) : Gadget(parent,
 
     m_flags.Reset(FLAG_SOUND);
     m_flags.Reset(FLAG_SOUND_START);
-    if (m_model->m_gadgetData != 0) {
+    if (m_model->m_gadgetData) {
         GadgetBuilder::SoundInfo *soundInfo =
             GadgetBuilder::FindSoundInfo(m_model->m_gadgetData, m_modelIndex);
 
-        if (soundInfo != 0) {
+        if (soundInfo) {
             m_moveSound = soundInfo->soundId;
             m_flags.Set(FLAG_SOUND);
             m_flags.Set(FLAG_SOUND_START);
@@ -489,10 +489,10 @@ void FootingMovable::UpdateSound(float dt) {
             }
 
             if (m_charInfo->m_velocity.Length() > s_moveSoundSpeed) {
-                if (m_sound.m_owner == 0) {
+                if (!m_sound.m_owner) {
                     m_sound = PlayLoopFollowingByTable(m_moveSound, &m_charInfo->m_position, this);
                 }
-            } else if (m_sound.m_owner != 0) {
+            } else if (m_sound.m_owner) {
                 m_sound.Stop();
             }
 

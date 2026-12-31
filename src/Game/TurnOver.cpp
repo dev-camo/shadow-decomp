@@ -373,7 +373,7 @@ void TurnOverTask::CreateColli() {
     void *collision = m_model->GetCollisionData(m_modelIndex);
     boost::weak_ptr<_stMtnPlayWork> motionWeak = m_model->GetMotionPlayWork(m_modelIndex);
 
-    if (collision != 0) {
+    if (collision) {
         if (boost::shared_ptr<_stMtnPlayWork> motion = motionWeak.lock()) {
             boost::shared_ptr<CharaColliBase> colli =
                 CharaColliManagerSingleton::Instance()->CreateGeneralBone(
@@ -407,7 +407,7 @@ void TurnOverTask::PlaySound(Sound sound) {
         sprintf(name, "%s_liftup", modelName);
 
         GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(m_gadgetData, name);
-        if (soundInfo != 0) {
+        if (soundInfo) {
             AudioManager::Instance()->Play(soundInfo->soundId, 0, 0);
         }
         break;
@@ -419,7 +419,7 @@ void TurnOverTask::PlaySound(Sound sound) {
         sprintf(name, "%s_cancel", modelName);
 
         GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(m_gadgetData, name);
-        if (soundInfo != 0) {
+        if (soundInfo) {
             AudioManager::Instance()->Play(soundInfo->soundId, 0, 0);
         }
         break;

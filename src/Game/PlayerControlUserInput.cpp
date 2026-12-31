@@ -145,7 +145,7 @@ void UserInput::Update(float dt) {
     UpdateActionButtons(&cmdX, &cmdA, &cmdB, &cmdY);
 
     bool consumed = false;
-    if (cmdB.press != 0) {
+    if (cmdB.press) {
         if ((input->m_pressed & PlayerInput::BUTTON_ACTION) != 0) {
             targetB->ReceiveCommand(cmdB.press);
             if (targetB != m_player) {
@@ -162,14 +162,14 @@ void UserInput::Update(float dt) {
             delete cmdB.press;
         }
     }
-    if (cmdB.release != 0) {
+    if (cmdB.release) {
         if ((input->m_released & PlayerInput::BUTTON_ACTION) != 0) {
             targetB->ReceiveCommand(cmdB.release);
         } else {
             delete cmdB.release;
         }
     }
-    if (cmdA.press != 0) {
+    if (cmdA.press) {
         if ((input->m_pressed & PlayerInput::BUTTON_JUMP) != 0 && !consumed) {
             targetA->ReceiveCommand(cmdA.press);
             if (targetA != m_player) {
@@ -179,35 +179,35 @@ void UserInput::Update(float dt) {
             delete cmdA.press;
         }
     }
-    if (cmdA.release != 0) {
+    if (cmdA.release) {
         if ((input->m_released & PlayerInput::BUTTON_JUMP) != 0) {
             targetA->ReceiveCommand(cmdA.release);
         } else {
             delete cmdA.release;
         }
     }
-    if (cmdX.press != 0) {
+    if (cmdX.press) {
         if ((input->m_pressed & PlayerInput::BUTTON_ATTACK) != 0 && !consumed) {
             m_player->ReceiveCommand(cmdX.press);
         } else {
             delete cmdX.press;
         }
     }
-    if (cmdX.release != 0) {
+    if (cmdX.release) {
         if ((input->m_released & PlayerInput::BUTTON_ATTACK) != 0) {
             m_player->ReceiveCommand(cmdX.release);
         } else {
             delete cmdX.release;
         }
     }
-    if (cmdY.press != 0) {
+    if (cmdY.press) {
         if ((input->m_pressed & PlayerInput::BUTTON_CHAOS_POWER) != 0 && !consumed) {
             m_player->ReceiveCommand(cmdY.press);
         } else {
             delete cmdY.press;
         }
     }
-    if (cmdY.release != 0) {
+    if (cmdY.release) {
         if ((input->m_released & PlayerInput::BUTTON_CHAOS_POWER) != 0) {
             m_player->ReceiveCommand(cmdY.release);
         } else {
@@ -403,13 +403,13 @@ void UserInput::SetupCommands(const PlayerInput *input, const Vector3 &moveDir,
                 if (Dot(targetPos - bottom, upScaled) >= 0.0f &&
                     Dot(top - targetPos, upScaled) >= 0.0f) {
                     if (target->TestFlags(Target::Status::PickUp)) {
-                        if (cmdB->press != 0) {
+                        if (cmdB->press) {
                             delete cmdB->press;
                         }
                         cmdB->press = new ApproachControlCommand(
                             ApproachControlCommand::ACTION_PICKUP_OBJECT, weakTarget, 2);
                     } else if (target->TestFlags(Target::Status::TurnOver)) {
-                        if (cmdB->press != 0) {
+                        if (cmdB->press) {
                             delete cmdB->press;
                         }
                         cmdB->press = new ApproachControlCommand(
@@ -432,39 +432,39 @@ void UserInput::SetupCommands(const PlayerInput *input, const Vector3 &moveDir,
         case CharInfo::ID_WARP_HOLE:
             nearChar->ReceiveCommand(new UseCommand(m_player->m_self));
             m_player->IgnoreInputForTime(0.25f);
-            if (cmdX->press != 0) {
+            if (cmdX->press) {
                 delete cmdX->press;
                 cmdX->press = 0;
             }
-            if (cmdX->release != 0) {
+            if (cmdX->release) {
                 delete cmdX->release;
                 cmdX->release = 0;
             }
-            if (cmdA->press != 0) {
+            if (cmdA->press) {
                 delete cmdA->press;
                 cmdA->press = 0;
             }
-            if (cmdA->release != 0) {
+            if (cmdA->release) {
                 delete cmdA->release;
                 cmdA->release = 0;
             }
-            if (cmdB->press != 0) {
+            if (cmdB->press) {
                 delete cmdB->press;
                 cmdB->press = 0;
             }
-            if (cmdB->release != 0) {
+            if (cmdB->release) {
                 delete cmdB->release;
                 cmdB->release = 0;
             }
             return;
         case CharInfo::ID_WEAPON:
-            if (!m_player->m_status.Test(PlayerStatus::WeaponLocked) && m_player->m_weapon != 0) {
+            if (!m_player->m_status.Test(PlayerStatus::WeaponLocked) && m_player->m_weapon) {
                 if (nearChar->m_weaponKind == m_player->m_weapon->GetKind() &&
                     m_player->m_weapon->CanAddAmmo()) {
                     nearChar->ReceiveCommand(new UseCommand(m_player->m_self));
                 } else if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
                     if (!m_player->m_status.Test(PlayerStatus::HoldObject)) {
-                        if (cmdB->press != 0) {
+                        if (cmdB->press) {
                             delete cmdB->press;
                         }
                         cmdB->press = new PickupWeaponCommand(nearChar, 2);
@@ -483,7 +483,7 @@ void UserInput::SetupCommands(const PlayerInput *input, const Vector3 &moveDir,
                 boost::shared_ptr<Vehicle::TVehicleBase> vehicle =
                     boost::dynamic_pointer_cast<Vehicle::TVehicleBase>(nearChar);
                 if (vehicle && vehicle->GetDriver().expired()) {
-                    if (cmdB->press != 0) {
+                    if (cmdB->press) {
                         delete cmdB->press;
                     }
                     cmdB->press = new GetOnVehicleCommand(vehicle, 2);
@@ -505,7 +505,7 @@ void UserInput::SetupCommands(const PlayerInput *input, const Vector3 &moveDir,
                 Path path;
                 if (path.SearchAt(m_player, m_player->m_position, worldDir, 40.0f, true) ==
                     Path::KIND_DARK_SPIN) {
-                    if (cmdB->press != 0) {
+                    if (cmdB->press) {
                         delete cmdB->press;
                     }
                     cmdB->press = new DarkSpinCommand(path, 2);
@@ -517,13 +517,13 @@ void UserInput::SetupCommands(const PlayerInput *input, const Vector3 &moveDir,
 
     if (m_player->GetCategory() == CharInfo::CATEGORY_PLAYER) {
         CharaColliMoveRecord *colliMove = m_player->GetMoveRecord();
-        if (colliMove != 0 && colliMove->IsValid()) {
+        if (colliMove && colliMove->IsValid()) {
             boost::shared_ptr<CharInfo> rideChar = colliMove->m_charInfo.lock();
             switch (rideChar->GetId()) {
             case CharInfo::ID_SAVE_POINT:
                 if (!m_player->m_status.Test(PlayerStatus::HoldObject) &&
                     m_player->m_velocity.LengthSquared() < 900.0f) {
-                    if (cmdB->press != 0) {
+                    if (cmdB->press) {
                         delete cmdB->press;
                     }
                     cmdB->press = new UseCommand(m_player->m_self);
@@ -533,7 +533,7 @@ void UserInput::SetupCommands(const PlayerInput *input, const Vector3 &moveDir,
                 }
                 break;
             case CharInfo::ID_CATAPULT_RIDDEN:
-                if (cmdA->press != 0) {
+                if (cmdA->press) {
                     delete cmdA->press;
                 }
                 cmdA->press = new UseCommand(m_player->m_self);
@@ -544,7 +544,7 @@ void UserInput::SetupCommands(const PlayerInput *input, const Vector3 &moveDir,
     }
 
     if (m_player->m_status.Test(PlayerStatus::Slow)) {
-        if (cmdB->press != 0) {
+        if (cmdB->press) {
             delete cmdB->press;
         }
         cmdB->press = 0;
@@ -559,7 +559,7 @@ void UserInput::UpdateActionButtons(const CommandPair *cmdX, const CommandPair *
     ActionButtons::CommandB commandB = ActionButtons::COMMAND_B_NONE;
     ActionButtons::CommandY commandY = ActionButtons::COMMAND_Y_NONE;
 
-    if (cmdX->press != 0) {
+    if (cmdX->press) {
         switch (cmdX->press->m_type) {
         case CharCommand::TYPE_CONTROL_VEHICLE:
             break;
@@ -580,7 +580,7 @@ void UserInput::UpdateActionButtons(const CommandPair *cmdX, const CommandPair *
         }
     }
 
-    if (cmdB->press != 0) {
+    if (cmdB->press) {
         switch (cmdB->press->m_type) {
         case PlayerCommand::TYPE_LIGHT_DASH:
             commandB = ActionButtons::COMMAND_B_LIGHT_DASH;
@@ -622,7 +622,7 @@ void UserInput::UpdateActionButtons(const CommandPair *cmdX, const CommandPair *
                 static_cast<GetOnVehicleCommand *>(cmdB->press)->m_vehicle.lock();
             if (vehicle) {
                 commandB = ActionButtons::COMMAND_B_GET_ON_VEHICLE;
-                if (playerStatus != 0) {
+                if (playerStatus) {
                     playerStatus->m_buttons.SetVehicleKind(vehicle->GetKind());
                 }
             }
@@ -637,7 +637,7 @@ void UserInput::UpdateActionButtons(const CommandPair *cmdX, const CommandPair *
         }
     }
 
-    if (cmdY->press != 0) {
+    if (cmdY->press) {
         switch (cmdY->press->m_type) {
         case PlayerCommand::TYPE_CAST_WEAPON:
             commandY = ActionButtons::COMMAND_Y_CAST;
@@ -651,7 +651,7 @@ void UserInput::UpdateActionButtons(const CommandPair *cmdX, const CommandPair *
         }
     }
 
-    if (playerStatus != 0) {
+    if (playerStatus) {
         playerStatus->m_buttons.SetCommandX(commandX);
         playerStatus->m_buttons.SetCommandA(ActionButtons::COMMAND_A_NONE);
         playerStatus->m_buttons.SetCommandB(commandB);
@@ -661,7 +661,7 @@ void UserInput::UpdateActionButtons(const CommandPair *cmdX, const CommandPair *
 
 void UserInput::ClearCommandY() {
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->GetUserID());
-    if (playerStatus != 0) {
+    if (playerStatus) {
         playerStatus->m_buttons.SetCommandY(ActionButtons::COMMAND_Y_NONE);
     }
 }

@@ -46,7 +46,7 @@ EnemyAIState_EggShadowAndroidAI_MissileAttack::EnemyAIState_EggShadowAndroidAI_M
 
 void EnemyAIState_EggShadowAndroidAI_MissileAttack::SetOwner(EnemyBaseAI *ai) {
     EggShadowAndroidAI *owner = dynamic_cast<EggShadowAndroidAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -72,7 +72,7 @@ EnemyAIState_EggShadowAndroidAI_Jump::EnemyAIState_EggShadowAndroidAI_Jump() : m
 
 void EnemyAIState_EggShadowAndroidAI_Jump::SetOwner(EnemyBaseAI *ai) {
     EggShadowAndroidAI *owner = dynamic_cast<EggShadowAndroidAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -99,7 +99,7 @@ EnemyAIState_EggShadowAndroidAI_RejectHoming::EnemyAIState_EggShadowAndroidAI_Re
 
 void EnemyAIState_EggShadowAndroidAI_RejectHoming::SetOwner(EnemyBaseAI *ai) {
     EggShadowAndroidAI *owner = dynamic_cast<EggShadowAndroidAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -126,7 +126,7 @@ EnemyAIState_EggShadowAndroidAI_HomingJump::EnemyAIState_EggShadowAndroidAI_Homi
 
 void EnemyAIState_EggShadowAndroidAI_HomingJump::SetOwner(EnemyBaseAI *ai) {
     EggShadowAndroidAI *owner = dynamic_cast<EggShadowAndroidAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -152,7 +152,7 @@ EnemyAIState_EggShadowAndroidAI_Falling::EnemyAIState_EggShadowAndroidAI_Falling
 
 void EnemyAIState_EggShadowAndroidAI_Falling::SetOwner(EnemyBaseAI *ai) {
     EggShadowAndroidAI *owner = dynamic_cast<EggShadowAndroidAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }

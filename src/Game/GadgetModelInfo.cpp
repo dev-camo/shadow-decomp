@@ -89,7 +89,7 @@ static inline MaterialState *GetPartState(const std::intptr_t *renderData) {
  * name inferred). */
 static RpMaterial *ApplyMaterialColor(RpMaterial *material, void *data) {
     MaterialState *state = static_cast<MaterialState *>(data);
-    if (state != 0) {
+    if (state) {
         RwRGBA color;
         color.alpha = state->color[0];
         color.red = state->color[1];
@@ -106,7 +106,7 @@ static RpMaterial *ApplyMaterialColor(RpMaterial *material, void *data) {
  * 0x801643BC), not in r0. */
 static RpMaterial *ApplyMaterialAlpha(RpMaterial *material, void *data) {
     const u8 *alpha = static_cast<const u8 *>(data);
-    if (alpha != 0) {
+    if (alpha) {
         const RwRGBA *oldColor = &material->color;
         RwRGBA color;
         color.alpha = *alpha;
@@ -123,31 +123,31 @@ static RpMaterial *ApplyMaterialAlpha(RpMaterial *material, void *data) {
  * turn on, and calls the atomic's own render callback. */
 static RpAtomic *RenderPart(RpAtomic *atomic) {
     const std::intptr_t *renderData = RpAtomicMCCGetUsrData(atomic);
-    if (renderData != 0) {
+    if (renderData) {
         if (renderData[PART_LIGHT_ENTRY] != -1) {
             CLIGHT *light = CLIGHT::Instance();
             light->SetCurrentNum(static_cast<s8>(renderData[PART_LIGHT_ENTRY]));
             CLIGHT::Instance()->SetLightCurrent();
         }
-        if (GetPartState(renderData) != 0) {
+        if (GetPartState(renderData)) {
             if (GetPartState(renderData)->flags.Test(MaterialState::FLAG_CAN_FADE)) {
                 if (GetPartState(renderData)->flags.Test(MaterialState::FLAG_COLOR)) {
-                    if (atomic->geometry != 0) {
+                    if (atomic->geometry) {
                         RpGeometryForAllMaterials(atomic->geometry, ApplyMaterialColor,
                                                   GetPartState(renderData));
                     }
                 } else if (GetPartState(renderData)->flags.Test(MaterialState::FLAG_ALPHA)) {
                     u8 alpha = GetPartState(renderData)->fadeColor[0];
                     RpGeometry *geometry = atomic->geometry;
-                    if (geometry != 0) {
+                    if (geometry) {
                         geometry->flags |= rpGEOMETRYMODULATEMATERIALCOLOR;
                         RpGeometryForAllMaterials(geometry, ApplyMaterialAlpha, &alpha);
                     }
-                } else if (atomic->geometry != 0) {
+                } else if (atomic->geometry) {
                     atomic->geometry->flags &= ~rpGEOMETRYMODULATEMATERIALCOLOR;
                 }
             } else if (GetPartState(renderData)->flags.Test(MaterialState::FLAG_COLOR)) {
-                if (atomic->geometry != 0) {
+                if (atomic->geometry) {
                     RpGeometryForAllMaterials(atomic->geometry, ApplyMaterialColor,
                                               GetPartState(renderData));
                 }
@@ -155,9 +155,9 @@ static RpAtomic *RenderPart(RpAtomic *atomic) {
         }
     }
     RpAtomicMCCGetCustomRenderCallBack(atomic)->renderCallBack(atomic);
-    if (renderData != 0 && GetPartState(renderData) != 0 &&
+    if (renderData && GetPartState(renderData) &&
         GetPartState(renderData)->flags.Test(MaterialState::FLAG_CAN_FADE) &&
-        !GetPartState(renderData)->flags.Test(MaterialState::FLAG_COLOR) && atomic->geometry != 0) {
+        !GetPartState(renderData)->flags.Test(MaterialState::FLAG_COLOR) && atomic->geometry) {
         atomic->geometry->flags &= ~rpGEOMETRYMODULATEMATERIALCOLOR;
     }
     return atomic;
@@ -185,7 +185,7 @@ static RpAtomic *SetAtomicRenderData(RpAtomic *atomic, void *data) {
 /* Makes the MaterialState that data points to the atomic's (an RpAtomicCallBack; name inferred). */
 static RpAtomic *SetAtomicMaterialState(RpAtomic *atomic, void *data) {
     std::intptr_t *renderData = RpAtomicMCCGetUsrData(atomic);
-    if (renderData != 0) {
+    if (renderData) {
         MaterialState *state = static_cast<MaterialState *>(data);
         renderData[PART_MATERIAL_STATE] = reinterpret_cast<std::intptr_t>(state);
     }
@@ -197,8 +197,8 @@ static RpAtomic *SetAtomicMaterialState(RpAtomic *atomic, void *data) {
 static RpAtomic *EnableAtomicMaterialSetting(RpAtomic *atomic, void *data) {
     const MaterialSetting *setting = static_cast<const MaterialSetting *>(data);
     const std::intptr_t *renderData = RpAtomicMCCGetUsrData(atomic);
-    if (renderData != 0 && GetPartState(renderData) != 0) {
-        if (setting != 0) {
+    if (renderData && GetPartState(renderData)) {
+        if (setting) {
             MaterialState *state = GetPartState(renderData);
             state->setting = setting;
             state->SetColor(setting->color);
@@ -212,7 +212,7 @@ static RpAtomic *EnableAtomicMaterialSetting(RpAtomic *atomic, void *data) {
  * inferred). */
 static RpAtomic *ClearAtomicMaterialState(RpAtomic *atomic, void *data) {
     std::intptr_t *renderData = RpAtomicMCCGetUsrData(atomic);
-    if (renderData != 0) {
+    if (renderData) {
         renderData[PART_MATERIAL_STATE] = 0;
     }
     return atomic;
@@ -222,7 +222,7 @@ static RpAtomic *ClearAtomicMaterialState(RpAtomic *atomic, void *data) {
  * inferred). */
 static RpAtomic *DisableAtomicMaterialSetting(RpAtomic *atomic, void *data) {
     const std::intptr_t *renderData = RpAtomicMCCGetUsrData(atomic);
-    if (renderData != 0 && GetPartState(renderData) != 0) {
+    if (renderData && GetPartState(renderData)) {
         GetPartState(renderData)->flags.Reset(MaterialState::FLAG_COLOR);
     }
     return atomic;
@@ -295,7 +295,7 @@ void GadgetModelInfo::AttachChild() {
                 if (strcmp(parent->partInfo->name, child->partInfo->parentName) == 0) {
                     RwFrame *frame = nRenderWare::SearchFrameFromFrameID(
                         parent->frame, child->partInfo->parentFrameId);
-                    if (frame != 0) {
+                    if (frame) {
                         RwFrameAddChild(frame, child->frame);
                         break;
                     }
@@ -308,7 +308,7 @@ void GadgetModelInfo::AttachChild() {
 void GadgetModelInfo::Detach() {
     for (std::list<PartEntry>::iterator it = m_parts.begin(); it != m_parts.end(); it++) {
         RpWorld *world = RpClumpGetWorld(it->clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, it->clump);
         }
     }
@@ -316,7 +316,7 @@ void GadgetModelInfo::Detach() {
 
 void GadgetModelInfo::DetachChild() {
     for (std::list<PartEntry>::iterator it = m_parts.begin(); it != m_parts.end(); it++) {
-        if ((it->partInfo->flags & ModelPartInfo::HAS_PARENT) && it->frame->object.parent != 0) {
+        if ((it->partInfo->flags & ModelPartInfo::HAS_PARENT) && it->frame->object.parent) {
             RwFrameRemoveChild(it->frame);
         }
     }
@@ -349,7 +349,7 @@ void GadgetModelInfo::Update(float dt) {
         for (std::list<CollisionEntry>::iterator it = m_collisions.begin();
              it != m_collisions.end(); ++it) {
             SonicteamUSA::System::Collision::CollisionResultList *hits = it->collision->GetHits();
-            if (hits != 0 && hits->Size() > 0) {
+            if (hits && hits->Size() > 0) {
                 if (!(it->flags & CollisionEntry::TOUCHING)) {
                     if (!m_collisionStartCallback.IsEmpty()) {
                         args.m_hits = hits;
@@ -456,7 +456,7 @@ void GadgetModelInfo::UpdateMotion() {
 
 bool GadgetModelInfo::HasModel(int id) {
     GadgetData *gadgetData = m_gadgetData;
-    if (gadgetData != 0) {
+    if (gadgetData) {
         for (int i = 0; i < gadgetData->modelCount; i++) {
             if (id == gadgetData->models[i].id) {
                 return true;
@@ -483,7 +483,7 @@ bool GadgetModelInfo::CreateModelSub(int index, bool canFade) {
         part.partInfo = &m_gadgetData->parts[m_modelInfo->parts[i].index];
         part.clump =
             static_cast<RpClump *>(resources->GetData(m_resourceKey, part.partInfo->clumpFile));
-        if (part.partInfo->uvAnimFile != 0) {
+        if (part.partInfo->uvAnimFile) {
             part.uvAnimFile = part.partInfo->uvAnimFile;
             TextureUVAnimManager::Instance()->Register(part.partInfo->uvAnimFile, part.clump);
         } else {
@@ -491,7 +491,7 @@ bool GadgetModelInfo::CreateModelSub(int index, bool canFade) {
         }
         part.textureChangeHandle.Reset();
         RwTexDictionary *textures;
-        if (part.partInfo->textureAnimFile != 0 &&
+        if (part.partInfo->textureAnimFile &&
             (textures = static_cast<RwTexDictionary *>(
                  resources->GetData(m_resourceKey, s_textureDictionary))) != 0) {
             RwTexDictionarySetCurrent(textures);
@@ -539,7 +539,7 @@ bool GadgetModelInfo::CreateModel(int id, bool canFade) {
 }
 
 bool GadgetModelInfo::CreateModel(const char *name, bool canFade) {
-    if (name == 0) {
+    if (!name) {
         return false;
     }
     for (int i = 0; i < m_gadgetData->modelCount; i++) {
@@ -554,15 +554,15 @@ bool GadgetModelInfo::CreateModel(const char *name, bool canFade) {
  * expands them where they are called (0x2E51C0, 0x2E3E40, 0x2E26C0). The GameCube releases keep
  * copies of this one and of CollisionEntry's (USA (GUPE8P) 0x80162944 and 0x8016193C). */
 inline void GadgetModelInfo::PartEntry::Release() {
-    if (field_0x20 != 0) {
+    if (field_0x20) {
         delete field_0x20;
         field_0x20 = 0;
     }
-    if (baseMatrix != 0) {
+    if (baseMatrix) {
         delete baseMatrix;
         baseMatrix = 0;
     }
-    if (materialState != 0) {
+    if (materialState) {
         delete materialState;
         materialState = 0;
     }
@@ -578,13 +578,13 @@ void GadgetModelInfo::DeleteAllModels() {
     DetachChild();
     Detach();
     for (std::list<PartEntry>::iterator it = m_parts.begin(); it != m_parts.end(); ++it) {
-        if (it->uvAnimFile != 0) {
+        if (it->uvAnimFile) {
             TextureUVAnimManager::Instance()->Unregister(it->uvAnimFile);
         }
-        if (it->clump != 0) {
+        if (it->clump) {
             RpClumpForAllAtomics(it->clump, ClearAtomicMaterialState, 0);
             RpWorld *world = RpClumpGetWorld(it->clump);
-            if (world != 0) {
+            if (world) {
                 RpWorldRemoveClump(world, it->clump);
             }
             RpClumpDestroy(it->clump);
@@ -597,7 +597,7 @@ void GadgetModelInfo::DeleteAllModels() {
 
 void GadgetModelInfo::Hide() {
     for (std::list<PartEntry>::iterator it = m_parts.begin(); it != m_parts.end(); ++it) {
-        if (it->clump != 0) {
+        if (it->clump) {
             objRpClumpForAllAtomicsToHide(it->clump);
         }
     }
@@ -606,7 +606,7 @@ void GadgetModelInfo::Hide() {
 
 void GadgetModelInfo::Show() {
     for (std::list<PartEntry>::iterator it = m_parts.begin(); it != m_parts.end(); ++it) {
-        if (it->clump != 0) {
+        if (it->clump) {
             objRpClumpForAllAtomicsToRender(it->clump);
         }
     }
@@ -618,7 +618,7 @@ bool GadgetModelInfo::IsHidden() {
 }
 
 const char *GadgetModelInfo::GetModelName() {
-    if (m_modelInfo != 0) {
+    if (m_modelInfo) {
         return m_modelInfo->name;
     }
     return 0;
@@ -689,7 +689,7 @@ bool GadgetModelInfo::EnableMaterialSetting(int id) {
 }
 
 bool GadgetModelInfo::EnableMaterialSetting(const char *name) {
-    if (name == 0) {
+    if (!name) {
         return false;
     }
     for (int i = 0; i < m_gadgetData->materialSettingCount; i++) {
@@ -709,7 +709,7 @@ void GadgetModelInfo::DisableAllMaterialSettings() {
 MaterialState *GadgetModelInfo::GetMaterialState(int id) {
     for (std::list<PartEntry>::iterator it = m_parts.begin(); it != m_parts.end(); ++it) {
         const MaterialSetting *setting = it->materialState->setting;
-        bool found = setting != 0 ? id == setting->id : false;
+        bool found = setting ? id == setting->id : false;
         if (found) {
             return it->materialState;
         }
@@ -718,12 +718,12 @@ MaterialState *GadgetModelInfo::GetMaterialState(int id) {
 }
 
 MaterialState *GadgetModelInfo::GetMaterialState(const char *name) {
-    if (name == 0) {
+    if (!name) {
         return 0;
     }
     for (std::list<PartEntry>::iterator it = m_parts.begin(); it != m_parts.end(); ++it) {
         const MaterialSetting *setting = it->materialState->setting;
-        bool found = setting != 0 ? strcmp(setting->name, name) == 0 : false;
+        bool found = setting ? strcmp(setting->name, name) == 0 : false;
         if (found) {
             return it->materialState;
         }
@@ -741,7 +741,7 @@ bool GadgetModelInfo::EnableCollisionSettingSub(int index, boost::weak_ptr<CharI
 
     const CollisionSetting *setting = &m_gadgetData->collisionSettings[index];
     void *collisionData = ResourceManager::Instance()->GetData(m_resourceKey, setting->fileName);
-    if (collisionData != 0) {
+    if (collisionData) {
         CollisionEntry entry;
         entry.name = setting->name;
         entry.collision = CharaColliManagerSingleton::Instance()->Create(
@@ -771,7 +771,7 @@ bool GadgetModelInfo::EnableCollisionSetting(int id, boost::weak_ptr<CharInfo> i
 }
 
 bool GadgetModelInfo::EnableCollisionSetting(const char *name, boost::weak_ptr<CharInfo> info) {
-    if (name == 0 || info.expired()) {
+    if (!name || info.expired()) {
         return false;
     }
     for (int i = 0; i < m_gadgetData->collisionSettingCount; i++) {
@@ -786,7 +786,7 @@ bool GadgetModelInfo::EnableCollisionSetting(int index, boost::weak_ptr<CharInfo
                                              _stMtnPlayWork *motion) {
     const CollisionSetting *setting = &m_gadgetData->collisionSettings[index];
     void *collisionData = ResourceManager::Instance()->GetData(m_resourceKey, setting->fileName);
-    if (collisionData != 0) {
+    if (collisionData) {
         CollisionEntry entry;
         entry.name = setting->name;
         entry.collision = CharaColliManagerSingleton::Instance()->CreateGeneralBone(
@@ -810,7 +810,7 @@ bool GadgetModelInfo::EnableCollisionSetting(int id, boost::weak_ptr<CharInfo> i
             motion = it->playWork.get();
         }
     }
-    if (motion == 0) {
+    if (!motion) {
         return false;
     }
     for (int i = 0; i < m_gadgetData->collisionSettingCount; i++) {
@@ -823,7 +823,7 @@ bool GadgetModelInfo::EnableCollisionSetting(int id, boost::weak_ptr<CharInfo> i
 
 bool GadgetModelInfo::EnableCollisionSetting(const char *name, boost::weak_ptr<CharInfo> info,
                                              const char *motionName) {
-    if (name == 0 || motionName == 0) {
+    if (!name || !motionName) {
         return false;
     }
     _stMtnPlayWork *motion = 0;
@@ -832,7 +832,7 @@ bool GadgetModelInfo::EnableCollisionSetting(const char *name, boost::weak_ptr<C
             motion = it->playWork.get();
         }
     }
-    if (motion == 0) {
+    if (!motion) {
         return false;
     }
     for (int i = 0; i < m_gadgetData->collisionSettingCount; i++) {
@@ -1029,7 +1029,7 @@ bool GadgetModelInfo::SetupMotionSub(int index) {
             unsigned int boneId = BoneFindIdByName(motionInfo->boneName);
             const char *extension = strchr(motionInfo->motionFile, '.');
             bool isMotionPack;
-            if (extension != 0 && strncmp(extension, ".MTP", 4) == 0) {
+            if (extension && strncmp(extension, ".MTP", 4) == 0) {
                 isMotionPack = true;
             } else {
                 isMotionPack = false;
@@ -1070,7 +1070,7 @@ bool GadgetModelInfo::SetupMotion(int id) {
 }
 
 bool GadgetModelInfo::SetupMotion(const char *name) {
-    if (name == 0) {
+    if (!name) {
         return false;
     }
     for (int i = 0; i < m_gadgetData->motionCount; i++) {
@@ -1159,7 +1159,7 @@ void GadgetModelInfo::EnableMotionLoop(const char *name) {
  * the statements are written in the loop. Revisit if a copy turns up. */
 inline void GadgetModelInfo::MotionEntry::Release() {
     name = 0;
-    if (motionBinding != 0) {
+    if (motionBinding) {
         delete motionBinding;
         motionBinding = 0;
     }
@@ -1276,7 +1276,7 @@ void GadgetModelInfo::EnableMotionYMove() {
 }
 
 int GadgetModelInfo::GetModelCount() {
-    if (m_gadgetData != 0) {
+    if (m_gadgetData) {
         return m_gadgetData->modelCount;
     }
     return 0;
@@ -1288,7 +1288,7 @@ void GadgetModelInfo::SetOpacity(float opacity) {
         AttachToWorld(WORLD_AL);
         int alpha = 255.0f * opacity;
         for (std::list<PartEntry>::iterator it = m_parts.begin(); it != m_parts.end(); ++it) {
-            if (it->materialState != 0) {
+            if (it->materialState) {
                 it->materialState->SetAlpha(alpha);
                 it->materialState->EnableAlpha();
             }
@@ -1297,7 +1297,7 @@ void GadgetModelInfo::SetOpacity(float opacity) {
     } else {
         int alpha = 255.0f * opacity;
         for (std::list<PartEntry>::iterator it = m_parts.begin(); it != m_parts.end(); ++it) {
-            if (it->materialState != 0) {
+            if (it->materialState) {
                 it->materialState->SetAlpha(alpha);
             }
         }
@@ -1307,7 +1307,7 @@ void GadgetModelInfo::SetOpacity(float opacity) {
 void GadgetModelInfo::ResetOpacity() {
     if (m_flags.Test(FLAG_TRANSPARENT)) {
         for (std::list<PartEntry>::iterator it = m_parts.begin(); it != m_parts.end(); ++it) {
-            if (it->materialState != 0) {
+            if (it->materialState) {
                 it->materialState->DisableAlpha();
             }
         }
@@ -1365,7 +1365,7 @@ void GadgetModelInfo::ForAllParts(GadgetModelPart *(*callback)(GadgetModelPart *
         part.clump = it->clump;
         part.name = it->partInfo->name;
         part.id = it->partInfo->id;
-        if (callback(&part, userData) == 0) {
+        if (!callback(&part, userData)) {
             break;
         }
     }
@@ -1388,7 +1388,7 @@ boost::shared_ptr<GadgetModelInfo> CreateGadgetModelInfo(ResourceKey key, const 
 
 ModelPartInfo *GadgetModelInfo::GetPartInfo(int id) {
     GadgetData *gadgetData = m_gadgetData;
-    if (gadgetData != 0) {
+    if (gadgetData) {
         for (int i = 0; i < gadgetData->partCount; i++) {
             if (id == gadgetData->parts[i].id) {
                 return &gadgetData->parts[i];

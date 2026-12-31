@@ -59,7 +59,7 @@ bool PjsEventScript::Release() {
     m_state = STATE_NONE;
     FogData::Instance()->m_isSuspended = false;
     CameraScreenManager::Instance()->SetFarPlane(m_savedFarPlane);
-    if (m_script != 0) {
+    if (m_script) {
         FreeMemory(m_script);
         m_script = 0;
         return true;
@@ -75,7 +75,7 @@ void PjsEventScript::OnLoaded(FileRequest *request) {
 }
 
 void SwapEventScript(PjsEventScriptData *script) {
-    if (script == 0) {
+    if (!script) {
         return;
     }
     SwapWords(&script->eventId, 4);
@@ -119,10 +119,10 @@ bool PjsEventScript::Update(int sceneId, float frame, float previousFrame) const
                 AudioManager::Instance()->PlayJingle(entries[i].songFileName);
             }
             if (entries[i].effectFrameId > 0) {
-                if (EventControl::Instance()->GetManager() != 0) {
+                if (EventControl::Instance()->GetManager()) {
                     TPjsEventActionScene *scene =
                         EventControl::Instance()->GetManager()->GetScene();
-                    if (scene != 0) {
+                    if (scene) {
                         scene->SpawnFrameEffect(entries[i].effectFrameId,
                                                 entries[i].startsEffect != 0, entries[i].effectId);
                     }

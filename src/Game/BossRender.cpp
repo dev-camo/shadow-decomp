@@ -34,9 +34,9 @@ class BossRender::Impl {
     Impl(BossVarParam *param);
     /* Inline: checked_delete expands it (0x8017A800). */
     ~Impl() {
-        if (m_clump != 0) {
+        if (m_clump) {
             RpWorld *world = RpClumpGetWorld(m_clump);
-            if (world != 0) {
+            if (world) {
                 RpWorldRemoveClump(world, m_clump);
             }
             RpClumpDestroy(m_clump);
@@ -44,7 +44,7 @@ class BossRender::Impl {
             m_frame = 0;
             m_param->m_clump = 0;
         }
-        if (m_materialParam != 0) {
+        if (m_materialParam) {
             delete m_materialParam;
         }
     }
@@ -70,10 +70,10 @@ BossRender::Impl::Impl(BossVarParam *param)
     : m_clump(0), m_frame(0), m_materialParam(0), m_param(param) {
     RpClump *source = static_cast<RpClump *>(
         ResourceManager::Instance()->GetData(RESOURCE_BOSS, m_param->m_paramTable->modelIndex));
-    if (source != 0) {
+    if (source) {
         m_clump = RpClumpClone(source);
     }
-    if (m_clump != 0) {
+    if (m_clump) {
         WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clump));
         RpWorld *world = LandManager::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
@@ -81,7 +81,7 @@ BossRender::Impl::Impl(BossVarParam *param)
         m_frame = static_cast<RwFrame *>(m_clump->object.parent);
         m_materialParam = new MaterialParam;
         m_param->m_alpha = 1.0f;
-        if (m_materialParam != 0) {
+        if (m_materialParam) {
             m_materialParam->lightNum = 8;
             m_materialParam->SetAlpha(m_param->m_alpha);
             SetClumpMaterialParam(m_clump, m_materialParam);
@@ -92,7 +92,7 @@ BossRender::Impl::Impl(BossVarParam *param)
 }
 
 void BossRender::Impl::Update(float dt) {
-    if (m_param->m_motion == 0 && m_frame != 0) {
+    if (!m_param->m_motion && m_frame) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -106,13 +106,13 @@ void BossRender::Impl::Update(float dt) {
         RwMatrixUpdate(modelling);
         RwFrameUpdateObjects(m_frame);
     }
-    if (m_materialParam != 0) {
+    if (m_materialParam) {
         if (m_param->m_fadeOut != 0) {
             m_param->m_alpha -= dt;
             if (m_param->m_alpha < 0.0f) {
                 m_param->m_alpha = 0.0f;
                 RpWorld *world = RpClumpGetWorld(m_clump);
-                if (world != 0) {
+                if (world) {
                     RpWorldRemoveClump(world, m_clump);
                 }
             }
@@ -121,7 +121,7 @@ void BossRender::Impl::Update(float dt) {
             if (m_param->m_alpha > 1.0f) {
                 m_param->m_alpha = 1.0f;
             }
-            if (RpClumpGetWorld(m_clump) == 0) {
+            if (!RpClumpGetWorld(m_clump)) {
                 WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clump));
                 RpWorld *world = LandManager::Instance()->GetWorld(index);
                 SetClumpWorld(world, m_clump);

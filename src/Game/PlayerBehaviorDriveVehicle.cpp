@@ -112,7 +112,7 @@ void DriveVehicle::Initialize(Type::Id, const InitializeArgs &args) {
     m_startRot = m_player->m_rotation;
     m_mode = MODE_BOARDING;
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->GetUserID());
-    if (playerStatus != 0) {
+    if (playerStatus) {
         playerStatus->m_buttons.SetVehicleKind(vehicle->GetKind());
         playerStatus->m_vehicle.SetMaxHealth(vehicle->GetMaxHealth());
     }
@@ -128,7 +128,7 @@ void DriveVehicle::Finalize(Type::Id) {
     m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
     m_player->m_abilities.Reset(PlayerAbility::UseVehicleWeapon);
     m_player->m_status.Reset(PlayerStatus::InputWithoutCamera);
-    if (m_player->m_motion != 0) {
+    if (m_player->m_motion) {
         m_player->m_motion->SetLookAtTarget(true);
     }
     LeaveVehicle();
@@ -179,7 +179,7 @@ void DriveVehicle::Update(float dt) {
             break;
         }
         PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->GetUserID());
-        if (playerStatus != 0) {
+        if (playerStatus) {
             playerStatus->m_vehicle.SetHealth(vehicle->GetHealth());
         }
         if (m_flags.Test(FLAG_FRAME_FROM_VEHICLE)) {
@@ -251,7 +251,7 @@ void DriveVehicle::StartDriving() {
         if (vehicle->ProvidesDriverMotionFrame()) {
             m_flags.Set(FLAG_FRAME_FROM_VEHICLE);
         }
-        if (m_player->m_motion != 0) {
+        if (m_player->m_motion) {
             vehicle->SetMaterialParam(m_player->m_motion->GetMaterialParam());
         }
     }
@@ -274,7 +274,7 @@ void DriveVehicle::LeaveVehicle() {
     m_player->m_motion->ClearIKTarget(PlayerMotion::LIMB_RIGHT_LEG);
     m_player->m_motion->ClearIKTarget(PlayerMotion::LIMB_LEFT_LEG);
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->GetUserID());
-    if (playerStatus != 0) {
+    if (playerStatus) {
         playerStatus->m_vehicle.SetHealth(0.0f);
     }
     m_player->m_status.Reset(PlayerStatus::InVehicle);

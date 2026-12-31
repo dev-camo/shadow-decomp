@@ -16,14 +16,14 @@ void SwitchManager::Initialize() {
 }
 
 void SwitchManager::Finalize() {
-    if (m_entries != 0) {
+    if (m_entries) {
         delete[] m_entries;
         m_entries = 0;
     }
 }
 
 void SwitchManager::Restart() {
-    if (m_entries != 0) {
+    if (m_entries) {
         for (int i = 0; i < ENTRY_MAX; ++i) {
             Entry &entry = m_entries[i];
             entry.state = 0;
@@ -33,7 +33,7 @@ void SwitchManager::Restart() {
 }
 
 void SwitchManager::Continue() {
-    if (m_entries != 0) {
+    if (m_entries) {
         for (int i = 0; i < ENTRY_MAX; ++i) {
             if (!m_entries[i].flags.Test(Entry::FLAG_SAVED)) {
                 Entry &entry = m_entries[i];
@@ -45,7 +45,7 @@ void SwitchManager::Continue() {
 }
 
 void SwitchManager::Save() {
-    if (m_entries != 0) {
+    if (m_entries) {
         for (int i = 0; i < ENTRY_MAX; ++i) {
             if (m_entries[i].flags.Test(Entry::FLAG_KEEP)) {
                 m_entries[i].flags.Set(Entry::FLAG_SAVED);
@@ -55,20 +55,20 @@ void SwitchManager::Save() {
 }
 
 void SwitchManager::SetState(int comId, u32 state) {
-    if (m_entries != 0 && comId >= 0 && comId < ENTRY_MAX) {
+    if (m_entries && comId >= 0 && comId < ENTRY_MAX) {
         m_entries[comId].state = state;
     }
 }
 
 void SwitchManager::SetStateAndKeep(int comId, u32 state) {
-    if (m_entries != 0 && comId >= 0 && comId < ENTRY_MAX) {
+    if (m_entries && comId >= 0 && comId < ENTRY_MAX) {
         m_entries[comId].state = state;
         m_entries[comId].flags.Set(Entry::FLAG_KEEP);
     }
 }
 
 u32 SwitchManager::GetState(int comId) const {
-    if (m_entries != 0 && comId >= 0 && comId < ENTRY_MAX) {
+    if (m_entries && comId >= 0 && comId < ENTRY_MAX) {
         return m_entries[comId].state;
     }
     return 0;

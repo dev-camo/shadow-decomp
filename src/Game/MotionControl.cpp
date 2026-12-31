@@ -91,13 +91,13 @@ void MotionEvalTranslationTrack(void *data) {
     MotionTranslationTrack *track = static_cast<MotionTranslationTrack *>(data);
     MotionKeyCursor *curves = track->curves;
 
-    if (curves[0].position != 0) {
+    if (curves[0].position) {
         track->value.x = s_evaluateValue(&curves[0]);
     }
-    if (curves[1].position != 0) {
+    if (curves[1].position) {
         track->value.y = s_evaluateValue(&curves[1]);
     }
-    if (curves[2].position != 0) {
+    if (curves[2].position) {
         track->value.z = s_evaluateValue(&curves[2]);
     }
     if (track->scale > 0.0f) {
@@ -111,13 +111,13 @@ void MotionEvalRotationTrack(void *data) {
     MotionRotationTrack *track = static_cast<MotionRotationTrack *>(data);
     MotionKeyCursor *curves = track->curves;
 
-    if (curves[0].position != 0) {
+    if (curves[0].position) {
         track->value.x = s_evaluateValue(&curves[0]);
     }
-    if (curves[1].position != 0) {
+    if (curves[1].position) {
         track->value.y = s_evaluateValue(&curves[1]);
     }
-    if (curves[2].position != 0) {
+    if (curves[2].position) {
         track->value.z = s_evaluateValue(&curves[2]);
     }
 }
@@ -128,13 +128,13 @@ void MotionEvalScaleTrack(void *data) {
     MotionScaleTrack *track = static_cast<MotionScaleTrack *>(data);
     MotionKeyCursor *curves = track->curves;
 
-    if (curves[0].position != 0) {
+    if (curves[0].position) {
         track->value.x = s_evaluateValue(&curves[0]);
     }
-    if (curves[1].position != 0) {
+    if (curves[1].position) {
         track->value.y = s_evaluateValue(&curves[1]);
     }
-    if (curves[2].position != 0) {
+    if (curves[2].position) {
         track->value.z = s_evaluateValue(&curves[2]);
     }
 }
@@ -145,13 +145,13 @@ void MotionEvalInverseScaleTrack(void *data) {
     MotionScaleTrack *track = static_cast<MotionScaleTrack *>(data);
     MotionKeyCursor *curves = track->curves;
 
-    if (curves[0].position != 0) {
+    if (curves[0].position) {
         track->value.x = 1.0f / s_evaluateValue(&curves[0]);
     }
-    if (curves[1].position != 0) {
+    if (curves[1].position) {
         track->value.y = 1.0f / s_evaluateValue(&curves[1]);
     }
-    if (curves[2].position != 0) {
+    if (curves[2].position) {
         track->value.z = 1.0f / s_evaluateValue(&curves[2]);
     }
 }
@@ -1405,15 +1405,15 @@ MotionNode *MotionFindNode(MotionNode *node, unsigned int nodeId) {
     if (nodeId == node->definition->id) {
         return node;
     }
-    if (node->child != 0) {
+    if (node->child) {
         found = MotionFindNode(node->child, nodeId);
-        if (found != 0) {
+        if (found) {
             return found;
         }
     }
-    if (node->sibling != 0) {
+    if (node->sibling) {
         found = MotionFindNode(node->sibling, nodeId);
-        if (found != 0) {
+        if (found) {
             return found;
         }
     }
@@ -1453,15 +1453,15 @@ MotionTransform *MotionFindNodeTransform(const MotionNode *node, unsigned int no
     if (nodeId == node->definition->id) {
         return node->transform;
     }
-    if (node->child != 0) {
+    if (node->child) {
         transform = MotionFindNodeTransform(node->child, nodeId);
-        if (transform != 0) {
+        if (transform) {
             return transform;
         }
     }
-    if (node->sibling != 0) {
+    if (node->sibling) {
         transform = MotionFindNodeTransform(node->sibling, nodeId);
-        if (transform != 0) {
+        if (transform) {
             return transform;
         }
     }
@@ -1475,12 +1475,12 @@ int MotionSetNodeCallback(MotionNode *node, unsigned int nodeId, MotionNodeCallb
         node->callbackArgument = argument;
         return 1;
     }
-    if (node->child != 0) {
+    if (node->child) {
         if (MotionSetNodeCallback(node->child, nodeId, callback, argument)) {
             return 1;
         }
     }
-    if (node->sibling != 0) {
+    if (node->sibling) {
         if (MotionSetNodeCallback(node->sibling, nodeId, callback, argument)) {
             return 1;
         }
@@ -1496,12 +1496,12 @@ int MotionRequestNodeBlendRatio(const MotionNode *node, int playerIndex, unsigne
         node->entries[playerIndex].isRatioRequested = 1;
         return 1;
     }
-    if (node->child != 0) {
+    if (node->child) {
         if (MotionRequestNodeBlendRatio(node->child, playerIndex, nodeId, factor, offset)) {
             return 1;
         }
     }
-    if (node->sibling != 0) {
+    if (node->sibling) {
         if (MotionRequestNodeBlendRatio(node->sibling, playerIndex, nodeId, factor, offset)) {
             return 1;
         }
@@ -1517,10 +1517,10 @@ void MotionApplyNodeBlendRatios(const MotionNode *node, int playerIndex) {
         node->entries[playerIndex].ratioFactor = node->entries[playerIndex].requestedRatioFactor;
         node->entries[playerIndex].ratioOffset = node->entries[playerIndex].requestedRatioOffset;
     }
-    if (node->child != 0) {
+    if (node->child) {
         MotionApplyNodeBlendRatios(node->child, playerIndex);
     }
-    if (node->sibling != 0) {
+    if (node->sibling) {
         MotionApplyNodeBlendRatios(node->sibling, playerIndex);
     }
 }
@@ -1530,10 +1530,10 @@ void MotionResetRequestedNodeBlendRatios(const MotionNode *node, int playerIndex
     node->entries[playerIndex].isRatioRequested = 0;
     node->entries[playerIndex].requestedRatioFactor = 1.0f;
     node->entries[playerIndex].requestedRatioOffset = 0.0f;
-    if (node->child != 0) {
+    if (node->child) {
         MotionResetRequestedNodeBlendRatios(node->child, playerIndex);
     }
-    if (node->sibling != 0) {
+    if (node->sibling) {
         MotionResetRequestedNodeBlendRatios(node->sibling, playerIndex);
     }
 }
@@ -1546,10 +1546,10 @@ void MotionResetNodeBlendRatios(const MotionNode *node, int playerIndex) {
     node->entries[playerIndex].ratioOffset = 0.0f;
     node->entries[playerIndex].requestedRatioFactor = 1.0f;
     node->entries[playerIndex].requestedRatioOffset = 0.0f;
-    if (node->child != 0) {
+    if (node->child) {
         MotionResetNodeBlendRatios(node->child, playerIndex);
     }
-    if (node->sibling != 0) {
+    if (node->sibling) {
         MotionResetNodeBlendRatios(node->sibling, playerIndex);
     }
 }
@@ -1612,10 +1612,10 @@ void MotionCalcTreeSizes(int *trackBytes, int *nodeBytes, int *transformCount, i
     *trackBytes += tracks;
     *nodeBytes += bytes;
 
-    if (node->child.node != 0) {
+    if (node->child.node) {
         MotionCalcTreeSizes(trackBytes, nodeBytes, transformCount, playerCount, node->child.node);
     }
-    if (node->sibling.node != 0) {
+    if (node->sibling.node) {
         MotionCalcTreeSizes(trackBytes, nodeBytes, transformCount, playerCount, node->sibling.node);
     }
 }
@@ -1626,7 +1626,7 @@ void MotionInitTracks(MotionTrackNode **next, MotionTrackNode **last, BoneNode *
         MotionScaleTrack *track = reinterpret_cast<MotionScaleTrack *>(*next + 1);
         MotionTrackNode *nextTrack = reinterpret_cast<MotionTrackNode *>(track + 1);
         (*next)->next = 0;
-        if (*last != 0) {
+        if (*last) {
             (*last)->next = *next;
         }
         *last = *next;
@@ -1639,7 +1639,7 @@ void MotionInitTracks(MotionTrackNode **next, MotionTrackNode **last, BoneNode *
         MotionTranslationTrack *track = reinterpret_cast<MotionTranslationTrack *>(*next + 1);
         track->definition = node;
         MotionTrackNode *nextTrack = reinterpret_cast<MotionTrackNode *>(track + 1);
-        if (*last != 0) {
+        if (*last) {
             (*last)->next = *next;
         }
         *last = *next;
@@ -1652,7 +1652,7 @@ void MotionInitTracks(MotionTrackNode **next, MotionTrackNode **last, BoneNode *
         MotionRotationTrack *track = reinterpret_cast<MotionRotationTrack *>(*next + 1);
         track->definition = node;
         MotionTrackNode *nextTrack = reinterpret_cast<MotionTrackNode *>(track + 1);
-        if (*last != 0) {
+        if (*last) {
             (*last)->next = *next;
         }
         *last = *next;
@@ -1664,7 +1664,7 @@ void MotionInitTracks(MotionTrackNode **next, MotionTrackNode **last, BoneNode *
         MotionRotationTrack *track = reinterpret_cast<MotionRotationTrack *>(*next + 1);
         track->definition = node;
         MotionTrackNode *nextTrack = reinterpret_cast<MotionTrackNode *>(track + 1);
-        if (*last != 0) {
+        if (*last) {
             (*last)->next = *next;
         }
         *last = *next;
@@ -1675,16 +1675,16 @@ void MotionInitTracks(MotionTrackNode **next, MotionTrackNode **last, BoneNode *
         (*next)->next = 0;
         MotionScaleTrack *track = reinterpret_cast<MotionScaleTrack *>(*next + 1);
         MotionTrackNode *nextTrack = reinterpret_cast<MotionTrackNode *>(track + 1);
-        if (*last != 0) {
+        if (*last) {
             (*last)->next = *next;
         }
         *last = *next;
         *next = nextTrack;
     }
-    if (node->child.node != 0) {
+    if (node->child.node) {
         MotionInitTracks(next, last, node->child.node);
     }
-    if (node->sibling.node != 0) {
+    if (node->sibling.node) {
         MotionInitTracks(next, last, node->sibling.node);
     }
 }
@@ -1707,15 +1707,15 @@ BoneNode *MotionFindBoneNodeAndTrack(BoneNode *node, MotionTrackNode **track, un
     if (node->curveFlags & BONE_CURVES_SCALE) {
         *track = (*track)->next;
     }
-    if (node->child.node != 0) {
+    if (node->child.node) {
         BoneNode *result = MotionFindBoneNodeAndTrack(node->child.node, track, id);
-        if (result != 0) {
+        if (result) {
             return result;
         }
     }
-    if (node->sibling.node != 0) {
+    if (node->sibling.node) {
         BoneNode *result = MotionFindBoneNodeAndTrack(node->sibling.node, track, id);
-        if (result != 0) {
+        if (result) {
             return result;
         }
     }
@@ -1734,7 +1734,7 @@ void MotionLinkMirrorTracks(BoneNode *node, BoneNode *root, MotionTrackNode **tr
         unsigned int id = BoneFindNodeIdByName(name);
         MotionTrackNode *mirrorTrack = firstTrack;
         BoneNode *mirror = MotionFindBoneNodeAndTrack(root, &mirrorTrack, id);
-        if (mirror != 0) {
+        if (mirror) {
             if (node->curveFlags & BONE_CURVES_PARENT_SCALE) {
                 *track = (*track)->next;
             }
@@ -1800,10 +1800,10 @@ void MotionLinkMirrorTracks(BoneNode *node, BoneNode *root, MotionTrackNode **tr
             *track = (*track)->next;
         }
     }
-    if (node->child.node != 0) {
+    if (node->child.node) {
         MotionLinkMirrorTracks(node->child.node, root, track, firstTrack);
     }
-    if (node->sibling.node != 0) {
+    if (node->sibling.node) {
         MotionLinkMirrorTracks(node->sibling.node, root, track, firstTrack);
     }
 }
@@ -1983,12 +1983,12 @@ void MotionInitNodes(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend
     }
     step->next = 0;
     *nextNode = static_cast<MotionNode *>(work);
-    if (definition->child.node != 0) {
+    if (definition->child.node) {
         node->child = *nextNode;
         MotionInitNodes(control, nextNode, blends, nextEntries, nextTransform, tracks,
                         definition->child.node);
     }
-    if (definition->sibling.node != 0) {
+    if (definition->sibling.node) {
         node->sibling = *nextNode;
         MotionInitNodes(control, nextNode, blends, nextEntries, nextTransform, tracks,
                         definition->sibling.node);
@@ -2203,10 +2203,10 @@ void MotionResetPlayerTracks(MotionNode *node, int playerIndex) {
         MotionKeyCursorClear(&curves[1]);
         MotionKeyCursorClear(&curves[2]);
     }
-    if (node->child != 0) {
+    if (node->child) {
         MotionResetPlayerTracks(node->child, playerIndex);
     }
-    if (node->sibling != 0) {
+    if (node->sibling) {
         MotionResetPlayerTracks(node->sibling, playerIndex);
     }
 }
@@ -2220,11 +2220,11 @@ void MotionBindMotionCurves(_stMtnPlayWork *control, BoneNode *definition, int p
     MotionRotationTrack *rotationTrack;
     MotionStepTrack *track;
     MotionKeyCursor *curves;
-    if (node != 0) {
+    if (node) {
         step = node->steps;
     }
     if (definition->curveFlags & BONE_CURVES_PARENT_SCALE) {
-        if (node != 0 && (node->curveFlags & BONE_CURVES_PARENT_SCALE)) {
+        if (node && (node->curveFlags & BONE_CURVES_PARENT_SCALE)) {
             track = step->data.tracks;
             track += playerIndex;
             scaleTrack = track->data.scale;
@@ -2247,7 +2247,7 @@ void MotionBindMotionCurves(_stMtnPlayWork *control, BoneNode *definition, int p
         }
     }
     if (definition->curveFlags & BONE_CURVES_TRANSLATION) {
-        if (node != 0 && (node->curveFlags & BONE_CURVES_TRANSLATION)) {
+        if (node && (node->curveFlags & BONE_CURVES_TRANSLATION)) {
             track = step->data.tracks;
             track += playerIndex;
             translationTrack = track->data.translation;
@@ -2281,12 +2281,12 @@ void MotionBindMotionCurves(_stMtnPlayWork *control, BoneNode *definition, int p
             }
         }
     }
-    if (step != 0) {
+    if (step) {
         step = step->next;
     }
     if (!(definition->curveFlags & BONE_CURVES_QUATERNION) &&
         (definition->curveFlags & BONE_CURVES_ROTATION)) {
-        if (node != 0 && (node->curveFlags & BONE_CURVES_ROTATION)) {
+        if (node && (node->curveFlags & BONE_CURVES_ROTATION)) {
             track = step->data.tracks;
             track += playerIndex;
             rotationTrack = track->data.rotation;
@@ -2319,11 +2319,11 @@ void MotionBindMotionCurves(_stMtnPlayWork *control, BoneNode *definition, int p
             }
         }
     }
-    if (step != 0) {
+    if (step) {
         step = step->next;
     }
     if (definition->curveFlags & BONE_CURVES_SCALE) {
-        if (node != 0 && (node->curveFlags & BONE_CURVES_SCALE)) {
+        if (node && (node->curveFlags & BONE_CURVES_SCALE)) {
             track = step->data.tracks;
             track += playerIndex;
             scaleTrack = track->data.scale;
@@ -2356,10 +2356,10 @@ void MotionBindMotionCurves(_stMtnPlayWork *control, BoneNode *definition, int p
             }
         }
     }
-    if (definition->child.node != 0) {
+    if (definition->child.node) {
         MotionBindMotionCurves(control, definition->child.node, playerIndex, motionId, scale);
     }
-    if (definition->sibling.node != 0) {
+    if (definition->sibling.node) {
         MotionBindMotionCurves(control, definition->sibling.node, playerIndex, motionId, scale);
     }
 }
@@ -2405,13 +2405,13 @@ void MotionResetNodeCurves(MotionNode *node, int playerIndex) {
         track = step->data.tracks;
         track += playerIndex;
         curves = track->data.scale->curves;
-        if (curves[0].position != 0) {
+        if (curves[0].position) {
             MotionKeyCursorRewind(&curves[0]);
         }
-        if (curves[1].position != 0) {
+        if (curves[1].position) {
             MotionKeyCursorRewind(&curves[1]);
         }
-        if (curves[2].position != 0) {
+        if (curves[2].position) {
             MotionKeyCursorRewind(&curves[2]);
         }
         step = step->next;
@@ -2420,13 +2420,13 @@ void MotionResetNodeCurves(MotionNode *node, int playerIndex) {
         track = step->data.tracks;
         track += playerIndex;
         curves = track->data.translation->curves;
-        if (curves[0].position != 0) {
+        if (curves[0].position) {
             MotionKeyCursorRewind(&curves[0]);
         }
-        if (curves[1].position != 0) {
+        if (curves[1].position) {
             MotionKeyCursorRewind(&curves[1]);
         }
-        if (curves[2].position != 0) {
+        if (curves[2].position) {
             MotionKeyCursorRewind(&curves[2]);
         }
     }
@@ -2435,13 +2435,13 @@ void MotionResetNodeCurves(MotionNode *node, int playerIndex) {
         track = step->data.tracks;
         track += playerIndex;
         curves = track->data.rotation->curves;
-        if (curves[0].position != 0) {
+        if (curves[0].position) {
             MotionKeyCursorRewind(&curves[0]);
         }
-        if (curves[1].position != 0) {
+        if (curves[1].position) {
             MotionKeyCursorRewind(&curves[1]);
         }
-        if (curves[2].position != 0) {
+        if (curves[2].position) {
             MotionKeyCursorRewind(&curves[2]);
         }
     }
@@ -2450,13 +2450,13 @@ void MotionResetNodeCurves(MotionNode *node, int playerIndex) {
         track = step->data.tracks;
         track += playerIndex;
         curves = track->data.scale->curves;
-        if (curves[0].position != 0) {
+        if (curves[0].position) {
             MotionKeyCursorRewind(&curves[0]);
         }
-        if (curves[1].position != 0) {
+        if (curves[1].position) {
             MotionKeyCursorRewind(&curves[1]);
         }
-        if (curves[2].position != 0) {
+        if (curves[2].position) {
             MotionKeyCursorRewind(&curves[2]);
         }
     }
@@ -2465,10 +2465,10 @@ void MotionResetNodeCurves(MotionNode *node, int playerIndex) {
 /* Runs MotionResetNodeCurves for every node of the tree below (and including) a node. */
 void MotionResetTreeCurves(MotionNode *node, int playerIndex) {
     MotionResetNodeCurves(node, playerIndex);
-    if (node->child != 0) {
+    if (node->child) {
         MotionResetTreeCurves(node->child, playerIndex);
     }
-    if (node->sibling != 0) {
+    if (node->sibling) {
         MotionResetTreeCurves(node->sibling, playerIndex);
     }
 }
@@ -2682,7 +2682,7 @@ void MotionCaptureNodeStates(_stMtnPlayWork *control, MotionNode *node) {
             changedRatios = 1;
         }
     }
-    if (node->transform != 0) {
+    if (node->transform) {
         if (!useInverse) {
             g_motionMatrixStack->GetTop()->SetIdentity();
         }
@@ -2691,7 +2691,7 @@ void MotionCaptureNodeStates(_stMtnPlayWork *control, MotionNode *node) {
             Vector3 *scale = &step->data.state->scale.value;
             g_motionMatrixStack->Push();
             g_motionMatrixStack->GetTop()->SetIdentity();
-            if (step->apply != 0) {
+            if (step->apply) {
                 step->apply(&step->data);
             }
             scaleMatrix = *g_motionMatrixStack->GetTop();
@@ -2704,8 +2704,8 @@ void MotionCaptureNodeStates(_stMtnPlayWork *control, MotionNode *node) {
             scale->y = 1.0f;
             scale->z = 1.0f;
         }
-        while (step != 0) {
-            if (step->apply != 0) {
+        while (step) {
+            if (step->apply) {
                 step->apply(&step->data);
             }
             step = step->next;
@@ -2722,7 +2722,7 @@ void MotionCaptureNodeStates(_stMtnPlayWork *control, MotionNode *node) {
             node->transform->state.matrix = *g_motionMatrixStack->GetTop();
         }
     }
-    if (node->child != 0) {
+    if (node->child) {
         MotionCaptureNodeStates(control, node->child);
     }
     if (changedRatios) {
@@ -2734,7 +2734,7 @@ void MotionCaptureNodeStates(_stMtnPlayWork *control, MotionNode *node) {
             s_ratios[index] = ratios[index];
         }
     }
-    if (node->sibling != 0) {
+    if (node->sibling) {
         MotionCaptureNodeStates(control, node->sibling);
     }
 }
@@ -3140,7 +3140,7 @@ void MotionEvalRootTrack(Vector3 *result, MotionPlayer *player, MotionRange *ran
     }
     MotionPlaybackSetRange(range);
     *result = track->value;
-    if (curves[0].position != 0) {
+    if (curves[0].position) {
         if (reset) {
             MotionKeyCursorRewind(&curves[0]);
         }
@@ -3152,7 +3152,7 @@ void MotionEvalRootTrack(Vector3 *result, MotionPlayer *player, MotionRange *ran
             result->x = -result->x;
         }
     }
-    if (curves[1].position != 0) {
+    if (curves[1].position) {
         if (reset) {
             MotionKeyCursorRewind(&curves[1]);
         }
@@ -3161,7 +3161,7 @@ void MotionEvalRootTrack(Vector3 *result, MotionPlayer *player, MotionRange *ran
             result->y *= track->scale;
         }
     }
-    if (curves[2].position != 0) {
+    if (curves[2].position) {
         if (reset) {
             MotionKeyCursorRewind(&curves[2]);
         }
@@ -3259,10 +3259,10 @@ void MotionInstallSingleSteps(MotionNode *node) {
     } else {
         step->apply = MotionStepSingleStaticScale;
     }
-    if (node->child != 0) {
+    if (node->child) {
         MotionInstallSingleSteps(node->child);
     }
-    if (node->sibling != 0) {
+    if (node->sibling) {
         MotionInstallSingleSteps(node->sibling);
     }
 }
@@ -3319,10 +3319,10 @@ void MotionInstallBlendSteps(MotionNode *node) {
             step->apply = MotionStepBlendStaticScale;
         }
     }
-    if (node->child != 0) {
+    if (node->child) {
         MotionInstallBlendSteps(node->child);
     }
-    if (node->sibling != 0) {
+    if (node->sibling) {
         MotionInstallBlendSteps(node->sibling);
     }
 }
@@ -3649,16 +3649,16 @@ void MotionEvaluateTracks(_stMtnPlayWork *control) {
         }
 
         track = player->tracks;
-        while (track != 0) {
-            if (track->evaluate != 0) {
+        while (track) {
+            if (track->evaluate) {
                 track->evaluate(track + 1);
             }
             track = track->next;
         }
         if (player->flags & MOTION_PLAYER_MIRROR) {
             track = player->tracks;
-            while (track != 0) {
-                if (track->mirror != 0) {
+            while (track) {
+                if (track->mirror) {
                     track->mirror(track + 1);
                 }
                 track = track->next;
@@ -3678,7 +3678,7 @@ void MotionEvaluateNodes(_stMtnPlayWork *control, MotionNode *node) {
     memcpy(ratios, s_ratios, sizeof(ratios));
 #endif
 
-    if (node->sibling != 0) {
+    if (node->sibling) {
         g_motionMatrixStack->Push();
     }
     for (int i = 0; i < control->playerList.count; i++) {
@@ -3693,28 +3693,28 @@ void MotionEvaluateNodes(_stMtnPlayWork *control, MotionNode *node) {
             changedRatios = 1;
         }
     }
-    while (step != 0) {
-        if (step->apply != 0) {
+    while (step) {
+        if (step->apply) {
             step->apply(&step->data);
         }
         step = step->next;
     }
-    if (node->callback != 0) {
+    if (node->callback) {
         _stMtnCallbackParam data;
         data.nodeId = node->definition->id;
         data.matrix = g_motionMatrixStack->GetTop();
         data.argument = node->callbackArgument;
         node->callback(&data);
     }
-    if (node->transform != 0) {
+    if (node->transform) {
         node->transform->matrix = *g_motionMatrixStack->GetTop();
     }
     if (control->flags & MOTION_CONTROL_CALCMAT_SKIP) {
-        if (node->sibling != 0) {
+        if (node->sibling) {
             g_motionMatrixStack->Pop();
         }
     } else {
-        if (node->child != 0) {
+        if (node->child) {
             MotionEvaluateNodes(control, node->child);
         }
         if (changedRatios) {
@@ -3726,7 +3726,7 @@ void MotionEvaluateNodes(_stMtnPlayWork *control, MotionNode *node) {
                 s_ratios[index] = ratios[index];
             }
         }
-        if (node->sibling != 0) {
+        if (node->sibling) {
             g_motionMatrixStack->Pop();
             MotionEvaluateNodes(control, node->sibling);
         }
@@ -4210,10 +4210,10 @@ void stMtnSetPositionAndRotation(_stMtnPlayWork *control, const Vector3 *positio
     if (control == 0) {
         return;
     }
-    if (position != 0) {
+    if (position) {
         control->position.value = *position;
     }
-    if (rotation != 0) {
+    if (rotation) {
         control->rotation.value = *rotation;
         g_motionMatrixStack->Push();
         g_motionMatrixStack->GetTop()->SetIdentity();
@@ -4239,7 +4239,7 @@ void stMtnSetRotationMatrix(_stMtnPlayWork *control, const Matrix34 *matrix) {
     if (control == 0) {
         return;
     }
-    if (matrix != 0) {
+    if (matrix) {
         control->rotation.value.x = 0.0f;
         control->rotation.value.y = 0.0f;
         control->rotation.value.z = 0.0f;
@@ -4256,7 +4256,7 @@ void stMtnSetMatrix(_stMtnPlayWork *control, const Matrix34 *matrix) {
     if (control == 0) {
         return;
     }
-    if (matrix != 0) {
+    if (matrix) {
         control->position.value.x = matrix->values[0][3];
         control->position.value.y = matrix->values[1][3];
         control->position.value.z = matrix->values[2][3];
@@ -4287,7 +4287,7 @@ void stMtnRequestPositionAndRotation(_stMtnPlayWork *control, int id, const Vect
     if (player == 0) {
         return;
     }
-    if (position != 0) {
+    if (position) {
         player->startPosition.value = *position;
         player->stateFlags |= MOTION_PLAYER_REQUEST_POSITION;
     }
@@ -5137,7 +5137,7 @@ void stMtnUpdatePlayWork(_stMtnPlayWork *control) {
 
 /* The transform of the node with an id in the tree of a control, or null. */
 MotionTransform *stMtnGetNodeTransform(_stMtnPlayWork *control, unsigned int nodeId) {
-    if (control != 0) {
+    if (control) {
         return MotionFindNodeTransform(control->rootNode, nodeId);
     }
     return 0;
@@ -5232,7 +5232,7 @@ int stMtnGetEventData(_stMtnPlayWork *control, int id, unsigned short eventId, v
     int stopped = 0;
     MotionRange range;
 
-    if (control != 0) {
+    if (control) {
         player = FindActivePlayer(control, id);
         if (player == 0) {
             return 0;
@@ -5288,7 +5288,7 @@ int stMtnGetEvent(_stMtnPlayWork *control, int id, unsigned short *eventId, void
     int stopped = 0;
     MotionRange range;
 
-    if (control != 0) {
+    if (control) {
         player = FindActivePlayer(control, id);
         if (player == 0) {
             return 0;
@@ -5332,7 +5332,7 @@ int stMtnGetEvent(_stMtnPlayWork *control, int id, unsigned short *eventId, void
 
 /* The number of players of a control. */
 int stMtnGetPlayerCount(_stMtnPlayWork *control) {
-    if (control != 0) {
+    if (control) {
         return control->playerList.count;
     }
     return 0;
@@ -5342,7 +5342,7 @@ int stMtnGetPlayerCount(_stMtnPlayWork *control) {
  * whether there is such a node. */
 int stMtnSetNodeCallback(_stMtnPlayWork *control, unsigned int nodeId, MotionNodeCallback callback,
                          void *argument) {
-    if (control != 0) {
+    if (control) {
         return MotionSetNodeCallback(control->rootNode, nodeId, callback, argument);
     }
     return 0;

@@ -342,7 +342,7 @@ bool DevilDoomModeCtrlUnit_CHAOS_CONTROL::Update(float arg) {
 DevilDoomModeCtrlUnit_INVERSE::~DevilDoomModeCtrlUnit_INVERSE() {}
 
 bool DevilDoomModeCtrlUnit_INVERSE::Update(float arg) {
-    if (m_devilDoomParam->m_motionAttribute) {
+    if (m_devilDoomParam->m_motionAttribute != 0) {
         /* Toggles m_motionMirrored, adds pi to m_facingYaw and sets m_targetYawDelta to
          * m_targetAngle - m_facingYaw; while the absolute value of either angle is greater than pi,
          * it adds -2 pi to it when it is greater than 0, otherwise 2 pi. */

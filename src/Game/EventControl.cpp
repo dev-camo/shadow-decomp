@@ -30,7 +30,7 @@ void EventControl::Initialize() {
 void EventControl::Finalize() {}
 
 void EventControl::StartEvent(int eventId) {
-    if (m_folder != 0) {
+    if (m_folder) {
         m_manager = new TPjsEventActionManager(m_folder, eventId);
     }
     int bit = EventMovieManager::GetMovieBit(eventId);

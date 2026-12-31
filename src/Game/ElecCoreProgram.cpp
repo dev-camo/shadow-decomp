@@ -35,9 +35,9 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 static GadgetModelPart *FindPartFrame(GadgetModelPart *part, void *userData) {
     PartFrameSearch *search = static_cast<PartFrameSearch *>(userData);
 
-    if (search != 0 && part->clump != 0 && part->id == search->id) {
+    if (search && part->clump && part->id == search->id) {
         search->frame = static_cast<RwFrame *>(part->clump->object.parent);
-        if (search->frame != 0) {
+        if (search->frame) {
             return 0;
         }
     }
@@ -97,7 +97,7 @@ ElecCoreProgram::ElecCoreProgram(Task *parent, SetAdapter *owner) : Gadget(paren
 }
 
 ElecCoreProgram::~ElecCoreProgram() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
@@ -105,7 +105,7 @@ ElecCoreProgram::~ElecCoreProgram() {
 }
 
 void ElecCoreProgram::UpdateBody(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         m_model->Update(dt);
     }
     UpdateModelMatrix();
@@ -160,7 +160,7 @@ void ElecCoreProgram::UpdateBreakColors(float dt) {
     m_time += dt;
     float time = m_time;
 
-    if (mat1 != 0) {
+    if (mat1) {
         if (0.0f <= time && time < 0.2f) {
             InterpolateMaterialColor(mat1, time, 0.0f, 0.2f, s_mat1Color0, s_mat1Color1);
         } else if (0.2f <= time && time < 0.8f) {
@@ -170,8 +170,7 @@ void ElecCoreProgram::UpdateBreakColors(float dt) {
         }
     }
 
-    if (mat2 != 0 && mat3 != 0 && mat4_1 != 0 && mat4_2 != 0 && mat4_3 != 0 && mat4_4 != 0 &&
-        mat4_5 != 0 && 0.8f <= time) {
+    if (mat2 && mat3 && mat4_1 && mat4_2 && mat4_3 && mat4_4 && mat4_5 && 0.8f <= time) {
         InterpolateMaterialColor(mat2, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
         InterpolateMaterialColor(mat3, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
         InterpolateMaterialColor(mat4_1, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
@@ -181,7 +180,7 @@ void ElecCoreProgram::UpdateBreakColors(float dt) {
         InterpolateMaterialColor(mat4_5, time, 0.8f, 1.0f, s_fadeColor0, s_fadeColor1);
     }
 
-    if (mat5 != 0) {
+    if (mat5) {
         if (0.0f <= time && time < 0.1f) {
             InterpolateMaterialColor(mat5, time, 0.0f, 0.1f, s_mat5Color0, s_mat5Color1);
         } else if (0.8f <= time) {
@@ -203,7 +202,7 @@ void ElecCoreProgram::UpdateIdle(float dt) {
     float phase = TimeInCycle(m_time, period);
 
     MaterialState *mat1 = m_model->GetMaterialState("mat1");
-    if (mat1 != 0) {
+    if (mat1) {
         if (0.0f <= phase && phase < 0.25f) {
             InterpolateMaterialColor(mat1, phase, 0.0f, 0.25f, s_pulseColor0, s_pulseColor1);
         } else {
@@ -218,7 +217,7 @@ void ElecCoreProgram::UpdateIdle(float dt) {
         }
     } else {
         MaterialState *mat2 = m_model->GetMaterialState("mat2");
-        if (mat2 != 0) {
+        if (mat2) {
             if (m_hitsLeft <= 1) {
                 mat2->SetColor(0x40, 0x00, 0x00, 0x4C);
             } else if (m_hitsLeft <= 8) {
@@ -242,7 +241,7 @@ static float TimeInCycle(float time, float period) {
 void ElecCoreProgram::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
-    if (m_model != 0) {
+    if (m_model) {
         m_model->UpdateMotion();
         m_model->DrawDebug();
     }
@@ -254,7 +253,7 @@ void ElecCoreProgram::CopyFromOwner(SetAdapter *owner) {
 }
 
 void ElecCoreProgram::UpdateModelMatrix() {
-    if (m_model != 0) {
+    if (m_model) {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -294,7 +293,7 @@ static ElecCorePartMotion s_partMotions[5] = {
 };
 
 void ElecCoreProgram::RotateParts(float dt) {
-    if (m_model != 0) {
+    if (m_model) {
         PartFrameSearch search;
 
         for (int i = 0; i < 5; i++) {
@@ -315,7 +314,7 @@ void ElecCoreProgram::RotateParts(float dt) {
 }
 
 void ElecCoreProgram::UpdateBreakScale() {
-    if (m_model != 0) {
+    if (m_model) {
         PartFrameSearch search;
 
         search.id = 0;
@@ -332,7 +331,7 @@ void ElecCoreProgram::UpdateBreakScale() {
 
         float time = m_time;
 
-        if (m_partFrames[0] != 0) {
+        if (m_partFrames[0]) {
             float factor;
 
             if (time < 0.2f) {
@@ -349,7 +348,7 @@ void ElecCoreProgram::UpdateBreakScale() {
             RwFrameTransform(m_partFrames[0], &m_partMatrices[0], rwCOMBINEPOSTCONCAT);
         }
 
-        if (m_partFrames[8] != 0) {
+        if (m_partFrames[8]) {
             float factor;
 
             if (time < 0.1f) {
@@ -371,7 +370,7 @@ void ElecCoreProgram::UpdateBreakScale() {
 void ElecCoreProgram::OnDamage(AttackCallbackParam &param) {
     if (m_hitTime == 0.0f && m_state == STATE_IDLE) {
         MaterialState *mat2 = m_model->GetMaterialState("mat2");
-        if (mat2 != 0) {
+        if (mat2) {
             mat2->SetColor(0x60, 0xC0, 0x40, 0x40);
         }
 

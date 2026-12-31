@@ -19,18 +19,18 @@ float DistanceSquaredToSegment(const Vector3 *point, const Line *segment, Vector
     if (projection > 0.0f) {
         float lengthSquared = Dot(direction, direction);
         if (projection >= lengthSquared) {
-            if (closest != NULL) {
+            if (closest) {
                 *closest = segment->end;
             }
             return DistanceSquared(*point, segment->end);
         }
         Vector3 nearest(segment->start + direction * (projection / lengthSquared));
-        if (closest != NULL) {
+        if (closest) {
             *closest = nearest;
         }
         return DistanceSquared(*point, nearest);
     }
-    if (closest != NULL) {
+    if (closest) {
         *closest = segment->start;
     }
     return offset.LengthSquared();
@@ -45,7 +45,7 @@ float DistanceSquaredToLine(const Vector3 *point, const Line *segment, Vector3 *
     Vector3 offset(*point - segment->start);
     float projection = Dot(offset, direction);
     Vector3 nearest(segment->start + direction * (projection / Dot(direction, direction)));
-    if (closest != NULL) {
+    if (closest) {
         *closest = nearest;
     }
     return DistanceSquared(*point, nearest);
@@ -76,91 +76,91 @@ float DistanceSquaredBetweenSegments(const Line *a, const Line *b, const Vector3
         float distanceSquared = offset.LengthSquared();
         float lengthA = Dot(vectorA, *directionA);
         if (0.0f <= startAlong && startAlong <= lengthA) {
-            if (closestB != NULL) {
+            if (closestB) {
                 *closestB = b->start;
             }
-            if (closestA != NULL) {
+            if (closestA) {
                 *closestA = b->start - offset;
             }
             return distanceSquared;
         }
         float endAlong = Dot(*directionA, b->end - a->start);
         if (0.0f <= endAlong && endAlong <= lengthA) {
-            if (closestB != NULL) {
+            if (closestB) {
                 *closestB = b->end;
             }
-            if (closestA != NULL) {
+            if (closestA) {
                 *closestA = b->end - offset;
             }
             return distanceSquared;
         }
         if (startAlong < endAlong) {
             if (startAlong <= 0.0f && 0.0f <= endAlong) {
-                if (closestA != NULL) {
+                if (closestA) {
                     *closestA = a->start;
                 }
-                if (closestB != NULL) {
+                if (closestB) {
                     *closestB = a->start + offset;
                 }
                 return distanceSquared;
             }
             if (startAlong <= lengthA && lengthA <= endAlong) {
-                if (closestA != NULL) {
+                if (closestA) {
                     *closestA = a->end;
                 }
-                if (closestB != NULL) {
+                if (closestB) {
                     *closestB = a->end + offset;
                 }
                 return distanceSquared;
             }
             if (endAlong < 0.0f) {
-                if (closestA != NULL) {
+                if (closestA) {
                     *closestA = a->start;
                 }
-                if (closestB != NULL) {
+                if (closestB) {
                     *closestB = b->end;
                 }
                 return DistanceSquared(a->start, b->end);
             }
-            if (closestA != NULL) {
+            if (closestA) {
                 *closestA = a->end;
             }
-            if (closestB != NULL) {
+            if (closestB) {
                 *closestB = b->start;
             }
             return DistanceSquared(a->end, b->start);
         }
         if (endAlong <= 0.0f && 0.0f <= startAlong) {
-            if (closestA != NULL) {
+            if (closestA) {
                 *closestA = a->start;
             }
-            if (closestB != NULL) {
+            if (closestB) {
                 *closestB = a->start + offset;
             }
             return distanceSquared;
         }
         if (endAlong <= lengthA && lengthA <= startAlong) {
-            if (closestA != NULL) {
+            if (closestA) {
                 *closestA = a->end;
             }
-            if (closestB != NULL) {
+            if (closestB) {
                 *closestB = a->end + offset;
             }
             return distanceSquared;
         }
         if (startAlong < 0.0f) {
-            if (closestA != NULL) {
+            if (closestA) {
                 *closestA = a->start;
             }
-            if (closestB != NULL) {
+            if (closestB) {
                 *closestB = b->start;
             }
             return DistanceSquared(a->start, b->start);
         }
-        if (closestA != NULL) {
+        if (closestA) {
             *closestA = a->end;
         }
-        if (closestB != NULL) {
+        if (closestB) {
             *closestB = b->end;
         }
         return DistanceSquared(a->end, b->end);
@@ -188,12 +188,12 @@ float DistanceSquaredBetweenSegments(const Line *a, const Line *b, const Vector3
         if (s < 0.0f) {
             float distanceB = DistanceSquared(pointB, b->start);
             if (DistanceSquared(pointA, a->start) < distanceB) {
-                if (closestA != NULL) {
+                if (closestA) {
                     *closestA = a->start;
                 }
                 return DistanceSquaredToSegment(&a->start, b, closestB);
             }
-            if (closestB != NULL) {
+            if (closestB) {
                 *closestB = b->start;
             }
             return DistanceSquaredToSegment(&b->start, a, closestA);
@@ -201,17 +201,17 @@ float DistanceSquaredBetweenSegments(const Line *a, const Line *b, const Vector3
         if (s > 1.0f) {
             float distanceB = DistanceSquared(pointB, b->end);
             if (DistanceSquared(pointA, a->start) < distanceB) {
-                if (closestA != NULL) {
+                if (closestA) {
                     *closestA = a->start;
                 }
                 return DistanceSquaredToSegment(&a->start, b, closestB);
             }
-            if (closestB != NULL) {
+            if (closestB) {
                 *closestB = b->end;
             }
             return DistanceSquaredToSegment(&b->end, a, closestA);
         }
-        if (closestA != NULL) {
+        if (closestA) {
             *closestA = a->start;
         }
         return DistanceSquaredToSegment(&a->start, b, closestB);
@@ -220,12 +220,12 @@ float DistanceSquaredBetweenSegments(const Line *a, const Line *b, const Vector3
         if (s < 0.0f) {
             float distanceB = DistanceSquared(pointB, b->start);
             if (DistanceSquared(pointA, a->end) < distanceB) {
-                if (closestA != NULL) {
+                if (closestA) {
                     *closestA = a->end;
                 }
                 return DistanceSquaredToSegment(&a->end, b, closestB);
             }
-            if (closestB != NULL) {
+            if (closestB) {
                 *closestB = b->start;
             }
             return DistanceSquaredToSegment(&b->start, a, closestA);
@@ -233,37 +233,37 @@ float DistanceSquaredBetweenSegments(const Line *a, const Line *b, const Vector3
         if (s > 1.0f) {
             float distanceB = DistanceSquared(pointB, b->end);
             if (DistanceSquared(pointA, a->end) < distanceB) {
-                if (closestA != NULL) {
+                if (closestA) {
                     *closestA = a->end;
                 }
                 return DistanceSquaredToSegment(&a->end, b, closestB);
             }
-            if (closestB != NULL) {
+            if (closestB) {
                 *closestB = b->end;
             }
             return DistanceSquaredToSegment(&b->end, a, closestA);
         }
-        if (closestA != NULL) {
+        if (closestA) {
             *closestA = a->end;
         }
         return DistanceSquaredToSegment(&a->end, b, closestB);
     }
     if (s < 0.0f) {
-        if (closestB != NULL) {
+        if (closestB) {
             *closestB = b->start;
         }
         return DistanceSquaredToSegment(&b->start, a, closestA);
     }
     if (s > 1.0f) {
-        if (closestB != NULL) {
+        if (closestB) {
             *closestB = b->end;
         }
         return DistanceSquaredToSegment(&b->end, a, closestA);
     }
-    if (closestA != NULL) {
+    if (closestA) {
         *closestA = pointA;
     }
-    if (closestB != NULL) {
+    if (closestB) {
         *closestB = pointB;
     }
     return distance * distance;
@@ -276,7 +276,7 @@ bool IntersectSegmentPlane(const Line *segment, const Plane *plane, Vector3 *hit
         return false;
     }
     if (Dot(segment->start - foot, segment->end - foot) < 0.0f) {
-        if (hit != NULL) {
+        if (hit) {
             float total = startDistance + std::fabs(plane->SignedDistance(segment->end));
             if (std::fabs(total) > 0.0001f) {
                 *hit = segment->start + (segment->end - segment->start) * (startDistance / total);

@@ -39,17 +39,17 @@ bool SlideSphereThroughCollision(Vector3 *velocity, float radius, Vector3 *posit
         hits = collisionManager->FindHitsAlongMotion(&sphere, &step, COLLISION_QUERY_ALL,
                                                      CULLING_GROUP_ENEMY, previousHits, filter,
                                                      context, true);
-        if (previousHits != 0) {
+        if (previousHits) {
             delete previousHits;
         }
 
         current += step;
-        if (hits != 0) {
+        if (hits) {
             Vector3 push = ComputeSphereCollisionPush(hits);
 
             current += push;
         }
-        if (hits == 0) {
+        if (!hits) {
             break;
         }
 
@@ -65,7 +65,7 @@ bool SlideSphereThroughCollision(Vector3 *velocity, float radius, Vector3 *posit
 
     *motion = current - start;
     *position = current;
-    if (hits != 0) {
+    if (hits) {
         delete hits;
     }
     return blocked;
@@ -92,7 +92,7 @@ Vector3 ClipSphereSlideMotion(Vector3 *velocity, const Vector3 *motion, Collisio
 }
 
 Vector3 ComputeSphereCollisionPush(CollisionResultList *hits) {
-    if (hits == 0 || hits->Size() == 0) {
+    if (!hits || hits->Size() == 0) {
         return g_zeroVector;
     }
 

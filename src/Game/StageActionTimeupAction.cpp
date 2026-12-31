@@ -24,7 +24,7 @@ TimeupAction::~TimeupAction() {}
 
 void TimeupAction::Update() {
     const StageInfo *record = StageInfoTable::Instance()->GetRecord(g_gameState.currentStage.stage);
-    if (record != 0 && (record->flags & StageInfo::FLAG_TWO_PLAYER) != 0) {
+    if (record && (record->flags & StageInfo::FLAG_TWO_PLAYER) != 0) {
         StageActionManager::Instance()->ChangeEntry(StageAction::Result2P, true);
         return;
     }

@@ -22,7 +22,7 @@ CharInfoTable::~CharInfoTable() {}
 
 bool CharInfoTable::Add(boost::shared_ptr<CharInfo> charInfo) {
     CharInfoFreeNode freeNode = FindFreeNode(m_nodes, 256);
-    if (freeNode.node != 0) {
+    if (freeNode.node) {
         freeNode.node->charInfo = charInfo;
         charInfo->m_nodeIndex = freeNode.index;
         CharInfoNode *head = &m_categoryLists[charInfo->GetCategory()];
@@ -42,7 +42,7 @@ void CharInfoNode::Clear() {
 
 void CharInfoTable::Remove(boost::shared_ptr<CharInfo> charInfo) {
     CharInfoNode *node = &m_nodes[charInfo->m_nodeIndex];
-    if (node->next != 0) {
+    if (node->next) {
         node->prev->next = node->next;
         node->next->prev = node->prev;
     } else {

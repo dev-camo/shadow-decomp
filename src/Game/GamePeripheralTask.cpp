@@ -75,7 +75,7 @@ void GamePeripheral::Finalize() {}
  * reaches 32767 held frames wraps when it is stored back (about nine minutes at 60 Hz). */
 void GamePeripheral::Update() {
     for (int pad = 0; pad < 2; pad++) {
-        if (m_entries[pad] == NULL) {
+        if (!m_entries[pad]) {
             continue;
         }
         unsigned int previousNotHeld = m_states[pad].notHeld;

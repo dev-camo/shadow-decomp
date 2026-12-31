@@ -47,7 +47,7 @@ const char *PowerDeviceCage::s_name = "PowerDeviceCage";
 static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *context) {
     PowerDeviceCage *cage = static_cast<PowerDeviceCage *>(context);
 
-    if (cage != 0) {
+    if (cage) {
         cage->m_flags.Set(PowerDeviceCage::FLAG_TOUCHED);
     }
 }

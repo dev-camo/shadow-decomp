@@ -85,7 +85,7 @@ static const Behavior::BehaviorDesc *s_behaviorDescs[Behavior::Type::Max] = {
 ShadowBehavior::ShadowBehavior(const boost::shared_ptr<PlayerBase> &player) : m_player(player) {
     for (int i = 0; i < Behavior::Type::Max; i++) {
         const Behavior::BehaviorDesc *desc = s_behaviorDescs[i];
-        if (desc != 0 && desc->onFactoryCreate != 0) {
+        if (desc && desc->onFactoryCreate) {
             desc->onFactoryCreate(m_player);
         }
     }
@@ -94,7 +94,7 @@ ShadowBehavior::ShadowBehavior(const boost::shared_ptr<PlayerBase> &player) : m_
 ShadowBehavior::~ShadowBehavior() {
     for (int i = 0; i < Behavior::Type::Max; i++) {
         const Behavior::BehaviorDesc *desc = s_behaviorDescs[i];
-        if (desc != 0 && desc->onFactoryDestroy != 0) {
+        if (desc && desc->onFactoryDestroy) {
             desc->onFactoryDestroy(m_player);
         }
     }
@@ -112,7 +112,7 @@ boost::shared_ptr<Behavior::Behavior> ShadowBehavior::Create(Behavior::Type::Id 
     }
 
     const Behavior::BehaviorDesc *desc = s_behaviorDescs[id];
-    if (desc != 0 && desc->create != 0) {
+    if (desc && desc->create) {
         boost::shared_ptr<Behavior::Behavior> behavior(desc->create(m_player));
         behavior->SetSelf(behavior);
         return behavior;

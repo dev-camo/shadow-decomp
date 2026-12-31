@@ -18,10 +18,10 @@ static PadStatusChecker *s_secondChecker;
 int PjsError::PadStatusChecker::GetState() {
     int state = 0;
 
-    if (s_firstChecker != 0) {
+    if (s_firstChecker) {
         state |= s_firstChecker->m_state;
     }
-    if (s_secondChecker != 0) {
+    if (s_secondChecker) {
         state |= s_secondChecker->m_state;
     }
     return state;

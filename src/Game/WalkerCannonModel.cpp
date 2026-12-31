@@ -248,9 +248,9 @@ WalkerCannonModel::Impl::Impl(TVehicleBase *vehicle, Matrix34 *frame)
     m_fireTimer = 0.0f;
     m_barrel = 0;
     m_sourceMaterialParam = 0;
-    if (m_motionBinding != 0) {
+    if (m_motionBinding) {
         RpClump *clump = m_motionBinding->GetClump();
-        if (clump != 0) {
+        if (clump) {
             SetClumpMaterialParam(clump, &m_materialParam);
         }
     }
@@ -270,7 +270,7 @@ void WalkerCannonModel::Impl::Update(float dt) {
      * testing m_motionBinding. Keep an unloaded cannon idle in portable builds. Revisit if the
      * caller guarantees both resources. */
 #ifndef SHADOW_MATCHING
-    if (m_motionBinding == 0) {
+    if (!m_motionBinding) {
         return;
     }
 #endif
@@ -313,7 +313,7 @@ void WalkerCannonModel::Impl::Update(float dt) {
         }
     }
 
-    if (m_sourceMaterialParam != 0) {
+    if (m_sourceMaterialParam) {
         m_materialParam = *m_sourceMaterialParam;
     }
 }
@@ -323,9 +323,9 @@ void WalkerCannonModel::Impl::Hide() {
         return;
     }
 
-    if (m_motionBinding != 0) {
+    if (m_motionBinding) {
         RpClump *clump = m_motionBinding->GetClump();
-        if (clump != 0) {
+        if (clump) {
             objRpClumpForAllAtomicsToHide(clump);
         }
     }
@@ -337,9 +337,9 @@ void WalkerCannonModel::Impl::Show() {
         return;
     }
 
-    if (m_motionBinding != 0) {
+    if (m_motionBinding) {
         RpClump *clump = m_motionBinding->GetClump();
-        if (clump != 0) {
+        if (clump) {
             objRpClumpForAllAtomicsToRender(clump);
         }
     }
@@ -355,7 +355,7 @@ void WalkerCannonModel::Impl::Load() {
         stMtnCreatePlayWork(manager->GetBoneId(RESOURCE_VEHICLE, VehicleFile::CANNON_BON), 1);
     RpClump *clump =
         static_cast<RpClump *>(manager->GetData(RESOURCE_VEHICLE, VehicleFile::CANNON_DFF));
-    if (m_motion != 0 && clump != 0) {
+    if (m_motion && clump) {
         clump = RpClumpClone(clump);
         objClumpHierarchyAttach(clump);
         WorldIndex index = GetWorldIndex(GetClumpWorldParm(clump));
@@ -377,18 +377,18 @@ void WalkerCannonModel::Impl::Load() {
 
 void WalkerCannonModel::Impl::Release() {
     RpClump *clump = 0;
-    if (m_motionBinding != 0) {
+    if (m_motionBinding) {
         clump = m_motionBinding->GetClump();
         delete m_motionBinding;
         m_motionBinding = 0;
     }
-    if (m_motion != 0) {
+    if (m_motion) {
         stMtnDestroyPlayWork(m_motion);
         m_motion = 0;
     }
-    if (clump != 0) {
+    if (clump) {
         RpWorld *world = RpClumpGetWorld(clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, clump);
         }
         RpClumpDestroy(clump);
@@ -396,7 +396,7 @@ void WalkerCannonModel::Impl::Release() {
 }
 
 void WalkerCannonModel::Impl::UpdateModel() {
-    if (m_motion != 0) {
+    if (m_motion) {
         Matrix34 matrix;
         Matrix34ToMotionMatrix(&matrix, m_frame);
         stMtnSetMatrix(m_motion, &matrix);
@@ -449,7 +449,7 @@ void WalkerCannonModel::Show() {
 
 void WalkerCannonModel::SetMaterialParam(const MaterialParam *parameters) {
     m_impl->m_sourceMaterialParam = parameters;
-    if (m_impl->m_sourceMaterialParam == 0) {
+    if (!m_impl->m_sourceMaterialParam) {
         m_impl->m_materialParam.SetAlphaFactor(1.0f);
     }
 }

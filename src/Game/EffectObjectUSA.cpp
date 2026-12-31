@@ -34,8 +34,8 @@ EffectObjectUSA::EffectObjectUSA(::Effect::System::EffectElementDefinition *defi
     const ::Effect::System::EffectObjectDefinition *data =
         static_cast<const ::Effect::System::EffectObjectDefinition *>(definition);
     EffectLaunchInfoUSA *infoUSA = dynamic_cast<EffectLaunchInfoUSA *>(info);
-    if (infoUSA != 0) {
-        if (infoUSA->m_resource != 0) {
+    if (infoUSA) {
+        if (infoUSA->m_resource) {
             const char *modelName = data->model->name;
             char fileName[0x28];
             m_renderGroup = ::Effect::System::RENDER_GROUP_OPAQ;
@@ -44,12 +44,12 @@ EffectObjectUSA::EffectObjectUSA(::Effect::System::EffectElementDefinition *defi
             strupr(fileName);
             m_clump = RpClumpClone(static_cast<RpClump *>(infoUSA->m_resource->GetData(fileName)));
         }
-        if (m_clump == 0) {
+        if (!m_clump) {
             Deactivate();
             return;
         }
     }
-    if (m_clump != 0) {
+    if (m_clump) {
         m_materialParam.lightNum = 4;
         RwRGBA color;
         color.red = (m_color[0] >> ::Effect::System::MATERIAL_FRACTION_BITS) & 0xFF;
@@ -69,7 +69,7 @@ EffectObjectUSA::EffectObjectUSA(::Effect::System::EffectElementDefinition *defi
  * 60.0f. */
 void EffectObjectUSA::Update(float deltaTime) {
     ::Effect::RW3::EffectObjectRW3::Update(deltaTime);
-    if (IsActive() && !IsPaused() && m_clump != 0) {
+    if (IsActive() && !IsPaused() && m_clump) {
         RwRGBA color;
         color.red = (m_color[0] >> ::Effect::System::MATERIAL_FRACTION_BITS) & 0xFF;
         color.green = (m_color[1] >> ::Effect::System::MATERIAL_FRACTION_BITS) & 0xFF;

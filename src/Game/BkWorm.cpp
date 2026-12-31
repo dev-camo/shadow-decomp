@@ -123,7 +123,7 @@ void BkWormBase::CheckAppearance() {
 }
 
 void BkWormBase::OnDamage(AttackCallbackParam *param) {
-    if (param->m_defenderRange != 0 && param->m_defenderRange->m_id == BkWormNode::HEAD) {
+    if (param->m_defenderRange && param->m_defenderRange->m_id == BkWormNode::HEAD) {
         EnemyStatusCommon::OnDamage(param);
         return;
     }
@@ -286,7 +286,7 @@ void BkWormBase::LockOn() {
         if (character) {
             boost::shared_ptr<Player::PlayerBase> player =
                 boost::dynamic_pointer_cast<Player::PlayerBase>(character);
-            if (player && player->m_target != 0) {
+            if (player && player->m_target) {
                 m_lockonTargets[i]->SetTarget(player->m_target->GetTarget());
                 m_lockonTargets[i]->CreateMark();
             }
@@ -310,7 +310,7 @@ void BkWormBase::Shoot() {
 
 /* This placement flag lets the worm ignore the usual check for a lethal surface. */
 bool BkWorm::IsOnDeadlyGround() {
-    if (TEnemySetTask::m_owner != 0 &&
+    if (TEnemySetTask::m_owner &&
         TEnemySetTask::m_owner->TestFlags(SetAdapter::FLAG_TYPE_SPECIFIC)) {
         return false;
     }

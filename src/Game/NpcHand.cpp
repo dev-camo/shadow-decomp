@@ -34,9 +34,9 @@ class NpcHandImpl {
         void Hide() {
             if (active) {
                 for (int i = 0; i < 2; i++) {
-                    if (clumps[i] != NULL) {
+                    if (clumps[i]) {
                         RpWorld *world = RpClumpGetWorld(clumps[i]);
-                        if (world != NULL) {
+                        if (world) {
                             RpWorldRemoveClump(world, clumps[i]);
                         }
                     }
@@ -79,10 +79,10 @@ NpcHandImpl::HandPair::~HandPair() {
 void NpcHandImpl::HandPair::Show() {
     if (!active) {
         for (int i = 0; i < 2; i++) {
-            if (clumps[i] != NULL) {
+            if (clumps[i]) {
                 WorldIndex worldIndex = GetWorldIndex(GetClumpWorldParm(clumps[i]));
                 RpWorld *world = LandManager::Instance()->GetWorld(worldIndex);
-                if (world != NULL) {
+                if (world) {
                     SetClumpWorld(world, clumps[i]);
                 }
             }
@@ -145,7 +145,7 @@ void NpcHandImpl::Hide() {
  * matrices of the nodes. */
 void NpcHandImpl::UpdateTransform() {
     PlayerMotion *motion = m_owner->m_motion;
-    if (motion == NULL) {
+    if (!motion) {
         return;
     }
     static const float s_angles[2] = {DegreesToRadians(180.0f), DegreesToRadians(90.0f)};

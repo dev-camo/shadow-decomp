@@ -49,7 +49,7 @@ void SpawnSecretWeapons(const Vector3 *position, const Angle3 *rotation, const V
 
     int spawned = 0;
     SaveData *save = SaveData::Instance();
-    if (save != 0) {
+    if (save) {
         Weapon::Kind::Id weapons[6];
         for (int i = 0; i < 6; ++i) {
             weapons[i] = Weapon::Kind::None;

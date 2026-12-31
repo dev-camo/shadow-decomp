@@ -141,7 +141,7 @@ void Phase::Impl::UpdateStaffroll() {
 }
 
 void Phase::Impl::UpdateSave() {
-    if (m_saveTask != 0) {
+    if (m_saveTask) {
         if (m_saveTask->IsCycleFinished()) {
             m_saveTask->Finish();
             m_saveTask = 0;

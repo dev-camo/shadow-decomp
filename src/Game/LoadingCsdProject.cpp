@@ -15,7 +15,7 @@ LoadingCsdProject::LoadingCsdProject() {
 
 bool LoadingCsdProject::Load() {
 #if !defined(VERSION_GUPE8P)
-    if (m_project != NULL) {
+    if (m_project) {
         Unload();
     }
 #endif
@@ -30,7 +30,7 @@ bool LoadingCsdProject::Load() {
     return m_loaded;
 #else
     m_project = new Chao::CSD::CProject;
-    if (m_project != NULL) {
+    if (m_project) {
         m_loaded =
             m_project->LoadFile(TCsdSystem::Instance()->GetProjectFileName(path, false)) != 0;
         if (m_loaded) {
@@ -44,7 +44,7 @@ bool LoadingCsdProject::Load() {
 
 #if !defined(VERSION_GUPE8P)
 void LoadingCsdProject::Unload() {
-    if (m_project != NULL) {
+    if (m_project) {
         delete m_project;
         m_project = NULL;
     }

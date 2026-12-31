@@ -193,12 +193,12 @@ void BatteryArmy::UpdateModel() {
         m_model->SetMatrix(&matrix);
     }
 
-    if (m_frames[0] != 0) {
+    if (m_frames[0]) {
         RotateY(m_frames[0], rwCOMBINEREPLACE, m_angles.y);
         RwFrameTransform(m_frames[0], &m_frameMatrices[0], rwCOMBINEPOSTCONCAT);
     }
 
-    if (m_frames[1] != 0) {
+    if (m_frames[1]) {
         RotateX(m_frames[1], rwCOMBINEREPLACE, m_angles.x);
         RwFrameTransform(m_frames[1], &m_frameMatrices[1], rwCOMBINEPOSTCONCAT);
     }
@@ -209,7 +209,7 @@ void BatteryArmy::SetTransform(const Vector3 *position, const Angle3 *rotation) 
 }
 
 void BatteryArmy::GetSeatTransform(Vector3 *position, Angle3 *rotation) {
-    if (position != 0) {
+    if (position) {
         RwMatrix *ltm = RwFrameGetLTM(m_frames[3]);
 
         position->x = ltm->pos.x;
@@ -217,7 +217,7 @@ void BatteryArmy::GetSeatTransform(Vector3 *position, Angle3 *rotation) {
         position->z = ltm->pos.z;
     }
 
-    if (rotation != 0) {
+    if (rotation) {
         rotation->y = m_angles.y;
     }
 }
@@ -321,7 +321,7 @@ void BatteryArmy::StopDriving() {
 }
 
 float BatteryArmy::Shoot() {
-    if (m_frames[2] != 0) {
+    if (m_frames[2]) {
         RwMatrix *ltm = RwFrameGetLTM(m_frames[2]);
         RwV3d forward = {0.0f, 0.0f, 1.0f};
 
@@ -341,7 +341,7 @@ float BatteryArmy::Shoot() {
 }
 
 void BatteryArmy::UpdateAimEffect() {
-    if (m_frames[2] != 0) {
+    if (m_frames[2]) {
         RwMatrix *ltm = RwFrameGetLTM(m_frames[2]);
         RwV3d forward = {0.0f, 0.0f, 1.0f};
 
@@ -381,7 +381,7 @@ void BatteryArmy::StartCrashEffect() {
     RpClump *clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
         RESOURCE_COMMON_GADGET, CommonGadgetFile::BATTERYGUN_CRSH_DFF));
 
-    if (clump != 0) {
+    if (clump) {
         boost::shared_ptr<TVehicleBase> self = GetSelf().lock();
         EffectCrash3DRParams effect(self);
 

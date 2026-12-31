@@ -117,7 +117,7 @@ VariableBasic<T>::VariableBasic(const char *name, T *value, T minimum, T maximum
                                 const Callback &callback)
     : m_callback(callback), m_ownValue(0), m_minimum(minimum), m_maximum(maximum), m_step(step) {
     SetName(name);
-    m_value = value != 0 ? value : &m_ownValue;
+    m_value = value ? value : &m_ownValue;
 }
 
 template <class T> VariableBasic<T>::~VariableBasic() {}

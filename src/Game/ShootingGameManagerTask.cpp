@@ -138,12 +138,12 @@ void ManagerTask::Init() {
 }
 
 void ManagerTask::Release() {
-    if (s_instance != 0) {
+    if (s_instance) {
         s_instance->Finish();
         s_instance = 0;
     }
 
-    if (s_table != 0) {
+    if (s_table) {
         delete s_table;
         s_table = 0;
     }
@@ -154,7 +154,7 @@ ManagerTask::~ManagerTask() {}
 void ManagerTask::Update(float dt) {
     if (StageActionManager::Instance()->m_actionId != StageAction::Play &&
         StageActionManager::Instance()->IsStageReset()) {
-        if (s_table != 0) {
+        if (s_table) {
             s_table->Clear();
         }
     }

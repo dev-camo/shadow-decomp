@@ -48,21 +48,21 @@ void Sample::Create(SetAdapter *owner) {
 
 Sample::Sample(Task *parent, SetAdapter *owner) : Task(parent) {
     m_name = s_name;
-    if (owner != 0) {
+    if (owner) {
         m_owner = owner;
         m_owner->AttachTask(this);
     }
 }
 
 Sample::~Sample() {
-    if (m_owner != 0) {
+    if (m_owner) {
         m_owner->DetachTask();
         m_owner = 0;
     }
 }
 
 void Sample::Update(float dt) {
-    if (m_owner != 0) {
+    if (m_owner) {
         if (m_owner->IsEditing() && m_owner->IsChanged()) {
             m_owner->GetPosition(&m_position);
             m_owner->ClearChanged();

@@ -102,7 +102,7 @@ AirSaucer::AirSaucer(Kind::Id kind) : TVehicleBase(kind), m_model(0) {
 }
 
 inline void AirSaucer::ReleaseModel() {
-    if (m_model != 0) {
+    if (m_model) {
         delete m_model;
         m_model = 0;
     }
@@ -110,7 +110,7 @@ inline void AirSaucer::ReleaseModel() {
 
 AirSaucer::~AirSaucer() {
     ReleaseModel();
-    if (m_charaColli != 0) {
+    if (m_charaColli) {
         delete m_charaColli;
     }
     m_flyingSound.Stop();
@@ -173,7 +173,7 @@ void AirSaucer::OnCommand(CharCommand *command) {
         case ControlVehicleCommand::CONTROL_JUMP_PRESSED: {
             CharaColliMoveRecord *record = GetMoveRecord();
 
-            if (record != 0 && record->IsValid()) {
+            if (record && record->IsValid()) {
                 boost::shared_ptr<CharInfo> character = record->m_charInfo.lock();
 
                 /* The catapult on which the saucer stands gets a UseCommand that names the
@@ -241,7 +241,7 @@ void AirSaucer::Update(float dt) {
         }
     }
 
-    if (m_charaColli != 0) {
+    if (m_charaColli) {
         m_charaColli->SetEffectEnabled(m_velocity.LengthSquared() > 100.0f);
         m_charaColli->UpdateEffect(dt);
     }
@@ -383,7 +383,7 @@ void AirSaucer::Update(float dt) {
 
     if (GetHealth() <= 0.0f) {
         AudioManager::Instance()->Play(SE_WV73_ASDAMAGED, &m_position, 0, SE_OPTION_POSITION);
-        if (m_vehicleEffect != 0) {
+        if (m_vehicleEffect) {
             /* m_vehicleEffect always holds the Vehicle::Effect task (see TVehicleBase). */
             static_cast<Effect *>(m_vehicleEffect)->PlayDestroyedEffect(m_model->GetFrameMatrix(0));
         }
@@ -503,7 +503,7 @@ void AirSaucer::OnMoveWithSurface(CharaColliMoveArgs &args) {
         Vector3 position = m_previousPosition;
         CharaColliList ignored;
 
-        if (args.m_record != 0 && args.m_record->IsValid() && !args.m_record->m_colli.expired()) {
+        if (args.m_record && args.m_record->IsValid() && !args.m_record->m_colli.expired()) {
             ignored.push_back(args.m_record->m_colli.lock());
         }
         m_charaColli->Move(&position, &movement, 0, &ignored);
@@ -726,11 +726,11 @@ bool AirSaucer::SlowWhenIdle(float dt) {
 }
 
 void AirSaucer::CreateModel() {
-    if (m_model != 0) {
+    if (m_model) {
         ReleaseModel();
     }
     m_model = new WeaponModel(RESOURCE_VEHICLE, &s_saucerModelDesc);
-    if (m_vehicleEffect != 0) {
+    if (m_vehicleEffect) {
         static_cast<Effect *>(m_vehicleEffect)->SetMatrix(m_model->GetFrameMatrix(0));
     }
 }
@@ -775,7 +775,7 @@ void AirSaucer::OnHitBefore(AttackCallbackParam &param) {
 
     /* The payload is the hit normal that OnCollision passes. */
     const Vector3 *normal = static_cast<const Vector3 *>(param.m_payload);
-    if (normal != 0) {
+    if (normal) {
         float facing = -Dot(m_velocity.Normalized(), *normal);
         if (facing <= 0.0f) {
             param.m_damage = 0.0f;
@@ -802,7 +802,7 @@ void AirSaucer::OnHitAfter(AttackCallbackParam &param) {
     }
     /* The payload is the hit normal that OnCollision passes. */
     const Vector3 *normal = static_cast<const Vector3 *>(param.m_payload);
-    if (normal != 0) {
+    if (normal) {
         ApplyCrashDamage(&param.m_point, normal, damage);
     }
 }

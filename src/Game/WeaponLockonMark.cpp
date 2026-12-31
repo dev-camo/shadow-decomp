@@ -70,7 +70,7 @@ LockonMarkImpl::LockonMarkImpl(const boost::weak_ptr<Target> &target)
     m_referencePos = g_zeroVector;
     RwTexDictionary *dict = static_cast<RwTexDictionary *>(
         ResourceManager::Instance()->GetData(RESOURCE_WEAPON, WeaponFile::WEAPONRESOURCE_TXD));
-    if (dict != NULL) {
+    if (dict) {
         m_texture0 = RwTexDictionaryFindNamedTexture(dict, "am_tgt0");
         m_texture1 = RwTexDictionaryFindNamedTexture(dict, "am_tgt1");
     }
@@ -266,13 +266,13 @@ LockonMark::LockonMark(LockonMark **ownerSlot, const boost::weak_ptr<Target> &ta
       m_impl(new LockonMarkImpl(target)), m_ownerSlot(ownerSlot) {
     m_name = "LockonMark";
     SetUpdateWhilePaused();
-    if (m_ownerSlot != NULL) {
+    if (m_ownerSlot) {
         *m_ownerSlot = this;
     }
 }
 
 LockonMark::~LockonMark() {
-    if (m_ownerSlot != NULL) {
+    if (m_ownerSlot) {
         *m_ownerSlot = NULL;
     }
 }

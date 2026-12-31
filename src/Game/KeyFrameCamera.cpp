@@ -37,7 +37,7 @@ void ApplyCameraMotion(const KeyFrameMotion *motion, float frame, const Vector3 
     Vector3 look(0.0f, 0.0f, 0.0f);
     CameraMotionSample sample;
     Vector3 origin;
-    if (offset != NULL) {
+    if (offset) {
         origin = *offset;
     } else {
         origin.x = origin.y = origin.z = 0.0f;

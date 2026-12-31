@@ -228,13 +228,13 @@ BkSoldierBase::~BkSoldierBase() {
         m_shield.lock()->Release();
         m_shield.reset();
     }
-    if (m_weapon != 0) {
+    if (m_weapon) {
         delete m_weapon;
         m_weapon = 0;
     }
     if (m_render) {
         _stMtnPlayWork *motion = m_render->GetPlayWork();
-        if (motion != 0) {
+        if (motion) {
             stMtnSetNodeCallback(motion, BkSoldierNode::RIGHT_UPPER_ARM, 0, 0);
         }
     }
@@ -384,7 +384,7 @@ void BkSoldierBase::CheckAppearance() {
         if (!m_enemy->IsInBoundary(m_control->GetTargetPosition())) {
             m_enemy->m_status->SetAppeared(false);
             m_enemy->m_status->SetHidden(true);
-            if (m_weapon != 0) {
+            if (m_weapon) {
                 m_weapon->Hide();
             }
             return;
@@ -399,7 +399,7 @@ void BkSoldierBase::CheckAppearance() {
             return;
         }
     }
-    if (m_weapon != 0) {
+    if (m_weapon) {
         m_weapon->Show();
     }
     m_enemy->m_status->SetHidden(false);
@@ -413,7 +413,7 @@ void BkSoldierBase::CreateRender() {
     u32 motionId = resources->GetMotionId(key, BkSoldierFile::BKSOLDIER_MTP);
     m_render = EnemyRender::Create(key, EnemyModelDesc(s_soldierParts, 1), boneId, motionId);
     _stMtnPlayWork *motion = m_render->GetPlayWork();
-    if (motion != 0) {
+    if (motion) {
         stMtnSetNodeCallback(motion, BkSoldierNode::RIGHT_UPPER_ARM, AimSoldierArm, this);
     }
 }
@@ -429,14 +429,14 @@ void BkSoldierBase::SetupDisplay() {
     if (m_shield.expired() && m_hasShield) {
         m_shield = CreateShield();
     }
-    if (m_weapon == 0 && GetWeaponType() != WEAPON_NONE) {
+    if (!m_weapon && GetWeaponType() != WEAPON_NONE) {
         m_weapon = new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()),
                                    s_weaponKinds[GetWeaponType()]);
     }
     if (m_vehicle.expired() && m_setData.rideAirSaucer != 0 &&
         Vehicle::IsAvailable(Vehicle::Kind::AirSaucer)) {
         Vehicle::VehicleTask *task = Vehicle::CreateVehicle(Vehicle::Kind::AirSaucer);
-        if (task != 0) {
+        if (task) {
             task->SetRemovalRange(m_enemy->m_set->GetSetAdapter()->GetRangeWithMargin());
             task->SetTransform(&m_enemy->GetPosition(), &m_enemy->GetRotation());
             m_vehicle = task->GetVehicle();
@@ -458,7 +458,7 @@ void BkSoldierBase::UpdateDisplay(float dt) {
     } else if (IsDamaged() && !WasDamaged()) {
         PlayVoice(SE_EN021_BKVOICE3);
     }
-    if (m_weapon != 0) {
+    if (m_weapon) {
         if (m_weapon->IsStick()) {
             if (m_stickAttackRequested) {
                 if (!m_weapon->IsStickAttacking()) {
@@ -490,13 +490,13 @@ void BkSoldierBase::UpdateDisplay(float dt) {
 void BkSoldierBase::OnMotionEvent(EnemyMotionEventArg &event) {
     EnemyDispCommon::OnMotionEvent(event);
     EnemyWeapon *weapon = m_weapon;
-    if (weapon != 0 && event.eventId == MOTION_EVENT_ATTRIBUTE) {
+    if (weapon && event.eventId == MOTION_EVENT_ATTRIBUTE) {
         if (static_cast<const EnemyMotionAttribute *>(event.payload)->kind ==
             EnemyMotionAttribute::ATTACK) {
             weapon->m_aimAtPlayer = false;
             weapon->Shoot();
         }
-    } else if (weapon != 0 && event.eventId == MOTION_EVENT_ATTACK_WINDOW) {
+    } else if (weapon && event.eventId == MOTION_EVENT_ATTACK_WINDOW) {
         if (static_cast<const EnemyAttackWindow *>(event.payload)->id == 0) {
             m_stickAttackRequested = true;
         }
@@ -659,7 +659,7 @@ void BkSoldierBase::PlayAppearEffect() {
 }
 
 void BkSoldierBase::StartWeaponAttack() {
-    if (m_weapon != 0) {
+    if (m_weapon) {
         if (m_weapon->IsStick()) {
             m_weapon->StartStickAttack();
         } else if (m_weapon->IsVacuum()) {
@@ -669,7 +669,7 @@ void BkSoldierBase::StartWeaponAttack() {
 }
 
 void BkSoldierBase::EndWeaponAttack() {
-    if (m_weapon != 0) {
+    if (m_weapon) {
         if (m_weapon->IsStick()) {
             m_weapon->EndStickAttack();
         } else if (m_weapon->IsVacuum()) {
@@ -710,7 +710,7 @@ void BkSoldierBase::OnDeath() {
         m_shield.lock()->Detach();
         m_shield.reset();
     }
-    if (m_weapon != 0) {
+    if (m_weapon) {
         float yaw = GetRotation().y;
         if (m_enemy->m_status->GetDamageDirection() == DAMAGE_BACK) {
             yaw = -yaw;

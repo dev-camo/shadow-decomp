@@ -22,12 +22,12 @@ class BossMotion::Impl {
     Impl(BossVarParam *param);
     /* Inline: checked_delete expands it (0x8017A430). */
     ~Impl() {
-        if (m_motion != 0) {
+        if (m_motion) {
             stMtnDestroyPlayWork(m_motion);
             m_motion = 0;
             m_param->m_motion = 0;
         }
-        if (m_motionBinding != 0) {
+        if (m_motionBinding) {
             delete m_motionBinding;
             m_motionBinding = 0;
         }
@@ -63,7 +63,7 @@ BossMotion::Impl::Impl(BossVarParam *param) : m_motionBinding(0), m_param(param)
 }
 
 void BossMotion::Impl::Update(float dt) {
-    if (m_motionBinding == 0 && m_motion != 0 && m_param->m_clump != 0) {
+    if (!m_motionBinding && m_motion && m_param->m_clump) {
         m_motionBinding = new MotionBinding(m_param->m_clump, m_motion);
     }
 
@@ -87,7 +87,7 @@ void BossMotion::Impl::Update(float dt) {
     m_param->m_charInfo->m_position.x = motionPosition.x;
     m_param->m_charInfo->m_position.y = motionPosition.y;
     m_param->m_charInfo->m_position.z = motionPosition.z;
-    if (m_motionBinding != 0) {
+    if (m_motionBinding) {
         m_motionBinding->Update(&m_param->m_modelOffset);
     }
 }

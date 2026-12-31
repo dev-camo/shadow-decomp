@@ -39,7 +39,7 @@ CProject::~CProject() {
     for (scene = m_scenes.begin(); scene != m_scenes.end();) {
         (scene++)->second->ClearProject();
     }
-    if (m_fonts != NULL) {
+    if (m_fonts) {
         delete m_fonts;
         m_fonts = NULL;
     }
@@ -51,11 +51,11 @@ void CProject::Copy(const CResourceBase<Project> &other) {
 
     CResourceBase<Project>::Copy(other);
     m_texList = project.m_texList;
-    if (m_fonts != NULL) {
+    if (m_fonts) {
         delete m_fonts;
         m_fonts = NULL;
     }
-    if (project.m_fonts != NULL) {
+    if (project.m_fonts) {
         m_fonts = CSD_NEW(83) CFontCollection(*project.m_fonts);
     }
 }
@@ -67,7 +67,7 @@ void CProject::Initialize() {
 int CProject::LoadFile(const char *path) {
     int result = 1;
 
-    if (GetData() != NULL) {
+    if (GetData()) {
         return 0;
     }
     u32 size = GetFileSize(path);
@@ -85,7 +85,7 @@ int CProject::LoadFile(const char *path) {
 
     ExtractFileParts(&projectPart, &projectSize, &texturePart, &textureSize, file, size);
     LoadProject(&project, projectPart);
-    if (texturePart != NULL) {
+    if (texturePart) {
         char savedDirectory[256];
 
         GetDirectory(savedDirectory, sizeof(savedDirectory));
@@ -95,10 +95,10 @@ int CProject::LoadFile(const char *path) {
          * With the overload for const text that takes a second variable, and the North American
          * Xbox release (0x2B47C0) has a single one. */
         char *directoryEnd = strrchr(const_cast<char *>(path), '/');
-        if (directoryEnd == NULL) {
+        if (!directoryEnd) {
             directoryEnd = strrchr(const_cast<char *>(path), '\\');
         }
-        if (directoryEnd != NULL) {
+        if (directoryEnd) {
             char *directory = static_cast<char *>(Alloc(strlen(path) + 1, __FILE__, 161));
             int length = directoryEnd - path;
 
@@ -109,7 +109,7 @@ int CProject::LoadFile(const char *path) {
         }
 
         RCPtr<CTexList> texList = CreateTexList(project->texListType);
-        if (texList != NULL) {
+        if (texList) {
             result = texList->Load(texturePart, textureSize);
             if (result > 0) {
                 SetTexList(texList);
@@ -142,16 +142,16 @@ int CProject::Load(void *file, u32 size, const char *directory) {
     ExtractFileParts(&projectPart, &projectSize, &texturePart, &textureSize, file, size);
     LoadProject(&project, projectPart);
     Attach(project, static_cast<unsigned char *>(projectPart), RCPtr<unsigned char>::FreeRelease());
-    if (texturePart != NULL) {
+    if (texturePart) {
         char savedDirectory[256];
 
         GetDirectory(savedDirectory, sizeof(savedDirectory));
-        if (directory != NULL) {
+        if (directory) {
             SetDirectory(directory);
         }
 
         RCPtr<CTexList> texList = CreateTexList(project->texListType);
-        if (texList != NULL) {
+        if (texList) {
             result = texList->Load(texturePart, textureSize);
             if (result) {
                 SetTexList(texList);
@@ -174,7 +174,7 @@ int CProject::Load(void *file, u32 size, const char *directory) {
 }
 
 void CProject::Update() {
-    if (GetData() == NULL) {
+    if (!GetData()) {
         return;
     }
     ApplyRemovals();
@@ -187,7 +187,7 @@ void CProject::Update() {
 }
 
 void CProject::Update(f32 dt) {
-    if (GetData() == NULL) {
+    if (!GetData()) {
         return;
     }
     ApplyRemovals();
@@ -200,7 +200,7 @@ void CProject::Update(f32 dt) {
 }
 
 void CProject::Draw() {
-    if (GetData() == NULL) {
+    if (!GetData()) {
         return;
     }
     if (!m_texList) {
@@ -216,22 +216,22 @@ void CProject::Draw() {
 }
 
 RCPtr<CScene> CProject::CreateScene(const char *name, int motion, CSceneCreator *creator) {
-    if (GetData() == NULL) {
+    if (!GetData()) {
         return RCPtr<CScene>(NULL);
     }
     RCPtr<CScene> scene = CreateScene(name, creator);
-    if (scene != NULL) {
+    if (scene) {
         scene->SetMotion(motion);
     }
     return scene;
 }
 
 RCPtr<CScene> CProject::CreateScene(const char *name, const char *motion, CSceneCreator *creator) {
-    if (GetData() == NULL) {
+    if (!GetData()) {
         return RCPtr<CScene>(NULL);
     }
     RCPtr<CScene> scene = CreateScene(name, creator);
-    if (scene != NULL) {
+    if (scene) {
         scene->SetMotion(motion);
     }
     return scene;
@@ -267,7 +267,7 @@ RCPtr<CScene> CProject::GetScene(const char *name) {
 }
 
 RCPtr<CSceneList> CProject::CreateScenes(CSceneCreator *creator) {
-    if (GetData() == NULL) {
+    if (!GetData()) {
         return RCPtr<CSceneList>(NULL);
     }
     RCPtr<CSceneList> scenes(CSD_NEW(662) CSceneList, RCPtr<CSceneList>::DeleteRelease());
@@ -276,16 +276,16 @@ RCPtr<CSceneList> CProject::CreateScenes(CSceneCreator *creator) {
 }
 
 RCPtr<CSceneList> CProject::CreateScenes(const char *name, CSceneCreator *creator) {
-    if (GetData() == NULL) {
+    if (!GetData()) {
         return RCPtr<CSceneList>(NULL);
     }
     SceneFolder *folder = NULL;
-    if (strchr(name, '/') != NULL) {
+    if (strchr(name, '/')) {
         folder = GetFolderByPath(name, GetData());
     } else {
         folder = GetFolderByName(name, GetData());
     }
-    if (folder == NULL) {
+    if (!folder) {
         return RCPtr<CSceneList>(NULL);
     }
     RCPtr<CSceneList> scenes(CSD_NEW(718) CSceneList, RCPtr<CSceneList>::DeleteRelease());
@@ -444,11 +444,11 @@ RCPtr<CTexList> CProject::GetTexList() const {
 }
 
 void CProject::SetFonts(const CFontCollection *fonts) {
-    if (m_fonts != NULL) {
+    if (m_fonts) {
         delete m_fonts;
         m_fonts = NULL;
     }
-    if (fonts != NULL) {
+    if (fonts) {
         m_fonts = CSD_NEW(1318) CFontCollection(*fonts);
     }
     for (NameMap::iterator scene = m_scenes.begin(); scene != m_scenes.end(); ++scene) {
@@ -471,21 +471,21 @@ void CProject::RemoveAllScenes() {
 }
 
 RCPtr<CScene> CProject::CreateScene(const char *name, CSceneCreator *creator) {
-    if (GetData() == NULL) {
+    if (!GetData()) {
         return RCPtr<CScene>(NULL);
     }
     Scene *data = NULL;
     const char *key = NULL;
-    if (strchr(name, '/') != NULL) {
+    if (strchr(name, '/')) {
         data = GetSceneByPath(name, GetData(), &key);
     } else {
         data = GetSceneByName(name, GetData(), &key);
     }
-    if (data == NULL) {
+    if (!data) {
         return RCPtr<CScene>(NULL);
     }
     RCPtr<CScene> scene(NULL);
-    if (creator != NULL) {
+    if (creator) {
         scene.Reset(creator->Create());
     } else {
         scene.Reset(CSD_NEW(1401) CScene, RCPtr<CScene>::DeleteRelease());
@@ -498,7 +498,7 @@ RCPtr<CScene> CProject::CreateScene(const char *name, CSceneCreator *creator) {
 RCPtr<CScene> CProject::CreateScene(Scene *data, const char *name, const RCPtr<CSceneList> &scenes,
                                     CSceneCreator *creator) {
     RCPtr<CScene> scene(NULL);
-    if (creator != NULL) {
+    if (creator) {
         scene.Reset(creator->Create());
     } else {
         scene.Reset(CSD_NEW(1427) CScene, RCPtr<CScene>::DeleteRelease());

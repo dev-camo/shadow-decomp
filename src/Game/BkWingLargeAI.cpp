@@ -39,7 +39,7 @@ EnemyAIState_BkWingLargeAI_ResistVacuum::EnemyAIState_BkWingLargeAI_ResistVacuum
 
 void EnemyAIState_BkWingLargeAI_ResistVacuum::SetOwner(EnemyBaseAI *ai) {
     BkWingLargeAI *owner = dynamic_cast<BkWingLargeAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -65,7 +65,7 @@ EnemyAIState_BkWingLargeAI_Caution::EnemyAIState_BkWingLargeAI_Caution() : m_ai(
 
 void EnemyAIState_BkWingLargeAI_Caution::SetOwner(EnemyBaseAI *ai) {
     BkWingLargeAI *owner = dynamic_cast<BkWingLargeAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -91,7 +91,7 @@ EnemyAIState_BkWingLargeAI_Attack::EnemyAIState_BkWingLargeAI_Attack() : m_ai(0)
 
 void EnemyAIState_BkWingLargeAI_Attack::SetOwner(EnemyBaseAI *ai) {
     BkWingLargeAI *owner = dynamic_cast<BkWingLargeAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -117,7 +117,7 @@ EnemyAIState_BkWingLargeAI_DeadToAirWing::EnemyAIState_BkWingLargeAI_DeadToAirWi
 
 void EnemyAIState_BkWingLargeAI_DeadToAirWing::SetOwner(EnemyBaseAI *ai) {
     BkWingLargeAI *owner = dynamic_cast<BkWingLargeAI *>(ai);
-    if (owner != 0) {
+    if (owner) {
         m_ai = owner;
     }
 }
@@ -167,11 +167,11 @@ void BkWingLargeAI::CreateVehicle() {
         kind = Vehicle::Kind::AirBolt;
     }
     Vehicle::VehicleTask *task = Vehicle::CreateVehicle(kind);
-    if (task != 0) {
+    if (task) {
         task->SetTransform(&m_enemy->GetPosition(), &m_enemy->GetRotation());
         task->RemoveWhenOutOfRange();
         SetAdapter *owner = m_enemy->m_set->GetSetAdapter();
-        if (owner != 0) {
+        if (owner) {
             task->SetRemovalRange(owner->GetRangeWithMargin());
         } else {
             task->SetRemovalRange(500.0f);

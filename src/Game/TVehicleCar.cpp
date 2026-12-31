@@ -228,10 +228,10 @@ void TVehicleCar::Update(float dt) {
 }
 
 void TVehicleCar::GetSeatTransform(Vector3 *position, Angle3 *rotation) {
-    if (position != 0) {
+    if (position) {
         *position = m_move->GetSeatTransform()->m_position;
     }
-    if (rotation != 0) {
+    if (rotation) {
         *rotation = m_move->GetSeatTransform()->m_rotation;
     }
 }
@@ -289,7 +289,7 @@ void TVehicleCar::LoadCommonModel(CarCommonModel model) {
         if (data.m_commonModels[model].m_model >= 0) {
             RpClump *clump = static_cast<RpClump *>(
                 resources->GetData(RESOURCE_VEHICLE, data.m_commonModels[model].m_model));
-            if (clump != 0) {
+            if (clump) {
                 m_models.m_commonModels[model].m_clump = RpClumpClone(clump);
                 m_models.m_commonModels[model].m_world =
                     LandManager::Instance()->GetWorld(data.m_commonModels[model].m_world);
@@ -333,7 +333,7 @@ void TVehicleCar::LoadDamageModel(CarDamageLevel level, CarDamageModel model) {
         if (data.m_damageModels[level][model].m_model >= 0) {
             RpClump *clump = static_cast<RpClump *>(
                 resources->GetData(RESOURCE_VEHICLE, data.m_damageModels[level][model].m_model));
-            if (clump != 0) {
+            if (clump) {
                 m_models.m_damageModels[level][model].m_clump = RpClumpClone(clump);
                 m_models.m_damageModels[level][model].m_world =
                     LandManager::Instance()->GetWorld(data.m_damageModels[level][model].m_world);
@@ -371,19 +371,19 @@ void TVehicleCar::LoadDamageModels(CarDamageLevel level) {
 }
 
 inline void TVehicleCar::ReleaseCommonModel(CarCommonModel model) {
-    if (m_models.m_commonModels[model].m_clump != 0) {
-        if (m_models.m_commonModels[model].m_motionBinding != 0) {
+    if (m_models.m_commonModels[model].m_clump) {
+        if (m_models.m_commonModels[model].m_motionBinding) {
             delete m_models.m_commonModels[model].m_motionBinding;
             m_models.m_commonModels[model].m_motionBinding = 0;
         }
-        if (m_models.m_commonModels[model].m_motion != 0) {
+        if (m_models.m_commonModels[model].m_motion) {
             stMtnDestroyPlayWork(m_models.m_commonModels[model].m_motion);
             m_models.m_commonModels[model].m_motion = 0;
         }
         m_models.m_commonModels[model].m_world = 0;
 
         RpWorld *world = RpClumpGetWorld(m_models.m_commonModels[model].m_clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, m_models.m_commonModels[model].m_clump);
         }
         RpClumpDestroy(m_models.m_commonModels[model].m_clump);
@@ -398,19 +398,19 @@ void TVehicleCar::ReleaseCommonModels() {
 }
 
 inline void TVehicleCar::ReleaseDamageModel(CarDamageLevel level, CarDamageModel model) {
-    if (m_models.m_damageModels[level][model].m_clump != 0) {
-        if (m_models.m_damageModels[level][model].m_motionBinding != 0) {
+    if (m_models.m_damageModels[level][model].m_clump) {
+        if (m_models.m_damageModels[level][model].m_motionBinding) {
             delete m_models.m_damageModels[level][model].m_motionBinding;
             m_models.m_damageModels[level][model].m_motionBinding = 0;
         }
-        if (m_models.m_damageModels[level][model].m_motion != 0) {
+        if (m_models.m_damageModels[level][model].m_motion) {
             stMtnDestroyPlayWork(m_models.m_damageModels[level][model].m_motion);
             m_models.m_damageModels[level][model].m_motion = 0;
         }
         m_models.m_damageModels[level][model].m_world = 0;
 
         RpWorld *world = RpClumpGetWorld(m_models.m_damageModels[level][model].m_clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, m_models.m_damageModels[level][model].m_clump);
         }
         RpClumpDestroy(m_models.m_damageModels[level][model].m_clump);

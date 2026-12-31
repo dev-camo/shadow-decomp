@@ -42,7 +42,7 @@ TPjsCsd::~TPjsCsd() {
 }
 
 bool TPjsCsd::Update() {
-    if (m_project != NULL) {
+    if (m_project) {
         m_project->Update();
         RCPtr<CScene> scene(GetScene());
         if (scene == g_nullScene) {
@@ -50,7 +50,7 @@ bool TPjsCsd::Update() {
             return false;
         }
         if (scene->GetLastFrame() >= scene->GetMotionEnd()) {
-            if (m_firstMotion != NULL) {
+            if (m_firstMotion) {
                 StartNextMotion();
                 m_isPlaying = true;
             } else {
@@ -65,7 +65,7 @@ bool TPjsCsd::Update() {
 }
 
 void TPjsCsd::Draw() {
-    if (g_isCsdDrawEnabled && m_project != NULL) {
+    if (g_isCsdDrawEnabled && m_project) {
         m_project->Draw();
     }
 }
@@ -101,7 +101,7 @@ bool TPjsCsd::StartNextMotion() {
         }
         scene->SetFrame(0.0f);
         scene->Resume();
-        if (m_firstMotion != NULL) {
+        if (m_firstMotion) {
             MotionRequest *next = m_firstMotion->next;
             FreeMemory(m_firstMotion);
             m_firstMotion = next;
@@ -111,14 +111,14 @@ bool TPjsCsd::StartNextMotion() {
 }
 
 RCPtr<CScene> TPjsCsd::GetScene() const {
-    if (m_project != NULL) {
+    if (m_project) {
         return m_project->GetScene(m_sceneName);
     }
     return g_nullScene;
 }
 
 bool TPjsCsd::LoadFile(const char *name) {
-    if (m_project != NULL) {
+    if (m_project) {
         return false;
     }
     m_project = new CProject();
@@ -132,7 +132,7 @@ bool TPjsCsd::LoadFile(const char *name) {
 }
 
 bool TPjsCsd::LoadFile(const char *name, const char *textures) {
-    if (m_project != NULL) {
+    if (m_project) {
         return false;
     }
     m_project = new CProject();
@@ -160,7 +160,7 @@ static bool TPjsCsd_StrippedLoad(TPjsCsd *csd, void *data, u32 size, const char 
 }
 
 bool TPjsCsd::Load(void *data, u32 size) {
-    if (m_project != NULL) {
+    if (m_project) {
         return false;
     }
     m_project = new CProject();
@@ -174,10 +174,10 @@ bool TPjsCsd::Load(void *data, u32 size) {
 }
 
 void TPjsCsd::Unload() {
-    if (m_project == NULL) {
+    if (!m_project) {
         return;
     }
-    while (m_firstMotion != NULL) {
+    while (m_firstMotion) {
         MotionRequest *next = m_firstMotion->next;
         FreeMemory(m_firstMotion);
         m_firstMotion = next;
@@ -195,11 +195,11 @@ void TPjsCsd::AddMotionByIndex(s32 index, bool isOnce) {
     request->isOnce = isOnce;
     request->name[0] = '\0';
     MotionRequest *last = m_firstMotion;
-    if (last == NULL) {
+    if (!last) {
         m_firstMotion = request;
         return;
     }
-    while (last->next != NULL) {
+    while (last->next) {
         last = last->next;
     }
     last->next = request;
@@ -213,11 +213,11 @@ void TPjsCsd::AddMotion(const char *motion, bool isOnce) {
     request->isOnce = isOnce;
     strcpy(request->name, motion);
     MotionRequest *last = m_firstMotion;
-    if (last == NULL) {
+    if (!last) {
         m_firstMotion = request;
         return;
     }
-    while (last->next != NULL) {
+    while (last->next) {
         last = last->next;
     }
     last->next = request;
@@ -228,7 +228,7 @@ void TPjsCsd::AddMotion(const char *motion, bool isOnce) {
 void TPjsCsd::ClearMotions() {
     bool removed;
     do {
-        if (m_firstMotion != NULL) {
+        if (m_firstMotion) {
             MotionRequest *next = m_firstMotion->next;
             FreeMemory(m_firstMotion);
             m_firstMotion = next;
@@ -344,7 +344,7 @@ void TPjsSceneTourList::Finalize() {
 }
 
 bool TPjsSceneTourList::Add(TPjsSceneTour *tour, const char *name) {
-    if (tour == 0) {
+    if (!tour) {
         return false;
     }
     Entry entry;

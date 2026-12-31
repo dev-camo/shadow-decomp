@@ -133,7 +133,7 @@ void ResetEntry(MotionPattern *entry) {
 }
 
 Scene *GetSceneByName(const char *name, const Project *project, const char **foundName) {
-    if (foundName != NULL) {
+    if (foundName) {
         *foundName = NULL;
     }
     return FindScene(name, project->root, foundName);
@@ -146,15 +146,15 @@ static Scene *FindScene(const char *name, const SceneFolder *folder, const char 
     const NameEntry *entry = static_cast<const NameEntry *>(
         bsearch(&key, folder->sceneNames, folder->sceneCount, sizeof(NameEntry), CompareNames));
 
-    if (entry != NULL) {
-        if (foundName != NULL) {
+    if (entry) {
+        if (foundName) {
             *foundName = entry->name;
         }
         return folder->scenes[entry->index];
     }
     for (int i = 0; i < folder->folderCount; i++) {
         Scene *scene = FindScene(name, &folder->folders[i], foundName);
-        if (scene != NULL) {
+        if (scene) {
             return scene;
         }
     }
@@ -169,14 +169,14 @@ const NodeEntry *FindNode(const char *name, const Scene *scene) {
     const NodeEntry *entry = static_cast<const NodeEntry *>(
         bsearch(&key, scene->nodes, scene->nodeCount, sizeof(NodeEntry), CompareNodeNames));
     /* The test changes nothing, but the original has it: a bare return is 0x10 bytes shorter. */
-    if (entry != NULL) {
+    if (entry) {
         return entry;
     }
     return NULL;
 }
 
 Scene *GetSceneByPath(const char *path, const Project *project, const char **foundName) {
-    if (foundName != NULL) {
+    if (foundName) {
         *foundName = NULL;
     }
     /* The path is copied because the lookup removes its components. The copy is not released when
@@ -210,7 +210,7 @@ static void CopyFirstComponent(char *buffer, char *path) {
 static void RemoveFirstComponent(char *path) {
     char *copy = static_cast<char *>(Alloc(strlen(path) + 1, __FILE__, 723));
 
-    if (copy == NULL) {
+    if (!copy) {
         strcpy(path, "");
         return;
     }
@@ -232,7 +232,7 @@ static int HasSeparator(char *path) {
 static Scene *FindSceneByPath(char *path, const SceneFolder *folder, const char **foundName) {
     if (HasSeparator(path)) {
         char *component = static_cast<char *>(Alloc(strlen(path) + 1, __FILE__, 773));
-        if (component == NULL) {
+        if (!component) {
             return NULL;
         }
         CopyFirstComponent(component, path);
@@ -242,7 +242,7 @@ static Scene *FindSceneByPath(char *path, const SceneFolder *folder, const char 
         const NameEntry *entry = static_cast<const NameEntry *>(bsearch(
             &key, folder->folderNames, folder->folderCount, sizeof(NameEntry), CompareNames));
         Free(component);
-        if (entry != NULL) {
+        if (entry) {
             RemoveFirstComponent(path);
             return FindSceneByPath(path, &folder->folders[entry->index], foundName);
         }
@@ -254,8 +254,8 @@ static Scene *FindSceneByPath(char *path, const SceneFolder *folder, const char 
     key.index = -1;
     const NameEntry *entry = static_cast<const NameEntry *>(
         bsearch(&key, folder->sceneNames, folder->sceneCount, sizeof(NameEntry), CompareNames));
-    if (entry != NULL) {
-        if (foundName != NULL) {
+    if (entry) {
+        if (foundName) {
             *foundName = folder->sceneNames[entry->index].name;
         }
         return folder->scenes[entry->index];
@@ -289,12 +289,12 @@ static SceneFolder *FindFolderByName(const char *name, const SceneFolder *folder
     const NameEntry *entry = static_cast<const NameEntry *>(
         bsearch(&key, folder->folderNames, folder->folderCount, sizeof(NameEntry), CompareNames));
 
-    if (entry != NULL) {
+    if (entry) {
         return &folder->folders[entry->index];
     }
     for (int i = 0; i < folder->folderCount; i++) {
         SceneFolder *found = FindFolderByName(name, &folder->folders[i]);
-        if (found != NULL) {
+        if (found) {
             return found;
         }
     }
@@ -304,7 +304,7 @@ static SceneFolder *FindFolderByName(const char *name, const SceneFolder *folder
 static SceneFolder *FindFolderByPath(char *path, const SceneFolder *folder) {
     if (HasSeparator(path)) {
         char *component = static_cast<char *>(Alloc(strlen(path) + 1, __FILE__, 1046));
-        if (component == NULL) {
+        if (!component) {
             return NULL;
         }
         CopyFirstComponent(component, path);
@@ -314,7 +314,7 @@ static SceneFolder *FindFolderByPath(char *path, const SceneFolder *folder) {
         const NameEntry *entry = static_cast<const NameEntry *>(bsearch(
             &key, folder->folderNames, folder->folderCount, sizeof(NameEntry), CompareNames));
         Free(component);
-        if (entry != NULL) {
+        if (entry) {
             RemoveFirstComponent(path);
             return FindFolderByPath(path, &folder->folders[entry->index]);
         }
@@ -326,7 +326,7 @@ static SceneFolder *FindFolderByPath(char *path, const SceneFolder *folder) {
     key.index = -1;
     const NameEntry *entry = static_cast<const NameEntry *>(
         bsearch(&key, folder->folderNames, folder->folderCount, sizeof(NameEntry), CompareNames));
-    if (entry != NULL) {
+    if (entry) {
         return &folder->folders[entry->index];
     }
     return NULL;
@@ -339,7 +339,7 @@ int FindNameIndex(const NameEntry *names, int count, const char *name) {
     const NameEntry *entry = static_cast<const NameEntry *>(
         bsearch(&key, names, count, sizeof(NameEntry), CompareNames));
 
-    if (entry != NULL) {
+    if (entry) {
         return entry->index;
     }
     return -1;

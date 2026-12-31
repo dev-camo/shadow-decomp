@@ -122,7 +122,7 @@ void EffectCrash3DParams::FindGround() {
     Line segment(start, end);
     CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
         &segment, COLLISION_QUERY_LAND, CULLING_GROUP_ALL, 0, 0);
-    if (hits != 0 && hits->Size() > 0) {
+    if (hits && hits->Size() > 0) {
         Vector3 point(hits->GetFirst()->GetDetail()->GetPoint());
         groundY = point.y;
         delete hits;
@@ -191,19 +191,19 @@ void GadgetCrash3D::Initialize() {
 }
 
 void GadgetCrash3D::Finalize() {
-    if (lbl_805EF1F4 != 0) {
+    if (lbl_805EF1F4) {
         delete lbl_805EF1F4;
         lbl_805EF1F4 = 0;
     }
     delete[] s_crash3DRParams;
     s_crash3DRParams = 0;
-    if (lbl_805EF1F0 != 0) {
+    if (lbl_805EF1F0) {
         delete lbl_805EF1F0;
         lbl_805EF1F0 = 0;
     }
     delete[] s_crash3DParams;
     s_crash3DParams = 0;
-    if (s_random != 0) {
+    if (s_random) {
         delete s_random;
         s_random = 0;
     }
@@ -218,7 +218,7 @@ TObjEffCrash3D::TObjEffCrash3D(EffectCrash3DParams *params) : Task(params->paren
     m_position = params->position;
     m_rotation = params->rotation;
     for (int i = 0; i < params->objCount; i++) {
-        if (params->clumps[i] != 0) {
+        if (params->clumps[i]) {
             for (int j = 0; j < params->objs[i].count; j++) {
                 new TObjEffCrash3DChildObj(this, &m_position, &m_rotation, params->speed,
                                            params->clumps[i], params->type, params->radius,
@@ -313,7 +313,7 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *orig
     m_state = STATE_MOVING;
 
     m_clump = RpClumpClone(clump);
-    if (m_clump == 0) {
+    if (!m_clump) {
         Finish();
         return;
     }
@@ -325,9 +325,9 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *orig
 }
 
 TObjEffCrash3DChildObj::~TObjEffCrash3DChildObj() {
-    if (m_clump != 0) {
+    if (m_clump) {
         RpWorld *world = RpClumpGetWorld(m_clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, m_clump);
         }
         RpClumpDestroy(m_clump);
@@ -336,7 +336,7 @@ TObjEffCrash3DChildObj::~TObjEffCrash3DChildObj() {
 }
 
 void TObjEffCrash3DChildObj::SetPosition() {
-    if (m_clump != 0) {
+    if (m_clump) {
         RwV3d translation;
         translation.x = m_position.x;
         translation.y = m_position.y;
@@ -421,7 +421,7 @@ void TObjEffCrash3DChildObj::Update(float) {
 static inline RpHAnimHierarchy *GetHierarchy(RpClump *clump) {
     RpHAnimHierarchy *hierarchy = 0;
     hierarchy = RpHAnimFrameGetHierarchy(static_cast<RwFrame *>(clump->object.parent));
-    if (hierarchy == 0) {
+    if (!hierarchy) {
         RwFrameForAllChildren(static_cast<RwFrame *>(clump->object.parent), GetChildFrameHierarchy,
                               &hierarchy);
     }
@@ -433,7 +433,7 @@ static inline RpHAnimHierarchy *GetHierarchy(RpClump *clump) {
  * every node index (USA (GUPE8P) 0x8015E41C). */
 inline RwFrame *TObjEffCrash3DR::SearchNodeFrameFromNodeID(int index) {
     int node = -1;
-    if (m_hierarchy != 0) {
+    if (m_hierarchy) {
         for (int i = 0; i < m_hierarchy->numNodes; i++) {
             if (index == m_hierarchy->pNodeInfo[i].nodeIndex) {
                 node = i;
@@ -467,7 +467,7 @@ TObjEffCrash3DR::TObjEffCrash3DR(EffectCrash3DRParams *params) : Task(params->pa
     m_rotation = params->rotation;
     m_blendFunction = params->blendFunction;
     m_clump = RpClumpClone(params->clump);
-    if (m_clump == 0) {
+    if (!m_clump) {
         Finish();
         return;
     }
@@ -479,18 +479,18 @@ TObjEffCrash3DR::TObjEffCrash3DR(EffectCrash3DRParams *params) : Task(params->pa
     objRpClumpForAllAtomicsToSetRenderCallbackToUseLight(m_clump, params->lightNum);
 
     m_hierarchy = GetHierarchy(m_clump);
-    if (m_hierarchy != 0) {
+    if (m_hierarchy) {
         RpHAnimHierarchyAttach(m_hierarchy);
     }
 
-    if (m_hierarchy != 0) {
+    if (m_hierarchy) {
         for (int i = 1; i < m_hierarchy->numNodes; i++) {
             RwFrame *frame = SearchNodeFrameFromNodeID(i);
-            if (frame == 0) {
+            if (!frame) {
                 break;
             }
             RpAtomic *atomic = SearchAtomicFromFrame(frame);
-            if (atomic != 0) {
+            if (atomic) {
                 new TObjEffCrash3DRChildObj(this, &m_position, &m_rotation, &params->velocity,
                                             &params->scale, params->speed, frame, atomic,
                                             params->groundY, params->bounce, params->time,
@@ -506,9 +506,9 @@ TObjEffCrash3DR::TObjEffCrash3DR(EffectCrash3DRParams *params) : Task(params->pa
 }
 
 TObjEffCrash3DR::~TObjEffCrash3DR() {
-    if (m_clump != 0) {
+    if (m_clump) {
         RpWorld *world = RpClumpGetWorld(m_clump);
-        if (world != 0) {
+        if (world) {
             RpWorldRemoveClump(world, m_clump);
         }
         RpClumpDestroy(m_clump);
@@ -614,7 +614,7 @@ TObjEffCrash3DRChildObj::TObjEffCrash3DRChildObj(Task *parent, const Vector3 *or
 }
 
 void TObjEffCrash3DRChildObj::SetPosition() {
-    if (m_frame != 0) {
+    if (m_frame) {
         RwV3d vector;
         vector.x = m_position.x;
         vector.y = m_position.y;
@@ -711,7 +711,7 @@ void TObjEffCrash3DRChildObj::Update(float) {
  * children only, so a later child with a hierarchy replaces it. */
 static RwFrame *GetChildFrameHierarchy(RwFrame *frame, void *data) {
     RpHAnimHierarchy *hierarchy = RpHAnimFrameGetHierarchy(frame);
-    if (hierarchy == 0) {
+    if (!hierarchy) {
         RwFrameForAllChildren(frame, GetChildFrameHierarchy, data);
         return frame;
     }

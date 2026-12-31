@@ -27,7 +27,7 @@ BossTarget::Impl::Impl(BossVarParam *param) : m_param(param) {
     /* Never used, but the original constructs and destroys it, too. */
     boost::shared_ptr<Target> target;
 
-    while (record != 0 && record->flags != 0) {
+    while (record && record->flags != 0) {
         m_targets.PushBack(Target::Create(m_param->m_charInfo, record->flags));
         record++;
     }
@@ -42,7 +42,7 @@ BossTarget::Impl::~Impl() {
 }
 
 void BossTarget::Impl::Update(float dt) {
-    if (m_param->m_motion != 0) {
+    if (m_param->m_motion) {
         SharedList<Target>::Iterator it;
         const BossTargetDesc *record;
 

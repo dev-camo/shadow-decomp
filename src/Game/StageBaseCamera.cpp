@@ -55,7 +55,7 @@ void StageBaseCamera::SetExternal(boost::shared_ptr<CameraMode> mode, int adjust
 void StageBaseCamera::Clear() {
     ReleaseCameraMode(m_externalMode);
     m_externalAdjustId = Adjust::Void;
-    if (m_externalAdjustParams != 0) {
+    if (m_externalAdjustParams) {
         delete m_externalAdjustParams;
         m_externalAdjustParams = 0;
     }
@@ -75,7 +75,7 @@ bool StageBaseCamera::ClearExternal(boost::shared_ptr<CameraMode> mode) {
     if (m_externalMode && mode == m_externalMode) {
         ReleaseCameraMode(m_externalMode);
         m_externalAdjustId = Adjust::Void;
-        if (m_externalAdjustParams != 0) {
+        if (m_externalAdjustParams) {
             delete m_externalAdjustParams;
             m_externalAdjustParams = 0;
         }

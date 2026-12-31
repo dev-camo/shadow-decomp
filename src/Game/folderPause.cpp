@@ -75,7 +75,7 @@ void folderPause::CreateScenes(CProject *project) {
 
     const StageInfo *record = StageInfoTable::Instance()->FindRecord(-1);
 
-    if (record != 0) {
+    if (record) {
         for (int i = 0; i < Mission::Type::Count; i++) {
             if (record->missions[i].missionId == -1) {
                 RCPtr<CNode> node;

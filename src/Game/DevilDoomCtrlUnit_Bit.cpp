@@ -921,16 +921,16 @@ void DevilDoomCtrlUnit_BitLaser::Init() {
 
 bool DevilDoomCtrlUnit_BitLaser::Update(float arg) {
     m_time += arg;
-    if (m_stopFlag != 0 && *m_stopFlag != 0) {
+    if (m_stopFlag && *m_stopFlag != 0) {
         m_stopping = 1;
         m_stopFlag = 0;
         m_directionSource = 0;
         m_startSource = 0;
     }
-    if (m_startSource != 0) {
+    if (m_startSource) {
         m_start = *m_startSource;
     }
-    if (m_directionSource != 0) {
+    if (m_directionSource) {
         m_direction = *m_directionSource;
     }
 
@@ -1007,7 +1007,7 @@ bool DevilDoomCtrlUnit_BitLaser::Update(float arg) {
     m_colli->SetPosition(position);
     m_colli->SetRotation(angles);
     m_colli->SetSize(m_width, 0.0f, 0.5f * length, -2);
-    if (m_startSource != 0) {
+    if (m_startSource) {
         m_soundPosition = position;
         m_soundPosition.y = 0.0f;
     } else {

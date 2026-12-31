@@ -21,14 +21,14 @@ EffectArrangerUSA::EffectArrangerUSA(::Effect::System::EffectElementDefinition *
         return;
     }
     EffectLaunchInfoUSA *infoUSA = dynamic_cast<EffectLaunchInfoUSA *>(info);
-    if (infoUSA != 0) {
+    if (infoUSA) {
         m_launchInfo = new EffectLaunchInfoUSA(infoUSA->m_file, infoUSA->m_resource);
     }
 }
 
 /* Deletes m_launchInfo only when it is the USA copy the constructor made. */
 EffectArrangerUSA::~EffectArrangerUSA() {
-    if (m_launchInfo != 0 && dynamic_cast<EffectLaunchInfoUSA *>(m_launchInfo) != 0) {
+    if (m_launchInfo && dynamic_cast<EffectLaunchInfoUSA *>(m_launchInfo)) {
         delete m_launchInfo;
         m_launchInfo = 0;
     }
