@@ -23,7 +23,7 @@ static const char *s_jingleFiles[PLAYER_JINGLE_COUNT][2] = {
 };
 
 void PlayPlayerJingle(PlayerJingle jingle) {
-    if (jingle < 0 || jingle >= PLAYER_JINGLE_COUNT) {
+    if (!(0 <= jingle && jingle < PLAYER_JINGLE_COUNT)) {
         return;
     }
 
@@ -41,7 +41,7 @@ void PlayPlayerJingle(PlayerJingle jingle) {
 }
 
 void StopPlayerJingle(PlayerJingle jingle) {
-    if (jingle < 0 || jingle >= PLAYER_JINGLE_COUNT) {
+    if (!(0 <= jingle && jingle < PLAYER_JINGLE_COUNT)) {
         return;
     }
 

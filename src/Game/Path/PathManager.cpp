@@ -222,97 +222,99 @@ bool PathManager::FindNearestPath(PathCtrl *path, const Vector3 *pos, float radi
     GroupList::iterator it;
     for (it = m_groups.begin(); it != m_groups.end(); it++) {
         PathGroup *group = *it;
-        if (noLimit ||
-            (group->boxLow.x - radius <= pos->x && group->boxLow.y - radius <= pos->y &&
-             group->boxLow.z - radius <= pos->z && pos->x <= group->boxHigh.x + radius &&
-             pos->y <= group->boxHigh.y + radius && pos->z <= group->boxHigh.z + radius)) {
-            for (std::list<boost::shared_ptr<PathData> >::iterator data = group->paths.begin();
-                 data != group->paths.end(); data++) {
-                boost::shared_ptr<PathData> candidate = *data;
-                u32 flags = candidate->flags;
-                PathFilterRecord record = {flags, arg};
-                if (filter && !filter(&record)) {
-                    continue;
-                }
-                if (noLimit || (candidate->boxLow.x - radius <= pos->x &&
-                                candidate->boxLow.y - radius <= pos->y &&
-                                candidate->boxLow.z - radius <= pos->z &&
-                                pos->x <= candidate->boxHigh.x + radius &&
-                                pos->y <= candidate->boxHigh.y + radius &&
-                                pos->z <= candidate->boxHigh.z + radius)) {
-                    const PathPointList *points = candidate->pointList;
-                    for (int i = 0; i < points->count - 1; i++) {
-                        PathPoint *start = &points->points[i];
-                        PathPoint *end = &points->points[i + 1];
-                        if (!noLimit) {
-                            u32 lower = start->lowerFlags;
-                            if (lower & PathPoint::kLowerX) {
-                                if (!(end->position.x - radius <= pos->x &&
-                                      pos->x <= start->position.x + radius)) {
-                                    continue;
-                                }
-                            } else if (!(start->position.x - radius <= pos->x &&
-                                         pos->x <= end->position.x + radius)) {
+        if (!noLimit &&
+            !(group->boxLow.x - radius <= pos->x && group->boxLow.y - radius <= pos->y &&
+              group->boxLow.z - radius <= pos->z && pos->x <= group->boxHigh.x + radius &&
+              pos->y <= group->boxHigh.y + radius && pos->z <= group->boxHigh.z + radius)) {
+            continue;
+        }
+
+        std::list<boost::shared_ptr<PathData> >::iterator data;
+        for (data = group->paths.begin(); data != group->paths.end(); data++) {
+            boost::shared_ptr<PathData> candidate = *data;
+            u32 flags = candidate->flags;
+            PathFilterRecord record = {flags, arg};
+            if (filter && !filter(&record)) {
+                continue;
+            }
+            if (noLimit ||
+                (candidate->boxLow.x - radius <= pos->x && candidate->boxLow.y - radius <= pos->y &&
+                 candidate->boxLow.z - radius <= pos->z &&
+                 pos->x <= candidate->boxHigh.x + radius &&
+                 pos->y <= candidate->boxHigh.y + radius &&
+                 pos->z <= candidate->boxHigh.z + radius)) {
+                const PathPointList *points = candidate->pointList;
+                for (int i = 0; i < points->count - 1; i++) {
+                    PathPoint *start = &points->points[i];
+                    PathPoint *end = &points->points[i + 1];
+                    if (!noLimit) {
+                        u32 lower = start->lowerFlags;
+                        if (lower & PathPoint::kLowerX) {
+                            if (!(end->position.x - radius <= pos->x &&
+                                  pos->x <= start->position.x + radius)) {
                                 continue;
                             }
-                            if (lower & PathPoint::kLowerY) {
-                                if (!(end->position.y - radius <= pos->y &&
-                                      pos->y <= start->position.y + radius)) {
-                                    continue;
-                                }
-                            } else if (!(start->position.y - radius <= pos->y &&
-                                         pos->y <= end->position.y + radius)) {
-                                continue;
-                            }
-                            if (lower & PathPoint::kLowerZ) {
-                                if (!(end->position.z - radius <= pos->z &&
-                                      pos->z <= start->position.z + radius)) {
-                                    continue;
-                                }
-                            } else if (!(start->position.z - radius <= pos->z &&
-                                         pos->z <= end->position.z + radius)) {
-                                continue;
-                            }
+                        } else if (!(start->position.x - radius <= pos->x &&
+                                     pos->x <= end->position.x + radius)) {
+                            continue;
                         }
-                        Vector3 segment(end->position.x - start->position.x,
-                                        end->position.y - start->position.y,
-                                        end->position.z - start->position.z);
-                        Vector3 offset(pos->x - start->position.x, pos->y - start->position.y,
-                                       pos->z - start->position.z);
-                        float fraction = Dot(offset, segment);
-                        float lengthSquared = Dot(segment, segment);
-                        if (0.0f <= fraction && fraction <= lengthSquared) {
-                            fraction /= lengthSquared;
-                            Vector3 nearest(segment.x * fraction + start->position.x,
-                                            segment.y * fraction + start->position.y,
-                                            segment.z * fraction + start->position.z);
-                            float distance = DistanceSquared(*pos, nearest);
-                            if (limit == -1.0f || distance <= limit) {
-                                best = candidate;
-                                bestFraction = fraction;
-                                bestSegment = i;
-                                limit = distance;
+                        if (lower & PathPoint::kLowerY) {
+                            if (!(end->position.y - radius <= pos->y &&
+                                  pos->y <= start->position.y + radius)) {
+                                continue;
                             }
-                        } else if (fraction < 0.0f) {
-                            Vector3 toStart(start->position.x - pos->x, start->position.y - pos->y,
-                                            start->position.z - pos->z);
-                            float distance = toStart.LengthSquared();
-                            if (limit == -1.0f || distance <= limit) {
-                                best = candidate;
-                                bestSegment = i;
-                                bestFraction = 0.0f;
-                                limit = distance;
+                        } else if (!(start->position.y - radius <= pos->y &&
+                                     pos->y <= end->position.y + radius)) {
+                            continue;
+                        }
+                        if (lower & PathPoint::kLowerZ) {
+                            if (!(end->position.z - radius <= pos->z &&
+                                  pos->z <= start->position.z + radius)) {
+                                continue;
                             }
-                        } else if (i == points->count - 2) {
-                            Vector3 toEnd(end->position.x - pos->x, end->position.y - pos->y,
-                                          end->position.z - pos->z);
-                            float distance = toEnd.LengthSquared();
-                            if (limit == -1.0f || distance <= limit) {
-                                best = candidate;
-                                bestSegment = i;
-                                bestFraction = 1.0f;
-                                limit = distance;
-                            }
+                        } else if (!(start->position.z - radius <= pos->z &&
+                                     pos->z <= end->position.z + radius)) {
+                            continue;
+                        }
+                    }
+                    Vector3 segment(end->position.x - start->position.x,
+                                    end->position.y - start->position.y,
+                                    end->position.z - start->position.z);
+                    Vector3 offset(pos->x - start->position.x, pos->y - start->position.y,
+                                   pos->z - start->position.z);
+                    float projection = Dot(offset, segment);
+                    float lengthSquared = Dot(segment, segment);
+                    if (0.0f <= projection && projection <= lengthSquared) {
+                        float fraction = projection / lengthSquared;
+                        Vector3 nearest(segment.x * fraction + start->position.x,
+                                        segment.y * fraction + start->position.y,
+                                        segment.z * fraction + start->position.z);
+                        float distance = DistanceSquared(*pos, nearest);
+                        if (limit == -1.0f || distance <= limit) {
+                            best = candidate;
+                            bestFraction = fraction;
+                            bestSegment = i;
+                            limit = distance;
+                        }
+                    } else if (projection < 0.0f) {
+                        Vector3 toStart(start->position.x - pos->x, start->position.y - pos->y,
+                                        start->position.z - pos->z);
+                        float distance = toStart.LengthSquared();
+                        if (limit == -1.0f || distance <= limit) {
+                            best = candidate;
+                            bestSegment = i;
+                            bestFraction = 0.0f;
+                            limit = distance;
+                        }
+                    } else if (i == points->count - 2) {
+                        Vector3 toEnd(end->position.x - pos->x, end->position.y - pos->y,
+                                      end->position.z - pos->z);
+                        float distance = toEnd.LengthSquared();
+                        if (limit == -1.0f || distance <= limit) {
+                            best = candidate;
+                            bestSegment = i;
+                            bestFraction = 1.0f;
+                            limit = distance;
                         }
                     }
                 }
@@ -446,8 +448,8 @@ bool PathManager::AdvanceAlongPath(PathCtrl *path, float distance, PathDirection
 bool PathManager::SelectPathByNumber(PathCtrl *path, u32 id) {
     GroupList::iterator it;
     for (it = m_groups.begin(); it != m_groups.end(); it++) {
-        for (std::list<boost::shared_ptr<PathData> >::iterator data = (*it)->paths.begin();
-             data != (*it)->paths.end(); data++) {
+        std::list<boost::shared_ptr<PathData> >::iterator data;
+        for (data = (*it)->paths.begin(); data != (*it)->paths.end(); data++) {
             boost::shared_ptr<PathData> candidate = *data;
             if (id == candidate->id) {
                 path->m_data = candidate;

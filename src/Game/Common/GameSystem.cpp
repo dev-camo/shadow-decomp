@@ -94,7 +94,7 @@ GameSystem::~GameSystem() {
  * InitializeGame makes this the file manager's m_exists. */
 inline bool FileExists(const char *path) {
     char name[0x80];
-    for (int i = 0; i < 0x80; i++) {
+    for (int i = 0; i < sizeof(name); i++) {
         if (path[i] >= 'a' && path[i] <= 'z') {
             name[i] = path[i] - 0x20;
         } else if (path[i] == '\\') {
@@ -351,8 +351,8 @@ void UpdateFrameTime() {
 
     int period =
         static_cast<int>(1000000.0f * (1.0f / static_cast<float>(g_gameState.refreshRate)));
-    float min_time = 0.000001f * static_cast<float>(period);
-    float max_time = min_time * static_cast<float>(g_gameState.frameTime.maxFrameCount);
+    float max_time = 0.000001f * static_cast<float>(period) *
+                     static_cast<float>(g_gameState.frameTime.maxFrameCount);
 
     if (first) {
         last_time = RsMicroTimer();
@@ -385,8 +385,8 @@ void UpdateFrameTime() {
 
     if (l_frameTime > max_time) {
         l_frameTime = max_time;
-    } else if (l_frameTime < min_time) {
-        l_frameTime = min_time;
+    } else if (l_frameTime < 0.000001f * static_cast<float>(period)) {
+        l_frameTime = 0.000001f * static_cast<float>(period);
     }
 
     g_gameState.frameTime.Update(elapsed / period, l_frameTime);

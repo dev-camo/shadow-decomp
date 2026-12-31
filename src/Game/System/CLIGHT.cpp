@@ -322,13 +322,15 @@ void CLIGHT::SetCurrentNum(s8 index) {
 }
 
 void CLIGHT::SetLightRegular(s8 index) {
-    if (index != m_appliedNum) {
-        REGLIGHT_STRUCT *entry = &m_regTable[index];
-        SetColor(0, &entry->ambient);
-        SetColor(1, &entry->directional);
-        SetAngle(1, entry->angle[0], entry->angle[1]);
-        m_appliedNum = index;
+    if (index == m_appliedNum) {
+        return;
     }
+
+    REGLIGHT_STRUCT *entry = &m_regTable[index];
+    SetColor(0, &entry->ambient);
+    SetColor(1, &entry->directional);
+    SetAngle(1, entry->angle[0], entry->angle[1]);
+    m_appliedNum = index;
 }
 
 void CLIGHT::SetRegTableColor(s8 index, RwRGBAReal *color) {

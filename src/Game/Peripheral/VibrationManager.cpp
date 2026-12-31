@@ -36,7 +36,7 @@ Manager::~Manager() {
 }
 
 void Manager::Init() {
-    for (UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+    for (UnitList::iterator it = m_units.begin(); it != m_units.end(); it++) {
         (*it)->Init();
     }
 }
@@ -55,7 +55,7 @@ void Manager::Start() {
 }
 
 void Manager::Reset() {
-    for (UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+    for (UnitList::iterator it = m_units.begin(); it != m_units.end(); it++) {
         (*it)->SetCharacter(-1);
     }
     StopAll();
@@ -64,13 +64,13 @@ void Manager::Reset() {
 }
 
 void Manager::StopAll() {
-    for (UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+    for (UnitList::iterator it = m_units.begin(); it != m_units.end(); it++) {
         (*it)->Stop();
     }
 }
 
 void Manager::Update(float dt) {
-    for (UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+    for (UnitList::iterator it = m_units.begin(); it != m_units.end(); it++) {
         (*it)->Update(dt, m_state);
     }
 }
@@ -169,7 +169,7 @@ void Manager::AddRequestWithPos(boost::shared_ptr<RequestHandle> handle, int uni
 
 void Manager::Stop(boost::shared_ptr<RequestHandle> &handle) {
     for (std::vector<boost::weak_ptr<Request> >::iterator it = handle->m_requests.begin();
-         it != handle->m_requests.end(); ++it) {
+         it != handle->m_requests.end(); it++) {
         if (!it->expired()) {
             boost::shared_ptr<Request> request = it->lock();
             GetUnit(request->m_unit)->Remove(request);

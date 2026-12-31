@@ -852,7 +852,7 @@ ThrowBombTask::~ThrowBombTask() {
 }
 
 void ThrowBombTask::Update(float dt) {
-    m_bomb.get()->Update(dt);
+    m_bomb->Update(dt);
 }
 
 void SpawnThrowBomb(Task *parent, ThrowBomb::Kind kind, const ThrowBombParam *params) {

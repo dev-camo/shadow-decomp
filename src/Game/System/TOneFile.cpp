@@ -463,7 +463,7 @@ bool TOneFile::SetOneFile(void *buffer, u32 size) {
 }
 
 OneFileEntry *TOneFile::GetEntry(int index) const {
-    if (!Exist()) {
+    if (Exist() == false) {
         return NULL;
     }
     if (index < FIRST_FILE) {
@@ -476,7 +476,7 @@ OneFileEntry *TOneFile::GetEntry(int index) const {
 }
 
 int TOneFile::CheckFileID(const char *name) const {
-    if (!Exist()) {
+    if (Exist() == false) {
         return -1;
     }
     if (!name) {
@@ -494,8 +494,8 @@ int TOneFile::CheckFileID(const char *name) const {
             break;
         }
     }
-    OneFileHeader *header = m_header;
-    for (int i = FIRST_FILE; i < header->entryCount + FIRST_FILE; i++) {
+
+    for (int i = FIRST_FILE; i < m_header->entryCount + FIRST_FILE; i++) {
         OneFileEntry *entry = GetEntry(i);
         if (!entry) {
             break;
@@ -508,14 +508,14 @@ int TOneFile::CheckFileID(const char *name) const {
 }
 
 int TOneFile::SearchFileID(const char *substring, int start) const {
-    if (!Exist()) {
+    if (Exist() == false) {
         return -1;
     }
     if (!substring) {
         return -1;
     }
-    OneFileHeader *header = m_header;
-    for (int i = start; i < header->entryCount + FIRST_FILE; i++) {
+
+    for (int i = start; i < m_header->entryCount + FIRST_FILE; i++) {
         OneFileEntry *entry = GetEntry(i);
         if (!entry) {
             break;

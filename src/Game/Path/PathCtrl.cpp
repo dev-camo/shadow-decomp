@@ -182,8 +182,21 @@ bool PathCtrl::IsAtEnd() {
     return false;
 }
 
-PathGroup *PathCtrl::GetGroup() const {
-    return m_data.expired() ? 0 : m_data.lock()->group;
+/* Matching workaround: stands in for a function that the linker removed. PathCtrl::GetGroup is an
+ * inline function: the PS2 release (SLUS-21261) expands it in this file (GetLength, 0x2A7150) and
+ * in PathManager.cpp (RemovePath, 0x2ADEC0). The compiler puts the copy of such a function behind
+ * the first function that uses it, but the copy at USA (GUPE8P) 0x80017DBC stands behind
+ * GetPrevPath, which does not use it. In the PS2 release the copy of std::vector<float>::operator[]
+ * stands at this place (0x2A6830), and GetPrevPath does not use that either. The body is inferred:
+ * no function that is left reads startDistance. Revisit if a build that keeps the function turns
+ * up. */
+float UnkDeadStripped_80017DBC(PathCtrl *path) {
+    PathData *data = path->GetData();
+    float distance = data->pointDistances[path->m_pointIndex];
+    if (path->GetGroup()) {
+        distance += data->startDistance;
+    }
+    return distance;
 }
 
 boost::weak_ptr<PathData> PathCtrl::GetPrevPath(bool *reversed) {
@@ -217,8 +230,9 @@ boost::weak_ptr<PathData> PathCtrl::GetStartJointPath(bool *reversed) {
                 m_startJoint = *joint;
             }
         } else {
-            for (std::list<JointPathData>::iterator it = m_jointOwner->startJoints.begin();
-                 it != m_jointOwner->startJoints.end(); it++) {
+            std::list<JointPathData>::iterator it;
+            for (it = m_jointOwner->startJoints.begin(); it != m_jointOwner->startJoints.end();
+                 it++) {
                 if ((it->data.lock()->flags & PATH_FLAG_PRIORITY) != 0) {
                     m_startJoint.data = it->data;
                     break;
@@ -274,10 +288,14 @@ boost::weak_ptr<PathData> PathCtrl::GetEndJointPath(bool *reversed) {
                 m_endJoint = *joint;
             }
         } else {
-            for (std::list<JointPathData>::iterator it = m_jointOwner->endJoints.begin();
-                 it != m_jointOwner->endJoints.end(); it++) {
+            std::list<JointPathData>::iterator it;
+            for (it = m_jointOwner->endJoints.begin(); it != m_jointOwner->endJoints.end(); it++) {
                 if ((it->data.lock()->flags & PATH_FLAG_PRIORITY) != 0) {
-                    m_endJoint.data = it->data;
+                    /* (*it) is the original's: the PS2 release (SLUS-21261) has a function for each
+                     * of the iterator's two operators. It calls operator* here (0x2A6204) and in
+                     * CollectBranchJoints (0x2A4B7C and 0x2A4BC0), and operator-> at this place of
+                     * GetStartJointPath (0x2A679C). */
+                    m_endJoint.data = (*it).data;
                     break;
                 }
             }
@@ -334,8 +352,7 @@ bool PathCtrl::StepBackSegment() {
             m_data = GetPrevPath(&reversed);
             m_reversed ^= reversed;
             m_fraction = m_reversed ? 0.0f : 1.0f;
-            PathData *nextData = GetData();
-            SetTravelSegmentIndex(nextData->GetPointCount() - 2, false);
+            SetTravelSegmentIndex(GetData()->GetPointCount() - 2, false);
             return false;
         }
         m_fraction = m_reversed ? 1.0f : 0.0f;
@@ -358,8 +375,7 @@ float PathCtrl::GetSegmentLength() {
     }
     int index = GetTravelSegmentIndex();
     PathData *current = GetData();
-    u32 currentIndex = GetTravelSegmentIndex();
-    if (currentIndex == current->GetPointCount() - 1) {
+    if (GetTravelSegmentIndex() == current->GetPointCount() - 1) {
         if (GetData()->endJoints.size() > 0) {
             index = 0;
             data = GetNextPathData();
@@ -385,8 +401,8 @@ JointPathList *PathCtrl::CollectBranchJoints(float distance, PathDirection direc
         return 0;
     }
     JointPathList *result = new JointPathList;
-    std::list<JointPathData>::iterator it;
-    for (it = joints->begin(); it != joints->end(); it++) {
+    std::list<JointPathData>::iterator it = joints->begin();
+    for (; it != joints->end(); it++) {
         result->push_back(*it);
     }
     JointPathData *first = &joints->front();
@@ -401,7 +417,7 @@ JointPathList *PathCtrl::CollectBranchJoints(float distance, PathDirection direc
         nextJoints = &next->endJoints;
     }
     for (it = nextJoints->begin(); it != nextJoints->end(); it++) {
-        if (!it->data.expired() && it->data.lock().get() == data) {
+        if (!(*it).data.expired() && (*it).data.lock().get() == data) {
             result->push_back(*it);
         }
     }
@@ -434,8 +450,8 @@ JointPathList *PathCtrl::FindJointsAhead(float distance, PathDirection direction
     if (!towardsStart) {
         toEnd = data->pointList->length - toEnd;
     }
-    float limit = std::fabs(distance);
-    while (toEnd <= limit) {
+    distance = std::fabs(distance);
+    while (toEnd <= distance) {
         JointPathList *joints;
         if (towardsStart) {
             joints = &data->startJoints;

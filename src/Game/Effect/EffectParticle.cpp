@@ -149,7 +149,7 @@ void EffectParticleExecUnit::ParseCommands() {
             }
         } else {
             m_flags |= COMMAND_STOP_REQUESTED;
-            return;
+            break;
         }
         if (m_command->hasNext != 0 && stride != 0) {
             m_command = reinterpret_cast<const EffectCommandData *>(
@@ -366,7 +366,7 @@ void EffectParticle::ParseCommands() {
             }
         } else {
             m_commandFlags |= COMMAND_STOP_REQUESTED;
-            return;
+            break;
         }
         if (m_command->hasNext != 0 && stride != 0) {
             m_command = reinterpret_cast<const EffectCommandData *>(

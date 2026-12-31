@@ -307,7 +307,7 @@ void Manager::CreateIcon(int player, int type) {
 /* Clears the rows of both players. */
 void Manager::Clear() {
     for (std::vector<boost::shared_ptr<ManagerUnit> >::iterator it = m_units.begin();
-         it != m_units.end(); ++it) {
+         it != m_units.end(); it++) {
         (*it)->Clear();
     }
 }
@@ -315,7 +315,7 @@ void Manager::Clear() {
 /* Advances the rows of both players by dt. */
 void Manager::Update(float dt) {
     for (std::vector<boost::shared_ptr<ManagerUnit> >::iterator it = m_units.begin();
-         it != m_units.end(); ++it) {
+         it != m_units.end(); it++) {
         (*it)->Update(dt);
     }
 }

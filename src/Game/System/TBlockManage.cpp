@@ -186,11 +186,12 @@ void TBlockManage::UpdateParts() {
             LandManager::Instance()->FreePart(m_parts[i]);
             m_parts[i] = NULL;
         }
-        if (IsInside(i, INSIDE_CURRENT_ROW)) {
-            any = true;
-            if (m_parts[i] && m_parts[i]->state != BLOCK_PART_LOADED) {
-                m_loading = true;
-            }
+        if (IsInside(i, INSIDE_CURRENT_ROW) == false) {
+            continue;
+        }
+        any = true;
+        if (m_parts[i] && m_parts[i]->state != BLOCK_PART_LOADED) {
+            m_loading = true;
         }
     }
     m_loadedBlocks[count] = -1;
@@ -289,7 +290,7 @@ s32 TBlockManage::FindBlocks(s16 **blocks, const Vector3 *position) const {
             count++;
         }
     }
-    if (count != 0) {
+    if (count) {
         *blocks = static_cast<s16 *>(AllocateMemory(count * sizeof(s16), HEAP_ETC));
     } else {
         *blocks = NULL;

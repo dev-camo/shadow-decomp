@@ -346,35 +346,39 @@ void IsndADX::BGM_Stop() {
 void IsndADX::Jingle_Play(const char *name) {
     TObjBGM *bgm = BGMTask[0];
     TObjBGM *jingle = BGMTask[1];
-    if (jingle) {
-        if (special_mode == 1) {
-            if (bgm) {
-                bgm->Stop();
-            }
-            jingle->Stop();
-            jingle->SetFileName(name);
-            jingle->Play();
-        } else {
-            jingle->SetFileName(name);
-            jingle->Play();
-            if (bgm) {
-                bgm->ReqCrossOut();
-            }
+    if (!jingle) {
+        return;
+    }
+
+    if (special_mode == 1) {
+        if (bgm) {
+            bgm->Stop();
+        }
+        jingle->Stop();
+        jingle->SetFileName(name);
+        jingle->Play();
+    } else {
+        jingle->SetFileName(name);
+        jingle->Play();
+        if (bgm) {
+            bgm->ReqCrossOut();
         }
     }
 }
 
 void IsndADX::Jingle_Stop() {
-    TObjBGM *jingle = BGMTask[1];
     TObjBGM *bgm = BGMTask[0];
-    if (jingle) {
-        if (special_mode == 1) {
-            jingle->Stop();
-        } else {
-            jingle->Stop();
-            if (bgm) {
-                bgm->ReqCrossIn();
-            }
+    TObjBGM *jingle = BGMTask[1];
+    if (!jingle) {
+        return;
+    }
+
+    if (special_mode == 1) {
+        jingle->Stop();
+    } else {
+        jingle->Stop();
+        if (bgm) {
+            bgm->ReqCrossIn();
         }
     }
 }
@@ -444,10 +448,10 @@ int IsndADX::GetSerifHandle(int id, int level) {
         for (int i = 0; i < 2; i++) {
             serif = SerifTask[i];
             if (serif && serif->m_id == id) {
-                if (GetIsLevelGreater(level, serif->m_level)) {
-                    return i;
+                if (GetIsLevelGreater(level, serif->m_level) == false) {
+                    return -1;
                 }
-                return -1;
+                return i;
             }
         }
     }
@@ -497,22 +501,24 @@ void IsndADX::Serif_AllStop() {
 }
 
 void IsndADX::BGM_SetMainPlay_Cross() {
-    if (special_mode == 1) {
-        /* now_current is not range-checked (0x801D76BC-0x801D76CC; valid indices 0 and 1). */
-        s8 index = now_current;
-        TObjBGM *current = BGMTask[index];
-        TObjBGM *other = BGMTask[~index & 1];
-        if (current) {
-            current->Stop();
-            current->SetFileName(current->GetMainFileName());
-            current->Play();
-        }
-        if (other) {
-            other->Stop();
-            other->SetFileName(other->GetMainFileName());
-            other->Play();
-            other->SetCrossOut();
-        }
+    if (special_mode != 1) {
+        return;
+    }
+
+    /* now_current is not range-checked (0x801D76BC-0x801D76CC; valid indices 0 and 1). */
+    s8 index = now_current;
+    TObjBGM *current = BGMTask[index];
+    TObjBGM *other = BGMTask[~index & 1];
+    if (current) {
+        current->Stop();
+        current->SetFileName(current->GetMainFileName());
+        current->Play();
+    }
+    if (other) {
+        other->Stop();
+        other->SetFileName(other->GetMainFileName());
+        other->Play();
+        other->SetCrossOut();
     }
 }
 
@@ -535,20 +541,22 @@ void IsndADX::ChangeSoundMode(int mode) {
 }
 
 void IsndADX::SubBGM_Play(const char *name) {
-    TObjBGM *sub = BGMTask[1];
     TObjBGM *bgm = BGMTask[0];
-    if (sub) {
-        if (special_mode == 1) {
-            if (bgm) {
-                bgm->Stop();
-            }
-            sub->Stop();
-            sub->SetFileName(name);
-            sub->Play();
-        } else {
-            sub->SetFileName(name);
-            sub->Play();
+    TObjBGM *sub = BGMTask[1];
+    if (!sub) {
+        return;
+    }
+
+    if (special_mode == 1) {
+        if (bgm) {
+            bgm->Stop();
         }
+        sub->Stop();
+        sub->SetFileName(name);
+        sub->Play();
+    } else {
+        sub->SetFileName(name);
+        sub->Play();
     }
 }
 
@@ -1029,12 +1037,14 @@ void BGM_SEAMLESSPLAY::Play() {
     /* Original behaviour: this stores m_nextNumber back unchanged. */
     SetNextNumber(m_nextNumber);
     /* m_currentNumber is only tested for a negative value here. */
-    if (m_currentNumber >= 0) {
-        ADXT_EntryFname(m_adxt, m_fileNames[m_currentNumber]);
-        ADXT_SetSeamlessLp(m_adxt, 0);
-        ADXT_StartSeamless(m_adxt);
-        m_totalSampleNum = ADXT_GetNumSmpl(m_adxt);
+    if (m_currentNumber < 0) {
+        return;
     }
+
+    ADXT_EntryFname(m_adxt, m_fileNames[m_currentNumber]);
+    ADXT_SetSeamlessLp(m_adxt, 0);
+    ADXT_StartSeamless(m_adxt);
+    m_totalSampleNum = ADXT_GetNumSmpl(m_adxt);
 }
 
 void BGM_SEAMLESSPLAY::Stop() {

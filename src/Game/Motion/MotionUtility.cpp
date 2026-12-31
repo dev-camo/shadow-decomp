@@ -122,12 +122,10 @@ float SolveThreeJointIK(Matrix34 *first, Matrix34 *second, Matrix34 *third, floa
         return dist;
     }
 
-    float diff = length2 - length0;
-    float sum = length0 + length2;
     float a = 4.0f * length0 * length2;
-    float c = diff * diff;
+    float b = length1 * (length0 + length2);
+    float c = (length2 - length0) * (length2 - length0);
     c += length1 * length1 - dist * dist;
-    float b = length1 * sum;
     float disc = b * b - a * c;
     if (disc < 0.0f) {
         return 0.0f;
@@ -135,7 +133,8 @@ float SolveThreeJointIK(Matrix34 *first, Matrix34 *second, Matrix34 *third, floa
 
     float cosTheta = (std::sqrt(disc) - b) / a;
     float theta = SafeAcos(cosTheta);
-    float alpha = std::atan((diff * std::sin(theta)) / (cosTheta * sum + length1));
+    float alpha = std::atan(((length2 - length0) * std::sin(theta)) /
+                            (cosTheta * (length0 + length2) + length1));
     first->RotateX(bendPositive ? (alpha + theta) : -(alpha + theta));
 
     *second = *first;

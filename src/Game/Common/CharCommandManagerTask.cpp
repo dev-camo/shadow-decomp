@@ -31,7 +31,7 @@ void CharCommandManager::Update(float) {
         for (std::vector<CharCommand *>::iterator it = m_queues[m_currentSet][priority].begin();
              it != m_queues[m_currentSet][priority].end();) {
             CharCommand *command = *it;
-            ++it;
+            it++;
             if (command) {
                 if (!(command->m_flags & CharCommand::FLAG_THROUGH_HANDLE)) {
                     if (command->m_flags & CharCommand::FLAG_TO_UNIT) {
@@ -63,7 +63,7 @@ void CharCommandManager::Update(float) {
 
 void CharCommandManager::ClearQueue(Priority priority) {
     for (std::vector<CharCommand *>::iterator it = m_queues[m_currentSet][priority].begin();
-         it != m_queues[m_currentSet][priority].end(); ++it) {
+         it != m_queues[m_currentSet][priority].end(); it++) {
         delete *it;
     }
     m_queues[m_currentSet][priority].clear();

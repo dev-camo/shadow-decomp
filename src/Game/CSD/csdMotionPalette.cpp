@@ -20,13 +20,16 @@ static int s_matrixPoolSize;
 static int s_matrixPoolUsed;
 
 static int CompareCharacterCode(const void *a, const void *b) {
-    s32 codeA = static_cast<const FontCharacter *>(a)->code;
-    s32 codeB = static_cast<const FontCharacter *>(b)->code;
+    const FontCharacter *left = static_cast<const FontCharacter *>(a);
+    const FontCharacter *right = static_cast<const FontCharacter *>(b);
 
-    if (codeA < codeB) {
+    if (left->code < right->code) {
         return -1;
     }
-    return codeA > codeB;
+    if (left->code > right->code) {
+        return 1;
+    }
+    return 0;
 }
 
 u32 GetPaletteSize(const Scene *scene) {
@@ -370,10 +373,11 @@ static inline MatrixValue *TakePoolMatrix() {
 }
 
 void AllocEntryMatrices(MotionPattern *entry) {
-    if (!entry->matrix.sub1 || !entry->matrix.sub0) {
-        entry->matrix.sub0 = TakePoolMatrix();
-        entry->matrix.sub1 = TakePoolMatrix();
+    if (entry->matrix.sub1 && entry->matrix.sub0) {
+        return;
     }
+    entry->matrix.sub0 = TakePoolMatrix();
+    entry->matrix.sub1 = TakePoolMatrix();
 }
 
 void ReleasePalette(MotionPalette *palette) {

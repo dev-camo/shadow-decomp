@@ -111,13 +111,15 @@ TExpandNotice::TExpandNotice(TExpandBG *thread, Task *parent, ExpandCallback cal
 }
 
 void TExpandNotice::Update(float dt) {
-    if (m_flags & FLAG_CONSTRUCTED) {
-        if (m_thread) {
-            m_thread = NULL;
-        }
-        m_callback(m_size, m_arg);
-        Finish();
+    if (!(m_flags & FLAG_CONSTRUCTED)) {
+        return;
     }
+
+    if (m_thread) {
+        m_thread = NULL;
+    }
+    m_callback(m_size, m_arg);
+    Finish();
 }
 
 TExpandBG::TExpandBG(u8 *source, u8 *destination, ExpandCallback callback, void *arg) : Thread(0) {

@@ -68,7 +68,7 @@ void IsndCallSE::SetParameterForNew(u16 id, SE_TABLE *entry, u8 priority) {
     m_maxVolume = 0;
     m_volume = 0;
     m_flags = 0;
-    if (m_entry->count != 0) {
+    if (m_entry->count > 0) {
         m_count = m_startCount = m_entry->count;
     } else {
         m_count = m_startCount = 120;
@@ -91,7 +91,9 @@ void IsndCallSE::InitCount(u16 option, s16 count) {
         if (m_entry->count == 0) {
             frames = 120;
         } else {
-            frames = m_entry->count;
+            /* The cast of the byte is the original's, though it changes nothing: the PS2 release
+             * (SLUS-21261) has it here (0x307CC0) and in RenewCount (0x307AF0). */
+            frames = static_cast<s16>(m_entry->count);
         }
     } else {
         frames = count;
@@ -124,6 +126,7 @@ void IsndCallSE::InitPosition(u16 option, const Vector3 *position) {
                 m_flags |= SE_FLAG_POSITION_PITCH;
             }
         }
+        return;
     }
 }
 
@@ -147,7 +150,7 @@ void IsndCallSE::RenewCount(u16 option, s16 count) {
         if (m_entry->count == 0) {
             frames = 120;
         } else {
-            frames = m_entry->count;
+            frames = static_cast<s16>(m_entry->count);
         }
     } else {
         frames = count;
@@ -258,11 +261,7 @@ s8 IsndCallSE::GetOffsetPan(s8 *rear) {
     float direction = std::atan2(offset.z, offset.x);
     float angle = 16384.0f + (direction + yaw);
     float pan = 0.7f * std::sin(angle);
-    if (distance < 50.0f) {
-        pan = 100.0f * (pan * (distance / 50.0f));
-    } else {
-        pan = 100.0f * pan;
-    }
+    pan = distance < 50.0f ? 100.0f * (pan * (distance / 50.0f)) : 100.0f * pan;
 
     if (pan < -127.0f) {
         pan = -127.0f;
@@ -414,10 +413,9 @@ void IsndCallSE::Exec() {
 
         if (m_flags & SE_FLAG_POSITION_PITCH) {
             s16 pitch = GetOffsetPitch();
-            s16 previous = m_pitch;
-            if (previous != pitch) {
+            if (m_pitch != pitch) {
                 /* Original behaviour: the previous pitch is passed on, not the new one. */
-                AudioManager::Instance()->SetVoicePitch(previous, player, channel);
+                AudioManager::Instance()->SetVoicePitch(m_pitch, player, channel);
                 m_pitch = pitch;
             }
         }
@@ -431,31 +429,33 @@ void IsndCallSE::Exec() {
         m_playCount++;
     }
 
-    if (m_count == 0) {
-        if (m_flags & SE_FLAG_RESTART) {
-            m_flags |= SE_FLAG_START;
-            m_count = m_startCount;
-            m_state = 0x1F;
-            m_flags &= ~SE_FLAG_RESTART;
-            m_flags |= SE_FLAG_STOP;
-        } else if (m_flags & SE_FLAG_STOP) {
-            if (m_pan != 0 || m_rear != 0) {
-                AudioManager::Instance()->ResetVoicePan(player, channel);
-                m_pan = 0;
-                m_rear = 0;
-            }
-            if (m_pitch != 0) {
-                AudioManager::Instance()->SetVoicePitch(0, player, channel);
-                m_pitch = 0;
-            }
-            AudioManager::Instance()->StopVoice(player, channel);
-            m_owner = 0;
-            m_id = 0;
-            m_count = 0;
-            m_flags = 0;
-            m_playCount = 0;
-            m_entry = 0;
+    if (m_count != 0) {
+        return;
+    }
+
+    if (m_flags & SE_FLAG_RESTART) {
+        m_flags |= SE_FLAG_START;
+        m_count = m_startCount;
+        m_state = 0x1F;
+        m_flags &= ~SE_FLAG_RESTART;
+        m_flags |= SE_FLAG_STOP;
+    } else if (m_flags & SE_FLAG_STOP) {
+        if (m_pan != 0 || m_rear != 0) {
+            AudioManager::Instance()->ResetVoicePan(player, channel);
+            m_pan = 0;
+            m_rear = 0;
         }
+        if (m_pitch != 0) {
+            AudioManager::Instance()->SetVoicePitch(0, player, channel);
+            m_pitch = 0;
+        }
+        AudioManager::Instance()->StopVoice(player, channel);
+        m_owner = 0;
+        m_id = 0;
+        m_count = 0;
+        m_flags = 0;
+        m_playCount = 0;
+        m_entry = 0;
     }
 }
 

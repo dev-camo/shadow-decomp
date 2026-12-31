@@ -66,7 +66,7 @@ LightMotionPlayer::LightMotionPlayer(const KeyFrameMotion *motion, int kind, s8 
             RP_LightInfo info;
             memset(&info, 0, sizeof(info));
             info.type = lightTypes[m_kind];
-            if ((m_index = CLIGHT::Instance()->CreateSpecialLight(&info)) < 0) {
+            if (0 > (m_index = CLIGHT::Instance()->CreateSpecialLight(&info))) {
                 return;
             }
         } else {

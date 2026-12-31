@@ -76,7 +76,7 @@ CHECK_SIZEOF(EffectCommandData, 0x4);
 
 /* Encoded locus-point record; original type name and unused field meanings are unknown. */
 struct EffectLocusPointData : EffectCommandData {
-    /* 0x04 */ Vector3 position;
+    /* 0x04 */ RwV3d position;
     /* These encoded bytes have no identified reader. */
     /* 0x10 */ unsigned char field_0x10[12];
     /* 0x1C */ RwRGBA color;
@@ -120,9 +120,11 @@ struct EffectVector2Data : EffectValueData {
 };
 CHECK_SIZEOF(EffectVector2Data, 0x1C);
 
+/* The vectors of the file's records are not Vector3s: the PS2 release (SLUS-21261), where a Vector3
+ * takes 16 aligned bytes, steps over this record with 0x24 bytes, too (0x5DACF0). */
 struct EffectVector3Data : EffectValueData {
-    /* 0x0C */ Vector3 value;
-    /* 0x18 */ Vector3 range;
+    /* 0x0C */ RwV3d value;
+    /* 0x18 */ RwV3d range;
 };
 CHECK_SIZEOF(EffectVector3Data, 0x24);
 
@@ -164,12 +166,12 @@ CHECK_SIZEOF(EffectPtnAnimData, 0x10);
 
 struct EffectLaunchData : EffectValueData {
     /* 0x0C */ int id;
-    /* 0x10 */ Vector3 translation;
-    /* 0x1C */ Vector3 translationRange;
-    /* 0x28 */ Vector3 rotation;
-    /* 0x34 */ Vector3 rotationRange;
-    /* 0x40 */ Vector3 scale;
-    /* 0x4C */ Vector3 scaleRange;
+    /* 0x10 */ RwV3d translation;
+    /* 0x1C */ RwV3d translationRange;
+    /* 0x28 */ RwV3d rotation;
+    /* 0x34 */ RwV3d rotationRange;
+    /* 0x40 */ RwV3d scale;
+    /* 0x4C */ RwV3d scaleRange;
 };
 CHECK_SIZEOF(EffectLaunchData, 0x58);
 

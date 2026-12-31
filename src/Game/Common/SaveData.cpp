@@ -349,7 +349,7 @@ const char *SaveData::GetAudioName(u32 index) const {
 }
 
 void SaveData::SetAudioFlag(const char *name) {
-    for (u32 i = 0; i < sizeof(s_audioFiles) / sizeof(s_audioFiles[0]); i++) {
+    for (int i = 0; i < sizeof(s_audioFiles) / sizeof(s_audioFiles[0]); i++) {
         if (strcmp(name, s_audioFiles[i].name) == 0) {
             m_current.game.audioFlags.Set(s_audioFiles[i].index);
         }

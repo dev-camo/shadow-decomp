@@ -49,7 +49,10 @@ class GamePeripheral {
         return false;
     }
     bool IsNotHeld(unsigned int pad, unsigned int buttons) const {
-        return (m_states[pad].notHeld & buttons) == buttons;
+        if ((m_states[pad].notHeld & buttons) == buttons) {
+            return true;
+        }
+        return false;
     }
     bool IsPressed(unsigned int pad, unsigned int buttons) const {
         if ((m_states[pad].pressed & buttons) == buttons) {

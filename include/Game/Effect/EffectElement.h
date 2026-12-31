@@ -61,29 +61,30 @@ class EffectElement {
         EffectSystem::GetInstance()->Free(block);
     }
 
-    /* Inline flag and state accessors present in the North American Xbox release:
-     * IsActive (0x4A0E0), Deactivate (0x4AB90; PS2 SLUS-21261 0x3CD4A0), IsPaused (0x4A260),
-     * Pause (0x317A40), Resume (0x52660), IsHidden (0x314D40), Hide (0x69000), Show (0x69010),
+    /* Inline flag and state accessors present in the North American Xbox release: IsActive
+     * (0x4A0E0), Deactivate (0x4AB90; PS2 SLUS-21261 0x3CD4A0), IsPaused (0x4A260), Pause
+     * (0x317A40), Resume (0x52660), IsHidden (0x314D40), Hide (0x69000), Show (0x69010),
      * IsStopRequested (0x3132A0), RequestStop (0x52670; PS2 SLUS-21261 0x3CD6E0), GetTimeScale
      * (0x317500), SetTimeScale (0x52680) and SetMatrixSource (0xBF7C0); names are inferred.
-     * SetStopRequested (sets ELEMENT_STOP_REQUESTED without clearing the transform sources) and
-     * the three remaining source setters below are inferred from callers: no standalone copy of
+     * SetStopRequested (sets ELEMENT_STOP_REQUESTED without clearing the transform sources) and the
+     * three remaining source setters below are inferred from callers: no standalone copy of
      * SetStopRequested is known (expanded in North American Xbox callers such as 0x6907C and
      * 0x1459A1), and the kept boost::shared_ptr<EffectElement>::operator-> calls across 14 sites
      * (including PjsEventActionEffect::StopEffects at USA (GUPE8P) 0x80328400, right between
      * RequestStop and Deactivate) show an inline member function. Calling these through
      * boost::shared_ptr<EffectElement> also keeps shared_ptr::operator-> out of line, as in the
-     * GameCube releases. The four flag queries are non-const: with const, GC/2.7 reloads m_flags
-     * in Deactivate after IsActive/IsPaused in EffectObjectRW3::Update (0x31E470 in that
-     * release). */
+     * GameCube releases. The four flag queries are non-const: with const, GC/2.7 reloads m_flags in
+     * Deactivate after IsActive/IsPaused in EffectObjectRW3::Update (0x31E470 in that release).
+     * They choose between true and false because the PS2 release converts the masked flag to 0 or 1
+     * before it tests it (0x5C689C and 0x5C68AC in the same function). */
     bool IsActive() {
-        return (m_flags & ELEMENT_ACTIVE) != 0;
+        return (m_flags & ELEMENT_ACTIVE) ? true : false;
     }
     void Deactivate() {
         m_flags &= ~ELEMENT_ACTIVE;
     }
     bool IsPaused() {
-        return (m_flags & ELEMENT_PAUSED) != 0;
+        return (m_flags & ELEMENT_PAUSED) ? true : false;
     }
     void Pause() {
         m_flags |= ELEMENT_PAUSED;
@@ -92,7 +93,7 @@ class EffectElement {
         m_flags &= ~ELEMENT_PAUSED;
     }
     bool IsHidden() {
-        return (m_flags & ELEMENT_HIDDEN) != 0;
+        return (m_flags & ELEMENT_HIDDEN) ? true : false;
     }
     void Hide() {
         m_flags |= ELEMENT_HIDDEN;
@@ -101,7 +102,7 @@ class EffectElement {
         m_flags &= ~ELEMENT_HIDDEN;
     }
     bool IsStopRequested() {
-        return (m_flags & ELEMENT_STOP_REQUESTED) != 0;
+        return (m_flags & ELEMENT_STOP_REQUESTED) ? true : false;
     }
     void SetStopRequested() {
         m_flags |= ELEMENT_STOP_REQUESTED;
@@ -154,8 +155,9 @@ class EffectElement {
     void SetBaseMatrix(const Matrix34 &matrix);
     void SetBaseRotation(const Vector3 &rotation);
 
-    /* Nesting depth of active COMMAND_LOOP_START blocks. */
-    /* 0x04 */ unsigned char m_loopDepth;
+    /* Nesting depth of active COMMAND_LOOP_START blocks. A plain char: unsigned in the GameCube
+     * releases and signed in the PS2 release (lb at 0x5D9A04). */
+    /* 0x04 */ char m_loopDepth;
     /* Nested loops entered after ELEMENT_STOP_REQUESTED; while nonzero, loop ends skip restart. */
     /* 0x05 */ signed char m_stoppedLoopDepth;
     /* 0x08 */ unsigned int m_size;

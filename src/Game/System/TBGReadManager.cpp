@@ -38,19 +38,21 @@ void TFileControlAsycManager::Create(TBGRead *thread, FileRequest *request, RtFi
 }
 
 void TFileControlAsycManager::Update(float dt) {
-    if (m_flags & FLAG_CONSTRUCTED) {
-        if (m_thread) {
-            m_thread = NULL;
-        }
-        if (m_file) {
-            RwFclose(m_file);
-            if (m_request.callback) {
-                m_request.callback(&m_request);
-            }
-            m_file = NULL;
-        }
-        Finish();
+    if (!(m_flags & FLAG_CONSTRUCTED)) {
+        return;
     }
+
+    if (m_thread) {
+        m_thread = NULL;
+    }
+    if (m_file) {
+        RwFclose(m_file);
+        if (m_request.callback) {
+            m_request.callback(&m_request);
+        }
+        m_file = NULL;
+    }
+    Finish();
 }
 
 TBGRead::TBGRead(FileRequest *request, RtFile *file) : Thread(0) {
@@ -73,10 +75,10 @@ bool TBGRead::Step() {
     if (queue) {
         OSSleepThread(queue);
     }
-    RtFile *file = m_file;
-    if (file) {
+
+    if (m_file) {
         m_request.size =
-            FileManager::Instance()->Read(file, &m_request.data, m_request.size, 0x2000);
+            FileManager::Instance()->Read(m_file, &m_request.data, m_request.size, 0x2000);
     }
     PostNotice();
     return false;

@@ -230,26 +230,17 @@ struct PathData {
      * (GUPE8P) 0x80017094, 0x800176B4 and 0x800176D8) stand in PathCtrl.cpp, behind the
      * functions that call them. The other members are in PathData.cpp. */
     int GetSegmentIndex(int index, bool reversed) {
-        if (reversed) {
-            return GetPointCount() - 2 - index;
-        }
-        return index;
+        return reversed ? GetPointCount() - 2 - index : index;
     }
     /* Fills pointDistances. */
     void BuildCumulativeDistances();
     /* Point index in travel order and back: count - 1 - index when reversed. The two bodies are
      * identical; which one converts which way is inferred from their use in StepForwardSegment. */
     int ToTravelPointIndex(int index, bool reversed) {
-        if (reversed) {
-            return GetPointCount() - 1 - index;
-        }
-        return index;
+        return reversed ? GetPointCount() - 1 - index : index;
     }
     int FromTravelPointIndex(int index, bool reversed) {
-        if (reversed) {
-            return GetPointCount() - 1 - index;
-        }
-        return index;
+        return reversed ? GetPointCount() - 1 - index : index;
     }
 };
 CHECK_SIZEOF(PathData, 0x54);
@@ -280,7 +271,9 @@ class PathCtrl {
     }
 
     /* The group of the path, null without a path. */
-    PathGroup *GetGroup() const;
+    PathGroup *GetGroup() const {
+        return m_data.expired() ? 0 : m_data.lock().get()->group;
+    }
     /* Whether it stands on the last point of the path in the direction of travel, and the group (if
      * there is one) ends with this path. m_fraction 1 on the last segment, index count - 2, counts
      * as well. With m_reversed set the original tests for index 1 there, which is not the last
@@ -328,10 +321,7 @@ class PathCtrl {
             m_pointIndex = m_pointIndex - 1;
             m_fraction = 1.0f;
         }
-        if (m_reversed) {
-            return data->pointList->count - 1 - m_pointIndex - 1;
-        }
-        return m_pointIndex;
+        return m_reversed ? data->pointList->count - 1 - m_pointIndex - 1 : m_pointIndex;
     }
     /* The length of the current segment in the direction of travel; at the last point that of the
      * joined path's first segment, or 0 when there is none. */
