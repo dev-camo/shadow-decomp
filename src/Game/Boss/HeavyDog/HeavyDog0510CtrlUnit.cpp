@@ -103,7 +103,7 @@ bool HeavyDog0510CtrlUnit_Move::Update(float arg) {
                                             std::sin(m_heavyDog0510Param->m_orbitAngle);
 
         m_heavyDog0510Param->m_acceleration =
-            (m_heavyDog0510Param->m_velocity - previousVelocity) * (1.0f / arg);
+            (m_heavyDog0510Param->m_velocity - previousVelocity) / arg;
         m_heavyDog0510Param->m_travelDistance += (m_heavyDog0510Param->m_velocity * arg).Length();
 
         if (m_heavyDog0510Param->m_velocity.Length() >

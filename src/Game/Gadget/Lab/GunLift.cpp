@@ -451,7 +451,7 @@ void GunLift::UpdateMatrices(float dt) {
             m_liftInfo->m_velocity.Clear();
         } else {
             m_liftInfo->m_velocity = m_liftInfo->m_position - previous;
-            m_liftInfo->m_velocity = m_liftInfo->m_velocity * (1.0f / dt);
+            m_liftInfo->m_velocity = m_liftInfo->m_velocity / dt;
         }
 
         Matrix34 matrix;

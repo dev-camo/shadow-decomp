@@ -116,7 +116,7 @@ void CycleController::Draw() const {
 }
 
 bool CycleController::IsFinished() {
-    return m_phase.get() == 0;
+    return !m_phase.get();
 }
 
 CycleTask::CycleTask(Task *parent, Mode mode) : Task(parent), m_cycle(new CycleController(mode)) {

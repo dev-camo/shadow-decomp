@@ -298,7 +298,7 @@ DevilDoomCtrlUnit_FixLookCharCamera::DevilDoomCtrlUnit_FixLookCharCamera(DevilDo
 
 /* Fixes the camera on the boss while m_fadeOut is clear (behaviour inferred). */
 bool DevilDoomCtrlUnit_FixLookCharCamera::UpdateCondition() {
-    return m_devilDoomParam->m_fadeOut == 0;
+    return !m_devilDoomParam->m_fadeOut;
 }
 
 DevilDoomCtrlUnit_AdjustEye::DevilDoomCtrlUnit_AdjustEye(DevilDoomVarParam *param)

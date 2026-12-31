@@ -198,7 +198,7 @@ void BirdBase::Update(float dt) {
                                     m_params->worldCollisionRadius, 0)) {
             m_position = position;
             if (!IsNearZero(dt)) {
-                m_velocity = movement * (1.0f / dt);
+                m_velocity = movement / dt;
             }
             if (m_flags.Test(FLAG_ON_PATH)) {
                 EnterPathFlight();
@@ -522,7 +522,7 @@ void BirdBase::UpdatePathFlight(float dt) {
             return;
         }
         if (!IsNearZero(dt)) {
-            m_velocity = (m_position - m_prevPosition) * (1.0f / dt);
+            m_velocity = (m_position - m_prevPosition) / dt;
         }
     }
 }
