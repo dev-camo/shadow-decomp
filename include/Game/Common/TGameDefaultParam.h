@@ -14,14 +14,32 @@
 
 class TGameDefaultParam;
 
+/* The parameters that hold for the whole game, after the keys ROM, REGION and AREA (name inferred).
+ * TGameDefaultParam::Reset clears them as one block: in the PS2 release (SLUS-21261), where each of
+ * the enums takes one byte, with 7 as the size (0x2CAB8C). */
+struct GameParam {
+    /* 0x0 */ RomKind rom;
+    /* 0x4 */ VideoRegion region;
+    /* 0x8 */ SalesArea area;
+    /* PREDVDLIST, HEAPINFO, LOGFILE and CHECKSIZE: use the file list that was prepared in advance,
+     * show the heap information by default, write the log to the disc image and check the size of
+     * what is loaded. A value of 0 or 1 sets them (bool inferred); nothing reads them. */
+    /* 0xC */ bool usePreDvdList;
+    /* 0xD */ bool showHeapInfo;
+    /* 0xE */ bool writeLogFile;
+    /* 0xF */ bool checkSize;
+};
+CHECK_SIZEOF(GameParam, 0x10);
+
 /* One player's settings for the start of a stage (name inferred): PLAYER gives the position and the
  * rotation, STARTSPD the speed, and STARTDEMO whether a demo is played back. SavePoints::Reset
- * copies the position with Vector3::operator= and the rotation with three float loads and
- * stores. */
+ * copies the position with Vector3::operator= and the rotation with three float loads and stores.
+ * That the speed is a Vector3 as well shows in the PS2 release (SLUS-21261), where that class has a
+ * fourth component: mipmapK is at 0xD4 of a stage's record there (read at 0x2FB3BC). */
 struct StartParam {
     /* 0x00 */ Vector3 position;
     /* 0x0C */ Angle3 rotation;
-    /* 0x18 */ RwV3d speed;
+    /* 0x18 */ Vector3 speed;
     /* 0x24 */ bool startDemo;
 };
 CHECK_SIZEOF(StartParam, 0x28);
@@ -149,17 +167,7 @@ class TGameDefaultParam : public Sonicteam::System::Singleton<TGameDefaultParam>
     void HandleRegion(TGameDefaultParam *param);
     void HandleArea(TGameDefaultParam *param);
 
-    /* ROM, REGION and AREA (member names from the keys). */
-    /* 0x0000 */ RomKind m_rom;
-    /* 0x0004 */ VideoRegion m_region;
-    /* 0x0008 */ SalesArea m_area;
-    /* PREDVDLIST, HEAPINFO, LOGFILE and CHECKSIZE: use the file list that was prepared in advance,
-     * show the heap information by default, write the log to the disc image and check the size of
-     * what is loaded. A value of 0 or 1 sets them (bool inferred); nothing reads them. */
-    /* 0x000C */ bool m_usePreDvdList;
-    /* 0x000D */ bool m_showHeapInfo;
-    /* 0x000E */ bool m_writeLogFile;
-    /* 0x000F */ bool m_checkSize;
+    /* 0x0000 */ GameParam m_game;
     /* 0x0010 */ StageParam m_stages[Stage::Count];
     /* The Stage::Id of the selected record, -1 for none. The original has an integer: the PS2
      * release (SLUS-21261) stores a word (0x2CA91C and 0x2CA9BC). */
