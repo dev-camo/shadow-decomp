@@ -13,8 +13,7 @@ namespace Desire {
 
 class Move : public DiablonDesireBase {
   public:
-    explicit Move(const boost::shared_ptr<Diablon> &diablon)
-        : DiablonDesireBase(diablon, "Move", 0) {}
+    explicit Move(const boost::shared_ptr<Diablon> &diablon);
     virtual ~Move();
     virtual void Update(float dt);
     virtual void OnSelect();
@@ -23,6 +22,8 @@ class Move : public DiablonDesireBase {
     bool IsTargetInCone() const;
 };
 CHECK_SIZEOF(Boss::Diablon::Desire::Move, 0x1C);
+
+Move::Move(const boost::shared_ptr<Diablon> &diablon) : DiablonDesireBase(diablon, "Move", 0) {}
 
 Move::~Move() {}
 

@@ -21,8 +21,7 @@ class Bomb : public BehaviorBase {
         STATE_FINISH = 101
     };
 
-    explicit Bomb(const boost::shared_ptr<Diablon> &diablon)
-        : BehaviorBase(diablon, "Bomb", Type::Bomb) {}
+    explicit Bomb(const boost::shared_ptr<Diablon> &diablon);
     virtual ~Bomb();
     virtual void Initialize(s32 previousId, const InitializeArgs &args);
     virtual void Exit(s32 nextId);
@@ -37,6 +36,8 @@ class Bomb : public BehaviorBase {
     /* 0x1C */ s32 m_state; /* a State value (102 after STATE_FINISH) */
 };
 CHECK_SIZEOF(Boss::Diablon::Behavior::Bomb, 0x20);
+
+Bomb::Bomb(const boost::shared_ptr<Diablon> &diablon) : BehaviorBase(diablon, "Bomb", Type::Bomb) {}
 
 Bomb::~Bomb() {}
 

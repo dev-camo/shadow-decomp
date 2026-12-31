@@ -23,8 +23,7 @@ namespace Desire {
  * pointers are live, and m_work->m_npc is then assumed live too. */
 class Move : public BossSonicDesireBase {
   public:
-    explicit Move(const boost::shared_ptr<BossSonicWork> &work)
-        : BossSonicDesireBase(work, "Move", 0) {}
+    explicit Move(const boost::shared_ptr<BossSonicWork> &work);
     virtual ~Move();
     virtual void Update(float dt);
     virtual void OnSelect();
@@ -44,6 +43,8 @@ class Move : public BossSonicDesireBase {
     void SelectUnderGoal();
 };
 CHECK_SIZEOF(Move, 0x1C);
+
+Move::Move(const boost::shared_ptr<BossSonicWork> &work) : BossSonicDesireBase(work, "Move", 0) {}
 
 /* Returns whether `to` lies within angle radians of the direction `from` faces, measured in the
  * horizontal plane (name and behaviour inferred). */

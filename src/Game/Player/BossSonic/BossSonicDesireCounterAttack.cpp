@@ -14,13 +14,15 @@ namespace Desire {
  * method names are inferred). Unchecked contract: m_work and m_work->m_params are never null. */
 class CounterAttack : public BossSonicDesireBase {
   public:
-    explicit CounterAttack(const boost::shared_ptr<BossSonicWork> &work)
-        : BossSonicDesireBase(work, "CounterAttack", 2) {}
+    explicit CounterAttack(const boost::shared_ptr<BossSonicWork> &work);
     virtual ~CounterAttack();
     virtual void Update(float dt);
     virtual void OnSelect();
 };
 CHECK_SIZEOF(CounterAttack, 0x1C);
+
+CounterAttack::CounterAttack(const boost::shared_ptr<BossSonicWork> &work)
+    : BossSonicDesireBase(work, "CounterAttack", 2) {}
 
 CounterAttack::~CounterAttack() {}
 

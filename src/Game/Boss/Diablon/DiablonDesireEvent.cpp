@@ -24,11 +24,7 @@ class Event : public DiablonDesireBase {
         STATE_DONE = 300
     };
 
-    explicit Event(const boost::shared_ptr<Diablon> &diablon)
-        : DiablonDesireBase(diablon, "Event", 4), m_state(STATE_WAIT_INTRO) {
-        m_flags.Set(FLAG_FORCE_UPDATE);
-        m_flags.Set(FLAG_FORCE_SELECT);
-    }
+    explicit Event(const boost::shared_ptr<Diablon> &diablon);
     virtual ~Event();
     virtual void Update(float dt);
     virtual void OnSelect();
@@ -37,6 +33,12 @@ class Event : public DiablonDesireBase {
     /* 0x1C */ s32 m_state;
 };
 CHECK_SIZEOF(Boss::Diablon::Desire::Event, 0x20);
+
+Event::Event(const boost::shared_ptr<Diablon> &diablon)
+    : DiablonDesireBase(diablon, "Event", 4), m_state(STATE_WAIT_INTRO) {
+    m_flags.Set(FLAG_FORCE_UPDATE);
+    m_flags.Set(FLAG_FORCE_SELECT);
+}
 
 Event::~Event() {}
 

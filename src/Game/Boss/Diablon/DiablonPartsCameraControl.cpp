@@ -48,14 +48,7 @@ namespace Parts {
 
 class CameraControl : public PartsBase {
   public:
-    CameraControl(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon)
-        : PartsBase(parent, "CameraControl", diablon), m_camera(0) {
-        m_state = 0;
-        //! @bug The destructor reads m_task even if Update never found a live target.
-#ifndef SHADOW_MATCHING
-        m_task = 0;
-#endif
-    }
+    CameraControl(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon);
     virtual ~CameraControl();
     virtual void Update(float dt);
     virtual void OnAction(const Action &action);
@@ -105,6 +98,15 @@ void UpdateTask::Update(float dt) {
 namespace Boss {
 namespace Diablon {
 namespace Parts {
+
+CameraControl::CameraControl(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon)
+    : PartsBase(parent, "CameraControl", diablon), m_camera(0) {
+    m_state = 0;
+    //! @bug The destructor reads m_task even if Update never found a live target.
+#ifndef SHADOW_MATCHING
+    m_task = 0;
+#endif
+}
 
 CameraControl::~CameraControl() {
     if (m_camera) {

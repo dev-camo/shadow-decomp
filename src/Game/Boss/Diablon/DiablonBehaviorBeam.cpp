@@ -21,8 +21,7 @@ class Beam : public BehaviorBase {
         STATE_FINISH = 101
     };
 
-    explicit Beam(const boost::shared_ptr<Diablon> &diablon)
-        : BehaviorBase(diablon, "Beam", Type::Beam) {}
+    explicit Beam(const boost::shared_ptr<Diablon> &diablon);
     virtual ~Beam();
     virtual void Initialize(s32 previousId, const InitializeArgs &args);
     virtual void Exit(s32 nextId);
@@ -37,6 +36,8 @@ class Beam : public BehaviorBase {
     /* 0x1C */ s32 m_state; /* a State value (102 after STATE_FINISH) */
 };
 CHECK_SIZEOF(Boss::Diablon::Behavior::Beam, 0x20);
+
+Beam::Beam(const boost::shared_ptr<Diablon> &diablon) : BehaviorBase(diablon, "Beam", Type::Beam) {}
 
 Beam::~Beam() {}
 

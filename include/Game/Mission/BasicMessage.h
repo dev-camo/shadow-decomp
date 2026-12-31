@@ -12,7 +12,7 @@ namespace Mission {
  * each KIND_BASIC record. It adds nothing to Message. */
 class BasicMessage : public Message {
   public:
-    BasicMessage(const MessageRecord *record) : Message(record) {}
+    BasicMessage(const MessageRecord *record);
     virtual ~BasicMessage();
 };
 CHECK_SIZEOF(BasicMessage, 0x8);

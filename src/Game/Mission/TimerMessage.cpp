@@ -15,6 +15,23 @@ namespace Mission {
 
 typedef boost::shared_ptr<TimerMessage> TimerMessagePtr;
 
+TimerMessage::TimerMessage(const MessageRecord *record, float time) : Message(record) {
+    switch (record->mode) {
+    case MessageRecord::TIMER_ELAPSED:
+        m_triggerTime = time - m_record->value;
+        break;
+    case MessageRecord::TIMER_RATIO:
+        m_triggerTime = time * m_record->value;
+        break;
+    case MessageRecord::TIMER_REMAINING:
+        m_triggerTime = m_record->value;
+        break;
+    default:
+        m_triggerTime = MESSAGE_TIME_NONE;
+        break;
+    }
+}
+
 TimerMessage::~TimerMessage() {}
 
 /* The order in which Reset sorts the messages: ascending by m_triggerTime (name inferred). */
