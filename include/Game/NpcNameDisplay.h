@@ -1,7 +1,7 @@
 #ifndef GAME_NPCNAMEDISPLAY_H
 #define GAME_NPCNAMEDISPLAY_H
 
-/* NpcNameDisplay (class name from RTTI, defined in src/Game/NpcNameDisplay.cpp): the task that
+/* NpcNameDisplay (class name from RTTI, defined in NpcNameDisplay.cpp): the task that
  * shows the CSD project of one mission character (the "CsdFiles/Mchara_*" files and their
  * "MissionCharacters" scene). Other files reach it only through the two functions below (names
  * inferred; both confirmed free functions in the North American Xbox release at 0x2874C0 and

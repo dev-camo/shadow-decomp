@@ -26,8 +26,8 @@ namespace Geometry {
  * DebugMissionClearCollision for the lines it copies.
  *
  * All but the copy constructor are inline: each kept copy follows the first function in the link
- * that calls it, that of the constructor from two points in Game/CollisionManager.cpp and the other
- * two in Game/RangeBox.cpp. The North American Xbox release and the PS2 release (SLUS-21261) expand
+ * that calls it, that of the constructor from two points in CollisionManager.cpp and the other
+ * two in RangeBox.cpp. The North American Xbox release and the PS2 release (SLUS-21261) expand
  * the constructor from two points in other files, for example in ContainerBehavior::ProbeGround
  * (0x18FCF0 and 0x33A670). */
 struct Line {
@@ -70,7 +70,7 @@ CHECK_SIZEOF(Sonicteam::System::Geometry::Sphere, 0x10);
 /* Multiplies the matrix by the rotation. An inline function of the original: the only copy in the
  * GameCube releases (USA (GUPE8P) 0x8001E070) stands behind PathManager::LoadTransformedPath, the
  * first function in the link that calls it, and that of the North American Xbox release (0x37330)
- * among the functions of Game/RangeBox.cpp. */
+ * among the functions of RangeBox.cpp. */
 inline void RotateMatrix(Matrix34 *matrix, const Angle3 *rotation, RotateOrder order) {
     switch (order) {
     case ROTATE_ORDER_XYZ:
@@ -238,7 +238,7 @@ inline float InterDivPosF(float from, float to, float a, float b) {
 /* Translations of matrices and rotations about an axis, whose angle is in radians (names inferred).
  * The axis is assumed to be of unit length; it is not normalised. Pointers must be non-null
  * (unchecked). GetMatrixTranslation, GetAxisAngleMatrix and SetAxisAngleMatrix are in
- * Game/MatrixUtility.cpp and repeat what the functions of Game/Geometry.cpp do. */
+ * MatrixUtility.cpp and repeat what the functions of Geometry.cpp do. */
 
 /* Return or store the matrix's translation, its fourth column. */
 Vector3 GetTranslation(const Matrix34 *matrix);
@@ -271,7 +271,7 @@ void SetAxisAngleMatrix(Matrix34 *matrix, const Vector3 &axis, float angle);
 
 typedef struct RwFrame RwFrame;
 /* Returns the frame's local-to-world matrix (RwFrameGetLTM) as a Matrix34 (name inferred alongside
- * ToMatrix34(const RwMatrix *) of Game/ToRwMatrix.h; frame and its root must be non-null). The
+ * ToMatrix34(const RwMatrix *) of ToRwMatrix.h; frame and its root must be non-null). The
  * North American Xbox release places it right after that function at 0x273F0 with the same cdecl
  * return-by-value convention (ret; callers clean the stack). */
 Matrix34 ToMatrix34(RwFrame *frame);

@@ -1,5 +1,5 @@
 /* Player::Npc::Bee::MotionImpl (class name from RTTI): the motion of Charmy Bee, who has one model,
- * hands (NpcHand) and a feather (Game/BeeFeather.cpp). The names of the file, the functions and the
+ * hands (NpcHand) and a feather (BeeFeather.cpp). The names of the file, the functions and the
  * tables are inferred. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/BeeMotion.h"

@@ -15,7 +15,7 @@ class CharInfo;
 
 namespace Boss {
 namespace Diablon {
-/* Diablon's parameter table (Game/Diablon.h). BossSonicWork's constructor picks one of the same
+/* Diablon's parameter table (Diablon.h). BossSonicWork's constructor picks one of the same
  * three tables as DiablonSet::CreateDiablon. */
 struct DiablonParams;
 } // namespace Diablon
@@ -29,7 +29,7 @@ class Npc;
 namespace BossSonic {
 
 /* The 1-byte object that BossSonicWork's constructor creates (placeholder name after its
- * constructor at USA 0x8033A8B4; defined in Game/BossSonicWork.cpp). */
+ * constructor at USA 0x8033A8B4; defined in BossSonicWork.cpp). */
 struct UnkObject_8033A8B4;
 
 /* The 0xC-byte action state at 0x4 of BossSonicWork (struct, enum, method and member names
@@ -54,7 +54,7 @@ struct WorkState {
      * (0x80339D4C and 0x80339BE0) call shared_ptr<BossSonicWork>::operator-> out of line (USA
      * 0x80294AD0) where they store 1 and 0 here. Going through this one-statement inline keeps
      * that call; a direct store m_work->m_state.m_locked inlines the operator. The AI control
-     * (Game/BossSonicControlAI.cpp) stores to m_current through the same out-of-line call with
+     * (BossSonicControlAI.cpp) stores to m_current through the same out-of-line call with
      * SetCurrent (stores at USA 0x80294A7C, 0x80294FAC, 0x80294FD8 and 0x80294FF8). Revisit if
      * another BossSonicWork user shows the real accessor. */
     void SetLocked(bool value) {
@@ -92,7 +92,7 @@ struct WorkState {
 CHECK_SIZEOF(WorkState, 0xC);
 
 /* Player::Npc::BossSonic::BossSonicWork (class name from boost::checked_deleter RTTI): shared
- * state held by Boss Sonic's controls, created by BossSonic (Game/BossSonic.cpp). Member types
+ * state held by Boss Sonic's controls, created by BossSonic (BossSonic.cpp). Member types
  * follow the constructor at USA 0x8033A790; the bytes at 0x30 are not touched there. */
 struct BossSonicWork {
     /* Stores npc at 0x10 (BossSonic passes itself) and a new object at 0x3C, null when the
@@ -103,7 +103,7 @@ struct BossSonicWork {
     ~BossSonicWork();
 
     /* Sets m_target to the listed character nearest to Boss Sonic (name and behaviour inferred from
-     * body; USA 0x8033A5D4). Defined in Game/BossSonicWork.cpp with the constructor and destructor.
+     * body; USA 0x8033A5D4). Defined in BossSonicWork.cpp with the constructor and destructor.
      * ControlAI::Update calls it unless play is stopped, then tests whether m_target has expired.
      * dt is not read; the North American Xbox release passes it all the same (0xBEDA0). */
     void UpdateTarget(float dt);
@@ -137,7 +137,7 @@ struct BossSonicWork {
     /* 0x04 */ WorkState m_state;
     /* 0x10 */ boost::weak_ptr<Npc> m_npc;
     /* 0x18 */ boost::weak_ptr<CharInfo> m_target;
-    /* The partner character passed to BossSonic::Create (Game/DiablonSetData.cpp passes its
+    /* The partner character passed to BossSonic::Create (DiablonSetData.cpp passes its
      * Diablon; name inferred). */
     /* 0x20 */ boost::weak_ptr<CharInfo> m_partner;
     /* 0x28 */ Boss::Desire::DesireManager m_desires;

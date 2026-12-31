@@ -1,4 +1,4 @@
-/* PJSCamera::AdjustCosRot (described in Game/AdjustCosRot.h), USA (GUPE8P) 0x80358BC8-0x803591B4.
+/* PJSCamera::AdjustCosRot (described in AdjustCosRot.h), USA (GUPE8P) 0x80358BC8-0x803591B4.
  * File name inferred from the class. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
 #include "Game/AdjustCosRot.h"

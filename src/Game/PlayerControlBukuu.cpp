@@ -14,7 +14,7 @@
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerInput.h"
 /* Nothing here uses PJSCameraSystem. The file's .sbss starts with its instance pointer (USA
- * (GUPE8P) 0x805EE558), so the original file includes the class (see Game/Singleton.h). */
+ * (GUPE8P) 0x805EE558), so the original file includes the class (see Singleton.h). */
 #include "Game/PJSCameraSystem.h"
 #include "Game/Geometry.h"
 

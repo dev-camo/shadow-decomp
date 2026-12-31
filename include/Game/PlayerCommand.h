@@ -23,8 +23,8 @@ class TVehicleBase;
 /* The commands for players and NPCs (class names from RTTI, with Player::PlayerCommand as their
  * base), in the order of their numbers. About half of them come from the control of the player or
  * NPC (Player::Control), the others from gadgets, vehicles, the player's controller
- * (Player::Controller) and functions such as WarpCharacter (Game/PlayerUtility.h).
- * WaitTalkingCommand is in Game/PlayerExecuter.cpp, the only file that uses it.
+ * (Player::Controller) and functions such as WarpCharacter (PlayerUtility.h).
+ * WaitTalkingCommand is in PlayerExecuter.cpp, the only file that uses it.
  *
  * The executer of the player or NPC (Player::Executer) gives a command to the current behaviour
  * (Player::Behavior) first, apart from a few that it handles before. Then it handles the command
@@ -32,7 +32,7 @@ class TVehicleBase;
  * Execute functions start the behaviour that has the command's name.
  *
  * Each class declares the overrides of CharCommand's virtual functions that its original vtable
- * holds. The overrides, the vtables and the constructors are in Game/PlayerCommand.cpp, except the
+ * holds. The overrides, the vtables and the constructors are in PlayerCommand.cpp, except the
  * constructors that are defined in their classes here. The original has one copy of each of those,
  * after the first function in the link that constructs the command, where an inline function's
  * out-of-line copy goes. None is expanded at its uses, because each calls the inline constructor of
@@ -43,7 +43,7 @@ class TVehicleBase;
  *
  * The names of the parameters, the members and the enumerations are inferred from what the senders
  * pass and what Execute and the behaviours do with it. That objects are taken as const references
- * is inferred too, as in Game/CharCommonCommand.h.
+ * is inferred too, as in CharCommonCommand.h.
  *
  * The player's own controls and its controller give the priority 1 or 2
  * (CharCommandManager::Priority), most other senders 4. The constructors without that parameter
@@ -430,7 +430,7 @@ class AddWeaponCommand : public PlayerCommand {
 CHECK_SIZEOF(AddWeaponCommand, 0x1C);
 
 /* Gives the player an item; an NPC passes it on to the player that it follows. Most senders use
- * SendGetItemCommand (Game/GadgetCharInfo.h). */
+ * SendGetItemCommand (GadgetCharInfo.h). */
 class GetItemCommand : public PlayerCommand {
   public:
     /* 0x8015F760 */
@@ -484,7 +484,7 @@ class PickupObjectCommand : public PlayerCommand {
 CHECK_SIZEOF(PickupObjectCommand, 0x1C);
 
 /* The player throws an object (Behavior::Throw). Not to be confused with the global ThrowCommand
- * (Game/CharCommonCommand.h), which the object gets. */
+ * (CharCommonCommand.h), which the object gets. */
 class ThrowCommand : public PlayerCommand {
   public:
     ThrowCommand(const boost::weak_ptr<PickupCharInfo> &object, int priority)
@@ -701,7 +701,7 @@ class PressGroundCommand : public PlayerCommand {
 };
 CHECK_SIZEOF(PressGroundCommand, 0x14);
 
-/* Changes the player to its super form, or back. ChangePlayerToSuper (Game/PlayerUtility.h) sends
+/* Changes the player to its super form, or back. ChangePlayerToSuper (PlayerUtility.h) sends
  * it with true; nothing sends it with false. */
 class ToSuperCommand : public PlayerCommand {
   public:
@@ -742,7 +742,7 @@ class SetLookAtPositionCommand : public PlayerCommand {
 };
 CHECK_SIZEOF(SetLookAtPositionCommand, 0x24);
 
-/* The player runs in the direction for a time (CreateAccelerateInput in Game/PlayerActingInput.h).
+/* The player runs in the direction for a time (CreateAccelerateInput in PlayerActingInput.h).
  * DashPanel and JumpBoard send it with the value of their parameter "nocontrol time (sec)". */
 class ActingAccelerateCommand : public PlayerCommand {
   public:
@@ -755,7 +755,7 @@ class ActingAccelerateCommand : public PlayerCommand {
 CHECK_SIZEOF(ActingAccelerateCommand, 0x24);
 
 /* Ends what ActingAccelerateCommands started (Controller::CancelActing). WarpCharacter
- * (Game/PlayerUtility.h) sends it. */
+ * (PlayerUtility.h) sends it. */
 class CancelActingCommand : public PlayerCommand {
   public:
     CancelActingCommand(int priority);                               /* 0x80099AD4 */
@@ -764,7 +764,7 @@ class CancelActingCommand : public PlayerCommand {
 CHECK_SIZEOF(CancelActingCommand, 0x14);
 
 /* Resets the stage camera of the player (PJSCamera::StageCameraSystem::ResetCamera). WarpCharacter
- * (Game/PlayerUtility.h) sends it. */
+ * (PlayerUtility.h) sends it. */
 class ResetCameraCommand : public PlayerCommand {
   public:
     ResetCameraCommand(int priority)
@@ -776,7 +776,7 @@ CHECK_SIZEOF(ResetCameraCommand, 0x14);
 /* Takes from the player what it has: its weapon (unless the status bit WeaponLocked is set), the
  * object that it holds, its barrier, the time for which it is invincible and the parallel movement.
  * Then the queued commands with the priorities 1 to 6 are deleted, whoever they are for
- * (CharCommandManager::Cancel). ResetPlayer (Game/PlayerUtility.h) sends it. */
+ * (CharCommandManager::Cancel). ResetPlayer (PlayerUtility.h) sends it. */
 class ResetCommand : public PlayerCommand {
   public:
     ResetCommand(); /* 0x80099854 */

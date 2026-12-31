@@ -1,4 +1,4 @@
-/* Game/KnucklesSound.cpp (file name inferred): Knuckles's sound table and
+/* KnucklesSound.cpp (file name inferred): Knuckles's sound table and
  * Player::Npc::Knuckles::CreateSound (names inferred, matching CreateMotion; called from
  * NpcKnuckles.cpp). Table layout: see SoundBase.h. */
 #include "Game/NpcSound.h"

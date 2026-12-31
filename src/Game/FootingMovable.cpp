@@ -1,4 +1,4 @@
-/* The MOVE_FOOTING gadget (class described in Game/FootingMovable.h). File name inferred from the
+/* The MOVE_FOOTING gadget (class described in FootingMovable.h). File name inferred from the
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first).
  *

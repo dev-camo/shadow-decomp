@@ -1,6 +1,6 @@
 /* The light motions of the key frame files: the values of a motion at a frame, their use for a
  * light, and the byte order of a light's record. USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P)
- * 0x800106B4-0x8001102C. The file name is inferred (see Game/KeyFrameFile.cpp). That these
+ * 0x800106B4-0x8001102C. The file name is inferred (see KeyFrameFile.cpp). That these
  * functions had a file of their own follows from the PS2 release (SLUS-21261), which has them at
  * another place (0x401730-0x401B94) than the functions of the key frame files (0x3CB3E0) and the
  * motions (0x3CB520). Definitions are in reverse address order (deferred inlining emits functions

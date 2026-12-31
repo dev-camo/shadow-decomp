@@ -1,4 +1,4 @@
-/* The functions that search the data of a gadget (see Game/GadgetData.h), and those for its crash
+/* The functions that search the data of a gadget (see GadgetData.h), and those for its crash
  * infos that are no members of CrashInfoCtrl. They are a file of their own: the PS2 release
  * (SLUS-21261) has them at 0x4C0BE0 to 0x4C0F6C and the members of the class at 0x4D2B50. File name
  * inferred from the data. Definitions are in reverse address order (deferred inlining emits

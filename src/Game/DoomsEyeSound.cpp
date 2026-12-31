@@ -1,4 +1,4 @@
-/* Game/DoomsEyeSound.cpp (file name inferred): DoomsEye's sound table and
+/* DoomsEyeSound.cpp (file name inferred): DoomsEye's sound table and
  * Player::Npc::DoomsEye::CreateSound (names inferred, matching CreateMotion; called from
  * NpcDoomsEye.cpp). Table layout: see SoundBase.h. */
 #include "Game/NpcSound.h"

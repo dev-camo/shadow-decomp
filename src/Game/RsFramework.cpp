@@ -1,5 +1,5 @@
 /* The program's framework: the start and the end of RenderWare, the events and a few helpers (USA
- * (GUPE8P) 0x800513E0..0x80051AB4). The file name is inferred; Game/RsFramework.h says where the
+ * (GUPE8P) 0x800513E0..0x80051AB4). The file name is inferred; RsFramework.h says where the
  * other names come from.
  *
  * The compiler expands RsKeyboardEventHandler, RsRegisterImageLoader, RsSelectDevice, RsSetDebug,

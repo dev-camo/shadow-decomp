@@ -30,7 +30,7 @@ class PlayerCharaColliImpl;
 /* The collision with which others touch and hit the player, 4 bytes (named after its
  * implementation, Player::PlayerCharaColliImpl, whose name is known from RTTI; the names of the
  * functions are inferred). It also finds the object that the player touches and can use. Every
- * function passes on to the implementation in Game/PlayerCharaColli.cpp. */
+ * function passes on to the implementation in PlayerCharaColli.cpp. */
 class PlayerCharaColli {
   public:
     explicit PlayerCharaColli(const boost::shared_ptr<PlayerBase> &player);
@@ -86,7 +86,7 @@ void MoveWithCollision(const boost::shared_ptr<Player::PlayerBase> &player,
  * one and for a distance that is not above 0. A collision counts when it has one of the attributes
  * in includeMask and none of those in excludeMask. The player's own collision and those in ignored
  * do not count, nor do the characters that the player passes through (see FilterCallback in
- * Game/PlayerCharaColli.cpp); player and ignored may be null. group selects the collisions of
+ * PlayerCharaColli.cpp); player and ignored may be null. group selects the collisions of
  * characters and objects (see CollisionManager::FindNearestHit).
  *
  * With a hit it stores the point, the normal, the collision, its attributes and its kind. outColli

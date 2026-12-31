@@ -13,7 +13,7 @@ namespace Vehicle {
 /* The 4-byte cannon model wrapper that Vehicle::Walker keeps at 0x9C for Kind::WalkerCannon
  * (constructor at USA (GUPE8P) 0x80347A18). It owns a 0x1C4-byte Impl through a boost::scoped_ptr
  * (operator-> kept out of line at 0x803477CC, the pointer's destructor at 0x803479A8), and its
- * members forward to that object. Defined in Game/WalkerCannonModel.cpp (file name inferred from
+ * members forward to that object. Defined in WalkerCannonModel.cpp (file name inferred from
  * the class); the class, Flag and member names (except SetMaterialParam) are inferred from their
  * bodies and Walker.cpp. Return types are inferred: a member declared void may pass on its callee's
  * result, which no caller here reads. */

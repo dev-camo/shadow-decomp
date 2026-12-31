@@ -1,4 +1,4 @@
-/* Game/PlayerJingle.cpp (inferred; the original file name is unknown): starts and ends the player's
+/* PlayerJingle.cpp (inferred; the original file name is unknown): starts and ends the player's
  * jingles. It is a file of its own: in the PS2 release (SLUS-21261) the two functions (0x482980 and
  * 0x482A10) stand far from ActStageController's (0x302150 to 0x302520), and StopPlayerJingle calls
  * the small RestartStageBGM, which the compiler would expand within one file. In the North American

@@ -2574,7 +2574,7 @@ config.progress_categories = [
 # USA DOL address ranges [start, end) of the src/Game units that are not core game
 # code, taken from the split layout. A unit is placed by the .text start address that
 # config/GUPE8P/splits.txt gives it, so renaming or merging a unit keeps its category.
-# Sonic Team middleware, from TickCounter (Game/TickCounter.cpp) up to the gcax
+# Sonic Team middleware, from TickCounter (TickCounter.cpp) up to the gcax
 # library: Sonicteam::System::Heap and Peripheral, SonicUSA::System::Random, the stMtn*
 # motion API and, for most of the range, the Effect::System and Effect::RW3 effect
 # library (EffectManager, EffectParticle, EffectRay, EffectLocus, the EffCmd*Exec

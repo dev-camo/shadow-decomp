@@ -268,7 +268,7 @@ CHECK_SIZEOF(CharaColliManager, 0x1C);
 } // namespace System
 } // namespace SonicteamUSA
 
-/* Instance() is kept in Game/CollisionManager.cpp's object (USA (GUPE8P) 0x80021B08), the first
+/* Instance() is kept in CollisionManager.cpp's object (USA (GUPE8P) 0x80021B08), the first
  * file in the link that calls it, with Create() expanded in it because the constructor is out of
  * line. The copies the other callers compile are discarded by the linker. PoleHolder's pooled .bss
  * keeps its 0xC-byte destructor record (0x8057D8A0) and, after the attack list pool's slot, its

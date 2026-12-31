@@ -10,7 +10,7 @@ struct RpWorld;
 class RP_Light;
 
 /* The light types of RP_LightInfo::type (names inferred from the RenderWare light type that each
- * one creates, through the table RPLightType in Game/CLIGHT.cpp). */
+ * one creates, through the table RPLightType in CLIGHT.cpp). */
 enum LightType {
     LIGHT_TYPE_AMBIENT = 0,
     LIGHT_TYPE_DIRECTIONAL = 1,
@@ -63,15 +63,15 @@ CHECK_SIZEOF(REGLIGHT_STRUCT, 0x34);
  * six functions (RenderWithMaterialParamEnvMapUVAnim, RenderWithMaterialParamUVAnim,
  * RenderWithMaterialParamEnvMap, RenderWithMaterialParam, objCallbackRpAtomicRenderToUseLight and
  * RenderPart) follow SetCurrentNum with the same three instructions (call Instance(), load
- * m_currentNum, call SetLightRegular). Game/CLIGHT.cpp calls its out-of-line copy (USA (GUPE8P)
+ * m_currentNum, call SetLightRegular). CLIGHT.cpp calls its out-of-line copy (USA (GUPE8P)
  * 0x800477BC): there SetLightRegular is defined in the same file, which keeps the compiler from
  * expanding it.
  *
  * Instance and the function that creates the object are one out-of-line copy (USA (GUPE8P)
- * 0x800289B0), as for the other classes with out-of-line constructors in Game/Singleton.h; that the
+ * 0x800289B0), as for the other classes with out-of-line constructors in Singleton.h; that the
  * class uses these templates is inferred from that code. It derives from Singleton because a file
  * that does not call Instance has the first copy of the instance pointer (0x805EE090, see
- * Game/EffectSystemUSA.cpp). */
+ * EffectSystemUSA.cpp). */
 class CLIGHT : public Sonicteam::System::Singleton<CLIGHT> {
   public:
     /* The number of lights, of lighting entries and of entries that a light file can replace. */
@@ -129,7 +129,7 @@ class CLIGHT : public Sonicteam::System::Singleton<CLIGHT> {
     bool SetColor(s8 index, RwRGBAReal *color);
     bool SetAngle(s8 index, f32 angleX, f32 angleY);
     bool SetPosition(s8 index, RwV3d *position);
-    /* Resets entries 0 to 15 to NormalLight and entry 16 to IgnoreLight (Game/CLIGHT.cpp). */
+    /* Resets entries 0 to 15 to NormalLight and entry 16 to IgnoreLight (CLIGHT.cpp). */
     void InitRegTable();
     /* Moves light index's RenderWare light into world (index is not checked). */
     void Enable(s8 index, RpWorld *world);

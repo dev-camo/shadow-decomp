@@ -9,7 +9,7 @@
 namespace AdvReal {
 
 /* AdvReal::AdvCsdEffect (class name from the RTTI of its boost::checked_deleter; defined in
- * Game/AdvCsdEffect.cpp): two looping scenes of a CSD scene list that the Option, StoryLibrary
+ * AdvCsdEffect.cpp): two looping scenes of a CSD scene list that the Option, StoryLibrary
  * and Title phases keep in a boost::shared_ptr. The method names and parameter forms are inferred
  * from their bodies and callers. */
 class AdvCsdEffect {

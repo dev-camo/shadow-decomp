@@ -18,7 +18,7 @@ namespace Shadow {
 
 struct MotionResources;
 
-/* The hidden part of MotionHand, defined in Game/PlayerShadowMotionHand.cpp (name inferred). */
+/* The hidden part of MotionHand, defined in PlayerShadowMotionHand.cpp (name inferred). */
 class MotionHandImpl;
 
 /* Player::Shadow::MotionHand (class name and Task base from RTTI): the models of Shadow's hands.

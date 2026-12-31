@@ -12,7 +12,7 @@ namespace Weapon {
 namespace Bullet {
 
 /* The 0x24-byte record at 0x4 of every Weapon::Bullet::BulletBase (class name from the RTTI string
- * of a bound function in Game/PlayerShadowWeaponGun.cpp). Its default constructor (0x80052390) sets
+ * of a bound function in PlayerShadowWeaponGun.cpp). Its default constructor (0x80052390) sets
  * only rotation (to 0), the constructor at 0x80053878 copies its three arguments, the copy
  * constructor is at 0x80052914 and the assignment at 0x8005246C. Member names are inferred:
  * InitMotion sets velocity to a direction scaled by a speed and rotation to a pitch and yaw with a

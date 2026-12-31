@@ -13,7 +13,7 @@ namespace Range {
 /* The shape of a RangeCapsule, relative to the collision object that owns the range (name
  * inferred). DebugDispCapsule keeps one, too. The capsule lies along its z axis; the half length is
  * that of its straight part, so each end reaches a radius farther. The constructor is at USA
- * (GUPE8P) 0x80030A5C, in Game/RangeCapsule.cpp. RangeCylinderShape has the same members. */
+ * (GUPE8P) 0x80030A5C, in RangeCapsule.cpp. RangeCylinderShape has the same members. */
 struct RangeCapsuleShape {
     RangeCapsuleShape(const Vector3 &center, const Angle3 &rotation, RotateOrder order,
                       float halfLength, float radius);

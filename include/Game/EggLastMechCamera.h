@@ -26,7 +26,7 @@ class CameraTask;
 
 /* EggLastMech::EggLastMechCamera (class name from the RTTI names of the boost::bind objects that
  * bind its members, at USA (GUPE8P) 0x8050C188 and 0x8050C274): the boss's camera, defined in
- * Game/EggLastMechCamera.cpp. It owns a Boss::Camera::Lamborghini that frames the player and the
+ * EggLastMechCamera.cpp. It owns a Boss::Camera::Lamborghini that frames the player and the
  * boss, stops it while the player is close to the world origin in the horizontal plane, and plays
  * camera motions from the resources through an external camera request. Method and member names are
  * inferred, and so are the parts of the signatures the bytes do not fix: the const references of

@@ -1,4 +1,4 @@
-/* CharaColliGeneral (class described in Game/CharaColliGeneral.h). File name inferred from the
+/* CharaColliGeneral (class described in CharaColliGeneral.h). File name inferred from the
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/CharaColliGeneral.h"

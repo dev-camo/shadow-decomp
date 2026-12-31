@@ -7,7 +7,7 @@ struct RwV3d;
 
 /* IAudio (class name from RTTI; no base class): the interface of the sound back end that the audio
  * manager keeps in m_audio (an AudioGCN, created in AudioManager::Initialize). The destructor and
- * the three empty virtual functions are inline: Game/AudioManagerTask.cpp emits weak copies of them
+ * the three empty virtual functions are inline: AudioManagerTask.cpp emits weak copies of them
  * and of the vtable, and those are the copies the linker kept (USA (GUPE8P) 0x8053CE40 for the
  * vtable). AudioGCN's vtable points to the three empty functions, and its constructor stores this
  * vtable first. Method names are inferred from AudioGCN's overrides and AudioManager's callers;

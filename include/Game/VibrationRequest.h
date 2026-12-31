@@ -5,7 +5,7 @@
 #include "boost/weak_ptr.hpp"
 
 /* The functions that make a pad vibrate. They stand in the namespace of the classes behind them
- * (Game/Vibration.h); their names are inferred.
+ * (Vibration.h); their names are inferred.
  *
  * presetType is the index of the pattern (GetPreset, 0 to 12). pad is the number of the user whose
  * pad vibrates, or PAD_ALL. The functions with a position weaken the vibration with the distance

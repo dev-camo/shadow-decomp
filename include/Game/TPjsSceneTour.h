@@ -13,7 +13,7 @@
  * name comes from RTTI: the boost::shared_ptr control block whose RTTI names
  * sp_counted_base_impl<TPjsSceneTour *, boost::checked_deleter<TPjsSceneTour>> (vtable at USA
  * (GUPE8P) 0x8051CF70) deletes it through this class's destructor (checked_delete at 0x8003D328
- * calls 0x8003D34C). Its functions are in Game/TPjsCsd.cpp. The names of the functions and members
+ * calls 0x8003D34C). Its functions are in TPjsCsd.cpp. The names of the functions and members
  * are inferred from the bodies. */
 class TPjsSceneTour {
   public:
@@ -39,8 +39,8 @@ class TPjsSceneTour {
      * (0x17670). */
     explicit TPjsSceneTour(Chao::CSD::RCPtr<Chao::CSD::CScene> scene);
 
-    /* Returns a pointer to the scene. Inline in the original too: its copy is in Game/TPjsCsd.cpp
-     * here, but in the PS2 release (SLUS-21261, 0x459B90) in Game/folderPause.cpp. */
+    /* Returns a pointer to the scene. Inline in the original too: its copy is in TPjsCsd.cpp
+     * here, but in the PS2 release (SLUS-21261, 0x459B90) in folderPause.cpp. */
     Chao::CSD::RCPtr<Chao::CSD::CScene> GetScene() {
         return m_scene;
     }

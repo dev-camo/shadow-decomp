@@ -1,4 +1,4 @@
-/* The ESCAPE_PLANE gadget (classes described in Game/EscapePlane.h): EscapePlane::SetEscapePlane
+/* The ESCAPE_PLANE gadget (classes described in EscapePlane.h): EscapePlane::SetEscapePlane
  * and the functions that create and destroy it together with its EscapePlaneController::Controller.
  * File name inferred from the namespace. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first).

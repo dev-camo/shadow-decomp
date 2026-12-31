@@ -21,7 +21,7 @@ class EffectElement;
 namespace Player {
 
 class PlayerBase;
-/* The object that does Player::Effect's work, defined in Game/PlayerEffect.cpp (name inferred
+/* The object that does Player::Effect's work, defined in PlayerEffect.cpp (name inferred
  * from the <class>Impl pattern of Boss::Camera::LamborghiniImpl, an RTTI name). */
 class EffectImpl;
 
@@ -96,7 +96,7 @@ class Effect : public Task {
 
     /* Each of the next functions creates effect id of the common effects and returns it. The
      * pointer is empty when no effect was created. The names follow the methods of
-     * Effect::PJS::Launcher (Game/EffectLauncher.h). The time scale is that of the player's
+     * Effect::PJS::Launcher (EffectLauncher.h). The time scale is that of the player's
      * m_frameTime. CameraDemo multiplies its time step by it too. */
 
     /* The effect follows the matrix of a node of the player's motion. */
@@ -147,7 +147,7 @@ class UnkObject_800A267C {
  * (0x800A26A4) does nothing (placeholder name). The only call of its accessor (0x801E5BD0) is in
  * CreateSingletons (0x801E5B18). The accessor's pointer is in the .sbss of NpcControlSonicType.cpp
  * (0x805EE310), which does not use the object, so the class derives from the template
- * (Game/Singleton.h). USA (GUPE8P) addresses. */
+ * (Singleton.h). USA (GUPE8P) addresses. */
 class UnkObject_800A26E0 : public Sonicteam::System::Singleton<UnkObject_800A26E0> {
   public:
     UnkObject_800A26E0();

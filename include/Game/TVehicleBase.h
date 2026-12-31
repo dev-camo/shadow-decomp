@@ -40,8 +40,8 @@ class VehicleTask;
 class VehicleBaseImpl;
 
 /* The argument of TVehicleBase::OnCollision (name inferred from Player::CollisionEventArgs, the
- * player's counterpart). The sweeps in Game/VehicleCollision.cpp, Game/TVehicleCarMove.cpp and
- * Game/VehicleCharaColli.cpp declare one as a local for each such hit: in the last one its stack
+ * player's counterpart). The sweeps in VehicleCollision.cpp, TVehicleCarMove.cpp and
+ * VehicleCharaColli.cpp declare one as a local for each such hit: in the last one its stack
  * word (USA (GUPE8P) 0x80333E1C) lies next to the loop's iterator, above the temporaries of the
  * earlier statements. The result and its detail belong to the sweep's list, which the sweep deletes
  * before it returns, so an override must copy what it needs afterwards. */

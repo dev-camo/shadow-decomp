@@ -20,7 +20,7 @@ class RangeBase;
 
 /* The 0x18-byte riding-surface record shared by Player::CharaColliMove and Vehicle::CharaColliMove
  * (class, method, field and translation unit names inferred from bodies and callers; defined in
- * Game/CharaColliMoveRecord.cpp, USA (GUPE8P) 0x80333098..0x803334F0, where the separate placement
+ * CharaColliMoveRecord.cpp, USA (GUPE8P) 0x80333098..0x803334F0, where the separate placement
  * in the North American Xbox release at 0x156D80..0x1571F2, with Sample at 0x157040, supports the
  * inferred file boundary). Holds a mode flag (m_useRange), a weak pointer to the ridden CharInfo,
  * a weak pointer to the hit CharaColliBase, and the hit RangeBase pointer. When m_useRange is

@@ -12,7 +12,7 @@ namespace Range {
 
 /* The shape of a RangeBox or a RangePlane, relative to the collision object that owns the range
  * (name inferred). DebugDispBox keeps one, too. The constructor is at USA (GUPE8P) 0x8002DBC8, in
- * Game/RangeBox.cpp. */
+ * RangeBox.cpp. */
 struct RangeBoxShape {
     RangeBoxShape(const Vector3 &center, const Vector3 &halfSize, const Angle3 &rotation,
                   RotateOrder order);

@@ -46,7 +46,7 @@ void TurnMatrixTowards(Matrix34 *matrix, const Vector3 *target, float maxAngle);
 /* The base of the boss's units. The constructor and the destructor are inline, as in the base units
  * of the other bosses: their copies (0x80306554 and 0x8030631C) follow the constructor and the
  * destructor of DevilDoomCtrlUnit_DoomsEye, the first functions that call them, and the North
- * American Xbox release expands the constructor in the unit of Game/DevilDoom.cpp (0x116AA0 and
+ * American Xbox release expands the constructor in the unit of DevilDoom.cpp (0x116AA0 and
  * 0x116D70). */
 class DevilDoomCtrlUnit : public virtual BossCtrlUnit {
   public:

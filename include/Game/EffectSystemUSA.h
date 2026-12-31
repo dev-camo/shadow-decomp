@@ -16,7 +16,7 @@ namespace Effect {
 
 /* SonicteamUSA::System::Effect::EffectSystemUSA (class and base names from RTTI): the effect
  * system's services on top of a Sonicteam::System::Heap over the buffer that Init receives. The
- * member names are inferred from the functions in Game/EffectSystemUSA.cpp. */
+ * member names are inferred from the functions in EffectSystemUSA.cpp. */
 class EffectSystemUSA : public ::Effect::RW3::EffectSystemRW3 {
   public:
     virtual void Init(void *buffer, unsigned int size);

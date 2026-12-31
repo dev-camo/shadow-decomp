@@ -1,5 +1,5 @@
-/* Game/NpcManage.cpp (file name inferred from Player::Npc::NpcManageUnit RTTI, mirroring
- * Game/PlayerManage.cpp; USA (GUPE8P) 0x800746E0..0x80075E30). Definitions are in reverse address
+/* NpcManage.cpp (file name inferred from Player::Npc::NpcManageUnit RTTI, mirroring
+ * PlayerManage.cpp; USA (GUPE8P) 0x800746E0..0x80075E30). Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/NpcManage.h"
 #include "Game/Npc.h"

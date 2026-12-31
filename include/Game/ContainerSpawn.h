@@ -48,8 +48,8 @@ enum Select {
  *   there is a debris part, and AudioManager::Instance() must return a live sound manager when
  *   there is a sound.
  *
- * - Callers: CONTAINER, HRD_CONTAINER, SECRET CONTAINER (Game/ContainerSecret.h, modelIndex = 0),
- *   WEAPON_CONTAINER (Game/ContainerWeapon.h, modelIndex = kind) and ThrowContainer::Container,
+ * - Callers: CONTAINER, HRD_CONTAINER, SECRET CONTAINER (ContainerSecret.h, modelIndex = 0),
+ *   WEAPON_CONTAINER (ContainerWeapon.h, modelIndex = kind) and ThrowContainer::Container,
  *   with what those four passed to it. */
 void SpawnContainerDebris(boost::shared_ptr<GadgetModelInfo> model, int modelIndex,
                           const Vector3 *position, const Angle3 *rotation);

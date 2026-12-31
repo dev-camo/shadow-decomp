@@ -13,7 +13,7 @@ namespace Camera {
 /* The default values of a view, which its default constructor copies (names inferred): an eye at
  * (0, 20, 20), a look point at the origin, no roll, view angles of 63.25015 and 53.130096 degrees
  * (in radians) and y as the up direction. The parameters of the camera modes have the same
- * defaults. Defined in Game/CameraView.cpp. */
+ * defaults. Defined in CameraView.cpp. */
 extern Vector3 g_defaultEye;
 extern Vector3 g_defaultLook;
 extern const float g_defaultRoll;

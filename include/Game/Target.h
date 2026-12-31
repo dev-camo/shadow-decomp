@@ -88,7 +88,7 @@ class Target {
      * round. */
     void SetDirection(const Vector3 &direction);
     /* Name inferred. The function belongs in the header: the only copy in the image (USA (GUPE8P)
-     * 0x800CCE38) stands in the first file that calls it, Game/FleetHolder.cpp, and the North
+     * 0x800CCE38) stands in the first file that calls it, FleetHolder.cpp, and the North
      * American Xbox release writes it out where it is called (as at 0x1C207C). The reference is
      * inferred (the code is that of a pointer parameter). */
     void SetPosition(const Vector3 &position) {

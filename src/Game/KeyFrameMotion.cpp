@@ -1,6 +1,6 @@
 /* The motions of the key frame files: finding a motion in a file, moving on in it and reading its
  * tracks, and the byte order of its data. USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P)
- * 0x8001102C-0x800122A0. The file name is inferred (see Game/KeyFrameFile.cpp). Definitions are in
+ * 0x8001102C-0x800122A0. The file name is inferred (see KeyFrameFile.cpp). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). The template
  * instances follow them: first those that the functions use, the key search's for the angle keys
  * (0x80011D68-0x80011E38) and the two readers' (0x80011E38-0x80012190), then those that the readers

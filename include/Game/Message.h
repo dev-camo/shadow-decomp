@@ -83,7 +83,7 @@ class Message {
 };
 CHECK_SIZEOF(Message, 0x8);
 
-/* The mission message list lookups (Game/MissionMessageTable.cpp; names inferred). For an id from
+/* The mission message list lookups (MissionMessageTable.cpp; names inferred). For an id from
  * 0 to 40 they return the list of that mission or its length from one of two tables of 41 entries,
  * the second for ROM_TGS and the first otherwise, and null or 0 for any other id. */
 u32 GetMessageCount(int id);

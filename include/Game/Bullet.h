@@ -15,7 +15,7 @@ namespace Weapon {
 namespace Bullet {
 class BulletHit;
 class BulletPosition;
-/* Defined in Game/LaserReflectEventArgs.h. */
+/* Defined in LaserReflectEventArgs.h. */
 struct LaserReflectEventArgs;
 } // namespace Bullet
 class LockonTarget;
@@ -24,7 +24,7 @@ class WeaponBase;
 
 /* The function that gives a laser bullet its next motion after a hit, and the holder of one (names
  * inferred). The function type, a non-const reference argument included, is the one in the RTTI
- * string of the bound function that Game/PlayerShadowWeaponGun.cpp stores. The record lives only
+ * string of the bound function that PlayerShadowWeaponGun.cpp stores. The record lives only
  * for the call: the caller builds it in its stack frame (USA (GUPE8P) 0x80220D24), passes its
  * address to the call (0x80220D34) and destroys it once the returned motion is assigned
  * (0x80220D4C), so the function may read it during the call and must copy anything it keeps. */
@@ -60,9 +60,9 @@ class BulletParam {
                 const boost::shared_ptr<LockonTarget> &target, Side::Id side,
                 const Matrix34 *matrix, const Vector3 *shooterVelocity);
     /* Without a target. This constructor and the last one are inline in the original too: their
-     * copies (USA (GUPE8P) 0x800693AC and 0x80069218) stand in Game/WeaponUtility.cpp behind the
+     * copies (USA (GUPE8P) 0x800693AC and 0x80069218) stand in WeaponUtility.cpp behind the
      * first function that calls each, those of the North American Xbox release (0x148B30 and
-     * 0x10E930) among the functions of Game/GunBigfoot.cpp and Game/EggLastMech.cpp. */
+     * 0x10E930) among the functions of GunBigfoot.cpp and EggLastMech.cpp. */
     BulletParam(const boost::weak_ptr<CharInfo> &owner, Side::Id side, const Vector3 &position,
                 const Vector3 &direction, const Vector3 &shooterVelocity)
         : m_owner(owner), m_target(), m_position(position), m_direction(direction),
@@ -78,7 +78,7 @@ class BulletParam {
           m_shooterVelocity(shooterVelocity), m_side(side) {}
     /* The copy constructor and destructor are implicit: the copy constructor's out-of-line copy
      * (USA (GUPE8P) 0x80221790) follows its first caller, the laser rifle's shot at a target
-     * (0x802216F0), and the destructor's first kept copy is in Game/WeaponAntiAircraftRifle.cpp
+     * (0x802216F0), and the destructor's first kept copy is in WeaponAntiAircraftRifle.cpp
      * (0x8005C410). */
 
     /* 0x00 */ boost::weak_ptr<CharInfo> m_owner;
@@ -98,7 +98,7 @@ CHECK_SIZEOF(BulletParam, 0x44);
  * the table without a range check and require a kind below Weapon::Kind::Count. The kind None, the
  * unused kinds 6 and 46, the weapons to strike with and the last four kinds have no description:
  * for them Initialize, Finalize and Create do nothing, EstimateHit reports no hit and GetRange
- * returns 0. The names are inferred; they follow those of the weapon table (Game/Weapon.h). */
+ * returns 0. The names are inferred; they follow those of the weapon table (Weapon.h). */
 
 /* The description of a weapon's bullet. Any of its functions can be null. */
 struct Description {

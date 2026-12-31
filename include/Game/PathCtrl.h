@@ -2,7 +2,7 @@
 #define GAME_PATHCTRL_H
 
 /* <list> comes before boost/function.hpp: GC/2.7 emits the members of class templates in the order
- * in which the templates are defined, and Game/PathCtrl.cpp has list's before function1's. */
+ * in which the templates are defined, and PathCtrl.cpp has list's before function1's. */
 #include <list>
 #include <vector>
 #include "Game/Callback.h"
@@ -227,8 +227,8 @@ struct PathData {
      * the last segment when reversed.
      *
      * This function and the two for the points are inline in the original too: their copies (USA
-     * (GUPE8P) 0x80017094, 0x800176B4 and 0x800176D8) stand in Game/PathCtrl.cpp, behind the
-     * functions that call them. The other members are in Game/PathData.cpp. */
+     * (GUPE8P) 0x80017094, 0x800176B4 and 0x800176D8) stand in PathCtrl.cpp, behind the
+     * functions that call them. The other members are in PathData.cpp. */
     int GetSegmentIndex(int index, bool reversed) {
         if (reversed) {
             return GetPointCount() - 2 - index;
@@ -401,7 +401,7 @@ class PathCtrl {
         return m_data.expired() ? 0 : m_data.lock()->flags;
     }
 
-    /* Whether the path still exists. The one copy is in Game/PlayerPath.cpp (USA (GUPE8P)
+    /* Whether the path still exists. The one copy is in PlayerPath.cpp (USA (GUPE8P)
      * 0x800ABDCC); in the PS2 release (SLUS-21261) the callers negate expired() themselves, for
      * example the path follower's IsAttached (0x419020). */
     bool IsValid() const {
@@ -435,7 +435,7 @@ CHECK_SIZEOF(PathFilterRecord, 0x8);
  * names are inferred; the addresses are USA (GUPE8P) ones). The list is a member and not a base:
  * the destructor (0x8001B520) calls the list's with -1. That the class derives from Singleton, as
  * Effect::PJS::EffectManagerPJS does, is inferred from the data. The first static instance pointer
- * (0x805EE008) belongs to Game/PathCtrl.cpp, which only includes this header; the accessor
+ * (0x805EE008) belongs to PathCtrl.cpp, which only includes this header; the accessor
  * (0x8001B494), the creating function (0x8001B4C8) and the object (0x80570B90) belong to the file
  * after it. */
 class PathManager
@@ -496,7 +496,7 @@ class PathManager
 };
 CHECK_SIZEOF(PathManager, 0x10);
 
-/* A plane with a zero point and a zero normal (Game/PathData.cpp; name inferred), for callers of
+/* A plane with a zero point and a zero normal (PathData.cpp; name inferred), for callers of
  * LoadTransformedPath whose path is not mirrored. */
 extern Plane g_zeroPlane;
 

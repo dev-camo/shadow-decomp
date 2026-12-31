@@ -1,4 +1,4 @@
-/* The POWER_DEVICE_CAGE gadget (classes described in Game/PowerDeviceCage.h). File name inferred
+/* The POWER_DEVICE_CAGE gadget (classes described in PowerDeviceCage.h). File name inferred
  * from the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *

@@ -1,4 +1,4 @@
-/* DebugDispCapsule (class name from RTTI): see Game/DebugDispCapsule.h. File name inferred from
+/* DebugDispCapsule (class name from RTTI): see DebugDispCapsule.h. File name inferred from
  * the class. Definitions are in reverse address order (the compiler emits functions last-defined
  * first). */
 /* Matching workaround: FrameRotationAxes.h is included for its axes alone (inferred from the

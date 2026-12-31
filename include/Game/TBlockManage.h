@@ -9,7 +9,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* Defined in Game/LandManager.h. */
+/* Defined in LandManager.h. */
 struct BlockPart;
 
 /* A block of a stage's land and the box in which it is loaded (the names of the record and its
@@ -125,7 +125,7 @@ class TBlockManage : public Task, public HandleUser {
     /* Sets the handles of all slots to zero. */
     static void ClearHandles();
     /* The handle of the manager in slot. The function is inline: its only copy (USA (GUPE8P)
-     * 0x80021C80) stands in Game/CollisionManager.cpp among those of other inline functions. */
+     * 0x80021C80) stands in CollisionManager.cpp among those of other inline functions. */
     static Handle GetSlotHandle(int slot) {
         return s_handles[slot];
     }

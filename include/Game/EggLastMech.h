@@ -107,7 +107,7 @@ enum SlotReaction {
 };
 
 /* EggLastMech::EggLastMechAIStateBase (class name from RTTI): the base of the boss's AI states
- * (EggLastMech::AIState::*, Game/EggLastMechAIState.h). Its vtable (0x8055BBC0, USA (GUPE8P)) has
+ * (EggLastMech::AIState::*, EggLastMechAIState.h). Its vtable (0x8055BBC0, USA (GUPE8P)) has
  * the destructor and four null slots, which the states fill. The slot names are inferred from the
  * state changes and the update (StateMachine). */
 class EggLastMechAIStateBase {
@@ -171,7 +171,7 @@ class StateMachine {
 CHECK_SIZEOF(StateMachine, 0x14);
 
 /* EggLastMech::SlotSwitch (class name from the RTTI name of its damage callback's bind type, USA
- * (GUPE8P) 0x8050F044; Game/EggLastMechSlotSwitch.cpp): one of the three switches that SlotManager
+ * (GUPE8P) 0x8050F044; EggLastMechSlotSwitch.cpp): one of the three switches that SlotManager
  * creates with the boss and their index (0 to 2). Each turns a five-symbol reel (m_reelPos) and
  * carries its own model, collision object, target and effect. Method and member names are inferred
  * from EggLastMechSlotSwitch.cpp. */
@@ -279,7 +279,7 @@ CHECK_SIZEOF(SlotResult, 0x14);
 
 /* The part at 0xEC: the boss's slot machine and reaction sequence, with three SlotSwitch objects
  * (class, method and member names inferred except m_uEnableMarkBit; no RTTI;
- * Game/EggLastMechSlotManager.cpp). */
+ * EggLastMechSlotManager.cpp). */
 class SlotManager {
   public:
     enum State { STATE_START, STATE_NEW_ROUND, STATE_SPIN, STATE_WAIT, STATE_DONE };
@@ -351,7 +351,7 @@ CHECK_OFFSETOF(SlotManager, m_spinningMask, 0x54);
 CHECK_OFFSETOF(SlotManager, m_selectedMark, 0x64);
 CHECK_SIZEOF(SlotManager, 0x6C);
 
-/* The part at 0xF0 (class, method and member names inferred; Game/EggLastMechPathNavigator.cpp):
+/* The part at 0xF0 (class, method and member names inferred; EggLastMechPathNavigator.cpp):
  * moves the boss along a path. The boss's Pursuit and Flee states take their destination and their
  * turn target from it. */
 class PathNavigator {
@@ -389,10 +389,10 @@ CHECK_OFFSETOF(PathNavigator, m_path, 0x4);
 CHECK_OFFSETOF(PathNavigator, m_direction, 0x5C);
 CHECK_SIZEOF(PathNavigator, 0x60);
 
-/* The boss's camera (Game/EggLastMechCamera.h). */
+/* The boss's camera (EggLastMechCamera.h). */
 class EggLastMechCamera;
 
-/* The boss's part at 0xF8 (class, method and field names inferred; Game/EggLastMechArenaGrid.cpp)
+/* The boss's part at 0xF8 (class, method and field names inferred; EggLastMechArenaGrid.cpp)
  * that tracks which cell of a 3 by 3 grid the player and the boss stand in. A cell is ten times
  * its row (1 to 3, from z) plus its column (1 to 3, from x), split at -200 and 200. */
 class ArenaGrid {
@@ -449,12 +449,12 @@ class ArenaGrid {
 CHECK_SIZEOF(ArenaGrid, 0x2C);
 
 /* Arena center reference point: (0, 20, 0) in stage 40, otherwise g_zeroVector
- * (Game/EggLastMechArenaGrid.cpp; name inferred from its use as FeverRing spawn and camera
+ * (EggLastMechArenaGrid.cpp; name inferred from its use as FeverRing spawn and camera
  * target). */
 Vector3 GetArenaCenter();
 
 /* The boss's effect and sound helper (class, method and member names inferred;
- * Game/EggLastMechEffectController.cpp). It keeps ten effect slots, which follow eight distinct
+ * EggLastMechEffectController.cpp). It keeps ten effect slots, which follow eight distinct
  * model frames. Running and braking share slots 0 to 3. Falling uses slot 4, boost uses 5
  * and 6, the jets use 7 and 8, and the final effect uses 9. */
 class EffectController {
@@ -505,7 +505,7 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
      * Stage::BossEggmanRobbo_0614 and 0x15D in Stage::BossEggmanRobbo_0615 (other stages pass
      * nothing), with Enable called before and Disable after while the messages are disabled. It
      * takes no object. That it is a static member of the boss is inferred, and so is its place in
-     * this file: it is the first function after the voice file (Game/GunSoldierVoice.cpp), and
+     * this file: it is the first function after the voice file (GunSoldierVoice.cpp), and
      * nothing in the code places it on one side of that boundary. */
     static void ShowMessage(MessageId id);
 

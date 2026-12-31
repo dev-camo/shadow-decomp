@@ -21,7 +21,7 @@ namespace PJS {
  * the file's ResourceOneFile with the resource manager. ResourceManager::Register returns -1 when
  * all 100 keys are taken (USA (GUPE8P) 0x80012970), and the result is stored without a test, so the
  * key can be -1. Loader fills m_file (see Loader). LoadEffectLauncher adds 1 to m_refCount (name
- * inferred) and ReleaseEffectLauncher subtracts 1 (Game/EffectLauncher.h), resetting the table slot
+ * inferred) and ReleaseEffectLauncher subtracts 1 (EffectLauncher.h), resetting the table slot
  * when it reaches 0; the constructor clears it. IsLoaded and the six Launch* functions are member
  * functions of Launcher (all seven take this in ecx in the North American Xbox release at 0xBF7E0
  * and 0xBFB30-0xC02DB; names inferred). Create is inferred as a static member function (cdecl at

@@ -1,4 +1,4 @@
-/* The RAIL SWITCH gadget: RailSwitch::SetRailSwitch (behaviour in Game/RailSwitch.h). File name
+/* The RAIL SWITCH gadget: RailSwitch::SetRailSwitch (behaviour in RailSwitch.h). File name
  * inferred from the namespace. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first).
  *

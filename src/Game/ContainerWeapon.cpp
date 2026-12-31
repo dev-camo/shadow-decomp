@@ -1,4 +1,4 @@
-/* The WEAPON_CONTAINER gadget (class described in Game/ContainerWeapon.h). File name inferred from
+/* The WEAPON_CONTAINER gadget (class described in ContainerWeapon.h). File name inferred from
  * the class name. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *

@@ -61,7 +61,7 @@ add_relocations:
 - {source: 0x800053CC, type: hi, target: TRKInterruptHandler}
 - {source: 0x800053D0, type: l, target: TRKInterruptHandler}
 # The vtable of boost::detail::sp_counted_base_impl<BossSonic *, checked_deleter<BossSonic> > in
-# Game/BossSonic.cpp points at its RTTI record, which lies at the small-data base address
+# BossSonic.cpp points at its RTTI record, which lies at the small-data base address
 # (_SDA_BASE_ = 0x805EBA60). Name the record as the target so the split object refers to it.
 - source: 0x80552D40
   type: abs

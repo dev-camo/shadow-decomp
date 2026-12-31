@@ -8,8 +8,8 @@ namespace SonicteamUSA {
 namespace System {
 namespace Collision {
 
-/* The allocation of CollisionDetail. It is separate from Game/CollisionResultPool.h because
- * Game/UnkObject_8001C5C8.cpp has the pointer to this pool in its .sbss (USA (GUPE8P) 0x805EE034),
+/* The allocation of CollisionDetail. It is separate from CollisionResultPool.h because
+ * UnkObject_8001C5C8.cpp has the pointer to this pool in its .sbss (USA (GUPE8P) 0x805EE034),
  * but not the pointers to the two pools of that header: a file gets the pointer when it includes
  * this function, which names the pool's accessor. */
 inline void *CollisionDetail::operator new(size_t size) {

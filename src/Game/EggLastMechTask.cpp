@@ -1,5 +1,5 @@
 /* EggLastMech::EggLastMechTask (class name from RTTI; the gadget's descriptor is "EGG_LASTMECH"):
- * the task that owns the EggLastMech boss (Game/EggLastMech.cpp). File name inferred from the
+ * the task that owns the EggLastMech boss (EggLastMech.cpp). File name inferred from the
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/EggLastMechTask.h"

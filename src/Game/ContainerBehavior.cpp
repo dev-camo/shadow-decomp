@@ -1,4 +1,4 @@
-/* ContainerBehavior (class described in Game/ContainerBehavior.h). File name inferred from the
+/* ContainerBehavior (class described in ContainerBehavior.h). File name inferred from the
  * class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/ContainerBehavior.h"

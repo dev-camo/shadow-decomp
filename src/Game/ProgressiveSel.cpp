@@ -1,4 +1,4 @@
-/* The startup progressive mode question (class described in Game/ProgressiveSel.h), USA (GUPE8P)
+/* The startup progressive mode question (class described in ProgressiveSel.h), USA (GUPE8P)
  * 0x80332918-0x80333098 and Japan (GUPJ8P) 0x80332EC8-0x80333648. PAL (GUPP8P) keeps only the copy
  * of PadEntry::GetState, which GamePeripheral::Update calls too; it shows PalSel instead. The file
  * name is inferred after PalSel. Definitions are in reverse address order (deferred inlining emits

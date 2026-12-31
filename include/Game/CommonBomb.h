@@ -24,7 +24,7 @@ enum CommonBombHitFlag {
     COMMON_BOMB_HIT_ALL = 0x7
 };
 
-/* Name inferred: creates a 0x50-byte CommonBomb task (Game/CommonBomb.cpp) at *position (copied
+/* Name inferred: creates a 0x50-byte CommonBomb task (CommonBomb.cpp) at *position (copied
  * without a null check) under the Gadget root with no owner (an empty weak pointer). type selects
  * the radius, the duration and the effect. hitFlags are CommonBombHitFlag bits, and damage is that
  * of the explosion. The empty weak pointer and the task are constructed only when the allocation of

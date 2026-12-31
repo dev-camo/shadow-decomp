@@ -1,6 +1,6 @@
 /* The gadget types WeaponDataStart and WeaponDataEnd and their hooks, which load and release
  * "common/WeaponResource.one". File name inferred from the two gadgets and from the alphabetical
- * link order of the North American Xbox release (see Game/Weapon.cpp), where the file stands
+ * link order of the North American Xbox release (see Weapon.cpp), where the file stands
  * between WeaponDarkHammer.cpp and WeaponEffect.cpp (0x2659F0). Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/Weapon.h"

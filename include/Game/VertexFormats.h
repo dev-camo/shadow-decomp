@@ -7,7 +7,7 @@
 
 /* Two GameCube vertex formats that the game attaches to the geometries of some clumps (name
  * inferred; no RTTI). Its only instance is the static object that the accessor, a Singleton<T,
- * CreateStatic<T> >::Instance copy in Game/ResourceOneFile.cpp, creates on first use. Both formats
+ * CreateStatic<T> >::Instance copy in ResourceOneFile.cpp, creates on first use. Both formats
  * have 32-bit float positions, signed 8-bit normals, one set of 32-bit float texture coordinates
  * with 6 fractional bits and RGBA4 colours; the first also gives its positions 6 fractional
  * bits. */

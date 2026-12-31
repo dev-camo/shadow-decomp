@@ -1,7 +1,7 @@
 #ifndef GAME_RANGETYPE_H
 #define GAME_RANGETYPE_H
 
-/* The types of the ranges (Game/RangeBase.h). "Range type" is the developers' word: the parameter
+/* The types of the ranges (RangeBase.h). "Range type" is the developers' word: the parameter
  * with which the gadgets SET_SE_LOOP and SET_SE_ONESHOT choose the shape of their range is called
  * "RangeType". The set camera editor in the North American Xbox release prints "Sphere", "Box",
  * "Capsule", "Cylinder" and "Plane" for the values 0 to 4 (table at 0x500E34). The names of the

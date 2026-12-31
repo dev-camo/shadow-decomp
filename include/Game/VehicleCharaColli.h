@@ -12,7 +12,7 @@
 /* The 0x28-byte object that Vehicle::AirSaucer and Vehicle::Walker allocate in their constructors
  * and keep as m_charaColli (class, method, flag, and member names inferred from bodies and
  * callers; USA (GUPE8P) constructor 0x8033377C, which receives the vehicle, and destructor
- * 0x8033372C; defined in Game/VehicleCharaColli.cpp). It moves a vehicle's collision sphere
+ * 0x8033372C; defined in VehicleCharaColli.cpp). It moves a vehicle's collision sphere
  * through the world and keeps the result. */
 class VehicleCharaColli {
   public:
@@ -40,7 +40,7 @@ class VehicleCharaColli {
      * of the world's surfaces. With checkLanding set it also updates the ground flags and tells
      * the vehicle about the ground it stands on. ignored lists collision objects to pass through
      * (or null). Returns whether the sweep met ground at any point (see SweepSphere in
-     * Game/VehicleCharaColli.cpp), not whether the final position is on ground (USA (GUPE8P)
+     * VehicleCharaColli.cpp), not whether the final position is on ground (USA (GUPE8P)
      * 0x80333590). */
     bool Move(Vector3 *position, Vector3 *movement, bool checkLanding,
               const CharaColliList *ignored);

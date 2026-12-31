@@ -18,7 +18,7 @@ class GadgetModelInfo;
  *
  * Behaviour, name and signature are inferred from the body (USA (GUPE8P) 0x8033ED10; confirmed
  * cdecl, free or static member function, in the North American Xbox release at 0x1BB900) and its
- * caller in Game/VacuumBomb.cpp. */
+ * caller in VacuumBomb.cpp. */
 void CreateThrowVacuumBomb(const boost::weak_ptr<CharInfo> &owner,
                            const boost::shared_ptr<GadgetModelInfo> &model, int kind, float spin,
                            float scale, const Vector3 &position, const Angle3 *angles,

@@ -1,7 +1,7 @@
 /* Player::Npc::NpcMotion (class name from RTTI). File name inferred from the class. Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). The helpers for
  * the updates do the same as those of Player::Shadow::ShadowMotion
- * (Game/PlayerShadowMotion.cpp). */
+ * (PlayerShadowMotion.cpp). */
 #include "Game/NpcMotion.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"

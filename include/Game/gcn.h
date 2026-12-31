@@ -10,7 +10,7 @@
 extern "C" {
 #endif
 
-/* The part of the framework that belongs to the console (Game/gcn.c). Game/RsFramework.cpp calls
+/* The part of the framework that belongs to the console (gcn.c). RsFramework.cpp calls
  * these functions, and the game itself some of them. The names are from an unstripped PS2 binary of
  * Sonic Heroes, whose own console file has functions of the same names; the names of the parameters
  * are inferred. */

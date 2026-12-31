@@ -1,4 +1,4 @@
-/* The BREAK_BLAST gadget (class described in Game/BlastBreak.h). File name inferred from the class.
+/* The BREAK_BLAST gadget (class described in BlastBreak.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The damage callback is a boost::function object built with boost::bind(&BlastBreak::OnDamage,

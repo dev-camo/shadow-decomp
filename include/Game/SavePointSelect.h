@@ -12,14 +12,14 @@ namespace SavePointSelect {
 
 /* SavePointSelect::SavePointSelectImpl (class name from the RTTI name of its draw callback's
  * binder): the 0x84-byte save point selection screen that the task owns. Defined in
- * Game/SavePointSelect.cpp, the only file that uses its members. */
+ * SavePointSelect.cpp, the only file that uses its members. */
 class SavePointSelectImpl;
 
 /* SavePointSelect::Args (name from the RTTI name of the SAVEPOINT gadget's callback binder): the
  * argument of the task's two callbacks. The task builds it on the stack for each call. Only the
  * word at 0x0 is known; nothing reads past it. */
 struct Args {
-    /* Inferred, see SavePointSelectImpl::GetSelectedId in Game/SavePointSelect.cpp. */
+    /* Inferred, see SavePointSelectImpl::GetSelectedId in SavePointSelect.cpp. */
     Args(s32 id) : savePointId(id) {}
 
     /* The chosen save point; -1 for the cancel callback (name inferred). */
@@ -53,7 +53,7 @@ class SavePointSelectTask : public Task {
 CHECK_SIZEOF(SavePointSelectTask, 0x48);
 
 /* Hooks called by the SAVEPOINT descriptor's hooks and query for the save point selection screen
- * (names and namespace placement inferred from bodies and callers in Game/SavePoint.cpp). */
+ * (names and namespace placement inferred from bodies and callers in SavePoint.cpp). */
 
 /* Returns the flag byte at 0x805F0C39 in USA (GUPE8P), which Initialize sets when the stage has
  * 5 to 8 save points and clears otherwise, and Finalize clears (behaviour from their bodies; the

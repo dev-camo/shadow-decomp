@@ -1,4 +1,4 @@
-/* The CITYGADGET gadget and its owner state (classes described in Game/CityGadget.h). File name
+/* The CITYGADGET gadget and its owner state (classes described in CityGadget.h). File name
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first).
  *

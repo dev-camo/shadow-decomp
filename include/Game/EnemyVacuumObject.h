@@ -10,7 +10,7 @@ class VacuumCommand;
 /* Creates a CEnemyVacuumObject from command, model and absorbOnly (using VacuumObject::KIND_ABSORB
  * when absorbOnly is true, or SelectHoldableVacuumKind(command) otherwise), sets position, rotation
  * and COMMON_EFFECT_ENE_BULLET_A, and starts a VacuumObjectTask for it (forwards to
- * StartEnemyVacuumObject in Game/EnemyVacuumObject.cpp; name and parameter spellings inferred). */
+ * StartEnemyVacuumObject in EnemyVacuumObject.cpp; name and parameter spellings inferred). */
 void CreateEnemyVacuumObject(VacuumCommand *command, const boost::shared_ptr<EnemyRender> &model,
                              const Vector3 *position, const Angle3 *rotation, bool absorbOnly);
 

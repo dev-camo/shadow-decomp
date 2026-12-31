@@ -21,7 +21,7 @@ class CameraTargetInfo;
  * PJSCamera::AdjustLinerLocal and AdjustCosRot read it when the camera changes, to express the old
  * eye relative to the target. */
 struct CameraSnapshot {
-    /* Defined in Game/AdjustCosRot.cpp (USA (GUPE8P) 0x80359164 and 0x80359118). */
+    /* Defined in AdjustCosRot.cpp (USA (GUPE8P) 0x80359164 and 0x80359118). */
     CameraSnapshot();
     ~CameraSnapshot();
 

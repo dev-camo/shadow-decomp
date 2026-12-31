@@ -1,4 +1,4 @@
-/* The Monster gadget (class and behaviour described in Game/Monster.h) and the methods of its
+/* The Monster gadget (class and behaviour described in Monster.h) and the methods of its
  * MonsterCharInfo. File name inferred from the class. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include "Game/Monster.h"

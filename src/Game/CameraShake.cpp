@@ -1,4 +1,4 @@
-/* SonicteamUSA::System::Camera::CameraShake (described in Game/CameraShake.h). USA (GUPE8P)
+/* SonicteamUSA::System::Camera::CameraShake (described in CameraShake.h). USA (GUPE8P)
  * 0x8000EDD0-0x8000F2E8. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/CameraShake.h"

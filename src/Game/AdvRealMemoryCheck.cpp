@@ -1,5 +1,5 @@
 /* AdvReal::MemoryCheck::Phase (file name inferred from the namespace/class name, as for
- * Game/AdvRealMovie.cpp). Definitions are in reverse address order (deferred inlining emits
+ * AdvRealMovie.cpp). Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first).
  *
  * The regions differ in phaseImpl's destructor only. In Japan (GUPJ8P) and PAL (GUPP8P) it also
@@ -25,7 +25,7 @@ using SonicteamUSA::System::Fade::FadeManager;
 namespace AdvReal {
 namespace MemoryCheck {
 
-/* The Pimpl (name inferred, as in Game/AdvRealMovie.cpp). */
+/* The Pimpl (name inferred, as in AdvRealMovie.cpp). */
 class Phase::phaseImpl {
   public:
     /* Inferred from Update (stored as a single byte in the PS2 release SLUS-21261 at 0x6125AC,

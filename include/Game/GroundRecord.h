@@ -22,7 +22,7 @@ struct GroundRecord {
     /* 0x0C */ Vector3 normal;
     /* Flags of the ground. Player::Behavior::Fall tests bit 0 (USA (GUPE8P) 0x80080A54). */
     /* 0x18 */ u32 attribute;
-    /* What the ground is made of: Game/PlayerEffect.cpp picks the effect of a step by it. */
+    /* What the ground is made of: PlayerEffect.cpp picks the effect of a step by it. */
     /* 0x1C */ u32 kind;
     /* From the start of the search to position, or 10000000.0f when nothing was found. */
     /* 0x20 */ float distance;

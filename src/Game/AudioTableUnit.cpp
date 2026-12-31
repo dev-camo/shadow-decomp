@@ -1,4 +1,4 @@
-/* Game/AudioTableUnit.cpp (file name inferred from the class): the sound records of the audio data
+/* AudioTableUnit.cpp (file name inferred from the class): the sound records of the audio data
  * files. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/AllocateMemory.h"

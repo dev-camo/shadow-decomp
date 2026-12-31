@@ -1,6 +1,6 @@
 /* The marks that the bullets of guns and lasers leave on a surface (USA (GUPE8P) 0x802B3FE8). File
  * name inferred from the alphabetical link order of the North American Xbox release (see
- * Game/Weapon.cpp), where the file stands between BulletManagerTask.cpp and BulletModel.cpp
+ * Weapon.cpp), where the file stands between BulletManagerTask.cpp and BulletModel.cpp
  * (0x27AC30), and from the names of its effects: common/CommonEffect.one, the file with the
  * effects, calls the six Bulletmark_GUN_m, Bulletmark_GUN_g, Bulletmark_BK, Bulletmark_GUNlaser,
  * Bulletmark_BKsplit and Bulletmark_BKrefract. */

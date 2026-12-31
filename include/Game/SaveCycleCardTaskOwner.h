@@ -13,7 +13,7 @@ namespace SaveCycle {
  * reference and each destructor drops one: the first reference creates the task, the last one
  * marks it finished. m_task holds the TMemoryCardCtrl that TMemoryCardCtrl::Create creates, as a
  * Task: this file only finishes it. The Singleton base, whose static object is the only instance,
- * is inferred from the copy of its instance pointer in Game/Npc.cpp (0x805EE340), which does not
+ * is inferred from the copy of its instance pointer in Npc.cpp (0x805EE340), which does not
  * call the accessor. */
 class CardTaskOwner : public Sonicteam::System::Singleton<CardTaskOwner> {
   public:

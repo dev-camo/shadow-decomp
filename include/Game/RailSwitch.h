@@ -18,7 +18,7 @@ namespace RailSwitch {
 struct SetRailSwitchParams {
     SetRailSwitchParams() : route(0) {}
 
-    /* The index into g_escapePlaneRoutes (Game/RailRoute.h). The constructor does not range-check
+    /* The index into g_escapePlaneRoutes (RailRoute.h). The constructor does not range-check
      * it; the command handler accepts 0 to 10. */
     /* 0x0 */ s32 route;
 };

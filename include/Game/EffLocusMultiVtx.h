@@ -10,7 +10,7 @@
 namespace Test {
 
 /* The 0x30-byte implementation object that Test::EffLocusMultiVtx owns and draws (class name
- * inferred; constructor at USA (GUPE8P) 0x802DF0E0). Defined in Game/TestEffLocusMultiVtx.cpp. */
+ * inferred; constructor at USA (GUPE8P) 0x802DF0E0). Defined in TestEffLocusMultiVtx.cpp. */
 class EffLocusMultiVtxImpl;
 
 /* Test::EffLocusMultiVtx (class name from RTTI, with Task as its only base; its task name is

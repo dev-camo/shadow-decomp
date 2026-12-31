@@ -17,7 +17,7 @@ class LamborghiniImpl;
 /* Boss::Camera::Lamborghini (name inferred from its implementation class,
  * Boss::Camera::LamborghiniImpl, named by RTTI): a camera driven by two characters, created with
  * new by the code that uses it. The implementation that it owns does the work (see
- * Game/LamborghiniCamera.cpp); each member forwards to the implementation's member of the same
+ * LamborghiniCamera.cpp); each member forwards to the implementation's member of the same
  * name. Method and parameter names and the pointer and reference spellings of the parameters are
  * inferred. */
 class Lamborghini {

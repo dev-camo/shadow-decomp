@@ -1,5 +1,5 @@
 /* The CITY_BOMB_SMALL gadget and VacuumCityBombSmall, its model while a character pulls it in
- * (classes described in Game/CityBombSmall.h). File name inferred from the class. Definitions are
+ * (classes described in CityBombSmall.h). File name inferred from the class. Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The command handler and the damage callback are boost::function objects built with

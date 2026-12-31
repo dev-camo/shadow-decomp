@@ -15,7 +15,7 @@ namespace Weapon {
 namespace Bullet {
 
 /* What a bullet hits on its way from one point to another (name inferred). The tests in
- * Game/BulletUtility.cpp return it, and the callbacks of the bullet's attack get its address in
+ * BulletUtility.cpp return it, and the callbacks of the bullet's attack get its address in
  * AttackCallbackParam::m_payload. The copy constructor (USA (GUPE8P) 0x80052844) and the destructor
  * (0x800528C4) are implicit: both copies are byte for byte the members this compiler generates, and
  * the laser bullet's hit record keeps its constructor and destructor out of line (0x80220F14 and
@@ -24,8 +24,8 @@ class BulletHit {
   public:
     /* Without anything hit: the vectors and the two words are 0, there is no m_charInfo and no
      * surface. Inline in the original too: the copy (USA (GUPE8P) 0x80051B58) stands behind
-     * EstimateHit in Game/Bullet.cpp, the first function in the link that calls it, that of the
-     * North American Xbox release (0x261BE0) among the functions of Game/EmbeddedWeapons.cpp. */
+     * EstimateHit in Bullet.cpp, the first function in the link that calls it, that of the
+     * North American Xbox release (0x261BE0) among the functions of EmbeddedWeapons.cpp. */
     BulletHit(bool isHit)
         : m_position(g_zeroVector), m_normal(g_zeroVector), m_movement(g_zeroVector), m_charInfo(),
           m_rangeAttr(0), m_surfaceKind(0), m_isHit(isHit), m_isSurface(false) {

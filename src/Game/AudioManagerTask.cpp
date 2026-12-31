@@ -1,4 +1,4 @@
-/* Game/AudioManagerTask.cpp (file name inferred from its class, whose type name is
+/* AudioManagerTask.cpp (file name inferred from its class, whose type name is
  * AudioManagerTask): the audio manager with its sound slots and the task that updates it every
  * frame. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */

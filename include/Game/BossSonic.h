@@ -28,7 +28,7 @@ struct BossSonicWork;
 class SubControlDodge;
 class SubControlJump;
 
-/* Create a Player::Npc::BossSonic::SubControlJump task (Game/BossSonicSubControlJump.cpp) under
+/* Create a Player::Npc::BossSonic::SubControlJump task (BossSonicSubControlJump.cpp) under
  * the character's controller, with a homing target or without one (names inferred). The task
  * stores itself in *slot while it runs when *slot is null, and clears it when it ends; slot may be
  * null. work must hold the character (m_npc must not have expired). The caller ignores the result
@@ -36,7 +36,7 @@ class SubControlJump;
 void CreateSubControlJump(SubControlJump **slot, const boost::shared_ptr<BossSonicWork> &work,
                           const boost::weak_ptr<Target> &target);
 void CreateSubControlJump(SubControlJump **slot, const boost::shared_ptr<BossSonicWork> &work);
-/* Creates a Player::Npc::BossSonic::SubControlDodge task (Game/BossSonicSubControlDodge.cpp)
+/* Creates a Player::Npc::BossSonic::SubControlDodge task (BossSonicSubControlDodge.cpp)
  * under the character's controller; slot and work as for CreateSubControlJump (name inferred). The
  * caller ignores the result (void inferred). */
 void CreateSubControlDodge(SubControlDodge **slot, const boost::shared_ptr<BossSonicWork> &work);
@@ -60,7 +60,7 @@ boost::weak_ptr<CharInfo> Spawn(const boost::shared_ptr<CharInfo> &partner);
 /* Player::Npc::BossSonicTarget (class name from RTTI): the target object of Boss Sonic, 0x1C
  * bytes. Its vtable (USA 0x8055276C) overrides Update and GetNearestTarget (0x8029585C and
  * 0x80295834). Holds a 0x18-byte Pimpl object (Impl, name inferred). Defined in
- * Game/BossSonicTarget.cpp. */
+ * BossSonicTarget.cpp. */
 class BossSonicTarget : public PlayerTargetBase {
   public:
     struct Impl;

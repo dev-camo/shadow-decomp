@@ -48,8 +48,8 @@ struct binary_function {
 
 /* Matching workaround: the result of x == y is converted to bool explicitly. The two out-of-line
  * call operators, for boost::shared_ptr<PJSCamera::ExternalCameraRequest> in
- * Game/StageCameraManager.cpp (USA (GUPE8P) 0x801CBDA0) and for
- * boost::shared_ptr<Vibration::Request> in Game/VibrationManagerUnit.cpp (0x8034D478), normalise
+ * StageCameraManager.cpp (USA (GUPE8P) 0x801CBDA0) and for
+ * boost::shared_ptr<Vibration::Request> in VibrationManagerUnit.cpp (0x8034D478), normalise
  * the bool that operator== returns once more (clrlwi, addic, subfe, clrlwi after the call);
  * `return x == y;` returns it unchanged (10 instructions against 14). Revisit if a form without
  * the conversion gives both. */

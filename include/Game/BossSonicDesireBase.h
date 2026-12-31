@@ -32,8 +32,8 @@ class BossSonicDesireBase : public Boss::Desire::DesireBase {
 CHECK_SIZEOF(BossSonicDesireBase, 0x1C);
 
 /* The factories of Boss Sonic's desires (names inferred): CounterAttack
- * (Game/BossSonicDesireCounterAttack.cpp), Dodge (Game/BossSonicDesireDodge.cpp), Move
- * (Game/BossSonicDesireMove.cpp) and Attack (Game/BossSonicDesireAttack.cpp). ControlAI converts
+ * (BossSonicDesireCounterAttack.cpp), Dodge (BossSonicDesireDodge.cpp), Move
+ * (BossSonicDesireMove.cpp) and Attack (BossSonicDesireAttack.cpp). ControlAI converts
  * each result to the shared_ptr<DesireBase> it registers, so each factory returns the base
  * pointer. The result is null when the allocation fails. */
 boost::shared_ptr<BossSonicDesireBase>

@@ -1,4 +1,4 @@
-/* The ElecBar gadget and its bars (classes and behaviour described in Game/ElecBar.h). File name
+/* The ElecBar gadget and its bars (classes and behaviour described in ElecBar.h). File name
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first), so the bars' methods, defined after the descriptor, come first in
  * the file's code.

@@ -12,7 +12,7 @@ struct RwTexDictionary;
 /* The task that destroys queued RenderWare objects (class name from RTTI; its task name is
  * "TDestoryManager", as spelled in the game). Each update destroys the first queued entry; the
  * destructor destroys all of them. On the GameCube nothing adds an entry, because
- * DestroyTexDictionary does without the queue. Defined in Game/TDestroyManager.cpp. */
+ * DestroyTexDictionary does without the queue. Defined in TDestroyManager.cpp. */
 class TDestroyManager : public Task {
   public:
     /* One queued object: the first non-null pointer is destroyed. "Entry" is the word of the text

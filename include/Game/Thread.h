@@ -12,7 +12,7 @@ namespace System {
  * stackSize is 0), sets its first 0x10 bytes to 0xCD, creates and resumes the OS thread and
  * registers the thread in ThreadBank. The thread calls Step until it returns false or m_running is
  * cleared, then calls OnExit. The destructor cancels the OS thread if it is still running, frees
- * the stack and unregisters the thread. Defined in Game/Thread.cpp. */
+ * the stack and unregisters the thread. Defined in Thread.cpp. */
 class Thread {
   public:
     /* 0x000 */ int m_id;     /* the registration id, -1 before it (name inferred) */

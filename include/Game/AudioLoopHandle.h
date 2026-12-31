@@ -23,7 +23,7 @@ class AudioLoopHandle {
     AudioLoopHandle()
         : m_owner(0), m_id(0), m_serial(0), m_option(0), m_volume(0), m_flags(0),
           m_followedPosition(0) {}
-    /* Matching workaround: an empty inline destructor, inferred from Game/AudioLoopManagerTask.cpp.
+    /* Matching workaround: an empty inline destructor, inferred from AudioLoopManagerTask.cpp.
      * The list of handles there calls its allocator's destroy out of line, and that copy is empty
      * (USA (GUPE8P) 0x801D4694, one blr): the shape of a destroy that calls an inline destructor
      * under the game's inline depth of one. Without a declared destructor destroy is expanded and
@@ -65,7 +65,7 @@ class AudioLoopHandle {
 CHECK_SIZEOF(AudioLoopHandle, 0x1C);
 
 /* These functions start a sound effect that goes on until AudioLoopHandle::Stop ends it, and return
- * its handle. They are defined in Game/AudioLoopManagerTask.cpp; their names are inferred. For the
+ * its handle. They are defined in AudioLoopManagerTask.cpp; their names are inferred. For the
  * id 0xFFFF nothing is stored and the handle is empty.
  *
  * owner must not be null, which is not checked: Stop would not remove the sound then. A followed

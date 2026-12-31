@@ -14,7 +14,7 @@
 /* One of the scene's lights: a RenderWare light, which has a frame of its own unless it is the
  * ambient light, and the values last set on it. The class has no RTTI; its name and those of its
  * functions, and the names of the five objects below it, are known from the binary of Sonic Heroes
- * that Game/CLIGHT.h names; the member names are inferred. */
+ * that CLIGHT.h names; the member names are inferred. */
 class RP_Light {
   public:
     /* Creates the light of the scene's light index: the ambient light for 0, the directional

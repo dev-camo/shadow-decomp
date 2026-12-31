@@ -1,4 +1,4 @@
-/* Game/VectorSound.cpp (file name inferred): Vector's sound table and
+/* VectorSound.cpp (file name inferred): Vector's sound table and
  * Player::Npc::Vector::CreateSound (names inferred, matching CreateMotion; called from
  * NpcVector.cpp). Table layout: see SoundBase.h. */
 #include "Game/NpcSound.h"

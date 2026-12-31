@@ -1,9 +1,9 @@
-/* Game/NpcControlSonicType.cpp (filename from RTTI
+/* NpcControlSonicType.cpp (filename from RTTI
  * "@unnamed@NpcControlSonicType_cpp@::NpcSonicType", "AttackJump", "WatchJump"). The control Npc of
  * the NPCs that run, and the tasks that let them jump. The first out-of-line copies of the float
  * clamp, min and max helpers are here too.
  *
- * Nothing here uses Game/PlayerEffect.h. The original includes it, and ahead of Game/NpcManage.h:
+ * Nothing here uses PlayerEffect.h. The original includes it, and ahead of NpcManage.h:
  * the static pointers to the instances of NpcManager and UnkObject_800A26E0 are in this file's
  * .sbss (USA (GUPE8P) 0x805EE30C and 0x805EE310), and the compiler emits such pointers in reverse
  * order of the classes. */

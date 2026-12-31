@@ -1,4 +1,4 @@
-/* Game/NpcSpawn.cpp (file name inferred from the contents; USA (GUPE8P) 0x80076218..0x800762C8). */
+/* NpcSpawn.cpp (file name inferred from the contents; USA (GUPE8P) 0x80076218..0x800762C8). */
 #include "Game/NpcSpawn.h"
 #include "Game/NpcAmy.h"
 #include "Game/NpcBee.h"

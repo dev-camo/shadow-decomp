@@ -22,7 +22,7 @@ namespace System {
  * out-of-line constructors. It is a function of its own for 0x80117578 (0x801175AC), 0x800CB69C
  * (0x800CB6D0), 0x801294D0 (0x80129504) and the effect manager (0x800A3224), whose constructors are
  * inline, and for the resource manager (0x80012308), whose accessor is in the file that defines the
- * constructor. In Game/SavePoint.cpp's .sbss the guard and the object of each creating function sit
+ * constructor. In SavePoint.cpp's .sbss the guard and the object of each creating function sit
  * where the file first uses that class (0x805EEC90, 0x805EECB5-0x805EECC3, with the 0x80119178
  * object in .bss), and the three static pointers come last (0x805EECC4-0x805EECCF). Static data
  * members of a class template are emitted after the file's other data, which gives that order; a
@@ -35,15 +35,15 @@ namespace System {
  * their statics:
  * - A file that calls an accessor has its own copy of the object and of the 12-byte record that
  *   registers the destructor. The linker keeps only the first file's, except where a file's code
- *   addresses .bss through the section's start. In those files (Game/DebugDisp.cpp, for one) the
+ *   addresses .bss through the section's start. In those files (DebugDisp.cpp, for one) the
  *   copies of the accessors that they call account for the end of .bss. A member function that is
  *   defined in its class and calls an accessor counts for every file that includes the class, also
  *   where nothing calls it. The records of such accessors stand in front of the file's own statics
  *   and the objects behind them.
  * - Every file in which the class is complete has a copy of the static pointer, also without a
  *   call, so the class derives from the template, as the effect manager does. The pointer of the
- *   land manager, for example, is in Game/CameraManager.cpp's .sbss (0x805EDFBC), and its first
- *   call in Game/TBlockManage.cpp.
+ *   land manager, for example, is in CameraManager.cpp's .sbss (0x805EDFBC), and its first
+ *   call in TBlockManage.cpp.
  * The default policy is inferred: a default argument does not appear in the names. */
 template <class T> class CreateStatic {
   public:

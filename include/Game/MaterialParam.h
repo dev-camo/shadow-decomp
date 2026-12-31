@@ -6,8 +6,8 @@
 
 /* Default colour {-1.0f, -1.0f, -1.0f, -1.0f} (name inferred): a material keeps the components of
  * its own colour that are negative here, so this colour changes none. Its read-only data
- * (USA (GUPE8P) 0x804AB220) lies between the data of Game/CharaColliBase.cpp and
- * Game/BitTable.cpp; Game/ClumpUtility.cpp is taken to define it (inferred from the material
+ * (USA (GUPE8P) 0x804AB220) lies between the data of CharaColliBase.cpp and
+ * BitTable.cpp; ClumpUtility.cpp is taken to define it (inferred from the material
  * callbacks there), and the constructor below reaches it by an external reference. */
 extern const RwRGBAReal g_defaultColor;
 

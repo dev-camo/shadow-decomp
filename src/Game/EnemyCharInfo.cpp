@@ -1,4 +1,4 @@
-/* EnemyCharInfo (class described in Game/EnemyCharInfo.h). File name inferred from the class.
+/* EnemyCharInfo (class described in EnemyCharInfo.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/EnemyCharInfo.h"

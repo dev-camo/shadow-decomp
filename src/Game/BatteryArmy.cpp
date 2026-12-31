@@ -1,4 +1,4 @@
-/* The BatteryArmy vehicle (class described in Game/BatteryArmy.h). File name inferred from the
+/* The BatteryArmy vehicle (class described in BatteryArmy.h). File name inferred from the
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first).
  *

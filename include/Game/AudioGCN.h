@@ -15,7 +15,7 @@ class AudioGCNReverb {
     }
     void TurnOn();
     void Reset();
-    /* Inferred helper with an inferred name (defined in Game/AudioGCN.cpp); the original has no
+    /* Inferred helper with an inferred name (defined in AudioGCN.cpp); the original has no
      * out-of-line copy of it. */
     inline void TurnOff();
     /* Sets field_0x1 and keeps its old value in field_0x2. Matching workaround: an inferred inline
@@ -37,7 +37,7 @@ CHECK_SIZEOF(AudioGCNReverb, 0x3);
  * creates with new (0x2C bytes). It drives the sound library through eight of its sequence players.
  * The functions that take a player and a channel treat players 3 to 7 as whole sequences, which
  * they control through the library's player functions, and players 0 to 2 as sixteen MIDI channels
- * each, to which they send MIDI messages (see Game/AudioGCN.cpp). The member and method names are
+ * each, to which they send MIDI messages (see AudioGCN.cpp). The member and method names are
  * inferred. */
 class AudioGCN : public IAudio {
   public:

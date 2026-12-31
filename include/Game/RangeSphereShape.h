@@ -13,7 +13,7 @@ namespace Range {
  * DebugDispSphere keeps one, too.
  *
  * The centre is an RwV3d, unlike that of Geometry's Sphere: the constructor (USA (GUPE8P)
- * 0x80035CEC, in Game/RangeSphere.cpp) converts its vector through a zero template (0x804AB040), as
+ * 0x80035CEC, in RangeSphere.cpp) converts its vector through a zero template (0x804AB040), as
  * the conversions to RwV3d elsewhere do, and DebugDispSphere converts it back with ToVector3 before
  * it draws. */
 struct RangeSphereShape {

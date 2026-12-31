@@ -3,8 +3,8 @@
 
 namespace Weapon {
 
-/* The kinds of the weapons: the index of a record in the weapon table (Game/Weapon.h) and in the
- * table of the bullets (Game/Bullet.cpp). The enumerators are the names in the weapons'
+/* The kinds of the weapons: the index of a record in the weapon table (Weapon.h) and in the
+ * table of the bullets (Bullet.cpp). The enumerators are the names in the weapons'
  * descriptions; the last four weapons have no description and are named after the namespaces of
  * their classes. The kinds 6 and 46 are not used.
  *
@@ -14,7 +14,7 @@ namespace Weapon {
  * PS2 release (SLUS-21261) loads a word here (0x502054), although enums take one byte there when
  * their values allow it, so the original has an enumerator that needs more; it is unknown. Kind and
  * Id are inferred names. Their form is that of ShootingGame::Kind::__Kind, which the RTTI strings
- * give, and of the weapons' Type::Laser (Game/WeaponBase.h). */
+ * give, and of the weapons' Type::Laser (WeaponBase.h). */
 namespace Kind {
 enum Id {
     None = 0,

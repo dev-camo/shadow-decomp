@@ -1,5 +1,5 @@
 /* The commands that are not only for players, NPCs or gadgets: the members of 29 children of
- * CharCommand that are not inline (Game/CharCommonCommand.h).
+ * CharCommand that are not inline (CharCommonCommand.h).
  *
  * File name inferred: the North American Xbox release links the files of a folder in alphabetical
  * order, without regard to case, and this one (0x504B0) stands between CharCommandUnit.cpp and

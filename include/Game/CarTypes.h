@@ -9,7 +9,7 @@
 namespace Vehicle {
 
 /* TVehicleCarMove::GetCarType gives it for the vehicle's kind. The names are those of the four
- * parameter records in Game/TVehicleCarMove.cpp ("Jeep", "Open", "GUN" and "BIKE"). */
+ * parameter records in TVehicleCarMove.cpp ("Jeep", "Open", "GUN" and "BIKE"). */
 enum CarType {
     CAR_TYPE_JEEP = 0, /* Kind::NormalCar */
     CAR_TYPE_OPEN = 1, /* Kind::OpenCar */

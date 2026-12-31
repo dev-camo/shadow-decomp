@@ -13,8 +13,8 @@ class PlayerBase;
 namespace Shadow {
 
 /* Player::Shadow::Super (class name and base from RTTI): a 0x30-byte task that Player::Effect's
- * implementation creates (Game/PlayerEffect.cpp). Its constructor (USA (GUPE8P) 0x8027E2D0) creates
- * a 0x78-byte implementation object (Super::Impl, defined in Game/PlayerShadowSuper.cpp), which
+ * implementation creates (PlayerEffect.cpp). Its constructor (USA (GUPE8P) 0x8027E2D0) creates
+ * a 0x78-byte implementation object (Super::Impl, defined in PlayerShadowSuper.cpp), which
  * keeps the slot, at 0x28 and stores the task in the slot. Impl and End are inferred names. */
 class Super : public Task {
   public:

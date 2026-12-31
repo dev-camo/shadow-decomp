@@ -12,7 +12,7 @@
 namespace Weapon {
 
 /* Prepare and release what the functions below need; both do nothing. The hooks of WeaponDataStart
- * and WeaponDataEnd call them beside InitializeTable and FinalizeTable (Game/Weapon.h). */
+ * and WeaponDataEnd call them beside InitializeTable and FinalizeTable (Weapon.h). */
 void InitializeEffects();
 void FinalizeEffects();
 

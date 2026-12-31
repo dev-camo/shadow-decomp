@@ -14,7 +14,7 @@ namespace BossSonic {
 struct BossSonicWork;
 
 /* Allocates Boss Sonic's AI control (an unnamed-namespace subclass of Player::Control::ControlBase,
- * 0x30 bytes, name "BossSonicAI", in Game/BossSonicControlAI.cpp) for npc and work. Returns null if
+ * 0x30 bytes, name "BossSonicAI", in BossSonicControlAI.cpp) for npc and work. Returns null if
  * operator new fails. The constructor registers the four desires in work's desire manager, so work
  * must be non-null.
  *

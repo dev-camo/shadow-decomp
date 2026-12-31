@@ -1,4 +1,4 @@
-/* The GunLift vehicle (class described in Game/GunLift.h). File name inferred from the class.
+/* The GunLift vehicle (class described in GunLift.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The callbacks it hands to the attack objects and to the camera mode are boost::function objects

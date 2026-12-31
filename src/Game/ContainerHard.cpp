@@ -1,4 +1,4 @@
-/* The HRD_CONTAINER gadget (class described in Game/ContainerHard.h). File name inferred from the
+/* The HRD_CONTAINER gadget (class described in ContainerHard.h). File name inferred from the
  * class name. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *
@@ -374,7 +374,7 @@ void Container::ContainerHard::Create(SetAdapter *owner) {
     new GadgetPickup::SetPickupBaseTask(parent, owner, unit);
 }
 
-/* The label tables and the label callback below are the CONTAINER file's (Game/Container.cpp)
+/* The label tables and the label callback below are the CONTAINER file's (Container.cpp)
  * again: this file has its own copies of them. The tables (USA (GUPE8P) .data 0x80525594 and
  * 0x805255AC), their strings and the callback's statics (.sbss 0x805EEA4C to 0x805EEA60) lie in
  * this file's own ranges. */

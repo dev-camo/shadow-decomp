@@ -11,7 +11,7 @@
 #include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
 /* Nothing here uses LightColli.h. The file's .sbss is the instance pointer of its manager class
- * (USA (GUPE8P) 0x805EF208), so the original file includes the class (see Game/Singleton.h). */
+ * (USA (GUPE8P) 0x805EF208), so the original file includes the class (see Singleton.h). */
 #include "Game/LightColli.h"
 #include "Game/PlayerCommand.h"
 #include "Game/TVehicleCar.h"

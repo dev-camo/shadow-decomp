@@ -32,7 +32,7 @@ class PjsEventLight {
     /* The archive's callback: stores the file (data) in the object (user), and the file's light
      * motion when it is a key frame file (PrepareKeyFrameFile), and creates the player. The file
      * has to have a light motion: without one the player has no light, and updating it reads the
-     * light all the same (Game/LightMotionPlayer.h). */
+     * light all the same (LightMotionPlayer.h). */
     static void OnLoaded(void *data, void *user);
     /* Whether the file is still loading. */
     bool IsLoading() const;

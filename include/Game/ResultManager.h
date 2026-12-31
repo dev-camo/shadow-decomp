@@ -5,7 +5,7 @@
 #include "layout_check.h"
 
 /* Result screen kinds (enum and enumerator names inferred from s_openMotions and the score tables
- * in Game/ResultTask.cpp; four-byte enumeration in the GameCube builds, single-byte enumeration in
+ * in ResultTask.cpp; four-byte enumeration in the GameCube builds, single-byte enumeration in
  * the PS2 release (SLUS-21261) at 0x4BF424 and 0x4C0880). */
 enum ResultType {
     RESULT_TYPE_HERO = 0,
@@ -15,7 +15,7 @@ enum ResultType {
 };
 
 /* Opens and closes the result screen (names inferred). The accessor of its singleton is at USA
- * (GUPE8P) 0x80117578, in Game/SavePoint.cpp. Open, IsFinished and Close are confirmed as member
+ * (GUPE8P) 0x80117578, in SavePoint.cpp. Open, IsFinished and Close are confirmed as member
  * functions (receiving this in ecx) in the North American Xbox release (0x286FF0, 0x286210 and
  * 0x16FB30, with Close also expanded in Open at 0x287009). */
 class ResultManager {

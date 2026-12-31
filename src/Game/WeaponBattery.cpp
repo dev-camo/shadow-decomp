@@ -1,6 +1,6 @@
 /* The descriptions of the weapon kinds GunBattery and BKBattery and the functions that play the
  * effects of their shots. File name inferred from the alphabetical link order of the North American
- * Xbox release (see Game/Weapon.cpp), where the file stands between WeaponBase.cpp and
+ * Xbox release (see Weapon.cpp), where the file stands between WeaponBase.cpp and
  * WeaponBazooka.cpp (0x2639A0). Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/MetersToUnits.h"

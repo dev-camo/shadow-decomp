@@ -1,6 +1,6 @@
 /* The table of the culling groups and the function that installs it in the CharaColliManager. File
  * name inferred from its contents. The table ends 4 bytes before an 8-byte boundary in .rodata, and
- * the class name string of Game/DeltaMorphAnimManagerTask.cpp starts at that boundary instead of
+ * the class name string of DeltaMorphAnimManagerTask.cpp starts at that boundary instead of
  * right after the table, as the .rodata of a new file does; so the table and this function are a
  * file of their own. */
 #include "Game/CullingGroup.h"

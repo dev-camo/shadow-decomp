@@ -1,5 +1,5 @@
 /* The commands for players and NPCs: the members of Player::PlayerCommand and its children that are
- * not inline (Game/PlayerCommand.h). They are at 0x80099658-0x8009DCC0 in USA (GUPE8P),
+ * not inline (PlayerCommand.h). They are at 0x80099658-0x8009DCC0 in USA (GUPE8P),
  * 0x800999E8-0x8009E050 in Japan (GUPJ8P) and 0x80099A24-0x8009E08C in PAL (GUPP8P).
  * Definitions are ordered in reverse address order for MWCC -inline deferred. */
 #include "Game/CharCommand.h"

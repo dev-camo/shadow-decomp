@@ -70,7 +70,7 @@ CHECK_SIZEOF(GameParamKey, 0x10);
  * of the 27 key names calls that key's handler, which reads the text after the line's first ':'.
  * The handlers that set a stage record do nothing when no record is selected, and CHECKSIZE only
  * works when none is. Method names are inferred from the implementations and registered key
- * strings; each handler's comment in Game/TGameDefaultParam.cpp gives its key. The comments at the
+ * strings; each handler's comment in TGameDefaultParam.cpp gives its key. The comments at the
  * start of nukkoro.inf, one of the two files on the disc, explain most keys, and the names of the
  * members follow them. The handlers' parameter is the object itself (the function objects pass it)
  * and is not read. */

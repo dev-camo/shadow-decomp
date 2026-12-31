@@ -39,7 +39,7 @@ class FileManager : public Sonicteam::System::Singleton<FileManager> {
     /* Opens a RenderWare stream that reads the file at path, in the form that RsPathnameCreate
      * gives it. */
     RwStream *OpenStream(const char *path);
-    /* Queues request for the background reader (Game/TBGReadManager.h) when m_exists accepts its
+    /* Queues request for the background reader (TBGReadManager.h) when m_exists accepts its
      * path. Returns whether it was queued; the queue keeps its own copy of the request and of the
      * path. */
     bool LoadAsync(FileRequest *request, ReadPriority queue);
@@ -58,7 +58,7 @@ class FileManager : public Sonicteam::System::Singleton<FileManager> {
     /* 0x0 */ Task *m_parent; /* the parent of TBGReadManager and TFileControlAsycManager */
     /* The existence check that LoadAsync and the callers apply to a path before they read it:
      * Exists, from the constructor, until InitializeGame replaces it with the check against the
-     * list of the files on the disc (FileExists in Game/GameSystem.cpp). */
+     * list of the files on the disc (FileExists in GameSystem.cpp). */
     /* 0x4 */ bool (*m_exists)(const char *path);
 
   private:

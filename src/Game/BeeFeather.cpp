@@ -1,6 +1,6 @@
 /* Player::Npc::Bee::Feather (class name and Task base from RTTI) and its private implementation
  * object FeatherImpl. File name inferred from the class. It has the shape of
- * Game/TailsTail.cpp without the model parameters. Definitions are in reverse
+ * TailsTail.cpp without the model parameters. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/BeeFeather.h"
 #include "Game/CharacterFile.h"

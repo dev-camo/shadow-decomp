@@ -1,4 +1,4 @@
-/* The view of a camera (Game/CameraView.h) and the default values that its constructors copy. The
+/* The view of a camera (CameraView.h) and the default values that its constructors copy. The
  * original file name is unknown, but it sorts before CameraAdjust: the North American Xbox release
  * links the files of a folder in alphabetical order, and this one (0x274A0) stands right before
  * CameraAdjust.cpp (0x27D70) there. Definitions are in reverse address order (deferred inlining

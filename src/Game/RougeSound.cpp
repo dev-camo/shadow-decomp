@@ -1,4 +1,4 @@
-/* Game/RougeSound.cpp (file name inferred): Rouge's sound table and
+/* RougeSound.cpp (file name inferred): Rouge's sound table and
  * Player::Npc::Rouge::CreateSound (names inferred, matching CreateMotion; called from
  * NpcRouge.cpp). Table layout: see SoundBase.h. */
 #include "Game/NpcSound.h"

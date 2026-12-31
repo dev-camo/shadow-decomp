@@ -1,4 +1,4 @@
-/* The ArtWork::BreakableOrnament gadget (class described in Game/BreakableOrnament.h): the
+/* The ArtWork::BreakableOrnament gadget (class described in BreakableOrnament.h): the
  * descriptors "ART GADGET" (ARTISTGADGET.BIN) and "ART GADGET ZONE" (ARTGADGETZONE.BIN). File name
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first).

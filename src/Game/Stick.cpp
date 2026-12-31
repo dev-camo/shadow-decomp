@@ -1,4 +1,4 @@
-/* The Stick gadget (class described in Game/Stick.h). File name inferred from the class.
+/* The Stick gadget (class described in Stick.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The attack object's callback is a boost::function object built with boost::bind(&Stick::OnDamage,

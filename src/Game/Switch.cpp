@@ -1,4 +1,4 @@
-/* The Switch gadget (class described in Game/Switch.h). File name inferred from the class.
+/* The Switch gadget (class described in Switch.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The callbacks it hands to the model and to the attack object are boost::function objects built

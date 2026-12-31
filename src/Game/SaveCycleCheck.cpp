@@ -1,5 +1,5 @@
 /* SaveCycle::Check::Phase and the memory-card check it runs (classes described in
- * Game/SaveCycle.h and Game/SaveCycleCheckImpl.h). File name inferred from the class. Definitions
+ * SaveCycle.h and SaveCycleCheckImpl.h). File name inferred from the class. Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/SaveCycle.h"
 #include "Game/Singleton.h"

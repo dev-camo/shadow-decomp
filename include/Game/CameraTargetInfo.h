@@ -10,7 +10,7 @@ namespace Camera {
 
 /* SonicteamUSA::System::Camera::CameraTargetInfo (class name from RTTI, no bases): what the camera
  * of a unit looks at. The game fills it from the player, or for the position and the velocity from
- * the vehicle that the player drives (UpdateCameraTargets in Game/PlayerPostManager.cpp). The names
+ * the vehicle that the player drives (UpdateCameraTargets in PlayerPostManager.cpp). The names
  * of all members but the position are inferred from there. */
 class CameraTargetInfo {
   public:

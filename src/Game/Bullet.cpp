@@ -1,12 +1,12 @@
 /* The table of the bullets, the functions that create bullets from it and two of BulletParam's
  * constructors. File name inferred from the alphabetical link order of the North American Xbox
- * release (see Game/Weapon.cpp), where the files of the bullets follow those of the weapons and
+ * release (see Weapon.cpp), where the files of the bullets follow those of the weapons and
  * this one comes first (0x2746F0). Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
 #include "Game/CharInfo.h"
 /* Nothing here uses TargetManageTask.h. The file's .sbss is the instance pointer of its manager
  * class (USA (GUPE8P) 0x805EE200), so the original file includes the class (see
- * Game/Singleton.h). */
+ * Singleton.h). */
 #include "Game/TargetManageTask.h"
 #include "Game/Bullet.h"
 #include "Game/BulletHit.h"

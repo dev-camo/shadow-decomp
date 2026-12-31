@@ -9,7 +9,7 @@ namespace Shadow {
 
 /* Player::Shadow::Sound (class name and bases Player::SoundBase and Task from RTTI): Shadow's
  * sound task. It plays the entries of Shadow's sound table, with special cases for the indices
- * described below. Member names are inferred. Defined in Game/PlayerShadowSound.cpp. */
+ * described below. Member names are inferred. Defined in PlayerShadowSound.cpp. */
 class Sound : public SoundBase {
   public:
     Sound(Task *parent, const boost::shared_ptr<PlayerBase> &player)

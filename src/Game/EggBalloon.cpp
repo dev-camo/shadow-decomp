@@ -1,4 +1,4 @@
-/* The EGG_BALLOON gadget (classes described in Game/EggBalloon.h): EggBalloon::SetEggBalloon and
+/* The EGG_BALLOON gadget (classes described in EggBalloon.h): EggBalloon::SetEggBalloon and
  * the functions that create and destroy it together with its EggBalloonController::Controller. File
  * name inferred from the namespace. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first).

@@ -468,7 +468,7 @@ extern "C" {
 /* Global sound work area pointer (name inferred). */
 extern GcaxWork *g_gcaxSndWork;
 
-/* ARAM banks, loading and the sound heap (Game/gcaxSndMemory.c; gcaxNewAramBank and gcaxSndMalloc
+/* ARAM banks, loading and the sound heap (gcaxSndMemory.c; gcaxNewAramBank and gcaxSndMalloc
  * from OSReport messages, other names inferred) */
 
 /* Reserves size bytes (rounded up to 32) of the remaining ARAM for bank: 0, or -1 with a report. */
@@ -489,7 +489,7 @@ void gcaxSndCopyToAramSync(u32 source, u32 dest, u32 length, GcaxCallback callba
 int gcaxSndCopyToAram(u32 source, u32 dest, u32 length, GcaxCallback callback, void *arg,
                       int async);
 
-/* settings, gain conversion and lists (Game/fn_8043B25C.c; names inferred) */
+/* settings, gain conversion and lists (fn_8043B25C.c; names inferred) */
 void gcaxSndInitDefaults(void);
 f32 gcaxSndDbToGain(f32 db);
 GcaxNode *gcaxSndListNext(GcaxList *list, GcaxNode *node);
@@ -498,7 +498,7 @@ void gcaxSndListClear(GcaxList *list, GcaxNodeFunc destroy);
 void gcaxSndListRemove(GcaxNode *target, GcaxList *list, GcaxNodeFunc destroy);
 GcaxNode *gcaxSndListAppend(u32 size, GcaxList *list, GcaxNodeFunc init);
 
-/* notes (Game/fn_8043B5FC.c; names inferred) */
+/* notes (fn_8043B5FC.c; names inferred) */
 void gcaxSndCleanupFinishedNotes(GcaxList *notes);
 void gcaxSndPauseNoteList(GcaxList *notes);
 void gcaxSndResumeNoteList(GcaxList *notes);
@@ -514,7 +514,7 @@ void gcaxSndReleaseNote(GcaxNote *note);
 GcaxNote *gcaxSndStealNotesForVoices(int priority, int count);
 GcaxNote *gcaxSndStealNote(int priority);
 
-/* voices and instruments (Game/fn_8043BD80.c; names inferred) */
+/* voices and instruments (fn_8043BD80.c; names inferred) */
 void gcaxSndRestartVoice(GcaxVoice *voice);
 void gcaxSndStopVoice(GcaxVoice *voice);
 void gcaxSndUpdateVoiceEnvelope(GcaxVoice *voice);
@@ -536,7 +536,7 @@ GcaxVoice *gcaxSndAllocVoice(GcaxNote *note, s32 arg1, s32 arg2);
 void gcaxSndInitVoices(void);
 void gcaxSndVoiceDropCallback(void *vpb);
 
-/* players and their MIDI messages (Game/fn_8043D7B4.c; names inferred) */
+/* players and their MIDI messages (fn_8043D7B4.c; names inferred) */
 void gcaxSndStartPitchFade(GcaxPlayer *player, f32 target, f32 time);
 void gcaxSndStepPitchFade(GcaxPlayer *player);
 void gcaxSndStartVolumeFade(GcaxPlayer *player, f32 target, f32 time);
@@ -551,7 +551,7 @@ void gcaxSndFreePlayer(GcaxPlayer *player);
 GcaxPlayer *gcaxSndAllocPlayer(void);
 void gcaxSndResetChannel(GcaxPlayer *player, int channel);
 
-/* setup and frame update (Game/fn_8043E2B4.c; names inferred) */
+/* setup and frame update (fn_8043E2B4.c; names inferred) */
 void gcaxSndSetAuxEffect(s32 bus, s32 effect);
 void gcaxSndAxCallback(void);
 void gcaxSndSetSurroundMode(s32 surround);
@@ -562,14 +562,14 @@ s32 gcaxSndStartup(void *buffer, s32 maxVoices, u32 size, u32 aramSize);
 void gcaxSndInitVoicesAndEffects(void);
 void gcaxSndInitWork(void *buffer, u32 size);
 
-/* API entry points (Game/fn_8043EBFC.c; names inferred, fn_8043EF48 kept as placeholder because
+/* API entry points (fn_8043EBFC.c; names inferred, fn_8043EF48 kept as placeholder because
  * its body only returns 0). The checked entry points take opaque player and load request handles.
  *
  * fn_8043EF48, gcaxSndEnableAuxAReverb, gcaxSndUpdateLockedEx and gcaxSndInit do not read the
  * parameters named arg and fn_8043EF48 does not read its handle either; the parameters are known
- * from Game/AudioGCN.cpp, which passes them (their types are inferred from the values it passes).
+ * from AudioGCN.cpp, which passes them (their types are inferred from the values it passes).
  *
- * Game/AudioGCN.cpp's calls sign-extend the s8 and s16 values they pass. The compiler does that
+ * AudioGCN.cpp's calls sign-extend the s8 and s16 values they pass. The compiler does that
  * for a conversion to another type and not for a value passed as its own type, so either the
  * parameter or the argument has another type. gcaxSndFadePitch's steps has 16 bits in the RC1
  * prototype (disc ID GUPP8P, 0x8043C300) and is extended there as well, so that argument is an
@@ -600,7 +600,7 @@ s32 gcaxSndOpenLoad(void **out);
 s32 gcaxSndSetMixMode(s32 mode);
 s32 gcaxSndInit(void *buffer, s32 arg1, s32 arg2);
 
-/* sequence playback (Game/fn_8043FB58.c; names inferred) */
+/* sequence playback (fn_8043FB58.c; names inferred) */
 void gcaxSndSeqResume(GcaxPlayer *player);
 void gcaxSndSeqPause(GcaxPlayer *player);
 s32 gcaxSndSeqStop(GcaxPlayer *player);

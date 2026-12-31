@@ -8,7 +8,7 @@
 #include "Game/MotionRange.h"
 #include "layout_check.h"
 
-/* The control of motions, defined in Game/MotionControl.cpp (0x804157E8-0x80420724 in the USA
+/* The control of motions, defined in MotionControl.cpp (0x804157E8-0x80420724 in the USA
  * release, GUPE8P; the original name of the file is unknown).
  *
  * The control's record is _stMtnPlayWork (the original name, see below; the code calls it the

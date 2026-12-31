@@ -1,4 +1,4 @@
-/* Game/NpcWatch.cpp (file name inferred from NpcWatch::Watch RTTI; USA (GUPE8P)
+/* NpcWatch.cpp (file name inferred from NpcWatch::Watch RTTI; USA (GUPE8P)
  * 0x80075E30..0x80076218). Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/NpcWatch.h"

@@ -10,7 +10,7 @@
 class CharInfo;
 
 /* The commands for NPCs (class names from RTTI, with Player::Npc::NpcCommand as their base), in
- * the order of their numbers. Their functions and vtables are in Game/NpcCommand.cpp; the comment
+ * the order of their numbers. Their functions and vtables are in NpcCommand.cpp; the comment
  * after an override of one of CharCommand's virtual functions gives its address in
  * USA (GUPE8P). */
 namespace Player {

@@ -1,4 +1,4 @@
-/* DebugDispLine (class name from RTTI): see Game/DebugDispLine.h. File name inferred from the
+/* DebugDispLine (class name from RTTI): see DebugDispLine.h. File name inferred from the
  * class. Definitions are in reverse address order (the compiler emits functions last-defined
  * first). */
 #include "Game/DebugDispLine.h"

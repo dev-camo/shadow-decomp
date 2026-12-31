@@ -1,4 +1,4 @@
-/* The Helicopter gadget (class described in Game/Helicopter.h). File name inferred from the class.
+/* The Helicopter gadget (class described in Helicopter.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The character info's command handler, the callbacks of the two bars' collisions and the attack

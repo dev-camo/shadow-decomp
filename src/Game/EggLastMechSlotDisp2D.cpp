@@ -1,4 +1,4 @@
-/* EggLastMech::EggLastMechSlotDisp2D (Game/EggLastMechSlotDisp2D.h), the 2D display of the boss's
+/* EggLastMech::EggLastMechSlotDisp2D (EggLastMechSlotDisp2D.h), the 2D display of the boss's
  * slot machine, and its implementation class Impl, which draws a copy of the CSD project
  * CsdFiles/EggBoss through a draw layer. File name inferred from the class name in RTTI. Method,
  * member, static and local names are inferred. Definitions are in reverse address order (deferred

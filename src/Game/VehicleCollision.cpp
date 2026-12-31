@@ -1,5 +1,5 @@
 /* How the vehicles and the gadgets that fall or are thrown meet the collision of the world (see
- * Game/VehicleCollision.h; the file name is inferred, the original one is unknown). Definitions are
+ * VehicleCollision.h; the file name is inferred, the original one is unknown). Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerCharaColli.h"

@@ -1,4 +1,4 @@
-/* The CATCHSTICK gadget (class described in Game/CatchStick.h). File name inferred from the class.
+/* The CATCHSTICK gadget (class described in CatchStick.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The callbacks it hands to the character info's command unit and to m_charCollision are

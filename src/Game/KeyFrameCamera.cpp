@@ -1,7 +1,7 @@
 /* The camera motions of the key frame files: the values of a motion at a frame, their use for a
  * camera mode or for the view of camera unit 0, and the byte order of a camera's record. USA
  * (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P) 0x8000F8B4-0x80010290. The file name is inferred (see
- * Game/KeyFrameFile.cpp). Definitions are in reverse address order (deferred inlining emits
+ * KeyFrameFile.cpp). Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/CameraMode.h"
 #include "Game/KeyFrameCamera.h"

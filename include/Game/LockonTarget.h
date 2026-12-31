@@ -12,7 +12,7 @@ class Target;
 namespace Weapon {
 
 /* Weapon::LockonMark (class name from RTTI): the task that marks the target; defined in
- * Game/WeaponLockonMark.cpp. */
+ * WeaponLockonMark.cpp. */
 class LockonMark;
 
 /* Weapon::LockonTarget (class name from the RTTI of its shared_ptr control block): a target that a

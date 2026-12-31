@@ -1,4 +1,4 @@
-/* The BAMine gadget (class described in Game/BAMine.h; the gadget's descriptor is "BA Mine"). File
+/* The BAMine gadget (class described in BAMine.h; the gadget's descriptor is "BA Mine"). File
  * name inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first).
  *

@@ -1,4 +1,4 @@
-/* The Magma gadget (class described in Game/Magma.h; the gadget's descriptor is "MAGMA"). File
+/* The Magma gadget (class described in Magma.h; the gadget's descriptor is "MAGMA"). File
  * name inferred from the namespace. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
 #include "Game/Magma.h"

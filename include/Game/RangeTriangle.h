@@ -83,7 +83,7 @@ CHECK_SIZEOF(RangeTriangle, 0x6C);
 } // namespace System
 } // namespace SonicteamUSA
 
-/* Instance() and Create() are kept in Game/CollisionManager.cpp's object (USA (GUPE8P) 0x80020054
+/* Instance() and Create() are kept in CollisionManager.cpp's object (USA (GUPE8P) 0x80020054
  * and 0x80020088, the pool at 0x80570CAC). */
 typedef Sonicteam::System::Singleton<
     ObjectPool<SonicteamUSA::System::Range::RangeTriangle>,

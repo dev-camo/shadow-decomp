@@ -1,4 +1,4 @@
-/* Game/PlayerEffect.cpp (file name from the type names of its classes,
+/* PlayerEffect.cpp (file name from the type names of its classes,
  * "@unnamed@PlayerEffect_cpp@::RangeEffect" and the others): Player::Effect, the implementation
  * object that it owns and the effect tasks that the implementation creates. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). The names of the

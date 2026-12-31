@@ -3,7 +3,7 @@
  * singleton accessors, and the out-of-line copies of the accessors, destructors and container
  * functions that CreateSingletons is the first in the link to use.
  *
- * Game/SaveData.cpp ends at 0x801E5840. The two are separate files: the North American Xbox release
+ * SaveData.cpp ends at 0x801E5840. The two are separate files: the North American Xbox release
  * links ScoreData.cpp (0x5C400) between SaveData.cpp (0x5BC20) and the members of
  * SystemModeManager (0x5C5D0).
  *

@@ -12,7 +12,7 @@ namespace Range {
 
 /* The shape of a RangeCylinder, relative to the collision object that owns the range (name
  * inferred). DebugDispCylinder keeps one, too. The cylinder lies along its z axis. The constructor
- * is at USA (GUPE8P) 0x80034854, in Game/RangeCylinder.cpp. */
+ * is at USA (GUPE8P) 0x80034854, in RangeCylinder.cpp. */
 struct RangeCylinderShape {
     RangeCylinderShape(const Vector3 &center, const Angle3 &rotation, RotateOrder order,
                        float halfLength, float radius);

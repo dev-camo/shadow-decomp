@@ -1,4 +1,4 @@
-/* Boss::Camera::Lamborghini (described in Game/LamborghiniCamera.h) and its implementation class
+/* Boss::Camera::Lamborghini (described in LamborghiniCamera.h) and its implementation class
  * Boss::Camera::LamborghiniImpl (class name from RTTI). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *

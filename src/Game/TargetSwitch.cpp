@@ -1,4 +1,4 @@
-/* The TargetSwitch gadget (class described in Game/TargetSwitch.h; the gadget's descriptor is
+/* The TargetSwitch gadget (class described in TargetSwitch.h; the gadget's descriptor is
  * "TARGETSWITCH"). File name inferred from the class. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first).
  *

@@ -48,7 +48,7 @@ struct BlockPart {
     /* 0x00 */ BlockPartState state;
     /* By world table entry. */
     /* 0x04 */ BlockModel models[WORLD_COUNT];
-    /* What the collision queries of Game/CollisionManager.cpp use, from the file whose name
+    /* What the collision queries of CollisionManager.cpp use, from the file whose name
      * contains "_COLI". */
     /* 0xB8 */ RpWorld *collisionWorld;
     /* The number of the block. */
@@ -118,7 +118,7 @@ class LandManager : public Sonicteam::System::Singleton<LandManager> {
         return s_worldTable[index].world;
     }
 
-    /* Small functions of Game/LandManager.cpp. The compiler expands them at every call, so the
+    /* Small functions of LandManager.cpp. The compiler expands them at every call, so the
      * game has no copies of them (the PS2 release (SLUS-21261) has one of LoadTexDict, at
      * 0x469050). */
     /* Destroys the worlds of the world table. */
@@ -178,7 +178,7 @@ class LandManager : public Sonicteam::System::Singleton<LandManager> {
     LandManager(const LandManager &);
     LandManager &operator=(const LandManager &);
 };
-/* The size of the instance in Game/TBlockManage.cpp's .bss. */
+/* The size of the instance in TBlockManage.cpp's .bss. */
 CHECK_SIZEOF(LandManager, 0x1818);
 CHECK_OFFSETOF(LandManager, m_blockDict, 0x1804);
 CHECK_OFFSETOF(LandManager, m_mipmapK, 0x180C);

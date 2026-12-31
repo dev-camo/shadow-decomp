@@ -4,7 +4,7 @@
 /* Requests for single files of an archive. The hook of the first set-object type of a group
  * empties the list of requests, the hooks of the group's other types ask for the files that they
  * need, and the hook of the last type hands the list to the ResourceOneFileReq that loads them
- * (Game/ResourceOneFileReq.h). The names in this header are inferred. */
+ * (ResourceOneFileReq.h). The names in this header are inferred. */
 
 /* Which files a request is for. It is an enumeration: the PS2 release (SLUS-21261) keeps it in one
  * byte (RequestResource is at 0x3167F0 there). */

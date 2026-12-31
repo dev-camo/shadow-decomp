@@ -7,7 +7,7 @@
 #include "layout_check.h"
 
 /* What tells the characters apart, 0x2C bytes (struct name inferred): a record of g_characterTable,
- * which Game/CharacterTable.cpp defines (file name inferred). Except for the mission, player and
+ * which CharacterTable.cpp defines (file name inferred). Except for the mission, player and
  * NPC files read it; the names of the members are inferred from them. In the PS2 release
  * (SLUS-21261), the records keep the same 0x2C-byte layout with a 4-byte mission word. */
 struct CharacterRecord {
@@ -21,7 +21,7 @@ struct CharacterRecord {
     /* 0x0A */ bool attacksWhileFalling;
     /* 0x0B */ u8 field_0xB; /* 0 in all twenty records */
     /* How an NPC that flies follows a player (m_radius, m_height and m_sideDistance of NpcFlyType
-     * in Game/NpcControlFlyType.cpp). They are 0 for the characters that do not fly. */
+     * in NpcControlFlyType.cpp). They are 0 for the characters that do not fly. */
     /* 0x0C */ float flyRadius;
     /* 0x10 */ float flyHeight;
     /* 0x14 */ float flySideDistance;

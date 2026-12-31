@@ -7,8 +7,8 @@
 #include "Game/TPjsEventActionScene.h"
 /* Matching workaround: nothing in this file uses the next header. The first copy of its class's
  * instance pointer (EventControl, USA (GUPE8P) 0x805EF294) stands directly behind this file's own
- * pointers, and the .sbss of Game/TPjsEventActionScene.cpp follows at the next multiple of 8
- * (0x805EF298), so this file includes the class (see Game/Singleton.h). Revisit if something shows
+ * pointers, and the .sbss of TPjsEventActionScene.cpp follows at the next multiple of 8
+ * (0x805EF298), so this file includes the class (see Singleton.h). Revisit if something shows
  * what it uses the class for.
  *
  * The next three headers stand in the order that the pointers need: the compiler places them in

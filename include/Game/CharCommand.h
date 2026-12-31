@@ -20,7 +20,7 @@ class CharInfo;
  * weak pointer's inline constructor or destructor. */
 class CharCommand {
   public:
-    /* The types of the common commands (Game/CharCommonCommand.h), with the names that their
+    /* The types of the common commands (CharCommonCommand.h), with the names that their
      * GetName returns. The other groups of commands have types of their own:
      * Player::PlayerCommand::Type (from 0x100), EnemyBaseAI::CommandType (from 0x201),
      * GadgetCommand::GadgetCommand::Type (from 0x301), Player::Npc::NpcCommand::Type (from 0x401)

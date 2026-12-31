@@ -1,4 +1,4 @@
-/* BulletSatelliteLaser::SatelliteLaser (class described in Game/BulletSatelliteLaser.h) and the
+/* BulletSatelliteLaser::SatelliteLaser (class described in BulletSatelliteLaser.h) and the
  * bullet descriptions of its two weapon kinds. File name inferred from the namespace. Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/BulletSatelliteLaser.h"

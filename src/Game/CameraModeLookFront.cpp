@@ -1,4 +1,4 @@
-/* PJSCamera::CameraModeLookFront (described in Game/CameraModeLookFront.h), USA (GUPE8P)
+/* PJSCamera::CameraModeLookFront (described in CameraModeLookFront.h), USA (GUPE8P)
  * 0x801C4D60-0x801C55D4. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/CameraModeLookFront.h"

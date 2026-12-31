@@ -1,4 +1,4 @@
-/* The NOBI_KUSA gadget (class described in Game/StretchGrass.h). File name inferred from the
+/* The NOBI_KUSA gadget (class described in StretchGrass.h). File name inferred from the
  * class's namespace. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *

@@ -1,5 +1,5 @@
 /* Player::Npc::BossSonicTarget, the target object of Boss Sonic (file name inferred from the
- * class name in RTTI). It follows Player::Npc::NpcTarget (Game/NpcTarget.cpp) with a different
+ * class name in RTTI). It follows Player::Npc::NpcTarget (NpcTarget.cpp) with a different
  * target kind and search mask. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/BossSonic.h"

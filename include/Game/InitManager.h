@@ -10,7 +10,7 @@
  * Japanese, when Unregister (0x1AF10; USA (GUPE8P) 0x8025D144) finds no record of the owner, and
  * passes this in ecx to Register (0x1AE90), Unregister (0x1AF10), HasActive (0x1AF90), and the
  * constructor (0x1AFC0). Its accessor (USA 0x80014B90) is a Singleton<T, CreateStatic<T>
- * >::Instance copy in Game/ResourceOneFile.cpp. It holds 128 records, then the index of the record
+ * >::Instance copy in ResourceOneFile.cpp. It holds 128 records, then the index of the record
  * to try next. Its constructor (0x8025D240) clears the records and that index and leaves the word
  * at 0x1C04 as it is. In Japan (GUPJ8P) and PAL (GUPP8P) Register and Unregister also call
  * BeginCriticalRegion before the search and EndCriticalRegion after it. Method and Record names

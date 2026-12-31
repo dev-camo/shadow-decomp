@@ -236,7 +236,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     /* 0x98 */ boost::weak_ptr<CharInfo> m_breaker; /* from OnDamage or a ThrowCommand */
     /* 0xA0 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
     /* The gravity after a pickup, throw or cast: -320 units per second squared along the command's
-     * up direction (names inferred, as in Game/ThrowBomb.cpp). */
+     * up direction (names inferred, as in ThrowBomb.cpp). */
     /* 0xA8 */ float m_gravity;
     /* 0xAC */ Vector3 m_gravityDirection;
     /* 0xB8 */ Vector3 m_previousPosition;

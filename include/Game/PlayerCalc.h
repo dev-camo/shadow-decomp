@@ -12,7 +12,7 @@ namespace Player {
 class PlayerBase;
 } // namespace Player
 
-/* Functions that move and turn the player, from Game/PlayerCalc.cpp. The names of the functions and
+/* Functions that move and turn the player, from PlayerCalc.cpp. The names of the functions and
  * their parameters are inferred from what they do. player must never be null (unchecked). */
 
 /* Called first by PlayerBase's destructor. It is empty. */

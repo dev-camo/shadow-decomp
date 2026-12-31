@@ -24,7 +24,7 @@ enum SlotMark {
 };
 
 /* EggLastMech::EggLastMechSlotDisp2D (class name from the RTTI name of its shared pointer's
- * counter, USA (GUPE8P) 0x8050EF18; Game/EggLastMechSlotDisp2D.cpp): the slot machine's 2D
+ * counter, USA (GUPE8P) 0x8050EF18; EggLastMechSlotDisp2D.cpp): the slot machine's 2D
  * display, which SlotManager holds in a shared pointer. Its members forward to the implementation
  * (class name from the RTTI name of its draw callback's bind type, USA 0x8050EA84), defined in the
  * display's file, without testing m_impl: the constructor's allocation must have succeeded. Method

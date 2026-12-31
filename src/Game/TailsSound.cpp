@@ -1,4 +1,4 @@
-/* Game/TailsSound.cpp (file name inferred): Tails's sound table and
+/* TailsSound.cpp (file name inferred): Tails's sound table and
  * Player::Npc::Tails::CreateSound (names inferred, matching CreateMotion; called from
  * NpcTails.cpp). Table layout: see SoundBase.h. */
 #include "Game/NpcSound.h"

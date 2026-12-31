@@ -1,4 +1,4 @@
-/* SonicteamUSA::System::DebugDisp (class name from RTTI; see Game/DebugDisp.h) and the functions
+/* SonicteamUSA::System::DebugDisp (class name from RTTI; see DebugDisp.h) and the functions
  * that create and queue the debug shapes. File name inferred from the class. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 /* Matching workaround: nothing here uses ToRwV3d.h and FrameRotationAxes.h. They are included, in
@@ -48,7 +48,7 @@ static DebugDispList s_opaqueOnce;
 static DebugDispList s_translucentOnce;
 static DebugDispList s_spriteOnce;
 
-/* The models (see Game/DebugDispBase.h for the first four). Nothing kept draws the cone, and no
+/* The models (see DebugDispBase.h for the first four). Nothing kept draws the cone, and no
  * other file reads its pointer (name inferred). */
 RpClump *g_debugSphereModel;
 RpClump *g_debugCubeModel;

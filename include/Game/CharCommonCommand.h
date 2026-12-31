@@ -16,10 +16,10 @@ class WeaponVacuumBase;
 
 /* The commands that are not only for players, NPCs or gadgets (class names from RTTI, with
  * CharCommand as their only base), in the order of their numbers. Those for players are in
- * Game/PlayerCommand.h, those for NPCs in Game/NpcCommand.h.
+ * PlayerCommand.h, those for NPCs in NpcCommand.h.
  *
  * Each class declares the overrides of CharCommand's virtual functions that its original vtable
- * holds. The overrides, the vtables and the constructors are in Game/CharCommonCommand.cpp, except
+ * holds. The overrides, the vtables and the constructors are in CharCommonCommand.cpp, except
  * the constructors that are defined in their classes here. The original has one copy of each of
  * those, after the first function in the link that constructs the command, where an inline
  * function's out-of-line copy goes. None is expanded at its uses, because each calls the inline
@@ -39,10 +39,10 @@ class WeaponVacuumBase;
  * 0x80294B94, for example).
  *
  * Most senders give the priority 4 (CharCommandManager::Priority), as the constructors without that
- * parameter do. The player's own controls give 1 or 2, WarpCharacter (Game/PlayerUtility.h) 0. */
+ * parameter do. The player's own controls give 1 or 2, WarpCharacter (PlayerUtility.h) 0. */
 
 /* The direction in which a character is to go, for one frame. The controls of players and NPCs send
- * it, the tasks that CreateAccelerateInput starts (Game/PlayerActingInput.h), and a soldier to the
+ * it, the tasks that CreateAccelerateInput starts (PlayerActingInput.h), and a soldier to the
  * AirSaucer that it rides. The player's control computes the direction from the stick and the
  * camera; it is at most 1 long.
  *
@@ -471,7 +471,7 @@ class ReleaseCommand : public CharCommand {
 };
 CHECK_SIZEOF(ReleaseCommand, 0x1C);
 
-/* Adds to the scores of a player and to the two gauges. AddScore (Game/ScoreData.h) sends it with
+/* Adds to the scores of a player and to the two gauges. AddScore (ScoreData.h) sends it with
  * the numbers of a row of common/ScoreData.bin. TurnOver::TurnOverTask passes the one that it gets
  * on to the player who turns it over. */
 class ScoreCommand : public CharCommand {

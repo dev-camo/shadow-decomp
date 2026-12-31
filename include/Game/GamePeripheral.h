@@ -100,19 +100,19 @@ class GamePeripheral {
 #endif
     }
 
-    /* Installs the pad, mouse and keyboard managers on the first call (Game/GamePeripheralTask.cpp;
+    /* Installs the pad, mouse and keyboard managers on the first call (GamePeripheralTask.cpp;
      * name inferred; member form confirmed by the North American Xbox release at 0x2A7B00). */
     void Initialize();
     /* Empty shutdown counterpart of Initialize, called from GameSystem after AudioManager::Finalize
-     * (Game/GamePeripheralTask.cpp; name and member form inferred). */
+     * (GamePeripheralTask.cpp; name and member form inferred). */
     void Finalize();
-    /* Updates the states from the pads every frame (Game/GamePeripheralTask.cpp; name inferred;
+    /* Updates the states from the pads every frame (GamePeripheralTask.cpp; name inferred;
      * member form confirmed by the North American Xbox release at 0x2A7700). */
     void Update();
     /* Whether IsPressed(pad, buttons), or whether one of the directions among buttons (those of
      * s_heldMasks) has been held for delay + 1 frames plus a multiple of interval. False when
      * buttons is 0. Pads 4 and 5 read the state that m_userPads selects (pad 4 only when that index
-     * is below 2); other pads above 1 test both pads (Game/GamePeripheralTask.cpp; name inferred;
+     * is below 2); other pads above 1 test both pads (GamePeripheralTask.cpp; name inferred;
      * member form confirmed by the North American Xbox release at 0x2A7560). */
     bool IsPressedOrRepeated(unsigned int pad, unsigned int buttons, int delay, int interval) const;
     /* Asks the one object, whichever object it is called on (name inferred). */
@@ -144,18 +144,18 @@ CHECK_OFFSETOF(GamePeripheral, m_userPads, 0x11C);
 /* The 0x124 bytes of its .bss object (0x80575D34 in the USA release). */
 CHECK_SIZEOF(GamePeripheral, 0x124);
 
-/* The accessor's copy that the link keeps is the one in Game/RsFramework.cpp (USA (GUPE8P)
+/* The accessor's copy that the link keeps is the one in RsFramework.cpp (USA (GUPE8P)
  * 0x80051734). */
 typedef Sonicteam::System::Singleton<GamePeripheral,
                                      Sonicteam::System::CreateStatic<GamePeripheral> >
     GamePeripheralSingleton;
 
-/* IsButtonSetRepeated (Game/PadButtonSet.cpp), the one caller, calls the copy behind it (USA
+/* IsButtonSetRepeated (PadButtonSet.cpp), the one caller, calls the copy behind it (USA
  * (GUPE8P) 0x80356214) with the result of Instance(), and the copy evaluates Instance() again
  * without reading this. The PS2 release (SLUS-21261) expands it there, with both calls of
  * Instance() (0x665E1C, 0x665E24). Defined in the class it would bring the object's static data to
  * the front in every file that includes this header, and the initializer of
- * Game/TVehicleCarMove.cpp's objects would differ in 24 words. */
+ * TVehicleCarMove.cpp's objects would differ in 24 words. */
 inline bool GamePeripheral::IsRepeated(unsigned int pad, unsigned int buttons, int delay,
                                        int interval) const {
     return GamePeripheralSingleton::Instance()->IsPressedOrRepeated(pad, buttons, delay, interval);

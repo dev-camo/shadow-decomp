@@ -22,13 +22,13 @@ namespace Container {
 
 /* Container::ContainerSecret (class name from RTTI, with GadgetPickup::PickupBase, GadgetCharInfo
  * and CharInfo as its bases): the SECRET CONTAINER gadget's container. It works like the CONTAINER
- * gadget's Container::ContainerNormal (see Game/Container.h), whose states, flags and commands it
+ * gadget's Container::ContainerNormal (see Container.h), whose states, flags and commands it
  * shares, with these differences (behaviour inferred from the code):
  * - Its model comes from the file CONTAINERSECRET.BIN and Initialize loads it once; it has no model
  *   parameter, so Reset never reloads the model.
  * - Its one parameter is "weapon" (m_weapon). It passes MODEL_INDEX where ContainerNormal passes
  *   its "model" parameter (CreateThrowContainer, CreateVacuumContainer and SpawnContainerDebris),
- *   SELECT_SECRET (see Game/ContainerSpawn.h) and m_weapon where ContainerNormal passes its
+ *   SELECT_SECRET (see ContainerSpawn.h) and m_weapon where ContainerNormal passes its
  *   "select" and "value" parameters (CreateThrowContainer, CreateVacuumContainer and
  *   SpawnContainerContents), and SCORE_CONTAINER_WEAPON_SPECIAL where ContainerNormal passes
  *   GetScoreId() (CreateThrowContainer, CreateVacuumContainer and AddScore).
@@ -165,7 +165,7 @@ class ContainerSecret : public GadgetPickup::PickupBase {
     /* 0x98 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
     /* 0xA0 */ boost::weak_ptr<CharInfo> m_breaker; /* from OnDamage or a ThrowCommand */
     /* The gravity after a throw or cast: -320 units per second squared along the command's up
-     * direction (names inferred, as in Game/ThrowBomb.cpp). */
+     * direction (names inferred, as in ThrowBomb.cpp). */
     /* 0xA8 */ float m_gravity;
     /* 0xAC */ Vector3 m_gravityDirection;
     /* 0xB8 */ Vector3 m_previousPosition;

@@ -1,4 +1,4 @@
-/* Game/GadgetPickup.cpp: GadgetPickup::SetPickupBaseTask, GadgetPickup::PickupBaseTask and the
+/* GadgetPickup.cpp: GadgetPickup::SetPickupBaseTask, GadgetPickup::PickupBaseTask and the
  * key function of GadgetPickup::PickupBase (class names from RTTI). File name inferred from the
  * namespace and the place of this code among the Gadget files. Method names marked
  * "(name inferred)" are not original. Definitions are in reverse address order (deferred

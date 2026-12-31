@@ -13,8 +13,8 @@ class PlayerBase;
 namespace Shadow {
 
 /* Player::Shadow::Electric (class name and base from RTTI): a 0x30-byte task that Player::Effect's
- * implementation creates (Game/PlayerEffect.cpp). Its constructor creates a 0x1C-byte
- * implementation object (Electric::Impl, defined in Game/PlayerShadowElectric.cpp) at 0x28, which
+ * implementation creates (PlayerEffect.cpp). Its constructor creates a 0x1C-byte
+ * implementation object (Electric::Impl, defined in PlayerShadowElectric.cpp) at 0x28, which
  * keeps the slot, and stores the task in the slot; the destructor clears the slot. Impl and End
  * are inferred names. */
 class Electric : public Task {

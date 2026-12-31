@@ -9,7 +9,7 @@
 /* StageTriggerEvent starts the events that belong to a stage, the one in front of it and the one
  * behind its goal. The class has no RTTI; its name is inferred from that of its task,
  * StageTriggerEventTask, and the names of its functions from what they do. Only its first byte is
- * known. The static object has a slot of four bytes in Game/StageManager.cpp's .sbss (USA (GUPE8P)
+ * known. The static object has a slot of four bytes in StageManager.cpp's .sbss (USA (GUPE8P)
  * 0x805EF328). The next object there, the zero byte that shared_ptr<TMessageDisp> copies for its
  * deleter (0x805EF32C), has an alignment of 4, so the slot does not show how many of the four bytes
  * belong to the class. StartEvent and HasPreStageEvent are confirmed as member functions in the
@@ -18,7 +18,7 @@
 class StageTriggerEvent : public Sonicteam::System::Singleton<StageTriggerEvent> {
   public:
     /* Returns whether EventMovieManager::GetNext finds a queued EVENT_MOVIE_PRE_STAGE entry without
-     * popping it (USA 0x8025DD20; defined in Game/StageTriggerEventTask.cpp). */
+     * popping it (USA 0x8025DD20; defined in StageTriggerEventTask.cpp). */
     bool HasPreStageEvent();
     /* Takes the event that EventMovieManager::GetNext finds for filter out of EventMovieManager and
      * returns false when it finds none. Otherwise it requests StageAction::Event, starts the event

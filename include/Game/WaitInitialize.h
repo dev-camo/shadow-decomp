@@ -6,7 +6,7 @@
 #include "layout_check.h"
 
 /* WaitInitialize (class name from RTTI, base GameSystem): the GameSystem that
- * SystemModeManager::ChangeMode creates for MODE_WAITINIT (Game/WaitInitialize.cpp). It waits 31
+ * SystemModeManager::ChangeMode creates for MODE_WAITINIT (WaitInitialize.cpp). It waits 31
  * frames, then selects the next GameSystem (see Update). The size is the one that function
  * allocates. */
 class WaitInitialize : public GameSystem {

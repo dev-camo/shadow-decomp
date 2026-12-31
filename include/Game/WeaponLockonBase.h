@@ -16,7 +16,7 @@ class LockonTarget;
 /* Weapon::WeaponLockonBase (class name from RTTI, with Weapon::WeaponBase as its direct base): the
  * base class of the weapons that lock on to several targets and then shoot at them one after the
  * other. The functions that are not virtual pass on to a LockonBaseImpl
- * (Game/WeaponLockonBase.cpp), which does the work. The names are inferred. */
+ * (WeaponLockonBase.cpp), which does the work. The names are inferred. */
 class WeaponLockonBase : public WeaponBase {
   public:
     WeaponLockonBase(const boost::weak_ptr<CharInfo> &owner, int maxTargets, Kind::Id kind);

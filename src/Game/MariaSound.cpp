@@ -1,4 +1,4 @@
-/* Game/MariaSound.cpp (file name inferred): Maria's sound table and
+/* MariaSound.cpp (file name inferred): Maria's sound table and
  * Player::Npc::Maria::CreateSound (names inferred, matching CreateMotion; called from
  * NpcMaria.cpp). Table layout: see SoundBase.h. */
 #include "Game/NpcSound.h"

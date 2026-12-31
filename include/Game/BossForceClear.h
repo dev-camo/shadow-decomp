@@ -9,7 +9,7 @@
  * Its constructor (0x802DFA64) keeps the parent in m_bossTask; Update does nothing in retail
  * builds, whereas in the Xbox beta (0xCE4D0) it tests the same debug controller combination as
  * IsTriggered and, when triggered, requests StageAction::Goal and finishes m_bossTask. Defined in
- * Game/BossForceClear.cpp; member and static-method names are inferred. */
+ * BossForceClear.cpp; member and static-method names are inferred. */
 class BossForceClear : public Task {
   public:
     BossForceClear(Task *parent);

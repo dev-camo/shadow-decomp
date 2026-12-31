@@ -1,5 +1,5 @@
 /* ResourceOneFile is named by RTTI; the original source filename is unknown. The resource loads
- * every file of one .one archive and keeps a record for each (Game/ResourceOneFile.h).
+ * every file of one .one archive and keeps a record for each (ResourceOneFile.h).
  *
  * The functions are defined in the reverse of their order in the game (the game's compiler emits
  * a file's functions last-defined first). The four Singleton accessors and the record constructor

@@ -8,7 +8,7 @@
  * alphabetical order, and this one (0x2A7D40) stands between GamePeripheralTask.cpp and
  * VibrationManager.cpp there. The other names are inferred, too.
  *
- * ButtonSet is an enumeration in the original too: the table of sets in Game/MenuInput.cpp has a
+ * ButtonSet is an enumeration in the original too: the table of sets in MenuInput.cpp has a
  * word for each in the GameCube releases (USA (GUPE8P) 0x804FE628) and a single byte in the PS2
  * release (SLUS-21261, 0x84D488), as the enumerations of the two compilers are. */
 enum ButtonSet {

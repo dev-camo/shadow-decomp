@@ -17,8 +17,8 @@ class CollisionResultList;
 } // namespace System
 } // namespace SonicteamUSA
 
-/* The tests of a sphere against a triangle of the land, defined in Game/SweepSphereTriangle.cpp and
- * Game/TestSphereTriangle.cpp, and what they are made of. The names are inferred from the bodies.
+/* The tests of a sphere against a triangle of the land, defined in SweepSphereTriangle.cpp and
+ * TestSphereTriangle.cpp, and what they are made of. The names are inferred from the bodies.
  * The place of radius among the parameters is from the North American Xbox release, which passes
  * all of them on the stack (0x31B60-0x34CF0); the GameCube passes floats in registers of their own.
  * Pointers must be valid where nothing else is said (unchecked). */
@@ -69,7 +69,7 @@ bool IntersectSegments(const Vector3 *point, const Vector3 *motion, const Vector
 bool IntersectSegments(const RwV3d *point, const RwV3d *motion, const RwV3d *axis, RwV3d *result);
 
 /* Solves for the triangle coordinates of point, which lies in the triangle's plane: point = edge1 *
- * u + edge2 * v (the function of Game/CollisionManager.h for RenderWare's vectors). */
+ * u + edge2 * v (the function of CollisionManager.h for RenderWare's vectors). */
 void GetBarycentricCoords(const RwV3d *edge1, const RwV3d *edge2, const RwV3d *point,
                           const RwV3d *normal, float *u, float *v);
 

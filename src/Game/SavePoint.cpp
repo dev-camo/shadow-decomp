@@ -1,4 +1,4 @@
-/* The SavePoint gadget (classes described in Game/SavePoint.h). File name inferred from the class.
+/* The SavePoint gadget (classes described in SavePoint.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The command handler, the collision callback and the two callbacks of the SavePointSelectTask

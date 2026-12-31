@@ -1,7 +1,7 @@
 /* Vehicle::TVehicleCarMove, the object that moves a car (class name from the type names of the
  * shared pointer that Vehicle::TVehicleCar keeps it in; the file name is inferred from it).
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first,
- * as in Game/fn_8026EE9C.cpp). */
+ * as in fn_8026EE9C.cpp). */
 /* TVehicleCar.h, FrameRotationAxes.h and ToRwV3d.h come before CharaColliBase.h: the unit's .rodata
  * starts with the type names of TNumEdit.h, which the first one includes through GadgetTypeInfo.h,
  * the axes (USA (GUPE8P) 0x804CE3C4) and the zero templates of ToRwV3d.h (0x804CE3E8), and the type
@@ -146,7 +146,7 @@ struct CarMoveParams {
 CHECK_SIZEOF(CarMoveParams, 0xAC);
 
 /* What the car's queries pass to IsVehicleObstacle (name inferred): VehicleFilterParam of
- * Game/VehicleCollision.cpp with the vehicle added. The constructor and the destructor are the
+ * VehicleCollision.cpp with the vehicle added. The constructor and the destructor are the
  * implicit ones (USA (GUPE8P) 0x801B9ADC and 0x801B9A80). */
 struct CarFilterParam {
     /* 0x00 */ u32 mask;
@@ -1768,10 +1768,10 @@ StageActionManager *UnkDeadStripped_801BA4F4() {
 }
 
 /* How far each hit pushes the sphere out along the hit's normal (name inferred, as in
- * Game/VehicleCollision.cpp). */
+ * VehicleCollision.cpp). */
 static const float s_hitSeparation = MetersToUnits(0.002f);
 
-/* The car's version of SweepSphere in Game/VehicleCollision.cpp (behaviour inferred, as there): it
+/* The car's version of SweepSphere in VehicleCollision.cpp (behaviour inferred, as there): it
  * moves a sphere of the given radius from position along movement, pass after pass, and handles
  * each hit of a pass as that function does, with these differences:
  * - a hit on a box whose object is a CharaColliBaseCharInfo of a live WEIGHT gadget (ID_WEIGHT)

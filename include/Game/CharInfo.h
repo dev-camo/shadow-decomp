@@ -79,7 +79,7 @@ class CharInfo {
         ID_EGG_CANNON,
         ID_POWER_DEVICE_NAKED,
         ID_VEHICLE,
-        ID_WEAPON, /* a weapon that lies on the ground (Game/SetWeapon.h) */
+        ID_WEAPON, /* a weapon that lies on the ground (SetWeapon.h) */
         ID_CATAPULT = 0x36,
         ID_CATAPULT_RIDDEN, /* the catapult while something stands on it that can launch it */
         ID_CATCH_STICK,     /* also ElecBar */
@@ -209,7 +209,7 @@ class CharInfo {
     /* 0x24 */ Vector3 m_acceleration;
     /* The order in which m_rotation turns the object about the axes. */
     /* 0x30 */ RotateOrder m_rotateOrder;
-    /* The kind of a weapon that lies on the ground (Game/SetWeapon.h), otherwise None. */
+    /* The kind of a weapon that lies on the ground (SetWeapon.h), otherwise None. */
     /* 0x34 */ Weapon::Kind::Id m_weaponKind;
 
     /* The category starts as CATEGORY_NONE; the derived classes and the factories set it. */
@@ -347,7 +347,7 @@ extern boost::shared_ptr<CharInfo> g_noOwner;
 extern boost::shared_ptr<CharInfo> g_noCharInfo;
 
 /* True when info has category CharInfo::CATEGORY_PLAYER and id ID_PLAYER, ID_INTERNAL_OPTION or
- * ID_EXTERNAL_OPTION (defined in Game/Meteor.cpp; name and behaviour inferred; requires non-null
+ * ID_EXTERNAL_OPTION (defined in Meteor.cpp; name and behaviour inferred; requires non-null
  * info). */
 bool IsPlayerOrOption(const boost::shared_ptr<CharInfo> &info);
 

@@ -31,7 +31,7 @@ namespace EggPierrot {
 
 class EggPierrot;
 
-/* Original RTTI name, defined in Game/EggPierrotAI.cpp. The vtable at 0x805522CC in USA
+/* Original RTTI name, defined in EggPierrotAI.cpp. The vtable at 0x805522CC in USA
  * (GUPE8P) overrides the destructor, PreUpdate, OnStart, OnWait and OnAttack. */
 class EggPierrotAI : public EnemyBaseAI {
   public:

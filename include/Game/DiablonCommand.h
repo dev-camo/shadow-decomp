@@ -12,7 +12,7 @@ namespace Diablon {
  * partner then chooses the goals of its movement in another way (BossSonicWork::FLAG_TO_UNDER). The
  * vtable (0x805585E0) replaces only the destructor. Both members are inline, which places the
  * vtable and its RTTI after those of boost::bad_weak_ptr in .data and .sdata of
- * Game/DiablonBehaviorEvent.cpp, as in the original. The name of this header is inferred. */
+ * DiablonBehaviorEvent.cpp, as in the original. The name of this header is inferred. */
 class ToUnderCommand : public CharCommand {
   public:
     enum Type { TYPE_TO_UNDER = 0x501 };

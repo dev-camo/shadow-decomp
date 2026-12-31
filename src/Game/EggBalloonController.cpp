@@ -1,4 +1,4 @@
-/* EggBalloonController::Controller (described in Game/EggBalloonController.h) and the path control
+/* EggBalloonController::Controller (described in EggBalloonController.h) and the path control
  * it owns, whose class is defined here, as in BKTankController.cpp. File name inferred from the
  * namespace. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).

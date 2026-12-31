@@ -16,7 +16,7 @@ class CScene;
 
 /* TPjsCsd (class name from RTTI): a CSD project with one named scene and a list of motions to play
  * on it one after another. The functions declared here are between 0x8003E388 and 0x8004002C in the
- * USA release, in Game/TPjsCsd.cpp. The names of the functions and members are inferred from the
+ * USA release, in TPjsCsd.cpp. The names of the functions and members are inferred from the
  * bodies. */
 class TPjsCsd {
   public:

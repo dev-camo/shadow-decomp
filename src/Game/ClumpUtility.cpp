@@ -23,7 +23,7 @@ using SonicteamUSA::System::Camera::CameraScreenManager;
 const int g_atomicFlagRenderLocked = 0x8;
 
 /* Placed in this file by inference: the unit's only read-only data lies between the data of
- * Game/CharaColliBase.cpp and Game/BitTable.cpp, and this file's colour callbacks are the ones that
+ * CharaColliBase.cpp and BitTable.cpp, and this file's colour callbacks are the ones that
  * leave negative components unchanged. */
 const RwRGBAReal g_defaultColor = {-1.0f, -1.0f, -1.0f, -1.0f};
 

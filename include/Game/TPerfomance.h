@@ -11,7 +11,7 @@
 extern float g_unclampedFrameTime;
 
 /* Measures how long the rendering of a frame takes (all names inferred). Nothing in the releases
- * reads the result. That the two timers belong to Game/TPerfomance.cpp is inferred as well: the PS2
+ * reads the result. That the two timers belong to TPerfomance.cpp is inferred as well: the PS2
  * release (SLUS-21261) has them at 0x9CFB80, directly in front of the unclamped frame time
  * (0x9CFBC0). */
 struct RenderTimer {

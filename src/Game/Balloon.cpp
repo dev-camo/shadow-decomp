@@ -1,4 +1,4 @@
-/* The BALLOON gadget (classes described in Game/Balloon.h): Balloon::Balloon gives the item its
+/* The BALLOON gadget (classes described in Balloon.h): Balloon::Balloon gives the item its
  * "item" parameter selects to the character that touches it, attacks it or pulls it in, and
  * Balloon::VacuumBalloon is its model while a character pulls it in. File name inferred from the
  * classes' namespace. Definitions are in reverse address order (deferred inlining emits functions

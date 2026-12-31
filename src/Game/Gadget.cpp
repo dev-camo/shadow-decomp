@@ -1,4 +1,4 @@
-/* Gadget (class described in Game/Gadget.h). File name inferred from the class. Definitions are
+/* Gadget (class described in Gadget.h). File name inferred from the class. Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/Gadget.h"
 #include "Game/SetAdapter.h"

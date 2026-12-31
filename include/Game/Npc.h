@@ -11,7 +11,7 @@
 namespace Player {
 namespace Npc {
 
-/* What an NPC has in addition to Player::PlayerBase, 0x24 bytes. Defined in Game/Npc.cpp (name
+/* What an NPC has in addition to Player::PlayerBase, 0x24 bytes. Defined in Npc.cpp (name
  * inferred: the RTTI calls the hidden parts of other classes MotionImpl and AttackImpl). */
 class NpcImpl;
 
@@ -23,7 +23,7 @@ class NpcImpl;
  * An NPC belongs to a mission and waits at its place in the stage. When a player comes close, it
  * becomes active: it follows this player, and its mission is selected. It disappears when it gets
  * too far away and when another mission is selected, and then appears again beside the player
- * (Game/NpcControlRestartFollow.cpp). Boss Sonic is an NPC too, although it fights the player. The
+ * (NpcControlRestartFollow.cpp). Boss Sonic is an NPC too, although it fights the player. The
  * names of the functions are inferred. */
 class Npc : public PlayerBase {
   public:

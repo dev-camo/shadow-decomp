@@ -9,7 +9,7 @@
 #include "layout_check.h"
 
 /* The background file reader (class names from RTTI; function and member names inferred). Its
- * functions are in Game/TBGReadManager.cpp. FileManager::LoadAsync queues a request; TBGReadManager
+ * functions are in TBGReadManager.cpp. FileManager::LoadAsync queues a request; TBGReadManager
  * opens the file of the first queued request and starts a TBGRead thread that reads it; the thread
  * then creates a TFileControlAsycManager task, which closes the file and calls the request's
  * callback on the task thread. */
@@ -90,8 +90,8 @@ CHECK_SIZEOF(TFileControlAsycManager, 0x48);
 /* A static object of 0x30 zero bytes without a constructor (placeholder name after its accessor,
  * USA (GUPE8P) 0x801E6488). Only CreateSingletons reaches it, which creates the game's
  * singletons, so nothing but the size is known. That the class belongs in this header is
- * inferred: its instance pointer is the .sbss of Game/FileManager.cpp (USA 0x805EE130), the first
- * file that includes it (see Game/Singleton.h). */
+ * inferred: its instance pointer is the .sbss of FileManager.cpp (USA 0x805EE130), the first
+ * file that includes it (see Singleton.h). */
 class UnkObject_801E6488 : public Sonicteam::System::Singleton<UnkObject_801E6488> {
   public:
     /* 0x0 */ u8 field_0x0[0x30];

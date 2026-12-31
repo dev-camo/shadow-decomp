@@ -25,7 +25,7 @@ struct OBJ_CUSTOMRENDER {
 };
 CHECK_SIZEOF(OBJ_CUSTOMRENDER, 0x8);
 
-/* Three user words per atomic (name inferred). RenderPart in Game/GadgetModelInfo.cpp
+/* Three user words per atomic (name inferred). RenderPart in GadgetModelInfo.cpp
  * (USA (GUPE8P) 0x801641EC) reads the signed light index and the material state pointer.
  * The middle word holds a part info pointer. Keep pointers at their full width in memory. */
 typedef std::intptr_t MCCUserData[3];

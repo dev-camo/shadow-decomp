@@ -1,4 +1,4 @@
-/* CharaColliGeneralBone (class described in Game/CharaColliGeneralBone.h). File name inferred
+/* CharaColliGeneralBone (class described in CharaColliGeneralBone.h). File name inferred
  * from the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/CharaColliGeneralBone.h"

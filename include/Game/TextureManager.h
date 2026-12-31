@@ -27,7 +27,7 @@ class TextureManager {
     RwTexDictionary *LoadTexDictionaryMemory(RwStream *stream);
     /* Sets the filter mode of each texture of dictionary whose raster has mip levels to filterMode,
      * and of the others to rwFILTERLINEAR for rwFILTERLINEARMIPLINEAR and to rwFILTERNEAREST
-     * otherwise. The name follows objChangeTextureFilterMode of Game/ClumpUtility.cpp, which has
+     * otherwise. The name follows objChangeTextureFilterMode of ClumpUtility.cpp, which has
      * the same rule for the filter mode but sets other LOD values. */
     void ChangeTextureFilterMode(RwTexDictionary *dictionary, RwTextureFilterMode filterMode);
 };

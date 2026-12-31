@@ -13,7 +13,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* Matching workaround: #pragma dont_inline on for the whole file, as in Game/PjsEventCamera.cpp
+/* Matching workaround: #pragma dont_inline on for the whole file, as in PjsEventCamera.cpp
  * (see there). Load calls nFileName::CheckFileExt, the destructor calls Release, and OnLoaded and
  * SetFrame call Update, all of them in the PS2 release (SLUS-21261) as well. */
 #pragma dont_inline on

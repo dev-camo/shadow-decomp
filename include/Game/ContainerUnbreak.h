@@ -14,9 +14,9 @@ namespace Container {
 
 /* Container::ContainerUnbreak (class name from RTTI, with Task and Gadget as its bases; the
  * gadget's descriptor is "UNBRK_CONTAINER"): a container that is a plain Gadget, not a
- * GadgetPickup::PickupBase like ContainerNormal (see Game/Container.h). It passes its "kind"
+ * GadgetPickup::PickupBase like ContainerNormal (see Container.h). It passes its "kind"
  * parameter to its model and moves the model with a ContainerBehavior (see
- * Game/ContainerBehavior.h); its command handler only reacts to the SetTransparentCommand
+ * ContainerBehavior.h); its command handler only reacts to the SetTransparentCommand
  * (behaviour inferred from the code). Method, member and constant names are inferred. */
 class ContainerUnbreak : public Gadget {
   public:

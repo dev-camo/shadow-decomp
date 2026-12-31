@@ -1,5 +1,5 @@
 /* Vehicle::BirdBase::BirdBase, the base class of the flying vehicles (class described in
- * Game/BirdBase.h). File name inferred from the class. Definitions are in reverse address order
+ * BirdBase.h). File name inferred from the class. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first).
  *
  * The callbacks it hands to its attack object and to m_vehicleAttack are boost::function objects

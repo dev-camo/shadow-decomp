@@ -1,4 +1,4 @@
-/* SonicteamUSA::System::Camera::CameraAdjust (described in Game/CameraAdjust.h), USA (GUPE8P)
+/* SonicteamUSA::System::Camera::CameraAdjust (described in CameraAdjust.h), USA (GUPE8P)
  * 0x8000ABA4-0x8000B228. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). The file also holds the copies the
  * link kept of the view's assignment and of BitSet32's. */

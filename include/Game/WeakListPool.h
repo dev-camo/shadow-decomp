@@ -75,7 +75,7 @@ class WeakListPool {
         m_used--;
     }
 
-    /* The same for the nodes of CharaColliManager's lists (defined in Game/CharaColliWeakList.h;
+    /* The same for the nodes of CharaColliManager's lists (defined in CharaColliWeakList.h;
      * out-of-line copy at USA (GUPE8P) 0x800C4B34). */
     inline void Free(CharaColliWeakListNode *node);
 

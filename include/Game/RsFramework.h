@@ -11,9 +11,9 @@
 extern "C" {
 #endif
 
-/* The program's framework (Game/RsFramework.cpp; file name inferred). main (Game/gcn.c) sends
+/* The program's framework (RsFramework.cpp; file name inferred). main (gcn.c) sends
  * events to RsEventHandler, which offers each one to the console's handler (PsEventHandler,
- * Game/gcn.h) and then to the application's (AppEventHandler, Game/main.h), and does the default
+ * gcn.h) and then to the application's (AppEventHandler, main.h), and does the default
  * action of some events that neither has handled. It seems to come from an example program of
  * RenderWare: the application still calls itself "RW3 Static Geometry Construction Example".
  *
@@ -22,7 +22,7 @@ extern "C" {
  * enumerators, members and parameters are inferred. */
 
 /* The events: who sends them, and what happens. A default action is a function of
- * Game/RsFramework.cpp. The PS2 release of this game (SLUS-21261) tests the events and the results
+ * RsFramework.cpp. The PS2 release of this game (SLUS-21261) tests the events and the results
  * below as single bytes, which its compiler does with enumerations. */
 typedef enum RsEvent {
     /* main after the start, with an RwRect of the video mode's size. The application accepts it and

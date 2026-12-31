@@ -13,7 +13,7 @@ class PlayerBase;
 
 /* The two character infos that stand for a player beside the player's own, 0x18 bytes (the names of
  * the class, its members and its functions are inferred): a Player::InternalOption and a
- * Player::ExternalOption (class names from RTTI, both defined in Game/PlayerOption.cpp). The
+ * Player::ExternalOption (class names from RTTI, both defined in PlayerOption.cpp). The
  * collisions of the player's attacks belong to one of them, the player's shots to the external one,
  * and a vehicle gets both for its driver. They pass the commands that they receive on to the
  * player. PlayerBase::Initialize creates the object and PlayerBase::Finalize deletes it. */

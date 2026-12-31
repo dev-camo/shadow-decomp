@@ -60,14 +60,14 @@ class CameraRender : public Task, public HandleUser {
     static const char *s_name;
 
     /* What LandManager::SetRenderState gets (RenderStateFlag), from the table of the levels in
-     * Game/RenderStatic.cpp. */
+     * RenderStatic.cpp. */
     /* 0x30 */ u32 m_renderFlags;
     /* Not touched by this file; the creating function allocates 0x98 bytes. */
     /* 0x34 */ u8 field_0x34[0x98 - 0x34];
 };
 CHECK_SIZEOF(CameraRender, 0x98);
 
-/* Requests a thread yield during UpdateFrameTime (name inferred; defined in Game/CameraRender.cpp
+/* Requests a thread yield during UpdateFrameTime (name inferred; defined in CameraRender.cpp
  * because it occupies the unit's .sbss range). RenderStart's constructor clears it;
  * NowLoading::Update sets it on a show request and clears it on a hide request;
  * TPjsEventActionManager independently sets it in its constructor and clears it in its destructor.

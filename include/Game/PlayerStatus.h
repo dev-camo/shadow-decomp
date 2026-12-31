@@ -116,7 +116,7 @@ enum Bit {
 /* The bits of PlayerBase::m_touchFlags: what the ground or the area that the player touches does to
  * the player. The collision sets them, the behaviours and the controller read them. The names of
  * the ChaosControl bits, LaunchContinue and NoInput are labels of the SETCOLLISION gadget
- * (Game/SetCollision.cpp), which makes such areas; the others are inferred. */
+ * (SetCollision.cpp), which makes such areas; the others are inferred. */
 namespace PlayerTouch {
 enum Bit {
     Loop = 0x0,

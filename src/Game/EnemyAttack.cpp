@@ -1,4 +1,4 @@
-/* EnemyAttack (class described in Game/EnemyAttack.h). File name inferred from the class.
+/* EnemyAttack (class described in EnemyAttack.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/EnemyAttack.h"

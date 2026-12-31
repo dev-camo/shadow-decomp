@@ -1,5 +1,5 @@
 /* BASwitch::BASwitch (class name from RTTI; the gadget's descriptor is "BA Switch") and the table
- * of switch records that it keeps (behaviour in Game/BASwitch.h). File name inferred from the
+ * of switch records that it keeps (behaviour in BASwitch.h). File name inferred from the
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first).
  *

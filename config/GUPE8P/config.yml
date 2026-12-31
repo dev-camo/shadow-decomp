@@ -60,7 +60,7 @@ add_relocations:
 - {source: 0x800052D0, type: l, target: TRKInterruptHandler}
 - {source: 0x800053CC, type: hi, target: TRKInterruptHandler}
 - {source: 0x800053D0, type: l, target: TRKInterruptHandler}
-# The vtable of Player::Npc::BossSonic::BossSonic in Game/BossSonic.cpp points at its RTTI record,
+# The vtable of Player::Npc::BossSonic::BossSonic in BossSonic.cpp points at its RTTI record,
 # which lies at the small-data base address (_SDA_BASE_ = 0x805EB440) in USA only. Name the record
 # as the target so the split object refers to it rather than to the base symbol at the same address.
 - source: 0x80552658

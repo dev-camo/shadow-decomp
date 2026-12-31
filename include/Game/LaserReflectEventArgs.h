@@ -9,7 +9,7 @@ namespace Weapon {
 namespace Bullet {
 
 /* What a laser bullet passes to the m_reflectCallback of its BulletParam after a hit (class name
- * from the RTTI string of a bound function in Game/PlayerShadowWeaponGun.cpp; built at USA (GUPE8P)
+ * from the RTTI string of a bound function in PlayerShadowWeaponGun.cpp; built at USA (GUPE8P)
  * 0x80220D24 in BulletLaser.cpp): the hit, the bullet's motion before the step, and that motion
  * moved to the hit's position. */
 struct LaserReflectEventArgs {

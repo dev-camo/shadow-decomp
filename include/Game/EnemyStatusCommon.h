@@ -119,7 +119,7 @@ class EnemyMotionSequenceModule : public MotionSequenceModule, public EnemyRefer
     /* Takes the table and the wait motion, the default sequence, from the enemy's parameters and
      * selects the wait motion. Inline: the PS2 release (SLUS-21261) has it expanded in its only
      * caller, EnemyStatusCommon::SetupStatus (0x3C4930), with calls to the two setters. It is
-     * defined in Game/EnemyStatusCommon.cpp, where Enemy is complete; its copy (0x801A9214, USA)
+     * defined in EnemyStatusCommon.cpp, where Enemy is complete; its copy (0x801A9214, USA)
      * stands behind that caller. */
     void Initialize();
 

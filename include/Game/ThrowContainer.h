@@ -11,7 +11,7 @@ class CharInfo;
 class GadgetModelInfo;
 
 /* The two functions that create a ThrowContainer::Container, the CONTAINER gadget's container after
- * it is thrown (class in Game/ThrowContainer.cpp; names inferred; confirmed cdecl, free or static
+ * it is thrown (class in ThrowContainer.cpp; names inferred; confirmed cdecl, free or static
  * member functions, in the North American Xbox release at 0x1BB3D0 and 0x1BB320).
  *
  * Both allocate 0x80 bytes and, only when the allocation succeeds, construct the container: a
@@ -34,11 +34,11 @@ class GadgetModelInfo;
 /* The CONTAINER gadget's container calls it when it is thrown, with the thrower, its model, its
  * "model", "select" and "value" parameters, 0, 1, its character info's position, the angles of its
  * grab matrix, its character info's velocity, a scaled vector, 600 units and an id. The SECRET
- * CONTAINER gadget's container (Game/ContainerSecret.h) calls it in the same way, with 0,
+ * CONTAINER gadget's container (ContainerSecret.h) calls it in the same way, with 0,
  * SELECT_SECRET and its "weapon" parameter in place of the three parameters, and the
- * WEAPON_CONTAINER gadget's container (Game/ContainerWeapon.h) with its "kind" parameter,
+ * WEAPON_CONTAINER gadget's container (ContainerWeapon.h) with its "kind" parameter,
  * SELECT_WEAPON and its "weapon" parameter. The HRD_CONTAINER gadget's container
- * (Game/ContainerHard.h) calls it as the CONTAINER's does. The result is not kept. */
+ * (ContainerHard.h) calls it as the CONTAINER's does. The result is not kept. */
 void CreateThrowContainer(const boost::weak_ptr<CharInfo> &owner,
                           const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex,
                           Container::Select select, int value, float spin, float scale,

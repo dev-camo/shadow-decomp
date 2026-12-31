@@ -40,7 +40,7 @@ CHECK_SIZEOF(Watcher, 0x4);
 boost::shared_ptr<Watcher> CreateWatcher();
 void ReleaseWatcher(boost::shared_ptr<Watcher> &watcher);
 
-/* These make pads vibrate (see Game/VibrationRequest.h). The first two take the character whose pad
+/* These make pads vibrate (see VibrationRequest.h). The first two take the character whose pad
  * should vibrate, but always pass the pad 0 on. The PS2 release (SLUS-21261, 0x3F4F60 and 0x3F4F40)
  * and the North American Xbox release (0x181ED0 and 0x181DF0) do the same. The other three pass
  * Vibration::PAD_ALL on. */

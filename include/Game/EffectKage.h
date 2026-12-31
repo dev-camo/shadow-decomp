@@ -6,7 +6,7 @@
 struct Vector3;
 struct GroundRecord;
 
-/* Entry points of Game/EffectKage.cpp (file name from the RTTI string of its anonymous-namespace
+/* Entry points of EffectKage.cpp (file name from the RTTI string of its anonymous-namespace
  * KageTask, which draws the queued shadows). Function names are inferred from their bodies, and
  * parameter types are inferred from the callers. In the North American Xbox release, the three
  * AddShadow functions pass their arguments on the stack with caller cleanup (cdecl at 0xBF7A0,

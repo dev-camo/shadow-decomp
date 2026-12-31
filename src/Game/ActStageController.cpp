@@ -1,4 +1,4 @@
-/* Game/ActStageController.cpp (file name inferred from its class, whose type name is
+/* ActStageController.cpp (file name inferred from its class, whose type name is
  * AudioController::ActStageController): the task that starts the stage's song, and the functions
  * that create it and set its flags. Names marked "(name inferred)" are not original. Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first). */
@@ -17,7 +17,7 @@
 namespace AudioController {
 
 /* Has no members of its own: the song's file name and the flags are file statics, which the
- * functions after it (declared in Game/ActStageController.h) also use. */
+ * functions after it (declared in ActStageController.h) also use. */
 class ActStageController : public Task {
   public:
     ActStageController(Task *parent, int stageNumber);

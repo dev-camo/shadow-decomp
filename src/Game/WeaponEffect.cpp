@@ -1,6 +1,6 @@
 /* The effects of the weapons and the two functions that the hooks of WeaponDataStart and
  * WeaponDataEnd call for them. File name inferred from the alphabetical link order of the North
- * American Xbox release (see Game/Weapon.cpp), where the file stands between WeaponData.cpp and
+ * American Xbox release (see Weapon.cpp), where the file stands between WeaponData.cpp and
  * WeaponEggBazooka.cpp (0x265AC0). InitializeWeaponDataStart and FinalizeWeaponDataEnd call the
  * empty InitializeEffects and FinalizeEffects (USA (GUPE8P) 0x8005E314 and 0x8005E28C), so these
  * belong to another file: the compiler expands an empty function of the same file. That the

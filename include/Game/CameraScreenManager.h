@@ -112,7 +112,7 @@ CHECK_OFFSETOF(CameraScreenManager, m_screenMode, 0x20);
 CHECK_OFFSETOF(CameraScreenManager, m_viewAngles, 0x24);
 CHECK_OFFSETOF(CameraScreenManager, m_savedViewWindow, 0x30);
 CHECK_OFFSETOF(CameraScreenManager, m_savedMatrix, 0x38);
-/* The size follows from Game/CameraScreen.cpp's .bss, which ends with a copy of the static object:
+/* The size follows from CameraScreen.cpp's .bss, which ends with a copy of the static object:
  * the next file's .bss starts 0x68 bytes after the copy (USA (GUPE8P) 0x80584268). */
 CHECK_SIZEOF(CameraScreenManager, 0x68);
 

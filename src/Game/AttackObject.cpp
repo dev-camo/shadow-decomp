@@ -1,4 +1,4 @@
-/* AttackObject and FlyingObject (classes described in Game/AttackObject.h). File name inferred from
+/* AttackObject and FlyingObject (classes described in AttackObject.h). File name inferred from
  * the classes. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *

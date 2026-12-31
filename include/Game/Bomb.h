@@ -251,7 +251,7 @@ class Bomb : public GadgetPickup::PickupBase {
     /* 0x90 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
     /* 0x98 */ boost::weak_ptr<CharInfo> m_breaker; /* from OnDamage or a ThrowCommand */
     /* The gravity after a throw or cast: -320 units per second squared along the command's up
-     * direction (names inferred, as in Game/ThrowBomb.cpp). */
+     * direction (names inferred, as in ThrowBomb.cpp). */
     /* 0xA0 */ float m_gravity;
     /* 0xA4 */ Vector3 m_gravityDirection;
     /* 0xB0 */ Vector3 m_previousPosition;

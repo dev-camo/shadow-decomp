@@ -35,8 +35,8 @@ CHECK_SIZEOF(CycleBase, 0x8);
 
 /* The phases (class names from the RTTI names of their shared pointers' counters). Each
  * constructor passes its mode to CycleBase and allocates its phaseImpl (inferred class name; each
- * has a header of its own). They are in Game/SaveCycleCheckModule.cpp, Game/SaveCycleCheck.cpp,
- * Game/SaveCycleLoad.cpp and Game/SaveCycleSave.cpp. Each phase overrides the destructor and
+ * has a header of its own). They are in SaveCycleCheckModule.cpp, SaveCycleCheck.cpp,
+ * SaveCycleLoad.cpp and SaveCycleSave.cpp. Each phase overrides the destructor and
  * Update, and all but CheckModule::Phase override Draw (their vtables, USA 0x8055F8EC,
  * 0x8055F9B4, 0x8055F83C and 0x8055F7E4; CheckModule's Draw slot holds the base's 0x802E4794). */
 namespace Load {

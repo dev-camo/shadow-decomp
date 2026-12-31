@@ -1,4 +1,4 @@
-/* SonicteamUSA::System::Camera::CameraFactory (described in Game/CameraFactory.h), USA (GUPE8P)
+/* SonicteamUSA::System::Camera::CameraFactory (described in CameraFactory.h), USA (GUPE8P)
  * 0x8000B50C-0x8000D094. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). This is the first file in the
  * link that inserts into a map. Both maps call the same insertion fix-up at 0x8000CD64. Its

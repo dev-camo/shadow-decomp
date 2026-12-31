@@ -14,9 +14,9 @@
 #include "Game/TPjsEventActionScene.h"
 /* Matching workaround: nothing in this file uses the next header. The first copy of its class's
  * instance pointer (UnkObject_801DDE9C, USA (GUPE8P) 0x805EF2C0) stands behind the .sbss of
- * Game/TPjsEventActionData.cpp and in front of the pointer that Game/EventControl.cpp has
- * (0x805EF2C8). This file and Game/PjsEventScript.cpp are linked between those two, so one of them
- * includes the class (see Game/Singleton.h). That it is this one is inferred. Revisit if something
+ * TPjsEventActionData.cpp and in front of the pointer that EventControl.cpp has
+ * (0x805EF2C8). This file and PjsEventScript.cpp are linked between those two, so one of them
+ * includes the class (see Singleton.h). That it is this one is inferred. Revisit if something
  * shows which file it is. */
 #include "Game/DeltaMorphAnimManagerTask.h"
 #include "Game/Singleton.h"

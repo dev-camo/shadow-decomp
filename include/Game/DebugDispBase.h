@@ -37,7 +37,7 @@ extern RpClump *g_debugCapsuleModel;
 
 /* The colour as an RwRGBA (name inferred).
  * Matching workaround: an inline function that returns an aggregate built with an initializer list,
- * as ToRwV3d is (Game/ToRwV3d.h). The shapes build the colour in a zero template (.sbss2), store
+ * as ToRwV3d is (ToRwV3d.h). The shapes build the colour in a zero template (.sbss2), store
  * the bytes and copy the result into the object they pass on. Revisit when the original conversion
  * is identified. */
 static inline RwRGBA ToRwRGBA(const ColorARGB &color) {

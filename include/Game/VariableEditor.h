@@ -5,7 +5,7 @@
  * and the size of a step.
  *
  * The linker removed the editor from the released game. All that is left of it is in
- * Game/TVehicleCarMove.cpp: the type names of VariableBasic<float> and its bases (USA (GUPE8P)
+ * TVehicleCarMove.cpp: the type names of VariableBasic<float> and its bases (USA (GUPE8P)
  * 0x804CE738), their lists of base classes and the space of a virtual table. The E3 2005 prototype
  * (G9SJ8P) has the editor complete, so the classes here follow its code, and the addresses below
  * are the prototype's. The class names are original (RTTI); the names of the functions and members

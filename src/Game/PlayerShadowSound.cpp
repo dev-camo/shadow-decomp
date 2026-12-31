@@ -1,4 +1,4 @@
-/* Game/PlayerShadowSound.cpp (file name inferred from its class): Player::Shadow::Sound (class
+/* PlayerShadowSound.cpp (file name inferred from its class): Player::Shadow::Sound (class
  * name from RTTI) and Shadow's sound table (table and list names inferred). The functions below
  * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/PlayerShadowSound.h"

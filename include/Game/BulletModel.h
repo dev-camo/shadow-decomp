@@ -11,7 +11,7 @@ namespace Bullet {
 
 class BulletPosition;
 
-/* The model of a homing bullet (class name inferred from the file name, see Game/BulletModel.cpp).
+/* The model of a homing bullet (class name inferred from the file name, see BulletModel.cpp).
  * Clones the clump returned by ResourceManager::GetData(resourceKey, resourceIndex), caches its
  * root frame, puts the clump in the world that its model asks for (GetClumpWorldParm), and removes
  * and destroys the clump on destruction.

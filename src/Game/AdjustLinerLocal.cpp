@@ -1,4 +1,4 @@
-/* PJSCamera::AdjustLinerLocal (described in Game/AdjustLinerLocal.h), USA (GUPE8P)
+/* PJSCamera::AdjustLinerLocal (described in AdjustLinerLocal.h), USA (GUPE8P)
  * 0x801CF750-0x801CFB28. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/AdjustLinerLocal.h"

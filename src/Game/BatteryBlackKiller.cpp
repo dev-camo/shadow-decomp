@@ -1,4 +1,4 @@
-/* The BatteryBlackKiller vehicle (class described in Game/BatteryBlackKiller.h). File name inferred
+/* The BatteryBlackKiller vehicle (class described in BatteryBlackKiller.h). File name inferred
  * from the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *
