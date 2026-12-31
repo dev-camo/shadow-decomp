@@ -6,7 +6,7 @@
  * boost headers. */
 #include "Game/Gadget/GadgetCallback.h"
 #include "Game/Common/CommonEffectId.h"
-#include "Game/Gadget/GadgetCommand.h"
+#include "Game/Gadget/GadgetCommonData.h"
 #include "Game/Gadget/Common/Ring.h"
 #include <cmath>
 #include "Game/Math/AngleConversion.h"

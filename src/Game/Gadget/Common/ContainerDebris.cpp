@@ -23,7 +23,7 @@
  * debris part; AudioManager::Instance() must return a live sound manager when there is a sound. */
 #include "Game/Gadget/Common/ContainerSpawn.h"
 #include "Game/Common/CommonEffectId.h"
-#include "Game/Gadget/GadgetCommand.h"
+#include "Game/Gadget/GadgetCommonData.h"
 #include "Game/Gadget/GadgetCrash3D.h"
 #include "Game/Gadget/GadgetModelInfo.h"
 #include "Game/Resource/ResourceManager.h"

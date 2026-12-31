@@ -8,7 +8,7 @@
 #include "Game/Gadget/Common/ScatteringRing.h"
 #include "Game/Common/CommonEffectId.h"
 #include "Game/Gadget/GadgetCallback.h"
-#include "Game/Gadget/GadgetCommand.h"
+#include "Game/Gadget/GadgetCommonData.h"
 #include "Game/Math/AngleConversion.h"
 #include "Game/Common/CharCommand.h"
 #include "Game/Common/CharCommandUnit.h"

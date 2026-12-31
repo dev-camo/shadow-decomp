@@ -15,7 +15,7 @@
 #include "Game/Math/FrameRotationAxes.h"
 #include "Game/Gadget/GadgetCallback.h"
 #include "Game/Gadget/GadgetCharCollision.h"
-#include "Game/Gadget/GadgetCommand.h"
+#include "Game/Gadget/GadgetCommonData.h"
 #include "Game/Gadget/Common/ScatteringRing.h"
 #include "Game/GameState/GameState.h"
 #include "Game/System/CLIGHT.h"

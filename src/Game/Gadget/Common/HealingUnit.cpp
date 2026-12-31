@@ -10,7 +10,7 @@
 #include "Game/Common/CharInfo.h"
 #include "Game/Common/CommonEffectId.h"
 #include "Game/Gadget/GadgetCallback.h"
-#include "Game/Gadget/GadgetCommand.h"
+#include "Game/Gadget/GadgetCommonData.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/Math/MetersToUnits.h"
 #include "Game/Common/CharCommonCommand.h"

@@ -6,7 +6,7 @@
  * invokers and copy functions come from the boost headers. */
 #include "Game/Gadget/GadgetCallback.h"
 #include "Game/Common/CommonEffectId.h"
-#include "Game/Gadget/GadgetCommand.h"
+#include "Game/Gadget/GadgetCommonData.h"
 #include "Game/Gadget/Common/PoisonGas.h"
 #include "Game/Common/CharCommandUnit.h"
 #include "Game/Common/CharInfo.h"
