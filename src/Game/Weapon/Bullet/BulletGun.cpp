@@ -153,8 +153,8 @@ void BulletGun::OnHitAfter(AttackCallbackParam &param) {
     /* An object that ignores the attack does not stop the bullet. */
     switch (param.m_result) {
     case ATTACK_RESULT_DAMAGED:
-    case ATTACK_RESULT_DESTROYED:
     case ATTACK_RESULT_BLOCKED:
+    case ATTACK_RESULT_DESTROYED:
         m_hitResult = HIT_RESULT_STOPPED;
         result->m_isHit = true;
         break;
@@ -261,12 +261,8 @@ BulletHit BulletGun::EstimateHit(const BulletParam &params, float range, float s
     int userID = params.m_owner.lock()->GetUserID();
     Weapon::Bullet::BulletPosition cur(InitMotion(params, speed));
     Weapon::Bullet::BulletPosition next;
-    int group;
-    if (params.m_side == Side::Player) {
-        group = CULLING_GROUP_PLAYER_ATTACK;
-    } else {
-        group = CULLING_GROUP_ENEMY_ATTACK;
-    }
+    int group =
+        params.m_side == Side::Player ? CULLING_GROUP_PLAYER_ATTACK : CULLING_GROUP_ENEMY_ATTACK;
     float dist = 0.0f;
 
     while (time > 0.0f) {

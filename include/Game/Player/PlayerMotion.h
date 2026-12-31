@@ -28,8 +28,6 @@ struct IKEventArgs;
 /* A node of a character's model, for the code that places something at a hand, a foot or the head
  * (all names inferred). The derived motion task says which matrix belongs to it. */
 struct PlayerMotionNode {
-    PlayerMotionNode();
-
     /* Takes the position and the two directions from the matrix, and the movement from the change
      * of the position. Without a matrix the node stands at the origin and does not move. Does
      * nothing for a node that nobody has asked for. */
@@ -267,7 +265,9 @@ class PlayerMotion : public Task {
     /* 0x028 */ boost::weak_ptr< ::Effect::System::EffectElement> m_effects[EFFECT_SLOT_MAX];
     /* 0x058 */ boost::shared_ptr<PlayerBase> m_owner;
     /* 0x060 */ BitSet32 m_stateFlags;
-    /* 0x064 */ u8 field_0x64[0xC]; /* nothing uses these bytes */
+    /* Nothing uses it. The type is inferred from the PS2 release (SLUS-21261), where a vector takes
+     * 16 aligned bytes: only with one here m_nodes stands at 0x100 there (0x3ABE88). */
+    /* 0x064 */ Vector3 field_0x64;
     /* The position and the rotation of the player. The first matrix is 0.12 m higher and 0.16 m
      * further ahead, where the middle of a rolled-up player is. */
     /* 0x070 */ Matrix34 m_effectMatrix;
@@ -297,6 +297,9 @@ class PlayerMotion : public Task {
     /* 0x448 */ float m_blendRatio; /* the part of the second motion, 0 to 1 */
     /* 0x44C */ float m_frameSpeed;
     /* 0x450 */ int m_phase; /* how far the current state has got, from 0 */
+    /* Nothing uses it (type inferred). The PS2 release has it too: the members of the derived
+     * classes begin at 0x6C0 there (0x48BFB4), and without it they would begin at 0x6B0. */
+    /* 0x454 */ u32 field_0x454;
 
   private:
     /* Declared and not defined; the executable has no copy of either. */

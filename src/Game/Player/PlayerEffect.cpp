@@ -665,9 +665,10 @@ Belt::~Belt() {
 void Belt::Update(float) {
     if (!m_belt || !m_belt->IsAlive()) {
         Finish();
-    } else {
-        m_belt->AddPoint(m_player->m_position);
+        return;
     }
+
+    m_belt->AddPoint(m_player->m_position);
 }
 
 Jet::Jet(Task *parent, const boost::shared_ptr<PlayerBase> &player, Jet **slot, bool hasSound)
@@ -1083,7 +1084,7 @@ void Slow::Update(float dt) {
         0.125f * m_level;
     UpdateBlur();
     StageStatus::Instance()->m_gauges.Add(HeroDarkGauges::HERO,
-                                          -2000.0f * m_player->GetFrameTime()->time);
+                                          -2000.0f * m_player->m_frameTime->time);
     if (m_level <= 0.0f) {
         Finish();
     }
@@ -1091,7 +1092,11 @@ void Slow::Update(float dt) {
 
 void Slow::UpdateBlur() {
     Effect::RW3::BlurParam parameters;
-    parameters.m_enable = m_level <= 0.0f ? false : true;
+    if (m_level <= 0.0f) {
+        parameters.m_enable = false;
+    } else {
+        parameters.m_enable = true;
+    }
     parameters.m_alpha = 64.0f * m_level;
     parameters.m_scale = 1.05f;
     EffectManagerPJS::Instance()->SetBlurParam(&parameters);
@@ -1135,7 +1140,8 @@ void Footmark::Update(float) {
             element = m_effect.lock();
         }
         if (element) {
-            Angle2 angles = ZAxisToAngles(-direction);
+            Angle2 angles;
+            angles = ZAxisToAngles(-direction);
             element->SetBasePosition(position);
             element->SetBaseRotation(Vector3(angles.x, angles.y, 0.0f));
             if (m_player->IsHidden()) {
@@ -1259,9 +1265,11 @@ Task *EffectImpl::StartCameraDemo(Effect *effect, int type) {
 }
 
 void EffectImpl::StartBelt(Effect *effect, float width) {
-    if (!m_belt) {
-        m_belt = new Belt(effect, m_player, width);
+    if (m_belt) {
+        return;
     }
+
+    m_belt = new Belt(effect, m_player, width);
 }
 
 void EffectImpl::StopBelt() {
@@ -1384,10 +1392,12 @@ void EffectImpl::PlayStepEffect(int attribute) {
         if (sound >= 0) {
             AudioManager::Instance()->Play(sound, 0, 0);
         }
-        if (s_effects[record->kind].stepEffect >= 0) {
-            m_player->m_effect->LaunchEffectAtDirection(&record->position, &record->normal,
-                                                        s_effects[record->kind].stepEffect);
+        if (s_effects[record->kind].stepEffect < 0) {
+            return;
         }
+
+        m_player->m_effect->LaunchEffectAtDirection(&record->position, &record->normal,
+                                                    s_effects[record->kind].stepEffect);
     }
 }
 

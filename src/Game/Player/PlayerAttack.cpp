@@ -128,10 +128,12 @@ void AttackImpl::Update() {
 }
 
 void AttackImpl::Start(Attack::Kind kind) {
-    if (!m_colli || m_kind != kind) {
-        m_kind = kind;
-        CreateCollision();
+    if (m_colli && m_kind == kind) {
+        return;
     }
+
+    m_kind = kind;
+    CreateCollision();
 }
 
 void AttackImpl::End() {

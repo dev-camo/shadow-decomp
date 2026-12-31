@@ -68,64 +68,58 @@ AirWingCameraImpl::~AirWingCameraImpl() {
 }
 
 void AirWingCameraImpl::UpdateCamera() {
-    if (!m_camera) {
-        return;
+    if (m_camera && m_pathFollower->IsAttached()) {
+        Vector3 pathPos;
+        Vector3 pathForward;
+        Vector3 pathUp;
+        Angle3 camRot;
+        m_pathFollower->GetPose(&pathPos, &pathForward, &pathUp);
+        camRot = ForwardUpToRotationZXY(pathForward, pathUp);
+
+        Vector3 offset(0.0f, 0.0f, 75.0f);
+        offset = RotateZ(offset, camRot.z);
+        offset = RotateX(offset, camRot.x);
+        offset = RotateY(offset, camRot.y);
+
+        Vector3 camPos = pathPos + offset;
+        m_camera->SetEye(camPos);
+        m_camera->SetAngles(camRot);
+
+        Vector3 screenPos = ProjectPosition(m_camera->m_view, *m_targetPosition, ScreenType::Full);
+
+        Vector3 relPos;
+        relPos = *m_targetPosition - pathPos;
+        relPos = RotateY(relPos, -camRot.y);
+        relPos = RotateX(relPos, -camRot.x);
+        relPos = RotateZ(relPos, -camRot.z);
+
+        Vector3 diff = *m_targetPosition - pathPos;
+        Vector3 parallel;
+        Vector3 perpendicular;
+        SplitVector(&parallel, &perpendicular, diff, pathUp);
+
+        float perpFactor = perpendicular.Length() / 250.0f;
+        float parallelFactor = parallel.Length() / 250.0f;
+
+        /* The original UpdateCamera (USA (GUPE8P) 0x801B31E4) divides by screenPos.x and
+         * screenPos.y without checking for zero (a centered target can place a projected coordinate
+         * at 0.0f). It then subtracts the absolute value of each quotient from 1.0f and only scales
+         * the corresponding offset component when the result is greater than 0.0f (false for NaN or
+         * -inf, leaving the component unscaled). */
+        float perpScale = 1.0f - std::fabs(perpFactor / screenPos.x);
+        float parallelScale = 1.0f - std::fabs(parallelFactor / screenPos.y);
+
+        if (perpScale > 0.0f) {
+            perpendicular *= perpScale;
+        }
+        if (parallelScale > 0.0f) {
+            parallel *= parallelScale;
+        }
+
+        camPos += perpendicular + parallel;
+        m_camera->SetEye(camPos);
+        m_camera->SetAngles(camRot);
     }
-    if (!m_pathFollower->IsAttached()) {
-        return;
-    }
-
-    Vector3 pathPos;
-    Vector3 pathForward;
-    Vector3 pathUp;
-    Angle3 camRot;
-    m_pathFollower->GetPose(&pathPos, &pathForward, &pathUp);
-    camRot = ForwardUpToRotationZXY(pathForward, pathUp);
-
-    Vector3 offset(0.0f, 0.0f, 75.0f);
-    offset = RotateZ(offset, camRot.z);
-    offset = RotateX(offset, camRot.x);
-    offset = RotateY(offset, camRot.y);
-
-    Vector3 camPos = pathPos + offset;
-    m_camera->SetEye(camPos);
-    m_camera->SetAngles(camRot);
-
-    Vector3 screenPos =
-        ProjectPosition(m_camera.get()->m_view, *m_targetPosition, ScreenType::Full);
-
-    Vector3 relPos;
-    relPos = *m_targetPosition - pathPos;
-    relPos = RotateY(relPos, -camRot.y);
-    relPos = RotateX(relPos, -camRot.x);
-    relPos = RotateZ(relPos, -camRot.z);
-
-    Vector3 diff = *m_targetPosition - pathPos;
-    Vector3 parallel;
-    Vector3 perpendicular;
-    SplitVector(&parallel, &perpendicular, diff, pathUp);
-
-    float perpFactor = perpendicular.Length() / 250.0f;
-    float parallelFactor = parallel.Length() / 250.0f;
-
-    /* The original UpdateCamera (USA (GUPE8P) 0x801B31E4) divides by screenPos.x and screenPos.y
-     * without checking for zero (a centered target can place a projected coordinate at 0.0f). It
-     * then subtracts the absolute value of each quotient from 1.0f and only scales the
-     * corresponding offset component when the result is greater than 0.0f (false for NaN or -inf,
-     * leaving the component unscaled). */
-    float perpScale = 1.0f - std::fabs(perpFactor / screenPos.x);
-    float parallelScale = 1.0f - std::fabs(parallelFactor / screenPos.y);
-
-    if (perpScale > 0.0f) {
-        perpendicular *= perpScale;
-    }
-    if (parallelScale > 0.0f) {
-        parallel *= parallelScale;
-    }
-
-    camPos += perpendicular + parallel;
-    m_camera->SetEye(camPos);
-    m_camera->SetAngles(camRot);
 }
 
 void AirWingCameraImpl::OnSwitchOn(

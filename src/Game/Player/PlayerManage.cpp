@@ -32,7 +32,7 @@ void PlayerManager::Register(const boost::shared_ptr<Player::Player> &player) {
     do {
         found = false;
         ++id;
-        for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+        for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); it++) {
             boost::shared_ptr<Player::PlayerManageUnit> unit(*it);
             if (unit->m_player->m_playerId == id) {
                 found = true;
@@ -47,7 +47,7 @@ void PlayerManager::Register(const boost::shared_ptr<Player::Player> &player) {
 }
 
 void PlayerManager::Unregister(const boost::shared_ptr<Player::Player> &player) {
-    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); it++) {
         boost::shared_ptr<Player::PlayerManageUnit> unit(*it);
         if (unit->m_player == player) {
             m_units.erase(it);
@@ -57,31 +57,31 @@ void PlayerManager::Unregister(const boost::shared_ptr<Player::Player> &player) 
 }
 
 void PlayerManager::ShowPlayers() {
-    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); it++) {
         (*it)->m_player->Show();
     }
 }
 
 void PlayerManager::HidePlayers() {
-    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); it++) {
         (*it)->m_player->Hide();
     }
 }
 
 void PlayerManager::EndAwake() {
-    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); it++) {
         (*it)->m_player->EndAwake();
     }
 }
 
 void PlayerManager::StopChaosControl() {
-    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); it++) {
         (*it)->m_player->StopChaosControl();
     }
 }
 
 boost::weak_ptr<CharInfo> PlayerManager::GetPlayerByUser(s32 user) {
-    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); it++) {
         boost::shared_ptr<Player::PlayerManageUnit> unit(*it);
         if (unit->m_player->GetUserID() == user) {
             return unit->m_player;
@@ -91,7 +91,7 @@ boost::weak_ptr<CharInfo> PlayerManager::GetPlayerByUser(s32 user) {
 }
 
 boost::weak_ptr<CharInfo> PlayerManager::GetPlayer(s32 id) {
-    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); it++) {
         boost::shared_ptr<Player::PlayerManageUnit> unit(*it);
         if (unit->m_player->m_playerId == id) {
             return unit->m_player;
@@ -103,7 +103,7 @@ boost::weak_ptr<CharInfo> PlayerManager::GetPlayer(s32 id) {
 boost::weak_ptr<CharInfo> PlayerManager::GetNearestPlayer(const Vector3 *position) {
     boost::shared_ptr<CharInfo> nearest;
     float nearest_distance;
-    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); it++) {
         boost::shared_ptr<Player::PlayerManageUnit> unit(*it);
         if (nearest) {
             float distance = DistanceSquared(*position, unit->m_player->m_position);
@@ -122,7 +122,7 @@ boost::weak_ptr<CharInfo> PlayerManager::GetNearestPlayer(const Vector3 *positio
 boost::weak_ptr<CharInfo> PlayerManager::GetNearestPlayer(const Line &segment) {
     boost::shared_ptr<CharInfo> nearest;
     float nearest_distance;
-    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+    for (PlayerManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); it++) {
         boost::shared_ptr<Player::PlayerManageUnit> unit(*it);
         if (nearest) {
             float distance = DistanceSquaredToSegment(&unit->m_player->m_position, &segment, 0);

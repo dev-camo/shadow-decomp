@@ -77,7 +77,7 @@ CHECK_SIZEOF(TailImpl, 0x10);
 TailImpl::TailImpl(const boost::shared_ptr<Npc> &owner, const MaterialParam *parameters)
     : m_owner(owner), m_model(0) {
     LoadModel(parameters);
-    m_nodeMatrix = m_owner.get()->m_motion->GetNode(PlayerMotion::NODE_EXTRA_1)->matrix;
+    m_nodeMatrix = m_owner->m_motion->GetNode(PlayerMotion::NODE_EXTRA_1)->matrix;
 }
 
 TailImpl::~TailImpl() {
@@ -103,7 +103,7 @@ void TailImpl::LoadModel(const MaterialParam *parameters) {
 void TailImpl::UpdateModel(float dt) {
     if (m_model) {
         Matrix34 matrix;
-        if (m_owner.get()->GetDisappearRatio() < 1.0f) {
+        if (m_owner->GetDisappearRatio() < 1.0f) {
             matrix = m_owner->GetDisappearMatrix() * *m_nodeMatrix;
         } else {
             matrix = *m_nodeMatrix;

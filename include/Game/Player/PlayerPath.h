@@ -52,7 +52,7 @@ class Path {
 
     /* True unless the path is empty. */
     bool IsValid() const {
-        return m_impl.get() != 0;
+        return m_impl;
     }
     /* Makes the path empty. */
     void Reset() {

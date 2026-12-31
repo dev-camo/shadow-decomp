@@ -127,13 +127,15 @@ void ChaosControl::Finalize(Type::Id) {
 
 void ChaosControl::OnCommand(CharCommand *command) {
     IgnoreCommandDuringChaosPower(command);
-    if ((command->m_flags & CharCommand::FLAG_RECEIVED) == 0) {
-        switch (command->m_type) {
-        case PlayerCommand::TYPE_START_ACTION:
-            m_flags.Set(FLAG_CANCEL);
-            command->SetReceived();
-            break;
-        }
+    if ((command->m_flags & CharCommand::FLAG_RECEIVED) != 0) {
+        return;
+    }
+
+    switch (command->m_type) {
+    case PlayerCommand::TYPE_START_ACTION:
+        m_flags.Set(FLAG_CANCEL);
+        command->SetReceived();
+        break;
     }
 }
 
@@ -207,7 +209,7 @@ void ChaosControl::Update(float dt) {
     }
     UpdateTransform(dt);
     if (!IsNearZero(dt)) {
-        m_player->m_velocity = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
+        m_player->m_velocity = (m_player->m_position - m_player->m_previousPosition) / dt;
     }
     AlignToNormal(m_player, m_player->m_up);
 }

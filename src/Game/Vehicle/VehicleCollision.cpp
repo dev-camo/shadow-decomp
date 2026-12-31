@@ -305,5 +305,8 @@ bool HitsDeadSurface(const Line &segment) {
 
     FindLineHit(boost::shared_ptr<Player::PlayerBase>(), &point, &normal, 0, &attribute, &kind,
                 segment, 0, 0x20, 0x40000, CULLING_GROUP_PLAYER);
-    return (attribute >> 5) & 1;
+    if (attribute & 0x20) {
+        return true;
+    }
+    return false;
 }

@@ -534,11 +534,14 @@ void VehicleTask::Update(float dt) {
     m_vehicle->Update(m_vehicle->GetFrameTime()->time);
 
     if (m_vehicle->m_vehicleFlags.Test(TVehicleBase::FLAG_REMOVE_OUT_OF_RANGE) &&
-        m_vehicle->m_driver.expired() && m_removalRange > 0.0f &&
+        m_vehicle->GetDriver().expired() && m_removalRange > 0.0f &&
         m_vehicle->IsOutOfCameraRange(m_removalRange)) {
         Finish();
-    } else if (m_vehicle->m_vehicleFlags.Test(TVehicleBase::FLAG_WAS_DRIVEN)) {
-        if (m_vehicle->m_driver.expired()) {
+        return;
+    }
+
+    if (m_vehicle->m_vehicleFlags.Test(TVehicleBase::FLAG_WAS_DRIVEN)) {
+        if (m_vehicle->GetDriver().expired()) {
             if (m_vehicle->DisappearsWhenIdle()) {
                 m_vehicle->m_impl->m_idleTime += dt;
                 if (m_vehicle->m_impl->m_idleTime >= s_idleTimeLimit) {
@@ -563,7 +566,10 @@ Kind::Id VehicleTask::GetKind() {
 }
 
 bool VehicleTask::HasDriver() {
-    return !m_vehicle->m_driver.expired();
+    if (!m_vehicle->GetDriver().expired()) {
+        return true;
+    }
+    return false;
 }
 
 bool VehicleTask::IsVehicleMobile() {

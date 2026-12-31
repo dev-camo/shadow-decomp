@@ -139,7 +139,7 @@ void Jump::Initialize(Type::Id previousId, const InitializeArgs &args) {
         if (IsNearZero(jumpArgs->m_direction)) {
             m_jumpDir = m_player->m_worldUp;
         }
-        m_player->m_velocity = m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed;
+        m_player->m_velocity = m_jumpDir * s_jumpParams[m_player->m_character].initialSpeed;
         m_player->m_motion->SetMotion(PlayerMotion::STATE_JUMP, 2.0f);
     } else {
         Vector3 along;

@@ -150,10 +150,12 @@ void WeaponStickBaseImpl::Update(float dt) {
             }
         }
 
-        if (m_stick->m_model) {
+        WeaponModel *model = m_stick->m_model;
+
+        if (model) {
             Vector3 scale(1.0f, m_scale, 1.0f);
 
-            m_stick->m_model->SetPartScale(0, &scale);
+            model->SetPartScale(0, &scale);
         }
     }
 }

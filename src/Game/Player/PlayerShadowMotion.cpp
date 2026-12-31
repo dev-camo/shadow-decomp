@@ -273,13 +273,15 @@ void ShadowMotion::SetMotion(State state, float blendFrames) {
 }
 
 void ShadowMotion::CollectClumps(std::vector<void *> &objects) {
-    if (m_stateFlags.Test(FLAG_UPDATED)) {
-        objects.push_back(m_motionBinding->GetClump());
-        m_motionHand->CollectClumps(objects);
-        m_motionEye->CollectClumps(objects);
-        if (m_motionSub) {
-            m_motionSub->CollectClumps(objects);
-        }
+    if (!m_stateFlags.Test(FLAG_UPDATED)) {
+        return;
+    }
+
+    objects.push_back(m_motionBinding->GetClump());
+    m_motionHand->CollectClumps(objects);
+    m_motionEye->CollectClumps(objects);
+    if (m_motionSub) {
+        m_motionSub->CollectClumps(objects);
     }
 }
 
@@ -566,9 +568,9 @@ void ShadowMotion::SetNodes() {
             group = 2;
             break;
         }
-        const int *ids = s_nodeIds[group];
+
         for (int i = 0; i < NODE_MAX; i++) {
-            int id = ids[i];
+            int id = s_nodeIds[group][i];
             bool isBodyNode = true;
             Matrix34 *matrix;
             switch (id) {
@@ -966,15 +968,14 @@ void ShadowMotion::PostUpdateSpin() {
 void ShadowMotion::PreUpdateHang() {
     int motion = -1;
     switch (m_phase) {
-    case 0: {
-        int start = MOTION_SH_BRA_A;
+    case 0:
         if (m_requestedMotions[0] == MOTION_SH_BRA_MOVE + (m_firstMotionId - 1)) {
-            start = MOTION_SH_BRA_IDLE;
+            motion = MOTION_SH_BRA_IDLE;
+        } else {
+            motion = MOTION_SH_BRA_A;
         }
-        motion = start;
         m_phase++;
         break;
-    }
     case 1:
         if (IsMotionEnd(m_owner)) {
             motion = MOTION_SH_BRA_IDLE;
@@ -1081,8 +1082,8 @@ void ShadowMotion::PreUpdateGrind() {
         break;
     case 400:
         m_blendFrames = 0.0f;
-        m_phase = 101;
         motion = MOTION_SH_GLIND_FLIP_FR;
+        m_phase = 101;
         break;
     }
     if (motion > 0) {
@@ -1096,12 +1097,7 @@ void ShadowMotion::PreUpdateRailSwitch() {
     int motion = m_requestedMotions[0];
     switch (m_phase) {
     case 0: {
-        int start;
-        if (m_motionParameter > 0.0f) {
-            start = MOTION_SH_RUN_R_JUMP;
-        } else {
-            start = MOTION_SH_RUN_L_JUMP;
-        }
+        int start = m_motionParameter > 0.0f ? MOTION_SH_RUN_R_JUMP : MOTION_SH_RUN_L_JUMP;
         motion = start + (m_firstMotionId - 1);
         m_phase++;
         break;
@@ -1535,46 +1531,43 @@ static void UpdateLeftHand(_stMtnCallbackParam *data) {
  * the object with it. */
 static void UpdateRightHand(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    if (!motion->m_owner->m_status.Test(PlayerStatus::HoldObject)) {
-        return;
-    }
-    if (motion->m_owner->GetHeldObject().expired()) {
-        return;
-    }
-    Matrix34 matrix;
-    MotionMatrixToMatrix34(&matrix, data->matrix);
-    Vector3 position(GetTranslation(&matrix));
-    SetTranslation(&matrix, Vector3(0.0f, 0.0f, 0.0f));
-    if (motion->m_ikTargets[PlayerMotion::LIMB_RIGHT_ARM].m_weight > 0.0f) {
+    if (motion->m_owner->m_status.Test(PlayerStatus::HoldObject) &&
+        !motion->m_owner->GetHeldObject().expired()) {
+        Matrix34 matrix;
+        MotionMatrixToMatrix34(&matrix, data->matrix);
+        Vector3 position(GetTranslation(&matrix));
+        SetTranslation(&matrix, Vector3(0.0f, 0.0f, 0.0f));
+        if (motion->m_ikTargets[PlayerMotion::LIMB_RIGHT_ARM].m_weight > 0.0f) {
+            Vector3 axis;
+            axis = -motion->m_owner->GetUp();
+            Vector3 forward;
+            forward = motion->m_owner->GetForward();
+            Vector3 up;
+            up = Cross(axis, forward);
+            axis = Cross(forward, up).Normalized();
+            Angle3 rotation = ForwardUpToRotationZXY(forward, axis);
+            Matrix34 turn;
+            turn.SetIdentity();
+            turn.RotateY(rotation.y);
+            turn.RotateX(rotation.x);
+            turn.RotateZ(rotation.z);
+            matrix = BlendRotation(&matrix, &turn,
+                                   motion->m_ikTargets[PlayerMotion::LIMB_RIGHT_ARM].m_weight);
+        }
+        SetTranslation(&matrix, position);
+        Matrix34ToMotionMatrix(data->matrix, &matrix);
+        boost::shared_ptr<PickupCharInfo> held = motion->m_owner->GetHeldObject().lock();
         Vector3 axis;
-        axis = -motion->m_owner->GetUp();
+        axis = motion->m_owner->GetUp();
         Vector3 forward;
         forward = motion->m_owner->GetForward();
-        Vector3 up;
-        up = Cross(axis, forward);
-        axis = Cross(forward, up).Normalized();
         Angle3 rotation = ForwardUpToRotationZXY(forward, axis);
-        Matrix34 turn;
-        turn.SetIdentity();
-        turn.RotateY(rotation.y);
-        turn.RotateX(rotation.x);
-        turn.RotateZ(rotation.z);
-        matrix = BlendRotation(&matrix, &turn,
-                               motion->m_ikTargets[PlayerMotion::LIMB_RIGHT_ARM].m_weight);
+        Matrix34 frame = Matrix34::Translation(position);
+        frame.RotateY(rotation.y);
+        frame.RotateX(rotation.x);
+        frame.RotateZ(rotation.z);
+        held->SetGrabPosition(&frame);
     }
-    SetTranslation(&matrix, position);
-    Matrix34ToMotionMatrix(data->matrix, &matrix);
-    boost::shared_ptr<PickupCharInfo> held = motion->m_owner->GetHeldObject().lock();
-    Vector3 axis;
-    axis = motion->m_owner->GetUp();
-    Vector3 forward;
-    forward = motion->m_owner->GetForward();
-    Angle3 rotation = ForwardUpToRotationZXY(forward, axis);
-    Matrix34 frame = Matrix34::Translation(position);
-    frame.RotateY(rotation.y);
-    frame.RotateX(rotation.x);
-    frame.RotateZ(rotation.z);
-    held->SetGrabPosition(&frame);
 }
 
 static void UpdateHead(_stMtnCallbackParam *data) {

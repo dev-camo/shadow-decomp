@@ -203,7 +203,7 @@ void LockonTargetList::Add(const boost::weak_ptr<Target> &target) {
 
 void LockonTargetList::ExcludeFrom(boost::shared_ptr<TargetSearchList> list) {
     for (std::vector<boost::shared_ptr<LockonTarget> >::iterator it = m_targets.begin();
-         it != m_targets.end(); ++it) {
+         it != m_targets.end(); it++) {
         list->ExcludeTarget((*it)->m_target);
     }
 }
@@ -292,7 +292,7 @@ void LockonBaseImpl::TickLockon(float dt) {
     }
 
     if (m_flags.Test(FLAG_LOCKING_ON)) {
-        if (m_debugColor.alpha != 0) {
+        if (m_debugColor.alpha > 0) {
             DrawDebugLine(m_ray, m_debugColor);
         }
         if (GetTargetCount() < m_maxTargets && m_lockonCooldown <= 0.0f) {

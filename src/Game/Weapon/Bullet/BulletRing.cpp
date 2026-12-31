@@ -127,8 +127,8 @@ void Ring::OnHitAfter(AttackCallbackParam &param) {
     /* An object that ignores the attack does not stop the ring. */
     switch (param.m_result) {
     case ATTACK_RESULT_DAMAGED:
-    case ATTACK_RESULT_DESTROYED:
     case ATTACK_RESULT_BLOCKED:
+    case ATTACK_RESULT_DESTROYED:
         m_hit = true;
         break;
     case ATTACK_RESULT_IGNORED:

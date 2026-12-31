@@ -35,8 +35,6 @@ void PlayerMotionNode::Update() {
     }
 }
 
-PlayerMotionNode::PlayerMotionNode() {}
-
 PlayerMotion::PlayerMotion(Task *parent, const boost::shared_ptr<PlayerBase> &owner)
     : Task(parent), m_owner(owner) {
     m_owner->m_motion = this;

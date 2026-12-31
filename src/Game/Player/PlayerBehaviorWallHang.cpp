@@ -138,14 +138,9 @@ void WallHang::Update(float dt) {
         if (hasInput && Dot(inputVec, forward) > 0.0f) {
             m_mode = MODE_START_RUN;
         }
-        {
-            PlayerMotion *motion = m_player->m_motion;
-            PlayerMotion::State motionState = PlayerMotion::STATE_WALL_HANG_LEFT;
-            if (m_hangSide == SIDE_RIGHT) {
-                motionState = PlayerMotion::STATE_WALL_HANG_RIGHT;
-            }
-            motion->SetMotion(motionState, 5.0f);
-        }
+        m_player->m_motion->SetMotion(m_hangSide == SIDE_RIGHT ? PlayerMotion::STATE_WALL_HANG_RIGHT
+                                                               : PlayerMotion::STATE_WALL_HANG_LEFT,
+                                      5.0f);
         if (!IsWallBeside()) {
             LetGo();
         }
@@ -159,14 +154,9 @@ void WallHang::Update(float dt) {
         m_player->m_collisionEventHandler = boost::bind(&WallHang::OnCollision, this, _1);
         m_mode = MODE_RUN;
         m_restTime = 1.0f;
-        {
-            PlayerMotion *motion = m_player->m_motion;
-            PlayerMotion::State motionState = PlayerMotion::STATE_WALL_RUN_LEFT;
-            if (m_hangSide == SIDE_RIGHT) {
-                motionState = PlayerMotion::STATE_WALL_RUN_RIGHT;
-            }
-            motion->SetMotion(motionState, 10.0f);
-        }
+        m_player->m_motion->SetMotion(m_hangSide == SIDE_RIGHT ? PlayerMotion::STATE_WALL_RUN_RIGHT
+                                                               : PlayerMotion::STATE_WALL_RUN_LEFT,
+                                      10.0f);
         break;
     case MODE_RUN:
         m_player->m_acceleration += forward * 500.0f;
@@ -207,7 +197,8 @@ void WallHang::OnCollision(CollisionEventArgs &event) {
     SonicteamUSA::System::Collision::CollisionResult *result = event.result;
     u32 attr = result->GetRangeAttr();
     if (attr & g_wallHangAttribute) {
-        m_wallNormal = result->GetDetail()->GetFaceNormal();
+        SonicteamUSA::System::Collision::CollisionDetail *detail = result->GetDetail();
+        m_wallNormal = detail->GetFaceNormal();
         AlignToWall(m_wallNormal);
         m_wallHitCount++;
     }

@@ -43,7 +43,7 @@ class MotionSequenceModule {
      * next entry or, after the last one, what MotionSequence::next says. The new motion is blended
      * from the last one over the entry's blendFrames, except in the first Update. motionBase is the
      * id of the first motion of the object's file. */
-    void Update(_stMtnPlayWork *motion, int motionBase, float dt);
+    void Update(_stMtnPlayWork *motion, unsigned int motionBase, float dt);
     /* Sets m_motionEnded: whether the motion has reached the end that it plays to, with no blend
      * under way. An entry that loops then counts the round in m_loopCount; any other is over, and
      * with the last one the sequence is finished. Does nothing when motion is null. */

@@ -49,13 +49,13 @@ void BossSonicTarget::Impl::Init(BossSonicTarget *parent, const boost::shared_pt
 
     boost::shared_ptr<Target> target = m_parent->GetTarget().lock();
     if (target) {
-        u32 flags = target.get()->m_flags;
+        u32 flags = target->m_flags;
         target->SetFlagWord(flags | Target::Status::GroupGun | Target::Status::GroupPlayer |
                             Target::Status::Homing | Target::Status::Weapon |
                             Target::Status::LookAt);
 
         m_searchFlags = Target::Status::GroupMask & ~Target::Status::GroupPlayer;
-        if (m_npc.get()->GetMissionType() == Mission::Type::Dark) {
+        if (m_npc->GetMissionType() == Mission::Type::Dark) {
             m_searchFlags |= Target::Status::DarkMission;
         } else {
             m_searchFlags |= Target::Status::HeroMission;
@@ -72,7 +72,7 @@ void BossSonicTarget::Impl::Update() {
     searchList->KeepFlags(m_searchFlags);
     searchList->ExcludeFlags(Target::Status::GroupPlayer);
     searchList->ExcludeTarget(m_parent->GetTarget());
-    m_nearestTarget = searchList->FindNearest(m_npc.get()->m_position);
+    m_nearestTarget = searchList->FindNearest(m_npc->m_position);
 }
 
 BossSonicTarget::BossSonicTarget(const boost::shared_ptr<Npc> &npc)

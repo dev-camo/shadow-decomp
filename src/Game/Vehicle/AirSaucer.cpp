@@ -200,9 +200,11 @@ void AirSaucer::OnCommand(CharCommand *command) {
         break;
     }
 
-    if (!(command->m_flags & CharCommand::FLAG_RECEIVED)) {
-        ForwardCommandToDriver(command);
+    if (command->m_flags & CharCommand::FLAG_RECEIVED) {
+        return;
     }
+
+    ForwardCommandToDriver(command);
 }
 
 void AirSaucer::OnCollision(CollisionEventArgs &args) {
@@ -341,7 +343,7 @@ void AirSaucer::Update(float dt) {
             break;
         }
         if (!IsNearZero(dt)) {
-            m_velocity = (m_position - m_previousPosition) * (1.0f / dt);
+            m_velocity = (m_position - m_previousPosition) / dt;
         }
         break;
     }
@@ -476,7 +478,7 @@ void AirSaucer::MoveWithCollision(float dt) {
 
         m_charaColli->Move(&position, &movement, true, 0);
         if (m_charaColli->IsOnGround() && !IsNearZero(dt)) {
-            m_velocity = movement * (1.0f / dt);
+            m_velocity = movement / dt;
         }
         m_position = position;
     }
@@ -574,25 +576,23 @@ void AirSaucer::UpdateTiltTarget(float dt) {
 }
 
 void AirSaucer::TurnTowardInput(float dt, const Vector3 *input) {
-    if (IsNearZero(*input)) {
-        return;
-    }
+    if (!IsNearZero(*input)) {
+        Angle2 angles = ZAxisToAngles(-*input);
+        float turn = dt * DegreesToRadians(250.0f);
+        float rate = turn / std::fabs(NormalizeAngle(m_baseRotation.y - angles.y));
+        rate *= 1.0f - m_turnDamping;
+        rate = Clamp(rate, 0.0f, 0.1f);
+        m_baseRotation.y = LerpAngle(m_baseRotation.y, angles.y, rate);
+        m_baseRotation.y = NormalizeAngle(m_baseRotation.y);
 
-    Angle2 angles = ZAxisToAngles(-*input);
-    float turn = dt * DegreesToRadians(250.0f);
-    float rate = turn / std::fabs(NormalizeAngle(m_baseRotation.y - angles.y));
-    rate *= 1.0f - m_turnDamping;
-    rate = Clamp(rate, 0.0f, 0.1f);
-    m_baseRotation.y = LerpAngle(m_baseRotation.y, angles.y, rate);
-    m_baseRotation.y = NormalizeAngle(m_baseRotation.y);
+        if (!GetDriver().expired()) {
+            boost::shared_ptr<CharInfo> driver(GetDriver().lock());
 
-    if (!GetDriver().expired()) {
-        boost::shared_ptr<CharInfo> driver(GetDriver().lock());
+            if (driver->GetCategory() == CharInfo::CATEGORY_PLAYER) {
+                Vector3 lookAt = m_position + input->Normalized() * MetersToUnits(30.0f);
 
-        if (driver->GetCategory() == CharInfo::CATEGORY_PLAYER) {
-            Vector3 lookAt = m_position + input->Normalized() * MetersToUnits(30.0f);
-
-            driver->ReceiveCommand(new SetLookAtPositionCommand(lookAt, 0.05f));
+                driver->ReceiveCommand(new SetLookAtPositionCommand(lookAt, 0.05f));
+            }
         }
     }
 }
@@ -609,7 +609,8 @@ void AirSaucer::UpdateBodyTilt(float dt) {
     if (cosine >= 0.9998f) {
         target = g_identityQuat;
     } else {
-        target = Quat::FromAxisAngle(axis, SafeAcos(cosine));
+        float angle = SafeAcos(cosine);
+        target = Quat::FromAxisAngle(axis, angle);
     }
 
     float rate = 15.0f * dt;
@@ -633,7 +634,8 @@ void AirSaucer::UpdateGroundTilt(float dt) {
     if (cosine >= 0.9998f) {
         target = g_identityQuat;
     } else {
-        target = Quat::FromAxisAngle(axis, SafeAcos(cosine));
+        float angle = SafeAcos(cosine);
+        target = Quat::FromAxisAngle(axis, angle);
     }
 
     float rate = 7.5f * dt;
@@ -658,7 +660,10 @@ bool AirSaucer::TryStartGrind(float dt) {
         if (Dot(m_velocity, normal) > 0.01f) {
             return false;
         }
-        return !(offset.LengthSquared() > s_grindAttachDistance * s_grindAttachDistance);
+        if (offset.LengthSquared() > s_grindAttachDistance * s_grindAttachDistance) {
+            return false;
+        }
+        return true;
     }
     return false;
 }
