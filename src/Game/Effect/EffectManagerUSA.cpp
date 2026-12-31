@@ -123,7 +123,8 @@ void VolumeShadowManager::Render() {
         GeneralVolumeShadowBase *shadow = dynamic_cast<GeneralVolumeShadowBase *>((*it).get());
         if (shadow) {
             if (shadow->m_finished) {
-                m_shadows.Erase(it++);
+                Iterator finished = it++;
+                m_shadows.Erase(finished);
                 continue;
             }
             shadow->SetColor(color);

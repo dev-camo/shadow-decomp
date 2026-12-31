@@ -976,8 +976,8 @@ void CharaColliManager::Remove(CharaColliBase *collision) {
                 m_groups[i].Erase(it);
                 continue;
             }
-            CharaColliBase *other = (*it).lock().get();
-            if (!other) {
+            CharaColliBase *other;
+            if ((other = (*it).lock().get()) == 0) {
                 continue;
             }
             if (other) {

@@ -25,6 +25,18 @@ class AttackWeakListNode {
         return m_value;
     }
 
+    /* The PS2 release (SLUS-21261) keeps copies of these three: 0x313BE0, 0x30F710 and 0x30EAC0
+     * (names inferred). */
+    AttackWeakListNode *GetNext() const {
+        return m_next;
+    }
+    bool IsAllocated() const {
+        return m_allocated;
+    }
+    void SetAllocated() {
+        m_allocated = true;
+    }
+
     /* 0x00 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_value;
     /* 0x08 */ SonicteamUSA::System::CharaColli::CharaColliAttack *m_ptr;
     /* 0x0C */ AttackWeakListNode *m_prev;
@@ -34,7 +46,6 @@ class AttackWeakListNode {
 CHECK_SIZEOF(AttackWeakListNode, 0x18);
 
 class WeakListPoolElement;
-class CharaColliWeakListNode;
 
 /* A node as the pool sees it (name inferred): a list casts it to its own node class, which has the
  * same members. The class that its pointers are declared with in the original is not known;
@@ -63,9 +74,27 @@ class WeakListPool {
     WeakListPool(s32 capacity = 0x200);
     ~WeakListPool();
 
+    /* Takes the first free node and stores it in *out, or stores null while only one node is left
+     * free: the last one is never handed out (name inferred). The PS2 release (SLUS-21261) keeps a
+     * copy for AttackWeakListNode, 0x30EB10, and one for CharaColliWeakListNode, 0x36E110. That
+     * Take and Free are templates is inferred: overloads would leave the same copies. */
+    template <class Node> void Take(Node **out) {
+        WeakListPoolNode *node = m_free;
+        if (m_used == m_capacity - 1) {
+            *out = 0;
+            return;
+        }
+        node->m_next->m_prev = 0;
+        m_used++;
+        m_free = node->m_next;
+        node->m_next = 0;
+        *out = reinterpret_cast<Node *>(node);
+    }
+
     /* Puts a node back at the head of the free list and resets its weak pointer (name inferred). At
-     * least one other node must be free: m_free is not tested for null. */
-    void Free(AttackWeakListNode *node) {
+     * least one other node must be free: m_free is not tested for null. The copies are at USA
+     * (GUPE8P) 0x8005A6CC for AttackWeakListNode and at 0x800C4B34 for CharaColliWeakListNode. */
+    template <class Node> void Free(Node *node) {
         WeakListPoolNode *poolNode = reinterpret_cast<WeakListPoolNode *>(node);
         m_free->m_prev = poolNode;
         poolNode->m_next = m_free;
@@ -74,10 +103,6 @@ class WeakListPool {
         node->m_value.reset();
         m_used--;
     }
-
-    /* The same for the nodes of CharaColliManager's lists (defined in CharaColliWeakList.h;
-     * out-of-line copy at USA (GUPE8P) 0x800C4B34). */
-    inline void Free(CharaColliWeakListNode *node);
 
     /* 0x0 */ WeakListPoolNode *m_nodes;
     /* 0x4 */ WeakListPoolNode *m_free;

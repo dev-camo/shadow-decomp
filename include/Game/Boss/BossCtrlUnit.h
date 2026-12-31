@@ -46,6 +46,14 @@ class BossCtrlUnit {
 
     /* Inline: every derived constructor expands it. */
     BossCtrlUnit(BossVarParam *param) : m_phase(PHASE_PRE_MODE), m_param(param) {}
+    /* Matching workaround: an inferred inline member (name inferred). The update of BossCtrl's
+     * object compares the result through a temporary smart pointer: it loads the phase, destroys
+     * the pointer and compares after that (USA (GUPE8P) 0x80179BB0). With m_phase in its place,
+     * this compiler compares first. A local for the phase gives the GameCube code too, but not that
+     * of the PS2 release (SLUS-21261) at 0x4401E0. Revisit when a release with a copy turns up. */
+    Phase GetPhase() const {
+        return m_phase;
+    }
     /* Inline: HeavyDog0410CtrlUnit's destructor (0x8024EA8C) stores BossCtrlUnit's vtable for the
      * virtual base instead of calling this destructor. The copy the linker keeps is 0x80231EF0. */
     virtual ~BossCtrlUnit() {}
