@@ -145,7 +145,7 @@ void SetSecurityLaser::ResetFromOwner(SetAdapter *owner) {
         Matrix34 matrix;
 
         m_charInfo->GetMatrix(&matrix);
-        end = matrix * end;
+        end = matrix.TransformPoint(end);
         DrawDebugLine(Line(m_charInfo->m_position, end), g_defaultDebugColor);
 
         Vector3 move(m_moveX, m_moveY, m_moveZ);
@@ -232,7 +232,7 @@ void SetSecurityLaser::UpdateModelMatrices() {
         if (m_flags.Test(FLAG_EFFECT_AND_SOUND) && m_loopSoundId != -1) {
             Vector3 position(0.0f, 0.0f, 0.0f);
 
-            position = matrix * position;
+            position = matrix.TransformPoint(position);
             AudioManager::Instance()->Play(m_loopSoundId, &position, this,
                                            SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
         }
@@ -290,8 +290,8 @@ void SetSecurityLaser::UpdateBeam() {
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
     matrix.RotateY(m_angle);
-    start = matrix * start;
-    end = matrix * end;
+    start = matrix.TransformPoint(start);
+    end = matrix.TransformPoint(end);
 
     if (m_flags.Test(FLAG_CHECK_COLLISION)) {
         Line segment(start, end);

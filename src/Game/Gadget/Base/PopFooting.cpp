@@ -241,7 +241,7 @@ void SetPopFooting::UpdateCharInfoPosition() {
     rotation.RotateY(m_charInfo->m_rotation.y);
     rotation.RotateX(m_charInfo->m_rotation.x);
     rotation.RotateZ(m_charInfo->m_rotation.z);
-    offset = rotation * offset;
+    offset = rotation.TransformPoint(offset);
 
     m_charInfo->m_position = m_position + offset;
 }

@@ -230,7 +230,7 @@ class BlackDoomModeCtrlUnit_ATK_DISK : public BlackDoomCtrlUnit {
             Vector3(-30.0f, 20.0f, 0.0f),
         };
         for (int i = 0; i < 2; i++) {
-            m_hands[i] = matrix * offsets[i];
+            m_hands[i] = matrix.TransformPoint(offsets[i]);
         }
     }
 
@@ -296,7 +296,7 @@ class BlackDoomModeCtrlUnit_ATK_METEOR : public BlackDoomCtrlUnit {
             Vector3(30.0f, 45.0f, 0.0f),  Vector3(25.0f, 10.0f, 0.0f),
         };
         for (int i = 0; i < 5; i++) {
-            m_points[i] = matrix * offsets[i];
+            m_points[i] = matrix.TransformPoint(offsets[i]);
         }
     }
 

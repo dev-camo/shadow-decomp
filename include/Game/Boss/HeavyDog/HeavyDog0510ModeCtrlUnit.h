@@ -121,7 +121,7 @@ class HeavyDog0510ModeCtrlUnit_CHASE : public HeavyDog0510CtrlUnit {
                 Vector3 offset(m_heavyDog0510Param->m_bombSpread * RandomFloat(), 0.0f, 0.0f);
                 matrix = g_identityMatrix;
                 matrix.RotateY(g_pi * RandomFloat());
-                offset = matrix * offset;
+                offset = matrix.TransformPoint(offset);
                 velocity += offset;
 
                 m_heavyDog0510Param->AddCtrlUnit(
@@ -199,7 +199,7 @@ class HeavyDog0510ModeCtrlUnit_ESCAPE : public HeavyDog0510CtrlUnit {
                 Vector3 offset(m_heavyDog0510Param->m_bombSpread * RandomFloat(), 0.0f, 0.0f);
                 matrix = g_identityMatrix;
                 matrix.RotateY(g_pi * RandomFloat());
-                offset = matrix * offset;
+                offset = matrix.TransformPoint(offset);
                 velocity += offset;
 
                 m_heavyDog0510Param->AddCtrlUnit(
@@ -467,7 +467,7 @@ class HeavyDog0510ModeCtrlUnit_ATK_MINE : public HeavyDog0510CtrlUnit {
         Vector3 offset(m_heavyDog0510Param->m_bombSpread * RandomFloat(), 0.0f, 0.0f);
         matrix = g_identityMatrix;
         matrix.RotateY(g_pi * RandomFloat());
-        offset = matrix * offset;
+        offset = matrix.TransformPoint(offset);
         velocity += offset;
 
         m_heavyDog0510Param->AddCtrlUnit(

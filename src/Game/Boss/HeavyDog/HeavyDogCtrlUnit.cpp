@@ -444,7 +444,7 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
         MotionMatrixToMatrix34(&matrix, &barrel->matrix);
         matrix.RotateX(g_pi);
         Vector3 offset(0.0f, 0.0f, 0.0f);
-        offset = matrix * offset;
+        offset = matrix.TransformPoint(offset);
         Weapon::Bullet::BulletParam shot(boost::weak_ptr<CharInfo>(m_heavyDogParam->m_charInfo),
                                          m_heavyDogParam->m_lockonTarget,
                                          Weapon::Bullet::Side::Enemy, &matrix, &offset);
@@ -600,7 +600,7 @@ void HeavyDogCtrlUnit_RocketLauncher::OnMotionCallback(_stMtnCallbackParam &para
     MotionTransform *body = stMtnGetNodeTransform(m_heavyDogParam->m_motion, 4010);
     if (body) {
         MotionMatrixToMatrix34(&matrix, &body->matrix);
-        position = matrix.Inverse() * position;
+        position = matrix.Inverse().TransformPoint(position);
         m_heavyDogParam->m_launchers[m_index].yawOffset = std::atan2(-position.x, -position.z);
         while (std::fabs(m_heavyDogParam->m_launchers[m_index].yawOffset) > g_pi) {
             m_heavyDogParam->m_launchers[m_index].yawOffset +=

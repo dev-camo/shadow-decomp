@@ -777,7 +777,7 @@ Vector3 DevilDoomCtrlUnit_PsychoObject::GetOrbitPosition() {
     matrix = g_identityMatrix;
     matrix.Translate(m_devilDoomParam->m_charInfo->m_position);
     matrix.RotateY(m_devilDoomParam->m_facingYaw + m_link.m_angle);
-    position = matrix * position;
+    position = matrix.TransformPoint(position);
     position.y += m_height;
     position.y =
         m_bobHeight * std::sin(2.0f * (g_pi * ((m_time + m_bobPhase) / m_bobPeriod))) + position.y;

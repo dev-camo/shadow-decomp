@@ -101,7 +101,7 @@ void SuctionPillar::UpdateBody(float dt) {
             matrix.RotateY(m_charInfo->m_rotation.y);
             matrix.RotateX(m_charInfo->m_rotation.x);
             matrix.RotateZ(m_charInfo->m_rotation.z);
-            m_charInfo->m_position = m_basePosition + matrix * offset;
+            m_charInfo->m_position = m_basePosition + matrix.TransformPoint(offset);
             UpdateModelMatrix();
         }
         break;
@@ -127,9 +127,9 @@ void SuctionPillar::ResetFromOwner(SetAdapter *owner) {
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
 
-        start = matrix * start;
+        start = matrix.TransformPoint(start);
 
-        end = matrix * end;
+        end = matrix.TransformPoint(end);
 
         DrawDebugLine(Line(start, end), g_defaultDebugColor);
         m_model->DrawDebug();
@@ -162,12 +162,12 @@ void SuctionPillar::UpdateModelMatrix() {
 
         offset.Set(0.0f, 40.0f, 40.0f);
 
-        offset = matrix * offset;
+        offset = matrix.TransformPoint(offset);
         m_targets[0]->SetPosition(offset);
 
         offset2.Set(0.0f, 40.0f, -40.0f);
 
-        offset2 = matrix * offset2;
+        offset2 = matrix.TransformPoint(offset2);
         m_targets[1]->SetPosition(offset2);
     }
 }

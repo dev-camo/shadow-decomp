@@ -157,7 +157,7 @@ void Beam::UpdateTargetPosition() {
     if (target) {
         m_targetPosition = target->m_position;
     } else {
-        m_targetPosition = *m_sourceMatrix * Vector3(0.0f, 0.0f, 1.0f);
+        m_targetPosition = m_sourceMatrix->TransformPoint(Vector3(0.0f, 0.0f, 1.0f));
     }
 }
 

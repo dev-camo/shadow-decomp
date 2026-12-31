@@ -74,7 +74,8 @@ DevilDoomCtrlUnit_BitAttackControl::DevilDoomCtrlUnit_BitAttackControl(DevilDoom
             slots = entry->m_slots;
             matrix = g_identityMatrix;
             for (slot = 0; slot < 8; slot++) {
-                slots[slot].m_position = matrix * Vector3(0.0f, 0.0f, s_groupRadii[2]);
+                slots[slot].m_position =
+                    matrix.TransformPoint(Vector3(0.0f, 0.0f, s_groupRadii[2]));
                 slots[slot].m_blend = 0.0f;
                 matrix.RotateY(2.0f * g_pi / 8.0f);
             }
@@ -96,7 +97,8 @@ DevilDoomCtrlUnit_BitAttackControl::DevilDoomCtrlUnit_BitAttackControl(DevilDoom
             slots = entry->m_slots;
             matrix = g_identityMatrix;
             for (slot = 0; slot < 8; slot++) {
-                slots[slot].m_position = matrix * Vector3(0.0f, 0.0f, s_groupRadii[1]);
+                slots[slot].m_position =
+                    matrix.TransformPoint(Vector3(0.0f, 0.0f, s_groupRadii[1]));
                 slots[slot].m_blend = 0.0f;
                 matrix.RotateY(2.0f * g_pi / 8.0f);
             }
@@ -218,7 +220,8 @@ void DevilDoomCtrlUnit_BitAttackControl::Finish() {
         DevilDoomBitSlot *slots = entry->m_slots;
         Matrix34 matrix(g_identityMatrix);
         for (slot = 0; slot < 8; slot++) {
-            slots[slot].m_position = matrix * Vector3(0.0f, 0.0f, s_groupRadii[group]);
+            slots[slot].m_position =
+                matrix.TransformPoint(Vector3(0.0f, 0.0f, s_groupRadii[group]));
             slots[slot].m_blend = 0.0f;
             slots[slot].m_recall = 1;
             matrix.RotateY(2.0f * g_pi / 8.0f);
@@ -248,7 +251,7 @@ DevilDoomCtrlUnit_BitGroupControl::DevilDoomCtrlUnit_BitGroupControl(DevilDoomVa
     DevilDoomBitSlot *slots = entry->m_slots;
     Matrix34 matrix(g_identityMatrix);
     for (int slot = 0; slot < 8; slot++) {
-        slots[slot].m_position = matrix * Vector3(0.0f, 0.0f, s_groupRadii[m_index]);
+        slots[slot].m_position = matrix.TransformPoint(Vector3(0.0f, 0.0f, s_groupRadii[m_index]));
         slots[slot].m_blend = 0.0f;
         //! @bug The original leaves the slot angles unset until the bit's first Appear randomizes
         //! them. That Appear turns the bit's matrix by them first, and the first blend starts from
@@ -743,7 +746,7 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
             effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
         }
     }
-    m_position = m_devilDoomParam->m_bitGroups[m_group].m_matrix.Inverse() * start;
+    m_position = m_devilDoomParam->m_bitGroups[m_group].m_matrix.Inverse().TransformPoint(start);
     m_matrix.RotateZ(m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_rotation.z);
     m_matrix.RotateY(m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_rotation.y);
     m_matrix.RotateX(m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_rotation.x);
@@ -1000,7 +1003,7 @@ bool DevilDoomCtrlUnit_BitLaser::Update(float arg) {
 
     m_beamMatrix.Scale(m_width, m_width, length / 100.0f);
     Vector3 position(0.0f, 0.0f, 50.0f);
-    position = m_beamMatrix * position;
+    position = m_beamMatrix.TransformPoint(position);
     Angle3 angles;
     GetRotXYZ(&angles, &m_matrix);
     /* The original does not test the collision object here; Init must have created it. */
