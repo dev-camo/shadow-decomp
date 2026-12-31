@@ -100,6 +100,11 @@ CHECK_SIZEOF(Boss::Diablon::Parts::ActionDamage, 0xC);
  * spellings. */
 class PartsBase {
   public:
+    /* Enumeration stored in field_0x1C (four bytes on GameCube; one byte at 0x1C in the PS2
+     * release (SLUS-21261): cleared with sb at 0x5BCC24, set to 1 in Parts::Body, placing
+     * m_finished at 0x1D and derived members at 0x20). */
+    enum Field0x1C { FIELD_0X1C_0 = 0, FIELD_0X1C_1 = 1 };
+
     PartsBase(PartsBase *parent, const char *name, const boost::shared_ptr<Diablon> &diablon);
     virtual ~PartsBase();
     virtual void Update(float dt);
@@ -110,9 +115,9 @@ class PartsBase {
     /* 0x04 */ boost::shared_ptr<Diablon> m_diablon;
     /* 0x0C */ const char *m_name; /* the derived class's name, for example "Bomb" */
     /* 0x10 */ PartsBase *m_parent;
-    /* 0x14 */ PartsBase *m_child; /* the first child */
-    /* 0x18 */ PartsBase *m_next;  /* the next sibling */
-    /* 0x1C */ u32 field_0x1C;     /* cleared by the constructor */
+    /* 0x14 */ PartsBase *m_child;   /* the first child */
+    /* 0x18 */ PartsBase *m_next;    /* the next sibling */
+    /* 0x1C */ Field0x1C field_0x1C; /* cleared by the constructor */
     /* Cleared by the constructor; set to 1 by Parts::Beam and Parts::Bomb in STATE_FINISHED so
      * UpdateChildren deletes the child. */
     /* 0x20 */ u8 m_finished;

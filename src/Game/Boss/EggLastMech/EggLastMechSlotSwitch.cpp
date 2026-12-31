@@ -61,7 +61,7 @@ inline Matrix34 *SlotSwitch::GetNodeMatrix() {
 }
 
 SlotSwitch::SlotSwitch(EggLastMech *mech, SlotId index)
-    : m_mech(mech), m_index(index), m_nodeId(0x13DA - m_index) {
+    : m_mech(mech), m_index(index), m_nodeId(static_cast<NodeId>(NODE_SLOT_0 - m_index)) {
     m_reelPos = RandomRange(0.0f, 5.0f / 6.0f);
     m_hittable = true;
     m_state = STATE_START;

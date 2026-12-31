@@ -121,7 +121,7 @@ static const ModelDesc s_modelDesc = {
  * the effects and the colliders. diablon must be live. */
 Body::Body(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *rootMatrix)
     : ModelBase(parent, "Body", diablon, &s_modelDesc, rootMatrix) {
-    field_0x1C = 1;
+    field_0x1C = FIELD_0X1C_1;
     CreateHead(this, diablon, GetFrameMatrix(0), GetFrameMatrix(6));
     CreateLeftChargeMeter(this, diablon, GetFrameMatrix(1));
     CreateRightChargeMeter(this, diablon, GetFrameMatrix(2));

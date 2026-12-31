@@ -62,8 +62,10 @@ class ElecAccessPanel : public Gadget {
 
     /* 0x30 */ GadgetModelInfo *m_model;
     /* 0x34 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x3C */ u8 m_comId;         /* the owner's com id (SetAdapter::GetComId) */
-    /* 0x3D */ u8 field_0x3D[0x4]; /* in the allocation size (0x58); no code here touches it */
+    /* 0x3C */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
+    /* Unread 4-byte aligned member: keeps m_state at 0x44 (sb at 0x5136C4), m_timer at 0x48, and
+     * sizeof at 0x58 in the PS2 release (SLUS-21261). */
+    /* 0x40 */ u32 field_0x40;
     /* STATE_WAITING waits for a hit, STATE_ACTIVATING calls the model's DisableAllCollisionSettings
      * and moves to STATE_FADING, STATE_FADING fades the "mat" colour over half a second of m_timer
      * and STATE_ACTIVE passes SE_Z2073_ACCESSPANEL_LP to AudioManager::Play every frame
@@ -72,7 +74,7 @@ class ElecAccessPanel : public Gadget {
     /* 0x48 */ float m_timer;
     /* 0x4C */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
 };
-CHECK_OFFSETOF(ElecAccessPanel, field_0x3D, 0x3D);
+CHECK_OFFSETOF(ElecAccessPanel, field_0x40, 0x40);
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(ElecAccessPanel, 0x58);
 

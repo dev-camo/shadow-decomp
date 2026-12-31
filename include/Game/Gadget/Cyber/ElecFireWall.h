@@ -100,9 +100,9 @@ class ElecFireWall : public Gadget {
     /* The model's attack object, to which the constructor gives the two callbacks. Nothing else
      * uses it, but the destructor destroys a weak_ptr at this offset, so it is a member. */
     /* 0xAC */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
-    /* Unclassified storage in the original 0xB8-byte allocation; no accesses are identified. */
-    /* 0xB4 */ u8 field_0xB4[4];
 };
+/* This layout uses 4 bytes of tail padding from Task's 8-byte alignment (0xC0 bytes in the PS2
+ * release (SLUS-21261), allocation at 0x4B0E48). */
 CHECK_SIZEOF(ElecFireWall, 0xB8);
 
 #endif

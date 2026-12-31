@@ -156,7 +156,7 @@ struct HeavyDogVarParam : public BossVarParam {
         m_launcherCount = 0;
         m_selectedLauncher = 0;
         m_remainingLaunchers = 0;
-        m_pushRatioY = 0.0f;
+        m_pushRatio.y = 0.0f;
         m_turnSpeed = 0.0f;
         m_lockonTarget = boost::shared_ptr<Weapon::LockonTarget>(new Weapon::LockonTarget());
     }

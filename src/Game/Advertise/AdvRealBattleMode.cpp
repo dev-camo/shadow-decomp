@@ -79,7 +79,10 @@ class Phase::phaseImpl {
     void StartThreeMatches();
 
     /* 0x00 */ State m_state;
-    /* 0x04 */ int field_0x4;
+    /* Unused State slot matching AdvReal::Title::Phase::phaseImpl::m_nextState (one byte at 0x01
+     * in the PS2 release (SLUS-21261), placing m_step at 0x02 at 0x5AC4CC and m_settings at
+     * 0x04). */
+    /* 0x04 */ State field_0x4;
     /* 0x08 */ Step m_step;
     /* 0x0C */ MenuSettings<BattleValues> m_settings;
     /* 0x2C */ Chao::CSD::CProject *m_project;

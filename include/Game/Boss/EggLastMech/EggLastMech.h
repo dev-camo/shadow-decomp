@@ -178,6 +178,10 @@ CHECK_SIZEOF(StateMachine, 0x14);
 class SlotSwitch {
   public:
     enum State { STATE_START, STATE_TURN, STATE_STOP, STATE_SETTLE, STATE_DONE };
+    /* Node ids on the boss model for the three switches (0x13DA minus SlotId; names inferred).
+     * Four-byte enumeration on GameCube, two-byte enumeration at 0x0A in the PS2 release
+     * (SLUS-21261, sh at 0x639BC4), placing m_model at 0x14 and sizeof(SlotSwitch) at 0x40. */
+    enum NodeId { NODE_SLOT_2 = 0x13D8, NODE_SLOT_1 = 0x13D9, NODE_SLOT_0 = 0x13DA };
     /* index must be 0 to 2: it selects the model data from a three-entry table without a check. The
      * model (EnemyRender::Create) and the target (Target::Create) must be created: they are used
      * without a check. The collision object (CreateSphere) is tested before the callback is
@@ -209,8 +213,8 @@ class SlotSwitch {
     /* 0x00 */ State m_state;
     /* 0x04 */ EggLastMech *m_mech;
     /* 0x08 */ SlotId m_index;
-    /* The switch's node on the boss model (0x13DA minus the index). */
-    /* 0x0C */ unsigned int m_nodeId;
+    /* The switch's node on the boss model (NODE_SLOT_0 minus the index). */
+    /* 0x0C */ NodeId m_nodeId;
     /* The symbol to stop at, from StopAt. */
     /* 0x10 */ SlotMark m_targetMark;
     /* The time left to settle in STATE_SETTLE (0.2 seconds at first). */

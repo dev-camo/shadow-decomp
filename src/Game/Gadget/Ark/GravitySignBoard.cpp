@@ -68,8 +68,9 @@ class GravitySignBoard : public Gadget {
     /* 0x6C */ Matrix34 m_turn;     /* turn from g_defaultGravityDirection shown by the model */
     /* 0x9C */ Matrix34 m_turnFrom; /* the turn when the current turn started */
     /* 0xCC */ Matrix34 m_turnTo;   /* the turn to the new gravity direction */
-    /* 0xFC */ u32 field_0xFC;      /* never accessed; Create allocates 0x100 bytes */
 };
+/* This layout uses 4 bytes of tail padding from Task's 8-byte alignment (0x150 bytes in the PS2
+ * release (SLUS-21261), allocation at 0x5256D8). */
 CHECK_SIZEOF(GravitySignBoard, 0x100);
 
 const char *GravitySignBoard::s_name = "GravitySignBoard";

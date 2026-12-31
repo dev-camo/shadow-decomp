@@ -129,9 +129,9 @@ void BossCharaColli::Impl::Update(float dt) {
                     push += normal;
                 }
             }
-            push.x *= m_param->m_pushRatioX;
-            push.y *= m_param->m_pushRatioY;
-            push.z *= m_param->m_pushRatioZ;
+            push.x *= m_param->m_pushRatio.x;
+            push.y *= m_param->m_pushRatio.y;
+            push.z *= m_param->m_pushRatio.z;
             m_param->m_charInfo->m_position += push;
             delete hits;
         }

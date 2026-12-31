@@ -83,7 +83,9 @@ class Phase::phaseImpl {
     void StartScenes();
 
     /* 0x000 */ State m_state;
-    /* 0x004 */ u8 field_0x4[0x8 - 0x4];
+    /* Unused State slot matching AdvReal::Title::Phase::phaseImpl::m_nextState (one byte at 0x01
+     * in the PS2 release (SLUS-21261), placing m_step at 0x02 at 0x5A0FE4 and sizeof at 0x114). */
+    /* 0x004 */ State field_0x4;
     /* 0x008 */ Step m_step;
     /* 0x00C */ Chao::CSD::CProject *m_project;
     /* 0x010 */ TPjsSceneTourList m_tours;

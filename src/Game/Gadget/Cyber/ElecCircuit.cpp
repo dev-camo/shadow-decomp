@@ -41,8 +41,9 @@ class ElecCircuit : public Gadget {
     /* 0x38 */ GadgetModelInfo *m_model;
     /* 0x3C */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* 0x40 */ State m_state;
-    /* 0x44 */ u32 field_0x44;
 };
+/* This layout uses 4 bytes of tail padding from Task's 8-byte alignment (0x40 bytes in the PS2
+ * release (SLUS-21261), allocation at 0x4B2238). */
 CHECK_SIZEOF(ElecCircuit, 0x48);
 
 const char *ElecCircuit::s_name = "ElecCircuit";

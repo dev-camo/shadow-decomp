@@ -273,7 +273,9 @@ struct EggMecaVarParam : public BossVarParam {
     /* 0x1B6 */ u8 m_targetFixed;
     /* Set to 1 in the constructor; unread. */
     /* 0x1B7 */ u8 field_0x1B7;
-    /* 0x1B8 */ u8 field_0x1B8[0x1C4 - 0x1B8];
+    /* Unread Vector3: 16-byte aligned and 0x10 bytes wide in the PS2 release (SLUS-21261), placing
+     * m_turnSpeedDegrees at 0x1F4 (0x5887C4) and m_targetPosition at 0x200 (0x585998). */
+    /* 0x1B8 */ Vector3 field_0x1B8;
     /* EggMecaCtrlUnit_Move's turn rate: m_turnSpeedDegrees in degrees/sec and m_turnSpeed in
      * radians/sec with the sign of the turn. */
     /* 0x1C4 */ float m_turnSpeed;
@@ -293,7 +295,9 @@ struct EggMecaVarParam : public BossVarParam {
     /* Cumulative damage taken (OnDamage) and combo hit count (GET_ATK/GET_COMBO/WAIT). */
     /* 0x1FC */ float m_totalDamage;
     /* 0x200 */ s32 m_comboHits;
-    /* 0x204 */ u8 field_0x204[0x210 - 0x204];
+    /* Unread Vector3: 16-byte aligned and 0x10 bytes wide in the PS2 release (SLUS-21261), placing
+     * m_motionAttribute at 0x270 (0x587F50) and m_ironBallPosition at 0x280 (0x57E214). */
+    /* 0x204 */ Vector3 field_0x204;
     /* Boss position kept when WAIT (stage 310) or MOVE requests MODE_DASH; DASH ends once the
      * boss is m_params.dashDistance minus its jump reach away from it. Stage 511's request does
      * not store it (see the constructor). */

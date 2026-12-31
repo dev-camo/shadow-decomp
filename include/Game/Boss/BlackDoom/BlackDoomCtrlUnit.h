@@ -84,7 +84,9 @@ class BlackDoomCtrlUnit_Boomerang : public BlackDoomCtrlUnit, public AttackCallb
     /* 0x34 */ Vector3 m_position;
     /* Update stores the position after each move here, OnHitBefore the hit position. */
     /* 0x40 */ Vector3 m_lastPosition;
-    /* 0x4C */ u8 field_0x4C[0x58 - 0x4C]; /* unknown */
+    /* Unread Vector3: 0x10 bytes wide in the PS2 release (SLUS-21261), placing m_colli at 0x70
+     * (0x561F70). */
+    /* 0x4C */ Vector3 field_0x4C;
     /* 0x58 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit_Boomerang, 0x70);

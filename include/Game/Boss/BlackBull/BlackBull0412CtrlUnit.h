@@ -247,9 +247,10 @@ struct BlackBull0412VarParam : public BlackBullVarParam {
     virtual ~BlackBull0412VarParam() {}
 
     /* 0x188 */ BlackBull0412Params m_stageParams; /* name inferred */
-    /* 0x1B4 */ u8 field_0x1B4[0x1B8 - 0x1B4];     // not accessed by the decompiled code
 };
-CHECK_SIZEOF(BlackBull0412VarParam, 0x1B8);
+/* Embedded in BlackBull0412, where Task's 8-byte alignment adds 4 bytes of tail padding on
+ * GameCube (nothing accesses the 4 bytes after m_stageParams). */
+CHECK_SIZEOF(BlackBull0412VarParam, 0x1B4);
 
 /* Original RTTI names (BlackBullCtrlUnit, BlackBull0412CtrlUnit,
  * BlackBull0412CtrlUnit_MoveMotion, BlackBull0412CtrlUnit_FixLookCharCamera). Parameter pointers

@@ -19,8 +19,8 @@ inline void AppendChild(PartsBase *parent, PartsBase *child) {
 } // namespace
 
 PartsBase::PartsBase(PartsBase *parent, const char *name, const boost::shared_ptr<Diablon> &diablon)
-    : m_diablon(diablon), m_name(name), m_parent(parent), m_child(0), m_next(0), field_0x1C(0),
-      m_finished(0) {
+    : m_diablon(diablon), m_name(name), m_parent(parent), m_child(0), m_next(0),
+      field_0x1C(FIELD_0X1C_0), m_finished(0) {
     if (m_parent) {
         AppendChild(m_parent, this);
     }
