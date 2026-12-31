@@ -43,7 +43,7 @@ enum ActionId {
  * therefore not virtual: the concrete destructors (for example InitAction's, 0x80205D10) store only
  * their own vtable, as this compiler emits for a base without a declared destructor, while a
  * declared protected ~IAction() {} adds a store of IAction's vtable (measured). The boost deleters
- * in Game/StageAction.cpp destroy actions through their concrete classes. */
+ * in StageAction.cpp destroy actions through their concrete classes. */
 class IAction {
   public:
     /* Runs the action for one frame (name inferred). Every action has its own. */
@@ -383,7 +383,7 @@ class TryAgainAction : public IAction {
 };
 CHECK_SIZEOF(TryAgainAction, 0xC);
 
-/* StageAction::ShowAction is declared in Game/StageActionShowAction.h. */
+/* StageAction::ShowAction is declared in StageActionShowAction.h. */
 
 class FlashbackAction : public IAction {
   public:
@@ -421,7 +421,7 @@ class FlashbackAction : public IAction {
 };
 CHECK_SIZEOF(FlashbackAction, 0xC);
 
-/* StageAction::Result2PAction is declared in Game/StageActionResult2PAction.h. */
+/* StageAction::Result2PAction is declared in StageActionResult2PAction.h. */
 
 class TimeupAction : public IAction {
   public:

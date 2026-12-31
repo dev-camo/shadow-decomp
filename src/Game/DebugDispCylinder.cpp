@@ -1,4 +1,4 @@
-/* DebugDispCylinder (class name from RTTI): see Game/DebugDispCylinder.h. File name inferred from
+/* DebugDispCylinder (class name from RTTI): see DebugDispCylinder.h. File name inferred from
  * the class. Definitions are in reverse address order (the compiler emits functions last-defined
  * first). */
 #include "Game/DebugDispCylinder.h"

@@ -5,7 +5,7 @@
 
 class Task;
 
-/* The functions of Game/ActStageController.cpp that other files call. The controller starts the
+/* The functions of ActStageController.cpp that other files call. The controller starts the
  * stage's song. The names of the functions and parameters and the void returns are inferred. */
 
 /* Keeps the controller from starting the stage's song until another controller is created or this

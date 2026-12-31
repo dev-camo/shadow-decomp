@@ -1,4 +1,4 @@
-/* Game/CommonBomb.cpp (file name from the type name of its task class,
+/* CommonBomb.cpp (file name from the type name of its task class,
  * "@unnamed@CommonBomb_cpp@::Bomb"): the blast task that CreateCommonBomb creates. The task class
  * name comes from RTTI; the names of its methods, members and table are inferred from their use.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).

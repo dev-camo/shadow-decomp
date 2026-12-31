@@ -1,4 +1,4 @@
-/* SonicteamUSA::System::Camera::CameraRequest (described in Game/CameraRequest.h). USA (GUPE8P),
+/* SonicteamUSA::System::Camera::CameraRequest (described in CameraRequest.h). USA (GUPE8P),
  * Japan (GUPJ8P) and PAL (GUPP8P) 0x8000EC28-0x8000EDD0. File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */

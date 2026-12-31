@@ -1,4 +1,4 @@
-/* PJSCamera::CameraModeFree (described in Game/CameraModeFree.h), USA (GUPE8P)
+/* PJSCamera::CameraModeFree (described in CameraModeFree.h), USA (GUPE8P)
  * 0x801C1884-0x801C1D98. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/CameraModeFree.h"

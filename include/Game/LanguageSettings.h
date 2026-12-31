@@ -34,7 +34,7 @@ struct LanguageSettings {
      * again (CreateADXTask). The names are inferred.
      *
      * Inline in the original too: the PS2 release (SLUS-21261) and the North American Xbox release
-     * expand it in another file than Game/TGameDefaultParam.cpp, which has the copy (USA (GUPE8P)
+     * expand it in another file than TGameDefaultParam.cpp, which has the copy (USA (GUPE8P)
      * 0x801DF6A0): in AdvReal::Option's ApplySettings (0x59B390 and 0x28EFA0). Because it calls the
      * sound manager's accessor, every file that includes this header has the manager's static
      * object, its flag, its pointer and the record of its destructor, also when it uses none of

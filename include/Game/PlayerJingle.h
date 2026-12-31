@@ -2,7 +2,7 @@
 #define GAME_PLAYERJINGLE_H
 
 /* The player's jingles, named after their "sng_jin_" ADX files. In the PS2 release (SLUS-21261) the
- * functions below and the table of the awakenings (Game/PlayerEffect.cpp) take a jingle as one byte
+ * functions below and the table of the awakenings (PlayerEffect.cpp) take a jingle as one byte
  * (0x482984, 0x482A14, 0x3A7388), which its compiler does with enumerations. The names of the
  * functions are inferred. */
 enum PlayerJingle {

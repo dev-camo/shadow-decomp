@@ -93,9 +93,9 @@ CHECK_SIZEOF(Container, 0x48);
  * member function, in the North American Xbox release at 0x1BF390). The CONTAINER gadget's
  * container calls it for a VacuumCommand, with its "model", "select" and "value" parameters, its
  * own position and rotation and an id, and so does the HRD_CONTAINER gadget's container
- * (Game/ContainerHard.h); the SECRET CONTAINER gadget's container (Game/ContainerSecret.h) passes
+ * (ContainerHard.h); the SECRET CONTAINER gadget's container (ContainerSecret.h) passes
  * 0, SELECT_SECRET and its "weapon" parameter in place of the three parameters, and the
- * WEAPON_CONTAINER gadget's container (Game/ContainerWeapon.h) its "kind" parameter, SELECT_WEAPON
+ * WEAPON_CONTAINER gadget's container (ContainerWeapon.h) its "kind" parameter, SELECT_WEAPON
  * and its "weapon" parameter.
  *
  * The signature is inferred: the bytes give the eight integer register arguments, but not the

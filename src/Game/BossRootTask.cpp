@@ -1,4 +1,4 @@
-/* BossRootTask (class described in Game/BossRootTask.h). File name inferred from the class.
+/* BossRootTask (class described in BossRootTask.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/BossRootTask.h"
@@ -12,7 +12,7 @@
 
 const char *BossRootTask::s_name = "BossRootTask";
 
-/* The effect launcher that the boss files share (described in Game/BossRootTask.h). */
+/* The effect launcher that the boss files share (described in BossRootTask.h). */
 boost::shared_ptr<SonicteamUSA::System::Effect::EffectLaunchInfoUSA> g_bossEffectLaunchInfo;
 
 BossRootTask::BossRootTask(Task *parent, SetAdapter *owner, bool startInWait,

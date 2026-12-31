@@ -48,7 +48,7 @@ CHECK_SIZEOF(Handle, 0x4);
 /* HandleUser (class name from RTTI). Its inline constructor (kept copy at 0x8003AE70) default
  * constructs the handle. The names of its members are inferred.
  *
- * The destructor and GetHandle are inline (inferred). The original Game/CameraRender.cpp object has
+ * The destructor and GetHandle are inline (inferred). The original CameraRender.cpp object has
  * HandleUser's type record between those of CameraMatrixChangeFor2D and RenderStop. The compiler
  * creates it there when HandleUser has no out-of-line virtual function (measured), and the unit
  * then also emits a weak HandleUser vtable; 0x8051CECC, 0x8003AD44 and 0x80039ED4 are the copies of

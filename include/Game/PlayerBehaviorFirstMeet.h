@@ -22,7 +22,7 @@ namespace Behavior {
 /* Player::Behavior::FirstMeet (class name from RTTI): a camera motion shows an NPC when the player
  * meets its character for the first time, 0x44 bytes. The names of its functions and members are
  * inferred. m_motion, m_frame, m_speed and m_cameraMode are called as in the camera work of
- * Game/PlayerEffect.cpp. */
+ * PlayerEffect.cpp. */
 class FirstMeet : public Behavior {
   public:
     FirstMeet(const boost::shared_ptr<PlayerBase> &player);

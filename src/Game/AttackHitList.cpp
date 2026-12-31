@@ -1,4 +1,4 @@
-/* AttackHitList (described in Game/AttackHitList.h), USA (GUPE8P) 0x8035511C-0x80355D0C. File name
+/* AttackHitList (described in AttackHitList.h), USA (GUPE8P) 0x8035511C-0x80355D0C. File name
  * inferred from the class name. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/AttackHitList.h"

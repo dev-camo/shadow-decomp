@@ -19,7 +19,7 @@ class GadgetCharCollision;
  * five container gadgets' files each have their own local copies of the two constructors that take
  * the raw pointer (the first at 0x800F7BE0, 0x800FAC64, 0x800FC148, 0x800FDEC4 and 0x80278F04). Its
  * out-of-line functions (0x800F8D2C-0x800F95C0), vtable (0x80525560) and RTTI follow the CONTAINER
- * gadget's file in a file of their own (Game/ContainerBehavior.cpp).
+ * gadget's file in a file of their own (ContainerBehavior.cpp).
  *
  * The layout comes from the constructor (0x800F9354) and the virtual destructor (0x800F9290). The
  * names of the methods and members are inferred from what the bodies do, and so are the parameters'

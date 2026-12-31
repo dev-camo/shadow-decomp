@@ -1,4 +1,4 @@
-/* EggLastMech::PathNavigator (class, method, member and file names inferred, Game/EggLastMech.h),
+/* EggLastMech::PathNavigator (class, method, member and file names inferred, EggLastMech.h),
  * the boss's part that moves it along a path. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
 #include "Game/EggLastMech.h"

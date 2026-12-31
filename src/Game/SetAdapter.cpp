@@ -21,7 +21,7 @@
 /* Added to 100 times the record's range to give the distance that IsOutOfRange tests (name
  * inferred). */
 static const float s_rangeMargin = MetersToUnits(5.0f);
-/* The flags described with SuspendSetAdapters in Game/Gadget.h and their only bit (names
+/* The flags described with SuspendSetAdapters in Gadget.h and their only bit (names
  * inferred). */
 enum { FLAG_SUSPENDED };
 static BitSet32 s_flags;

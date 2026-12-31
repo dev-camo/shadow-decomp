@@ -29,7 +29,7 @@ namespace Collision {
 /* Answers what a segment or a sphere hits, on the stage's land and among the collision objects
  * (name inferred). It has no members that the code reads: its creating function (USA (GUPE8P)
  * 0x80020D74) constructs nothing and registers the destructor (0x80022150), which is defined out of
- * line in Game/CollisionManager.cpp. The empty inline constructor is inferred: without a
+ * line in CollisionManager.cpp. The empty inline constructor is inferred: without a
  * constructor the compiler expands the creating function into the accessor, while the original
  * keeps it as a function of its own. The functions are members: the North American Xbox release
  * passes the manager in ecx to each of them, and they remove only their other arguments from the
@@ -104,7 +104,7 @@ class CollisionManager {
 } // namespace System
 } // namespace SonicteamUSA
 
-/* Instance() and Create() are kept in Game/CollisionManager.cpp's object (USA (GUPE8P) 0x80020D40
+/* Instance() and Create() are kept in CollisionManager.cpp's object (USA (GUPE8P) 0x80020D40
  * and 0x80020D74), the first file in the link that calls them; the copies the other callers compile
  * are discarded by the linker. */
 typedef Sonicteam::System::Singleton<

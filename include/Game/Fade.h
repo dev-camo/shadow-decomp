@@ -14,7 +14,7 @@ namespace Fade {
 /* The screen fade. It covers the screen with ten 64x480 triangle strips in m_color, drawn with an
  * alpha of 255 * m_alpha, and can draw the "logo" texture of FadeLogo.txd over a black fade. The
  * name and the namespace are inferred from the fade's two tasks, FadeTask and FadeDrawTask (RTTI,
- * in Game/Fade.cpp), which update and draw it; the names of the functions and members are inferred
+ * in Fade.cpp), which update and draw it; the names of the functions and members are inferred
  * from their code. */
 class FadeManager {
   public:
@@ -58,7 +58,7 @@ class FadeManager {
     }
 
     /* Gives every strip vertex the colour of m_color and an alpha of 255 * m_alpha (name inferred).
-     * Only Game/Fade.cpp calls this function and LoadLogo. The compiler expands every call of them,
+     * Only Fade.cpp calls this function and LoadLogo. The compiler expands every call of them,
      * and the linker removed the two functions. The Xbox release has them at 0x19880 and 0x19940,
      * and the PS2 release has LoadLogo at 0x464B90. */
     void UpdateVertexColors();
@@ -85,7 +85,7 @@ CHECK_SIZEOF(FadeManager, 0x448);
 } // namespace System
 } // namespace SonicteamUSA
 
-/* The accessor's copy that the link keeps is the one in Game/Fade.cpp (USA 0x80044254). */
+/* The accessor's copy that the link keeps is the one in Fade.cpp (USA 0x80044254). */
 typedef Sonicteam::System::Singleton<
     SonicteamUSA::System::Fade::FadeManager,
     Sonicteam::System::CreateStatic<SonicteamUSA::System::Fade::FadeManager> >
@@ -101,29 +101,29 @@ void FinalizeFade();
  * manager's members. All five are inline: the PS2 release expands them in their callers, and the
  * only copy of each here stands behind the first function that calls it. */
 
-/* What the fade is doing (USA 0x80044E10, in Game/Fade.cpp). */
+/* What the fade is doing (USA 0x80044E10, in Fade.cpp). */
 inline SonicteamUSA::System::Fade::FadeManager::State GetFadeState() {
     return FadeManagerSingleton::Instance()->GetState();
 }
 
-/* Uncovers the screen (USA 0x80173834, in Game/TPjsEventActionManager.cpp). The North American Xbox
+/* Uncovers the screen (USA 0x80173834, in TPjsEventActionManager.cpp). The North American Xbox
  * release has copies of this function and of FadeOut, at 0x171260 and 0x171AF0; the order of their
  * parameters is from there. */
 inline void FadeIn(BOOL fromCurrent, float target) {
     FadeManagerSingleton::Instance()->FadeIn(fromCurrent, target);
 }
 
-/* Covers the screen (USA 0x80173878, in Game/TPjsEventActionManager.cpp). */
+/* Covers the screen (USA 0x80173878, in TPjsEventActionManager.cpp). */
 inline void FadeOut(BOOL showLogo, BOOL fromCurrent, float target) {
     FadeManagerSingleton::Instance()->FadeOut(showLogo, fromCurrent, target);
 }
 
-/* Sets the colour that covers the screen (USA 0x80204874, in Game/StageActionDeadAction.cpp). */
+/* Sets the colour that covers the screen (USA 0x80204874, in StageActionDeadAction.cpp). */
 inline void SetFadeColor(const RwRGBA *color) {
     FadeManagerSingleton::Instance()->SetColor(color);
 }
 
-/* Sets how many seconds a whole fade takes (USA 0x802051F8, in Game/StageActionGoalAction.cpp). */
+/* Sets how many seconds a whole fade takes (USA 0x802051F8, in StageActionGoalAction.cpp). */
 inline void SetFadeDuration(float duration) {
     FadeManagerSingleton::Instance()->SetDuration(duration);
 }

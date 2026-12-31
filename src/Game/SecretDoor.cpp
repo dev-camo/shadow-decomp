@@ -1,4 +1,4 @@
-/* The SecretDoor gadget (class described in Game/SecretDoor.h). File name inferred from the class.
+/* The SecretDoor gadget (class described in SecretDoor.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/SecretDoor.h"

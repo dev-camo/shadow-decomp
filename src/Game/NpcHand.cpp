@@ -1,4 +1,4 @@
-/* Game/NpcHand.cpp (file name inferred from the class; USA (GUPE8P) 0x80070C40..0x80072030). */
+/* NpcHand.cpp (file name inferred from the class; USA (GUPE8P) 0x80070C40..0x80072030). */
 #include "Game/NpcHand.h"
 #include "Game/AngleConversion.h"
 #include "Game/Npc.h"

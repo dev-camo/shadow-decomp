@@ -3,7 +3,7 @@
 
 #include <dolphin/types.h>
 
-/* GameCube disc-error screen and reset-button handling (Game/DiscError.cpp; file, function and
+/* GameCube disc-error screen and reset-button handling (DiscError.cpp; file, function and
  * global variable names inferred from bodies and callers). While a disc error lasts,
  * ShowDiscErrorScreen stops sound and movies, borrows a buffer for the IPL font, draws the drive
  * state's message in the console's language with that font and waits until the disc can be read
@@ -16,7 +16,7 @@ extern "C" {
 /* Buffer that EffectTask allocates for its effect pool (USA (GUPE8P) 0x805F0B88). The disc-error
  * screen saves its contents to ARAM and borrows it for the IPL font when RwMalloc fails. */
 extern void *g_effectPoolBuffer;
-/* GetDiscErrorThreadQueue is declared in Game/Thread.h. */
+/* GetDiscErrorThreadQueue is declared in Thread.h. */
 
 /* Installs ResetPreRetraceCallback as the VI pre-retrace callback and keeps the callback it
  * replaces. */

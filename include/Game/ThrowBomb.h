@@ -27,7 +27,7 @@ struct ThrowBombParam {
 CHECK_SIZEOF(ThrowBombParam, 0x24);
 
 /* ThrowBomb (class name from RTTI): the interface of the 0xD4-byte ThrowBombImpl objects that
- * CreateThrowBomb and SpawnThrowBomb create (Game/ThrowBomb.cpp). ThrowBombImpl's RTTI lists
+ * CreateThrowBomb and SpawnThrowBomb create (ThrowBomb.cpp). ThrowBombImpl's RTTI lists
  * ThrowBomb as its base at offset 0 and its other base at 4, so ThrowBomb holds only the vtable
  * pointer. All six slots of ThrowBomb's vtable (0x80544214) are null, so its functions are pure,
  * the destructor included. The method names are inferred from ThrowBombImpl's implementations. */

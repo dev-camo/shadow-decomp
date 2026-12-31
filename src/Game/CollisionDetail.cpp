@@ -1,6 +1,6 @@
 /* The hit of a collision test (USA (GUPE8P) 0x800266D4 to 0x800268B0, end excluded). The file's
  * name is inferred from the class. The PS2 release (SLUS-21261) has these functions at 0x3C7310,
- * far from those of Game/CollisionResult.cpp and Game/CollisionResultList.cpp, which follow each
+ * far from those of CollisionResult.cpp and CollisionResultList.cpp, which follow each
  * other there from 0x2C0210. */
 #include "Game/CollisionResultPool.h"
 

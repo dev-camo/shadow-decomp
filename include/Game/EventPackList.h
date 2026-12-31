@@ -28,7 +28,7 @@ class EventPackList {
   public:
     /* Reserves room for 64 entries (USA) or 128 (Japan and PAL). */
     EventPackList();
-    /* Destroys the list; defined in Game/TPjsEventActionModelMotion.cpp (USA 0x80170350). */
+    /* Destroys the list; defined in TPjsEventActionModelMotion.cpp (USA 0x80170350). */
     ~EventPackList();
 
     /* Does nothing, in the PS2 release (SLUS-21261, 0x5E1170) as well.

@@ -27,7 +27,7 @@ class CharCommandUnit {
 };
 CHECK_SIZEOF(CharCommandUnit, 0x10);
 
-/* Sends command to unit through the command manager (0x801D9C0C, in Game/CharCommand.cpp; named
+/* Sends command to unit through the command manager (0x801D9C0C, in CharCommand.cpp; named
  * after the manager's function, name inferred; unit is taken by value, as its callers pass a
  * copy). */
 void SendCommand(boost::shared_ptr<CharCommandUnit> unit, CharCommand *command);

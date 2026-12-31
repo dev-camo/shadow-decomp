@@ -26,7 +26,7 @@ struct ContainerWeaponParams {
     ContainerWeaponParams() : kind(0), weapon(Weapon::Kind::None) {}
 
     /* The model's index, used where ContainerNormal uses its "model" parameter; the table entry's
-     * field_0x10, an integer limit by inference (see Game/GadgetTypeInfo.h), is 2. */
+     * field_0x10, an integer limit by inference (see GadgetTypeInfo.h), is 2. */
     /* 0x0 */ s32 kind;
     /* A weapon kind, which the label callback names with Weapon::GetName when the kind is
      * available. */
@@ -36,12 +36,12 @@ CHECK_SIZEOF(ContainerWeaponParams, 0x8);
 
 /* Container::ContainerWeapon (class name from RTTI, with GadgetPickup::PickupBase, GadgetCharInfo
  * and CharInfo as its bases): the WEAPON_CONTAINER gadget's container. It works like the CONTAINER
- * gadget's Container::ContainerNormal (see Game/Container.h), whose states, flags and commands it
+ * gadget's Container::ContainerNormal (see Container.h), whose states, flags and commands it
  * shares, with these differences (behaviour inferred from the code):
  * - Its model comes from CONTAINERWEAPON.BIN, and its model index is its "kind" parameter.
  * - Where ContainerNormal passes its "select" and "value" parameters (CreateThrowContainer,
  *   CreateVacuumContainer and SpawnContainerContents) it passes SELECT_WEAPON (see
- *   Game/ContainerSpawn.h) and its "weapon" parameter, and where ContainerNormal passes
+ *   ContainerSpawn.h) and its "weapon" parameter, and where ContainerNormal passes
  *   GetScoreId() (CreateThrowContainer, CreateVacuumContainer and AddScore) it passes
  *   SCORE_CONTAINER_WEAPON.
  * - Initialize does not copy the owner's parameters; only Reset does.
@@ -165,7 +165,7 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
     /* 0xA0 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
     /* 0xA8 */ boost::weak_ptr<CharInfo> m_breaker; /* from OnDamage or a ThrowCommand */
     /* The gravity after a throw or cast: -320 units per second squared along the command's up
-     * direction (names inferred, as in Game/ThrowBomb.cpp). */
+     * direction (names inferred, as in ThrowBomb.cpp). */
     /* 0xB0 */ float m_gravity;
     /* 0xB4 */ Vector3 m_gravityDirection;
     /* 0xC0 */ Vector3 m_previousPosition;

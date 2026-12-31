@@ -7,7 +7,7 @@
 #include "Game/ObjectPool.h"
 #include "layout_check.h"
 
-/* Include Game/CollisionDetailPool.h to allocate a CollisionDetail. */
+/* Include CollisionDetailPool.h to allocate a CollisionDetail. */
 
 /* What part of a shape was hit (names inferred from what the tests store). An enumeration: the PS2
  * release (SLUS-21261) keeps it in one byte, the size of a small enumeration there (stored at
@@ -117,7 +117,7 @@ CHECK_SIZEOF(CollisionHitInfo, 0x38);
 } // namespace System
 } // namespace SonicteamUSA
 
-/* The unit vector along y (USA (GUPE8P) 0x80570C00), defined in Game/CollisionManager.cpp. The
+/* The unit vector along y (USA (GUPE8P) 0x80570C00), defined in CollisionManager.cpp. The
  * range tests store it as the hit's normal when the two centres coincide. */
 extern Vector3 g_defaultHitNormal;
 
@@ -126,7 +126,7 @@ namespace System {
 namespace Collision {
 
 /* The details of one hit, which a CollisionResult owns. The name is in a text of the Xbox releases:
- * where SweepSphere in Game/PlayerCharaColli.cpp reads this object of a result, they call a check
+ * where SweepSphere in PlayerCharaColli.cpp reads this object of a result, they call a check
  * with "Not Found : CollisionDetail" and whether the pointer is set (North American release
  * 0x8376B-0x8377A). */
 class CollisionDetail {
@@ -154,9 +154,9 @@ class CollisionDetail {
     /* Accessors of the info (names inferred). The original calls all of them out of line, also
      * where a plain getter would be expanded; the reason is that each calls one of the info's
      * getters. Their copies follow the first function in link order that uses them (USA (GUPE8P)
-     * 0x8001E9BC, 0x8001E9C4, 0x8001E9F0 and 0x8001EDF4 in Game/CollisionManager.cpp; 0x80097D0C
-     * and 0x80099080 in Game/PlayerCharaColli.cpp). GetNormal is defined in
-     * Game/CollisionDetail.cpp (0x800266D4). */
+     * 0x8001E9BC, 0x8001E9C4, 0x8001E9F0 and 0x8001EDF4 in CollisionManager.cpp; 0x80097D0C
+     * and 0x80099080 in PlayerCharaColli.cpp). GetNormal is defined in
+     * CollisionDetail.cpp (0x800266D4). */
     const Vector3 &GetPoint() const {
         return m_info.GetPoint();
     }
@@ -202,7 +202,7 @@ CHECK_SIZEOF(CollisionDetail, 0x48);
 } // namespace System
 } // namespace SonicteamUSA
 
-/* Instance() and Create() are kept in Game/CollisionManager.cpp's object (USA (GUPE8P) 0x8001FD38
+/* Instance() and Create() are kept in CollisionManager.cpp's object (USA (GUPE8P) 0x8001FD38
  * and 0x8001FD6C, the pool at 0x80570CBC). */
 typedef Sonicteam::System::Singleton<
     ObjectPool<SonicteamUSA::System::Collision::CollisionDetail>,

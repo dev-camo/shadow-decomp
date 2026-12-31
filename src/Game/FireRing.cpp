@@ -1,4 +1,4 @@
-/* The FireRing gadget (class described in Game/FireRing.h). File name inferred from the class.
+/* The FireRing gadget (class described in FireRing.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The callbacks it hands to the attack object and to the collision objects are boost::function

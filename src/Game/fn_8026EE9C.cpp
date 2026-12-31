@@ -1,5 +1,5 @@
 /* Moves a sphere along the land and the collision objects (behaviour inferred; the functions are
- * described in Game/fn_8026EE9C.h). The original file name is unknown. Definitions are in reverse
+ * described in fn_8026EE9C.h). The original file name is unknown. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/fn_8026EE9C.h"
 #include "Game/CharaColliManager.h"

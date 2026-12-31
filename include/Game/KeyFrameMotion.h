@@ -6,7 +6,7 @@
 
 struct KeyFrameFile;
 
-/* The motions of cameras and lights in the key frame files (Game/KeyFrameFile.h): a motion has a
+/* The motions of cameras and lights in the key frame files (KeyFrameFile.h): a motion has a
  * track for each value that it changes, and a track has the value at its key frames. In the NN
  * library they are NNS_MOTION and NNS_SUBMOTION. The numbers of motions and tracks below are those
  * of the 222 .SNB files on a disc of the GameCube releases, which are the same in the three
@@ -70,7 +70,7 @@ struct KeyFrameTrack {
     /* 0x1C */ s32 keyCount;
     /* The size of a key in bytes, which the game does not read. */
     /* 0x20 */ u32 keySize;
-    /* Their type depends on KeyType and Interpolation (Game/KeyFrameMotion.cpp). */
+    /* Their type depends on KeyType and Interpolation (KeyFrameMotion.cpp). */
     /* 0x24 */ void *keys;
 };
 CHECK_SIZEOF(KeyFrameTrack, 0x28);

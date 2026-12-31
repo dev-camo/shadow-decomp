@@ -24,7 +24,7 @@ class WalkerModelImpl;
  * 0x8020E39C). Name inferred: it owns a WalkerModelImpl through a boost::scoped_ptr, the usual
  * shape of a class and its implementation object (operator-> kept out of line at 0x8020E0E4, the
  * pointer's destructor at 0x8020E32C), and its members forward to that object or its model. Both
- * classes are defined in Game/WalkerModel.cpp; State, Flag and member names (except
+ * classes are defined in WalkerModel.cpp; State, Flag and member names (except
  * SetMaterialParam, and with GetFrameMatrix mirroring VehicleModel::GetFrameMatrix) are inferred
  * from their bodies and Walker.cpp. Return types are inferred: a member declared void may pass on
  * its callee's result, which no caller reads. */

@@ -1,4 +1,4 @@
-/* The game's atomic plugin (Game/RpAtomicMCC.h) and functions that draw a clump in one colour or
+/* The game's atomic plugin (RpAtomicMCC.h) and functions that draw a clump in one colour or
  * animate its delta morphing (USA (GUPE8P) 0x800379E8..0x80038120; file name inferred). Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first).
  *

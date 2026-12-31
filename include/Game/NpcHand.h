@@ -14,7 +14,7 @@ namespace Npc {
 
 class Npc;
 
-/* The hidden part of NpcHand, defined in Game/NpcHand.cpp (name inferred). */
+/* The hidden part of NpcHand, defined in NpcHand.cpp (name inferred). */
 class NpcHandImpl;
 
 /* Player::Npc::NpcHand (class name and Task base from RTTI): the models of an NPC's hands. They

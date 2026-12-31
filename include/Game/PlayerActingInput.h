@@ -12,7 +12,7 @@ class PlayerBase;
 namespace Player {
 
 /* Lets the player run in the direction for up to duration seconds: a new AccelerateInput
- * (Game/PlayerActingInput.cpp) under parent, which ends earlier when the player leaves the ground
+ * (PlayerActingInput.cpp) under parent, which ends earlier when the player leaves the ground
  * or lands (name inferred). */
 Task *CreateAccelerateInput(Task *parent, const boost::weak_ptr<PlayerBase> &player,
                             const Vector3 &direction, float duration);

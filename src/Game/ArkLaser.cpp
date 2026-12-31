@@ -1,4 +1,4 @@
-/* The ArkLaser gadget (class described in Game/ArkLaser.h). File name inferred from the class.
+/* The ArkLaser gadget (class described in ArkLaser.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The callbacks it hands to the collision object's attack object are boost::function objects built

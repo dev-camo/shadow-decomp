@@ -15,7 +15,7 @@ namespace Control {
 
 /* Player::Control::InitializeArgsApproach (class name from RTTI): the arguments for Approach, 0x14
  * bytes. The constructor is defined in the class: its only copy (0x8009B470 in USA (GUPE8P)) is in
- * Game/PlayerCommand.cpp, whose ApproachControlCommand is the only user. The destructor is the
+ * PlayerCommand.cpp, whose ApproachControlCommand is the only user. The destructor is the
  * implicit one; its copy (0x8009B400) and the vtable (0x80520D4C) are in that file as well. The
  * const reference and the member names are inferred (see Approach's members). */
 class InitializeArgsApproach : public InitializeArgs {

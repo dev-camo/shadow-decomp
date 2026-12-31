@@ -152,7 +152,7 @@ struct GadgetTypeInfo {
 };
 CHECK_SIZEOF(GadgetTypeInfo, 0x24);
 
-/* All gadget types (Game/GadgetList.cpp; name inferred), with a null entry at the end.
+/* All gadget types (GadgetList.cpp; name inferred), with a null entry at the end.
  * SetAdapter::m_typeIndex is an index into it. */
 extern GadgetTypeInfo *g_gadgetTypeInfos[];
 

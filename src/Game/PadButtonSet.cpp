@@ -1,4 +1,4 @@
-/* The tests of the button sets (file name inferred, see Game/PadButtonSet.h). Definitions are in
+/* The tests of the button sets (file name inferred, see PadButtonSet.h). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/PadButtonSet.h"
 #include "Game/GamePeripheral.h"

@@ -1,4 +1,4 @@
-/* The ArtWork::Ornament gadget (class described in Game/Ornament.h): the descriptors "ART WORK"
+/* The ArtWork::Ornament gadget (class described in Ornament.h): the descriptors "ART WORK"
  * (ARTISTWORK.BIN) and "ART WORK ZONE" (ARTWORKZONE.BIN). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */

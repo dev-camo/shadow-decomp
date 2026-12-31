@@ -1,5 +1,5 @@
 /* The LIGHT_COLI gadget, its master task and the object they share (classes described in
- * Game/LightColli.h). File name inferred from the gadget class. Definitions are in reverse address
+ * LightColli.h). File name inferred from the gadget class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first).
  *
  * The gadget's command handler is a boost::function object built with

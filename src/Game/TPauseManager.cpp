@@ -41,7 +41,7 @@ static bool s_toggleSuspension;
 TPauseManager *TPauseManager::s_instance;
 
 /* The file has Min, Max and Clamp of its own (0x801E40D0 to 0x801E4133 in USA (GUPE8P)). With
- * the shared ones of Game/MinMax.h the linker would have kept an earlier file's copy of Max
+ * the shared ones of MinMax.h the linker would have kept an earlier file's copy of Max
  * (0x80088094). The PS2 release (SLUS-21261) has separate ones for this file too, at 0x2D09E0.
  * They are templates, because GC/2.7 would expand an ordinary Min into Clamp. The names and the
  * unnamed namespace are inferred. */

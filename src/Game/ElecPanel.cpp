@@ -1,4 +1,4 @@
-/* The ELEC_PANEL gadget (class described in Game/ElecPanel.h). File name inferred from the class.
+/* The ELEC_PANEL gadget (class described in ElecPanel.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The attack and collision callbacks are boost::function objects built with

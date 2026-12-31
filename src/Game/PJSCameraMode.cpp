@@ -1,4 +1,4 @@
-/* PJSCamera::PJSCameraMode (described in Game/PJSCameraMode.h), USA (GUPE8P)
+/* PJSCamera::PJSCameraMode (described in PJSCameraMode.h), USA (GUPE8P)
  * 0x801D06D8-0x801D076C. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/PJSCameraMode.h"

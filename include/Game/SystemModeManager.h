@@ -13,7 +13,7 @@
  * method names, m_nextMode and CreateSingletons are inferred from their implementations and
  * callers; the North American Xbox release supports ChangeMode with its "MODE CHANGED" print
  * (0x5C5E0). The Singleton base, whose static object is the only instance, is inferred from the
- * copy of its instance pointer in Game/StageManager.cpp (USA (GUPE8P) 0x805EF338), which does not
+ * copy of its instance pointer in StageManager.cpp (USA (GUPE8P) 0x805EF338), which does not
  * call the accessor. */
 class SystemModeManager : public Sonicteam::System::Singleton<SystemModeManager> {
   public:

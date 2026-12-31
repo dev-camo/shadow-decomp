@@ -1,4 +1,4 @@
-/* Game/EffectKage.cpp (file name from the RTTI string of its anonymous-namespace KageTask): the
+/* EffectKage.cpp (file name from the RTTI string of its anonymous-namespace KageTask): the
  * task that draws queued shadows ("kage"), and the functions that queue them. Callers queue one
  * transform per shadow during a frame; the task's draw callback renders the shadow model once with
  * each transform, and its update empties the queue. A shadow transform places the model just

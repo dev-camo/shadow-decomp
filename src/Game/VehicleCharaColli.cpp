@@ -1,6 +1,6 @@
 /* Vehicle collision sweep: VehicleCharaColli, which sweeps a vehicle's collision sphere through
  * the world (USA (GUPE8P) 0x803334F0-0x80334480; file name and translation unit boundary inferred
- * from the class, the player's versions in Game/PlayerCharaColli.cpp, and the North American Xbox
+ * from the class, the player's versions in PlayerCharaColli.cpp, and the North American Xbox
  * release, where SweepSphere starts at 0x24E780 and ResolveOverlap at 0x24F430, confirmed by calls
  * at 0x24F975 and 0x24FA3D, separate from CharaColliMovePose::Sample at 0x157040). The names of
  * the helpers in the unnamed namespace are inferred from the player's versions. Definitions are in

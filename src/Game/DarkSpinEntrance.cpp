@@ -1,4 +1,4 @@
-/* The DarkSpinEntrance gadget (class described in Game/DarkSpinEntrance.h). File name inferred from
+/* The DarkSpinEntrance gadget (class described in DarkSpinEntrance.h). File name inferred from
  * the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/DarkSpinEntrance.h"

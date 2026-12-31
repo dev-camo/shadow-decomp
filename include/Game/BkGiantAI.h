@@ -8,7 +8,7 @@ namespace BkGiant {
 
 class BkGiant;
 
-/* Original RTTI name. Defined in Game/BkGiantAI.cpp with its four states. OnGuard can
+/* Original RTTI name. Defined in BkGiantAI.cpp with its four states. OnGuard can
  * interrupt WaitFinishDamaged by unlocking the state machine first. */
 class BkGiantAI : public EnemyBaseAI {
   public:

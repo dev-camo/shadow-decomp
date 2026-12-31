@@ -5,7 +5,7 @@
 
 class CharCommand;
 
-/* Creates a Ring (Game/VacuumRing.cpp) for command at position and rotation and the task that keeps
+/* Creates a Ring (VacuumRing.cpp) for command at position and rotation and the task that keeps
  * it; givesScore says whether the collector gets points as well (function and header names
  * inferred). The RING gadget calls it when a VacuumCommand collects a ring, with the ring's
  * position and rotation and 1; ScatteringRing::OnCommand does so with a copy of the rotation and

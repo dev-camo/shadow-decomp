@@ -10,7 +10,7 @@ class TPjsEventActionScene;
 /* The objects of an event scene, each with its actor (class and member names inferred). A scene has
  * two of these lists. The North American Xbox release prints "... object loading" for the files of
  * one and "... asobi loading" for those of the other (0x22AE90, 0x22AE70). The players have a list
- * of their own (Game/PjsEventPlayerList.h). */
+ * of their own (PjsEventPlayerList.h). */
 class PjsEventObjectList {
   public:
     enum { ENTRY_MAX = 32 };

@@ -1,6 +1,6 @@
 /* ThrowObject (class name from RTTI) and ThrowObjectImpl (class name from the RTTI name of its
  * bound callbacks): a task that moves a position under a constant acceleration and sweeps a sphere
- * along each step (described in Game/ThrowObject.h). File name inferred from the class. Method and
+ * along each step (described in ThrowObject.h). File name inferred from the class. Method and
  * member names are inferred. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first).
  *

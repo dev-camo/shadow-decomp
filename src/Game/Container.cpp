@@ -1,4 +1,4 @@
-/* The CONTAINER gadget (classes described in Game/Container.h). File name inferred from the
+/* The CONTAINER gadget (classes described in Container.h). File name inferred from the
  * namespace. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *

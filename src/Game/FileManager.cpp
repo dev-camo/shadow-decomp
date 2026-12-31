@@ -1,5 +1,5 @@
 /* FileManager: synchronous reads, directory listings and the queueing of background reads
- * (Game/TBGReadManager.cpp). The functions are defined in reverse address order because the
+ * (TBGReadManager.cpp). The functions are defined in reverse address order because the
  * compiler emits them in reverse definition order. */
 #include "Game/FileManager.h"
 #include "Game/AllocateMemory.h"

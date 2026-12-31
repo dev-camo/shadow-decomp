@@ -7,7 +7,7 @@
 namespace Player {
 namespace Npc {
 
-/* Returns a new NpcRestartFollow (Game/NpcControlRestartFollow.cpp) for the player (name
+/* Returns a new NpcRestartFollow (NpcControlRestartFollow.cpp) for the player (name
  * inferred). */
 Control::ControlBase *CreateRestartFollow(const boost::shared_ptr<PlayerBase> &player);
 

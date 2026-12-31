@@ -1,4 +1,4 @@
-/* The weapon table and the functions that create weapons from it (Game/Weapon.h). File name
+/* The weapon table and the functions that create weapons from it (Weapon.h). File name
  * inferred: the North American Xbox release links the files of the weapons in alphabetical order,
  * and this one comes first there (0x261500). The RTTI strings give the names of ten of these files,
  * such as WeaponLaserRifle.cpp. Definitions are in reverse address order (deferred inlining emits

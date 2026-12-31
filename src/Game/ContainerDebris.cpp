@@ -8,7 +8,7 @@
  * (PlayCommonEffect).
  *
  * Translation-unit boundary and name evidence: in all three GameCube releases, .sdata2 repeats
- * 0.0f after Game/PlayerBarrier.cpp, and Game/ContainerItem.cpp repeats 0.0f, 1.0f and 10.0f after
+ * 0.0f after PlayerBarrier.cpp, and ContainerItem.cpp repeats 0.0f, 1.0f and 10.0f after
  * this unit. In the PS2 release (SLUS-21261), SpawnContainerDebris (0x649B20) follows
  * SpawnContainerContents (0x649560) and SpawnSecretWeapons (0x649710), whereas the GameCube
  * releases place SpawnContainerDebris before them (USA (GUPE8P) 0x8033E644, 0x8033E828,

@@ -20,7 +20,7 @@ void *AllocateClearedMemory(size_t count, size_t size, MemoryHeap heap);
 void FreeMemory(void *memory);
 
 /* Set the alignment for the blocks that are allocated from now on, and set it back to 32 bytes. The
- * GameCube releases store it (Game/HeapAlignment.c), but nothing reads it. */
+ * GameCube releases store it (HeapAlignment.c), but nothing reads it. */
 void SetMemoryAlignment(s32 alignment);
 void ResetMemoryAlignment();
 

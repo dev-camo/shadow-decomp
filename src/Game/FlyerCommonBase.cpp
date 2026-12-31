@@ -1,4 +1,4 @@
-/* FlyerCommonBase (class described in Game/FlyerCommonBase.h). File name inferred from the class.
+/* FlyerCommonBase (class described in FlyerCommonBase.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/FlyerCommonBase.h"

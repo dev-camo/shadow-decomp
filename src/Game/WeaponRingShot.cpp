@@ -128,7 +128,7 @@ void RingShot::Initialize() {
 }
 
 /* Matching workaround: stands in for a function that the linker removed. That it was in this file
- * is inferred. Game/TVehicleCarMove.cpp has kept the space of VariableBasic<float>'s virtual table
+ * is inferred. TVehicleCarMove.cpp has kept the space of VariableBasic<float>'s virtual table
  * (USA (GUPE8P) 0x8053BEA4) without its contents, so an earlier file in the link order had the copy
  * that the linker chose and then dropped. In the E3 2005 prototype (G9SJ8P) four of the earlier
  * files use the class. Three of them (BulletCannon, BulletHoming and WeaponRocketLauncher) keep all

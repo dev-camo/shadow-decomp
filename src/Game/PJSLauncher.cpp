@@ -1,4 +1,4 @@
-/* Effect::PJS::Launcher and its Loader task (classes described in Game/PJSLauncher.h). File name
+/* Effect::PJS::Launcher and its Loader task (classes described in PJSLauncher.h). File name
  * inferred from the classes. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/PJSLauncher.h"

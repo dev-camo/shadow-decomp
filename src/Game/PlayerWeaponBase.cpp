@@ -1,4 +1,4 @@
-/* Player::WeaponBase (class described in Game/PlayerWeaponBase.h). File name inferred from the
+/* Player::WeaponBase (class described in PlayerWeaponBase.h). File name inferred from the
  * namespace and class, as Player::Watch is in PlayerWatch.cpp. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/PlayerWeaponBase.h"

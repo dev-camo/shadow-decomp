@@ -17,7 +17,7 @@
 void SpawnScatteringWeapon(const Vector3 &position, const Angle3 &rotation, const Vector3 &velocity,
                            Weapon::Kind::Id weaponKind, int ammo);
 /* As SpawnScatteringWeapon, but first adjusts copies of position and velocity
- * (Game/ScatteringWeapon.cpp, ClipToSurface): it tests the segment from origin to position plus 0.2
+ * (ScatteringWeapon.cpp, ClipToSurface): it tests the segment from origin to position plus 0.2
  * metres along the unit direction from origin to position against the land. Without a hit, both
  * copies stay unchanged. Otherwise the position copy moves to the first hit, offset 0.1 metres
  * along the hit's normal, and the velocity copy is reflected on that normal when their dot product

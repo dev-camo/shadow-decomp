@@ -1,4 +1,4 @@
-/* SonicteamUSA::System::Camera::CameraModeStop (described in Game/CameraModeStop.h), USA (GUPE8P)
+/* SonicteamUSA::System::Camera::CameraModeStop (described in CameraModeStop.h), USA (GUPE8P)
  * 0x800092CC-0x80009610. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/CameraModeStop.h"

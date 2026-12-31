@@ -37,7 +37,7 @@ template <class T> struct SharedListNode {
 };
 
 /* The element type of the pool's own nodes is not known; the pool's constructor (USA (GUPE8P)
- * 0x8004E920) and destructor (0x8004E870) live in Game/SharedListPool.cpp. */
+ * 0x8004E920) and destructor (0x8004E870) live in SharedListPool.cpp. */
 class SharedListPoolElement;
 typedef SharedListNode<SharedListPoolElement> SharedListPoolNode;
 CHECK_SIZEOF(SharedListPoolNode, 0x18);
@@ -58,7 +58,7 @@ struct SharedListPool {
     /* Releases the node's element, puts the node back at the head of the free list, resets its
      * pointer again as a pool node and counts it as free. The second reset is
      * shared_ptr<SharedListPoolElement>::reset (USA (GUPE8P) 0x80028A1C), whose out-of-line copy
-     * the linker keeps from Game/EffectManagerUSA.cpp. */
+     * the linker keeps from EffectManagerUSA.cpp. */
     template <class T> void Free(SharedListNode<T> *node) {
         SharedListPoolNode *poolNode = reinterpret_cast<SharedListPoolNode *>(node);
 
@@ -87,7 +87,7 @@ CHECK_SIZEOF(SharedListPool, 0x10);
 
 /* The accessor constructs the pool on the first call. It and its creating function are expanded
  * into one out-of-line copy (USA (GUPE8P) 0x80028B30), as for the other classes with out-of-line
- * constructors in Game/Singleton.h; that the pool uses these templates is inferred from that
+ * constructors in Singleton.h; that the pool uses these templates is inferred from that
  * code. */
 typedef Sonicteam::System::Singleton<SharedListPool,
                                      Sonicteam::System::CreateStatic<SharedListPool> >

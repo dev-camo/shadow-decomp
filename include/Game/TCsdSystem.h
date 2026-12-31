@@ -23,8 +23,8 @@ struct RwTexDictionary;
  * Singleton is the first base. Instance creates the one object, whose constructor sets the library
  * up and makes the object its allocator. Its allocations come from AllocateMemory (HEAP_EVENT) and
  * go back through FreeMemory. The class also has the helpers that attach texture lists to projects
- * and name project files. Defined in Game/TCsdSystem.cpp; the game's copy of Instance is in
- * Game/TPjsCsd.cpp, the first file that calls it. */
+ * and name project files. Defined in TCsdSystem.cpp; the game's copy of Instance is in
+ * TPjsCsd.cpp, the first file that calls it. */
 class TCsdSystem
     : public Sonicteam::System::Singleton<TCsdSystem, Sonicteam::System::CreateStatic<TCsdSystem> >,
       public Chao::CSD::CMemoryAlloc {

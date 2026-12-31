@@ -8,7 +8,7 @@ namespace Player {
 namespace Npc {
 namespace SonicType {
 
-/* Returns a new NpcSonicType (Game/NpcControlSonicType.cpp) for the player (name inferred). */
+/* Returns a new NpcSonicType (NpcControlSonicType.cpp) for the player (name inferred). */
 Control::ControlBase *CreateControl(const boost::shared_ptr<PlayerBase> &player);
 
 } // namespace SonicType

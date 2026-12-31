@@ -227,7 +227,7 @@ class HealingUnit : public GadgetPickup::PickupBase {
     /* 0x7C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x84 */ boost::weak_ptr<CharInfo> m_picker; /* from the PickupCommand */
     /* The gravity after a throw or cast: -320 units per second squared along the command's up
-     * direction (names inferred, as in Game/ThrowBomb.cpp). */
+     * direction (names inferred, as in ThrowBomb.cpp). */
     /* 0x8C */ float m_gravity;
     /* 0x90 */ Vector3 m_gravityDirection;
     /* 0x9C */ Vector3 m_previousPosition;

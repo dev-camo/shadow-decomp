@@ -1,5 +1,5 @@
-/* SaveCycle::Save::Phase and the save it runs (classes described in Game/SaveCycle.h and
- * Game/SaveCycleSaveImpl.h). File name inferred from the class. Definitions are in reverse
+/* SaveCycle::Save::Phase and the save it runs (classes described in SaveCycle.h and
+ * SaveCycleSaveImpl.h). File name inferred from the class. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/SaveCycle.h"
 #include "Game/Singleton.h"

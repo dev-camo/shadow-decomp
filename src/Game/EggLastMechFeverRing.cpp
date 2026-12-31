@@ -1,6 +1,6 @@
 /* The rings that the EggLastMech boss throws out in its FeverRing state
  * (EggLastMech::AIState::FeverRing), and their generator (classes described in
- * Game/EggLastMechFeverRing.h). File name inferred from the classes.
+ * EggLastMechFeverRing.h). File name inferred from the classes.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first).
  *

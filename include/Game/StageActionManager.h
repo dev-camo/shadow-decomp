@@ -11,7 +11,7 @@
 /* The stage action manager (it has no RTTI; the names are inferred, except where noted). While a
  * stage runs, one StageAction is running: the stage starts, is played, is paused, the player has
  * died and so on. Whoever wants another action requests it with ChangeEntry, and Update puts it in
- * place of the running one. Its constructor and member functions are in Game/StageAction.cpp; the
+ * place of the running one. Its constructor and member functions are in StageAction.cpp; the
  * implicit destructor, which destroys m_action, is emitted in the accessor's file (USA (GUPE8P)
  * 0x800744DC). */
 class StageActionManager : public Sonicteam::System::Singleton<StageActionManager> {

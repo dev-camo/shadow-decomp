@@ -51,7 +51,7 @@ CHECK_SIZEOF(Render, 0x28);
 
 /* The tasks of the render levels and the four tasks that they stand under. The class has no RTTI;
  * its name is inferred from the names of the tasks, "RenderLevel_PreRender" and so on. Its
- * constructor and destructor are in Game/RenderStatic.cpp. The member names are inferred. */
+ * constructor and destructor are in RenderStatic.cpp. The member names are inferred. */
 class RenderLevelManager : public Sonicteam::System::Singleton<RenderLevelManager> {
   public:
     RenderLevelManager();

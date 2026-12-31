@@ -1,4 +1,4 @@
-/* The Fruit gadget (class described in Game/Fruit.h). File name inferred from the descriptor and
+/* The Fruit gadget (class described in Fruit.h). File name inferred from the descriptor and
  * the namespace. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *

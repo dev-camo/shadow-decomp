@@ -1,5 +1,5 @@
 /* VacuumObject, its hidden implementation object (VacuumObjectImpl) and VacuumObjectTask (classes
- * described in Game/VacuumObject.h and below). File name inferred from the class name.
+ * described in VacuumObject.h and below). File name inferred from the class name.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/VacuumObject.h"
@@ -59,7 +59,7 @@ class VacuumObjectImpl {
 CHECK_SIZEOF(VacuumObjectImpl, 0x84);
 
 /* Target shrunk size (3.5) and spin rate (-1080 deg/s in radians) for vacuumed models (see
- * Game/VacuumObject.h; names inferred). */
+ * VacuumObject.h; names inferred). */
 const float g_vacuumTargetSize = 3.5f;
 const float g_vacuumSpinRate = DegreesToRadians(-1080.0f);
 /* The magnitudes of the pull towards the origin in VacuumObjectImpl::Update while m_charInfo is

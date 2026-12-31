@@ -1,4 +1,4 @@
-/* The MonsterControl gadget (class and behaviour described in Game/MonsterControl.h). File name
+/* The MonsterControl gadget (class and behaviour described in MonsterControl.h). File name
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/MonsterControl.h"

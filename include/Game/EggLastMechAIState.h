@@ -62,7 +62,7 @@ class EventStart : public EggLastMechAIStateBase {
 };
 CHECK_SIZEOF(EventStart, 0x8);
 
-/* Plays event arg of the event table in Game/EggLastMechAIState.cpp: a motion, a camera motion,
+/* Plays event arg of the event table in EggLastMechAIState.cpp: a motion, a camera motion,
  * a sound and a message, then the follow-up the event asks for. The state machine is locked while
  * it runs. */
 class Event : public EggLastMechAIStateBase {

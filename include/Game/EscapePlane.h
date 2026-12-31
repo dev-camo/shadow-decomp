@@ -160,7 +160,7 @@ class SetEscapePlane : public PathObject {
 };
 CHECK_SIZEOF(SetEscapePlane, 0x68);
 
-/* Stage controller helpers called by Game/Stg0501.cpp (names and namespace placement inferred
+/* Stage controller helpers called by Stg0501.cpp (names and namespace placement inferred
  * from bodies and callers). */
 
 /* Creates a SetEscapePlane and an EscapePlaneController::Controller for it under the Manager root,

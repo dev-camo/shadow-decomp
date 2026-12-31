@@ -15,7 +15,7 @@ class PlayerBase;
 class BarrierImpl;
 
 /* Player::Barrier (class name and base from RTTI): a 0x30-byte task that Player::Effect's
- * implementation creates (Game/PlayerEffect.cpp). Its constructor (USA (GUPE8P) 0x8033DE30)
+ * implementation creates (PlayerEffect.cpp). Its constructor (USA (GUPE8P) 0x8033DE30)
  * allocates a 0x18-byte implementation object owned via boost::scoped_ptr at 0x28; Update and the
  * three methods below forward to it without a null check, so the allocation must succeed. Method
  * and member names below are inferred from behaviour.

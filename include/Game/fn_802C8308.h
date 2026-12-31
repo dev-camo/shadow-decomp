@@ -11,7 +11,7 @@ class StoryCheck;
 /* Singleton that owns the advertise mode's SavedataAnalyzer::StoryCheck instance (class, member
  * and method names inferred; original file name unknown). */
 struct AdvStoryCheckHolder {
-    /* Clears m_storyCheck. The game-data file (Game/fn_801E5840.cpp) constructs the only one as a
+    /* Clears m_storyCheck. The game-data file (fn_801E5840.cpp) constructs the only one as a
      * singleton's static object, which is what makes this the constructor. */
     AdvStoryCheckHolder();
     /* Allocates a SavedataAnalyzer::StoryCheck with SaveData::Instance(), stores it in

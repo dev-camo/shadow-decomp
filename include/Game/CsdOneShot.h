@@ -3,7 +3,7 @@
 
 /* CsdOneShot (class name from RTTI, base Task, 0x138 bytes): task that asynchronously loads a CSD
  * project file, plays one named scene/motion to completion, and finishes. Defined in
- * src/Game/CsdOneShot.cpp; callers only construct instances through CreateCsdOneShot. */
+ * CsdOneShot.cpp; callers only construct instances through CreateCsdOneShot. */
 class CsdOneShot;
 
 /* Resolves file via TCsdSystem::Instance()->GetProjectFileName(file, false) and checks

@@ -14,13 +14,13 @@ class WeaponBase;
 namespace Player {
 
 /* Player::WeaponBase (class name from RTTI, with Task as its only base; not Weapon::WeaponBase of
- * Game/WeaponBase.h): the part of the player that holds a weapon. It exists without a weapon too.
+ * WeaponBase.h): the part of the player that holds a weapon. It exists without a weapon too.
  * The constructor stores it in its owner's m_weapon, and the destructor clears that.
  * Player::Shadow::ShadowWeapon is its only derived class.
  *
  * The names of the functions are inferred. StartUse, CancelUse, EndUse, AddWeapon and CastWeapon
  * follow the names of the commands that call them ("StartUseWeapon" and so on in the table of the
- * commands, Game/PlayerCommand.cpp). */
+ * commands, PlayerCommand.cpp). */
 class WeaponBase : public Task {
   public:
     WeaponBase(Task *parent, const boost::shared_ptr<PlayerBase> &owner);

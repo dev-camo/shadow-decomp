@@ -1,4 +1,4 @@
-/* Game/BeeSound.cpp (file name inferred): Bee's sound table and Player::Npc::Bee::CreateSound
+/* BeeSound.cpp (file name inferred): Bee's sound table and Player::Npc::Bee::CreateSound
  * (names inferred, matching CreateMotion; called from NpcBee.cpp).
  * Table layout: see SoundBase.h. */
 #include "Game/NpcSound.h"

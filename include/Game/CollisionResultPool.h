@@ -13,7 +13,7 @@ namespace Collision {
  * the pool at 0x0. Take unlinks the first free node unless only one remains (0x800271A8). Free
  * links a node back at the head (0x80027170). The constructor at 0x80027284 expects a positive
  * count. The accessor passes 0x80. The Singleton base is inferred from the cached pointer at USA
- * (GUPE8P) 0x805EE078. Game/CollisionManager.cpp emits it without calling Instance(). A typedef
+ * (GUPE8P) 0x805EE078. CollisionManager.cpp emits it without calling Instance(). A typedef
  * alone omits it. */
 class CollisionResultPool
     : public Sonicteam::System::Singleton<CollisionResultPool,

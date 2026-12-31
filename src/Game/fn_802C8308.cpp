@@ -3,7 +3,7 @@
  *   SavedataAnalyzer::StoryCheck pointer.
  * - AdvBgmSelector (constructor 0x802C8460, SelectBgm): selects the menu music ("sng_sys01.adx"
  *   to "sng_sys05.adx") and passes it to AudioManager::PlayBGM. The classes are declared in
- *   Game/fn_802C8308.h. Definitions are in reverse address order (deferred inlining emits
+ *   fn_802C8308.h. Definitions are in reverse address order (deferred inlining emits
  *   functions last-defined first). */
 #include "Game/fn_802C8308.h"
 #include "Game/AudioManager.h"

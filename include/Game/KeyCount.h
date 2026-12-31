@@ -5,7 +5,7 @@
 #include "layout_check.h"
 
 /* The keys of the stage that have been found (names inferred, see StageStatus.h). The list of them
- * is in Game/SecretKey.cpp. */
+ * is in SecretKey.cpp. */
 class KeyCount {
   public:
     /* The value of g_gameState.clock.stageFrameCount when a key was last added. */

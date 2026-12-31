@@ -58,7 +58,7 @@ class RangeCapsule : public RangeBase {
      * the file. The types of the two ranges are not checked. */
     static bool TestRangeBox(RangeBase *range, RangeBase *other);
     /* These two are inline in the original too. The copy of GetWorldMatrix (USA (GUPE8P)
-     * 0x80031EE4) stands in Game/RangeCylinder.cpp, behind the only function that calls it, the
+     * 0x80031EE4) stands in RangeCylinder.cpp, behind the only function that calls it, the
      * test of a cylinder against a capsule (const is inferred from there). That of GetHalfLength
      * (0x8002F2C0) stands behind TestRangeBox, the first function that calls it. */
     const Matrix34 *GetWorldMatrix() const {

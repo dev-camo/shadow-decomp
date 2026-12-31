@@ -1,7 +1,7 @@
 /* The motion and the attack object with which a bullet starts, and the tests of what it hits. File
  * name inferred from the alphabetical link order of the North American Xbox release (see
- * Game/Weapon.cpp), where the file follows BulletSatelliteLaser.cpp (0x27BD60), and from
- * Game/WeaponUtility.cpp, its counterpart for the weapons. Definitions are in reverse address order
+ * Weapon.cpp), where the file follows BulletSatelliteLaser.cpp (0x27BD60), and from
+ * WeaponUtility.cpp, its counterpart for the weapons. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include "Game/BulletUtility.h"
 

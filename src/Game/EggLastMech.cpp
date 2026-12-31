@@ -1,4 +1,4 @@
-/* EggLastMech::EggLastMech (class name from RTTI; class described in Game/EggLastMech.h): the
+/* EggLastMech::EggLastMech (class name from RTTI; class described in EggLastMech.h): the
  * character info and logic of the boss that the gadget's task, EggLastMech::EggLastMechTask (class
  * name from RTTI), owns. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first).

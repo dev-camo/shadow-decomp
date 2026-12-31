@@ -1,4 +1,4 @@
-/* The GameCube's part of the framework: main and the functions of Game/gcn.h (USA (GUPE8P)
+/* The GameCube's part of the framework: main and the functions of gcn.h (USA (GUPE8P)
  * 0x80050EBC..0x800513E0). The file name is original: psTerminate passes it to OSPanic
  * (0x80050F08). Definitions are in reverse address order, like those of the game's C++ files:
  * deferred inlining emits the functions and the two static variables last-defined first. (The file

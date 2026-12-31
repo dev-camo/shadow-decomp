@@ -11,8 +11,8 @@
  * RTTI): a singleton that loads "csdFiles/stageTitle/StageTitle" with the stage's texture file and
  * plays the "StageTitle" scene. While the loading screen is shown, CNowLoadingThread::Draw calls
  * Update directly; Close then creates a StageTitleTask to keep updating and drawing the closing
- * animation until Destroy finishes it. Its functions are in Game/StageTitleTask.cpp;
- * Game/fn_801E5840.cpp creates the singleton. The TPjsCsd is a member, not a base: the destructor
+ * animation until Destroy finishes it. Its functions are in StageTitleTask.cpp;
+ * fn_801E5840.cpp creates the singleton. The TPjsCsd is a member, not a base: the destructor
  * copy (USA (GUPE8P) 0x801E6858) calls TPjsCsd's destructor without storing a vtable pointer first.
  * Method and member names are inferred. Open, Close and Destroy follow the Japanese diagnostic
  * strings ("stage title OPEN", "CLOSE" and "DESTROY") passed to the stub at 0xE53B0 (single ret)

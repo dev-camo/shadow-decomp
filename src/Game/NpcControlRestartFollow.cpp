@@ -1,4 +1,4 @@
-/* Game/NpcControlRestartFollow.cpp (filename from RTTI
+/* NpcControlRestartFollow.cpp (filename from RTTI
  * "@unnamed@NpcControlRestartFollow_cpp@::NpcRestartFollow"). The control Restart of the NPCs. The
  * names of the functions are inferred. */
 #include "Game/NpcControlRestartFollow.h"

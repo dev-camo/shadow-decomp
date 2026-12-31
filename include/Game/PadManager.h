@@ -49,11 +49,11 @@ CHECK_SIZEOF(PadManager, 0xBC);
 } // namespace System
 } // namespace Sonicteam
 
-/* Returns the one PadManager, which CreateStatic::Create (Game/Singleton.h) constructs at the first
+/* Returns the one PadManager, which CreateStatic::Create (Singleton.h) constructs at the first
  * call (name inferred). Defined inline: the PS2 release (SLUS-21261) expands it in functions of
  * three files, PlayerInput::SetUser, CameraModeMtnViewer::OnUpdate and GamePeripheralTask::Update,
  * which test one pointer (0x9C5518, at 0x3AA0E0, 0x3FBB44 and 0x65B6AC). The GameCube releases keep
- * the copy of Game/CameraModeMtnViewer.cpp (USA (GUPE8P) 0x80009208). The name of the pointer is
+ * the copy of CameraModeMtnViewer.cpp (USA (GUPE8P) 0x80009208). The name of the pointer is
  * inferred. */
 inline Sonicteam::System::Peripheral::PadManager *GetPadManager() {
     static Sonicteam::System::Peripheral::PadManager *s_instance;

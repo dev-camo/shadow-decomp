@@ -1,4 +1,4 @@
-/* The BOMB gadget (classes described in Game/Bomb.h). File name inferred from the namespace.
+/* The BOMB gadget (classes described in Bomb.h). File name inferred from the namespace.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The bomb's two character info handlers and the attack callbacks of the bomb and the blast are

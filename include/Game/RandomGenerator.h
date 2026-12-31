@@ -6,7 +6,7 @@
 
 /* A random number generator with 128 bits of state (the names of the class and its members are
  * inferred). Its only user is GadgetCrash3D, which scatters the pieces of a broken object with it;
- * Game/Random.h has the game's global generator.
+ * Random.h has the game's global generator.
  *
  * Each step shifts 32 new bits into the state. A new bit is the exclusive or of the bits 62 and 127
  * places before it. */

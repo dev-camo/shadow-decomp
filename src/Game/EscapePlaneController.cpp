@@ -1,4 +1,4 @@
-/* EscapePlaneController::Controller (described in Game/EscapePlaneController.h) and the path
+/* EscapePlaneController::Controller (described in EscapePlaneController.h) and the path
  * control it owns, whose class is defined here. File name inferred from the namespace. Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first).
  *

@@ -16,7 +16,7 @@ namespace PJS {
  * Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS>> first, at offset 0x58, and then
  * EffectManagerUSA's bases at 0: this compiler gives that list and offset for an empty base
  * declared after EffectManagerUSA (measured). The instance (USA 0x805768CC) reaches the end of
- * Game/PlayerEffect.cpp's .bss at 0x80576928, 0x5C bytes on. The next object in .bss starts
+ * PlayerEffect.cpp's .bss at 0x80576928, 0x5C bytes on. The next object in .bss starts
  * there, on an 8-byte boundary, so the last four bytes may be alignment padding rather than part
  * of the class. They are kept as an unmapped member at 0x58, which the constructor does not
  * initialise. The constructor and destructor are inline (out-of-line copies at 0x800A32E4 and

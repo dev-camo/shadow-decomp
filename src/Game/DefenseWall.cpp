@@ -1,4 +1,4 @@
-/* The DefenseWall gadget (class and behaviour described in Game/DefenseWall.h). File name inferred
+/* The DefenseWall gadget (class and behaviour described in DefenseWall.h). File name inferred
  * from the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *

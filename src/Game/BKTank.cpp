@@ -1,4 +1,4 @@
-/* The BK_TANK gadget (classes described in Game/BKTank.h): BKTank::SetBKTank and the functions
+/* The BK_TANK gadget (classes described in BKTank.h): BKTank::SetBKTank and the functions
  * that create and destroy it together with its BKTankController::Controller. File name inferred
  * from the namespace. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).

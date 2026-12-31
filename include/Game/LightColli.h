@@ -41,7 +41,7 @@ CHECK_SIZEOF(LightColliMasterTask, 0x28);
 /* The object shared by the LIGHT_COLI gadgets and their master task (class, member and function
  * names inferred; the class has no RTTI record). The one instance is reached through Singleton's
  * accessor; its constructor is at USA (GUPE8P) 0x801EEA70. The header has no inline function that
- * calls the accessor: in the game-data file (Game/fn_801E5840.cpp), which first expands the
+ * calls the accessor: in the game-data file (fn_801E5840.cpp), which first expands the
  * accessor for this class, its statics follow the order of the calls, which such a function would
  * change. */
 class LightColliManager : public Sonicteam::System::Singleton<LightColliManager> {

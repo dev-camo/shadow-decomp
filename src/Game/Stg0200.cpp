@@ -1,4 +1,4 @@
-/* The own functions of stage 200, "Circuit" (see StageInfo::initialize; Game/Stg0000.cpp says why
+/* The own functions of stage 200, "Circuit" (see StageInfo::initialize; Stg0000.cpp says why
  * each stage has a file of its own and where the file names come from). In the North American Xbox
  * release these four callbacks stand at 0x2367C0-0x23686F with "stg0200" step messages
  * (0x470470-0x4704D8), separated from stage 403 by stages 202 through 402. Definitions are in

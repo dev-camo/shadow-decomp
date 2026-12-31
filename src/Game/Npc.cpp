@@ -1,4 +1,4 @@
-/* Game/Npc.cpp (file name inferred from Player::Npc::Npc RTTI; USA (GUPE8P)
+/* Npc.cpp (file name inferred from Player::Npc::Npc RTTI; USA (GUPE8P)
  * 0x800735D0..0x800746E0). Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 /* Matching workaround: nothing in this file uses the first header. The file's .sbss has the first

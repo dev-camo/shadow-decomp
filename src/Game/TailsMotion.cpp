@@ -1,5 +1,5 @@
 /* Player::Npc::Tails::MotionImpl (class name from RTTI): the motion of Tails, who has one model,
- * hands (NpcHand) and the two tails (Game/TailsTail.cpp). The names of the file, the functions and
+ * hands (NpcHand) and the two tails (TailsTail.cpp). The names of the file, the functions and
  * the tables are inferred. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/TailsMotion.h"

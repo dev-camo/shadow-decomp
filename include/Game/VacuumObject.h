@@ -21,7 +21,7 @@ class WeaponVacuumBase;
  * VacuumThrowBomb, VacuumCityBombSmall and the file-local classes Ring (VacuumRing.cpp) and
  * CEnemyVacuumObject (EnemyVacuumObject.cpp); SetItem::VacuumItemBox's vtable reuses its
  * implementations of the slots it does not override. Its constructor takes a VacuumCommand (objects
- * that a character pulls in, inferred from the names). Defined in Game/VacuumObject.cpp, which also
+ * that a character pulls in, inferred from the names). Defined in VacuumObject.cpp, which also
  * defines the hidden implementation object at 0x4 (VacuumObjectImpl, name inferred; no RTTI) and
  * VacuumObjectTask. The constructor creates m_impl with kind, copies the command's members at 0x1C,
  * 0x24 and 0x2C into it and copies the matrix that the virtual GetTargetMatrix returns (possibly

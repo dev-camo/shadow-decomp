@@ -35,11 +35,11 @@ CHECK_SIZEOF(PadStick, 0xC);
 CHECK_OFFSETOF(PadStick, raw, 0x8);
 
 /* The buttons and sticks of a pad (names and namespace inferred). PadManager::Update fills one in
- * each PadEntry, and GamePeripheral (Game/GamePeripheral.h) keeps six for the game, which adds the
+ * each PadEntry, and GamePeripheral (GamePeripheral.h) keeps six for the game, which adds the
  * bits of the stick. */
 struct PadState {
     /* The bits of the four button words (names inferred). All releases have the buttons of their
-     * pads in one order: the GameCube ones take it from s_buttons in Game/ManagerImpGc.cpp, the PS2
+     * pads in one order: the GameCube ones take it from s_buttons in ManagerImpGc.cpp, the PS2
      * release (SLUS-21261) from the table at 0x8620F0, and the North American Xbox release sets the
      * bits in the code from 0x2AAD9A on. A pad sets only the bits of the buttons that it has. The
      * name C follows from the place between B and X. Pad2Keyboard::Implementor has a key for each

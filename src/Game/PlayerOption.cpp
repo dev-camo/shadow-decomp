@@ -1,4 +1,4 @@
-/* Game/PlayerOption.cpp (the file name is not known: it follows the names of the file's two
+/* PlayerOption.cpp (the file name is not known: it follows the names of the file's two
  * classes, Player::ExternalOption and Player::InternalOption). Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/PlayerOption.h"

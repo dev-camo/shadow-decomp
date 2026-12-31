@@ -1,4 +1,4 @@
-/* Game/EggMonitorSound.cpp (file name inferred): EggMonitor's sound table and
+/* EggMonitorSound.cpp (file name inferred): EggMonitor's sound table and
  * Player::Npc::EggMonitor::CreateSound (names inferred, matching CreateMotion; called from
  * NpcEggMonitor.cpp). Table layout: see SoundBase.h. */
 #include "Game/NpcSound.h"

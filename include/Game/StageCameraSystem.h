@@ -56,7 +56,7 @@ CHECK_OFFSETOF(StageCameraSystem, m_managers, 0x08);
  * result is empty when the unit has no stage camera manager.
  * (Names inferred. The North American Xbox release passes no object to this function (0x165180) and
  * the next one (0x165310), so they are free functions here. They are defined in
- * Game/StageCameraSystem.cpp.) */
+ * StageCameraSystem.cpp.) */
 boost::weak_ptr<ExternalCameraRequest> CreateExternalCameraRequest(
     boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int flags, int adjustId,
     const SonicteamUSA::System::Camera::CameraAdjustParam *adjustParams, int returnAdjustId,

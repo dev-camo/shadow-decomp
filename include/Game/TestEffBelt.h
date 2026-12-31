@@ -15,7 +15,7 @@ class PlayerBase;
 namespace Test {
 
 /* The 0x24-byte implementation object that holds an EffBelt's points and draws them (class name
- * inferred). Defined in Game/TestEffBelt.cpp. */
+ * inferred). Defined in TestEffBelt.cpp. */
 class EffBeltImpl;
 
 /* Test::EffBelt (class name and base from RTTI; its task name is "Eff::Belt"): a task that draws a
@@ -24,8 +24,8 @@ class EffBeltImpl;
  * constructor arguments are inferred from the object at 0x28: pointCount is the capacity of the
  * ring of points, which keeps at most pointCount - 1 of them, and width is the tube's radius (the
  * length of each cross section's offset, unless the section collapses: see AddPoint in
- * Game/TestEffBelt.cpp). Adding points needs a positive pointCount and a successful allocation;
- * neither is checked. The belt of Game/PlayerEffect.cpp passes 0x3C, its own float and a colour
+ * TestEffBelt.cpp). Adding points needs a positive pointCount and a successful allocation;
+ * neither is checked. The belt of PlayerEffect.cpp passes 0x3C, its own float and a colour
  * from the player's character table. */
 class EffBelt : public Task {
   public:

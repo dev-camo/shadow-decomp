@@ -1,6 +1,6 @@
 /* ThrowContainer::Container (class name from RTTI, with ThrowObject as its only direct base):
  * the CONTAINER gadget's container after it is thrown, and the two functions that create it
- * (described in Game/ThrowContainer.h). File name inferred from the class's namespace. Method
+ * (described in ThrowContainer.h). File name inferred from the class's namespace. Method
  * and member names are inferred. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
 #include "Game/ThrowContainer.h"

@@ -8,8 +8,8 @@
 #include "rw/rwcore.h"
 
 /* The startup screen that asks whether to show the game in progressive mode (class and file name
- * inferred after PalSel; file Game/ProgressiveSel.cpp). It draws with the disc error screen's font
- * and frame helpers (Game/DiscError.h). Not virtual. Method, enum and member names are inferred
+ * inferred after PalSel; file ProgressiveSel.cpp). It draws with the disc error screen's font
+ * and frame helpers (DiscError.h). Not virtual. Method, enum and member names are inferred
  * from behaviour. */
 class ProgressiveSel {
   public:

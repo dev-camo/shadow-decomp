@@ -29,7 +29,7 @@ CHECK_SIZEOF(GameSystem, 0x4);
 /* The current GameSystem (USA (GUPE8P) .sbss 0x805EF9A8; name inferred). */
 extern GameSystem *g_gameSystem;
 
-/* Defined in Game/GameSystem.cpp (names inferred); Game/main.cpp calls the first three. */
+/* Defined in GameSystem.cpp (names inferred); main.cpp calls the first three. */
 
 /* Runs one frame; returns false only before the GameSystem has started, when Initialize fails. */
 bool UpdateGame();

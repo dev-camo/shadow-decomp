@@ -9,7 +9,7 @@ namespace SonicteamUSA {
 namespace System {
 namespace Effect {
 
-/* Defined in Game/VolumeShadowParam.h. */
+/* Defined in VolumeShadowParam.h. */
 struct VolumeShadowParam;
 class VolumeShadowManager;
 

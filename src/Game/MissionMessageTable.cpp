@@ -1,5 +1,5 @@
 /* The mission message lists and their lookups (file, table and struct names inferred; see
- * Game/Message.h). The lists, the two tables of 41 entries that point at them and the functions are
+ * Message.h). The lists, the two tables of 41 entries that point at them and the functions are
  * in address order of the data, with the functions in reverse order (deferred inlining emits
  * functions last-defined first). The values are the original's; their meanings are described at
  * MessageRecord. s_enemyMessages is shared by the 11 Kind::Enemy ids in MissionFactory. */

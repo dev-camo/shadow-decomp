@@ -15,7 +15,7 @@ class Thread;
  * is insufficient; reached through Sonicteam::System::Singleton). It has 128 slots; a thread
  * registers itself on construction and unregisters on destruction. GameSystem calls DeleteFinished
  * once per frame after start-up (not on the frame that starts the game). Defined in
- * Game/ThreadBank.cpp. */
+ * ThreadBank.cpp. */
 class ThreadBank {
   public:
     /* One registry slot. */

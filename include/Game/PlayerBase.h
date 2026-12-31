@@ -62,7 +62,7 @@ class Behavior;
 } // namespace Player
 
 /* The object that the pointer at 0x244 of a Player::PlayerBase refers to (placeholder name;
- * defined in Game/PlayerEffect.h). */
+ * defined in PlayerEffect.h). */
 class UnkObject_80079BA4;
 
 /* 4-byte member at PlayerBase::field_0x270 (placeholder name after its constructor at USA (GUPE8P)
@@ -116,7 +116,7 @@ CHECK_SIZEOF(PlayerObject, 0x68);
 
 /* Player::PlayerBase (class name from RTTI, with CharInfo and Player::PlayerObject as its bases):
  * what the players and the NPCs have in common, 0x290 bytes. It keeps the three sets of flags (see
- * Game/PlayerStatus.h), the vectors and rotations of the movement, and the objects that a character
+ * PlayerStatus.h), the vectors and rotations of the movement, and the objects that a character
  * is made of. The weapon and the tasks from m_controller to m_sound store themselves in their
  * member when they are constructed and clear it when they are destroyed, so each of these members
  * can be null. Gadgets cast the character info that they act on to this class. The names of the
@@ -205,7 +205,7 @@ class PlayerBase : public PlayerObject {
     void EndIgnoreAccel();
     /* The reasons that have a status bit of their own and count once however often they are called.
      * The ForTime functions raise the time that is left to duration when it is shorter, and the
-     * controller (ControllerImpl::UpdateTimers in Game/PlayerController.cpp) ends them when it is
+     * controller (ControllerImpl::UpdateTimers in PlayerController.cpp) ends them when it is
      * over. It ends the UntilFall ones when the player falls or stands on the ground. */
     void IgnoreInputForTime(float duration);
     void IgnoreInputUntilFall();
@@ -261,7 +261,7 @@ class PlayerBase : public PlayerObject {
         return m_input.get();
     }
 
-    /* Called for each contact that SweepSphere in Game/PlayerCharaColli.cpp finds. */
+    /* Called for each contact that SweepSphere in PlayerCharaColli.cpp finds. */
     /* 0x068 */ CallbackHolder<void, CollisionEventArgs &> m_collisionEventHandler;
     /* Called for each event of the motion that the motion task plays. */
     /* 0x074 */ CallbackHolder<void, MotionEventArgs &> m_motionEventHandler;
@@ -276,7 +276,7 @@ class PlayerBase : public PlayerObject {
      * passes the texts "IgnoreInputCount is 0" and "IgnoreAccelCount is 0" to a check. */
     /* 0x088 */ int m_ignoreInputCount;
     /* Four times in seconds, which the controller counts down to 0 (ControllerImpl::UpdateTimers in
-     * Game/PlayerController.cpp). While m_ignoreInputTime and m_ignoreAccelTime last, the input and
+     * PlayerController.cpp). While m_ignoreInputTime and m_ignoreAccelTime last, the input and
      * the acceleration are ignored. */
     /* 0x08C */ float m_ignoreInputTime;
     /* 0x090 */ int m_ignoreAccelCount;
@@ -306,7 +306,7 @@ class PlayerBase : public PlayerObject {
     /* The position of the last SetPositionCommand. */
     /* 0x0DC */ Vector3 m_lastSetPosition;
     /* The direction against the gravity: (0, 1, 0) after the constructor. SetGravityCommand sets
-     * it, and Game/NpcControlRestartFollow.cpp copies it from the player that the NPC follows. */
+     * it, and NpcControlRestartFollow.cpp copies it from the player that the NPC follows. */
     /* 0x0E8 */ Vector3 m_worldUp;
     /* The player's up vector: m_worldUp, or m_normal while the status bit UpFollowsGround is set
      * and the player can stand still on the ground (CanStandStill). The executer's UpdateGravity
@@ -368,14 +368,14 @@ class PlayerBase : public PlayerObject {
     /* 0x258 */ boost::weak_ptr<Vehicle::TVehicleBase> m_vehicle;
     /* Refers to this object. Whoever creates the character sets it, before Initialize. */
     /* 0x260 */ boost::weak_ptr<PlayerBase> m_self;
-    /* The Watch task of the character (see Game/PlayerWatch.h and Game/NpcWatch.h). The wait task
+    /* The Watch task of the character (see PlayerWatch.h and NpcWatch.h). The wait task
      * and m_controller run under it. */
     /* 0x268 */ Task *m_watchTask;
     /* A plain task with the character's name. The other tasks of the character run under it. */
     /* 0x26C */ Task *m_rootTask;
     /* 0x270 */ UnkObject_800938C8 field_0x270;
     /* The radius of the character's collision sphere (name inferred: SweepSphere in
-     * PlayerCharaColli.cpp moves a sphere of this size). Game/PlayerEffect.cpp's camera demo lowers
+     * PlayerCharaColli.cpp moves a sphere of this size). PlayerEffect.cpp's camera demo lowers
      * its camera matrix by it. */
     /* 0x274 */ float m_radius;
     /* The ground under the player, see UpdateGround. Created by the constructor. */

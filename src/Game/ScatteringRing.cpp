@@ -1,4 +1,4 @@
-/* The scattered rings (class described in Game/ScatteringRing.h). File name inferred from the
+/* The scattered rings (class described in ScatteringRing.h). File name inferred from the
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first).
  *

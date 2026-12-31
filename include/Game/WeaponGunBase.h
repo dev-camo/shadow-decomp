@@ -25,7 +25,7 @@ class WeaponGunBase : public WeaponBase {
     virtual float Shoot(const Vector3 &shooterVelocity, const Vector3 &target) = 0;
     /* Shoots what has been charged, once the trigger is released, and returns the seconds until the
      * next shot. Only the chaos spear charges; the base returns 0. The first kept copies of the
-     * base's three functions are in Game/WeaponAntiAircraftRifle.cpp (USA (GUPE8P) 0x8005C0CC,
+     * base's three functions are in WeaponAntiAircraftRifle.cpp (USA (GUPE8P) 0x8005C0CC,
      * 0x8005C0D4 and 0x8005C0D8). */
     virtual float ShootCharged(const Vector3 &shooterVelocity) {
         return 0.0f;

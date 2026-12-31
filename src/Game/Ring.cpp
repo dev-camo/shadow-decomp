@@ -1,4 +1,4 @@
-/* The RING gadget (classes described in Game/Ring.h). File name inferred from the class.
+/* The RING gadget (classes described in Ring.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The command handler and the draw callback are boost::function objects built with

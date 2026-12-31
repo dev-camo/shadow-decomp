@@ -69,7 +69,7 @@ class FlyerCommonBase : public EnemyFlyerCommon {
     }
     /* Defined in the class: the original emits FlyerCommonBase's vtable and type records with
      * CheckAppearance in the file at 0x80193434, while the destructor's copy (0x8019055C) is among
-     * the inline copies in Game/BkWingLarge.cpp. */
+     * the inline copies in BkWingLarge.cpp. */
     virtual ~FlyerCommonBase() {}
     virtual void CheckAppearance();
     // The five in-class slots have copies in FlyerCommonAI (USA 0x80183A58, 0x80183AC4,

@@ -18,7 +18,7 @@ CHECK_SIZEOF(FlashbackEntry, 0x8);
 
 /* 0x204-byte fixed-capacity FIFO queue at g_stageSequenceArgs + 0x24 used by
  * StageSequence::PlayFlashback and StageAction::FlashbackAction (type and method names inferred;
- * methods defined in Game/fn_803546C0.cpp). */
+ * methods defined in fn_803546C0.cpp). */
 struct FlashbackQueue {
     /* Returns pointer to m_entries[0] when m_count != 0, or null when empty. */
     FlashbackEntry *Front();
@@ -37,10 +37,10 @@ CHECK_SIZEOF(FlashbackQueue, 0x204);
 
 /* The arguments of the stage sequences: the menus set them when they choose a sequence with
  * StageSequence::Manager::SetNextMode (struct, variable, enum, and member names inferred). That the
- * object belongs to Game/StageSequenceManager.cpp is inferred: its .bss lies between that of
- * Game/DebugMissionClearCollision.cpp and Game/RasterCache.cpp, and in the PS2 release (SLUS-21261)
- * it is at 0x9F87F0, between the variables of Game/BirdBase.cpp (0x9F87E0) and of
- * Game/StageMovie.cpp (0x9F8A18).
+ * object belongs to StageSequenceManager.cpp is inferred: its .bss lies between that of
+ * DebugMissionClearCollision.cpp and RasterCache.cpp, and in the PS2 release (SLUS-21261)
+ * it is at 0x9F87F0, between the variables of BirdBase.cpp (0x9F87E0) and of
+ * StageMovie.cpp (0x9F8A18).
  *
  * The members stand in the order of StageSequence::Manager::Mode: PlayOnce reads m_onceStageNumber,
  * PlayStory reads m_storyStart, PlayEvent reads m_eventStageNumber, Play2POnce reads

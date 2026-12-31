@@ -1,4 +1,4 @@
-/* Game/EspioSound.cpp (file name inferred): Espio's sound table and
+/* EspioSound.cpp (file name inferred): Espio's sound table and
  * Player::Npc::Espio::CreateSound (names inferred, matching CreateMotion; called from
  * NpcEspio.cpp). Table layout: see SoundBase.h. */
 #include "Game/NpcSound.h"

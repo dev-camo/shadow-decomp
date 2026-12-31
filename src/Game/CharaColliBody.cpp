@@ -1,4 +1,4 @@
-/* CharaColliBody (class described in Game/CharaColliBody.h). File name inferred from the class.
+/* CharaColliBody (class described in CharaColliBody.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/CharaColliBody.h"

@@ -9,7 +9,7 @@ namespace System {
 namespace Effect {
 
 /* How the volume shadows are drawn. EffectGlobalParamUSA keeps two of these records. The name of
- * the type is inferred from the sister types of Game/EffectScreenParamsRW3.h; those of the members
+ * the type is inferred from the sister types of EffectScreenParamsRW3.h; those of the members
  * are the labels in the variable editor of the E3 2005 prototype (G9SJ8P), whose group
  * "VolumeShadow(General)" has Enable, Add, Overlap Max, R, G and B (0x8003AFC0-0x8003B118).
  *

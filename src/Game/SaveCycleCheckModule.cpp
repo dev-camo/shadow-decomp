@@ -1,5 +1,5 @@
 /* SaveCycle::CheckModule::Phase and the memory-card check it runs (classes described in
- * Game/SaveCycle.h). File name inferred from the class. Definitions are in reverse address order
+ * SaveCycle.h). File name inferred from the class. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include "Game/SaveCycle.h"
 #include "Game/TMemoryCardCtrl.h"

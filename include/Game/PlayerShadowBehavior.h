@@ -10,7 +10,7 @@ namespace Player {
 namespace Shadow {
 
 /* Player::Shadow::ShadowBehavior (class name from RTTI): makes Shadow's behaviours from the table
- * of descriptors in Game/PlayerShadowBehavior.cpp. The constructor calls onFactoryCreate of each
+ * of descriptors in PlayerShadowBehavior.cpp. The constructor calls onFactoryCreate of each
  * descriptor that has one, the destructor onFactoryDestroy. */
 class ShadowBehavior : public Behavior::Factory {
   public:

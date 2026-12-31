@@ -16,8 +16,8 @@ class CharaColliAttack;
 
 /* A list of the attack objects that hit recently, each with a count (class and member names are
  * inferred from the bodies and the callers; the original class name is unknown). Its code is in
- * Game/AttackHitList.cpp (USA (GUPE8P) 0x8035511C..0x80355D0C). HeatEffect
- * (Game/PlayerBarrierHeatEffect.cpp), Vehicle::TVehicleCarMove and Vehicle::Walker each keep one.
+ * AttackHitList.cpp (USA (GUPE8P) 0x8035511C..0x80355D0C). HeatEffect
+ * (PlayerBarrierHeatEffect.cpp), Vehicle::TVehicleCarMove and Vehicle::Walker each keep one.
  *
  * Its only member is a std::list of Entry records. */
 class AttackHitList {

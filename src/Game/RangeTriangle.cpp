@@ -1,5 +1,5 @@
 /* SonicteamUSA::System::Range::RangeTriangle (USA (GUPE8P) 0x80035D84 to 0x800361D8), the range
- * that a hit on a world triangle creates. Its operator new is in Game/CollisionManager.cpp.
+ * that a hit on a world triangle creates. Its operator new is in CollisionManager.cpp.
  *
  * Definitions are in reverse address order because MWCC with -inline deferred emits functions
  * last-defined first. */

@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-/* Set g_heapAlignment (Game/HeapAlignment.c) to its default, 0x20, and to alignment. */
+/* Set g_heapAlignment (HeapAlignment.c) to its default, 0x20, and to alignment. */
 void ResetHeapAlignment(void);
 void SetHeapAlignment(s32 alignment);
 

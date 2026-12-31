@@ -1,4 +1,4 @@
-/* The CITY_BOMB_BIG gadget (class described in Game/CityBombBig.h). File name inferred from the
+/* The CITY_BOMB_BIG gadget (class described in CityBombBig.h). File name inferred from the
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first).
  *

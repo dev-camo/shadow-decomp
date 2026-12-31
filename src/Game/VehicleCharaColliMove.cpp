@@ -1,5 +1,5 @@
 /* Vehicle::CharaColliMove (USA (GUPE8P) 0x80334DA8..0x803357B0): the vehicle's copy of
- * Player::CharaColliMove (Game/PlayerCharaColliMove.cpp). It keeps the collision-move record of the
+ * Player::CharaColliMove (PlayerCharaColliMove.cpp). It keeps the collision-move record of the
  * surface the vehicle rides and moves the vehicle with that surface each frame. The file name
  * follows the class; DefaultCallback and the Impl class and member names are inferred from what
  * they do, as in the player's file. Definitions are in reverse address order (deferred inlining

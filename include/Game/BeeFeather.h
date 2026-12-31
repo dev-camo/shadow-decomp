@@ -20,7 +20,7 @@ class FeatherImpl;
 
 /* Player::Npc::Bee::Feather (class name and Task base from RTTI): the task that carries a model
  * for Bee; the Bee motion task creates it under itself. It has the shape of
- * Player::Npc::Tails::Tail (Game/TailsTail.cpp) without the parameters for the model and without
+ * Player::Npc::Tails::Tail (TailsTail.cpp) without the parameters for the model and without
  * Tail::SetMotion. Method names are inferred from their bodies and WeaponModel calls. Update, Hide
  * and Show forward to the object at 0x28 without checking it: the constructor stores a null
  * pointer there when that object's allocation fails, so they require a successful allocation

@@ -4,8 +4,8 @@
 #include "Game/PlayerBehavior.h"
 #include "layout_check.h"
 
-/* The behaviour tables of the NPC behaviour factories (Game/SonicTypeBehaviorFactory.cpp and
- * Game/FlyTypeBehaviorFactory.cpp). The table of Player::Shadow::ShadowBehavior is indexed by the
+/* The behaviour tables of the NPC behaviour factories (SonicTypeBehaviorFactory.cpp and
+ * FlyTypeBehaviorFactory.cpp). The table of Player::Shadow::ShadowBehavior is indexed by the
  * id; these list each id with its descriptor, in no particular order, and end with an entry for
  * Type::Max. Each factory's Create searches its table up to that entry. */
 

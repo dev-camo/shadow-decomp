@@ -1,4 +1,4 @@
-/* The colour class and ten colours (see Game/ColorARGB.h). File name inferred from the class. */
+/* The colour class and ten colours (see ColorARGB.h). File name inferred from the class. */
 #include "Game/ColorARGB.h"
 
 ColorARGB::ColorARGB(u8 red_, u8 green_, u8 blue_)

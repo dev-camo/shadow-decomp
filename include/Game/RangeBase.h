@@ -4,7 +4,7 @@
 /* Nothing in this header uses ToRwV3d.h, but the range classes do. The include is inferred: in the
  * files that keep their whole .rodata, the zero templates of ToRwV3d.h stand directly in front of
  * the type names of CharaColliBase.h, which includes this header (USA (GUPE8P) 0x804B6728 in
- * Game/FleetHolder.cpp). */
+ * FleetHolder.cpp). */
 #include "Game/RangeType.h"
 #include "Game/RotateOrder.h"
 #include "Game/ToRwV3d.h"
@@ -27,7 +27,7 @@ namespace Range {
 /* RangeBase (class name from RTTI, with no bases): the base of the range classes that RTTI names
  * (RangeSphere, RangeBox, RangeCapsule, RangeCylinder, RangePlane and RangeTriangle). A range is
  * one shape of a collision object. CharaColliBase::CreateRange makes it from a description
- * (Game/RangeDesc.h), whose shape stands relative to the object; SetTransform places it in the
+ * (RangeDesc.h), whose shape stands relative to the object; SetTransform places it in the
  * world. A CollisionResult refers to the range that was hit.
  *
  * The 22 virtual functions are declared in the order of the vtable (0x8051CA78); those that it

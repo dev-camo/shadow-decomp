@@ -1,4 +1,4 @@
-/* Game/IsndCallSE.cpp (file name inferred from the class): the sound effect slots of the audio
+/* IsndCallSE.cpp (file name inferred from the class): the sound effect slots of the audio
  * manager. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/CharInfo.h"

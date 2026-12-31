@@ -1,5 +1,5 @@
 /* The control of motions: the motions of a control, their playback and their blending (the original
- * name of the file is unknown; see Game/MotionControl.h).
+ * name of the file is unknown; see MotionControl.h).
  *
  * The functions stand in the order that the PS2 release (SLUS-21261) has them in, from 0x17C390
  * on. Deferred inlining makes the GameCube compiler emit the last one first. The PS2 release has

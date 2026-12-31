@@ -1,4 +1,4 @@
-/* SonicteamUSA::System::Camera::CameraModeUser (described in Game/CameraModeUser.h), USA (GUPE8P)
+/* SonicteamUSA::System::Camera::CameraModeUser (described in CameraModeUser.h), USA (GUPE8P)
  * 0x80009610-0x8000A2D4. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/CameraModeUser.h"

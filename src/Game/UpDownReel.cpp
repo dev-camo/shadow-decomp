@@ -1,4 +1,4 @@
-/* The UD_REEL gadget (class described in Game/UpDownReel.h). File name inferred from the class and
+/* The UD_REEL gadget (class described in UpDownReel.h). File name inferred from the class and
  * the namespace. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *

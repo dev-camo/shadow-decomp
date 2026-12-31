@@ -14,7 +14,7 @@ namespace Shadow {
 
 struct MotionResources;
 
-/* The hidden part of MotionEye, defined in Game/PlayerShadowMotionEye.cpp (name inferred). */
+/* The hidden part of MotionEye, defined in PlayerShadowMotionEye.cpp (name inferred). */
 class MotionEyeImpl;
 
 /* Player::Shadow::MotionEye (class name and Task base from RTTI): the models of Shadow's eyes and

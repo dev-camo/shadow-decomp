@@ -1,9 +1,9 @@
 /* The panel groups of the ELEC_PANEL gadget: the data that all panels share and the task that
- * checks the groups (classes described in Game/ElecPanelManagerTask.h). File name inferred from the
+ * checks the groups (classes described in ElecPanelManagerTask.h). File name inferred from the
  * task's class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *
- * This is a file of its own behind Game/ElecPanel.cpp: the type record of Task (USA (GUPE8P)
+ * This is a file of its own behind ElecPanel.cpp: the type record of Task (USA (GUPE8P)
  * 0x805EA55C and 0x805EA590) and the allocator's message (0x804F50BC and 0x804F5144) exist once in
  * the data of each part, and the gadget's load callback calls the task's constructor (0x8025B4A0),
  * which the compiler expands when both are in one file. In the North American Xbox release the data

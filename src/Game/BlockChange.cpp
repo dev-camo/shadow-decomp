@@ -1,4 +1,4 @@
-/* The BlockChange gadget (class described in Game/BlockChange.h). File name inferred from the
+/* The BlockChange gadget (class described in BlockChange.h). File name inferred from the
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/BlockChange.h"

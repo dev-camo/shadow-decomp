@@ -8,7 +8,7 @@
 class TMessageDisp;
 
 /* The message that is shown and its state (class name inferred; constructor USA (GUPE8P)
- * 0x802E5B74); defined in Game/SaveMessageManager.cpp. */
+ * 0x802E5B74); defined in SaveMessageManager.cpp. */
 class SaveMessageState;
 
 /* What PollMessage reports: nothing yet, or the answer that the message's table gives for the
@@ -93,7 +93,7 @@ enum SaveMessageId {
 };
 
 /* Singleton that shows the messages of the save system, one at a time (class, method and file
- * names inferred; singleton accessor USA (GUPE8P) 0x80117514 in Game/SavePoint.cpp). None of the
+ * names inferred; singleton accessor USA (GUPE8P) 0x80117514 in SavePoint.cpp). None of the
  * methods checks that m_state is set. A message is asked for by its id, an index into a table of
  * SAVE_MSG_COUNT (0x4B) entries that is not checked (the North American Xbox release asserts
  * 0 <= id < 0x4B at 0x2A5690), and has to be asked for in every frame in which it is to stay. All

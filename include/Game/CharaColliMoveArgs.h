@@ -15,7 +15,7 @@ class CharaColliMoveRecord;
  * 0x80094F50, assignment at 0x80094CC0). */
 struct CharaColliMovePose {
     /* Samples the current pose of record into this pose (USA (GUPE8P) 0x80333098; defined in
-     * Game/CharaColliMoveRecord.cpp). Passes this in ecx in the North American Xbox release
+     * CharaColliMoveRecord.cpp). Passes this in ecx in the North American Xbox release
      * (0x157040), where it asserts that record is valid ("target is invalid" in Japanese at
      * 0x461AB8). When record.m_useRange is set and record.m_colli is live, record.m_range must be
      * non-null. */

@@ -1,4 +1,4 @@
-/* The AirSaucer vehicle (class described in Game/AirSaucer.h). File name inferred from the class.
+/* The AirSaucer vehicle (class described in AirSaucer.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The callbacks it hands to the attack object, to m_vehicleAttack and to the CharaColliMove task

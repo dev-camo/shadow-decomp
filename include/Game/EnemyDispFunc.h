@@ -9,7 +9,7 @@
 class EnemyModel;
 class EnemyMotion;
 /* Enemy model wrapper (class name from RTTI); its 8-byte view and members (including
- * EnemyRender::Create) are in Game/EnemyRender.h. */
+ * EnemyRender::Create) are in EnemyRender.h. */
 class EnemyRender;
 
 /* EnemyDispFunc is the original RTTI name. The vptr at 0x0C follows the vector.

@@ -12,9 +12,9 @@
 #include "boost/weak_ptr.hpp"
 
 /* Matching workaround: an unused inline function that stands for an unknown one, like UnkToRwSphere
- * in Game/ToRwV3d.h (which explains how such a function shows in .rodata). Its name, its parameters
+ * in ToRwV3d.h (which explains how such a function shows in .rodata). Its name, its parameters
  * and what it does are made up; the size of the aggregate it initializes is known. 13 of the 25
- * files with UnkToRwSphere's template have 0xC more zero bytes that no code reads (Game/Vine.cpp at
+ * files with UnkToRwSphere's template have 0xC more zero bytes that no code reads (Vine.cpp at
  * USA (GUPE8P) 0x804C166C, Japan (GUPJ8P) 0x804C1D04 and PAL (GUPP8P) 0x804C273C), always behind
  * the 0x1C bytes of ToRwV3d.h, which this header therefore includes. That they belong to this
  * header is inferred from what the files do. Seven of the 13 call the functions below, call those

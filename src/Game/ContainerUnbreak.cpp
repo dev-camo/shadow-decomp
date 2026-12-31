@@ -1,4 +1,4 @@
-/* The UNBRK_CONTAINER gadget (class described in Game/ContainerUnbreak.h). File name inferred
+/* The UNBRK_CONTAINER gadget (class described in ContainerUnbreak.h). File name inferred
  * from the class name. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first).
  *

@@ -1,5 +1,5 @@
 /* Stage lookup tables for the select menus (file, table and function names inferred; see
- * Game/AdvSelectStageTable.h). Definitions are in reverse address order (deferred inlining emits
+ * AdvSelectStageTable.h). Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/AdvSelectStageTable.h"
 #include "Game/SaveData.h"

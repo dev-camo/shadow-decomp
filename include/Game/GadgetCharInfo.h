@@ -50,7 +50,7 @@ boost::shared_ptr<GadgetCharInfo> CreateGadgetCharInfo(CharInfo::Id id, CharInfo
 
 /* Sends target a Player::GetItemCommand (name inferred). Always returns true; when the allocation
  * fails, target gets a null pointer. The North American Xbox release's function (0x179FE0) returns
- * a byte, so the result is a bool. Defined in Game/GadgetList.cpp. */
+ * a byte, so the result is a bool. Defined in GadgetList.cpp. */
 bool SendGetItemCommand(boost::shared_ptr<CharInfo> target, ItemKind item, int count,
                         bool showIcon);
 

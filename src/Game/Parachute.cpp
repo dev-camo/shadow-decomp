@@ -1,4 +1,4 @@
-/* The parachute of the ROCKET gadget's rider (class described in Game/Parachute.h). File name
+/* The parachute of the ROCKET gadget's rider (class described in Parachute.h). File name
  * inferred from the namespace. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first).
  *

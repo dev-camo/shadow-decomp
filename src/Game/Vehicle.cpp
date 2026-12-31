@@ -1,4 +1,4 @@
-/* Vehicle registration and creation (Game/Vehicle.h). The file name is inferred from the namespace
+/* Vehicle registration and creation (Vehicle.h). The file name is inferred from the namespace
  * of Vehicle::GetName and the link order in the North American Xbox release. The table functions
  * (GetName at 0x23DEF0) precede VehicleAttack.cpp (0x23E170). Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */

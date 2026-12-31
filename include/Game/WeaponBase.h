@@ -48,7 +48,7 @@ class WeaponBase {
     /* Whether the player keeps aiming as long as the weapon is carried (ShadowWeapon::SetWeapon).
      * With every other weapon, ShadowWeapon::EnableWeaponIK and DisableWeaponIK switch the aiming
      * on and off. The original returns a bool: ShadowWeapon tests the low byte (USA (GUPE8P)
-     * 0x8023AC64). The first kept copy of this function is in Game/WeaponAntiAircraftRifle.cpp
+     * 0x8023AC64). The first kept copy of this function is in WeaponAntiAircraftRifle.cpp
      * (0x8005C0DC). */
     virtual bool IsAlwaysAimed() {
         return false;
@@ -82,7 +82,7 @@ class WeaponBase {
     /* The weapon itself: Weapon::CreateWeapon stores the pointer that it returns here. */
     /* 0x04 */ boost::weak_ptr<WeaponBase> m_self;
     /* 0x0C */ boost::weak_ptr<CharInfo> m_owner;
-    /* The index in the weapon table (Game/Weapon.h) and the class of the weapon. The North American
+    /* The index in the weapon table (Weapon.h) and the class of the weapon. The North American
      * Xbox release prints them as "Kind[%d]" and "type[%d]" (0xA1960, 0xA01C0). */
     /* 0x14 */ Kind::Id m_kind;
     /* 0x18 */ int m_type;           /* a Weapon::Type */

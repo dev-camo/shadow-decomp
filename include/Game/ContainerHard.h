@@ -23,7 +23,7 @@ namespace Container {
 
 /* Container::ContainerHard (class name from RTTI, with GadgetPickup::PickupBase, GadgetCharInfo and
  * CharInfo as its bases): the HRD_CONTAINER gadget's container. It works like the CONTAINER
- * gadget's Container::ContainerNormal (see Game/Container.h), whose states, flags, commands and
+ * gadget's Container::ContainerNormal (see Container.h), whose states, flags, commands and
  * parameter table ("model", "select" and "value", read into a ContainerParams) it shares, with
  * these differences (behaviour inferred from the code):
  * - Its model comes from CONTAINERHARD.BIN.
@@ -155,7 +155,7 @@ class ContainerHard : public GadgetPickup::PickupBase {
     /* 0xA4 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
     /* 0xAC */ boost::weak_ptr<CharInfo> m_breaker; /* from OnDamage or a ThrowCommand */
     /* The gravity after a throw or cast: -320 units per second squared along the command's up
-     * direction (names inferred, as in Game/ThrowBomb.cpp). */
+     * direction (names inferred, as in ThrowBomb.cpp). */
     /* 0xB4 */ float m_gravity;
     /* 0xB8 */ Vector3 m_gravityDirection;
     /* 0xC4 */ Vector3 m_previousPosition;

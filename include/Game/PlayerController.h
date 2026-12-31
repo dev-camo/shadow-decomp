@@ -19,7 +19,7 @@ class Path;
 
 /* Player::Controller (class name from RTTI): the task that runs the player's current control, 0x30
  * bytes. It is the player's m_controller from its construction to its destruction. What it holds is
- * in a ControllerImpl (Game/PlayerController.cpp), and most of its functions pass on to that. The
+ * in a ControllerImpl (PlayerController.cpp), and most of its functions pass on to that. The
  * names of the functions are inferred. */
 class Controller : public Task {
   public:
@@ -38,7 +38,7 @@ class Controller : public Task {
     /* Sets the factory that makes the controls. */
     void SetFactory(const boost::shared_ptr<Control::Factory> &factory);
     /* Ends the AccelerateInput tasks below this one, which ActingAccelerateCommand starts (see
-     * Game/PlayerActingInput.h). */
+     * PlayerActingInput.h). */
     void CancelActing();
 
     /* 0x28 */ boost::scoped_ptr<ControllerImpl> m_impl; /* name inferred */

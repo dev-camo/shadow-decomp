@@ -3,7 +3,7 @@
  * movies, loads the IPL font into a borrowed buffer, draws the state's message in the console's
  * language until the disc can be read again, and then restores the buffer and resumes the game.
  * File, function and global names are inferred from bodies and callers (described in
- * Game/DiscError.h); definitions are in reverse address order (deferred inlining emits functions
+ * DiscError.h); definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). Japan (GUPJ8P) has the same 18 functions; PAL (GUPP8P) has no separate
  * ShutdownDiscErrorDisplay, PresentDiscErrorFrame or InvalidateDiscErrorCache and picks the
  * message language from the console settings. */

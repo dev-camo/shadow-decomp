@@ -1,4 +1,4 @@
-/* Game/AmySound.cpp (file name inferred): Amy's sound table and Player::Npc::Amy::CreateSound
+/* AmySound.cpp (file name inferred): Amy's sound table and Player::Npc::Amy::CreateSound
  * (names inferred, matching CreateMotion; called from NpcAmy.cpp).
  * Table layout: see SoundBase.h. */
 #include "Game/NpcSound.h"

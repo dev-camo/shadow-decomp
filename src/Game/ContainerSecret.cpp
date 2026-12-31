@@ -1,4 +1,4 @@
-/* The SECRET CONTAINER gadget (class described in Game/ContainerSecret.h). File name inferred from
+/* The SECRET CONTAINER gadget (class described in ContainerSecret.h). File name inferred from
  * the class name. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *

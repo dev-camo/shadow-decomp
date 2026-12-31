@@ -1,4 +1,4 @@
-/* Vehicle::Attack (Game/VehicleAttack.h) and Vehicle::AttackImpl, which does its work (that class
+/* Vehicle::Attack (VehicleAttack.h) and Vehicle::AttackImpl, which does its work (that class
  * name comes from the type name of the boost::bind objects that its members make). File name
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). The names of the methods and members are inferred. */

@@ -1,4 +1,4 @@
-/* The path that a player follows (Game/PlayerPath.h) and its implementation, Player::PathImpl
+/* The path that a player follows (PlayerPath.h) and its implementation, Player::PathImpl
  * (class name from RTTI). The file name is inferred from the class. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/PlayerPath.h"

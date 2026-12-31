@@ -1,4 +1,4 @@
-/* DebugDispSphere (class name from RTTI): see Game/DebugDispSphere.h. File name inferred from the
+/* DebugDispSphere (class name from RTTI): see DebugDispSphere.h. File name inferred from the
  * class. Definitions are in reverse address order (the compiler emits functions last-defined
  * first). */
 #include "Game/DebugDispSphere.h"

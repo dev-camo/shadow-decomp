@@ -1,4 +1,4 @@
-/* EggLastMech::SlotSwitch (Game/EggLastMech.h), the three switches of the boss's slot machine. File
+/* EggLastMech::SlotSwitch (EggLastMech.h), the three switches of the boss's slot machine. File
  * name inferred from the class name in RTTI. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first).
  *

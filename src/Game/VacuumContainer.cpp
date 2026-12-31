@@ -1,5 +1,5 @@
 /* VacuumContainer::Container, the CONTAINER gadget's model while a character pulls it in (class
- * described in Game/VacuumContainer.h), and CreateVacuumContainer, which creates it. File name
+ * described in VacuumContainer.h), and CreateVacuumContainer, which creates it. File name
  * inferred from the class's namespace. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
 #include "Game/VacuumContainer.h"

@@ -6,7 +6,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* Include Game/CollisionResultPool.h to allocate lists or to access the pools. */
+/* Include CollisionResultPool.h to allocate lists or to access the pools. */
 
 namespace SonicteamUSA {
 namespace System {
@@ -23,7 +23,7 @@ class CollisionResultIterator {
     CollisionResultIterator() : m_node(0) {}
     CollisionResultIterator(CollisionResult *start) : m_node(start) {}
 
-    /* Returns the result at this position (inferred from SweepSphere in Game/VehicleCollision.cpp,
+    /* Returns the result at this position (inferred from SweepSphere in VehicleCollision.cpp,
      * whose code differs when it reads the member itself). The list owns the node. As with
      * AttackWeakListIterator, compare with the end marker before dereferencing. The list's own
      * functions read the member: with this operator Insert and the three functions that insert in
@@ -33,7 +33,7 @@ class CollisionResultIterator {
     }
 
     /* Compares the iterator's current node against a sentinel node pointer such as
-     * CollisionResultList::End() (inferred from Game/PJSCameraObstacle.cpp). */
+     * CollisionResultList::End() (inferred from PJSCameraObstacle.cpp). */
     bool operator==(CollisionResult *other) const {
         return m_node == other;
     }
@@ -43,7 +43,7 @@ class CollisionResultIterator {
     }
 
     /* Move to the next node; an iterator without a node stays so (USA (GUPE8P) 0x80027398 and
-     * 0x80027374, in Game/CollisionResultList.cpp). */
+     * 0x80027374, in CollisionResultList.cpp). */
     CollisionResultIterator &operator++();
     CollisionResultIterator operator++(int);
 
@@ -141,7 +141,7 @@ typedef Sonicteam::System::Singleton<
     Sonicteam::System::CreateStatic<SonicteamUSA::System::Collision::CollisionResultPool> >
     CollisionResultPoolSingleton;
 
-/* Instance() is kept in Game/CollisionManager.cpp's object (USA (GUPE8P) 0x8001FB68, the pool at
+/* Instance() is kept in CollisionManager.cpp's object (USA (GUPE8P) 0x8001FB68, the pool at
  * 0x80570C80). */
 typedef Sonicteam::System::Singleton<
     SonicteamUSA::System::Collision::CollisionResultListPool,

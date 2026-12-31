@@ -27,7 +27,7 @@ inline bool IsZero(float value) {
     return std::fabs(value) < 0.0001f;
 }
 
-/* Whether IsZero accepts each component. The function is in Game/MatrixUtility.cpp. */
+/* Whether IsZero accepts each component. The function is in MatrixUtility.cpp. */
 bool IsZero(const Vector3 &v);
 
 /* Whether the squared length is below 0.0001 (PS2 release 0x2B2CD0). */

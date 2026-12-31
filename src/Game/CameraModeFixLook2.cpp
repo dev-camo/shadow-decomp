@@ -1,4 +1,4 @@
-/* PJSCamera::CameraModeFixLook2 (described in Game/CameraModeFixLook2.h), USA (GUPE8P)
+/* PJSCamera::CameraModeFixLook2 (described in CameraModeFixLook2.h), USA (GUPE8P)
  * 0x801C1328-0x801C1884. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/CameraModeFixLook2.h"

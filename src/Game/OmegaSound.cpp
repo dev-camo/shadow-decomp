@@ -1,4 +1,4 @@
-/* Game/OmegaSound.cpp (file name inferred): Omega's sound table and
+/* OmegaSound.cpp (file name inferred): Omega's sound table and
  * Player::Npc::Omega::CreateSound (names inferred, matching CreateMotion; called from
  * NpcOmega.cpp). Table layout: see SoundBase.h. */
 #include "Game/NpcSound.h"

@@ -50,7 +50,7 @@ CHECK_SIZEOF(PlayTime, 0xC);
  * The constructor (0x801E4700) writes the date and the time of the release into m_text: 20
  * characters and the terminator. Nothing in the GameCube releases reads the text. The only object
  * is the static one of a singleton, whose Instance is called at the start of the game
- * (Game/fn_801E5840.cpp); that is what makes the function a constructor and gives the size. */
+ * (fn_801E5840.cpp); that is what makes the function a constructor and gives the size. */
 class BuildDate {
   public:
     BuildDate();

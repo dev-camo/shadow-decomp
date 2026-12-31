@@ -1,4 +1,4 @@
-/* The WEIGHT gadget (class and behaviour described in Game/Weight.h). File name inferred from the
+/* The WEIGHT gadget (class and behaviour described in Weight.h). File name inferred from the
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first).
  *

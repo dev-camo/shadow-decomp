@@ -1,4 +1,4 @@
-/* PJSCamera::CameraModeGeneral (described in Game/CameraModeGeneral.h), USA (GUPE8P)
+/* PJSCamera::CameraModeGeneral (described in CameraModeGeneral.h), USA (GUPE8P)
  * 0x801C1D98-0x801C4D60. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/CameraModeGeneral.h"

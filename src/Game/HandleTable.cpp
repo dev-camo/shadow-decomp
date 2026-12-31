@@ -2,7 +2,7 @@
  * .text 0x80045C7C..0x80045F9C. Definitions are in reverse address order: the compiler emits the
  * last definition first.
  *
- * Game/HandleUser.cpp and Game/HandleListPool.cpp, just before this file, are separate files: the
+ * HandleUser.cpp and HandleListPool.cpp, just before this file, are separate files: the
  * .sbss of this range is three groups (0x805EE140, 0x805EE150, 0x805EE158), and each of the first
  * two ends with its singleton's static pointer, which the compiler emits after the rest of a file's
  * data. The node pool's .bss also starts 8-aligned after the table's (0x80573200). */

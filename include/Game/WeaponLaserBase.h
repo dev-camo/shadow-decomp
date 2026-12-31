@@ -11,7 +11,7 @@ namespace Weapon {
 /* Weapon::WeaponLaserBase (class name from RTTI, with Weapon::WeaponGunBase as its direct base):
  * the base class of the laser weapons, whose bullets bounce. The constructor and destructor are
  * inline: their out-of-line copies (USA (GUPE8P) 0x80221A9C and 0x802219C0) and the class's vtable
- * and RTTI are in Game/WeaponLaserRifle.cpp, their first user. */
+ * and RTTI are in WeaponLaserRifle.cpp, their first user. */
 class WeaponLaserBase : public WeaponGunBase {
   public:
     WeaponLaserBase(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind)

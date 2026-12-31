@@ -1,5 +1,5 @@
 /* The game's functions for allocating memory: three call the memory functions that RenderWare uses
- * (Game/MemoryFunctions.cpp), and two set the heap's alignment (Game/HeapAlignment.c). USA (GUPE8P)
+ * (MemoryFunctions.cpp), and two set the heap's alignment (HeapAlignment.c). USA (GUPE8P)
  * .text 0x80049AF4..0x80049BC0. Definitions are in reverse address order because the C++ compiler
  * emits them in reverse definition order. */
 #include "Game/AllocateMemory.h"

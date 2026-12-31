@@ -3,7 +3,7 @@
 
 /* The groups of the collision objects. CharaColliManager keeps one list of objects for each group,
  * and an object or a query of one group meets only the groups that the table in
- * Game/CullingGroup.cpp allows.
+ * CullingGroup.cpp allows.
  *
  * "Culling group" is the original's word: the North American Xbox release prints
  * "GadgetModelInfo::EnableCollisionSetting : illegal culling group". The enumeration and its names

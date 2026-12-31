@@ -1,4 +1,4 @@
-/* The BreakObj gadget (class described in Game/BreakObj.h), descriptor "BRK_OBJ". File name
+/* The BreakObj gadget (class described in BreakObj.h), descriptor "BRK_OBJ". File name
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first).
  *

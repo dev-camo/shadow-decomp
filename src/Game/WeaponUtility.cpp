@@ -1,6 +1,6 @@
 /* The parameters of the bullets that the weapons fire: the functions that build a BulletParam from
  * a weapon. File name inferred from the alphabetical link order of the North American Xbox release
- * (see Game/Weapon.cpp), where the file stands between WeaponTorch.cpp and WeaponVacuumBase.cpp
+ * (see Weapon.cpp), where the file stands between WeaponTorch.cpp and WeaponVacuumBase.cpp
  * (0x2722F0), and from the namespace GadgetUtility of the RTTI strings. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/WeaponUtility.h"

@@ -60,14 +60,14 @@ add_relocations:
 - {source: 0x800052D0, type: l, target: TRKInterruptHandler}
 - {source: 0x800053CC, type: hi, target: TRKInterruptHandler}
 - {source: 0x800053D0, type: l, target: TRKInterruptHandler}
-# The RTTI record of Gadget in Game/BAShield.cpp points at its name string, which lies at the
+# The RTTI record of Gadget in BAShield.cpp points at its name string, which lies at the
 # small-data base address (_SDA2_BASE_ = 0x805FA780) in PAL only. Name the string as the target so
 # the split object refers to it rather than to the base symbol at the same address.
 - source: 0x805EDE08
   type: abs
   target: lbl_805FA780
 # The vtable of boost::detail::sp_counted_base_impl<BossSonic *, checked_deleter<BossSonic> > in
-# Game/BossSonic.cpp points at its RTTI record, which lies at the small-data base address
+# BossSonic.cpp points at its RTTI record, which lies at the small-data base address
 # (_SDA_BASE_ = 0x805EC500). Name the record as the target so the split object refers to it.
 - source: 0x805537C0
   type: abs

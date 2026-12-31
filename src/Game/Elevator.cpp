@@ -1,4 +1,4 @@
-/* The ELEVATOR gadget (class described in Game/Elevator.h). File name inferred from the class.
+/* The ELEVATOR gadget (class described in Elevator.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The character info's command handler and the model's collision callback are boost::function

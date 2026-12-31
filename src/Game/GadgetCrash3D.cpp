@@ -416,7 +416,7 @@ void TObjEffCrash3DChildObj::Update(float) {
  * PS2 binary of Sonic Heroes has this function and its callback, with these names. Here it is
  * inline: the constructor below keeps the clump in r28 for this part (USA (GUPE8P) 0x8015E3B4 to
  * 0x8015E3D8), as the compiler does for an inline function's parameter; a local of the constructor
- * gets r27. The function of the same name in Game/MotionBinding.cpp does not try the clump's own
+ * gets r27. The function of the same name in MotionBinding.cpp does not try the clump's own
  * frame first. */
 static inline RpHAnimHierarchy *GetHierarchy(RpClump *clump) {
     RpHAnimHierarchy *hierarchy = 0;

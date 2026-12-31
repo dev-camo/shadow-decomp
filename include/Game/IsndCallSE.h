@@ -106,7 +106,7 @@ class IsndCallSE {
     void ResetParameter(s8 handle);
     /* Clears the slot and leaves m_handle unset. AudioManager::Initialize creates the 43 slots. */
     IsndCallSE();
-    /* Empty (the copy at USA 0x801D681C in Game/AudioManagerTask.cpp). */
+    /* Empty (the copy at USA 0x801D681C in AudioManagerTask.cpp). */
     ~IsndCallSE() {}
     /* Whether there is a record and it has flag set. Matching workaround: an inferred inline member
      * (name inferred). AudioManager::GetOptionFromTable builds the result as a byte before it tests

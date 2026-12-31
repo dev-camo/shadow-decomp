@@ -30,7 +30,7 @@ namespace Player {
  * at the end of this file's code. The constructor is defined in the class: its only copy
  * (0x800A7488) follows UpdateWaitTalking, its only caller. Player::Executer's command handler
  * answers the command with a call of CallMessageWaitTalking or CallMessageWaitTalkingNpc
- * (Game/NpcMessage.h). */
+ * (NpcMessage.h). */
 class WaitTalkingCommand : public PlayerCommand {
   public:
     WaitTalkingCommand() : PlayerCommand(TYPE_WAIT_TALKING, 4) {}
@@ -140,7 +140,7 @@ void Executer::UpdatePlayer() {
  * - ScoreCommand: adds the scores to the player's, and the energies to the hero and the dark gauge.
  *   A player whose m_userID is -1 adds to the scores of player 0.
  * - WaitTalkingCommand: CallMessageWaitTalking, or CallMessageWaitTalkingNpc for a character that
- *   is not a player (by its category). 0.005 is the chance of message 441 (see Game/NpcMessage.h).
+ *   is not a player (by its category). 0.005 is the chance of message 441 (see NpcMessage.h).
  *
  * All but SetAngleCommand and SetTransparentCommand are then marked as received. */
 void Executer::OnCommand(CharCommand *command) {

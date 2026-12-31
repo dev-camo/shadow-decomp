@@ -1,4 +1,4 @@
-/* Game/SonicSound.cpp (file name inferred): Sonic's sound table and
+/* SonicSound.cpp (file name inferred): Sonic's sound table and
  * Player::Npc::Sonic::CreateSound (names inferred, matching CreateMotion; called from NpcSonic.cpp
  * and BossSonic.cpp). Table layout: see SoundBase.h. */
 #include "Game/NpcSound.h"

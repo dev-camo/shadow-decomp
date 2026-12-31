@@ -16,7 +16,7 @@ class Npc;
 namespace FlyType {
 /* The "FlyType" factories that the flying NPC files create (names inferred; the class names come
  * from the RTTI of the vtables that the functions store). The result types are inferred from the
- * callers. The FlyType executer is declared in Game/FlyTypeExecuter.h. */
+ * callers. The FlyType executer is declared in FlyTypeExecuter.h. */
 /* Returns a new Player::Npc::FlyType::FlyTypeControlFactory for npc. */
 boost::shared_ptr<Control::Factory> CreateControlFactory(const boost::shared_ptr<Npc> &npc);
 /* Returns a new Player::Npc::FlyType::FlyTypeBehaviorFactory for npc. */

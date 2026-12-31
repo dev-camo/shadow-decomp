@@ -217,7 +217,7 @@ class SetEggBalloon : public PathObject {
 };
 CHECK_SIZEOF(SetEggBalloon, 0x294);
 
-/* Stage controller helpers called by Game/EggBalloonColi.cpp (names and namespace placement
+/* Stage controller helpers called by EggBalloonColi.cpp (names and namespace placement
  * inferred from bodies and callers). */
 
 /* Creates a SetEggBalloon and an EggBalloonController::Controller for it under the Manager root,

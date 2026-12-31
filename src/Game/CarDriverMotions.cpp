@@ -1,5 +1,5 @@
-/* The motions of a character that drives a car (see Game/CarDriverMotions.h). The file has its own
- * .rodata and .bss after Game/TVehicleCar.cpp's (the table starts at USA (GUPE8P) 0x804CE270,
+/* The motions of a character that drives a car (see CarDriverMotions.h). The file has its own
+ * .rodata and .bss after TVehicleCar.cpp's (the table starts at USA (GUPE8P) 0x804CE270,
  * eight-byte aligned after the car's last string). Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include "Game/CarDriverMotions.h"

@@ -1,4 +1,4 @@
-/* The Walker vehicle (class described in Game/Walker.h), which also serves the WalkerCannon kind.
+/* The Walker vehicle (class described in Walker.h), which also serves the WalkerCannon kind.
  * File name inferred from the class. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first).
  *

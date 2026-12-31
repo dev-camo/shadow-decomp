@@ -1,5 +1,5 @@
 /* The functions that run the special weapons' load and unload hooks (file name inferred from the
- * alphabetical link order of the North American Xbox release, see Game/Weapon.cpp: the file stands
+ * alphabetical link order of the North American Xbox release, see Weapon.cpp: the file stands
  * between WeaponRocketLauncher.cpp and WeaponSpecialHealCannon.cpp there, 0x26BBD0). Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/WeaponSpecial.h"

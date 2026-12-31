@@ -1,4 +1,4 @@
-/* The TANK and TURNOVER gadgets (class described in Game/TurnOver.h). File name inferred from the
+/* The TANK and TURNOVER gadgets (class described in TurnOver.h). File name inferred from the
  * namespace. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *

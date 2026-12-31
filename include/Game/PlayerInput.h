@@ -21,7 +21,7 @@ namespace Player {
 class PlayerInput {
   public:
     /* The bits of m_buttons, m_pressed and m_released that the game tests, with the button of the
-     * GameCube pad that sets each (names inferred from what Game/PlayerControlUserInput.cpp does
+     * GameCube pad that sets each (names inferred from what PlayerControlUserInput.cpp does
      * for them). */
     enum Button {
         BUTTON_JUMP = 0x10,            /* A */

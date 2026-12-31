@@ -11,9 +11,9 @@ namespace Vehicle {
 
 /* The motions of a character that drives a car: VHICLEMOTION.MTP for the three cars and BIKE.MTP
  * for the bike (the class has no RTTI; its name, its functions' names and the file name are
- * inferred). It has one instance (Sonicteam::System::Singleton: Game/TVehicleCar.cpp, its first
+ * inferred). It has one instance (Sonicteam::System::Singleton: TVehicleCar.cpp, its first
  * user, holds the accessor, and the accessor's static pointer comes after the guard and the object
- * in that file's .sbss, USA (GUPE8P) 0x805EF840, as Game/Singleton.h describes). */
+ * in that file's .sbss, USA (GUPE8P) 0x805EF840, as Singleton.h describes). */
 class CarDriverMotions {
   public:
     CarDriverMotions();

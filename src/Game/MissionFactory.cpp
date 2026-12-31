@@ -1,4 +1,4 @@
-/* MissionFactory (class name from the North American Xbox release; see Game/MissionFactory.h). It
+/* MissionFactory (class name from the North American Xbox release; see MissionFactory.h). It
  * is a file of its own behind the mission's base class: in the E3 2005 prototype (G9SJ8P), whose
  * compiler expanded every visible function of a file, two of the base class's methods still call a
  * table lookup that stands between the two parts (0x801B5824, the name of a mission type). File

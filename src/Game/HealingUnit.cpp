@@ -1,4 +1,4 @@
-/* The HEALING_UNIT gadget (classes described in Game/HealingUnit.h). File name inferred from the
+/* The HEALING_UNIT gadget (classes described in HealingUnit.h). File name inferred from the
  * namespace. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *

@@ -49,7 +49,7 @@ class CollisionResult {
      * allocator supplies the links and flags for individual allocations. */
     CollisionResult() : m_targetPointer(0), m_detail(0) {
 #ifndef SHADOW_MATCHING
-        /* See CollisionResultPool's constructor in Game/CollisionResultList.cpp. Leave the
+        /* See CollisionResultPool's constructor in CollisionResultList.cpp. Leave the
          * allocator's heap bit intact for end markers. */
         m_range = 0;
 #endif
@@ -86,7 +86,7 @@ class CollisionResult {
     }
     /* The details of the hit, or 0 when they were not asked for (name inferred from the class). The
      * GameCube releases expand this function everywhere; the PS2 release calls it at SLUS-21261
-     * 0x2E1150, among others in Game/GadgetCrash3D.cpp. */
+     * 0x2E1150, among others in GadgetCrash3D.cpp. */
     CollisionDetail *GetDetail() const {
         return m_detail;
     }
@@ -101,7 +101,7 @@ class CollisionResult {
      * kind of the surface (names inferred; the readers call them attr and kind).
      * Matching workaround: two inferred functions that no release has a copy of. Every function
      * that reads both parts calls GetRangeFlags twice in a row, and SweepSphere in
-     * Game/VehicleCharaColli.cpp copies each part through a temporary, as the result of an inline
+     * VehicleCharaColli.cpp copies each part through a temporary, as the result of an inline
      * function. With the two expressions in the assignments it has 1,952 bytes instead of 1,960;
      * with a local variable for each it compiles the same as with these functions. Revisit when a
      * copy is found. */

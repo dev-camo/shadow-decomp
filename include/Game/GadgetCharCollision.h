@@ -1,7 +1,7 @@
 #ifndef GAME_GADGETCHARCOLLISION_H
 #define GAME_GADGETCHARCOLLISION_H
 
-/* Matching workaround: <vector> comes before boost/function.hpp. In Game/GadgetCharCollision.cpp
+/* Matching workaround: <vector> comes before boost/function.hpp. In GadgetCharCollision.cpp
  * the original emits function1's call operator (USA (GUPE8P) 0x8015CB14) after the vector code it
  * instantiates; with boost/function.hpp first the call operator comes before the vector's insert,
  * as it does in no matched unit that reaches <vector> first (WeaponLockonBase). Revisit if the

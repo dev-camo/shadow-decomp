@@ -10,7 +10,7 @@
 
 /* An event movie and the stage that follows it (name and field names inferred: the stage sequences
  * play "E%04d.sfd" for eventId and start StageManager(stageNumber) when stageNumber > 0). The movie
- * table of Game/EventMovieManager.cpp holds these, and entries copy them as one 8-byte block. */
+ * table of EventMovieManager.cpp holds these, and entries copy them as one 8-byte block. */
 struct EventMovie {
     /* 0x0 */ s32 eventId;
     /* 0x4 */ s32 stageNumber;
@@ -29,7 +29,7 @@ CHECK_SIZEOF(EventMovieEntry, 0xC);
 /* 0xC-byte singleton container holding a std::vector<EventMovieEntry> reserved to 16 entries
  * (class, entry, and method names inferred from EventMovie, the North American Xbox release message
  * "event playback table [%04 - %04d] is missing" in Japanese at 0x46DCF8, and the callers; original
- * class name unknown). Its instance pointer is in the .sbss of Game/EventControl.cpp (USA (GUPE8P)
+ * class name unknown). Its instance pointer is in the .sbss of EventControl.cpp (USA (GUPE8P)
  * 0x805EF2C8), which only calls GetMovieBit. In the North American Xbox release, GetGoalEventId
  * (0x226D20), SetAllKinds (0x226DC0), GetNext (0x226E50), and QueueStageMovies (0x227290) receive
  * this in ecx (Clear is inlined), while GetMovieBit (0x226CB0) takes no this pointer. */
@@ -59,7 +59,7 @@ class EventMovieManager : public Sonicteam::System::Singleton<EventMovieManager>
     int GetGoalEventId(int character);
     /* Returns the bit that records event movie eventId in the save data's set of watched movies,
      * or -1 when the movie has none (USA (GUPE8P) 0x8025D280; meaning inferred from its callers in
-     * Game/StageMovie.cpp and Game/StaffRollMovies.cpp; in PS2 SLUS-21261 the return value is
+     * StageMovie.cpp and StaffRollMovies.cpp; in PS2 SLUS-21261 the return value is
      * narrowed to a signed byte at 0x5264A0 and 0x5264BC, indicating an enumeration there). */
     static int GetMovieBit(s32 eventId);
 

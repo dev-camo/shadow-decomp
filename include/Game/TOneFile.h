@@ -155,10 +155,10 @@ inline RpClump *TOneFile::LoadClump(const char *name) {
 }
 
 /* The parent of the tasks that load files, which InitializeGame sets (USA (GUPE8P) 0x805EE190;
- * defined in Game/TOneFile.cpp). */
+ * defined in TOneFile.cpp). */
 extern Task *g_oneFileTaskParent;
 /* The number of tasks that are loading files with a callback, from all archives. The end of a stage
- * waits until there are none (USA (GUPE8P) 0x805EE194; defined in Game/TOneFile.cpp). */
+ * waits until there are none (USA (GUPE8P) 0x805EE194; defined in TOneFile.cpp). */
 extern int g_oneFileLoadCount;
 
 #endif

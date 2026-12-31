@@ -177,7 +177,7 @@ class ServerGC : public Server {
 CHECK_SIZEOF(ServerGC, 0x14);
 
 /* One pad's vibration state (Vibration::ManagerUnit). It owns its 0x18-byte implementation object
- * (ManagerUnit::Impl, defined in Game/VibrationManagerUnit.cpp; name inferred): the destructor is
+ * (ManagerUnit::Impl, defined in VibrationManagerUnit.cpp; name inferred): the destructor is
  * the scoped_ptr's, which passes m_impl to boost::checked_delete. */
 class ManagerUnit {
   public:

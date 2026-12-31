@@ -12,7 +12,7 @@
 
 /* The object at 0x2C of PJSCamera::StageCameraManager (placeholder name after the destructor at
  * 0x801C96A4, which deletes it; the class is unknown). The constructor sets the pointer to null and
- * nothing in Game/StageCameraManager.cpp sets it otherwise. Only its virtual destructor is known:
+ * nothing in StageCameraManager.cpp sets it otherwise. Only its virtual destructor is known:
  * the table pointer is at 0x4 and the destructor is its first virtual function. */
 class UnkStageCameraObject_801C96A4 {
   public:

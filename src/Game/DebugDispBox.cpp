@@ -1,4 +1,4 @@
-/* DebugDispBox (class name from RTTI): see Game/DebugDispBox.h. File name inferred from the class.
+/* DebugDispBox (class name from RTTI): see DebugDispBox.h. File name inferred from the class.
  * Definitions are in reverse address order (the compiler emits functions last-defined first). */
 #include "Game/DebugDispBox.h"
 #include "Game/ToRwMatrix.h"

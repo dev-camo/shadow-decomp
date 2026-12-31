@@ -1,6 +1,6 @@
 /* SaveCycle::CycleTask, SaveCycle::CycleBase, SaveCycle::CycleController and
- * SaveCycle::CardTaskOwner (classes described in Game/SaveCycle.h, Game/SaveCycleController.h and
- * Game/SaveCycleCardTaskOwner.h). File name inferred from the namespace. Definitions are in
+ * SaveCycle::CardTaskOwner (classes described in SaveCycle.h, SaveCycleController.h and
+ * SaveCycleCardTaskOwner.h). File name inferred from the namespace. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/SaveCycle.h"
 #include "Game/SaveCycleCardTaskOwner.h"

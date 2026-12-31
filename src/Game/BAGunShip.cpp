@@ -1,4 +1,4 @@
-/* The BAGunShip gadget (class described in Game/BAGunShip.h). File name inferred from the class.
+/* The BAGunShip gadget (class described in BAGunShip.h). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The callbacks it hands to the attack object and to the collision object are boost::function

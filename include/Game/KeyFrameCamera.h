@@ -16,7 +16,7 @@ class CameraMode;
 } // namespace System
 } // namespace SonicteamUSA
 
-/* The cameras of the key frame files (Game/KeyFrameFile.h) and the use of the camera motions. The
+/* The cameras of the key frame files (KeyFrameFile.h) and the use of the camera motions. The
  * names of the game's own types, members and functions are inferred. */
 
 /* The settings of a camera that looks at a target and has a roll (NNS_CAMERA_TARGET_ROLL in the NN

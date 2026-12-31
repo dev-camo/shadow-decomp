@@ -14,7 +14,7 @@ class TVehicleBase;
 
 /* Vehicle::Effect (class name from RTTI, with Task as its only base): a task that
  * Vehicle::VehicleTask's constructor creates for its vehicle. Its constructor (0x8034F390) names
- * the task "VehicleEffect", keeps its 0x1C-byte Impl (defined in Game/VehicleEffect.cpp) at 0x28
+ * the task "VehicleEffect", keeps its 0x1C-byte Impl (defined in VehicleEffect.cpp) at 0x28
  * and stores itself at 0x74 of the vehicle; the destructor clears that pointer again. The creator
  * allocates 0x30 bytes; the word at 0x2C is not used here. Inside namespace Vehicle this class
  * hides the global Effect namespace, so the vehicles that use Effect::System must not include this
@@ -25,7 +25,7 @@ class Effect : public Task {
 
     Effect(Task *parent, const boost::shared_ptr<TVehicleBase> &vehicle);
     virtual ~Effect();
-    /* Updates the damage effect (see Game/VehicleEffect.cpp). */
+    /* Updates the damage effect (see VehicleEffect.cpp). */
     virtual void Update(float dt);
 
     /* Looks up the vehicle's kind (TVehicleBase::GetKind) in s_effectIds and, when its destroyed id

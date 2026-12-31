@@ -25,7 +25,7 @@ struct SE_TABLE {
     /* 0x08 */ s8 bank;
     /* 0x09 */ s8 number;  /* the sound's number in the bank; negative for a record without sound */
     /* 0x0A */ s16 volume; /* a percentage of full volume that is added to the volume; 0 for none */
-    /* 0x0C */ u8 range;   /* in units of 100; 0 for 400 (GetRange in Game/SoundEffectRange.h) */
+    /* 0x0C */ u8 range;   /* in units of 100; 0 for 400 (GetRange in SoundEffectRange.h) */
     /* 0x0D */ u8 count;   /* the sound's length in frames; 0 for 120 */
     /* 0x0E */ u8 flags;   /* SETableFlag */
     /* 0x0F */ u8 priority;  /* larger is more important, but 10 is the lowest (CreateNewCall) */
@@ -67,7 +67,7 @@ CHECK_SIZEOF(AudioTableGroup, 0x10);
 class AudioTableUnit {
   public:
     /* The groups, named after their files, AudioDataSystem.bin to AudioDataEnemy.bin. The stage's
-     * file is one of those in the table in Game/AudioTableUnit.cpp. */
+     * file is one of those in the table in AudioTableUnit.cpp. */
     enum Group {
         GROUP_SYSTEM,
         GROUP_GADGET,

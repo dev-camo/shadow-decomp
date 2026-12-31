@@ -1,4 +1,4 @@
-/* PJSCamera::CameraModeTestPlayer (described in Game/CameraModeTestPlayer.h), USA (GUPE8P)
+/* PJSCamera::CameraModeTestPlayer (described in CameraModeTestPlayer.h), USA (GUPE8P)
  * 0x801C6068-0x801C64AC. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/CameraModeTestPlayer.h"

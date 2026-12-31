@@ -1,6 +1,6 @@
 /* @unnamed@EnemyVacuumObject_cpp@::CEnemyVacuumObject (class name from RTTI, with VacuumObject as
  * its only direct base): an enemy's model while a VacuumCommand pulls it in, and the functions
- * that create it (described in Game/EnemyVacuumObject.h). When it is released it is thrown out as
+ * that create it (described in EnemyVacuumObject.h). When it is released it is thrown out as
  * an EnemyVacuumBullet. File name from the class's RTTI name. It follows VacuumContainer's
  * Container closely. Method and member names are inferred. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */

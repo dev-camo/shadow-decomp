@@ -1,4 +1,4 @@
-/* Game/IsndADX.cpp (file name inferred from the class): the game's streams (IsndADX), with the
+/* IsndADX.cpp (file name inferred from the class): the game's streams (IsndADX), with the
  * tasks that play ADX files (TObjBGM) and files of the voice archive (TObjSERIF) through CRI ADXT
  * handles, and the list of files that a TObjBGM plays without a gap (BGM_SEAMLESSPLAY).
  *

@@ -1,4 +1,4 @@
-/* The ROCKET gadget (classes described in Game/Rocket.h). File name inferred from the namespace.
+/* The ROCKET gadget (classes described in Rocket.h). File name inferred from the namespace.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first).
  *

@@ -81,8 +81,8 @@ class HandleTable {
 };
 CHECK_SIZEOF(HandleTable, 0x8);
 
-/* The accessor, with the creating function expanded in it, is kept from Game/HandleUser.cpp (USA
- * (GUPE8P) 0x80045A00): the constructor is out of line, as for the classes in Game/Singleton.h. */
+/* The accessor, with the creating function expanded in it, is kept from HandleUser.cpp (USA
+ * (GUPE8P) 0x80045A00): the constructor is out of line, as for the classes in Singleton.h. */
 typedef Sonicteam::System::Singleton<HandleTable, Sonicteam::System::CreateStatic<HandleTable> >
     HandleTableSingleton;
 
@@ -99,10 +99,10 @@ CHECK_SIZEOF(HandleListNode, 0x10);
 
 /* A pool of list nodes for handles (name inferred): the node array, the first free node, the number
  * of nodes and the number in use, the layout of SharedListPool. Nothing in the game takes nodes
- * from it: Game/fn_801E5840.cpp only creates it at startup. The constructor and destructor are
+ * from it: fn_801E5840.cpp only creates it at startup. The constructor and destructor are
  * inline (inferred): the original's creating function (USA (GUPE8P) 0x80045B04) calls out-of-line
- * copies of both, kept from Game/HandleListPool.cpp (0x80045BBC and 0x80045B60), which
- * Game/Singleton.h's pattern gives when the constructor is inline. */
+ * copies of both, kept from HandleListPool.cpp (0x80045BBC and 0x80045B60), which
+ * Singleton.h's pattern gives when the constructor is inline. */
 class HandleListPool {
   public:
     /* Allocates capacity zeroed nodes (AllocateClearedMemory), resets their handles and links them
@@ -159,7 +159,7 @@ class HandleListPool {
 CHECK_SIZEOF(HandleListPool, 0x10);
 
 /* The accessor (USA (GUPE8P) 0x80045AD0) and the creating function (0x80045B04) are kept from
- * Game/HandleListPool.cpp. */
+ * HandleListPool.cpp. */
 typedef Sonicteam::System::Singleton<HandleListPool,
                                      Sonicteam::System::CreateStatic<HandleListPool> >
     HandleListPoolSingleton;

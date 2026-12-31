@@ -220,7 +220,7 @@ CHECK_SIZEOF(SetBKTank, 0xAC);
 CHECK_OFFSETOF(SetBKTank, m_effects, 0x58);
 CHECK_OFFSETOF(SetBKTank, m_barrierShown, 0xA8);
 
-/* Stage controller helpers called by Game/Stg0202.cpp (names and namespace placement inferred
+/* Stage controller helpers called by Stg0202.cpp (names and namespace placement inferred
  * from bodies and callers; cdecl in the North American Xbox release: CreateController at 0x1CFC60,
  * DestroyController at 0x1CF620 and RestartController at 0x1CFD50). */
 

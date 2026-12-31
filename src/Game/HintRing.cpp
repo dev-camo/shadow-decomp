@@ -1,4 +1,4 @@
-/* The HINTRING gadget (class described in Game/HintRing.h). File name inferred from the class's
+/* The HINTRING gadget (class described in HintRing.h). File name inferred from the class's
  * namespace. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first).
  *

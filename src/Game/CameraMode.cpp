@@ -1,10 +1,10 @@
-/* SonicteamUSA::System::Camera::CameraMode (described in Game/CameraMode.h), the base class of the
+/* SonicteamUSA::System::Camera::CameraMode (described in CameraMode.h), the base class of the
  * camera modes. USA (GUPE8P) 0x8000E88C-0x8000EAE8. File name inferred from the class: the object
  * holds the class's vtable, type name and constructor. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). The vtable also makes the object carry a
  * weak copy of the inline OnInput; the link keeps the copy in CameraModeMtnViewer's object
  * (0x80008D48). The object ends with the implicit assignment of the parameter block, which the
- * constructor uses; the block's own functions follow in Game/CameraModeParam.cpp. */
+ * constructor uses; the block's own functions follow in CameraModeParam.cpp. */
 #include "Game/CameraMode.h"
 
 namespace SonicteamUSA {

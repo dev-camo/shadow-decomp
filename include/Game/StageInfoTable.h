@@ -80,79 +80,79 @@ CHECK_SIZEOF(StageInfo, 0x50);
  * Their names are inferred from the names of the stages in the table and from the steps (see
  * StageInfo::initialize). */
 
-/* Stage 0, defined in Game/Stg0000.cpp. */
+/* Stage 0, defined in Stg0000.cpp. */
 bool OnPracticeStageFinish();
 bool OnPracticeStageStartOver();
 bool OnPracticeStageResume();
 bool OnPracticeStageInitialize();
 
-/* Stage 200, defined in Game/Stg0200.cpp. */
+/* Stage 200, defined in Stg0200.cpp. */
 bool OnCircuitStageFinish();
 bool OnCircuitStageStartOver();
 bool OnCircuitStageResume();
 bool OnCircuitStageInitialize();
 
-/* Stage 202, defined in Game/Stg0202.cpp. */
+/* Stage 202, defined in Stg0202.cpp. */
 bool OnHighwayStageFinish();
 bool OnHighwayStageStartOver();
 bool OnHighwayStageResume();
 bool OnHighwayStageInitialize();
 
-/* Stage 301, defined in Game/Stg0301.cpp. */
+/* Stage 301, defined in Stg0301.cpp. */
 bool OnPrisonIslandStageFinish();
 bool OnPrisonIslandStageStartOver();
 bool OnPrisonIslandStageResume();
 bool OnPrisonIslandStageInitialize();
 
-/* Stage 402, defined in Game/Stg0402.cpp. */
+/* Stage 402, defined in Stg0402.cpp. */
 bool OnCanyon2StageFinish();
 bool OnCanyon2StageStartOver();
 bool OnCanyon2StageResume();
 bool OnCanyon2StageInitialize();
 
-/* Stage 403, defined in Game/Stg0403.cpp. */
+/* Stage 403, defined in Stg0403.cpp. */
 bool OnEWorldStageFinish();
 bool OnEWorldStageStartOver();
 bool OnEWorldStageResume();
 bool OnEWorldStageInitialize();
 
-/* Stage 501, defined in Game/Stg0501.cpp. */
+/* Stage 501, defined in Stg0501.cpp. */
 bool OnSkyStageFinish();
 bool OnSkyStageStartOver();
 bool OnSkyStageResume();
 bool OnSkyStageInitialize();
 
-/* Stage 502, defined in Game/Stg0502.cpp. */
+/* Stage 502, defined in Stg0502.cpp. */
 bool OnJungleStageFinish();
 bool OnJungleStageStartOver();
 bool OnJungleStageResume();
 bool OnJungleStageInitialize();
 
-/* Stage 503, defined in Game/Stg0503.cpp. */
+/* Stage 503, defined in Stg0503.cpp. */
 bool OnSpaceStageFinish();
 bool OnSpaceStageStartOver();
 bool OnSpaceStageResume();
 bool OnSpaceStageInitialize();
 
-/* Stage 504, defined in Game/Stg0504.cpp. */
+/* Stage 504, defined in Stg0504.cpp. */
 bool OnARKPast2StageFinish();
 bool OnARKPast2StageStartOver();
 bool OnARKPast2StageResume();
 bool OnARKPast2StageInitialize();
 
-/* Stage 601, defined in Game/Stg0601.cpp. */
+/* Stage 601, defined in Stg0601.cpp. */
 bool OnDoomsBase1StageFinish();
 bool OnDoomsBase1StageStartOver();
 bool OnDoomsBase1StageResume();
 bool OnDoomsBase1StageInitialize();
 
-/* Stage 602, defined in Game/Stg0602.cpp. */
+/* Stage 602, defined in Stg0602.cpp. */
 bool OnEggmansBaseStageFinish();
 bool OnEggmansBaseStageStartOver();
 bool OnEggmansBaseStageResume();
 bool OnEggmansBaseStageInitialize();
 
-/* Stage 710, defined in Game/Stg0710.cpp. */
+/* Stage 710, defined in Stg0710.cpp. */
 bool OnBossLastStageFinish();
 bool OnBossLastStageStartOver();
 bool OnBossLastStageResume();

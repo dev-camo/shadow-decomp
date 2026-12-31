@@ -1,4 +1,4 @@
-/* A result of a collision query, one node of the lists in Game/CollisionResultList.cpp (USA
+/* A result of a collision query, one node of the lists in CollisionResultList.cpp (USA
  * (GUPE8P) 0x80026430 to 0x800266D4, end excluded). The file's name is inferred from the class. The
  * list and the pool of the results are in the other file: operator delete calls the pool's short
  * Free (0x80026484), which this compiler would have expanded in a file that defines it. The list's

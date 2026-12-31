@@ -7,7 +7,7 @@
 namespace Player {
 namespace Npc {
 
-/* Returns a new NpcNoControl (Game/NpcControlNoControl.cpp) for the player (name inferred). */
+/* Returns a new NpcNoControl (NpcControlNoControl.cpp) for the player (name inferred). */
 Control::ControlBase *CreateNoControl(const boost::shared_ptr<PlayerBase> &player);
 
 } // namespace Npc

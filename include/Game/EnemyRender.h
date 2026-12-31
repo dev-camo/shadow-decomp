@@ -13,8 +13,8 @@ class EnemyMotion;
 struct _stMtnPlayWork;
 
 /* Enemy model and motion wrapper (class name EnemyRender and inner EnemyRender::Impl from RTTI in
- * Game/EnemyRender.cpp). Owners hold it through the boost::shared_ptr returned by
- * EnemyRender::Create; the constructor and destructor are defined in Game/EnemyRender.cpp, where
+ * EnemyRender.cpp). Owners hold it through the boost::shared_ptr returned by
+ * EnemyRender::Create; the constructor and destructor are defined in EnemyRender.cpp, where
  * boost::checked_delete<EnemyRender> is instantiated.
  *
  * Member function and member names are inferred from their bodies and callers (EggLastMech,

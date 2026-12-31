@@ -10,7 +10,7 @@ struct KeyFrameMotion;
 struct REGLIGHT_STRUCT;
 struct RP_LightInfo;
 
-/* The lights of the key frame files (Game/KeyFrameFile.h) and the use of the light motions, which
+/* The lights of the key frame files (KeyFrameFile.h) and the use of the light motions, which
  * LightMotionPlayer plays on the lights of the scene. The names in brackets are those of the NN
  * library's own records, from which the meaning of the members is known; all other names are
  * inferred. No file on the discs of the GameCube releases has a light or a light motion. */
@@ -89,7 +89,7 @@ CHECK_SIZEOF(SpecularLightRecord, 0x20);
 /* A light: the record of a chunk "NSLI", and what LightMotionPlayer creates for its motion. The
  * class has no RTTI. The constructor and the destructor are expanded where they are used; the North
  * American Xbox release has the constructor as a function of its own (0x1D030). SetFromLight and
- * SetFromEntry are defined in Game/LightMotionPlayer.cpp. */
+ * SetFromEntry are defined in LightMotionPlayer.cpp. */
 class KeyFrameLight {
   public:
     enum Type {

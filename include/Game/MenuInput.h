@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 
 /* The buttons of the menus, passed to IsMenuButtonPressed and IsMenuButtonRepeated (names inferred
- * from the callers in the AdvReal phases and from the button sets, Game/PadButtonSet.h).
+ * from the callers in the AdvReal phases and from the button sets, PadButtonSet.h).
  * MenuInput.cpp takes the set for each from a table, without a range check. An enumeration in the
  * original too: the PS2 release (SLUS-21261) narrows the word to a byte before it reads the table
  * (0x598E6C), as for its other enumerations. pad must be 0 to 5: 4 and 5 are the pads of the two

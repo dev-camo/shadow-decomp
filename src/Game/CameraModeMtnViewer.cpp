@@ -22,7 +22,7 @@
  * out of this file's .sbss (measured); defined, each compiles to the code of its copy (measured).
  * That the original file included the headers of these classes in this order is inferred from that
  * .sbss. DefaultDebugListener's type info names Singleton<DefaultDebugListener,
- * CreateStatic<DefaultDebugListener>> as a base, but the static data member of Game/Singleton.h's
+ * CreateStatic<DefaultDebugListener>> as a base, but the static data member of Singleton.h's
  * Singleton would come after the guard (measured), so GetDefaultDebugListener is written as a free
  * function; how the original declares that pointer is not established. Revisit when the original
  * headers or names are found. */

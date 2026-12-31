@@ -27,7 +27,7 @@
 namespace GadgetCommand {
 
 /* GadgetCommand::GadgetCommand (class name from RTTI, with CharCommand as its only base). The
- * destructor and GetName are in Game/GadgetCommand.cpp, with the vtable. */
+ * destructor and GetName are in GadgetCommand.cpp, with the vtable. */
 class GadgetCommand : public CharCommand {
   public:
     /* The types of these commands, with the names of the table that GetName searches. An

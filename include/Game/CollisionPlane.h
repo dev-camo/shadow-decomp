@@ -9,7 +9,7 @@ namespace SonicteamUSA {
 namespace System {
 namespace Collision {
 
-/* A plane that the two triangle tests of Game/SphereTriangle.h check a triangle against (name
+/* A plane that the two triangle tests of SphereTriangle.h check a triangle against (name
  * inferred; layout from TestSphereTriangle, which reads the point at 0x8 and the normal at 0x14 of
  * each list node, after the node's two links). */
 struct CollisionPlane {

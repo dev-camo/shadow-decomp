@@ -1,5 +1,5 @@
 /* AdvReal::Synopsis::Phase (file name inferred from the namespace/class name, as for
- * Game/AdvRealMovie.cpp): the "story so far" screen of the CSD project csdFiles/Synopsis. It
+ * AdvRealMovie.cpp): the "story so far" screen of the CSD project csdFiles/Synopsis. It
  * scrolls text lines up the screen, fades each line in and out and plays its voice, then continues
  * the story. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
@@ -431,7 +431,7 @@ struct Node {
 };
 CHECK_SIZEOF(Node, 0x28);
 
-/* The Pimpl (name inferred, as in Game/AdvRealMovie.cpp). Method and member names are inferred. */
+/* The Pimpl (name inferred, as in AdvRealMovie.cpp). Method and member names are inferred. */
 class Phase::phaseImpl {
   public:
     /* Synopsis state (names inferred from the update flow; one byte in the PS2 release
