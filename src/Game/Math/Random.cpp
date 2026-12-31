@@ -36,8 +36,10 @@ class Random {
     static const u32 STATE_SIZE = 624;
     static const u32 STATE_SHIFT = 397;
 
-    /* Returns the next 32 random bits, regenerating the whole state when it is used up. */
-    inline u32 NextBits();
+    /* Returns the next 32 random bits, regenerating the whole state when it is used up. Its callers
+     * expand it; the PS2 release (SLUS-21261) keeps it at 0x0028D6C0, in front of RandomInt (name
+     * inferred). */
+    u32 NextBits();
 
     /* 0x04 */ u32 m_state[STATE_SIZE];
     /* 0x9C4 */ u32 m_index;
@@ -59,32 +61,6 @@ void Random::SetSeed(u32 seed) {
         m_state[m_index] =
             1812433253 * (m_state[m_index - 1] ^ (m_state[m_index - 1] >> 30)) + m_index;
     }
-}
-
-u32 Random::NextBits() {
-    u32 bits;
-    int kk;
-    if (m_index >= STATE_SIZE) {
-        for (kk = 0; kk < STATE_SIZE - STATE_SHIFT; kk++) {
-            bits = (m_state[kk] & 0x80000000) | (m_state[kk + 1] & 0x7FFFFFFF);
-            m_state[kk] = m_state[kk + STATE_SHIFT] ^ (bits >> 1) ^ s_twistMatrix[bits & 1];
-        }
-        for (; kk < STATE_SIZE - 1; kk++) {
-            bits = (m_state[kk] & 0x80000000) | (m_state[kk + 1] & 0x7FFFFFFF);
-            m_state[kk] =
-                m_state[kk + STATE_SHIFT - STATE_SIZE] ^ (bits >> 1) ^ s_twistMatrix[bits & 1];
-        }
-        bits = (m_state[STATE_SIZE - 1] & 0x80000000) | (m_state[0] & 0x7FFFFFFF);
-        m_state[STATE_SIZE - 1] = m_state[STATE_SHIFT - 1] ^ (bits >> 1) ^ s_twistMatrix[bits & 1];
-        m_index = 0;
-    }
-
-    bits = m_state[m_index++];
-    bits ^= bits >> 11;
-    bits ^= (bits << 7) & 0x9D2C5680;
-    bits ^= (bits << 15) & 0xEFC60000;
-    bits ^= bits >> 18;
-    return bits;
 }
 
 /* The generator that the free functions below draw from (name inferred). */
@@ -121,7 +97,7 @@ float Random::NextFloat() {
 }
 
 u32 Random::NextInt(u32 count) {
-    double scaled = std::floor(count * NextFloat());
+    float scaled = std::floor(count * NextFloat());
     //! @bug NextFloat() rounds NextBits() >= 0xFFFFFF80 up to 1.0f (frsp at USA (GUPE8P)
     //! 0x8040EC74, Japan (GUPJ8P) 0x8040F2B4, PAL (GUPP8P) 0x8040FCC4), and the original multiplies
     //! in single precision (fmuls at USA 0x8040EAF0, Japan 0x8040F130, PAL 0x8040FB40), returning
@@ -144,4 +120,30 @@ u32 Random::NextInt(u32 count) {
 
 u32 RandomInt(u32 count) {
     return s_random.NextInt(count);
+}
+
+u32 Random::NextBits() {
+    u32 bits;
+    int kk;
+    if (m_index >= STATE_SIZE) {
+        for (kk = 0; kk < STATE_SIZE - STATE_SHIFT; kk++) {
+            bits = (m_state[kk] & 0x80000000) | (m_state[kk + 1] & 0x7FFFFFFF);
+            m_state[kk] = m_state[kk + STATE_SHIFT] ^ (bits >> 1) ^ s_twistMatrix[bits & 1];
+        }
+        for (; kk < STATE_SIZE - 1; kk++) {
+            bits = (m_state[kk] & 0x80000000) | (m_state[kk + 1] & 0x7FFFFFFF);
+            m_state[kk] =
+                m_state[kk + STATE_SHIFT - STATE_SIZE] ^ (bits >> 1) ^ s_twistMatrix[bits & 1];
+        }
+        bits = (m_state[STATE_SIZE - 1] & 0x80000000) | (m_state[0] & 0x7FFFFFFF);
+        m_state[STATE_SIZE - 1] = m_state[STATE_SHIFT - 1] ^ (bits >> 1) ^ s_twistMatrix[bits & 1];
+        m_index = 0;
+    }
+
+    bits = m_state[m_index++];
+    bits ^= bits >> 11;
+    bits ^= (bits << 7) & 0x9D2C5680;
+    bits ^= (bits << 15) & 0xEFC60000;
+    bits ^= bits >> 18;
+    return bits;
 }
