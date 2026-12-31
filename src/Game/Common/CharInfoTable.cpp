@@ -36,7 +36,7 @@ bool CharInfoTable::Add(boost::shared_ptr<CharInfo> charInfo) {
     return false;
 }
 
-void CharInfoNode::Clear() {
+inline void CharInfoNode::Clear() {
     charInfo.reset();
 }
 
