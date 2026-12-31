@@ -54,7 +54,7 @@ static const float s_sphereRadius = MetersToUnits(0.7f);
 static bool FilterCallback(const CollisionFilterRecord *record) {
     const CollisionFilterParam *param =
         reinterpret_cast<const CollisionFilterParam *>(record->context);
-    if (record->target) {
+    if (record->target != NULL) {
         if (!param->driver.expired()) {
             CharaColliBaseCharInfo *colliInfo =
                 dynamic_cast<CharaColliBaseCharInfo *>(record->target);

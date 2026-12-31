@@ -63,9 +63,7 @@ Researcher::Researcher(Task *parent, SetAdapter *owner)
     m_missionTarget->SetVisible(true);
 
     Vector3 above(0.0f, s_missionTargetHeight, 0.0f);
-    const Vector3 &position = m_charInfo->m_position + above;
-
-    m_missionTarget->SetPosition(position);
+    m_missionTarget->SetPosition(m_charInfo->m_position + above);
 
     SetupModel();
 }

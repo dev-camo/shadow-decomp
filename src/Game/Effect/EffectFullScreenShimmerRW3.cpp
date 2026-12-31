@@ -137,17 +137,19 @@ void FullScreenShimmer::SetParam(const FullScreenShimmerParam &parameters) {
     if (m_parameters.m_width.m_divisions < 1) {
         m_parameters.m_width.m_divisions = 1;
     }
-    if (m_parameters.m_enable) {
-        if (previous.m_width.m_divisions != m_parameters.m_width.m_divisions ||
-            previous.m_height.m_divisions != m_parameters.m_height.m_divisions) {
-            AllocateGrid();
-        } else if (previous.m_width.m_rangeMax != m_parameters.m_width.m_rangeMax ||
-                   previous.m_width.m_rangeMin != m_parameters.m_width.m_rangeMin ||
-                   previous.m_height.m_rangeMax != m_parameters.m_height.m_rangeMax ||
-                   previous.m_height.m_rangeMin != m_parameters.m_height.m_rangeMin) {
-            m_gridHeight = 0;
-            m_gridWidth = 0;
-        }
+    if (!m_parameters.m_enable) {
+        return;
+    }
+
+    if (previous.m_width.m_divisions != m_parameters.m_width.m_divisions ||
+        previous.m_height.m_divisions != m_parameters.m_height.m_divisions) {
+        AllocateGrid();
+    } else if (previous.m_width.m_rangeMax != m_parameters.m_width.m_rangeMax ||
+               previous.m_width.m_rangeMin != m_parameters.m_width.m_rangeMin ||
+               previous.m_height.m_rangeMax != m_parameters.m_height.m_rangeMax ||
+               previous.m_height.m_rangeMin != m_parameters.m_height.m_rangeMin) {
+        m_gridHeight = 0;
+        m_gridWidth = 0;
     }
 }
 

@@ -230,6 +230,7 @@ void EnemyAIState_EggPierrotAI_GoHome::Enter() {
 void EnemyAIState_EggPierrotAI_GoHome::Update() {
     if (m_ai->m_enemy->MoveToDestination()) {
         m_ai->OnWait();
+        return;
     }
 }
 
@@ -325,8 +326,12 @@ void EnemyAIState_EggPierrotAI_BakudanAttack::Update() {
     m_ai->m_enemy->TurnToDesiredYaw();
     if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->OnWait();
-    } else if (m_ai->m_pierrot->m_isTargetInMoveRange) {
+        return;
+    }
+
+    if (m_ai->m_pierrot->m_isTargetInMoveRange) {
         m_ai->OnAttack();
+        return;
     }
 }
 

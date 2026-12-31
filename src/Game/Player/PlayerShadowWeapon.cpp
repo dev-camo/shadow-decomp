@@ -295,51 +295,52 @@ void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon
     m_flags.Reset(FLAG_TRIGGER);
     m_flags.Reset(FLAG_ATTACKING);
 
-    if (m_weapon) {
-        switch (m_weapon->GetType()) {
-        case Weapon::Type::Gun:
-        case Weapon::Type::Laser:
-            m_control = CreateControlGun(this, m_weapon);
-            break;
-        case Weapon::Type::Cannon:
-            m_control = CreateControlCannon(this, m_weapon);
-            break;
-        case Weapon::Type::Lockon:
-            m_control = CreateControlLockon(this, m_weapon);
-            break;
-        case Weapon::Type::Stick:
-            m_control = CreateControlStick(this, m_weapon);
-            break;
-        case Weapon::Type::Vacuum:
-            m_control = CreateControlVacuum(this, m_weapon);
-            break;
-        }
+    if (!m_weapon) {
+        return;
+    }
 
-        if (m_weapon->IsAlwaysAimed()) {
-            m_owner->m_motion->SetAiming(true);
-        }
-        WeaponModel *model = m_weapon->m_model;
-        if (model && m_owner->m_motion) {
-            model->SetMaterialParam(m_owner->m_motion->GetMaterialParam());
-        }
-        m_owner->m_motion->SelectHandPair(Weapon::GetHandPair(m_weapon->m_kind));
-        m_owner->m_motion->SetIKTarget(PlayerMotion::LIMB_LEFT_ARM,
-                                       boost::bind(&ShadowWeapon::OnIKEvent, this, _1));
-        m_gripOffset = m_weapon->GetGripOffset();
-        m_gripAngle = 90.0f * Weapon::GetGripAngleRatio(m_weapon->m_kind);
+    switch (m_weapon->GetType()) {
+    case Weapon::Type::Gun:
+    case Weapon::Type::Laser:
+        m_control = CreateControlGun(this, m_weapon);
+        break;
+    case Weapon::Type::Cannon:
+        m_control = CreateControlCannon(this, m_weapon);
+        break;
+    case Weapon::Type::Lockon:
+        m_control = CreateControlLockon(this, m_weapon);
+        break;
+    case Weapon::Type::Stick:
+        m_control = CreateControlStick(this, m_weapon);
+        break;
+    case Weapon::Type::Vacuum:
+        m_control = CreateControlVacuum(this, m_weapon);
+        break;
+    }
 
-        m_owner->m_status.Set(PlayerStatus::HasWeapon);
-        if (!m_owner->m_status.Test(PlayerStatus::Super)) {
-            PlayerStageStatus *playerStatus =
-                StageStatus::Instance()->GetPlayer(m_owner->GetUserID());
-            if (playerStatus) {
-                playerStatus->m_buttons.SetWeaponType(m_weapon->m_type);
-                playerStatus->m_buttons.SetWeaponKind(m_weapon->m_kind);
-            }
+    if (m_weapon->IsAlwaysAimed()) {
+        m_owner->m_motion->SetAiming(true);
+    }
+    WeaponModel *model = m_weapon->m_model;
+    if (model && m_owner->m_motion) {
+        model->SetMaterialParam(m_owner->m_motion->GetMaterialParam());
+    }
+    m_owner->m_motion->SelectHandPair(Weapon::GetHandPair(m_weapon->m_kind));
+    m_owner->m_motion->SetIKTarget(PlayerMotion::LIMB_LEFT_ARM,
+                                   boost::bind(&ShadowWeapon::OnIKEvent, this, _1));
+    m_gripOffset = m_weapon->GetGripOffset();
+    m_gripAngle = 90.0f * Weapon::GetGripAngleRatio(m_weapon->m_kind);
+
+    m_owner->m_status.Set(PlayerStatus::HasWeapon);
+    if (!m_owner->m_status.Test(PlayerStatus::Super)) {
+        PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_owner->GetUserID());
+        if (playerStatus) {
+            playerStatus->m_buttons.SetWeaponType(m_weapon->m_type);
+            playerStatus->m_buttons.SetWeaponKind(m_weapon->m_kind);
         }
-        if (m_owner->IsHidden()) {
-            Hide();
-        }
+    }
+    if (m_owner->IsHidden()) {
+        Hide();
     }
 }
 

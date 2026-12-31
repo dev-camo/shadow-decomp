@@ -168,10 +168,17 @@ void EnemyAIState_BkGiantAI_ChaseTarget::Update() {
     m_ai->m_enemy->MoveToDestination();
     if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_GoHome::Instance());
-    } else if (m_ai->m_targetInfo.GetDistanceXZ() < 30.0f) {
+        return;
+    }
+
+    if (m_ai->m_targetInfo.GetDistanceXZ() < 30.0f) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_BkGiantAI_StickAttack::Instance());
-    } else if (m_ai->m_timer.IsExpired()) {
+        return;
+    }
+
+    if (m_ai->m_timer.IsExpired()) {
         m_ai->OnWait();
+        return;
     }
 }
 
@@ -187,12 +194,16 @@ void EnemyAIState_BkGiantAI_StickAttack::Enter() {
 void EnemyAIState_BkGiantAI_StickAttack::Update() {
     if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->OnWait();
-    } else if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
+        return;
+    }
+
+    if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
         if (m_ai->m_targetInfo.GetDistanceXZ() > 30.0f) {
             m_ai->m_stateMachine.ChangeState(EnemyAIState_BkGiantAI_ChaseTarget::Instance());
-        } else {
-            m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
+            return;
         }
+
+        m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
     }
 }
 

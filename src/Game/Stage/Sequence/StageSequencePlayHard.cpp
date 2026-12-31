@@ -149,11 +149,14 @@ void Phase::Impl::UpdateSave() {
                 ->ClearMessageDisp();
             m_state = STATE_DONE;
         }
-    } else if (Sonicteam::System::Singleton<
-                   SaveMessageManager,
-                   Sonicteam::System::CreateStatic<SaveMessageManager> >::Instance()
-                   ->IsHidden()) {
+        return;
+    }
+
+    if (Sonicteam::System::Singleton<
+            SaveMessageManager, Sonicteam::System::CreateStatic<SaveMessageManager> >::Instance()
+            ->IsHidden()) {
         m_state = STATE_DONE;
+        return;
     }
 }
 

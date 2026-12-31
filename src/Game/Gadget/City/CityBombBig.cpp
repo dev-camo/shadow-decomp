@@ -137,9 +137,8 @@ void CityBombBig::UpdateBody(float dt) {
             m_particleCtrl->Stop();
 
             EffectCrash3DRParams parameters(m_charInfo, 0);
-            GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1000);
-            parameters.clump = static_cast<RpClump *>(
-                ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
+            parameters.clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+                RESOURCE_STAGE_GADGET, m_model->GetPartInfo(1000)->clumpFile));
             parameters.groundY = m_charInfo->m_position.y;
             parameters.speed = 1.0f;
             parameters.bounce = 0;
@@ -205,9 +204,7 @@ void CityBombBig::UpdateModelMatrix() {
 
     if (m_missionTarget) {
         Vector3 above(0.0f, s_missionTargetHeight, 0.0f);
-
-        const Vector3 &position = above + m_charInfo->m_position;
-        m_missionTarget->SetPosition(position);
+        m_missionTarget->SetPosition(above + m_charInfo->m_position);
     }
 }
 

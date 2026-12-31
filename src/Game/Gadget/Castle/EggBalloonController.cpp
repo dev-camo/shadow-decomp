@@ -141,12 +141,14 @@ bool PathControl::NextRoute() {
 }
 
 void PathControl::SetRoute(int route, float fraction) {
-    if (route >= m_route) {
-        m_route = route;
-        SetupPath();
-        if (0.0f <= fraction && fraction <= 1.0f) {
-            m_distance = fraction * m_path.GetLength();
-        }
+    if (route < m_route) {
+        return;
+    }
+
+    m_route = route;
+    SetupPath();
+    if (0.0f <= fraction && fraction <= 1.0f) {
+        m_distance = fraction * m_path.GetLength();
     }
 }
 

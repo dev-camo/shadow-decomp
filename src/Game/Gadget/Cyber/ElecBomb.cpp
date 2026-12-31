@@ -146,8 +146,7 @@ bool ElecBomb::IsCharacterNear() {
 
     character = PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock();
     if (character) {
-        const Vector3 &difference = m_charInfo->m_position - character->m_position;
-        if (difference.LengthSquared() <= 22500.0f) {
+        if ((m_charInfo->m_position - character->m_position).LengthSquared() <= 22500.0f) {
             AddScore(character, SCORE_ELEC_BOMB);
             return true;
         }
@@ -173,9 +172,7 @@ void ElecBomb::UpdateModelMatrix() {
 
     if (m_missionTarget) {
         Vector3 above(0.0f, 170.0f, 0.0f);
-
-        const Vector3 &position = above + m_charInfo->m_position;
-        m_missionTarget->SetPosition(position);
+        m_missionTarget->SetPosition(above + m_charInfo->m_position);
     }
 }
 

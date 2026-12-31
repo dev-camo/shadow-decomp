@@ -403,41 +403,40 @@ void Helicopter::OnCollisionBarB(ColliDetectArgs &args) {
 }
 
 void Helicopter::OnCollision(ColliDetectArgs &args, bool barA) {
-    if (!args.m_hits) {
-        return;
-    }
+    if (args.m_hits) {
+        boost::shared_ptr<CharInfo> player =
+            PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
-    boost::shared_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
+        for (CollisionResultIterator iterator(args.m_hits->Begin()); iterator != args.m_hits->End();
+             iterator++) {
+            boost::shared_ptr<CharInfo> charInfo =
+                CharaColliManagerSingleton::Instance()->GetOwner((*iterator)->GetTarget()).lock();
 
-    for (CollisionResultIterator iterator(args.m_hits->Begin()); iterator != args.m_hits->End();
-         iterator++) {
-        boost::shared_ptr<CharInfo> charInfo =
-            CharaColliManagerSingleton::Instance()->GetOwner((*iterator)->GetTarget()).lock();
+            if (charInfo && player == charInfo) {
+                Matrix34 matrix;
 
-        if (charInfo && player == charInfo) {
-            Matrix34 matrix;
+                matrix = g_identityMatrix;
+                matrix.Translate(m_charInfo->m_position);
+                matrix.RotateY(m_charInfo->m_rotation.y);
+                matrix.RotateX(m_charInfo->m_rotation.x);
 
-            matrix = g_identityMatrix;
-            matrix.Translate(m_charInfo->m_position);
-            matrix.RotateY(m_charInfo->m_rotation.y);
-            matrix.RotateX(m_charInfo->m_rotation.x);
+                /* The bar in the gadget's current placement. */
+                const Line &bar = barA ? s_barA : s_barB;
+                /* Copy-initialised: the original copies the constructed segment with the segment's
+                 * out-of-line copy constructor. */
+                Line line = Line(matrix * bar.start, matrix * bar.end);
 
-            /* The bar in the gadget's current placement. */
-            const Line &bar = barA ? s_barA : s_barB;
-            /* Copy-initialised: the original copies the constructed segment with the segment's
-             * out-of-line copy constructor. */
-            Line line = Line(matrix * bar.start, matrix * bar.end);
+                m_hangPosition = GetClosestPointOnSegment(&line, &m_charInfo->m_position);
 
-            m_hangPosition = GetClosestPointOnSegment(&line, &m_charInfo->m_position);
+                /* The original copies Matrix34::Inverse's result into a second stack matrix
+                 * (Matrix34::Copy at USA (GUPE8P) 0x802F77AC) and transforms with the copy. */
+                Matrix34 inverse = matrix.Inverse();
 
-            /* The original copies Matrix34::Inverse's result into a second stack matrix
-             * (Matrix34::Copy at USA (GUPE8P) 0x802F77AC) and transforms with the copy. */
-            Matrix34 inverse = matrix.Inverse();
-
-            m_hangOffset = inverse * m_hangPosition;
-            SendTouchHang(player);
-            m_flags.Set(FLAG_TOUCHED);
-            return;
+                m_hangOffset = inverse * m_hangPosition;
+                SendTouchHang(player);
+                m_flags.Set(FLAG_TOUCHED);
+                return;
+            }
         }
     }
 }
