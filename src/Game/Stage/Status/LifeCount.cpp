@@ -10,7 +10,7 @@
 void LifeCount::Reset() {
     if (g_gameState.sequence.isHardMode) {
         m_count = SaveData::Instance()->m_current.game.progress.hardModeLives;
-    } else if (g_gameState.sequence.mode == StageSequence::Manager::MODE_STORY) {
+    } else if (g_gameState.sequence.mode == StageSequence::MODE_STORY) {
         if (StageInfoTable::Instance()->FindRecord(-1)->stageNumber == 710) {
             m_count = g_gameState.sequence.lastStoryLives;
         } else {

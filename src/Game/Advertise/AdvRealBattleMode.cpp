@@ -726,7 +726,7 @@ void Phase::phaseImpl::UpdateDisplay() {
 /* Starts the one-stage battle sequence (MODE_2P_ONCE) with the selected stage (name inferred). */
 void Phase::phaseImpl::StartSingleMatch() {
     SystemModeManager::Instance()->SetNextMode(SystemModeManager::MODE_STAGESEQUENCE);
-    StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_2P_ONCE);
+    StageSequence::Manager::SetNextMode(StageSequence::MODE_2P_ONCE);
     g_stageSequenceArgs.SetBattleOnceStageNumber(s_stageNumbers[m_settings.Get().matchOption - 1]);
     g_gameState.sequence.Reset();
     Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
@@ -735,7 +735,7 @@ void Phase::phaseImpl::StartSingleMatch() {
 /* Starts the battle sequence (MODE_2P_THREE) with all three stages (name inferred). */
 void Phase::phaseImpl::StartThreeMatches() {
     SystemModeManager::Instance()->SetNextMode(SystemModeManager::MODE_STAGESEQUENCE);
-    StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_2P_THREE);
+    StageSequence::Manager::SetNextMode(StageSequence::MODE_2P_THREE);
     for (int i = 0; i < 3; i++) {
         g_stageSequenceArgs.m_battleThreeStageNumbers[i] = s_stageNumbers[i];
     }

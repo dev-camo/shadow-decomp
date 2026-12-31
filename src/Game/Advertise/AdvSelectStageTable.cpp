@@ -44,7 +44,7 @@ Stage::Id GetRouteStage(int column, int row, bool cleared) {
         return Stage::None;
     }
     SaveData *save = SaveData::Instance();
-    if (!cleared) {
+    if (cleared == false) {
         return s_routeStages[column][row];
     }
     //! @bug The original uses the empty cell's Stage::None as the index of a save record.
@@ -70,7 +70,7 @@ Stage::Id GetRouteBoss(int column, int row, bool cleared) {
         return Stage::None;
     }
     SaveData *save = SaveData::Instance();
-    if (!cleared) {
+    if (cleared == false) {
         return s_routeBosses[column][row];
     }
     //! @bug The original reads before the save records on empty cells, starting at (0, 0)
@@ -101,7 +101,7 @@ Stage::Id GetFinalStage(int index, bool cleared) {
         return Stage::None;
     }
     SaveData *save = SaveData::Instance();
-    if (!cleared) {
+    if (cleared == false) {
         return s_finalStages[index];
     }
     for (int i = 0; i < 3; i++) {

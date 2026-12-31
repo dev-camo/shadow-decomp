@@ -150,8 +150,6 @@ void SuctionPillar::UpdateModelMatrix() {
     /* The original also compares the address of the m_targets array with null (always true). */
     if (m_model && m_targets != 0) {
         Matrix34 matrix;
-        Vector3 offset;
-        Vector3 offset2;
 
         matrix.SetIdentity();
         matrix.Translate(m_charInfo->m_position);
@@ -160,12 +158,12 @@ void SuctionPillar::UpdateModelMatrix() {
         matrix.RotateZ(m_charInfo->m_rotation.z);
         m_model->SetMatrix(&matrix);
 
-        offset.Set(0.0f, 40.0f, 40.0f);
+        Vector3 offset(0.0f, 40.0f, 40.0f);
 
         offset = matrix.TransformPoint(offset);
         m_targets[0]->SetPosition(offset);
 
-        offset2.Set(0.0f, 40.0f, -40.0f);
+        Vector3 offset2(0.0f, 40.0f, -40.0f);
 
         offset2 = matrix.TransformPoint(offset2);
         m_targets[1]->SetPosition(offset2);

@@ -1114,7 +1114,7 @@ void Phase::phaseImpl::StartSelectedStage() {
      * (SLUS-21261) does the same, 0x5A3E44 and 0x5A3E68). */
     const SelectValues &settings = s_settings.Get();
     SystemModeManager::Instance()->SetNextMode(SystemModeManager::MODE_STAGESEQUENCE);
-    StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_ONCE);
+    StageSequence::Manager::SetNextMode(StageSequence::MODE_ONCE);
     const StageInfo *record;
     if (s_settings.Get().expert) {
         record = StageInfoTable::Instance()->GetRecord(

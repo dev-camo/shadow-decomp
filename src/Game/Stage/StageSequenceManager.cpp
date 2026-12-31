@@ -16,8 +16,8 @@ StageSequenceArgs g_stageSequenceArgs;
 
 namespace StageSequence {
 
-Manager::Mode Manager::s_nextMode = MODE_NONE;
-Manager::Mode Manager::s_currentMode = MODE_NONE;
+Mode Manager::s_nextMode = MODE_NONE;
+Mode Manager::s_currentMode = MODE_NONE;
 
 Manager::Manager() : m_currentMode(MODE_NONE), m_phase() {}
 
@@ -27,7 +27,7 @@ void Manager::SetNextMode(Mode mode) {
     s_nextMode = mode;
 }
 
-Manager::Mode Manager::GetCurrentMode() {
+Mode Manager::GetCurrentMode() {
     return s_currentMode;
 }
 

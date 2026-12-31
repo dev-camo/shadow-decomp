@@ -142,8 +142,6 @@ void FootingRoll::ResetFromOwner(SetAdapter *owner) {
 
     /* Draws debug lines along the move and along the turning axis: the move line in the shared
      * debug colour and the axis line in a colour chosen by the axis (behaviour inferred). */
-    Vector3 axis;
-
     Line moveLine(m_charInfo->m_position,
                   m_charInfo->m_position +
                       Vector3(m_params.moveLengthX, m_params.moveLengthY, m_params.moveLengthZ));
@@ -152,7 +150,7 @@ void FootingRoll::ResetFromOwner(SetAdapter *owner) {
 
     ColorARGB color(0xFF, 0x00, 0x00, 0x00);
 
-    axis.Set(0.0f, 0.0f, 0.0f);
+    Vector3 axis(0.0f, 0.0f, 0.0f);
 
     switch (m_params.rotAxis) {
     case ROT_AXIS_X:

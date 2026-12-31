@@ -66,7 +66,7 @@ void folderPause::CreateScenes(CProject *project) {
         m_srText.SetScene(m_scenes->GetScene("SRText"));
     }
 
-    if (g_gameState.sequence.mode != StageSequence::Manager::MODE_STORY ||
+    if (g_gameState.sequence.mode != StageSequence::MODE_STORY ||
         (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_LAST_STORY)) {
         m_hasStoryRoute = false;
     } else {

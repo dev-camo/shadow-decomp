@@ -343,7 +343,7 @@ TPauseManager::MenuResult TPauseManager::UpdateMenu() {
         }
     }
 
-    if (g_gameState.sequence.mode == StageSequence::Manager::MODE_STORY &&
+    if (g_gameState.sequence.mode == StageSequence::MODE_STORY &&
         !g_gameState.currentStage.isBoss && !g_gameState.sequence.isHardMode &&
         (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_LAST_STORY) == 0 &&
         (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_TWO_PLAYER) == 0 &&

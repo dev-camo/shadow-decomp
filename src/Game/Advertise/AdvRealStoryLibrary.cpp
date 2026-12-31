@@ -565,7 +565,7 @@ void Phase::phaseImpl::StartScenes() {
  * STORY_NEW, starting at stage 100) and resets the stage records. */
 void Phase::phaseImpl::SetupNewStory() {
     SystemModeManager::Instance()->SetNextMode(SystemModeManager::MODE_STAGESEQUENCE);
-    StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_STORY);
+    StageSequence::Manager::SetNextMode(StageSequence::MODE_STORY);
     g_stageSequenceArgs.m_storyStart = StageSequenceArgs::STORY_NEW;
     g_gameState.sequence.Reset();
     Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
@@ -576,7 +576,7 @@ void Phase::phaseImpl::SetupNewStory() {
  * (SaveData::ROUTE_COUNT when it is not found). */
 void Phase::phaseImpl::SetupLibraryStory() {
     SystemModeManager::Instance()->SetNextMode(SystemModeManager::MODE_STAGESEQUENCE);
-    StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_FLASHBACK);
+    StageSequence::Manager::SetNextMode(StageSequence::MODE_FLASHBACK);
     int count = 0;
     int page = 1;
     int row = 0;
@@ -603,7 +603,7 @@ void Phase::phaseImpl::SetupLibraryStory() {
  * STORY_LAST, starting at stage 700) and resets the stage records. */
 void Phase::phaseImpl::SetupLastStory() {
     SystemModeManager::Instance()->SetNextMode(SystemModeManager::MODE_STAGESEQUENCE);
-    StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_STORY);
+    StageSequence::Manager::SetNextMode(StageSequence::MODE_STORY);
     g_stageSequenceArgs.m_storyStart = StageSequenceArgs::STORY_LAST;
     g_gameState.sequence.Reset();
     Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);

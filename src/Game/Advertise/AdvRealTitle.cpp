@@ -562,7 +562,7 @@ bool Phase::phaseImpl::Draw() {
  * gets HARD_RESUME to resume and HARD_NEW to start a new game. */
 void Phase::phaseImpl::StartHardMode(bool resume) {
     SystemModeManager::Instance()->SetNextMode(SystemModeManager::MODE_STAGESEQUENCE);
-    StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_HARD);
+    StageSequence::Manager::SetNextMode(StageSequence::MODE_HARD);
     if (resume) {
         g_stageSequenceArgs.m_hardStart = StageSequenceArgs::HARD_RESUME;
     } else {

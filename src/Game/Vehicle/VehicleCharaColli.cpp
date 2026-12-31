@@ -136,10 +136,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
             outNormal->Clear();
             normalCount = 0.0f;
             Vector3 slideMotion(stepMotion - curMotion);
-            Vector3 pushSum;
-            pushSum.x = 0.0f;
-            pushSum.y = 0.0f;
-            pushSum.z = 0.0f;
+            Vector3 pushSum(0.0f, 0.0f, 0.0f);
             float pushCount = 0.0f;
             for (CollisionResultIterator it(hits->Begin()); it != hits->End(); it++) {
                 CollisionResult *node = *it;

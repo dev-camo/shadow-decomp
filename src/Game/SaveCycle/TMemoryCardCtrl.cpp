@@ -289,7 +289,7 @@ void TMemoryCardCtrl::ExecExistNum(eMC_SUBMODE subMode) {
             switch (m_drive->GetResult()) {
             case TMemoryCardDrive::RESULT_OK:
                 nMemoryCardUtil::Crypt(save, 0);
-                if (!nMemoryCardUtil::CheckMD5(save)) {
+                if (nMemoryCardUtil::CheckMD5(save) == false) {
                     SetSlotState(m_slotIndex, SLOT_BROKEN);
                 } else {
                     SetSlotState(m_slotIndex, SLOT_VALID);
@@ -339,7 +339,7 @@ void TMemoryCardCtrl::ExecRead(eMC_SUBMODE subMode) {
                 SAVEDATA *save = m_saveData;
 
                 nMemoryCardUtil::Crypt(save, 0);
-                if (!nMemoryCardUtil::CheckMD5(save)) {
+                if (nMemoryCardUtil::CheckMD5(save) == false) {
                     m_result = RESULT_CORRUPT;
                 } else {
                     memcpy(&s_saveObject->m_current, save, sizeof(SAVEDATA));
@@ -371,7 +371,7 @@ void TMemoryCardCtrl::ExecReadCheckID(eMC_SUBMODE subMode) {
                 SAVEDATA *save = m_saveData;
 
                 nMemoryCardUtil::Crypt(save, 0);
-                if (!nMemoryCardUtil::CheckMD5(save)) {
+                if (nMemoryCardUtil::CheckMD5(save) == false) {
                     m_result = RESULT_CORRUPT;
                 } else if (save->id != s_saveObject->m_current.id) {
                     /* The operation ends here and again below. */
@@ -410,7 +410,7 @@ void TMemoryCardCtrl::ExecWrite(eMC_SUBMODE subMode) {
                     SAVEDATA *save = m_saveData;
 
                     nMemoryCardUtil::Crypt(save, 0);
-                    if (!nMemoryCardUtil::CheckMD5(save)) {
+                    if (nMemoryCardUtil::CheckMD5(save) == false) {
                         m_result = RESULT_CORRUPT;
                         SetMode(MC_MODE_NONE, 0);
                     } else if (m_checkID && save->id != s_saveObject->m_current.id) {
@@ -496,7 +496,7 @@ void TMemoryCardCtrl::ExecCheckID(eMC_SUBMODE subMode) {
                 SAVEDATA *save = m_saveData;
 
                 nMemoryCardUtil::Crypt(save, 0);
-                if (!nMemoryCardUtil::CheckMD5(save)) {
+                if (nMemoryCardUtil::CheckMD5(save) == false) {
                     m_result = RESULT_CORRUPT;
                 } else if (m_checkID && save->id != s_saveObject->m_current.id) {
                     m_result = RESULT_ID_MISMATCH;
