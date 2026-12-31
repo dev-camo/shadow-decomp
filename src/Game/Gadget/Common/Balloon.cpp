@@ -34,14 +34,14 @@ using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
+/* The scale the VacuumBalloon's model shrinks to (name inferred), set at startup by this file's
+ * static initialiser. */
+static const float s_endScale = g_vacuumTargetSize / 15.0f;
+
 /* What each BalloonParams::Item gives (name inferred): the three ring items differ in the count. */
 static const ItemKind s_itemKinds[] = {ITEM_RING,     ITEM_RING,         ITEM_RING,
                                        ITEM_BARRIER,  ITEM_HEAT_BARRIER, ITEM_MAGNET_BARRIER,
                                        ITEM_UNBEATEN, ITEM_BLANK};
-
-/* The scale the VacuumBalloon's model shrinks to (name inferred), set at startup by this file's
- * static initialiser. */
-static const float s_endScale = g_vacuumTargetSize / 15.0f;
 
 namespace Balloon {
 

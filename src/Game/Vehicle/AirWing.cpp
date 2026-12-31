@@ -10,6 +10,8 @@
 #include "Game/Resource/ResourceRequest.h"
 #include "Game/Vehicle/VehicleFile.h"
 
+const char *Vehicle::BirdBase::AirWing::s_name = "AirWing";
+
 /* AirWing parameters for the BirdBase constructor (name inferred). */
 static Vehicle::BirdBase::BirdBaseParams s_params = {
     MetersToUnits(1.5f),
@@ -36,8 +38,6 @@ static Vehicle::BirdBase::BirdBaseParams s_params = {
     2.0f,
     1.0f,
 };
-
-const char *Vehicle::BirdBase::AirWing::s_name = "AirWing";
 
 namespace Vehicle {
 namespace BirdBase {

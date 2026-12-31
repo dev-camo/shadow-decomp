@@ -25,11 +25,11 @@
 
 using Sonicteam::System::Geometry::Line;
 
-const char *GravityChangeSwitch::s_name = "GravityChangeSwitch";
-
 /* The direction passed to PlayStageEffect with the effect's position (0, 0, -1), copied from a
  * temporary as the original's start-up function does. */
 static const Vector3 s_effectDirection = Vector3(0.0f, 0.0f, -1.0f);
+
+const char *GravityChangeSwitch::s_name = "GravityChangeSwitch";
 
 GravityChangeSwitch::GravityChangeSwitch(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_hitFlags(0) {

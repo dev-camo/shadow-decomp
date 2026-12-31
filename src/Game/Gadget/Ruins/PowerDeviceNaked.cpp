@@ -112,10 +112,6 @@ class PowerDeviceNaked : public Gadget {
 };
 CHECK_SIZEOF(PowerDeviceNaked, 0x90);
 
-/* The numbers that ApplyDamageLevel passes to m_particleCtrl for each damage level (name
- * inferred). */
-static const s32 s_levelEmitterNums[4] = {0, 1, 2, 3};
-
 /* The state that the owner remembers between the creations of the gadget (class name from RTTI,
  * derived from SetAdapterState; member names inferred): the core's health, 12 when full, and
  * whether the core has been broken. */
@@ -130,9 +126,8 @@ class PowerDeviceNakedSetState : public SetAdapterState {
 };
 CHECK_SIZEOF(PowerDeviceNakedSetState, 0xC);
 
-/* The height of m_target above the character info, the colours of the two core parts for each
- * damage level, the height of m_missionTarget above the character info and the distance beyond
- * which it is not drawn (names inferred from their uses). */
+/* The height of m_target above the character info and the colours of the two core parts for each
+ * damage level (names inferred from their uses). */
 static const float s_targetHeight = MetersToUnits(3.5f);
 static const ColorARGB s_part0Colors[4] = {
     ColorARGB(0xFF, 0x13, 0xFF, 0x68),
@@ -146,6 +141,13 @@ static const ColorARGB s_part1Colors[4] = {
     ColorARGB(0xFF, 0x7E, 0x3B, 0x00),
     ColorARGB(0xFF, 0x7E, 0x03, 0x00),
 };
+
+/* The numbers that ApplyDamageLevel passes to m_particleCtrl for each damage level (name
+ * inferred). */
+static const s32 s_levelEmitterNums[4] = {0, 1, 2, 3};
+
+/* The height of m_missionTarget above the character info and the distance beyond which it is not
+ * drawn (names inferred from their uses). */
 static const float s_missionTargetHeight = MetersToUnits(5.4f);
 static const float s_missionTargetFarDistance = MetersToUnits(20.0f);
 

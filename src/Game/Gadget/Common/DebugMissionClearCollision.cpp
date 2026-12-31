@@ -26,8 +26,6 @@
 
 using Sonicteam::System::Geometry::Line;
 
-const char *DebugMissionClearCollision::s_name = "DebugMissionClearCollision";
-
 /* The trigger radius, the half size of the M and the width of its lines. */
 static const float s_radius = MetersToUnits(1.0f);
 static const float s_markHalfSize = MetersToUnits(0.5f);
@@ -61,6 +59,8 @@ static const ColorARGB *s_lineColors[] = {&s_lineColorDK, &s_lineColorNM, &s_lin
 
 /* Radians per unit of dt. */
 static const float s_turnSpeed = DegreesToRadians(90.0f);
+
+const char *DebugMissionClearCollision::s_name = "DebugMissionClearCollision";
 
 DebugMissionClearCollision::DebugMissionClearCollision(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner) {

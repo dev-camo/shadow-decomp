@@ -20,6 +20,8 @@ static const HintEntry *s_entries;
 
 namespace HintController {
 
+const char *HintController::s_name = "HintController";
+
 HintController::HintController(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_NONE, CharInfo::CATEGORY_GADGET, s_name);
@@ -133,8 +135,6 @@ void HintController::HintController::Create(SetAdapter *owner) {
 
     new HintController(parent, owner);
 }
-
-const char *HintController::HintController::s_name = "HintController";
 
 GadgetTypeInfo g_hintControllerGadgetTypeInfo = {
     "HINT CONTROLLER",

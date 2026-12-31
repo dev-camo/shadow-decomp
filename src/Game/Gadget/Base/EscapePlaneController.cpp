@@ -35,6 +35,9 @@
 #include "layout_check.h"
 #include <cmath>
 
+/* Added to the yaw that the path gives: the plane faces backwards along it. */
+static const float s_yawOffset = DegreesToRadians(180.0f);
+
 static const char *s_name = "EscapePlane::Controller";
 
 /* The routes that the ESCAPE_PLANE object follows in turn: two path numbers each, switchedPath used
@@ -47,8 +50,6 @@ RailRoute g_escapePlaneRoutes[ROUTE_COUNT] = {
     {11, 11, 0, 1, false}, {12, 12, 0, 1, false}, {13, 13, 0, 1, false},
 };
 
-/* Added to the yaw that the path gives: the plane faces backwards along it. */
-static const float s_yawOffset = DegreesToRadians(180.0f);
 /* Added to the character's position after each placement (meaning unknown). */
 static const Vector3 s_offset(0.186f, -59.141f, 6.969f);
 /* The smallest yaw change that starts a turn (see EscapePlaneController::PathControl::Update). */

@@ -165,6 +165,38 @@ static bool SweepSphere(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
                         float radius, bool bounces, boost::weak_ptr<CharInfo> *hitOwner,
                         int maxHits, BitSet32 *flags, Vector3 *ground, Vector3 *hitPoint);
 
+/* Writable floats of the file (.sdata, USA (GUPE8P) 0x805E8578-0x805E85B8; names inferred). */
+
+/* The suspension: how far a landing presses it for each unit of the falling speed, and at most, the
+ * share of its speed that it keeps in an update, and the share of its way back that it gains. */
+static float s_landingSuspension = 0.006667f;
+static float s_maxSuspension = 1.5f;
+static float s_suspensionDamping = 0.8f;
+static float s_suspensionSpring = 0.1f;
+
+/* A wheel lands when it has been in the air for at least this time. */
+static float s_minAirTime = 0.25f;
+/* Below this speed a car is slow: the driver can get off, it can drive the other way, and it raises
+ * no dust. */
+static float s_slowSpeed = 25.0f;
+/* A car is destroyed when the updates in which it lies on its side add up to this time. */
+static float s_overturnedTimeLimit = 1.5f;
+/* How much smaller than half of their distance the wheels' spheres are, when their own radius is
+ * larger than that. */
+static float s_wheelGap = 0.1f;
+/* The share of a SetVelocityCommand's velocity that the car takes over. */
+static float s_velocityCommandScale = 0.5f;
+
+/* The weights that UpdateInput gives the last value against 1 for the new one: the larger, the
+ * slower the change. */
+static float s_steeringWeight = 8.0f;
+static float s_acceleratorPressWeight = 18.0f;
+static float s_acceleratorReleaseWeight = 6.0f;
+static float s_brakePressWeight = 18.0f;
+static float s_brakeReleaseWeight = 6.0f;
+static float s_reversePressWeight = 18.0f;
+static float s_reverseReleaseWeight = 6.0f;
+
 /* The three vectors of each car type's parameter record (names inferred). */
 static Vector3 s_jeepField0x80(0.0f, 16.0f, 0.0f);
 static Vector3 s_jeepHalfExtents(6.0f, 5.0f, 15.0f);
@@ -204,38 +236,6 @@ static CarMoveParams s_params[4] = {
      0.01f},
 };
 // clang-format on
-
-/* Writable floats of the file (.sdata, USA (GUPE8P) 0x805E8578-0x805E85B8; names inferred). */
-
-/* The suspension: how far a landing presses it for each unit of the falling speed, and at most, the
- * share of its speed that it keeps in an update, and the share of its way back that it gains. */
-static float s_landingSuspension = 0.006667f;
-static float s_maxSuspension = 1.5f;
-static float s_suspensionDamping = 0.8f;
-static float s_suspensionSpring = 0.1f;
-
-/* A wheel lands when it has been in the air for at least this time. */
-static float s_minAirTime = 0.25f;
-/* Below this speed a car is slow: the driver can get off, it can drive the other way, and it raises
- * no dust. */
-static float s_slowSpeed = 25.0f;
-/* A car is destroyed when the updates in which it lies on its side add up to this time. */
-static float s_overturnedTimeLimit = 1.5f;
-/* How much smaller than half of their distance the wheels' spheres are, when their own radius is
- * larger than that. */
-static float s_wheelGap = 0.1f;
-/* The share of a SetVelocityCommand's velocity that the car takes over. */
-static float s_velocityCommandScale = 0.5f;
-
-/* The weights that UpdateInput gives the last value against 1 for the new one: the larger, the
- * slower the change. */
-static float s_steeringWeight = 8.0f;
-static float s_acceleratorPressWeight = 18.0f;
-static float s_acceleratorReleaseWeight = 6.0f;
-static float s_brakePressWeight = 18.0f;
-static float s_brakeReleaseWeight = 6.0f;
-static float s_reversePressWeight = 18.0f;
-static float s_reverseReleaseWeight = 6.0f;
 
 void TVehicleCarMove::Initialize(Kind::Id kind) {}
 

@@ -15,8 +15,6 @@
 #include "Game/Player/PlayerManager.h"
 #include "Game/Common/TaskManager.h"
 
-const char *MissionClearCollision::s_name = "MissionClearCollision";
-
 /* The debug sphere colours of the types 0 (DK), 1 (NM) and 2 (HR). */
 static const ColorARGB s_colorDK(0x80, 0xE0, 0x10, 0x00);
 static const ColorARGB s_colorNM(0x80, 0xFF, 0xFF, 0x10);
@@ -25,6 +23,8 @@ static const ColorARGB *s_sphereColors[] = {&s_colorDK, &s_colorNM, &s_colorHR};
 
 /* How far above the gadget the mission target is placed. */
 static const float s_missionTargetHeight = MetersToUnits(4.0f);
+
+const char *MissionClearCollision::s_name = "MissionClearCollision";
 
 MissionClearCollision::MissionClearCollision(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner) {

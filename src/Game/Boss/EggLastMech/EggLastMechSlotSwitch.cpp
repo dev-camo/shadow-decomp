@@ -38,6 +38,9 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 namespace EggLastMech {
 
+/* How fast the reel wobbles while it settles (radians a second; name inferred). */
+static const float s_wobbleSpeed = 200.0f * g_pi;
+
 /* The model of the switch has a single part. */
 static const EnemyModelPartDesc s_parts[1] = {{EggLastMechFile::EGGLBSWA_DFF, -1}};
 
@@ -45,9 +48,6 @@ static const EnemyModelPartDesc s_parts[1] = {{EggLastMechFile::EGGLBSWA_DFF, -1
 static const int s_modelFiles[3] = {EggLastMechFile::EGGLBSLOTPANELR_DFF,
                                     EggLastMechFile::EGGLBSLOTPANELM_DFF,
                                     EggLastMechFile::EGGLBSLOTPANELRL_DFF};
-
-/* How fast the reel wobbles while it settles (radians a second; name inferred). */
-static const float s_wobbleSpeed = 200.0f * g_pi;
 
 /* Matching workaround: an inferred inline helper (name inferred). In Update the matrix passed to
  * SetMatrix is computed before m_model is loaded (USA (GUPE8P) 0x8032F1D0-0x8032F1E4), while

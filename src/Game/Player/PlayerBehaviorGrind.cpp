@@ -22,13 +22,13 @@
 namespace Player {
 namespace Behavior {
 
+static const char *s_name = "Grind";
+
 /* The distance from the rail within which a grind starts, how far to the side the search for a rail
  * to switch to is centred, and its radius (names inferred). */
 static const float s_enterRadius = MetersToUnits(0.9f);
 static const float s_switchSearchDist = MetersToUnits(3.0f);
 static const float s_switchSearchRadius = MetersToUnits(1.0f);
-
-static const char *s_name = "Grind";
 
 /* Returns from, turned halfway towards to, but by no more than half of maxAngle. When the two are
  * nearly parallel, returns to. (Name inferred.) */

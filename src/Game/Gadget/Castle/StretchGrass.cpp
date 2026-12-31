@@ -52,12 +52,12 @@ static const char *s_layerName = "SetStretchGrass";
 
 const char *StretchGrass::SetStretchGrass::s_name = "SetStretchGrass";
 
+/* Half a turn, added to the y angle of the launch angles. */
+static const float s_halfTurn = DegreesToRadians(180.0f);
+
 /* Launch speeds for the levels 0 to 7; a level in between is interpolated (name inferred). */
 static const float s_launchSpeeds[8] = {2000.0f, 2200.0f, 2400.0f, 2600.0f,
                                         2800.0f, 3000.0f, 3200.0f, 3400.0f};
-
-/* Half a turn, added to the y angle of the launch angles. */
-static const float s_halfTurn = DegreesToRadians(180.0f);
 
 /* The state of the grass that last took a character (inferred): set by CatchOrLaunchChar, cleared
  * by the descriptor's first hook. Only that grass is drawn with its morph clump. */

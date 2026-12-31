@@ -8,12 +8,12 @@
 #include "rw/rtfsyst.h"
 #include <cstdint>
 
+static const RwRGBA s_black = {0, 0, 0, 0};
+
 /* The logo: a 109x135 quad at (456, 274), drawn as a triangle strip. */
 static const RwV2d s_logoPositions[4] = {
     {456.0f, 274.0f}, {565.0f, 274.0f}, {456.0f, 409.0f}, {565.0f, 409.0f}};
 static const RwV2d s_logoUVs[4] = {{0.0f, 0.0f}, {1.0f, 0.0f}, {0.0f, 1.0f}, {1.0f, 1.0f}};
-
-static const RwRGBA s_black = {0, 0, 0, 0};
 
 namespace SonicteamUSA {
 namespace System {

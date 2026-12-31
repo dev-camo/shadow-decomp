@@ -137,6 +137,10 @@ const MotionSequence s_motionSequences[21] = {
 };
 const MotionSequenceTable s_motionTable = {s_motionSequences, 21};
 
+/* The weapon kind passed to EnemyWeapon's constructor for each weapon type. */
+const Weapon::Kind::Id s_weaponKinds[4] = {Weapon::Kind::None, Weapon::Kind::EggGun,
+                                           Weapon::Kind::EggBazooka, Weapon::Kind::EggSpear};
+
 /* The model part of the enemy (CreateRender) and of its shield (CreateShield). */
 const EnemyModelPartDesc s_pawnParts[1] = {
     {EggPawnFile::PAWN_DFF, -1},
@@ -144,10 +148,6 @@ const EnemyModelPartDesc s_pawnParts[1] = {
 const EnemyModelPartDesc s_pawnShieldParts[1] = {
     {EggPawnFile::EGGSHIELD_DFF, -1},
 };
-
-/* The weapon kind passed to EnemyWeapon's constructor for each weapon type. */
-const Weapon::Kind::Id s_weaponKinds[4] = {Weapon::Kind::None, Weapon::Kind::EggGun,
-                                           Weapon::Kind::EggBazooka, Weapon::Kind::EggSpear};
 
 const char *EggPawn::s_name = "EggPawn";
 

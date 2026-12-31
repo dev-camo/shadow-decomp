@@ -64,10 +64,10 @@ class VacuumPod : public WeaponVacuumBase {
 };
 CHECK_SIZEOF(Weapon::VacuumPod, 0x90);
 
-const char *VacuumPod::s_name = "VacuumPod";
-
 /* How far the pod finds objects to pull (name inferred). */
 static const float s_vacuumRadius = MetersToUnits(20.0f);
+
+const char *VacuumPod::s_name = "VacuumPod";
 
 static const WeaponModelMotionDesc s_motions1[3] = {
     {WeaponFile::BKVP00_ANM_USUAL_MTN, 0, 0},

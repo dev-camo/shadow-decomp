@@ -18,8 +18,8 @@
 
 using SonicteamUSA::System::Camera::CameraManager;
 
-TBlockManage *TBlockManage::s_instances[4] = {NULL, NULL, NULL, NULL};
 Handle TBlockManage::s_handles[4];
+TBlockManage *TBlockManage::s_instances[4] = {NULL, NULL, NULL, NULL};
 
 const char *TBlockManage::s_name = "TBlockManage";
 

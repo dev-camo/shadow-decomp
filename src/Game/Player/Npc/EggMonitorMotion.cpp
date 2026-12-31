@@ -82,9 +82,6 @@ struct MotionState {
 };
 CHECK_SIZEOF(MotionState, 0x14);
 
-static const StateFunctions s_defaultFunctions = {&MotionImpl::PreUpdateDefault,
-                                                  &MotionImpl::PostUpdateDefault};
-
 /* The models, as numbers of files in the character's archive. */
 static const int s_modelIds[5] = {EggMonitorFile::EGGMONITOR_DFF, EggMonitorFile::EGGMONITOREFF_DFF,
                                   EggMonitorFile::EGGMONITORMONA_DFF,
@@ -95,6 +92,9 @@ static const int s_modelIds[5] = {EggMonitorFile::EGGMONITOR_DFF, EggMonitorFile
 static const int s_nodeIds[PlayerMotion::NODE_MAX] = {
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
 };
+
+static const StateFunctions s_defaultFunctions = {&MotionImpl::PreUpdateDefault,
+                                                  &MotionImpl::PostUpdateDefault};
 
 static const MotionState s_motionStates[4] = {
     {PlayerMotion::STATE_IDLE, EGGMONITOR_FLY, -1, 0, &s_defaultFunctions},

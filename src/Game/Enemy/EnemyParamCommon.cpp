@@ -8,6 +8,12 @@
 #include "Game/Enemy/EnemyNode.h"
 #include "Game/Common/Target.h"
 
+/* The table of an enemy that has not set its own yet: the first motion of its file, again and again
+ * (names inferred). */
+const MotionSequenceEntry s_defaultMotion = {1, -1, -1, 0, MOTION_ONCE};
+const MotionSequence s_defaultMotionSequence = {&s_defaultMotion, 1, 0};
+const MotionSequenceTable s_defaultMotionTable = {&s_defaultMotionSequence, 1};
+
 /* Indexed by the enemy kind, in the order of s_enemyNames (table name inferred). */
 const EnemyGroup s_enemyGroups[15] = {
     ENEMY_GROUP_GUN, ENEMY_GROUP_GUN, ENEMY_GROUP_GUN, ENEMY_GROUP_GUN, ENEMY_GROUP_BK,
@@ -175,12 +181,6 @@ const EnemyTargetDesc *g_enemyTargetDescs[15] = {
     s_bkWormTargets,     s_bkLarvaTargets,    s_bkChaosTargets,          s_bkNinjaTargets,
     s_eggPawnTargets,    s_eggPierrotTargets, s_eggShadowAndroidTargets,
 };
-
-/* The table of an enemy that has not set its own yet: the first motion of its file, again and again
- * (names inferred). */
-const MotionSequenceEntry s_defaultMotion = {1, -1, -1, 0, MOTION_ONCE};
-const MotionSequence s_defaultMotionSequence = {&s_defaultMotion, 1, 0};
-const MotionSequenceTable s_defaultMotionTable = {&s_defaultMotionSequence, 1};
 
 EnemyParamCommon::EnemyParamCommon() : m_motionTable(&s_defaultMotionTable) {}
 

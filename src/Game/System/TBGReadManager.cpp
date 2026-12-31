@@ -13,10 +13,10 @@
 static const char *s_asyncName = "TFileControlAsycManager";
 static const char *s_managerName = "TBGReadManager";
 
-/* The queued requests, by ReadPriority (variable name inferred). */
-static FileQueueEntry *s_queues[3];
 /* The number of TBGRead threads (variable name inferred). */
 static int s_threadCount;
+/* The queued requests, by ReadPriority (variable name inferred). */
+static FileQueueEntry *s_queues[3];
 /* Set while the background reading is paused (variable name inferred). */
 static bool s_paused;
 

@@ -31,12 +31,12 @@ namespace Parachute {
 /* The model file, which is the ROCKET gadget's (name inferred). */
 static const char *s_modelFile = "ROCKET.BIN";
 
-const float Parachute::s_driftRadius = 200.0f;
-
 /* How far below the parachute UpdateMotion looks for the ground (name inferred). */
 static const float s_groundDistance = MetersToUnits(2.0f);
 /* Two degrees in radians. No code reads it; the start-up function stores it (0x805F0330). */
 static const float s_unusedAngle = DegreesToRadians(2.0f);
+
+const float Parachute::s_driftRadius = 200.0f;
 
 /* The filter of the query with which UpdateMotion looks for the ground (name inferred): rejects the
  * collision objects in the group of the players or vehicles, in group 1 and in the cameras' group.

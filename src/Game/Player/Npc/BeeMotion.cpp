@@ -72,10 +72,6 @@ struct MotionState {
 };
 CHECK_SIZEOF(MotionState, 0x14);
 
-static const StateFunctions s_defaultFunctions = {&MotionImpl::PreUpdateDefault,
-                                                  &MotionImpl::PostUpdateDefault};
-static const StateFunctions s_speedBlendFunctions = {&MotionImpl::PreUpdateSpeedBlend, 0};
-
 /* The models of the left and the right hand of each pair, as numbers of files in the character's
  * archive. */
 static const int s_handIds[2][2] = {{BeeFile::BEE_HAND_L01_DFF, BeeFile::BEE_HAND_R01_DFF},
@@ -85,6 +81,10 @@ static const int s_handIds[2][2] = {{BeeFile::BEE_HAND_L01_DFF, BeeFile::BEE_HAN
 static const int s_nodeIds[PlayerMotion::NODE_MAX] = {
     -1, -1, -1, 24, 24, 28, 28, -1, -1, -1, -1, -1, 1100, -1,
 };
+
+static const StateFunctions s_defaultFunctions = {&MotionImpl::PreUpdateDefault,
+                                                  &MotionImpl::PostUpdateDefault};
+static const StateFunctions s_speedBlendFunctions = {&MotionImpl::PreUpdateSpeedBlend, 0};
 
 static const MotionState s_motionStates[3] = {
     {PlayerMotion::STATE_IDLE, -1, -1, 0, &s_speedBlendFunctions},

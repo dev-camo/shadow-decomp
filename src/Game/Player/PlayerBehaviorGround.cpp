@@ -26,6 +26,8 @@
 namespace Player {
 namespace Behavior {
 
+static const char *s_name = "Ground";
+
 namespace {
 
 /* Speeds per second (names inferred): below the first one the player stops, above the second one it
@@ -35,8 +37,6 @@ const float s_slidingMinSpeed = MetersToUnits(20.0f);
 const float s_parallelMoveMaxSpeed = MetersToUnits(3.0f);
 
 } // namespace
-
-static const char *s_name = "Ground";
 
 Ground::Ground(const boost::shared_ptr<PlayerBase> &player)
     : Behavior(player, s_name, Type::Ground) {

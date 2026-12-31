@@ -20,6 +20,11 @@
 #include "Game/Math/Geometry.h"
 #include <cmath>
 
+namespace Player {
+namespace Behavior {
+
+static const char *s_name = "Jump";
+
 namespace {
 
 /* How each character jumps, by its number (USA (GUPE8P) 0x804B0558; names inferred). */
@@ -38,11 +43,6 @@ const JumpParam s_jumpParams[20] = {
 };
 
 } // namespace
-
-namespace Player {
-namespace Behavior {
-
-static const char *s_name = "Jump";
 
 Jump::Jump(const boost::shared_ptr<PlayerBase> &player) : Behavior(player, s_name, Type::Jump) {}
 

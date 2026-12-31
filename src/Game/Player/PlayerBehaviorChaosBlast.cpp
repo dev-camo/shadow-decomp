@@ -22,6 +22,11 @@
 
 using SonicteamUSA::System::Camera::CameraManager;
 
+namespace Player {
+namespace Behavior {
+
+static const char *s_name = "ChaosBlast";
+
 namespace {
 
 /* The blast's radius grows from the first to the second (names inferred). */
@@ -29,11 +34,6 @@ const float s_minRadius = MetersToUnits(1.0f);
 const float s_maxRadius = MetersToUnits(20.0f);
 
 } // namespace
-
-namespace Player {
-namespace Behavior {
-
-static const char *s_name = "ChaosBlast";
 
 ChaosBlast::ChaosBlast(const boost::shared_ptr<PlayerBase> &player)
     : Behavior(player, s_name, Type::ChaosBlast) {}

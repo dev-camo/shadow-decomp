@@ -139,6 +139,12 @@ const MotionSequence s_motionSequences[18] = {
 };
 const MotionSequenceTable s_motionTable = {s_motionSequences, 18};
 
+/* Indexed by the placement's weapon type (USA 0x804C8A68). */
+const Weapon::Kind::Id s_weaponKinds[9] = {
+    Weapon::Kind::None,      Weapon::Kind::BlackSword,  Weapon::Kind::LightShot,
+    Weapon::Kind::FlashShot, Weapon::Kind::BlackBarrel, Weapon::Kind::Splitter,
+    Weapon::Kind::VacuumPod, Weapon::Kind::HeavyShot,   Weapon::Kind::RingShot};
+
 /* The model entry (0x805F5250, USA). */
 const EnemyModelPartDesc s_soldierParts[1] = {
     {BkSoldierFile::SOLDIERBK_DFF, -1},
@@ -149,12 +155,6 @@ const EnemyModelPartDesc s_soldierShieldParts[2] = {
     {BkSoldierFile::BKSHIELD0_DFF, -1},
     {BkSoldierFile::BKSHIELD1_DFF, BkSoldierShieldNode::ATTACHMENT},
 };
-
-/* Indexed by the placement's weapon type (USA 0x804C8A68). */
-const Weapon::Kind::Id s_weaponKinds[9] = {
-    Weapon::Kind::None,      Weapon::Kind::BlackSword,  Weapon::Kind::LightShot,
-    Weapon::Kind::FlashShot, Weapon::Kind::BlackBarrel, Weapon::Kind::Splitter,
-    Weapon::Kind::VacuumPod, Weapon::Kind::HeavyShot,   Weapon::Kind::RingShot};
 
 /* Node 21 is armRu, the right upper arm in SOLDIERBK.BON (callback name inferred).
  * The search cylinder tests the nearest player's position, or the soldier's own

@@ -23,6 +23,10 @@ struct WindowData {
 };
 CHECK_SIZEOF(WindowData, 0x68);
 
+/* The factor that DrawCount passes to SetHorizontalScale for the horizontal digit scale when the
+ * mission's GetMaxCount returns 100 or more (name inferred). */
+static float s_narrowScale = 0.8f;
+
 static WindowData s_windowData[folderTargetWindow::WINDOW_COUNT] = {
     {
         "TargetDark",
@@ -55,10 +59,6 @@ static WindowData s_windowData[folderTargetWindow::WINDOW_COUNT] = {
         },
     },
 };
-
-/* The factor that DrawCount passes to SetHorizontalScale for the horizontal digit scale when the
- * mission's GetMaxCount returns 100 or more (name inferred). */
-static float s_narrowScale = 0.8f;
 
 /* The type of each window's mission (name inferred). */
 static Mission::Type::Id s_missionTypes[folderTargetWindow::WINDOW_COUNT] = {Mission::Type::Dark,

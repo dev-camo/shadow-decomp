@@ -50,13 +50,13 @@ static const FrameEffectKind s_kinds[] = {
     {25002, EFFECT_LAUNCHER_COMMON, COMMON_EFFECT_SHADOW_JET},
 };
 
-static const int POOL_SIZE = 0x80;
-
-static FrameEffect s_pool[POOL_SIZE];
-
 /* The number of frames with one of the ids that EntryEffectsCallback found since EntryEffects
  * cleared it. */
 static int s_entryCount;
+
+static const int POOL_SIZE = 0x80;
+
+static FrameEffect s_pool[POOL_SIZE];
 
 PjsEventActionEffect::PjsEventActionEffect() {
     for (int i = 0; i < POOL_SIZE; i++) {

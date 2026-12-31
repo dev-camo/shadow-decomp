@@ -56,6 +56,10 @@ using SonicteamUSA::System::Range::RangeSphereShape;
 
 namespace BkChaos {
 
+/* Scales m_bodyScale into the distance within which IsTargetInRollingRange picks AttackRolling
+ * (name inferred). */
+static const float s_rollingRange = MetersToUnits(5.0f);
+
 /* The motion sequences of the enemy, in the order of its MOTION_ constants (names inferred). */
 const MotionSequenceEntry s_waitMotions[1] = {
     {CHAOS_WATER, -1, -1, 10, MOTION_LOOP},
@@ -76,10 +80,6 @@ const MotionSequence s_motionSequences[4] = {
     {s_attackStrechMotions, 1, NEXT_SEQUENCE_DEFAULT},
 };
 const MotionSequenceTable s_motionTable = {s_motionSequences, 4};
-
-/* Scales m_bodyScale into the distance within which IsTargetInRollingRange picks AttackRolling
- * (name inferred). */
-static const float s_rollingRange = MetersToUnits(5.0f);
 
 /* The eye and drop attach to the chibi's body. */
 const EnemyModelPartDesc s_chibiModelParts[3] = {

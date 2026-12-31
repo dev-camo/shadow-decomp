@@ -180,10 +180,10 @@ CHECK_SIZEOF(Coaster, 0x138);
 
 /* The path numbers of each stage with a coaster (names inferred). */
 static const s32 s_horrorCastlePaths[4] = {0x1E, 0x1F, 0x20, 0x21};
+static const s32 s_circusPaths[2] = {5, 6};
 static const s32 s_spacePaths[3] = {1, 2, 7};
 static const s32 s_arkRuins2Paths[5] = {1, 2, 3, 4, 5};
 static const s32 s_gunsBasePaths[3] = {0x1E, 0x1F, 0x20};
-static const s32 s_circusPaths[2] = {5, 6};
 
 /* The settings of the stages with a coaster (name inferred). */
 static const CoasterStage s_stages[5] = {

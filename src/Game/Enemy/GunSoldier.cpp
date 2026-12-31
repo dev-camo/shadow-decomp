@@ -37,14 +37,14 @@ namespace GunSoldier {
 
 static const int HINSHI_COLLISION_FLAGS = 0x200201;
 
-// Outside the search boundary, the target must be within this range for messages 0 and 1.
-static const float s_reactRangeSquared = MetersToUnits(30.0f) * MetersToUnits(30.0f);
-
 /* The stages' names in the data files' names, by GunSoldierData. GetGunSoldierDataIndex never
  * returns the ones of densi and jungl, and nothing uses the last name. */
 static const char *s_stageNames[9] = {
     "ark00", "ark50", "citii", "densi", "iseki", "jungl", "kichi", "nazca", "ark00",
 };
+
+// Outside the search boundary, the target must be within this range for messages 0 and 1.
+static const float s_reactRangeSquared = MetersToUnits(30.0f) * MetersToUnits(30.0f);
 
 /* The motion sequences of the enemy, in the order of its MOTION_ constants (names inferred). */
 const MotionSequenceEntry s_waitMotions[1] = {
@@ -831,9 +831,6 @@ static const char *s_waitTypeLabels[4] = {
     "WaitType : KAMAE",
 };
 
-/* The label that GetGunSoldierParamLabel builds. */
-static char s_label[0x80];
-
 /* Label callback of the HaveShield to Pos2_MoveSpeedRatio entries (name inferred). AppearType's own
  * label records its value; the other entries are named for that appear type: HINSHI (5) turns
  * HaveShield into the motion direction and hides the weapon, RANDOM_MOVE renames the position 0
@@ -843,6 +840,7 @@ static char s_label[0x80];
  * entries an appear type does not use get an empty label. */
 const char *GetGunSoldierParamLabel(GadgetParamCursor *cursor) {
     static int s_appearType = GunSoldierBase::APPEAR_STAND;
+    static char s_label[0x80];
     switch (cursor->m_index) {
     case 7:
         if (s_appearType != GunSoldierBase::APPEAR_HINSHI) {

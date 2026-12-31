@@ -69,13 +69,13 @@ const char *ActStageController::s_name = "ActStageController";
 
 /* The number of the stage the controller was created for (name inferred). */
 static int s_stageNumber;
+/* The song's file name; "" before the first construction, when the file check failed, and after
+ * destruction (name inferred). */
+static char s_songFile[0x40];
 /* Set once Update has started the song (name inferred). */
 static bool s_songStarted;
 /* ActStageController::Flag bits; the constructor and the destructor clear them (name inferred). */
 static BitSet32 s_flags;
-/* The song's file name; "" before the first construction, when the file check failed, and after
- * destruction (name inferred). */
-static char s_songFile[0x40];
 
 /* Picks the stage's song: the file that s_stageSongs gives for the stage (a number that no stage
  * has gives Stage::None, which matches no entry), otherwise "sng_stg%04d.adx" with the stage's

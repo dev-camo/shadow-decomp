@@ -35,6 +35,11 @@ using Effect::System::EffectElement;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 
+/* All three hole effects pass this upward vector to LaunchAtDirection. The angle conversion sets
+ * its length. Events 5 and 10 use COMMON_EFFECT_WORM_HOLE_0601 on stage 601 and
+ * COMMON_EFFECT_WORM_HOLE elsewhere. */
+static const Vector3 s_holeDirection(0.0f, ToRadians(90.0f), 0.0f);
+
 /* The nodes of the model that each WeaponType shoots from. */
 const int s_normalNodeIds[2] = {BkWormNode::SHOOTER_DOWN, BkWormNode::SHOOTER_LEFT};
 const int s_wideNodeIds[6] = {
@@ -85,11 +90,6 @@ const EnemyModelPartDesc s_wormModels[3] = {
 };
 const int s_wormBoneIndices[3] = {BkWormFile::BKWORM_BON, BkWormFile::BKWORM6_BON,
                                   BkWormFile::BKWORMBIG_BON};
-
-/* All three hole effects pass this upward vector to LaunchAtDirection. The angle conversion sets
- * its length. Events 5 and 10 use COMMON_EFFECT_WORM_HOLE_0601 on stage 601 and
- * COMMON_EFFECT_WORM_HOLE elsewhere. */
-static const Vector3 s_holeDirection(0.0f, ToRadians(90.0f), 0.0f);
 
 BkWormBase::BkWormBase() : EnemyWalkerCommon(ENEMY_BK_WORM) {
     SetEnemy(this);

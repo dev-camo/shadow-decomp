@@ -20,6 +20,9 @@ using Sonicteam::System::Peripheral::PadState;
 namespace AdvReal {
 namespace StaffRoll {
 
+/* The fade colour (black). */
+static const RwRGBA s_fadeColor = {0, 0, 0, 0};
+
 /* The song of each route. */
 static const char *s_songs[5] = {
     "sng_vox02.adx", "sng_vox05.adx", "sng_vox04.adx", "sng_vox03.adx", "sng_EV_music3.adx",
@@ -57,9 +60,6 @@ void StaffRollTask::RequestSkip() {
         s_instance->m_skip = 1;
     }
 }
-
-/* The fade colour (black). */
-static const RwRGBA s_fadeColor = {0, 0, 0, 0};
 
 StaffRollTask::StaffRollTask(Task *parent, s32 route, s32 noSkip)
     : Task(parent), m_route(route), m_state(STATE_LOADING), m_movies(NULL), m_text(NULL),

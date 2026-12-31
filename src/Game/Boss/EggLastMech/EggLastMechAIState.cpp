@@ -21,6 +21,14 @@
 namespace EggLastMech {
 namespace AIState {
 
+/* The boss's position and rotation before an event that moves it (names inferred). */
+static Vector3 s_savedPosition(0.0f, 0.0f, 0.0f);
+static Angle3 s_savedRotation;
+/* Nothing in this file reads this value; that it is a length is inferred. */
+static const float s_unusedValue = MetersToUnits(30.0f);
+/* The distance from the player within which FeverPawn wakes objects (name inferred). */
+static const float s_wakeUpRange = MetersToUnits(10.0f);
+
 /* An event that the Event state plays (names inferred from their use). */
 struct EventInfo {
     /* The camera motion played when the event starts (EggLastMechCamera::PlayMotion). */
@@ -70,14 +78,6 @@ static const EventInfo s_events[] = {
      EggLastMechFile::CAM_EGGLAST_FEVER_OTHER2_CAMERA1_SNB,
      EggLastMechMotion::EGGLASTBOSS_FEVEROTHER, 0xFFFF, MESSAGE_NONE, true},
 };
-
-/* The boss's position and rotation before an event that moves it (names inferred). */
-static Vector3 s_savedPosition(0.0f, 0.0f, 0.0f);
-static Angle3 s_savedRotation;
-/* Nothing in this file reads this value; that it is a length is inferred. */
-static const float s_unusedValue = MetersToUnits(30.0f);
-/* The distance from the player within which FeverPawn wakes objects (name inferred). */
-static const float s_wakeUpRange = MetersToUnits(10.0f);
 
 /* Fills the dark gauge (name inferred). */
 static void FillDarkGauge() {

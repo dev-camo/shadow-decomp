@@ -7,15 +7,11 @@
 #include "Game/Math/Geometry.h"
 #include "boost/bind.hpp"
 
-namespace {
-
-static const Vector3 s_defaultBoxSize(30.0f, 15.0f, 20.0f);
-
-} // namespace
-
 namespace CommandCollision {
 
 const char *CommandCollision::s_name = "CommandCollision";
+
+static const Vector3 s_defaultBoxSize(30.0f, 15.0f, 20.0f);
 
 CommandCollision::CommandCollision(Task *parent, SetAdapter *owner, int group)
     : Gadget(parent, owner) {

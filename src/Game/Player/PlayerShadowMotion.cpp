@@ -52,12 +52,6 @@ struct MotionState {
 };
 CHECK_SIZEOF(MotionState, 0x10);
 
-/* From this height on, a fall is a long one. */
-static const float s_longFallHeight = MetersToUnits(4.0f);
-
-/* Where the right hand is while the player holds an object, from the shoulder on. */
-static const Vector3 s_holdOffset(1.4375f, 3.0f, 0.28125f);
-
 /* Where the nodes of PlayerMotion::Node are: the nodes of the skeleton, or -1 for m_effectMatrix,
  * or -2 for m_playerMatrix. A node that the body does not have belongs to the hands, such as 53 and
  * 73, a finger of the right and of the left hand. An android has a weapon in place of the left
@@ -70,6 +64,12 @@ static const int s_nodeIds[3][PlayerMotion::NODE_MAX] = {
     /* the others */
     {-1, -2, 30, 24, 24, 28, 28, 44, 43, 48, 47, 40, 9001, -1},
 };
+
+/* From this height on, a fall is a long one. */
+static const float s_longFallHeight = MetersToUnits(4.0f);
+
+/* Where the right hand is while the player holds an object, from the shoulder on. */
+static const Vector3 s_holdOffset(1.4375f, 3.0f, 0.28125f);
 
 static const StateFunctions s_defaultFunctions = {&ShadowMotion::PreUpdateDefault,
                                                   &ShadowMotion::PostUpdateDefault};

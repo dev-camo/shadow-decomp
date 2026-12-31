@@ -72,14 +72,6 @@ struct MotionState {
 };
 CHECK_SIZEOF(MotionState, 0x14);
 
-static const StateFunctions s_defaultFunctions = {&MotionImpl::PreUpdateDefault,
-                                                  &MotionImpl::PostUpdateDefault};
-static const StateFunctions s_speedBlendFunctions = {&MotionImpl::PreUpdateSpeedBlend, 0};
-/* Not used: Maria has no entry for STATE_SPIN. The original has these functions all the same (USA
- * (GUPE8P) 0x8054490C). */
-static const StateFunctions s_spinFunctions = {0, &MotionImpl::PostUpdateSpin};
-static const StateFunctions s_damageFunctions = {0, &MotionImpl::PostUpdateDamage};
-
 /* The models of the left and the right hand of each pair, as numbers of files in the character's
  * archive. */
 static const int s_handIds[4][2] = {{MariaFile::MARIA_HAND_L01_DFF, MariaFile::MARIA_HAND_R01_DFF},
@@ -91,6 +83,14 @@ static const int s_handIds[4][2] = {{MariaFile::MARIA_HAND_L01_DFF, MariaFile::M
 static const int s_nodeIds[PlayerMotion::NODE_MAX] = {
     -1, -2, 30, 24, 24, 28, 28, 44, 43, 48, 47, 40, -1, -1,
 };
+
+static const StateFunctions s_defaultFunctions = {&MotionImpl::PreUpdateDefault,
+                                                  &MotionImpl::PostUpdateDefault};
+static const StateFunctions s_speedBlendFunctions = {&MotionImpl::PreUpdateSpeedBlend, 0};
+/* Not used: Maria has no entry for STATE_SPIN. The original has these functions all the same (USA
+ * (GUPE8P) 0x8054490C). */
+static const StateFunctions s_spinFunctions = {0, &MotionImpl::PostUpdateSpin};
+static const StateFunctions s_damageFunctions = {0, &MotionImpl::PostUpdateDamage};
 
 static const MotionState s_motionStates[13] = {
     {PlayerMotion::STATE_IDLE, MARIA_IDLE, -1, 0, &s_defaultFunctions},

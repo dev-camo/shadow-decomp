@@ -28,10 +28,10 @@
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
-const char *GravityChangeZone::s_name = "GravityChangeZone";
-
 /* The effect direction (0, 0, -1). The startup function copies it from a temporary. */
 static const Vector3 s_effectDirection = Vector3(0.0f, 0.0f, -1.0f);
+
+const char *GravityChangeZone::s_name = "GravityChangeZone";
 
 /* The owner must be live and its GRAVITY index must be in 0..5. Construction assumes the character
  * info, both models and the particle control are created successfully. The zone model's callback

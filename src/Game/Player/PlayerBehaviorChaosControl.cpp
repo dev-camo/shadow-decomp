@@ -20,15 +20,17 @@
 #include "Game/Math/Geometry.h"
 #include "boost/bind.hpp"
 
+namespace Player {
+namespace Behavior {
+
+static const char *s_name = "ChaosControl";
+
 namespace {
 
 /* The speed that m_speed approaches (name inferred). */
 const float s_maxSpeed = MetersToUnits(90.0f);
 
 } // namespace
-
-namespace Player {
-namespace Behavior {
 
 void IgnoreCommandDuringChaosPower(CharCommand *command) {
     switch (command->m_type) {
@@ -55,8 +57,6 @@ void IgnoreCommandDuringChaosPower(CharCommand *command) {
         break;
     }
 }
-
-static const char *s_name = "ChaosControl";
 
 ChaosControl::ChaosControl(const boost::shared_ptr<PlayerBase> &player)
     : Behavior(player, s_name, Type::ChaosControl) {}

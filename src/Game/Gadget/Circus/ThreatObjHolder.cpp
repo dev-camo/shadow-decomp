@@ -149,6 +149,9 @@ CHECK_SIZEOF(ThreatObjHolder, 0x40);
 static const unsigned kModelCountA = 1;
 static const unsigned kModelCountB = 2;
 
+/* The highest model count of the two settings; the "MODEL_TYPE" parameter's limit is one less. */
+static const unsigned s_maxModelCount = Max(kModelCountA, kModelCountB);
+
 /* The models of the two stage settings, and the table that lists them. */
 static const ThreatObjModel s_modelsA[kModelCountA] = {
     {1, 2, "PR0300HORRORTHREAT_BRK.DFF"}, /* pr0300horrorthreat_drop, then _wait */
@@ -163,9 +166,6 @@ static const ThreatObjModelTable s_modelTables[] = {
     {kModelCountA, s_modelsA},
     {kModelCountB, s_modelsB},
 };
-
-/* The highest model count of the two settings; the "MODEL_TYPE" parameter's limit is one less. */
-static const unsigned s_maxModelCount = Max(kModelCountA, kModelCountB);
 
 ThreatObj::ThreatObj(ThreatObjHolder *holder, SetAdapter *owner) : m_holder(holder) {
     m_state = STATE_WAITING;

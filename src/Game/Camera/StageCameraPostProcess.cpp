@@ -23,10 +23,11 @@ using SonicteamUSA::System::Collision::CollisionResultIterator;
 
 namespace {
 
-const char *s_taskName = "StageCameraPostProcess";
 /* Fade distance thresholds (names inferred from Update). */
 const float s_fadeStartDist = MetersToUnits(1.5f);
 const float s_fadeEndDist = MetersToUnits(0.6f);
+
+const char *s_taskName = "StageCameraPostProcess";
 
 } // namespace
 

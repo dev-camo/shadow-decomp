@@ -64,12 +64,12 @@ static const char *const s_sceneNames[SCENE_COUNT] = {"backgound", "menu", "font
 /* The text ids that each row offers (the Sound row's list is built at run time from the BGM that
  * the save data has unlocked, see OptionValues::LoadFromGameState). */
 static const int s_audioChoices[2] = {0x151F, 0x1520};
+static const int s_vibeChoices[2] = {0x1526, 0x1527};
 static const int s_subtitleChoices[6] = {0x151F, 0x1520, 0x1521, 0x1523, 0x1522, 0x1524};
 /* No code reads this list in any release; it is the subtitle list without its first entry. */
 static const int s_unusedChoices[5] = {0x1520, 0x1521, 0x1523, 0x1522, 0x1524};
-static const int s_vibeChoices[2] = {0x1526, 0x1527};
-static const int s_systemChoices[3] = {0x1529, 0x152A, 0x152B};
 static const int s_loadChoices[1] = {0x1528};
+static const int s_systemChoices[3] = {0x1529, 0x152A, 0x152B};
 
 /* One row of the menu (member names inferred from their use). */
 struct Row {

@@ -34,16 +34,16 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 static const char *s_breakFiles[ArkCannon::TYPE_COUNT] = {"A10000ARKCANNON_BRK.DFF",
                                                           "A10000ARKCANNONAIR_BRK.DFF"};
 
-/* The number of targets that stand around the cannon (name inferred). */
-static const u32 kTargetCount = 2;
-
 /* The ids of the model frames that the four shots are fired from (name inferred). */
 static const int s_shotFrames[4] = {2, 4, 5, 3};
 
-const char *ArkCannon::s_name = "ArkCannon";
+/* The number of targets that stand around the cannon (name inferred). */
+static const u32 kTargetCount = 2;
 
 /* The distance of these targets from the cannon (name inferred). */
 static const float s_targetDistance = MetersToUnits(0.75f);
+
+const char *ArkCannon::s_name = "ArkCannon";
 
 ArkCannon::ArkCannon(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_state(STATE_WAIT), m_attackFlags(0) {
