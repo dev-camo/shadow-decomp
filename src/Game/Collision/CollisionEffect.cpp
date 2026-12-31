@@ -292,7 +292,7 @@ void SetStageCollisionEffect() {
             s_effects[14] = s_stageEffects[i].effect;
             SetPlayerGroundEffect(14, s_effects[14].stepEffect, s_effects[14].footmarkEffect,
                                   s_effects[14].contactEffect, s_effects[14].stepSound);
-            return;
+            break;
         }
     }
 }

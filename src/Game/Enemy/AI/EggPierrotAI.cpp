@@ -295,9 +295,13 @@ void EnemyAIState_EggPierrotAI_DashAttack::Update() {
     case 1:
         if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
             m_ai->OnWait();
-        } else if (!m_ai->m_pierrot->m_isTargetInMoveRange) {
+            return;
+        }
+        if (!m_ai->m_pierrot->m_isTargetInMoveRange) {
             m_ai->OnAttack();
-        } else if (m_ai->m_timer.IsExpired()) {
+            return;
+        }
+        if (m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
             m_ai->m_enemy->m_status->SetMotion(EggPierrot::MOTION_DASH_ATTACK, true);
             m_ai->m_timer.Set(3.0f);

@@ -140,6 +140,7 @@ void ControlVacuum::Update(float dt) {
     if (!m_owner->HasAmmo() && !m_weapon->HasHeldObject() && !m_weapon->IsHeldObjectArrived() &&
         m_weapon->GetVacuumingObjectCount() == 0) {
         m_owner->CastWeapon();
+        return;
     }
 }
 

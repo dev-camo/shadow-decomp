@@ -175,13 +175,13 @@ void BkGiant::CheckAppearance() {
         if (m_weapon) {
             m_weapon->Hide();
         }
-    } else {
-        if (m_weapon) {
-            m_weapon->Show();
-        }
-        m_status->SetHidden(false);
-        m_status->SetAppeared(true);
+        return;
     }
+    if (m_weapon) {
+        m_weapon->Show();
+    }
+    m_status->SetHidden(false);
+    m_status->SetAppeared(true);
 }
 
 void BkGiant::CreateRender() {

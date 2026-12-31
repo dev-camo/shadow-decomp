@@ -207,11 +207,11 @@ void SetSecurityLaser::UpdateModelMatrices() {
         m_model->ForAllParts(GadgetUtility::FindFrame, &search);
         m_beamFrame = search.frame;
     } else if (m_beamModel && m_endModel) {
-        RwMatrix *ltm = RwFrameGetLTM(m_beamFrame);
+        RwV3d *pos = &RwFrameGetLTM(m_beamFrame)->pos;
         Matrix34 matrix;
 
         matrix.SetIdentity();
-        matrix.Translate(ltm->pos.x, ltm->pos.y, ltm->pos.z);
+        matrix.Translate(pos->x, pos->y, pos->z);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
@@ -220,7 +220,7 @@ void SetSecurityLaser::UpdateModelMatrices() {
         m_beamModel->SetMatrix(&matrix);
 
         matrix.SetIdentity();
-        matrix.Translate(ltm->pos.x, ltm->pos.y, ltm->pos.z);
+        matrix.Translate(pos->x, pos->y, pos->z);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);

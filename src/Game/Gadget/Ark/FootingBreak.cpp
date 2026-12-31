@@ -34,11 +34,11 @@ static void ApplyMove(Vector3 *position, const Vector3 *start, const Vector3 *de
                       float duration) {
     if (time >= duration || duration == 0.0f) {
         *position = *start + *delta;
-    } else {
-        float phase = time / duration;
-        float wave = std::cos(phase * g_pi);
-        *position = *start + *delta * (0.5f * (1.0f - wave));
+        return;
     }
+    float phase = time / duration;
+    float wave = std::cos(phase * g_pi);
+    *position = *start + *delta * (0.5f * (1.0f - wave));
 }
 
 /* Places position at base, raised by half the height times the sine of the time over the period
@@ -47,14 +47,14 @@ static void ApplyHover(Vector3 *position, const Vector3 *base, float height, flo
                        float period) {
     if (IsNearZero(period)) {
         *position = *base;
-    } else {
-        float phase = time / period;
-        float wave = std::sin(phase * g_pi);
-        float offset = 0.5f * (wave * height);
-
-        *position = *base;
-        position->y += offset;
+        return;
     }
+    float phase = time / period;
+    float wave = std::sin(phase * g_pi);
+    float offset = 0.5f * (wave * height);
+
+    *position = *base;
+    position->y += offset;
 }
 
 /* The clump that is shown when the footing breaks (name inferred). */

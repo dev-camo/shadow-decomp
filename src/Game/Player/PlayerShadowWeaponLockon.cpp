@@ -116,6 +116,7 @@ void ControlLockon::Update(float dt) {
 
     if (!m_owner->HasAmmo()) {
         m_owner->CastWeapon();
+        return;
     }
 }
 

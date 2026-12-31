@@ -393,8 +393,7 @@ void SetWatchCamera::WanderSight() {
     }
     case SIGHT_STATE_MOVE_TO_GOAL: {
         m_sightPosition += m_sightVelocity;
-        const Vector3 &difference = m_sightPosition - m_sightGoal;
-        if (difference.Length() <= 5.0f) {
+        if ((m_sightPosition - m_sightGoal).Length() <= 5.0f) {
             m_sightState = SIGHT_STATE_PICK_GOAL;
         }
         break;
