@@ -11,12 +11,12 @@
  * functions last-defined first).
  *
  * Translation-unit boundary and name evidence: in all three GameCube releases, .sdata2 repeats
- * 0.0f, 1.0f and 10.0f after Game/fn_8033E644.cpp (SpawnContainerDebris), and ThrowVacuumBomb.cpp
- * repeats 0.0f after this unit and owns its own .ctors entry. In the PS2 release (SLUS-21261),
- * SpawnContainerDebris (0x649B20) follows SpawnContainerContents (0x649560) and
- * SpawnSecretWeapons (0x649710), whereas the GameCube releases place SpawnContainerDebris before
- * them (USA 0x8033E644, 0x8033E828, 0x8033E9A0), consistent with separate translation units. In
- * the North American Xbox release, this folder links alphabetically, placing SpawnSecretWeapons
+ * 0.0f, 1.0f and 10.0f after Game/ContainerDebris.cpp (SpawnContainerDebris), and
+ * ThrowVacuumBomb.cpp repeats 0.0f after this unit and owns its own .ctors entry. In the PS2
+ * release (SLUS-21261), SpawnContainerDebris (0x649B20) follows SpawnContainerContents (0x649560)
+ * and SpawnSecretWeapons (0x649710), whereas the GameCube releases place SpawnContainerDebris
+ * before them (USA 0x8033E644, 0x8033E828, 0x8033E9A0), consistent with separate translation units.
+ * In the North American Xbox release, this folder links alphabetically, placing SpawnSecretWeapons
  * (0x1917B0..0x191A3A) and SpawnContainerContents (0x191A40..0x191C28) immediately between
  * ContainerHard (last method 0x191700..0x1917A7) and ContainerSecret (starting at 0x191C30), so
  * the original file name sorts between ContainerHard and ContainerSecret.
