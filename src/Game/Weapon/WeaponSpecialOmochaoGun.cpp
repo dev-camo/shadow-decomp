@@ -69,9 +69,6 @@ const int s_itemNodeIds[2] = {0x2328, 0x801};
 
 const WeaponModelDesc s_itemModel = {s_itemParts, 1, s_itemNodeIds, 2};
 
-const char *OmochaoGun::s_name01 = "OmochaoGun01";
-const char *OmochaoGun::s_name02 = "OmochaoGun02";
-
 OmochaoGun::OmochaoGun(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind,
                        const WeaponModelDesc *modelDesc)
     : Weapon::WeaponLaserBase(owner, kind) {
@@ -181,19 +178,13 @@ void Finalize() {}
 
 namespace {
 
+const char *OmochaoGun::s_name01 = "OmochaoGun01";
+
 Weapon::WeaponBase *OmochaoGun::Create01(const boost::weak_ptr<CharInfo> &owner) {
     return new OmochaoGun(owner, Weapon::Kind::OmochaoGun01, &s_weaponModel);
 }
 
 Weapon::Item *OmochaoGun::CreateItem01() {
-    return new Weapon::Item(&s_itemModel);
-}
-
-Weapon::WeaponBase *OmochaoGun::Create02(const boost::weak_ptr<CharInfo> &owner) {
-    return new OmochaoGun(owner, Weapon::Kind::OmochaoGun02, &s_weaponModel);
-}
-
-Weapon::Item *OmochaoGun::CreateItem02() {
     return new Weapon::Item(&s_itemModel);
 }
 
@@ -213,6 +204,20 @@ Weapon::Description g_omochaoGun01Description = {
     0.5f,
     0.0f,
 };
+
+namespace {
+
+const char *OmochaoGun::s_name02 = "OmochaoGun02";
+
+Weapon::WeaponBase *OmochaoGun::Create02(const boost::weak_ptr<CharInfo> &owner) {
+    return new OmochaoGun(owner, Weapon::Kind::OmochaoGun02, &s_weaponModel);
+}
+
+Weapon::Item *OmochaoGun::CreateItem02() {
+    return new Weapon::Item(&s_itemModel);
+}
+
+} // namespace
 
 Weapon::Description g_omochaoGun02Description = {
     OmochaoGun::s_name02,

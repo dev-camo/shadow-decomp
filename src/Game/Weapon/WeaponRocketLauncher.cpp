@@ -95,29 +95,6 @@ static const int s_itemNodeIds4[2] = {0x2328, 0x801};
 
 static const WeaponModelDesc s_itemModel4 = {s_itemParts4, 2, s_itemNodeIds4, 2};
 
-const char *RocketLauncher::s_name8 = "RocketLauncher8";
-int RocketLauncher::s_ammo8 = 24;
-
-static const WeaponModelPartDesc s_weaponParts8[2] = {
-    {-1, 0x2328, WeaponFile::GUNLOCKON02_DFF, -1, 0, 0},
-    {0x233C, -1, WeaponFile::GUNLOCKON02SCOPE_DFF, -1, 0, 0},
-};
-
-static const int s_weaponNodeIds8[10] = {
-    0x2332, 0x2346, 0x2329, 0x232A, 0x232B, 0x232C, 0x232D, 0x232E, 0x232F, 0x2330,
-};
-
-static const WeaponModelDesc s_weaponModel8 = {s_weaponParts8, 2, s_weaponNodeIds8, 10};
-
-static const WeaponModelPartDesc s_itemParts8[2] = {
-    {-1, 0x801, WeaponFile::GUNLOCKON02_DFF, -1, 0, 0},
-    {0x233C, -1, WeaponFile::GUNLOCKON02SCOPE_DFF, -1, 0, 0},
-};
-
-static const int s_itemNodeIds8[2] = {0x2328, 0x801};
-
-static const WeaponModelDesc s_itemModel8 = {s_itemParts8, 2, s_itemNodeIds8, 2};
-
 /* inline: the original has no out-of-line constructor; Create4 and Create8 expand it. */
 inline RocketLauncher::RocketLauncher(const boost::weak_ptr<CharInfo> &owner, int maxTargets,
                                       Kind::Id kind, const WeaponModelDesc *modelDesc)
@@ -193,32 +170,6 @@ void RocketLauncher::PlayShotEffectsAt(const Matrix34 *matrix) {
     PlayShotEffects(Kind::RocketLauncher4, matrix, g_noCharInfo);
 }
 
-void RocketLauncher::Initialize8() {
-    printf("%s::Initialize\n", s_name8);
-    RequestResourceByIndex(WeaponFile::GUNLOCKON02_DFF, REQUEST_FILE);
-    RequestResourceByIndex(WeaponFile::GUNLOCKON02SCOPE_DFF, REQUEST_FILE);
-    Bullet::Initialize(Kind::RocketLauncher8);
-    SetAvailable(Kind::RocketLauncher8);
-}
-
-void RocketLauncher::Finalize8() {
-    printf("%s::Finalize\n", s_name8);
-    Bullet::Finalize(Kind::RocketLauncher8);
-}
-
-WeaponBase *RocketLauncher::Create8(const boost::weak_ptr<CharInfo> &owner) {
-    return new RocketLauncher(owner, kRocketLauncher8MaxTargets, Kind::RocketLauncher8,
-                              &s_weaponModel8);
-}
-
-Item *RocketLauncher::CreateItem8() {
-    return new Item(&s_itemModel8);
-}
-
-bool RocketLauncher::IsAlwaysAimed() {
-    return true;
-}
-
 } // namespace Weapon
 
 /* The gadget type descriptor for "RocketLauncher4" (name inferred; USA 0x8051EE84). */
@@ -250,6 +201,59 @@ Weapon::Description g_rocketLauncher4Description = {
     1.0f,
     0.4f,
 };
+
+namespace Weapon {
+
+const char *RocketLauncher::s_name8 = "RocketLauncher8";
+int RocketLauncher::s_ammo8 = 24;
+
+static const WeaponModelPartDesc s_weaponParts8[2] = {
+    {-1, 0x2328, WeaponFile::GUNLOCKON02_DFF, -1, 0, 0},
+    {0x233C, -1, WeaponFile::GUNLOCKON02SCOPE_DFF, -1, 0, 0},
+};
+
+static const int s_weaponNodeIds8[10] = {
+    0x2332, 0x2346, 0x2329, 0x232A, 0x232B, 0x232C, 0x232D, 0x232E, 0x232F, 0x2330,
+};
+
+static const WeaponModelDesc s_weaponModel8 = {s_weaponParts8, 2, s_weaponNodeIds8, 10};
+
+static const WeaponModelPartDesc s_itemParts8[2] = {
+    {-1, 0x801, WeaponFile::GUNLOCKON02_DFF, -1, 0, 0},
+    {0x233C, -1, WeaponFile::GUNLOCKON02SCOPE_DFF, -1, 0, 0},
+};
+
+static const int s_itemNodeIds8[2] = {0x2328, 0x801};
+
+static const WeaponModelDesc s_itemModel8 = {s_itemParts8, 2, s_itemNodeIds8, 2};
+
+void RocketLauncher::Initialize8() {
+    printf("%s::Initialize\n", s_name8);
+    RequestResourceByIndex(WeaponFile::GUNLOCKON02_DFF, REQUEST_FILE);
+    RequestResourceByIndex(WeaponFile::GUNLOCKON02SCOPE_DFF, REQUEST_FILE);
+    Bullet::Initialize(Kind::RocketLauncher8);
+    SetAvailable(Kind::RocketLauncher8);
+}
+
+void RocketLauncher::Finalize8() {
+    printf("%s::Finalize\n", s_name8);
+    Bullet::Finalize(Kind::RocketLauncher8);
+}
+
+WeaponBase *RocketLauncher::Create8(const boost::weak_ptr<CharInfo> &owner) {
+    return new RocketLauncher(owner, kRocketLauncher8MaxTargets, Kind::RocketLauncher8,
+                              &s_weaponModel8);
+}
+
+Item *RocketLauncher::CreateItem8() {
+    return new Item(&s_itemModel8);
+}
+
+bool RocketLauncher::IsAlwaysAimed() {
+    return true;
+}
+
+} // namespace Weapon
 
 /* The gadget type descriptor for "RocketLauncher8" (name inferred; USA 0x8051EED8). */
 GadgetTypeInfo g_rocketLauncher8GadgetTypeInfo = {

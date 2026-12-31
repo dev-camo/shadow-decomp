@@ -325,6 +325,8 @@ void Finalize() {}
 
 namespace {
 
+const char *VacuumEgg::s_name01 = "VacuumEgg01";
+
 Weapon::WeaponBase *VacuumEgg::Create01(const boost::weak_ptr<CharInfo> &owner) {
     return new VacuumEgg(owner, Weapon::Kind::VacuumEgg01, &s_weaponModel);
 }
@@ -332,17 +334,6 @@ Weapon::WeaponBase *VacuumEgg::Create01(const boost::weak_ptr<CharInfo> &owner) 
 Weapon::Item *VacuumEgg::CreateItem01() {
     return new VacuumEggItem(&s_itemModel);
 }
-
-Weapon::WeaponBase *VacuumEgg::Create02(const boost::weak_ptr<CharInfo> &owner) {
-    return new VacuumEgg(owner, Weapon::Kind::VacuumEgg02, &s_weaponModel);
-}
-
-Weapon::Item *VacuumEgg::CreateItem02() {
-    return new VacuumEggItem(&s_itemModel);
-}
-
-const char *VacuumEgg::s_name01 = "VacuumEgg01";
-const char *VacuumEgg::s_name02 = "VacuumEgg02";
 
 } // namespace
 
@@ -360,6 +351,20 @@ Weapon::Description g_vacuumEgg01Description = {
     1.0f,
     1.0f,
 };
+
+namespace {
+
+const char *VacuumEgg::s_name02 = "VacuumEgg02";
+
+Weapon::WeaponBase *VacuumEgg::Create02(const boost::weak_ptr<CharInfo> &owner) {
+    return new VacuumEgg(owner, Weapon::Kind::VacuumEgg02, &s_weaponModel);
+}
+
+Weapon::Item *VacuumEgg::CreateItem02() {
+    return new VacuumEggItem(&s_itemModel);
+}
+
+} // namespace
 
 Weapon::Description g_vacuumEgg02Description = {
     VacuumEgg::s_name02,
