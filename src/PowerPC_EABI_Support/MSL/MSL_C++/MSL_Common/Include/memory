@@ -234,6 +234,9 @@ template <class T1, class T2> class __compressed_pair_imp<T1, T2 &> {
     T1 &first() {
         return first_;
     }
+    const T1 &first() const {
+        return first_;
+    }
     T2 &second() {
         return second_;
     }
@@ -273,10 +276,13 @@ template <class T, class Allocator, class Size> class __node_holder {
         }
     }
 
-    T *get() {
+    /* get, operator-> and size are const. In the PS2 release (SLUS-21261) operator-> and size call
+     * one copy of the outer pair's first() (0x2A7B80 for a joint path's node), release another
+     * (0x2A7C00). */
+    T *get() const {
         return pair_.first().first();
     }
-    T *operator->() {
+    T *operator->() const {
         return get();
     }
     T *release() {
@@ -294,7 +300,7 @@ template <class T, class Allocator, class Size> class __node_holder {
     Allocator &alloc() {
         return pair_.second();
     }
-    size_t size() {
+    size_t size() const {
         return pair_.first().second();
     }
 
