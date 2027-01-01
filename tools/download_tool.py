@@ -43,6 +43,29 @@ def compilers_url(tag: str) -> str:
     return f"https://files.decomp.dev/compilers_{tag}.zip"
 
 
+def ps2_binutils_url(tag: str) -> str:
+    system = platform.system()
+    machine = platform.machine().lower()
+    if machine == "amd64":
+        machine = "x86_64"
+    archives = {
+        ("Linux", "x86_64"): "linux-x86-64.tar.gz",
+        ("Darwin", "arm64"): "macos-arm64.tar.gz",
+        ("Windows", "x86_64"): "windows-x86-64.zip",
+    }
+    archive = archives.get((system, machine))
+    if archive is None:
+        sys.exit(f"No prebuilt PS2 binutils for {system} {machine}. Use --binutils.")
+    name = "binutils-mips-ps2-decompals"
+    repo = f"https://github.com/decompals/{name}"
+    return f"{repo}/releases/download/{tag}/{name}-{archive}"
+
+
+def mwcps2_url(tag: str) -> str:
+    repo = "https://github.com/decompme/compilers"
+    return f"{repo}/releases/download/compilers/mwcps2-{tag}.tar.gz"
+
+
 def dtk_url(tag: str) -> str:
     uname = platform.uname()
     suffix = ""
@@ -134,10 +157,12 @@ def wibo_url(tag: str) -> str:
 
 TOOLS: Dict[str, Callable[[str], str]] = {
     "binutils": binutils_url,
+    "ps2-binutils": ps2_binutils_url,
     "compilers": compilers_url,
     "dtk": dtk_url,
     "mwcc-tools": mwcc_tools_url,
     "mweppc": mweppc_url,
+    "mwcps2": mwcps2_url,
     "objdiff-cli": objdiff_cli_url,
     "sjiswrap": sjiswrap_url,
     "wibo": wibo_url,
