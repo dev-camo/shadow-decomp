@@ -138,5 +138,6 @@ class ElecSearchLight : public Gadget {
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF_GC(ElecSearchLight, 0x430);
+CHECK_SIZEOF_PS2(ElecSearchLight, 0x440);
 
 #endif

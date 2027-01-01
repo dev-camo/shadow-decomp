@@ -217,6 +217,7 @@ class SetBKTank : public PathObject {
     /* 0xAB */ bool m_speedExceeded;
 };
 CHECK_SIZEOF_GC(SetBKTank, 0xAC);
+CHECK_SIZEOF_PS2(SetBKTank, 0xB0);
 CHECK_OFFSETOF_GC(SetBKTank, m_effects, 0x58);
 CHECK_OFFSETOF_GC(SetBKTank, m_barrierShown, 0xA8);
 

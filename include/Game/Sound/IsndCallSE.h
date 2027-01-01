@@ -153,5 +153,6 @@ class IsndCallSE {
     /* 0x30 */ SE_TABLE *m_entry;
 };
 CHECK_SIZEOF_GC(IsndCallSE, 0x34);
+CHECK_SIZEOF_PS2(IsndCallSE, 0x40);
 
 #endif

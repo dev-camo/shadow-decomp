@@ -539,6 +539,7 @@ class BlackDoomModeCtrlUnit_ATK_DISK : public BlackDoomCtrlUnit {
     /* 0x38 */ s32 m_hand;
 };
 CHECK_SIZEOF_GC(BlackDoomModeCtrlUnit_ATK_DISK, 0x4C);
+CHECK_SIZEOF_PS2(BlackDoomModeCtrlUnit_ATK_DISK, 0x60);
 
 /* Drops five meteors from five points around the boss, one at a time, once the motion event at
  * the variables' m_motionAttribute says so (behaviour from Update; member names inferred). */
@@ -681,6 +682,7 @@ class BlackDoomModeCtrlUnit_ATK_METEOR : public BlackDoomCtrlUnit {
     /* 0x7C */ s32 m_point;
 };
 CHECK_SIZEOF_GC(BlackDoomModeCtrlUnit_ATK_METEOR, 0x90);
+CHECK_SIZEOF_PS2(BlackDoomModeCtrlUnit_ATK_METEOR, 0xB0);
 
 /* Throws one boomerang at the player when the motion event at the variables' m_motionAttribute
  * arrives (behaviour from Update; member names inferred). */
@@ -765,6 +767,7 @@ class BlackDoomModeCtrlUnit_ATK_BOOMERANG : public BlackDoomCtrlUnit {
     /* 0x14 */ Vector3 m_effectPosition;
 };
 CHECK_SIZEOF_GC(BlackDoomModeCtrlUnit_ATK_BOOMERANG, 0x30);
+CHECK_SIZEOF_PS2(BlackDoomModeCtrlUnit_ATK_BOOMERANG, 0x40);
 
 class BlackDoomModeCtrlUnit_START : public BlackDoomCtrlUnit {
   public:

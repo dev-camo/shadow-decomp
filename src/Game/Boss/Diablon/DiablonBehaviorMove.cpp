@@ -33,6 +33,7 @@ class Move : public BehaviorBase {
     /* 0x24 */ s32 m_state; /* a State value (2 after STATE_DECELERATE finishes) */
 };
 CHECK_SIZEOF_GC(Boss::Diablon::Behavior::Move, 0x28);
+CHECK_SIZEOF_PS2(Boss::Diablon::Behavior::Move, 0x40);
 
 Move::Move(const boost::shared_ptr<Diablon> &diablon) : BehaviorBase(diablon, "Move", Type::Move) {}
 

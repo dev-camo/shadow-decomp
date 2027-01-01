@@ -82,6 +82,7 @@ class DarkSpin : public Behavior {
     /* 0x60 */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect;
 };
 CHECK_SIZEOF_GC(DarkSpin, 0x68);
+CHECK_SIZEOF_PS2(DarkSpin, 0x90);
 
 extern const BehaviorDesc g_darkSpinBehaviorDesc;
 

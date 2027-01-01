@@ -257,6 +257,7 @@ class MotionHandImpl {
     /* 0x110 */ _stMtnPlayWork *m_playWorks[HAND_MODEL_MAX];
 };
 CHECK_SIZEOF_GC(MotionHandImpl, 0x124);
+CHECK_SIZEOF_PS2(MotionHandImpl, 0x11C);
 
 MotionHandImpl::MotionHandImpl(const boost::shared_ptr<PlayerBase> &owner,
                                const MotionResources &resources)

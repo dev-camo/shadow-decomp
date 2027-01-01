@@ -48,6 +48,7 @@ class Executer::Impl {
     /* 0x38 */ boost::shared_ptr<Behavior::BehaviorBase> m_behavior;
 };
 CHECK_SIZEOF_GC(Executer::Impl, 0x40);
+CHECK_SIZEOF_PS2(Executer::Impl, 0x60);
 
 /* Creates the behaviour with the given id from its descriptor, or returns an empty pointer when the
  * id has no descriptor or the descriptor no create function. The id indexes the table unchecked,

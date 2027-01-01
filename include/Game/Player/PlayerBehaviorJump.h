@@ -80,6 +80,7 @@ class Jump : public Behavior {
     /* 0x40 */ int m_noLandFrames; /* frames until the ground counts */
 };
 CHECK_SIZEOF_GC(Jump, 0x44);
+CHECK_SIZEOF_PS2(Jump, 0x60);
 
 extern const BehaviorDesc g_jumpBehaviorDesc;
 

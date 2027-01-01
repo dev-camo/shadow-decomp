@@ -22,6 +22,7 @@ class RangePlane : public RangeBox {
     virtual bool DetectIntersectionByMyMethods(RangeBase *other);
 };
 CHECK_SIZEOF_GC(RangePlane, 0xB4);
+CHECK_SIZEOF_PS2(RangePlane, 0xF0);
 
 } // namespace Range
 } // namespace System

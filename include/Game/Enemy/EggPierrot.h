@@ -155,6 +155,7 @@ class PierrotBall {
     /* 0x58 */ BitSet32 m_flags; /* Flag bits */
 };
 CHECK_SIZEOF_GC(PierrotBall, 0x5C);
+CHECK_SIZEOF_PS2(PierrotBall, 0x80);
 
 /* EggPierrot::BakudanManager (class name from RTTI): the bombs the enemy carries and throws. */
 class BakudanManager {
@@ -203,6 +204,7 @@ class BakudanManager {
     /* 0x20 */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF_GC(BakudanManager, 0x3C);
+CHECK_SIZEOF_PS2(BakudanManager, 0x50);
 
 /* Original RTTI name. Its vtable (0x80551890, USA (GUPE8P)) appends to the primary part, at
  * 0x234-0x288, the entries of its overrides of secondary-base slots, in the order declared below;
@@ -284,6 +286,7 @@ class EggPierrotTask : public EnemyTemplate<EggPierrot, EggPierrotAI> {
     static const char *s_name;
 };
 CHECK_SIZEOF_GC(EggPierrotTask, 0x390);
+CHECK_SIZEOF_PS2(EggPierrotTask, 0x470);
 
 } // namespace EggPierrot
 

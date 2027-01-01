@@ -85,6 +85,7 @@ class Ornament : public Gadget {
 };
 /* This layout uses 7 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF_GC(Ornament, 0x90);
+CHECK_SIZEOF_PS2(Ornament, 0xB0);
 } // namespace ArtWork
 
 #endif

@@ -97,5 +97,6 @@ class CityBombBig : public Gadget {
     /* 0x6C */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF_GC(CityBombBig, 0x88);
+CHECK_SIZEOF_PS2(CityBombBig, 0xA0);
 
 #endif

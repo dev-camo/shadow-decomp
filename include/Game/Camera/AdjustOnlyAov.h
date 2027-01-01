@@ -25,6 +25,7 @@ class AdjustOnlyAov : public SonicteamUSA::System::Camera::CameraAdjust {
     virtual ~AdjustOnlyAov();
 };
 CHECK_SIZEOF_GC(AdjustOnlyAov, 0xB0);
+CHECK_SIZEOF_PS2(AdjustOnlyAov, 0xF0);
 
 } // namespace PJSCamera
 

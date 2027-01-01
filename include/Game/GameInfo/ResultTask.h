@@ -97,5 +97,6 @@ class ResultTask : public Task {
     /* 0xC0 */ boost::shared_ptr<TGiNumberDisplay> m_numbers;
 };
 CHECK_SIZEOF_GC(ResultTask, 0xC8);
+CHECK_SIZEOF_PS2(ResultTask, 0xC0);
 
 #endif

@@ -113,6 +113,7 @@ CHECK_OFFSETOF_GC(EggLastMechCamera, m_finished, 0x58);
 CHECK_OFFSETOF_GC(EggLastMechCamera, m_updateDisabled, 0x5A);
 CHECK_OFFSETOF_GC(EggLastMechCamera, m_stopDistanceSquared, 0x5C);
 CHECK_SIZEOF_GC(EggLastMechCamera, 0x60);
+CHECK_SIZEOF_PS2(EggLastMechCamera, 0x80);
 
 } // namespace EggLastMech
 

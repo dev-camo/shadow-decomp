@@ -107,6 +107,7 @@ class Bomb : public Task {
     Bomb &operator=(const Bomb &);
 };
 CHECK_SIZEOF_GC(Bomb, 0x50);
+CHECK_SIZEOF_PS2(Bomb, 0x60);
 
 Bomb::Bomb(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Vector3 *position,
            CommonBombType type, int hitFlags, float damage)

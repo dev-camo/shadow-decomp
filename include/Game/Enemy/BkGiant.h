@@ -133,6 +133,7 @@ class BkGiantTask : public EnemyTemplate<BkGiant, BkGiantAI> {
     static const char *s_name;
 };
 CHECK_SIZEOF_GC(BkGiantTask, 0x360);
+CHECK_SIZEOF_PS2(BkGiantTask, 0x420);
 
 } // namespace BkGiant
 

@@ -58,6 +58,7 @@ class HomingJump : public Behavior {
     /* 0x24 */ Vector3 m_accel; /* the acceleration by the rebound */
 };
 CHECK_SIZEOF_GC(HomingJump, 0x30);
+CHECK_SIZEOF_PS2(HomingJump, 0x40);
 
 extern const BehaviorDesc g_homingJumpBehaviorDesc;
 

@@ -64,6 +64,7 @@ class Beam : public PartsBase {
     /* 0xB4 */ s32 m_state;
 };
 CHECK_SIZEOF_GC(Boss::Diablon::Parts::Beam, 0xB8);
+CHECK_SIZEOF_PS2(Boss::Diablon::Parts::Beam, 0xF0);
 
 /* Creates the Beam part beneath parent; Body::OnAction passes its matrix for part 5.
  * The name and return type are inferred. Allocation failure returns null. */

@@ -174,6 +174,7 @@ class CharaColliAttack {
     /* 0x55 */ bool m_damageEnabled;
 };
 CHECK_SIZEOF_GC(CharaColliAttack, 0x58);
+CHECK_SIZEOF_PS2(CharaColliAttack, 0x54);
 
 } // namespace CharaColli
 } // namespace System

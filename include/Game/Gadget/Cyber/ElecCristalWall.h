@@ -102,5 +102,6 @@ class ElecCristalWall : public Gadget {
     /* 0x8C */ float m_flashTime;
 };
 CHECK_SIZEOF_GC(ElecCristalWall, 0x90);
+CHECK_SIZEOF_PS2(ElecCristalWall, 0xA0);
 
 #endif

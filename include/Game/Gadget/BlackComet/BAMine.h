@@ -119,6 +119,7 @@ class BAMine : public Gadget {
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF_GC(BAMine, 0x78);
+CHECK_SIZEOF_PS2(BAMine, 0x80);
 
 } // namespace BAMine
 

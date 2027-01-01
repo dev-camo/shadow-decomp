@@ -47,6 +47,7 @@ class CharaColliGeneralBone : public CharaColliGeneralCharInfo {
 };
 CHECK_OFFSETOF_GC(CharaColliGeneralBone, m_transforms, 0x6C);
 CHECK_SIZEOF_GC(CharaColliGeneralBone, 0x70);
+CHECK_SIZEOF_PS2(CharaColliGeneralBone, 0x80);
 
 } // namespace CharaColli
 } // namespace System

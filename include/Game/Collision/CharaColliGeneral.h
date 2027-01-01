@@ -92,6 +92,7 @@ CHECK_OFFSETOF(CharaColliGeneral, m_position, 0x40);
 CHECK_OFFSETOF_GC(CharaColliGeneral, m_rangeCount, 0x5C);
 CHECK_OFFSETOF(CharaColliGeneral, m_ranges, 0x60);
 CHECK_SIZEOF_GC(CharaColliGeneral, 0x6C);
+CHECK_SIZEOF_PS2(CharaColliGeneral, 0x70);
 
 } // namespace CharaColli
 } // namespace System

@@ -59,6 +59,7 @@ class Fall : public Behavior {
     /* 0x58 */ boost::shared_ptr<TBlockManage::forBlockCheck> m_blockCheck;
 };
 CHECK_SIZEOF_GC(Fall, 0x60);
+CHECK_SIZEOF_PS2(Fall, 0x80);
 
 extern const BehaviorDesc g_fallBehaviorDesc;
 

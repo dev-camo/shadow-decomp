@@ -70,6 +70,7 @@ class Spring : public Gadget {
     /* 0x64 */ BitSet32 m_flags;   /* Flag bits */
 };
 CHECK_SIZEOF_GC(Spring, 0x68);
+CHECK_SIZEOF_PS2(Spring, 0x80);
 
 } // namespace Spring
 

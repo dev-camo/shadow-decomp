@@ -111,6 +111,7 @@ class Body : public ModelBase {
     /* 0xF0 */ float m_blendRatio;
 };
 CHECK_SIZEOF_GC(Boss::Diablon::Parts::Body, 0xF4);
+CHECK_SIZEOF_PS2(Boss::Diablon::Parts::Body, 0x110);
 
 /* Creates the Body part beneath parent following rootMatrix and returns it (null when the
  * allocation fails). The name, return type and pointer spellings are inferred. */

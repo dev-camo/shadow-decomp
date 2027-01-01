@@ -44,6 +44,7 @@ class SatelliteLaser : public Task {
     /* 0x4C */ float m_timer;      /* time left until the explosion; starts at 1 */
 };
 CHECK_SIZEOF_GC(SatelliteLaser, 0x50);
+CHECK_SIZEOF_PS2(SatelliteLaser, 0x60);
 
 } // namespace BulletSatelliteLaser
 

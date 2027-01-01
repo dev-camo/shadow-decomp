@@ -78,5 +78,6 @@ class BlockChange : public Task {
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF_GC(BlockChange, 0x60);
+CHECK_SIZEOF_PS2(BlockChange, 0x70);
 
 #endif

@@ -110,6 +110,7 @@ class Stick : public Gadget {
     /* 0x84 */ BitSet32 m_motionFlags;
 };
 CHECK_SIZEOF_GC(Stick, 0x88);
+CHECK_SIZEOF_PS2(Stick, 0xB0);
 
 } // namespace Stick
 

@@ -58,6 +58,7 @@ class Container : public ThrowObject {
     /* 0x7C */ ScoreId m_scoreId;
 };
 CHECK_SIZEOF_GC(Container, 0x80);
+CHECK_SIZEOF_PS2(Container, 0xA0);
 
 Container::Container(const boost::weak_ptr<CharInfo> &owner,
                      const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, Select select,

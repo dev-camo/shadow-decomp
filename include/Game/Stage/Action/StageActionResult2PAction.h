@@ -124,6 +124,7 @@ class Result2PAction : public IAction {
     Result2PAction &operator=(const Result2PAction &);
 };
 CHECK_SIZEOF_GC(Result2PAction, 0x3C);
+CHECK_SIZEOF_PS2(Result2PAction, 0x34);
 
 } // namespace StageAction
 

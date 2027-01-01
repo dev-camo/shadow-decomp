@@ -68,6 +68,7 @@ class ProcessDeltaMoveNoLook : public ProcessBase {
 CHECK_OFFSETOF(ProcessDeltaMoveNoLook, m_flags, 0x4);
 CHECK_OFFSETOF_GC(ProcessDeltaMoveNoLook, m_lastEye, 0x8);
 CHECK_SIZEOF_GC(ProcessDeltaMoveNoLook, 0x14);
+CHECK_SIZEOF_PS2(ProcessDeltaMoveNoLook, 0x20);
 
 /* Calls PullEyeBeforeObstacle on every update. */
 class ProcessRay2Eye : public ProcessBase {

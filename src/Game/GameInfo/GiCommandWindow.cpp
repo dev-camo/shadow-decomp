@@ -115,6 +115,7 @@ class TGiCommandWindowImpl {
     /* 0x40 */ boost::shared_ptr<TGiNumberDisplay> m_numbers[2];
 };
 CHECK_SIZEOF_GC(TGiCommandWindowImpl, 0x50);
+CHECK_SIZEOF_PS2(TGiCommandWindowImpl, 0x38);
 
 TGiCommandWindowImpl::TGiCommandWindowImpl() {
     m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteFront));

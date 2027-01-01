@@ -154,6 +154,7 @@ class EggMecaCtrlUnit_FixLookCharCamera : public EggMecaCtrlUnit,
     virtual bool UpdateCondition();
 };
 CHECK_SIZEOF_GC(EggMecaCtrlUnit_FixLookCharCamera, 0x4C);
+CHECK_SIZEOF_PS2(EggMecaCtrlUnit_FixLookCharCamera, 0x60);
 
 /* The canopy and Eggman displays: a copy of the clump that the resource manager has under key
  * RESOURCE_BOSS and resourceIndex, kept at the matrix of NODE_COCKPIT (30) of the boss (behaviour
@@ -235,6 +236,7 @@ class EggMecaCtrlUnit_IronBall : public EggMecaCtrlUnit {
     /* 0x61 */ u8 m_auraClumpVisible; /* the last EggMecaVarParam::m_auraVisible */
 };
 CHECK_SIZEOF_GC(EggMecaCtrlUnit_IronBall, 0x74);
+CHECK_SIZEOF_PS2(EggMecaCtrlUnit_IronBall, 0x90);
 
 /* One of the two eye lasers (behaviour from the bodies; member, enum and helper names inferred).
  * EggMecaVarParam::m_requestedLaserStates[m_index] requests a state for m_laserStates[m_index]:
@@ -284,6 +286,7 @@ class EggMecaCtrlUnit_Laser : public EggMecaCtrlUnit {
     /* 0x80 */ float m_width;
 };
 CHECK_SIZEOF_GC(EggMecaCtrlUnit_Laser, 0x94);
+CHECK_SIZEOF_PS2(EggMecaCtrlUnit_Laser, 0xB0);
 
 /* A bomb that circles center (behaviour from the bodies; member, enum and helper names inferred).
  * It grows for m_params.bombGrowTime (STATE_GROW), then moves outwards from
@@ -320,6 +323,7 @@ class EggMecaCtrlUnit_Bomb : public EggMecaCtrlUnit {
     /* 0x50 */ s32 m_request;
 };
 CHECK_SIZEOF_GC(EggMecaCtrlUnit_Bomb, 0x64);
+CHECK_SIZEOF_PS2(EggMecaCtrlUnit_Bomb, 0x80);
 
 /* A shock wave on the ground below EggMecaVarParam::m_ironBallPosition (behaviour from the bodies;
  * member and helper names inferred). The constructor starts effect effectIndex there, shakes the
@@ -342,6 +346,7 @@ class EggMecaCtrlUnit_ShockWave : public EggMecaCtrlUnit {
     /* 0x28 */ bool m_half;
 };
 CHECK_SIZEOF_GC(EggMecaCtrlUnit_ShockWave, 0x3C);
+CHECK_SIZEOF_PS2(EggMecaCtrlUnit_ShockWave, 0x50);
 
 /* Turns the upper body (behaviour from the bodies; member and helper names inferred). Update only
  * keeps the frame time; the motion callback of NODE_UPPER_BODY (10) turns the node by m_angle,

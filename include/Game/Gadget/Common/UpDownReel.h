@@ -138,6 +138,7 @@ class UpDownReel : public Gadget {
     /* 0x9C */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF_GC(UpDownReel, 0xB8);
+CHECK_SIZEOF_PS2(UpDownReel, 0xE0);
 
 } // namespace UpDownReel
 

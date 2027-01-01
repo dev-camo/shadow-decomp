@@ -101,6 +101,7 @@ struct PathGroup {
     bool TryJoinPath(boost::shared_ptr<PathData> path);
 };
 CHECK_SIZEOF_GC(PathGroup, 0x54);
+CHECK_SIZEOF_PS2(PathGroup, 0x70);
 
 /* SonicteamUSA::System::JointPathData (class name from RTTI in PlayerPath.cpp): the place where
  * another path joins one end of a path. A path has a list of them for each end, and the branch
@@ -244,6 +245,7 @@ struct PathData {
     }
 };
 CHECK_SIZEOF_GC(PathData, 0x54);
+CHECK_SIZEOF_PS2(PathData, 0x60);
 
 /* SonicteamUSA::System::BranchCallBackParam (class name from RTTI in PlayerPath.cpp): what a branch
  * callback gets when several paths join the end that a PathCtrl passes. It returns the joint to go

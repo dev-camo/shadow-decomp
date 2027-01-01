@@ -49,9 +49,19 @@ float Vector3::Normalize() {
 }
 
 void Vector3::Clear() {
+#ifdef PLATFORM_PS2
+    /* The register vf0 always holds (0, 0, 0, 1). */
+    register Vector3 *destination = this;
+    // clang-format off
+    asm {
+        sqc2 vf0, 0(destination)
+    }
+    // clang-format on
+#else
     z = 0.0f;
     y = 0.0f;
     x = 0.0f;
+#endif
 }
 
 void Vector3::Scale(float factor) {

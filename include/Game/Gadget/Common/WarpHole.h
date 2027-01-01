@@ -95,6 +95,7 @@ class ManagerTask : public Task {
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF_GC(WarpHole::ManagerTask, 0x50);
+CHECK_SIZEOF_PS2(WarpHole::ManagerTask, 0x60);
 
 /* The search that the warp hole's command handler passes to FindPartner (name inferred). The
  * handler fills m_self and m_owner; FindPartner fills the rest when it finds the partner. Nothing
@@ -162,6 +163,7 @@ class SetWarpHole : public Gadget {
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF_GC(WarpHole::SetWarpHole, 0x68);
+CHECK_SIZEOF_PS2(WarpHole::SetWarpHole, 0x70);
 
 } // namespace WarpHole
 

@@ -100,5 +100,6 @@ class SetSeLoop : public Gadget {
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment (0x80 bytes in the PS2
  * release (SLUS-21261), allocation at 0x648978). */
 CHECK_SIZEOF_GC(SetSeLoop, 0x78);
+CHECK_SIZEOF_PS2(SetSeLoop, 0x80);
 
 #endif

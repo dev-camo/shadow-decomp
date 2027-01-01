@@ -62,6 +62,7 @@ class RangeSphere : public RangeBase {
     /* 0x2C */ RangeSphereShape m_sphere;
 };
 CHECK_SIZEOF_GC(RangeSphere, 0x3C);
+CHECK_SIZEOF_PS2(RangeSphere, 0x50);
 
 } // namespace Range
 } // namespace System

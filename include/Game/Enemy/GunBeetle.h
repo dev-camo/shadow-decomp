@@ -182,5 +182,6 @@ class GunBeetle : public EnemyTemplate<GunBeetleBase, GunBeetleAI> {
     static const char *s_name;
 };
 CHECK_SIZEOF_GC(GunBeetle, 0x470);
+CHECK_SIZEOF_PS2(GunBeetle, 0x570);
 
 #endif

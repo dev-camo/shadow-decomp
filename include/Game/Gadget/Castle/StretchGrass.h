@@ -117,6 +117,7 @@ class SetStretchGrass : public Gadget {
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF_GC(SetStretchGrass, 0xC0);
+CHECK_SIZEOF_PS2(SetStretchGrass, 0xF0);
 
 } // namespace StretchGrass
 

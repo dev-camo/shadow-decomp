@@ -91,6 +91,7 @@ class CharaColliBody : public CharaColliBaseCharInfo {
 CHECK_OFFSETOF(CharaColliBody, m_position, 0x40);
 CHECK_OFFSETOF_GC(CharaColliBody, m_range, 0x5C);
 CHECK_SIZEOF_GC(CharaColliBody, 0x64);
+CHECK_SIZEOF_PS2(CharaColliBody, 0x70);
 
 } // namespace CharaColli
 } // namespace System

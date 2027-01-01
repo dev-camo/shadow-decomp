@@ -64,6 +64,7 @@ class PlayerTarget::Impl {
     /* 0x5C */ boost::shared_ptr<PlayerBase> m_owner;
 };
 CHECK_SIZEOF_GC(PlayerTarget::Impl, 0x64);
+CHECK_SIZEOF_PS2(PlayerTarget::Impl, 0x80);
 
 PlayerTarget::Impl::Impl() {
     m_flags.Clear();

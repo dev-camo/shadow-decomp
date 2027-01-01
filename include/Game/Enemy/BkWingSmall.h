@@ -82,5 +82,6 @@ class BkWingSmall : public EnemyTemplate<BkWingSmallBase, BkWingSmallAI> {
     static const char *s_name;
 };
 CHECK_SIZEOF_GC(BkWingSmall, 0x420);
+CHECK_SIZEOF_PS2(BkWingSmall, 0x510);
 
 #endif

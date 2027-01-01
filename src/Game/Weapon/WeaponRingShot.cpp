@@ -44,6 +44,7 @@ class RingShot : public WeaponGunBase {
     static const char *s_name;
 };
 CHECK_SIZEOF_GC(Weapon::RingShot, 0x3C);
+CHECK_SIZEOF_PS2(Weapon::RingShot, 0x50);
 
 const char *RingShot::s_name = "RingShot";
 

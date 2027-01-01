@@ -55,6 +55,7 @@ struct Sphere {
 } // namespace System
 } // namespace Sonicteam
 CHECK_SIZEOF_GC(Sonicteam::System::Geometry::Line, 0x18);
+CHECK_SIZEOF_PS2(Sonicteam::System::Geometry::Line, 0x20);
 CHECK_SIZEOF_GC(Sonicteam::System::Geometry::Sphere, 0x10);
 
 /* Rotations by the three angles of an Angle3, in radians. A RotateOrder says about which axis they

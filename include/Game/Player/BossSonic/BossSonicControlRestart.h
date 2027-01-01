@@ -154,6 +154,7 @@ CHECK_OFFSETOF_GC(BossSonicWork, m_partner, 0x20);
 CHECK_OFFSETOF_GC(BossSonicWork, m_desires, 0x28);
 CHECK_OFFSETOF_GC(BossSonicWork, field_0x3C, 0x3C);
 CHECK_SIZEOF_GC(BossSonicWork, 0x40);
+CHECK_SIZEOF_PS2(BossSonicWork, 0x50);
 
 /* Allocates the Boss Sonic restart control (an unnamed-namespace subclass of
  * Player::Control::ControlBase, 0x1C bytes, name "BossSonicRestart") bound to work. Returns null if

@@ -31,6 +31,7 @@ class AdjustCosRot : public SonicteamUSA::System::Camera::CameraAdjust {
     /* 0xC8 */ float m_distance;
 };
 CHECK_SIZEOF_GC(AdjustCosRot, 0xCC);
+CHECK_SIZEOF_PS2(AdjustCosRot, 0x120);
 
 } // namespace PJSCamera
 

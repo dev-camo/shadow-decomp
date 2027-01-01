@@ -219,6 +219,7 @@ class CollisionDetail {
 CHECK_OFFSETOF_GC(CollisionDetail, m_info, 0xC);
 CHECK_OFFSETOF_GC(CollisionDetail, m_sortKey, 0x44);
 CHECK_SIZEOF_GC(CollisionDetail, 0x48);
+CHECK_SIZEOF_PS2(CollisionDetail, 0x70);
 
 } // namespace Collision
 } // namespace System

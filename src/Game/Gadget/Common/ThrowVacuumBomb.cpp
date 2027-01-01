@@ -54,6 +54,7 @@ class Bomb : public ThrowObject {
     /* 0x70 */ float m_scale;
 };
 CHECK_SIZEOF_GC(Bomb, 0x78);
+CHECK_SIZEOF_PS2(Bomb, 0x90);
 
 Bomb::Bomb(const boost::weak_ptr<CharInfo> &owner, const boost::shared_ptr<GadgetModelInfo> &model,
            int kind, float spin, float scale, const Vector3 &position, const Angle3 *angles,

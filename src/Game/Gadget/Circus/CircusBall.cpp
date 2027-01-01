@@ -174,6 +174,7 @@ class CircusBall : public Gadget {
     /* 0x74 */ s32 m_comId; /* the owner's com id (SetAdapter::GetComId) */
 };
 CHECK_SIZEOF_GC(CircusBall, 0x78);
+CHECK_SIZEOF_PS2(CircusBall, 0x90);
 
 const char *CircusBall::s_name = "CircusBall";
 

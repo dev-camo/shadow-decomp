@@ -3,6 +3,14 @@
 
 #include "layout_check.h"
 
+/* The PS2 loads and stores a vector, a quaternion or a column of a matrix as one quadword, which
+ * has to be aligned. */
+#ifdef PLATFORM_PS2
+#define QUADWORD_ALIGN __attribute__((aligned(16)))
+#else
+#define QUADWORD_ALIGN
+#endif
+
 /* Three floats: a position, a direction or a scale.
  *
  * The name comes from the game's EffCmdVector3Exec class, which handles the vector values of effect
@@ -17,7 +25,11 @@
  * expanded, while the arguments of a named function are expanded. */
 struct Vector3 {
     Vector3() {}
+#ifdef PLATFORM_PS2
+    Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_), w(1.0f) {}
+#else
     Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+#endif
     /* The copy constructor and the assignment call Copy (name inferred). The PS2 release
      * (SLUS-21261) keeps Copy at 0x291590, and its copy constructor at 0x291C30 and assignment at
      * 0x293E80 have the instructions of Copy and return the vector. The GameCube releases keep the
@@ -61,9 +73,20 @@ struct Vector3 {
         z = z_;
     }
     void Copy(const Vector3 &other) {
+#ifdef PLATFORM_PS2
+        register const Vector3 *source = &other;
+        register Vector3 *destination = this;
+        // clang-format off
+        asm {
+            lq $6, 0(source)
+            sq $6, 0(destination)
+        }
+        // clang-format on
+#else
         x = other.x;
         y = other.y;
         z = other.z;
+#endif
     }
     void Clear();
     void Add(const Vector3 &other);
@@ -86,8 +109,14 @@ struct Vector3 {
     /* 0x00 */ float x;
     /* 0x04 */ float y;
     /* 0x08 */ float z;
-};
-CHECK_SIZEOF(Vector3, 0xC);
+#ifdef PLATFORM_PS2
+    /* The constructor from three floats (SLUS-21261 0x291C40) and Clear (0x66C3F0) set it to 1. The
+     * functions of Matrix34 do not read it. */
+    /* 0x0C */ float w;
+#endif
+} QUADWORD_ALIGN;
+CHECK_SIZEOF_GC(Vector3, 0xC);
+CHECK_SIZEOF_PS2(Vector3, 0x10);
 
 inline Vector3 operator+(const Vector3 &left, const Vector3 &right) {
     return Vector3::Sum(left, right);

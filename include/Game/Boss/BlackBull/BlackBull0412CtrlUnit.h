@@ -336,6 +336,7 @@ class BlackBull0412CtrlUnit_FixLookCharCamera : public BlackBull0412CtrlUnit,
     /* 0x40 */ CameraState m_cameraState; /* name inferred */
 };
 CHECK_SIZEOF_GC(BlackBull0412CtrlUnit_FixLookCharCamera, 0x54);
+CHECK_SIZEOF_PS2(BlackBull0412CtrlUnit_FixLookCharCamera, 0x60);
 
 /* BlackBull0412ModeCtrlUnit (class name from RTTI): the BlackBull0412 boss's mode unit. Its
  * Update and CreateUnit are out of line elsewhere. */

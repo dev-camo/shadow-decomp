@@ -193,6 +193,7 @@ class HeavyDogCtrlUnit_Engine : public HeavyDogCtrlUnit {
     /* 0x78 */ CallbackSlot<void, _stMtnCallbackParam &> m_backExhaustCallback;
 };
 CHECK_SIZEOF_GC(HeavyDogCtrlUnit_Engine, 0x94);
+CHECK_SIZEOF_PS2(HeavyDogCtrlUnit_Engine, 0xB0);
 
 class HeavyDogCtrlUnit_CheckLauncherNum : public HeavyDogCtrlUnit {
   public:
@@ -264,6 +265,7 @@ class HeavyDogCtrlUnit_DestroyEffect : public HeavyDogCtrlUnit {
     /* 0x20 */ Vector3 m_rotation;
 };
 CHECK_SIZEOF_GC(HeavyDogCtrlUnit_DestroyEffect, 0x3C);
+CHECK_SIZEOF_PS2(HeavyDogCtrlUnit_DestroyEffect, 0x50);
 
 /* Constructor at 0x8024AC10. It copies the vector at position to 0x20 and stores arg as a byte at
  * 0x10 (the parameter names and the type of arg are inferred). */
@@ -293,5 +295,6 @@ class HeavyDogCtrlUnit_Barrier : public HeavyDogCtrlUnit, public AttackCallbackC
     /* 0x3C */ boost::weak_ptr<Vibration::RequestHandle> m_vibration;
 };
 CHECK_SIZEOF_GC(HeavyDogCtrlUnit_Barrier, 0x54);
+CHECK_SIZEOF_PS2(HeavyDogCtrlUnit_Barrier, 0x60);
 
 #endif

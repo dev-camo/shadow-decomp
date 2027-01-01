@@ -143,6 +143,7 @@ class Phase::phaseImpl {
     /* 0x28 */ PanelInfo m_panel;
 };
 CHECK_SIZEOF_GC(Phase::phaseImpl, 0x34);
+CHECK_SIZEOF_PS2(Phase::phaseImpl, 0x28);
 
 /* Clears the selections (name inferred; behaviour from the body). */
 void Phase::phaseImpl::ResetSelection() {

@@ -61,5 +61,6 @@ class folderPause {
     /* 0xC0 */ PauseStatus m_status;
 };
 CHECK_SIZEOF_GC(folderPause, 0xCC);
+CHECK_SIZEOF_PS2(folderPause, 0xC8);
 
 #endif

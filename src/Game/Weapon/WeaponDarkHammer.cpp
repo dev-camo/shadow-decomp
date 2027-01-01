@@ -70,6 +70,7 @@ class DarkHammer : public WeaponStickBase {
     /* 0x70 */ Test::EffLocusMultiVtx *m_trail;
 };
 CHECK_SIZEOF_GC(Weapon::DarkHammer, 0x74);
+CHECK_SIZEOF_PS2(Weapon::DarkHammer, 0xA0);
 
 const char *DarkHammer::s_name = "DarkHammer";
 

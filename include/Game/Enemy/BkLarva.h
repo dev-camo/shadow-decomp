@@ -88,6 +88,7 @@ class BkLarvaGenerator : public SetEnemyBase {
     /* 0x148 */ int m_larvaCount;
 };
 CHECK_SIZEOF_GC(BkLarvaGenerator, 0x150);
+CHECK_SIZEOF_PS2(BkLarvaGenerator, 0x1A0);
 
 /* BkLarva (class name from the name its constructor stores; USA 0x8018BB68): one larva, spawned by
  * a BkLarvaGenerator. */
@@ -147,5 +148,6 @@ class BkLarva : public Task {
     /* 0xCC */ State m_state;
 };
 CHECK_SIZEOF_GC(BkLarva, 0xD0);
+CHECK_SIZEOF_PS2(BkLarva, 0xF0);
 
 #endif

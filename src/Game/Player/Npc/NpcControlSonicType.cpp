@@ -349,6 +349,7 @@ class NpcSonicType : public ControlBase {
     /* 0x4C */ Vector3 m_startPosition;
 };
 CHECK_SIZEOF_GC(NpcSonicType, 0x58);
+CHECK_SIZEOF_PS2(NpcSonicType, 0x60);
 
 const char *NpcSonicType::s_name = "NpcSonicType";
 

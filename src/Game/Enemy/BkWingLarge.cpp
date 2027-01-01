@@ -84,6 +84,7 @@ CHECK_OFFSETOF_GC(BkWingLargeAirCutter, m_effect, 0xD0);
 CHECK_OFFSETOF_GC(BkWingLargeAirCutter, m_effectAngles, 0xD8);
 CHECK_OFFSETOF_GC(BkWingLargeAirCutter, m_soundTimer, 0xE4);
 CHECK_SIZEOF_GC(BkWingLargeAirCutter, 0xE8);
+CHECK_SIZEOF_PS2(BkWingLargeAirCutter, 0x130);
 
 // Flight and attack parameters for BK_WING_LARGE_AIR_CUTTER. Names inferred.
 FlyingObjectParams g_bkWingLargeAirCutterFlight = {

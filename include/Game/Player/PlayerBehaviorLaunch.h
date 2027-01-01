@@ -64,6 +64,7 @@ class Launch : public Behavior {
     /* 0x20 */ Vector3 m_launchDir; /* the direction in which the player was launched */
 };
 CHECK_SIZEOF_GC(Launch, 0x2C);
+CHECK_SIZEOF_PS2(Launch, 0x30);
 
 extern const BehaviorDesc g_launchBehaviorDesc;
 

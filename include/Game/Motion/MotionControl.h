@@ -139,10 +139,13 @@ enum {
  * not moving backwards (inferred). */
 #define MOTION_LIMIT_EPSILON 0.0001f
 
-/* A vector followed by a word that this code does not use (only the 0x10 stride is known). */
+/* A vector of the library, which keeps them 16 bytes apart on both consoles. On the PS2 a Vector3
+ * has that size. On the GameCube a word follows that this code does not use. */
 typedef struct MotionWorkVector {
     /* 0x00 */ Vector3 value;
+#ifndef PLATFORM_PS2
     /* 0x0C */ float field_0x0C;
+#endif
 } MotionWorkVector;
 CHECK_SIZEOF(MotionWorkVector, 0x10);
 
@@ -163,6 +166,7 @@ typedef struct MotionTransform {
     /* 0x30 */ MotionTransformState state;
 } MotionTransform;
 CHECK_SIZEOF_GC(MotionTransform, 0x70);
+CHECK_SIZEOF_PS2(MotionTransform, 0x90);
 CHECK_OFFSETOF(MotionTransform, matrix, 0x0);
 
 /* What a node holds for one player (the entries of a node are indexed by the index of the player):
@@ -257,6 +261,7 @@ typedef struct MotionBlend {
 } MotionBlend;
 CHECK_OFFSETOF_GC(MotionBlend, speed, 0x1C);
 CHECK_SIZEOF_GC(MotionBlend, 0x2C);
+CHECK_SIZEOF_PS2(MotionBlend, 0x28);
 
 /* A node of the chain of tracks of a player: two callbacks, the link to the next node, and the data
  * of the track, which follows the node. MotionEvaluateTracks walks the chain once to call evaluate,
@@ -309,6 +314,7 @@ typedef struct MotionPlayer {
     /* 0x12C */ float previousFrame; /* the current frame of the range before the step */
 } MotionPlayer;
 CHECK_SIZEOF_GC(MotionPlayer, 0x130);
+CHECK_SIZEOF_PS2(MotionPlayer, 0x160);
 
 /* The players of a control in three lists of indices; -1 stands for no player. The step callbacks
  * receive this block (name inferred). listedIndices has the players that are in use, in the order
@@ -349,6 +355,7 @@ typedef struct _stMtnPlayWork {
     /* 0x150 */ MotionWorkVector translation;  /* by stMtnTranslate since the last step */
 } _stMtnPlayWork;
 CHECK_SIZEOF_GC(_stMtnPlayWork, 0x160);
+CHECK_SIZEOF_PS2(_stMtnPlayWork, 0x1A0);
 CHECK_OFFSETOF(_stMtnPlayWork, playerList, 0x20);
 CHECK_OFFSETOF_GC(_stMtnPlayWork, matrix, 0x90);
 CHECK_OFFSETOF_GC(_stMtnPlayWork, position, 0xF0);
@@ -387,7 +394,9 @@ typedef void (*MotionCurveBothEvaluator)(float *value, float *slope, MotionKeyCu
  * (BONE_CURVES_SCALE), or the reciprocals of its parent's (BONE_CURVES_PARENT_SCALE). */
 typedef struct MotionScaleTrack {
     /* 0x00 */ Vector3 value;
+#ifndef PLATFORM_PS2
     /* 0x0C */ float field_0x0C;
+#endif
     /* 0x10 */ MotionKeyCursor curves[3];
 } MotionScaleTrack;
 CHECK_SIZEOF(MotionScaleTrack, 0xD0);
@@ -406,7 +415,9 @@ CHECK_SIZEOF(MotionScaleTrack, 0xD0);
  * otherwise it is -1 (MotionBindMotion). */
 typedef struct MotionTranslationTrack {
     /* 0x00 */ Vector3 value;
+#ifndef PLATFORM_PS2
     /* 0x0C */ float field_0x0C;
+#endif
     /* 0x10 */ float scale;
     /* 0x14 */ BoneNode *definition;
     /* 0x18 */ BoneNode *mirrorDefinition;
@@ -420,7 +431,9 @@ CHECK_SIZEOF(MotionTranslationTrack, 0xE0);
  * BONE_CURVES_QUATERNION, whose callbacks are empty. */
 typedef struct MotionRotationTrack {
     /* 0x00 */ Vector3 value;
+#ifndef PLATFORM_PS2
     /* 0x0C */ float field_0x0C; /* the fourth value of BoneNode.rotation */
+#endif
     /* 0x10 */ BoneNode *definition;
     /* 0x14 */ BoneNode *mirrorDefinition;
     /* 0x18 */ MotionTrackNode *mirrorTrackNode;

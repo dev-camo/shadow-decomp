@@ -85,6 +85,7 @@ class WormShooterBase : public Weapon::WeaponLockonBase {
     /* 0x40 */ int m_firedWorms;
 };
 CHECK_SIZEOF_GC(WormShooterBase, 0x44);
+CHECK_SIZEOF_PS2(WormShooterBase, 0x60);
 CHECK_OFFSETOF_GC(WormShooterBase, m_worms, 0x3C);
 CHECK_OFFSETOF_GC(WormShooterBase, m_firedWorms, 0x40);
 

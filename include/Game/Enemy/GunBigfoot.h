@@ -186,6 +186,7 @@ class GunBigfootTask : public EnemyTemplate<GunBigfoot, GunBigfootAI> {
     static const char *s_name;
 };
 CHECK_SIZEOF_GC(GunBigfootTask, 0x390);
+CHECK_SIZEOF_PS2(GunBigfootTask, 0x470);
 
 } // namespace GunBigfoot
 

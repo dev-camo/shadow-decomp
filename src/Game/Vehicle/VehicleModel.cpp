@@ -136,6 +136,7 @@ class VehicleModel::Impl {
 CHECK_SIZEOF(VehicleModel::Impl::Motion, 0x8);
 CHECK_SIZEOF(VehicleModel::Impl::Part, 0x20);
 CHECK_SIZEOF_GC(VehicleModel::Impl::Frame, 0x34);
+CHECK_SIZEOF_PS2(VehicleModel::Impl::Frame, 0x50);
 CHECK_SIZEOF(VehicleModel::Impl, 0x6C);
 
 /* The resource offset is computed only when the descriptor has commands, and m_blend only by the

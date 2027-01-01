@@ -34,5 +34,6 @@ class LineTarget : public Target {
     /* 0x38 */ Sonicteam::System::Geometry::Line m_segment;
 };
 CHECK_SIZEOF_GC(LineTarget, 0x50);
+CHECK_SIZEOF_PS2(LineTarget, 0x70);
 
 #endif

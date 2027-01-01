@@ -158,5 +158,6 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     /* 0x1C58 */ TextureChangeNode *m_textureChange;
 };
 CHECK_SIZEOF_GC(TPjsEventActionScene, 0x1C60);
+CHECK_SIZEOF_PS2(TPjsEventActionScene, 0x1B60);
 
 #endif

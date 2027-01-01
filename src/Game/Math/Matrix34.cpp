@@ -1,8 +1,9 @@
 /* The functions of Matrix34. Definitions are in reverse address order, because deferred inlining
- * emits the last one first. Copy is inlined into the copy constructor and the assignment, which
- * stay calls (see cflags_library in configure.py). The file name is inferred from the class: in the
- * GameCube releases the files of the library are in alphabetical order here, and the names of the
- * classes fit (Heap, Matrix34, MatrixStack, Plane, Quat, Vector2, Vector3). */
+ * emits the last one first. In the GameCube releases Copy is inlined into the copy constructor and
+ * the assignment, which stay calls (see cflags_library in configure.py). In the PS2 release
+ * (SLUS-21261) both call it. The file name is inferred from the class: in the GameCube releases the
+ * files of the library are in alphabetical order here, and the names of the classes fit (Heap,
+ * Matrix34, MatrixStack, Plane, Quat, Vector2, Vector3). */
 #include "Game/Math/SineCosine.h"
 #include "Game/Math/Geometry.h"
 
@@ -14,11 +15,13 @@ static float Matrix34::*const s_elements[3][4] = {
 };
 #endif
 
-/* Matching workaround: the original reaches all twelve elements with one index from the first of
- * them. C++ does not define that for separate members, so portable builds look the member up.
- * Revisit if a build shows how the original declares the elements. */
+/* Matching workaround: the original reaches every element with one index from the first of them.
+ * C++ does not define that for separate members, so portable builds look the member up. Revisit if
+ * a build shows how the original declares the elements. */
 float &Matrix34::At(int row, int column) {
-#ifdef SHADOW_MATCHING
+#if defined(PLATFORM_PS2)
+    return (&m00)[column * 4 + row];
+#elif defined(SHADOW_MATCHING)
     /* cppcheck-suppress objectIndex ; m00 is the first of twelve floats in a row */
     return (&m00)[row * 4 + column];
 #else
@@ -27,7 +30,9 @@ float &Matrix34::At(int row, int column) {
 }
 
 float Matrix34::At(int row, int column) const {
-#ifdef SHADOW_MATCHING
+#if defined(PLATFORM_PS2)
+    return (&m00)[column * 4 + row];
+#elif defined(SHADOW_MATCHING)
     /* cppcheck-suppress objectIndex ; m00 is the first of twelve floats in a row */
     return (&m00)[row * 4 + column];
 #else
@@ -36,7 +41,22 @@ float Matrix34::At(int row, int column) const {
 }
 
 void Matrix34::Copy(const Matrix34 &other) {
-#ifdef SHADOW_MATCHING
+#if defined(PLATFORM_PS2)
+    register const Matrix34 *source = &other;
+    register Matrix34 *destination = this;
+    // clang-format off
+    asm {
+        lq $6, 0x00(source)
+        lq $7, 0x10(source)
+        lq $8, 0x20(source)
+        lq $9, 0x30(source)
+        sq $6, 0x00(destination)
+        sq $7, 0x10(destination)
+        sq $8, 0x20(destination)
+        sq $9, 0x30(destination)
+    }
+    // clang-format on
+#elif defined(SHADOW_MATCHING)
     float *to = &m00;
     const float *from = &other.m00;
     for (int i = 0; i < 12; i++) {
@@ -141,6 +161,12 @@ void Matrix34::Invert() {
     m22 = scale * (product00x11 - old01 * old10);
     m23 = scale * -(old23 * product00x11 + old01 * old13 * old20 + old03 * old10 * old21 -
                     old03 * old11 * old20 - old01 * old10 * old23 - old00 * old13 * old21);
+#ifdef PLATFORM_PS2
+    m30 = 0.0f;
+    m31 = 0.0f;
+    m32 = 0.0f;
+    m33 = 1.0f;
+#endif
 }
 
 void Matrix34::Multiply(const Matrix34 &other) {

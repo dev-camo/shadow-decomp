@@ -44,6 +44,7 @@ class LaserRifle : public Weapon::WeaponLaserBase {
     static const char *s_name;
 };
 CHECK_SIZEOF_GC(LaserRifle, 0x48);
+CHECK_SIZEOF_PS2(LaserRifle, 0x60);
 
 const char *LaserRifle::s_name = "LaserRifle";
 

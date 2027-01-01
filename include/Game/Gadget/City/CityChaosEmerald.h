@@ -45,5 +45,6 @@ class CityChaosEmerald : public Gadget {
     /* 0x44 */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF_GC(CityChaosEmerald, 0x60);
+CHECK_SIZEOF_PS2(CityChaosEmerald, 0x80);
 
 #endif

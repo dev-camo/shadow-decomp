@@ -29,6 +29,7 @@ class DebugDispLine : public DebugDispBase {
     /* 0x20 */ float m_width;
 };
 CHECK_SIZEOF_GC(DebugDispLine, 0x24);
+CHECK_SIZEOF_PS2(DebugDispLine, 0x40);
 
 } // namespace System
 } // namespace SonicteamUSA

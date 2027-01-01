@@ -35,6 +35,7 @@ class Sample : public Task {
     /* 0x34 */ SetAdapter *m_owner;
 };
 CHECK_SIZEOF_GC(Sample, 0x38);
+CHECK_SIZEOF_PS2(Sample, 0x50);
 
 const char *Sample::s_name = "Sample";
 

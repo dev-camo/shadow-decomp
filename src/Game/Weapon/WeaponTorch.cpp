@@ -83,6 +83,7 @@ class Torch : public Weapon::WeaponStickBase {
 CHECK_OFFSETOF_GC(Torch, m_points, 0x3C);
 CHECK_OFFSETOF_GC(Torch, m_colli, 0x88);
 CHECK_SIZEOF_GC(Torch, 0x90);
+CHECK_SIZEOF_PS2(Torch, 0xD0);
 
 /* TorchItem (class name from RTTI): the torch's pickup, with the flame on its model frame 2. */
 class TorchItem : public Weapon::Item {
@@ -100,6 +101,7 @@ class TorchItem : public Weapon::Item {
 };
 CHECK_OFFSETOF(TorchItem, m_flamePosition, 0x10);
 CHECK_SIZEOF_GC(TorchItem, 0x24);
+CHECK_SIZEOF_PS2(TorchItem, 0x30);
 
 Torch::Torch(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, float damage,
              int resourceKey, const WeaponModelDesc *desc)

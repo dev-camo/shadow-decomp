@@ -171,5 +171,6 @@ class EggPawn : public EnemyTemplate<EggPawnBase, EggPawnAI> {
     static const char *s_name;
 };
 CHECK_SIZEOF_GC(EggPawn, 0x3B0);
+CHECK_SIZEOF_PS2(EggPawn, 0x470);
 
 #endif

@@ -92,6 +92,7 @@ class Meteors {
     /* 0x54 */ float m_health; /* 1 at start; attacks subtract their damage (inferred) */
 };
 CHECK_SIZEOF_GC(Meteors, 0x58);
+CHECK_SIZEOF_PS2(Meteors, 0x70);
 
 /* MeteorsTask (class name from RTTI): a task that owns a Meteors through a shared pointer. Its
  * constructor (0x8021E334) creates the Meteors from its arguments; state is the Meteors' initial

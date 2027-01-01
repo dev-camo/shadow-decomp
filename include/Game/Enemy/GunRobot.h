@@ -173,5 +173,6 @@ class GunRobotTask : public EnemyTemplate<GunRobot, GunRobotAI> {
     static const char *s_name;
 };
 CHECK_SIZEOF_GC(GunRobotTask, 0x3B0);
+CHECK_SIZEOF_PS2(GunRobotTask, 0x480);
 
 #endif

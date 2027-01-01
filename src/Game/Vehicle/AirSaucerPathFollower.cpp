@@ -29,6 +29,7 @@ class AirSaucerPathFollower::Impl {
     /* 0x7C */ PathDirection m_direction;
 };
 CHECK_SIZEOF_GC(AirSaucerPathFollower::Impl, 0x80);
+CHECK_SIZEOF_PS2(AirSaucerPathFollower::Impl, 0x90);
 
 /* The path filter of the Air Saucer: it slides along rails (name inferred). */
 static bool IsAirSaucerPath(const PathFilterRecord *record) {

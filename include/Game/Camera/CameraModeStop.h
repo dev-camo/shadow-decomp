@@ -23,6 +23,7 @@ class CameraModeStop : public CameraMode {
     static CameraMode *Create(const CameraModeParam *params, int unitIndex);
 };
 CHECK_SIZEOF_GC(CameraModeStop, 0xAC);
+CHECK_SIZEOF_PS2(CameraModeStop, 0xD0);
 
 } // namespace Camera
 } // namespace System

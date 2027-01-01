@@ -68,6 +68,7 @@ class BlackSword : public WeaponStickBase {
     /* 0xAC */ Test::EffLocusMultiVtx *m_trail;
 };
 CHECK_SIZEOF_GC(Weapon::BlackSword, 0xB0);
+CHECK_SIZEOF_PS2(Weapon::BlackSword, 0x100);
 
 const char *BlackSword::s_name = "BlackSword";
 

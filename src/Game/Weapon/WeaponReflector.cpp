@@ -42,6 +42,7 @@ class Reflector : public Weapon::WeaponLaserBase {
     static const char *s_name;
 };
 CHECK_SIZEOF_GC(Reflector, 0x48);
+CHECK_SIZEOF_PS2(Reflector, 0x60);
 
 const char *Reflector::s_name = "Reflector";
 

@@ -125,7 +125,9 @@ class WeaponModel::Impl {
 };
 CHECK_SIZEOF(WeaponModel::Impl::Motion, 0x8);
 CHECK_SIZEOF_GC(WeaponModel::Impl::Part, 0x2C);
+CHECK_SIZEOF_PS2(WeaponModel::Impl::Part, 0x40);
 CHECK_SIZEOF_GC(WeaponModel::Impl::Frame, 0x34);
+CHECK_SIZEOF_PS2(WeaponModel::Impl::Frame, 0x50);
 CHECK_SIZEOF(WeaponModel::Impl, 0x24);
 
 WeaponModel::Impl::Impl(int resourceKey, const boost::weak_ptr<CharInfo> &owner,

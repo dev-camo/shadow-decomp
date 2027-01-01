@@ -68,6 +68,7 @@ class Ring : public BulletBase {
     /* 0x54 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
 };
 CHECK_SIZEOF_GC(Weapon::Bullet::Ring, 0x5C);
+CHECK_SIZEOF_PS2(Weapon::Bullet::Ring, 0x80);
 
 } // namespace Bullet
 } // namespace Weapon

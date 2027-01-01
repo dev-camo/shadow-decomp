@@ -26,5 +26,6 @@ class DevilDoom : public BossRootTask {
     /* 0x38 */ DevilDoomVarParam m_varParam;
 };
 CHECK_SIZEOF_GC(DevilDoom, 0x670);
+CHECK_SIZEOF_PS2(DevilDoom, 0x8A0);
 
 #endif

@@ -4,15 +4,21 @@
 #include "Game/Math/Matrix34.h"
 #include <rw/rwcore.h>
 
-/* Stores the transform in a RenderWare matrix, whose axes and position are the transform's columns,
- * clears its flag words and returns the matrix (inline function; the name and the parameters'
- * types are inferred). The GameCube releases have it expanded at the eight places that do this. The
- * PS2 release (SLUS-21261) calls it there: its copy, 0x2E6090, stands behind the first caller and
- * returns its first argument, which no caller uses. It only copies, since the transforms of that
- * release have the layout of RenderWare's. This helper also explains why EnemyModel::SetPose
- * calls EnemyModelPart::SetMatrix (USA (GUPE8P) 0x801A36EC). SetMatrix itself contains a call
- * that can be expanded. */
-inline RwMatrix *ToRwMatrix(RwMatrix *out, const Matrix34 &matrix) {
+/* Stores the transform in a RenderWare matrix, whose axes and position are the transform's columns
+ * (inline function; the name and the parameters' types are inferred). The GameCube releases and the
+ * PS2 release (SLUS-21261) have it expanded at the eight places that do this. On the PS2 each of
+ * them calls the assignment operator that the compiler makes for RwMatrix (0x2E6090). That shows
+ * this function, since the compiler expands an assignment that is written at the place itself. The
+ * helper also explains why EnemyModel::SetPose calls EnemyModelPart::SetMatrix (USA (GUPE8P)
+ * 0x801A36EC). SetMatrix itself contains a call that can be expanded.
+ *
+ * The GameCube clears the four words that RenderWare has for flags and padding. On the PS2 a
+ * transform has the layout of a RenderWare matrix, and a copy of all 64 bytes puts its fourth row
+ * (0, 0, 0, 1) into these words. */
+inline void ToRwMatrix(RwMatrix *out, const Matrix34 &matrix) {
+#ifdef PLATFORM_PS2
+    *out = reinterpret_cast<const RwMatrix &>(matrix);
+#else
     out->right.x = matrix.m00;
     out->right.y = matrix.m10;
     out->right.z = matrix.m20;
@@ -26,7 +32,7 @@ inline RwMatrix *ToRwMatrix(RwMatrix *out, const Matrix34 &matrix) {
     out->pos.y = matrix.m13;
     out->pos.z = matrix.m23;
     out->flags = out->pad1 = out->pad2 = out->pad3 = 0;
-    return out;
+#endif
 }
 
 /* The same conversion with the matrix as the result (inline function; the name and the reference
@@ -37,6 +43,9 @@ inline RwMatrix *ToRwMatrix(RwMatrix *out, const Matrix34 &matrix) {
  * Player::Shadow::Super::Impl::UpdateModels. There it would keep the call as well if this function
  * used the one above. */
 inline RwMatrix ToRwMatrix(const Matrix34 &matrix) {
+#ifdef PLATFORM_PS2
+    return reinterpret_cast<const RwMatrix &>(matrix);
+#else
     RwMatrix result;
     result.right.x = matrix.m00;
     result.right.y = matrix.m10;
@@ -52,6 +61,7 @@ inline RwMatrix ToRwMatrix(const Matrix34 &matrix) {
     result.pos.z = matrix.m23;
     result.flags = result.pad1 = result.pad2 = result.pad3 = 0;
     return result;
+#endif
 }
 
 /* The reverse: stores the RenderWare matrix in a Matrix34 whose columns are its right, up, at and
@@ -74,6 +84,12 @@ inline void ToMatrix34(Matrix34 *out, const RwMatrix *matrix) {
     out->m21 = matrix->up.z;
     out->m22 = matrix->at.z;
     out->m23 = matrix->pos.z;
+#ifdef PLATFORM_PS2
+    out->m30 = 0.0f;
+    out->m31 = 0.0f;
+    out->m32 = 0.0f;
+    out->m33 = 1.0f;
+#endif
 }
 
 /* The same conversion with the matrix as the result (inline function; the name is inferred). The

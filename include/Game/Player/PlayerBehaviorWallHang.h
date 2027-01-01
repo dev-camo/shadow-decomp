@@ -103,6 +103,7 @@ class WallHang : public Behavior {
     /* 0x48 */ boost::weak_ptr<CharInfo> m_wallInfo; /* to which the wall belongs */
 };
 CHECK_SIZEOF_GC(WallHang, 0x50);
+CHECK_SIZEOF_PS2(WallHang, 0x60);
 
 extern const BehaviorDesc g_wallHangBehaviorDesc;
 
