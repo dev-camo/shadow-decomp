@@ -73,17 +73,16 @@ void EnemyWeapon::SetMountPose(const Matrix34 *matrix) {
 }
 
 void EnemyWeapon::Update(float dt) {
-    if (!m_weapon) {
-        return;
-    }
-    switch (m_weapon->GetType()) {
-    case Weapon::Type::Vacuum:
-        UpdateVacuum(dt);
-        break;
-    default:
-        m_weapon->SetTransform(&m_position, &m_rotation);
-        m_weapon->Update(dt);
-        break;
+    if (m_weapon) {
+        switch (m_weapon->GetType()) {
+        case Weapon::Type::Vacuum:
+            UpdateVacuum(dt);
+            break;
+        default:
+            m_weapon->SetTransform(&m_position, &m_rotation);
+            m_weapon->Update(dt);
+            break;
+        }
     }
 }
 
@@ -93,22 +92,21 @@ void EnemyWeapon::UpdateVacuum(float dt) {
 }
 
 void EnemyWeapon::Shoot() {
-    if (!m_weapon) {
-        return;
-    }
-    switch (m_weapon->GetType()) {
-    case Weapon::Type::Gun:
-        ShootGun();
-        break;
-    case Weapon::Type::Cannon:
-        ShootCannon();
-        break;
-    case Weapon::Type::Lockon:
-        ShootLockon();
-        break;
-    case Weapon::Type::Laser:
-        ShootLaser();
-        break;
+    if (m_weapon) {
+        switch (m_weapon->GetType()) {
+        case Weapon::Type::Gun:
+            ShootGun();
+            break;
+        case Weapon::Type::Cannon:
+            ShootCannon();
+            break;
+        case Weapon::Type::Lockon:
+            ShootLockon();
+            break;
+        case Weapon::Type::Laser:
+            ShootLaser();
+            break;
+        }
     }
 }
 

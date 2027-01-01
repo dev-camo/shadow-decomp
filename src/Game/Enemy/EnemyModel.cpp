@@ -93,11 +93,10 @@ void EnemyModelPart::SetAlpha(float alpha) {
 }
 
 void EnemyModelPart::SetColor(float red, float green, float blue, float alpha) {
-    if (!m_clump) {
-        return;
+    if (m_clump) {
+        m_materialParam.SetAlpha(alpha);
+        m_materialParam.SetColor(red, green, blue);
     }
-    m_materialParam.SetAlpha(alpha);
-    m_materialParam.SetColor(red, green, blue);
 }
 
 void EnemyModelPart::BindMotion(_stMtnPlayWork *control) {

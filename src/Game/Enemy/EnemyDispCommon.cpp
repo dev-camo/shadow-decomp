@@ -94,24 +94,21 @@ void EnemyDispCommon::SetupDisplay() {
 /* Queues a shadow under the center node, or under the enemy's position if the node is
  * missing. The shadow follows the enemy's yaw. */
 void EnemyDispCommon::QueueShadow() {
-    if (m_enemy->m_status->IsHidden()) {
-        return;
+    if (!m_enemy->m_status->IsHidden() && !m_enemy->m_movement->IsOverDeadlyGround()) {
+        Vector3 position;
+        EnemyMotion *motion = m_enemy->m_display->GetMotion();
+        Matrix34 *frame;
+        if (motion &&
+            (frame = motion->GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId())) != 0) {
+            GetTranslation(&position, frame);
+        } else {
+            position = m_enemy->GetPosition();
+        }
+        AddShadow(Vector3(position.x, m_enemy->m_movement->GetGroundHeight(), position.z),
+                  *m_enemy->m_movement->GetGroundNormal(),
+                  RotateY(Vector3(0.0f, 0.0f, -1.0f), m_enemy->GetRotation().y), m_shadowRatio,
+                  m_shadowWidth);
     }
-    if (m_enemy->m_movement->IsOverDeadlyGround()) {
-        return;
-    }
-    Vector3 position;
-    EnemyMotion *motion = m_enemy->m_display->GetMotion();
-    Matrix34 *frame;
-    if (motion && (frame = motion->GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId())) != 0) {
-        GetTranslation(&position, frame);
-    } else {
-        position = m_enemy->GetPosition();
-    }
-    AddShadow(Vector3(position.x, m_enemy->m_movement->GetGroundHeight(), position.z),
-              *m_enemy->m_movement->GetGroundNormal(),
-              RotateY(Vector3(0.0f, 0.0f, -1.0f), m_enemy->GetRotation().y), m_shadowRatio,
-              m_shadowWidth);
 }
 
 /* Put the HP gauge half the enemy's height above the center node. If the node is missing,
@@ -141,8 +138,7 @@ void EnemyDispCommon::UpdateHpGauge() {
 
             if (m_missionTarget) {
                 if (m_showMissionTarget) {
-                    const Vector3 &markerPosition = position + Vector3(0.0f, 5.0f, 0.0f);
-                    m_missionTarget->SetPosition(markerPosition);
+                    m_missionTarget->SetPosition(position + Vector3(0.0f, 5.0f, 0.0f));
                     if (!m_missionTarget->IsVisible()) {
                         m_missionTarget->SetVisible(true);
                     }

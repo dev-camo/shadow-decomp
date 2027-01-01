@@ -102,13 +102,12 @@ void EnemyCharaColliModule::Create() {
 }
 
 void EnemyCharaColliModule::DispatchHits() {
-    SonicteamUSA::System::CharaColli::CharaColliBase *collision = m_collision.get();
-    if (collision) {
-        SonicteamUSA::System::Collision::CollisionResultList *hits = &collision->m_hits;
+    if (m_collision) {
+        SonicteamUSA::System::Collision::CollisionResultList *hits = &m_collision->m_hits;
         if (hits && hits->Size() > 0) {
             EnemyColliDetectArgs args;
             args.m_hits = hits;
-            args.m_collision = collision;
+            args.m_collision = m_collision.get();
             m_detectCallback(args);
         }
     }
@@ -422,21 +421,22 @@ void EnemyStatusCommon::EndStatusUpdate(float) {
 }
 
 void EnemyStatusCommon::OnColliDetect(EnemyColliDetectArgs &args) {
-    if (m_pushOutEnabled) {
-        CollisionResultList *hits = args.m_hits;
-        for (CollisionResultIterator iterator = hits->Begin(); iterator != hits->End();
-             ++iterator) {
-            CollisionDetail *detail = (*iterator)->GetDetail();
-            // EnemyAttack sets 0x40000 on its range. Enemies set 0x100000 on death.
-            // Neither kind of contact pushes this enemy away.
-            if (detail && (*iterator)->GetRangeFlags() != 0 &&
-                !((*iterator)->GetRangeFlags() & 0x40000) &&
-                !((*iterator)->GetRangeFlags() & 0x100000)) {
-                Vector3 push(detail->GetFaceNormal());
-                push *= -detail->m_info.GetSeparation();
-                push.y = 0.0f;
-                m_enemy->GetMovementDelta() += push;
-            }
+    if (!m_pushOutEnabled) {
+        return;
+    }
+
+    CollisionResultList *hits = args.m_hits;
+    for (CollisionResultIterator iterator = hits->Begin(); iterator != hits->End(); ++iterator) {
+        CollisionDetail *detail = (*iterator)->GetDetail();
+        // EnemyAttack sets 0x40000 on its range. Enemies set 0x100000 on death.
+        // Neither kind of contact pushes this enemy away.
+        if (detail && (*iterator)->GetRangeFlags() != 0 &&
+            !((*iterator)->GetRangeFlags() & 0x40000) &&
+            !((*iterator)->GetRangeFlags() & 0x100000)) {
+            Vector3 push(detail->GetFaceNormal());
+            push *= -detail->m_info.GetSeparation();
+            push.y = 0.0f;
+            m_enemy->GetMovementDelta() += push;
         }
     }
 }
