@@ -122,12 +122,12 @@ void Icon::Draw(RednerDrawArgs &) {
         return;
     }
 
-    Rect<int> rect = *Get2DDrawRectangle(screenType);
+    const Rect<int> rect = *Get2DDrawRectangle(screenType);
     float x = 0.5f * rect.size.w + rect.GetX();
     float y = 372.0f + rect.GetY();
     /* The icons are 50 units apart; the row starts left of the centre. */
     float rowStart = -(26.0f * (m_unit->m_icons.size() - 1.0f));
-    x += 50.0f * m_index + rowStart;
+    x += rowStart + 50.0f * m_index;
 
     ColorARGB color(0xFF, 0xFF, 0xFF, 0xFF);
     if (m_unit->m_timer < 0.2f) {

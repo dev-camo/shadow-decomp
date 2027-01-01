@@ -67,10 +67,10 @@ AdjustCosRot::AdjustCosRot(const CameraAdjustParam &params) : CameraAdjust(param
 AdjustCosRot::~AdjustCosRot() {}
 
 void AdjustCosRot::OnStart(const CameraView *, CameraMode *mode) {
-    const CameraSnapshot &snapshot = CameraManager::Instance()->GetSnapshot(mode->m_unitIndex);
+    const CameraSnapshot &snapshot = CameraManager::Instance()->GetSnapshot(mode->GetUnitIndex());
 
-    m_startOffset = m_startView.m_eye - snapshot.targetPosition;
-    m_direction = m_startView.m_look - m_startView.m_eye;
+    m_startOffset = m_startView.GetEye() - snapshot.targetPosition;
+    m_direction = m_startView.GetLook() - m_startView.GetEye();
     m_distance = m_direction.Length();
     m_direction.Normalize();
 }

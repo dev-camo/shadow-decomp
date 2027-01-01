@@ -207,9 +207,8 @@ void Super::Impl::Load() {
         CharacterResourceManager::KIND_SUPER_SHADOW);
     if (m_player->m_motion) {
         _stMtnPlayWork *controls[4];
-        _stMtnPlayWork *control = m_player->m_motion->GetPlayWork();
-        controls[0] = control;
-        controls[1] = control;
+        controls[0] = m_player->m_motion->GetPlayWork();
+        controls[1] = controls[0];
         m_player->m_motion->GetHandPlayWorks(controls[2], controls[3]);
         for (int i = 0; i < 4; i++) {
             RpClump *clump = static_cast<RpClump *>(manager->GetData(key, s_motionModelIds[i]));

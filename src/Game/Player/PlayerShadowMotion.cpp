@@ -581,16 +581,14 @@ void ShadowMotion::SetNodes() {
             case -2:
                 matrix = &m_playerMatrix;
                 break;
-            default: {
-                MotionTransform *transform = stMtnGetNodeTransform(m_playWork, id);
-                if (!transform) {
+            default:
+                /* As in NpcMotion::SetNodes: the matrix is MotionTransform's first member. */
+                matrix = reinterpret_cast<Matrix34 *>(stMtnGetNodeTransform(m_playWork, id));
+                if (!matrix) {
                     matrix = m_motionHand->FindNodeMatrix(id);
                     isBodyNode = false;
-                } else {
-                    matrix = &transform->matrix;
                 }
                 break;
-            }
             }
             m_nodes[i].matrix = matrix;
             m_nodes[i].isBodyNode = isBodyNode;

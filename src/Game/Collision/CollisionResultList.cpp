@@ -131,8 +131,8 @@ CollisionResultList::~CollisionResultList() {
 void CollisionResultList::InsertBySortKey(CollisionResult *node) {
     CollisionResultIterator it;
     for (it = Begin(); it != End(); it++) {
-        if (it.m_node->GetDetail() == 0 ||
-            node->GetDetail()->m_sortKey <= it.m_node->GetDetail()->m_sortKey) {
+        if ((*it)->GetDetail() == 0 ||
+            node->GetDetail()->m_sortKey <= (*it)->GetDetail()->m_sortKey) {
             Insert(it, node);
             return;
         }
@@ -143,8 +143,8 @@ void CollisionResultList::InsertBySortKey(CollisionResult *node) {
 void CollisionResultList::InsertByDistance(CollisionResult *node) {
     CollisionResultIterator it;
     for (it = Begin(); it != End(); it++) {
-        if (it.m_node->GetDetail() == 0 ||
-            node->GetDetail()->m_info.m_distance <= it.m_node->GetDetail()->m_info.m_distance) {
+        if ((*it)->GetDetail() == 0 ||
+            node->GetDetail()->m_info.m_distance <= (*it)->GetDetail()->m_info.m_distance) {
             Insert(it, node);
             return;
         }
@@ -155,7 +155,7 @@ void CollisionResultList::InsertByDistance(CollisionResult *node) {
 void CollisionResultList::InsertNearest(CollisionResult *node) {
     CollisionResultIterator it;
     for (it = Begin(); it != End(); it++) {
-        if (node->GetDetail()->m_sortKey <= it.m_node->GetDetail()->m_sortKey) {
+        if (node->GetDetail()->m_sortKey <= (*it)->GetDetail()->m_sortKey) {
             Insert(it, node);
             break;
         }
@@ -171,7 +171,7 @@ void CollisionResultList::InsertNearest(CollisionResult *node) {
     while (it != End()) {
         current = it;
         it++;
-        if (node->GetDetail()->m_sortKey + 0.001f < current.m_node->GetDetail()->m_sortKey) {
+        if (node->GetDetail()->m_sortKey + 0.001f < (*current)->GetDetail()->m_sortKey) {
             Erase(current);
         }
     }

@@ -562,7 +562,7 @@ void NpcSonicType::UpdateStateWithTarget(float) {
         if (m_npc->m_executer->IsBehavior(Player::Behavior::Type::Ground) ||
             m_npc->m_executer->IsBehavior(Player::Behavior::Type::Landing) ||
             m_npc->m_executer->IsBehavior(Player::Behavior::Type::Idle)) {
-            if (m_npc->m_character == CHARACTER_MARIA || RandomFloat() < 0.5f) {
+            if (m_npc->GetCharacter() == CHARACTER_MARIA || RandomFloat() < 0.5f) {
                 m_flags.Set(FLAG_GROUND_ATTACK);
             } else {
                 m_flags.Reset(FLAG_GROUND_ATTACK);
