@@ -26,8 +26,8 @@ CHECK_SIZEOF(SetRailSwitchParams, 0x4);
 
 /* RailSwitch::SetRailSwitch (class name from RTTI; the gadget's descriptor is "RAIL SWITCH"): a
  * switch with the model RAILSWITCH.BIN, in the game's texts the junction switch that changes the
- * rail of the escape pod. At construction, when switched of its route's record in
- * g_escapePlaneRoutes is 1, it shows itself on (0 and 2 passed to the model's RequestMotion, the
+ * rail of the escape pod. At construction, when its route's record in g_escapePlaneRoutes has
+ * PATH_SWITCHED selected, it shows itself on (0 and 2 passed to the model's RequestMotion, the
  * second of the file's two colours on the material "mat"), sets FLAG_ON_SOUND in m_flags and enters
  * STATE_ON; otherwise it gives the material the first colour without requesting a motion, clears
  * FLAG_ON_SOUND and enters STATE_OFF. An attack that OnDamage accepts toggles m_state. When m_state

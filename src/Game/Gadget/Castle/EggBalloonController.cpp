@@ -38,8 +38,8 @@ static const float s_turnStep = DegreesToRadians(180.0f);
 
 static const char *s_name = "EggBalloon::Controller";
 
-/* The routes that the EGG_BALLOON object follows in turn: two path numbers each, switchedPath used
- * while switched is 1. A SwitchCommand toggles switched of the route it names. */
+/* The routes that the EGG_BALLOON object follows in turn: two path numbers each. A SwitchCommand
+ * switches the route it names to its other path. */
 static const int ROUTE_COUNT = 5;
 static RailRoute s_routes[ROUTE_COUNT] = {
     {100, 100, 0, 1, false}, {101, 101, 0, 1, false}, {102, 102, 0, 1, false},
@@ -55,7 +55,7 @@ namespace EggBalloonController {
  * that uses them. */
 class PathControl {
   public:
-    /* Clears switched on all routes and sets up the path of the first. */
+    /* Selects PATH_DEFAULT in all routes and sets up the path of the first. */
     PathControl();
 
     /* Selects the route and calls SetupPath when the route is not before the current one; then
@@ -72,8 +72,8 @@ class PathControl {
      * path with AdvanceAlongPath, whose result it returns. */
     bool Update(boost::weak_ptr<CharInfo> charInfo);
     /* Sets the speed and the target speed to 0.5, then sets up the path of the current route
-     * (switchedPath when switched is 1, otherwise defaultPath). When that path exists, clears the
-     * distance and returns true. */
+     * (switchedPath when PATH_SWITCHED is selected, otherwise defaultPath). When that path exists,
+     * clears the distance and returns true. */
     bool SetupPath();
 
     /* 0x00 */ SonicteamUSA::System::PathCtrl m_path;
@@ -88,7 +88,7 @@ CHECK_SIZEOF(PathControl, 0x6C);
 PathControl::PathControl()
     : m_route(0), m_distance(0.0f), m_speed(0.5f), m_targetSpeed(0.5f), field_0x68(0.0f) {
     for (int i = 0; i < ROUTE_COUNT; i++) {
-        s_routes[i].switched = 0;
+        s_routes[i].selectedPath = RailRoute::PATH_DEFAULT;
     }
     SetupPath();
 }
@@ -98,7 +98,12 @@ bool PathControl::SetupPath() {
     m_speed = 0.5f;
 
     const RailRoute &route = s_routes[m_route];
-    s32 pathNo = route.switched == 1 ? route.switchedPath : route.defaultPath;
+    s32 pathNo;
+    if (route.selectedPath == RailRoute::PATH_SWITCHED) {
+        pathNo = route.switchedPath;
+    } else {
+        pathNo = route.defaultPath;
+    }
 
     if (PathManager::Instance()->SelectPathByNumber(&m_path, pathNo)) {
         m_distance = 0.0f;
@@ -319,7 +324,10 @@ void Controller::OnCommand(CharCommand &command) {
             s32 route = switchCommand->m_userData;
 
             if (0 <= route && route < ROUTE_COUNT) {
-                s_routes[route].switched = s_routes[route].switched == 1 ? 0 : 1;
+                s_routes[route].selectedPath =
+                    s_routes[route].selectedPath == RailRoute::PATH_SWITCHED
+                        ? RailRoute::PATH_DEFAULT
+                        : RailRoute::PATH_SWITCHED;
             }
         }
         break;

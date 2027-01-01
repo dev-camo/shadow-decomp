@@ -51,8 +51,8 @@ class Controller : public Task {
      * - GadgetCommand::MoveStartCommand: clears the wait time and FLAG_STOPPED;
      * - GadgetCommand::MoveEndCommand: takes the command's wait time and sets FLAG_STOPPED when it
      *   is <= 0 (an ordered comparison, so a NaN does not set it);
-     * - SwitchCommand: when the path control exists, toggles switched of the route that the command
-     *   names (0 to 3);
+     * - SwitchCommand: when the path control exists, switches the route that the command names (0
+     *   to 3) to its other path;
      * - AccelerateCommand: when the path control exists, makes x of the command's vector its target
      *   speed; then, when z of the vector is <= 0, makes the speed the target speed and the
      *   acceleration 0, and otherwise makes the acceleration (target speed - speed) / z; clears

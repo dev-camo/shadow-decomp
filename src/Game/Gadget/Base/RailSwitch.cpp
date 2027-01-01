@@ -59,7 +59,7 @@ SetRailSwitch::SetRailSwitch(Task *parent, SetAdapter *owner) : Gadget(parent, o
     m_model->EnableMaterialSetting("mat");
     m_material = m_model->GetMaterialState("mat");
 
-    if (g_escapePlaneRoutes[m_params.route].switched == 1) {
+    if (g_escapePlaneRoutes[m_params.route].selectedPath == RailRoute::PATH_SWITCHED) {
         m_model->RequestMotion(0, MOTION_ON);
         m_material->SetColor(s_colors[1]);
         m_flags.Set(FLAG_ON_SOUND);

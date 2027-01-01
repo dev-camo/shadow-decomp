@@ -40,9 +40,8 @@ static const float s_yawOffset = DegreesToRadians(180.0f);
 
 static const char *s_name = "EscapePlane::Controller";
 
-/* The routes that the ESCAPE_PLANE object follows in turn: two path numbers each, switchedPath used
- * while switched is 1. A SwitchCommand toggles switched of the route it names, and the RAIL SWITCH
- * gadget reads it. */
+/* The routes that the ESCAPE_PLANE object follows in turn: two path numbers each. A SwitchCommand
+ * switches the route it names to its other path, and the RAIL SWITCH gadget reads it. */
 static const int ROUTE_COUNT = 11;
 RailRoute g_escapePlaneRoutes[ROUTE_COUNT] = {
     {1, 1, 0, 1, false},   {2, 2, 0, 1, false},   {4, 3, 0, 0, true},    {5, 5, 0, 1, true},
@@ -83,8 +82,8 @@ class PathControl {
      * returns. */
     bool Update(const boost::weak_ptr<CharInfo> &charInfo);
     /* Sets the speed and the target speed to 2, then sets up the path of the current route
-     * (switchedPath when switched is 1, otherwise defaultPath). When that path exists, clears the
-     * distance, takes the yaw at its start as the target yaw and returns true. */
+     * (switchedPath when PATH_SWITCHED is selected, otherwise defaultPath). When that path exists,
+     * clears the distance, takes the yaw at its start as the target yaw and returns true. */
     bool SetupPath();
 
     /* 0x00 */ SonicteamUSA::System::PathCtrl m_path;
@@ -109,7 +108,7 @@ CHECK_SIZEOF(PathControl, 0x74);
  * front of the loop. Revisit if a build with a copy turns up. */
 static inline void ResetRoutes() {
     for (int i = 0; i < ROUTE_COUNT; i++) {
-        g_escapePlaneRoutes[i].switched = 0;
+        g_escapePlaneRoutes[i].selectedPath = RailRoute::PATH_DEFAULT;
     }
 }
 
@@ -131,7 +130,12 @@ bool PathControl::SetupPath() {
     m_speed = 2.0f;
 
     const RailRoute &route = g_escapePlaneRoutes[m_route];
-    s32 pathNo = route.switched == 1 ? route.switchedPath : route.defaultPath;
+    s32 pathNo;
+    if (route.selectedPath == RailRoute::PATH_SWITCHED) {
+        pathNo = route.switchedPath;
+    } else {
+        pathNo = route.defaultPath;
+    }
 
     if (PathManager::Instance()->SelectPathByNumber(&m_path, pathNo)) {
         m_distance = 0.0f;
@@ -397,8 +401,10 @@ void Controller::OnCommand(CharCommand &command) {
             s32 route = switchCommand->m_userData;
 
             if (0 <= route && route < ROUTE_COUNT) {
-                g_escapePlaneRoutes[route].switched =
-                    g_escapePlaneRoutes[route].switched == 1 ? 0 : 1;
+                g_escapePlaneRoutes[route].selectedPath =
+                    g_escapePlaneRoutes[route].selectedPath == RailRoute::PATH_SWITCHED
+                        ? RailRoute::PATH_DEFAULT
+                        : RailRoute::PATH_SWITCHED;
             }
         }
         break;
