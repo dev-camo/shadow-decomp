@@ -88,6 +88,7 @@ def configure_ps2(
                 Object(Matching, "Game/Gadget/GadgetSwitchManager.cpp"),
                 Object(Matching, "Game/Debug/TestEffect.cpp"),
                 Object(Matching, "Game/Stage/Status/BulletCount.cpp"),
+                Object(Matching, "Game/Stage/Status/GaugeMax.cpp"),
                 Object(Matching, "Game/Collision/UnkObject_800C18AC.cpp"),
                 Object(Matching, "Game/Event/EventFolder.cpp"),
                 Object(Matching, "Game/Enemy/EnemyDataFile.cpp"),
@@ -154,6 +155,7 @@ def configure_ps2(
                     Matching, "Game/Stage/Sequence/StageSequencePlayFlashbackQueue.cpp"
                 ),
                 Object(Matching, "Game/System/Heap.cpp", cflags=heap_flags),
+                Object(Matching, "Game/Math/Pi.cpp"),
                 Object(Matching, "Game/Math/RandomGenerator.cpp"),
                 Object(
                     Matching,
