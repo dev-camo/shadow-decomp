@@ -68,7 +68,7 @@ void SetStageGravityDirection(int index) {
     if (g_stageGravityState) {
         g_stageGravityState->index = index;
 
-        Vector3 direction = s_directions[g_stageGravityState->index];
+        Vector3 direction = *Gravity::Utility::GetVector(g_stageGravityState->index);
         boost::shared_ptr<CharInfo> player =
             PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 

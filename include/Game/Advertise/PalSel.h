@@ -4,12 +4,12 @@
 #include "layout_check.h"
 #include "rw/rwcore.h"
 
-/* Returns non-zero when the PAL (GUPP8P) selection screen, PalSel, ended with 50 Hz (behaviour
- * from its body and the screen's; name inferred). That is also the result without a choice: when
- * the screen cannot be allocated, or when its textures cannot be loaded and the initial selection
- * (50 Hz unless EURGB60 mode was set) stands. USA (GUPE8P) and Japan (GUPJ8P) have no such screen,
- * so it returns 0 there. The int type is provisional: its callers only test whether the result is
- * 0. */
+/* Returns non-zero when the PAL (GUPP8P) selection screen, PalSel, ended with 50 Hz (behaviour from
+ * its body and the screen's; name inferred). That is also the result without a choice: when the
+ * screen cannot be allocated, or when its textures cannot be loaded and the initial selection (50
+ * Hz unless EURGB60 mode was set) stands. USA (GUPE8P) and Japan (GUPJ8P) have no such screen, so
+ * it returns 0 there. The PS2 release (SLUS-21261) returns a variable of four bytes (0x601A20), so
+ * the result is no bool. */
 int IsPal50Hz();
 
 /* Parameters passed to PalSel::Execute (name inferred; the PAL caller in RsFramework.cpp fills it
