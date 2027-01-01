@@ -9,9 +9,33 @@
 #include <va_list>
 #include <cstddef>
 
+#ifdef PLATFORM_PS2
+/* The PS2's C library reaches its streams through a pointer to its state, as newlib does, whose
+ * names these are: in the PS2 release (SLUS-21261) printf (0x124A90) reads _stdout and __msl_error
+ * (0x2A1B80) _stderr. An unstripped PS2 binary of Sonic Heroes has the pointer's name, too. */
+struct _reent {
+    /* 0x0 */ int _errno;
+    /* 0x4 */ FILE* _stdin;
+    /* 0x8 */ FILE* _stdout;
+    /* 0xC */ FILE* _stderr;
+};
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+extern struct _reent* _impure_ptr;
+#ifdef __cplusplus
+}
+#endif
+
+#define stdin (_impure_ptr->_stdin)
+#define stdout (_impure_ptr->_stdout)
+#define stderr (_impure_ptr->_stderr)
+#else
 #define stdin (&__files._stdin)
 #define stdout (&__files._stdout)
 #define stderr (&__files._stderr)
+#endif
 
 #ifdef __cplusplus
 #include <stdarg>
