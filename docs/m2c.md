@@ -55,10 +55,15 @@ The helper selects `mipsee-mwcc-c++` for Emotion Engine code. The `mwcc` part te
 how to read CodeWarrior names. On its own, `-t mipsee` defaults to GCC. For C, pass
 `-t mipsee-mwcc-c`.
 
-The helper translates two spellings in a temporary copy of the assembly. It calls the
+The helper prepares a temporary copy of the assembly for m2c. It calls the
 static initializer section `.text.init` so m2c reads it as code. For `mipsee` it also
 writes registers 8 through 11 as `$a4` through `$a7`. These carry arguments that m2c
-can miss if it sees splat's `$t0` through `$t3`. The build files stay unchanged.
+can miss if it sees splat's `$t0` through `$t3`.
+
+On a direct tail call (`j` to another function), m2c skips the delay slot. That can
+lose an argument or an adjustment to `this`. For `mipsee`, the helper moves the
+instruction before the jump and puts `nop` in its place. The build files stay unchanged.
+
 The vector unit programs in `.vutext` use a different instruction set.
 
 ### GameCube

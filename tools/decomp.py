@@ -38,6 +38,12 @@ DEFINITION_RE = re.compile(
 )
 TOKEN_RE = re.compile(r'"([^"]+)"|([A-Za-z_$?@][\w$?.@]*)')
 RELOC_RE = re.compile(r"@(ha|h|l|sda21|sda2)$")
+SPLAT_INSN = r"[ \t]*/\* [0-9A-F]+ [0-9A-F]+ [0-9A-F]+ \*/[ \t]+"
+TAIL_CALL_RE = re.compile(
+    rf"^(?P<jump>{SPLAT_INSN}j[ \t]+(?!\.L)\S.*)\n"
+    rf"(?P<slot>{SPLAT_INSN}(?!nop\b)\S.*)$",
+    re.MULTILINE,
+)
 
 
 def die(msg: str) -> None:
@@ -97,6 +103,9 @@ def ps2_assembly(path: Path, temp: Path, target: str) -> Path:
             lambda m: aliases.get(m[0], m[0]),
             adjusted,
         )
+        # m2c expands a tail jump into a call and return, skipping the delay slot.
+        # Execute that instruction before the jump so the callee sees its arguments.
+        adjusted = TAIL_CALL_RE.sub(r"\g<slot>\n\g<jump>\n    nop", adjusted)
     if adjusted == text:
         return path
     temp.write_text(adjusted, encoding="utf-8")
