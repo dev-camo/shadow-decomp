@@ -5,11 +5,16 @@
  * follow the classes and the filenames from GunSoldierData.one to EggShadowAndroidData.one.
  * The type and enumerator names are inferred.
  *
- * The PS2 release (SLUS-21261, 0x3C2A84) reads the kind as a signed byte. Changing the return
- * type of Enemy::GetKind to int swaps the registers for the enemy and the movement table in
- * five EnemyParamCommon queries on GameCube. */
+ * The PS2 release (SLUS-21261) loads a signed byte in Enemy::GetKind (0x3C2A84) and
+ * sign-extends the argument of GetEnemyKindName (0x48CBB0). CodeWarrior gives this enum a
+ * signed byte only with a negative enumerator. The value -1 is inferred from ENEMY_GROUP_NONE.
+ * Only kinds 0 to 14 index the tables.
+ *
+ * Changing the return type of Enemy::GetKind to int swaps the registers for the enemy and the
+ * movement table in five EnemyParamCommon queries on GameCube. */
 enum EnemyKind {
-    ENEMY_GUN_SOLDIER,
+    ENEMY_KIND_NONE = -1,
+    ENEMY_GUN_SOLDIER = 0,
     ENEMY_GUN_BEETLE,
     ENEMY_GUN_BIGFOOT,
     ENEMY_GUN_ROBOT,
