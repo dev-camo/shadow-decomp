@@ -32,12 +32,14 @@ def configure_ps2(
     config.linker_version = f"PS2/{COMPILER}"
     config.ldflags = ["-nostdlib", "-map closure,unused"]
 
-    def flags(inline: str, opt: str = "-O4,p", enum: str = "min") -> list[str]:
+    def flags(
+        inline: str, opt: str = "-O4,p", enum: str = "min", rtti: str = "on"
+    ) -> list[str]:
         return [
             opt,
             "-inline " + inline,
             "-str reuse,readonly",
-            "-RTTI on",
+            "-RTTI " + rtti,
             "-Cpp_exceptions off",
             "-wchar_t on",
             "-bool on",
@@ -56,7 +58,9 @@ def configure_ps2(
             *([f"-W {warn}"] if warn else []),
         ]
 
-    csd_flags = flags("auto,bottomup,deferred", enum="int")
+    # CSD vtables have a null type information pointer, for example
+    # RCObject<CTexList> at 0x86AB58 in the USA release (SLUS_212.61).
+    csd_flags = flags("auto,bottomup,deferred", enum="int", rtti="off")
     effect_flags = flags("auto,bottomup,deferred")
     motion_flags = flags("on")
     heap_flags = flags("auto,bottomup,level=1,deferred")
@@ -65,6 +69,7 @@ def configure_ps2(
             "lib": "Game",
             "cflags": flags("auto,bottomup,level=1,deferred", opt="-O4,s"),
             "objects": [
+                Object(Matching, "Game/CSD/fn_8035EB70.cpp", cflags=csd_flags),
                 Object(Matching, "Game/CSD/csdInit.cpp", cflags=csd_flags),
                 Object(Matching, "Game/CSD/csdMemoryAlloc.cpp", cflags=csd_flags),
                 Object(Matching, "Game/CSD/csdNode.cpp", cflags=csd_flags),
