@@ -191,6 +191,131 @@ msl_includes = [
     "-i src/PowerPC_EABI_Support/Runtime/Inc",
 ]
 
+# Progress categories (decomp.dev). Every configured unit belongs to exactly one
+# top-level category (game, renderware, cri, sdk, runtime). Game units may also carry a
+# subtag (csd, stlib, gcax) that overlaps "game". Categories cover only the configured
+# source units; original code without a configured unit belongs to no category, so the
+# labels say so. categorize_objects below assigns these categories; the libraries carry
+# no progress_category of their own. The PS2 builds use the same rules, so that a file
+# has the same category on both consoles.
+config.progress_categories = [
+    ProgressCategory("game", "Game code (configured units)"),
+    ProgressCategory("renderware", "RenderWare (configured units)"),
+    ProgressCategory("cri", "CRI middleware, ADX/Sofdec (configured units)"),
+    ProgressCategory("sdk", "Dolphin SDK (configured units)"),
+    ProgressCategory("runtime", "CodeWarrior runtime, MSL/MetroTRK (configured units)"),
+    ProgressCategory("csd", "Chao CSD UI library (subset of game code)"),
+    ProgressCategory(
+        "stlib", "Sonic Team middleware and effect library (subset of game code)"
+    ),
+    ProgressCategory("gcax", "Sega GameCube AX sound library (subset of game code)"),
+]
+
+# USA DOL address ranges [start, end) of the src/Game units that are not core game
+# code, taken from the split layout. A unit is placed by the .text start address that
+# config/GUPE8P/splits.txt gives it, so renaming or merging a unit keeps its category.
+# Sonic Team middleware, from TickCounter (TickCounter.cpp) up to the gcax
+# library: Sonicteam::System::Heap and Peripheral, SonicUSA::System::Random, the stMtn*
+# motion API and, for most of the range, the Effect::System and Effect::RW3 effect
+# library (EffectManager, EffectParticle, EffectRay, EffectLocus, the EffCmd*Exec
+# commands and their RW3 renderers):
+STLIB_ADDRESS_RANGE = (0x8040ABC8, 0x8043AA7C)
+# Sega's GameCube AX sound library (gcaxSndMemory.c and the units after it):
+GCAX_ADDRESS_RANGE = (0x8043AA7C, 0x80440410)
+
+
+def read_text_start_addresses(splits_path: Path) -> Dict[str, int]:
+    """Map each unit name in a splits.txt to the start address of its .text split."""
+    text_starts: Dict[str, int] = {}
+    unit_name = None
+    for line in splits_path.read_text(encoding="utf-8").splitlines():
+        # Unit headers are unindented "name:" lines; their sections are indented.
+        if line and not line[0].isspace() and line.endswith(":"):
+            unit_name = line[:-1]
+            continue
+
+        text_match = re.match(r"\s+\.text\s+start:0x([0-9A-Fa-f]+)", line)
+        if unit_name is not None and text_match is not None:
+            text_starts[unit_name] = int(text_match.group(1), 16)
+    return text_starts
+
+
+# The ranges above are USA addresses, so every region categorises by the USA splits.
+USA_TEXT_START_ADDRESSES = read_text_start_addresses(
+    Path("config") / "GUPE8P" / "splits.txt"
+)
+
+# Files of the game (core game code) that have no code in the USA splits, so that no
+# address places them: data that several files share or that no function defines, and
+# code that only Japan and PAL have.
+GAME_UNITS_WITHOUT_USA_TEXT = {
+    "Game/Boss/Diablon/DiablonParam.cpp",
+    "Game/Peripheral/PadStatusChecker.cpp",
+    "Game/Stage/Status/GaugeMax.cpp",
+    "Game/Boss/HeavyDog/HeavyDogMaxLaunchers.cpp",
+    "Game/Math/Pi.cpp",
+    "Game/System/FileList.cpp",
+}
+
+
+def categorize_object(unit_name: str) -> List[str]:
+    """Return the progress categories of a unit from its unit name.
+
+    rw/, CRI/, dolphin/ and the runtime directories are matched by path, Game/CSD by
+    path, and the other Game units by their USA .text start address, so a new or
+    renamed unit needs no category edit as long as it keeps that layout.
+    """
+    # Path prefix -> top-level category (checked in order)
+    prefix_categories = [
+        ("rw/", "renderware"),
+        ("CRI/", "cri"),
+        ("dolphin/", "sdk"),
+        ("PowerPC_EABI_Support/", "runtime"),  # MSL C/C++, Runtime, MetroTRK
+        ("Runtime.PPCEABI.H/", "runtime"),
+    ]
+    for prefix, category in prefix_categories:
+        if unit_name.startswith(prefix):
+            return [category]
+
+    # Everything else lives in src/Game and is game code unless it is middleware.
+    if unit_name.startswith("Game/CSD/"):
+        # Chao::CSD UI library (csd*.cpp __FILE__ strings, Chao::CSD RTTI names)
+        return ["game", "csd"]
+
+    address = USA_TEXT_START_ADDRESSES.get(unit_name)
+    if address is not None:
+        if STLIB_ADDRESS_RANGE[0] <= address < STLIB_ADDRESS_RANGE[1]:
+            return ["game", "stlib"]
+        if GCAX_ADDRESS_RANGE[0] <= address < GCAX_ADDRESS_RANGE[1]:
+            return ["game", "gcax"]
+    elif unit_name not in GAME_UNITS_WITHOUT_USA_TEXT:
+        # Without a USA .text start (a misspelt unit name or a unit absent from the USA
+        # splits) the unit cannot be checked against the ranges above, so it falls back
+        # to "game". Warn so a middleware unit is not misfiled silently.
+        print(
+            f"Warning: {unit_name} has no .text split in config/GUPE8P/splits.txt; "
+            "categorised as game",
+            file=sys.stderr,
+        )
+    return ["game"]
+
+
+def categorize_objects(config: ProjectConfig) -> None:
+    """Give every configured object the progress categories of its unit name."""
+    for library in config.libs:
+        # A library-level progress_category (the dtk-template convention) would be
+        # overridden by object-level categories, so leave such a library's objects alone.
+        if library.get("progress_category") is not None:
+            continue
+
+        for library_object in library["objects"]:
+            # An explicit Object(..., progress_category=...) overrides the rules above.
+            if library_object.options["progress_category"] is None:
+                library_object.options["progress_category"] = categorize_object(
+                    library_object.name
+                )
+
+
 # Project
 config.config_path = Path("config") / config.version / "config.yml"
 config.check_sha_path = Path("config") / config.version / "build.sha1"
@@ -199,7 +324,7 @@ if config.version in PS2_VERSIONS:
 
     if args.debug or args.non_matching:
         parser.error("PS2 builds currently support matching release builds only")
-    configure_ps2(config, args.mode, args.warn, msl_includes)
+    configure_ps2(config, args.mode, args.warn, msl_includes, categorize_objects)
     sys.exit(0)
 
 version_num = VERSIONS.index(config.version)
@@ -1485,13 +1610,7 @@ config.libs = [
             Object(Matching, "Game/Player/Npc/NpcControlFlyType.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Mission/GoalMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Mission/EnemyMission.cpp", cflags=cflags_game_cpp),
-            # The path table has no .text address for category inference.
-            Object(
-                Matching,
-                "Game/System/FileList.cpp",
-                cflags=cflags_game_cpp,
-                progress_category=["game"],
-            ),
+            Object(Matching, "Game/System/FileList.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Mission/BasicMessage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Mission/CountMessage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Mission/Message.cpp", cflags=cflags_game_cpp),
@@ -2700,125 +2819,7 @@ def link_order_callback(module_id: int, objects: List[str]) -> List[str]:
 # config.link_order_callback = link_order_callback
 
 
-# Progress categories (decomp.dev). Every configured unit belongs to exactly one
-# top-level category (game, renderware, cri, sdk, runtime). Game units may also carry a
-# subtag (csd, stlib, gcax) that overlaps "game". Categories cover only the configured
-# source units; original code without a configured unit belongs to no category, so the
-# labels say so. categorize_object below assigns these categories; the libraries above
-# carry no progress_category of their own.
-config.progress_categories = [
-    ProgressCategory("game", "Game code (configured units)"),
-    ProgressCategory("renderware", "RenderWare (configured units)"),
-    ProgressCategory("cri", "CRI middleware, ADX/Sofdec (configured units)"),
-    ProgressCategory("sdk", "Dolphin SDK (configured units)"),
-    ProgressCategory("runtime", "CodeWarrior runtime, MSL/MetroTRK (configured units)"),
-    ProgressCategory("csd", "Chao CSD UI library (subset of game code)"),
-    ProgressCategory(
-        "stlib", "Sonic Team middleware and effect library (subset of game code)"
-    ),
-    ProgressCategory("gcax", "Sega GameCube AX sound library (subset of game code)"),
-]
-
-# USA DOL address ranges [start, end) of the src/Game units that are not core game
-# code, taken from the split layout. A unit is placed by the .text start address that
-# config/GUPE8P/splits.txt gives it, so renaming or merging a unit keeps its category.
-# Sonic Team middleware, from TickCounter (TickCounter.cpp) up to the gcax
-# library: Sonicteam::System::Heap and Peripheral, SonicUSA::System::Random, the stMtn*
-# motion API and, for most of the range, the Effect::System and Effect::RW3 effect
-# library (EffectManager, EffectParticle, EffectRay, EffectLocus, the EffCmd*Exec
-# commands and their RW3 renderers):
-STLIB_ADDRESS_RANGE = (0x8040ABC8, 0x8043AA7C)
-# Sega's GameCube AX sound library (gcaxSndMemory.c and the units after it):
-GCAX_ADDRESS_RANGE = (0x8043AA7C, 0x80440410)
-
-
-def read_text_start_addresses(splits_path: Path) -> Dict[str, int]:
-    """Map each unit name in a splits.txt to the start address of its .text split."""
-    text_starts: Dict[str, int] = {}
-    unit_name = None
-    for line in splits_path.read_text(encoding="utf-8").splitlines():
-        # Unit headers are unindented "name:" lines; their sections are indented.
-        if line and not line[0].isspace() and line.endswith(":"):
-            unit_name = line[:-1]
-            continue
-
-        text_match = re.match(r"\s+\.text\s+start:0x([0-9A-Fa-f]+)", line)
-        if unit_name is not None and text_match is not None:
-            text_starts[unit_name] = int(text_match.group(1), 16)
-    return text_starts
-
-
-# The ranges above are USA addresses, so every region categorises by the USA splits.
-USA_TEXT_START_ADDRESSES = read_text_start_addresses(
-    Path("config") / "GUPE8P" / "splits.txt"
-)
-
-# Files of the game (core game code) that have no code in the USA splits, so that no
-# address places them: data that several files share or that no function defines, and
-# code that only Japan and PAL have.
-GAME_UNITS_WITHOUT_USA_TEXT = {
-    "Game/Boss/Diablon/DiablonParam.cpp",
-    "Game/Peripheral/PadStatusChecker.cpp",
-    "Game/Stage/Status/GaugeMax.cpp",
-    "Game/Boss/HeavyDog/HeavyDogMaxLaunchers.cpp",
-    "Game/Math/Pi.cpp",
-}
-
-
-def categorize_object(unit_name: str) -> List[str]:
-    """Return the progress categories of a unit from its unit name.
-
-    rw/, CRI/, dolphin/ and the runtime directories are matched by path, Game/CSD by
-    path, and the other Game units by their USA .text start address, so a new or
-    renamed unit needs no category edit as long as it keeps that layout.
-    """
-    # Path prefix -> top-level category (checked in order)
-    prefix_categories = [
-        ("rw/", "renderware"),
-        ("CRI/", "cri"),
-        ("dolphin/", "sdk"),
-        ("PowerPC_EABI_Support/", "runtime"),  # MSL C/C++, Runtime, MetroTRK
-        ("Runtime.PPCEABI.H/", "runtime"),
-    ]
-    for prefix, category in prefix_categories:
-        if unit_name.startswith(prefix):
-            return [category]
-
-    # Everything else lives in src/Game and is game code unless it is middleware.
-    if unit_name.startswith("Game/CSD/"):
-        # Chao::CSD UI library (csd*.cpp __FILE__ strings, Chao::CSD RTTI names)
-        return ["game", "csd"]
-
-    address = USA_TEXT_START_ADDRESSES.get(unit_name)
-    if address is not None:
-        if STLIB_ADDRESS_RANGE[0] <= address < STLIB_ADDRESS_RANGE[1]:
-            return ["game", "stlib"]
-        if GCAX_ADDRESS_RANGE[0] <= address < GCAX_ADDRESS_RANGE[1]:
-            return ["game", "gcax"]
-    elif unit_name not in GAME_UNITS_WITHOUT_USA_TEXT:
-        # Without a USA .text start (a misspelt unit name or a unit absent from the USA
-        # splits) the unit cannot be checked against the ranges above, so it falls back
-        # to "game". Warn so a middleware unit is not misfiled silently.
-        print(
-            f"Warning: {unit_name} has no .text split in config/GUPE8P/splits.txt; "
-            "categorised as game",
-            file=sys.stderr,
-        )
-    return ["game"]
-
-
-for library in config.libs:
-    # A library-level progress_category (the dtk-template convention) would be
-    # overridden by object-level categories, so leave such a library's objects alone.
-    if library.get("progress_category") is not None:
-        continue
-
-    for library_object in library["objects"]:
-        # An explicit Object(..., progress_category=...) overrides the rules above.
-        if library_object.options["progress_category"] is None:
-            library_object.options["progress_category"] = categorize_object(
-                library_object.name
-            )
+categorize_objects(config)
 
 config.progress_each_module = args.verbose
 # Optional extra arguments to `objdiff-cli report generate`

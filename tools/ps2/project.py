@@ -6,6 +6,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 from tools.ninja_syntax import Writer, escape, escape_path
@@ -28,7 +29,11 @@ NonMatching = False  # Compile for objdiff and keep the split object in the link
 
 
 def configure_ps2(
-    config: ProjectConfig, mode: str, warn: str | None, msl_includes: list[str]
+    config: ProjectConfig,
+    mode: str,
+    warn: str | None,
+    msl_includes: list[str],
+    categorize_objects: Callable[[ProjectConfig], None],
 ) -> None:
     config.linker_version = f"PS2/{COMPILER}"
     config.ldflags = ["-nostdlib", "-map closure,unused"]
@@ -610,6 +615,8 @@ def configure_ps2(
         implicit=[
             manifest,
             "configure.py",
+            # The game's categories follow the addresses of the USA GameCube release.
+            "config/GUPE8P/splits.txt",
             "tools/project.py",
             "tools/ninja_syntax.py",
             "tools/versions.py",
@@ -629,10 +636,21 @@ def configure_ps2(
             if name not in explicit:
                 game_objects.append(Object(NonMatching, name))
 
+        categorize_objects(config)
         objects = config.objects()
         missing = objects.keys() - {unit["name"] for unit in split["units"]}
         if missing:
             raise ValueError(f"Missing PS2 split for {sorted(missing)}")
+        # objdiff reports 100% for a category without files. Show a library's category
+        # once the split names a file of it.
+        config.progress_categories = [
+            category
+            for category in config.progress_categories
+            if any(
+                category.id in obj.options["progress_category"]
+                for obj in objects.values()
+            )
+        ]
         # objdiff preserves user mappings by unit name across reconfigurations.
         # Keep compiler-specific names separate from the GameCube units.
         generate_objdiff_config(config, objects, dict(split, name="PS2"), template)
