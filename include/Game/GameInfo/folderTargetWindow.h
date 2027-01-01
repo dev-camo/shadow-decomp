@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 #include "Game/CSD/csdmProject.h"
-#include "Game/GameInfo/TGiNumberDisplay.h"
-#include "Game/Event/TPjsSceneTour.h"
+#include "Game/GameInfo/GiNumberDisplay.h"
+#include "Game/Event/PjsSceneTour.h"
 #include "layout_check.h"
 
 /* folderTargetWindow (class name from RTTI: the type records of

@@ -4,7 +4,7 @@
 /* Matching workaround: nothing in this file uses EffectLauncher.h. It comes first because the
  * unit's .rodata starts with the zero templates of ToRwV3d.h and of EffectLauncher.h, which
  * includes it (0x28 bytes at USA (GUPE8P) 0x804C60A0), and the type names of CharaColliBase.h and
- * TNumEdit.h (0x804C60C8-0x804C616C) follow them. Revisit when the header from which the original
+ * NumEdit.h (0x804C60C8-0x804C616C) follow them. Revisit when the header from which the original
  * has the templates is found. */
 #include "Game/Effect/EffectLauncher.h"
 #include "Game/Enemy/EggPawn.h"

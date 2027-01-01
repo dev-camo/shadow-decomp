@@ -206,7 +206,7 @@ class LandManager : public Sonicteam::System::Singleton<LandManager> {
     LandManager(const LandManager &);
     LandManager &operator=(const LandManager &);
 };
-/* The size of the instance in TBlockManage.cpp's .bss. */
+/* The size of the instance in BlockManage.cpp's .bss. */
 CHECK_SIZEOF(LandManager, 0x1818);
 CHECK_OFFSETOF(LandManager, m_blockDict, 0x1804);
 CHECK_OFFSETOF(LandManager, m_mipmapK, 0x180C);

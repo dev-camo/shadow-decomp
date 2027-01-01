@@ -7,7 +7,7 @@
 #include "Game/Common/CommonEffectId.h"
 #include "Game/Effect/EffectElement.h"
 #include "Game/Effect/EffectLauncher.h"
-#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Vehicle/VehicleBase.h"
 #include "Game/System/BitSet.h"
 #include "boost/weak_ptr.hpp"
 

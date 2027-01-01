@@ -3,7 +3,7 @@
  * in reverse order. */
 #include "Game/GameInfo/folderTargetWindow.h"
 #include "Game/Mission/Mission.h"
-#include "Game/GameInfo/TGameInfomation.h"
+#include "Game/GameInfo/GameInfomation.h"
 #include "Game/Mission/MissionManager.h"
 #include "boost/shared_ptr.hpp"
 #include <cstdio>

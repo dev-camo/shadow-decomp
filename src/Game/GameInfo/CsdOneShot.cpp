@@ -8,7 +8,7 @@
 #include "Game/System/FileManager.h"
 #include "Game/System/Render.h"
 #include "Game/System/InitManager.h"
-#include "Game/System/TCsdSystem.h"
+#include "Game/System/CsdSystem.h"
 #include "Game/Common/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"

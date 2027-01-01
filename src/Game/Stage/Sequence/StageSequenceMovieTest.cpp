@@ -2,7 +2,7 @@
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/Stage/Sequence/StageSequenceMovieTest.h"
 #include "Game/Stage/StageManager.h"
-#include "Game/System/TMovieManager.h"
+#include "Game/System/MovieManager.h"
 #include "Game/System/Task.h"
 #include "Game/System/AllocateMemory.h"
 #include "Game/System/FileManager.h"

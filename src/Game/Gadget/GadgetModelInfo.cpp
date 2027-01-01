@@ -16,7 +16,7 @@
 #include "Game/Math/ToRwMatrix.h"
 #include "Game/Gadget/ClumpAttribute.h"
 #include "Game/System/HandleUser.h"
-#include "Game/System/TTextureChangeManager.h"
+#include "Game/System/TextureChangeManager.h"
 #include "Game/Math/FrameRotationAxes.h"
 #include "Game/System/RpAtomicMCC.h"
 #include "Game/System/MaterialState.h"

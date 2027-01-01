@@ -10,7 +10,7 @@
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
 #include "Game/System/Render.h"
-#include "Game/System/TCsdSystem.h"
+#include "Game/System/CsdSystem.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/scoped_ptr.hpp"

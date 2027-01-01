@@ -1,7 +1,7 @@
 /* StageAction::PlayAction (file name inferred from the class name). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/Event/StageAction.h"
-#include "Game/Common/TPauseManager.h"
+#include "Game/Common/PauseManager.h"
 #include "Game/GameState/GameState.h"
 #include "Game/System/Fade.h"
 #include "Game/Stage/Status/StageStatus.h"

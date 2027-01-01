@@ -10,7 +10,7 @@
 #include "Game/Enemy/EnemyParaFunc.h"
 #include "Game/Enemy/EnemyStatFunc.h"
 #include "Game/Sound/SoundId.h"
-#include "Game/Enemy/AI/TEnemyAIState.h"
+#include "Game/Enemy/AI/EnemyAIState.h"
 #include "Game/Math/Geometry.h"
 #include "layout_check.h"
 #include <cmath>

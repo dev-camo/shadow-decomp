@@ -128,11 +128,11 @@ void RingShot::Initialize() {
 }
 
 /* Matching workaround: stands in for a function that the linker removed. That it was in this file
- * is inferred. TVehicleCarMove.cpp has kept the space of VariableBasic<float>'s virtual table
- * (USA (GUPE8P) 0x8053BEA4) without its contents, so an earlier file in the link order had the copy
- * that the linker chose and then dropped. In the E3 2005 prototype (G9SJ8P) four of the earlier
- * files use the class. Three of them (BulletCannon, BulletHoming and WeaponRocketLauncher) keep all
- * of their .data in the released game, and the class is not in it. The fourth is this file: in the
+ * is inferred. VehicleCarMove.cpp has kept the space of VariableBasic<float>'s virtual table (USA
+ * (GUPE8P) 0x8053BEA4) without its contents, so an earlier file in the link order had the copy that
+ * the linker chose and then dropped. In the E3 2005 prototype (G9SJ8P) four of the earlier files
+ * use the class. Three of them (BulletCannon, BulletHoming and WeaponRocketLauncher) keep all of
+ * their .data in the released game, and the class is not in it. The fourth is this file: in the
  * prototype, Initialize ends with this code (0x80081604-0x80081680), and 0x800844F4 returns the
  * weapons' group. Revisit if a build that keeps the function turns up. */
 void UnkDeadStripped_8006480C(Sonicteam::Gindows::Utility::VariableEditor::VariableGroup *weapons) {

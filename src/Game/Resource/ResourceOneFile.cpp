@@ -10,13 +10,13 @@
 #include "Game/System/FileName.h"
 #include "Game/Motion/KeyFrameFile.h"
 #include "Game/Motion/KeyFrameMotion.h"
-#include "Game/System/TOneFile.h"
+#include "Game/System/OneFile.h"
 #include "Game/System/AllocateMemory.h"
 /* The order of these three headers sets the order of the singletons' instance pointers in .sbss
  * (TTextureChangeManager's, InitManager's, then TextureManager's, as in the original). */
 #include "Game/System/TextureManager.h"
 #include "Game/System/InitManager.h"
-#include "Game/System/TTextureChangeManager.h"
+#include "Game/System/TextureChangeManager.h"
 #include "Game/System/RasterCache.h"
 #include "Game/System/RelocatableFile.h"
 #include "Game/System/VertexFormats.h"

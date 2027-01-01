@@ -24,7 +24,7 @@
 #include "Game/Gadget/SwitchManager.h"
 #include "Game/SaveCycle/SaveMessageManager.h"
 #include "Game/GameInfo/ResultManager.h"
-#include "Game/Common/TPauseManager.h"
+#include "Game/Common/PauseManager.h"
 #include "Game/System/Singleton.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Gadget/Common/WarpHole.h"

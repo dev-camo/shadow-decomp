@@ -1,7 +1,7 @@
 #ifndef GAME_VEHICLE_WALKERMODEL_H
 #define GAME_VEHICLE_WALKERMODEL_H
 
-#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Vehicle/VehicleBase.h"
 #include "Game/System/BitSet.h"
 #include "Game/Math/Geometry.h"
 #include "boost/scoped_ptr.hpp"

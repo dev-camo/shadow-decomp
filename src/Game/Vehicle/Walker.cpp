@@ -5,7 +5,7 @@
  * The callbacks it hands to m_vehicleAttack and to the CharaColliMove task are boost::function
  * objects built with boost::bind(&Walker::method, this, _1); their manager, invoker and copy
  * functions come from the boost headers. */
-/* GadgetTypeInfo.h comes before Walker.h: the RTTI data of TNumEdit.h, which it includes, stands
+/* GadgetTypeInfo.h comes before Walker.h: the RTTI data of NumEdit.h, which it includes, stands
  * before that of CharaColliBase.h at the start of the unit's .data. */
 #include <cmath>
 #include <cstdio>

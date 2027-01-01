@@ -14,10 +14,10 @@
  * weak_ptr to destroy. */
 #include "Game/Event/PjsEventScript.h"
 #include "Game/Stage/FogData.h"
-#include "Game/Event/TPjsEventActionFade.h"
+#include "Game/Event/PjsEventActionFade.h"
 #include "Game/Event/EventControl.h"
-#include "Game/Event/TPjsEventActionManager.h"
-#include "Game/Event/TPjsEventActionScene.h"
+#include "Game/Event/PjsEventActionManager.h"
+#include "Game/Event/PjsEventActionScene.h"
 #include "Game/System/AllocateMemory.h"
 #include "Game/System/FileManager.h"
 #include "Game/Common/MessageManager.h"

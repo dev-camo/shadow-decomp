@@ -8,7 +8,7 @@
 #include "Game/System/Fade.h"
 #include "Game/Stage/Action/StageActionManager.h"
 #include "Game/SaveCycle/SaveMessageManager.h"
-#include "Game/System/TMessageDisp.h"
+#include "Game/System/MessageDisp.h"
 #include "Game/Sound/AudioManager.h"
 #include "boost/shared_ptr.hpp"
 

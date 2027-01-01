@@ -9,7 +9,7 @@
 #include <vector>
 /* CharaColliBase.h comes before FleetHolder.h: the unit's .rodata starts with the zero templates of
  * ToRwV3d.h and the type names of CharaColliBase.h (USA (GUPE8P) 0x804B6728 and 0x804B6744), and
- * those of TNumEdit.h (0x804B67B4), which come with FleetHolder.h, follow them. */
+ * those of NumEdit.h (0x804B67B4), which come with FleetHolder.h, follow them. */
 #include "Game/Collision/CharaColliBase.h"
 #include "Game/Gadget/GadgetCollision.h"
 #include "Game/Gadget/Ruins/FleetHolder.h"

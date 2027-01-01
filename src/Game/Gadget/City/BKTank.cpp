@@ -9,7 +9,7 @@
  *
  * 149.98999f is the original's health threshold constant (0x4315FD70), the float just below
  * 149.99f (0x4315FD71). */
-/* GadgetTypeInfo.h comes before CharaColliAttack.h: the RTTI data of TNumEdit.h, which it includes,
+/* GadgetTypeInfo.h comes before CharaColliAttack.h: the RTTI data of NumEdit.h, which it includes,
  * stands before that of CharaColliBase.h at the start of the unit's .data. */
 #include "Game/Gadget/City/BKTank.h"
 #include "Game/Gadget/GadgetTypeInfo.h"

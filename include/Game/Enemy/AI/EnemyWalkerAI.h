@@ -2,7 +2,7 @@
 #define GAME_ENEMY_AI_ENEMYWALKERAI_H
 
 #include "Game/Enemy/EnemyBaseAI.h"
-#include "Game/Enemy/AI/TEnemyAIState.h"
+#include "Game/Enemy/AI/EnemyAIState.h"
 #include "Game/Player/WaitActTypes.h"
 #include "layout_check.h"
 

@@ -5,7 +5,7 @@
  * built with boost::bind(&GunLift::method, this, _1); their manager, invoker and copy functions
  * come from the boost headers. The blocks around locked pointers end where the original destroys
  * them. */
-/* GadgetTypeInfo.h comes before GunLift.h: the RTTI data of TNumEdit.h, which it includes, stands
+/* GadgetTypeInfo.h comes before GunLift.h: the RTTI data of NumEdit.h, which it includes, stands
  * before that of CharaColliBase.h at the start of the unit's .data. */
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/Common/CommonEffectId.h"

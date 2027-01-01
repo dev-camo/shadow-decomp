@@ -7,7 +7,7 @@
 #include "Game/GameState/GameState.h"
 #include "Game/System/Render.h"
 #include "Game/SaveCycle/SaveMessageManager.h"
-#include "Game/System/TMessageDisp.h"
+#include "Game/System/MessageDisp.h"
 #include "Game/Stage/StageInfoTable.h"
 #include "Game/Common/SaveData.h"
 #include "boost/shared_ptr.hpp"

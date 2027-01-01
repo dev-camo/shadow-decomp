@@ -9,7 +9,7 @@
 #include "Game/Enemy/EnemySetFunc.h"
 #include "Game/Enemy/EnemyStatFunc.h"
 #include "Game/Math/Random.h"
-#include "Game/Enemy/AI/TEnemyAIState.h"
+#include "Game/Enemy/AI/EnemyAIState.h"
 #include "Game/Enemy/EnemyMotion.h"
 #include "Game/Math/Geometry.h"
 #include "layout_check.h"

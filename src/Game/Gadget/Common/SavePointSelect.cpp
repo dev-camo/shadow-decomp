@@ -8,7 +8,7 @@
 #include "Game/Gadget/Gadget.h"
 #include "Game/System/Render.h"
 #include "Game/System/Singleton.h"
-#include "Game/System/TCsdSystem.h"
+#include "Game/System/CsdSystem.h"
 #include "Game/System/BitSet.h"
 #include "Game/Stage/Action/StageActionManager.h"
 #include "Game/SaveCycle/SaveMessageManager.h"

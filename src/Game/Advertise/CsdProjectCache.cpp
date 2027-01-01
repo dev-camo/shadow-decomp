@@ -3,8 +3,8 @@
  * in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/Advertise/CsdProjectCache.h"
 #include "Game/CSD/csdmProject.h"
-#include "Game/System/TCsdSystem.h"
-#include "Game/GameInfo/TGameInfomation.h"
+#include "Game/System/CsdSystem.h"
+#include "Game/GameInfo/GameInfomation.h"
 
 using Chao::CSD::CProject;
 using Chao::CSD::CTexList;

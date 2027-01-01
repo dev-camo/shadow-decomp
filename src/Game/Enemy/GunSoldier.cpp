@@ -1,7 +1,7 @@
 /* GunSoldier::GunSoldierBase, the GUN_SOLDIER enemy, and its task GunSoldier::GunSoldier (class
  * names from RTTI); original filename unknown. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). GadgetTypeInfo.h comes first: the unit's .rodata
- * starts with the type names of TNumEdit.h, which it includes (USA (GUPE8P) 0x804CA768), and the
+ * starts with the type names of NumEdit.h, which it includes (USA (GUPE8P) 0x804CA768), and the
  * zero templates of ToRwV3d.h and the type names of CharaColliBase.h, which come with GunSoldier.h,
  * follow them. */
 #include "Game/Enemy/EnemyFile.h"

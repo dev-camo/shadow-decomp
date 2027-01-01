@@ -2,10 +2,10 @@
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/Event/StageAction.h"
 #include "Game/Stage/StageManager.h"
-#include "Game/System/TOneFileAsyncManager.h"
-#include "Game/Common/TPauseManager.h"
+#include "Game/System/OneFileAsyncManager.h"
+#include "Game/Common/PauseManager.h"
 #include "Game/GameState/GameState.h"
-#include "Game/System/TOneFile.h"
+#include "Game/System/OneFile.h"
 #include "Game/System/InitManager.h"
 #include "Game/System/Fade.h"
 #include "Game/Stage/Action/StageActionManager.h"

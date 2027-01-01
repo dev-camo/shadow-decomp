@@ -27,11 +27,11 @@ inline Vector3 ToVector3(const RwV3d *vector) {
  * are known. The compiler writes the zero template of such a local aggregate to .rodata when it
  * reads the function, used or not, and the linker keeps the template only in files whose code
  * addresses .rodata through the section's start. In 25 of the game's 52 files of that kind, 0x10
- * zero bytes that no code reads follow the 0xC of ToRwV3d (in TMovieManager.cpp at
- * USA (GUPE8P) 0x804AB128, Japan (GUPJ8P) 0x804AB768 and PAL (GUPP8P) 0x804AC188); the other 27
- * have neither. The 0x10 bytes are one object, because the compiler puts templates of up to 8
- * bytes in .sdata2. The function itself was not found in any release or in the E3 2005 prototype
- * (G9SJ8P). Revisit if it is. */
+ * zero bytes that no code reads follow the 0xC of ToRwV3d (in MovieManager.cpp at USA (GUPE8P)
+ * 0x804AB128, Japan (GUPJ8P) 0x804AB768 and PAL (GUPP8P) 0x804AC188); the other 27 have neither.
+ * The 0x10 bytes are one object, because the compiler puts templates of up to 8 bytes in .sdata2.
+ * The function itself was not found in any release or in the E3 2005 prototype (G9SJ8P). Revisit if
+ * it is. */
 inline RwSphere UnkToRwSphere(const Vector3 &center, float radius) {
     RwSphere result = {{center.x, center.y, center.z}, radius};
     return result;

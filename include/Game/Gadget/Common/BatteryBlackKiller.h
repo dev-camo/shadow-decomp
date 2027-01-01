@@ -6,7 +6,7 @@
 #include "Game/Effect/EffectElement.h"
 #include "Game/Camera/ExternalCameraRequest.h"
 #include "Game/Gadget/GadgetModelInfo.h"
-#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Vehicle/VehicleBase.h"
 #include "Game/System/BitSet.h"
 #include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"

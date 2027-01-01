@@ -8,7 +8,7 @@
  * NpcControlRestartFollow.cpp. If the other file is SonicMotion.cpp, only this one is left, so
  * this choice is as much inferred as that one. Revisit if something shows which files have the two
  * pointers. */
-#include "Game/Common/TGameDefaultParam.h"
+#include "Game/Common/GameDefaultParam.h"
 #include "layout_check.h"
 
 using Player::PlayerBase;

@@ -3,7 +3,7 @@
  * order (deferred inlining emits functions last-defined first). */
 /* FrameRotationAxes.h comes before EffectLauncher.h: the unit's .rodata starts with the zero
  * templates of ToRwV3d.h (USA (GUPE8P) 0x804C8380) and the type names of CharaColliBase.h and
- * TNumEdit.h, which all come with BkLarva.h, the axes and the zero template of EffectLauncher.h
+ * NumEdit.h, which all come with BkLarva.h, the axes and the zero template of EffectLauncher.h
  * (0x804C8464).
  * Matching workaround: EffectLauncher.h is included only for that template; nothing here uses the
  * header. Revisit when the header from which the original has it is found. */
@@ -29,7 +29,7 @@
 #include "Game/Common/CharCommonCommand.h"
 #include "Game/Player/PlayerManage.h"
 #include "Game/Resource/ResourceOneFile.h"
-#include "Game/System/TBlockManage.h"
+#include "Game/System/BlockManage.h"
 #include "Game/Math/ToRwMatrix.h"
 #include "Game/Enemy/EnemyRender.h"
 #include "Game/Sound/AudioManager.h"

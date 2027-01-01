@@ -2,7 +2,7 @@
  * (deferred inlining emits functions last-defined first). */
 #include "Game/Stage/StageMovie.h"
 #include "Game/Common/NowLoading.h"
-#include "Game/System/TMovieManager.h"
+#include "Game/System/MovieManager.h"
 #include "Game/System/Task.h"
 #include "Game/System/AllocateMemory.h"
 #include "Game/System/FileManager.h"
@@ -12,7 +12,7 @@
 #include "Game/Common/MessageManager.h"
 #include "Game/Event/EventMovieManager.h"
 #include "Game/Event/PjsEventScript.h"
-#include "Game/System/TMessageDisp.h"
+#include "Game/System/MessageDisp.h"
 #include "Game/Peripheral/GamePeripheral.h"
 #include "Game/Common/SaveData.h"
 #include "boost/bind.hpp"

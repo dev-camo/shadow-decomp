@@ -106,14 +106,14 @@ inline SonicteamUSA::System::Fade::FadeManager::State GetFadeState() {
     return FadeManagerSingleton::Instance()->GetState();
 }
 
-/* Uncovers the screen (USA 0x80173834, in TPjsEventActionManager.cpp). The North American Xbox
+/* Uncovers the screen (USA 0x80173834, in PjsEventActionManager.cpp). The North American Xbox
  * release has copies of this function and of FadeOut, at 0x171260 and 0x171AF0; the order of their
  * parameters is from there. */
 inline void FadeIn(BOOL fromCurrent, float target) {
     FadeManagerSingleton::Instance()->FadeIn(fromCurrent, target);
 }
 
-/* Covers the screen (USA 0x80173878, in TPjsEventActionManager.cpp). */
+/* Covers the screen (USA 0x80173878, in PjsEventActionManager.cpp). */
 inline void FadeOut(BOOL showLogo, BOOL fromCurrent, float target) {
     FadeManagerSingleton::Instance()->FadeOut(showLogo, fromCurrent, target);
 }

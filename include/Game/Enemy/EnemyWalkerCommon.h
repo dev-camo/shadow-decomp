@@ -1,11 +1,11 @@
 #ifndef GAME_ENEMY_ENEMYWALKERCOMMON_H
 #define GAME_ENEMY_ENEMYWALKERCOMMON_H
 
-#include "Game/Enemy/TEnemyCommonBase.h"
+#include "Game/Enemy/EnemyCommonBase.h"
 #include "Game/Collision/CollisionEffect.h"
 #include "Game/Enemy/EnemyDispCommon.h"
 #include "Game/Enemy/EnemyMoveWalker.h"
-#include "Game/Enemy/TEnemySetBase.h"
+#include "Game/Enemy/EnemySetBase.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 

@@ -3,7 +3,7 @@
  * functions last-defined first). */
 #include "Game/Event/PjsEventLight.h"
 #include "Game/System/FileName.h"
-#include "Game/System/TOneFile.h"
+#include "Game/System/OneFile.h"
 #include "Game/Motion/KeyFrameFile.h"
 #include "Game/Motion/KeyFrameMotion.h"
 #include "Game/System/AllocateMemory.h"

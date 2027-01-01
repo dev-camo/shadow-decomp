@@ -9,7 +9,7 @@
 #include "Game/SaveCycle/SaveCycleCheckImpl.h"
 #include "Game/Common/SaveData.h"
 #include "Game/SaveCycle/SaveCycleCardTaskOwner.h"
-#include "Game/Common/TGameDefaultParam.h"
+#include "Game/Common/GameDefaultParam.h"
 #include <dolphin/os.h>
 
 using Sonicteam::System::CreateStatic;

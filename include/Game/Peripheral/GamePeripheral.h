@@ -153,12 +153,12 @@ typedef Sonicteam::System::Singleton<GamePeripheral,
                                      Sonicteam::System::CreateStatic<GamePeripheral> >
     GamePeripheralSingleton;
 
-/* IsButtonSetRepeated (PadButtonSet.cpp), the one caller, calls the copy behind it (USA
- * (GUPE8P) 0x80356214) with the result of Instance(), and the copy evaluates Instance() again
- * without reading this. The PS2 release (SLUS-21261) expands it there, with both calls of
- * Instance() (0x665E1C, 0x665E24). Defined in the class it would bring the object's static data to
- * the front in every file that includes this header, and the initializer of
- * TVehicleCarMove.cpp's objects would differ in 24 words. */
+/* IsButtonSetRepeated (PadButtonSet.cpp), the one caller, calls the copy behind it (USA (GUPE8P)
+ * 0x80356214) with the result of Instance(), and the copy evaluates Instance() again without
+ * reading this. The PS2 release (SLUS-21261) expands it there, with both calls of Instance()
+ * (0x665E1C, 0x665E24). Defined in the class it would bring the object's static data to the front
+ * in every file that includes this header, and the initializer of VehicleCarMove.cpp's objects
+ * would differ in 24 words. */
 inline bool GamePeripheral::IsRepeated(unsigned int pad, unsigned int buttons, int delay,
                                        int interval) const {
     return GamePeripheralSingleton::Instance()->IsPressedOrRepeated(pad, buttons, delay, interval);

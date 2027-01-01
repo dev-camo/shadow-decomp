@@ -5,7 +5,7 @@
 #include "Game/Player/Player.h"
 #include "Game/Player/PlayerBase.h"
 #include "Game/Player/PlayerMotion.h"
-#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Vehicle/VehicleBase.h"
 #include "Game/Weapon/Bullet/BulletHit.h"
 #include "Game/Weapon/WeaponCannonBase.h"
 #include "Game/Weapon/WeaponEffect.h"

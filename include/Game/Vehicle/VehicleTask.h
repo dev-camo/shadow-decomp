@@ -14,7 +14,7 @@ class TVehicleBase;
 
 /* Vehicle::VehicleTask (class name from RTTI, with Task as its only base): the task that runs a
  * vehicle. SetVehicle and the enemies that bring a vehicle create it with Vehicle::CreateVehicle.
- * The names of its functions and members are inferred. Defined in TVehicleBase.cpp. */
+ * The names of its functions and members are inferred. Defined in VehicleBase.cpp. */
 class VehicleTask : public Task {
   public:
     VehicleTask(Task *parent, const boost::shared_ptr<TVehicleBase> &vehicle);

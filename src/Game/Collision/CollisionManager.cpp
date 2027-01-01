@@ -6,7 +6,7 @@
 #include "Game/Collision/CollisionManager.h"
 #include "Game/System/HandleUser.h"
 #include "Game/System/Singleton.h"
-#include "Game/System/TBlockManage.h"
+#include "Game/System/BlockManage.h"
 #include "Game/System/FileManager.h"
 #include "Game/Collision/CollisionResultPool.h"
 #include "Game/Collision/CharaColliAttack.h"

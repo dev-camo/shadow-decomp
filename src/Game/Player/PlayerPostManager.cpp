@@ -8,7 +8,7 @@
 #include "Game/Player/Player.h"
 #include "Game/Player/PlayerBase.h"
 #include "Game/Player/PlayerInput.h"
-#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Vehicle/VehicleBase.h"
 #include "Game/System/Task.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Camera/CameraManager.h"

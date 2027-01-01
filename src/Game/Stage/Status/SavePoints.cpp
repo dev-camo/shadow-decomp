@@ -3,7 +3,7 @@
  * last-defined first). */
 #include "Game/Stage/Status/SavePoints.h"
 #include "Game/GameState/GameState.h"
-#include "Game/Common/TGameDefaultParam.h"
+#include "Game/Common/GameDefaultParam.h"
 #include "Game/Stage/StageInfoTable.h"
 
 void SavePoints::Reset() {

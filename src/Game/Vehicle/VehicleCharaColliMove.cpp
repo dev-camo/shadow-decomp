@@ -11,7 +11,7 @@
 #include "Game/Common/CharCommonCommand.h"
 #include "Game/Common/CharInfo.h"
 #include "Game/Math/NearZero.h"
-#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Vehicle/VehicleBase.h"
 #include "boost/bind.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"

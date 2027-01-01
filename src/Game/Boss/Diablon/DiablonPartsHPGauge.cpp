@@ -4,7 +4,7 @@
 #include "Game/Boss/Diablon/DiablonPartsHPGauge.h"
 #include "Game/Boss/Diablon/Diablon.h"
 #include "Game/Boss/Diablon/DiablonExecuter.h"
-#include "Game/GameInfo/TGiHPGaugeBoss.h"
+#include "Game/GameInfo/GiHPGaugeBoss.h"
 #include "Game/System/Task.h"
 #include "layout_check.h"
 

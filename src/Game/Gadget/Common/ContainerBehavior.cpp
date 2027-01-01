@@ -6,7 +6,7 @@
 #include "Game/Collision/CharaColliBase.h"
 #include "Game/Gadget/GadgetModelInfo.h"
 #include "Game/Gadget/GadgetCharCollision.h"
-#include "Game/System/TBlockManage.h"
+#include "Game/System/BlockManage.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Collision/CollisionManager.h"
 #include "Game/Collision/CharaColliManager.h"

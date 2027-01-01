@@ -3,7 +3,7 @@
 #include "Game/Weapon/Bullet/BulletManagerTask.h"
 #include "Game/Event/StageAction.h"
 #include "Game/Stage/StageManager.h"
-#include "Game/Common/TPauseManager.h"
+#include "Game/Common/PauseManager.h"
 #include "Game/Event/EventControl.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Stage/StageSequenceManager.h"

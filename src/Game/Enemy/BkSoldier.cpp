@@ -2,7 +2,7 @@
  * filename unknown. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 /* The unit's .rodata starts with the data of these headers, in this order: the type names of
- * TNumEdit.h, which GadgetTypeInfo.h includes, the zero templates of ToRwV3d.h (USA (GUPE8P)
+ * NumEdit.h, which GadgetTypeInfo.h includes, the zero templates of ToRwV3d.h (USA (GUPE8P)
  * 0x804C882C) and the type names of CharaColliBase.h, which come with BkSoldier.h, the axes of
  * FrameRotationAxes.h and the zero template of EffectLauncher.h (0x804C88DC).
  * Matching workaround: FrameRotationAxes.h and EffectLauncher.h are included only for this data;
@@ -23,7 +23,7 @@
 #include "Game/Common/CharCommonCommand.h"
 #include "Game/Resource/ResourceOneFile.h"
 #include "Game/Math/Geometry.h"
-#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Vehicle/VehicleBase.h"
 #include "Game/Vehicle/Vehicle.h"
 #include "Game/Vehicle/VehicleTask.h"
 #include "Game/Sound/AudioManager.h"

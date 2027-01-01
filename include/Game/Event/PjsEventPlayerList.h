@@ -1,7 +1,7 @@
 #ifndef GAME_EVENT_PJSEVENTPLAYERLIST_H
 #define GAME_EVENT_PJSEVENTPLAYERLIST_H
 
-#include "Game/Event/TPjsEventActionModelMotion.h"
+#include "Game/Event/PjsEventActionModelMotion.h"
 #include "Game/System/WorldIndex.h"
 #include "layout_check.h"
 

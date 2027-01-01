@@ -2,7 +2,7 @@
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/Advertise/AdvRealMovie.h"
 #include "Game/System/Singleton.h"
-#include "Game/System/TMovieManager.h"
+#include "Game/System/MovieManager.h"
 #include "Game/System/Fade.h"
 #include "Game/Common/SaveData.h"
 #include "Game/Advertise/CsdProjectCache.h"

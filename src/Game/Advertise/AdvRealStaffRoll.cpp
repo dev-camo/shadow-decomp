@@ -3,7 +3,7 @@
 #include "Game/System/Render.h"
 #include "Game/System/Singleton.h"
 #include "Game/Stage/StageManager.h"
-#include "Game/Common/TPauseManager.h"
+#include "Game/Common/PauseManager.h"
 #include "Game/System/Fade.h"
 #include "Game/Peripheral/GamePeripheral.h"
 #include "Game/Sound/AudioManager.h"

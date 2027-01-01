@@ -6,7 +6,7 @@
  * with boost::bind(&SetHintRing::method, this, _1); their managers, invokers and copy functions
  * come from the boost headers. */
 /* GadgetTypeInfo.h and FrameRotationAxes.h come first: the unit's .rodata starts with the type
- * names of TNumEdit.h, which the first one includes, and the axes, and the zero templates of
+ * names of NumEdit.h, which the first one includes, and the axes, and the zero templates of
  * ToRwV3d.h (USA (GUPE8P) 0x804BB9B0) and the type names of CharaColliBase.h, which come with
  * HintRing.h, follow them. */
 #include "Game/Gadget/GadgetTypeInfo.h"

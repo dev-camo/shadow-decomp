@@ -5,7 +5,7 @@
 #include "Game/Common/CharInfo.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/Player/Player.h"
-#include "Game/System/TBlockManage.h"
+#include "Game/System/BlockManage.h"
 #include "Game/Common/TaskManager.h"
 #include "Game/Collision/CharaColliManager.h"
 #include "Game/Collision/CollisionResultList.h"

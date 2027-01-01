@@ -10,7 +10,7 @@
 #include "Game/Player/PlayerBase.h"
 #include "Game/Common/CharCommonCommand.h"
 #include "Game/Player/PlayerUtility.h"
-#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Vehicle/VehicleBase.h"
 #include "Game/Collision/CollisionResultList.h"
 #include "Game/Collision/CharaColliManager.h"
 #include "Game/Weapon/Weapon.h"

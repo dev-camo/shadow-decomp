@@ -10,7 +10,7 @@
 #include "Game/Enemy/EnemySetFunc.h"
 #include "Game/Enemy/EnemyStatFunc.h"
 #include "Game/Enemy/GunRobot.h"
-#include "Game/Enemy/AI/TEnemyAIState.h"
+#include "Game/Enemy/AI/EnemyAIState.h"
 #include "layout_check.h"
 
 class EnemyAIState_GunRobotAI_WeaponAttack : public TEnemyAIState {
