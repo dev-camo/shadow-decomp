@@ -738,7 +738,7 @@ Game/Resource/ResourceOneFileReq.cpp:
 	.sdata      start:0x805E3E40 end:0x805E3E50
 	.sdata2     start:0x805F2298 end:0x805F2338
 
-Game/Player/Npc/SonicMotion.cpp:
+Game/Player/Npc/NpcSonicMotion.cpp:
 	.text       start:0x8006C090 end:0x8006D14C
 	.ctors      start:0x804A9C90 end:0x804A9C94
 	.rodata     start:0x804AE9B0 end:0x804AEC10
@@ -780,7 +780,7 @@ Game/Player/Npc/NpcHand.cpp:
 	.sbss       start:0x805EE318 end:0x805EE320
 	.sdata2     start:0x805F23F0 end:0x805F2410
 
-Game/Player/Npc/SonicTypeExecuter.cpp:
+Game/Player/Npc/NpcSonicTypeExecuter.cpp:
 	.text       start:0x80072030 end:0x80072E68
 	.rodata     start:0x804AEFD0 end:0x804AF180
 	.data       start:0x8051FD98 end:0x8051FE08
@@ -2973,7 +2973,7 @@ Game/Vehicle/Walker.cpp:
 	.sbss       start:0x805EF778 end:0x805EF7A0
 	.sdata2     start:0x805F58A8 end:0x805F5920
 
-Game/Player/Npc/KnucklesMotion.cpp:
+Game/Player/Npc/NpcKnucklesMotion.cpp:
 	.text       start:0x8020D394 end:0x8020DF48
 	.ctors      start:0x804A9E1C end:0x804A9E20
 	.rodata     start:0x804EE040 end:0x804EE238
@@ -3034,7 +3034,7 @@ Game/Player/Npc/NpcMaria.cpp:
 	.sbss       start:0x805EFCF8 end:0x805EFD00
 	.sdata2     start:0x805F6B00 end:0x805F6B10
 
-Game/Player/Npc/MariaMotion.cpp:
+Game/Player/Npc/NpcMariaMotion.cpp:
 	.text       start:0x80211AA4 end:0x8021262C
 	.ctors      start:0x804A9E34 end:0x804A9E38
 	.rodata     start:0x804EEC48 end:0x804EEE48
@@ -3051,7 +3051,7 @@ Game/Player/Npc/NpcTails.cpp:
 	.sbss       start:0x805EFD00 end:0x805EFD08
 	.sdata2     start:0x805F6B28 end:0x805F6B38
 
-Game/Player/Npc/TailsMotion.cpp:
+Game/Player/Npc/NpcTailsMotion.cpp:
 	.text       start:0x80212E0C end:0x80213AC4
 	.ctors      start:0x804A9E3C end:0x804A9E40
 	.rodata     start:0x804EEF88 end:0x804EF1D8
@@ -3068,7 +3068,7 @@ Game/Player/Npc/NpcOmega.cpp:
 	.sbss       start:0x805EFD08 end:0x805EFD10
 	.sdata2     start:0x805F6B58 end:0x805F6B68
 
-Game/Player/Npc/OmegaMotion.cpp:
+Game/Player/Npc/NpcOmegaMotion.cpp:
 	.text       start:0x802142A4 end:0x80214DBC
 	.ctors      start:0x804A9E44 end:0x804A9E48
 	.rodata     start:0x804EF318 end:0x804EF4D8
@@ -3085,7 +3085,7 @@ Game/Player/Npc/NpcEspio.cpp:
 	.sbss       start:0x805EFD10 end:0x805EFD18
 	.sdata2     start:0x805F6B88 end:0x805F6B98
 
-Game/Player/Npc/EspioMotion.cpp:
+Game/Player/Npc/NpcEspioMotion.cpp:
 	.text       start:0x8021559C end:0x80216154
 	.ctors      start:0x804A9E4C end:0x804A9E50
 	.rodata     start:0x804EF618 end:0x804EF830
@@ -3102,7 +3102,7 @@ Game/Player/Npc/NpcVector.cpp:
 	.sbss       start:0x805EFD18 end:0x805EFD20
 	.sdata2     start:0x805F6BB8 end:0x805F6BC8
 
-Game/Player/Npc/VectorMotion.cpp:
+Game/Player/Npc/NpcVectorMotion.cpp:
 	.text       start:0x80216934 end:0x802174EC
 	.ctors      start:0x804A9E54 end:0x804A9E58
 	.rodata     start:0x804EF978 end:0x804EFB80
@@ -3119,7 +3119,7 @@ Game/Player/Npc/NpcRouge.cpp:
 	.sbss       start:0x805EFD20 end:0x805EFD28
 	.sdata2     start:0x805F6BE8 end:0x805F6BF8
 
-Game/Player/Npc/RougeMotion.cpp:
+Game/Player/Npc/NpcRougeMotion.cpp:
 	.text       start:0x80217CCC end:0x802187E4
 	.ctors      start:0x804A9E5C end:0x804A9E60
 	.rodata     start:0x804EFCC0 end:0x804EFEB8
@@ -3136,7 +3136,7 @@ Game/Player/Npc/NpcBee.cpp:
 	.sbss       start:0x805EFD28 end:0x805EFD38
 	.sdata2     start:0x805F6C18 end:0x805F6C28
 
-Game/Player/Npc/BeeMotion.cpp:
+Game/Player/Npc/NpcBeeMotion.cpp:
 	.text       start:0x80218FD0 end:0x802199A4
 	.ctors      start:0x804A9E64 end:0x804A9E68
 	.rodata     start:0x804EFFE8 end:0x804F0110
@@ -3153,7 +3153,7 @@ Game/Player/Npc/NpcAmy.cpp:
 	.sbss       start:0x805EFD38 end:0x805EFD40
 	.sdata2     start:0x805F6C40 end:0x805F6C48
 
-Game/Player/Npc/AmyMotion.cpp:
+Game/Player/Npc/NpcAmyMotion.cpp:
 	.text       start:0x8021A184 end:0x8021AD3C
 	.ctors      start:0x804A9E6C end:0x804A9E70
 	.rodata     start:0x804F0240 end:0x804F0448
@@ -3739,7 +3739,7 @@ Game/Common/TextureUVAnimManagerTask.cpp:
 Game/Common/throw_exception.cpp:
 	.text       start:0x801EC2B4 end:0x801EC2B8
 
-Game/Player/Npc/FlyTypeExecuter.cpp:
+Game/Player/Npc/NpcFlyTypeExecuter.cpp:
 	.text       start:0x801EC2B8 end:0x801ECC98
 	.rodata     start:0x804D2878 end:0x804D29D0
 	.data       start:0x8053DCD0 end:0x8053DD18
@@ -3747,7 +3747,7 @@ Game/Player/Npc/FlyTypeExecuter.cpp:
 	.sbss       start:0x805EFA98 end:0x805EFAA8
 	.sdata2     start:0x805F6128 end:0x805F6130
 
-Game/Player/Npc/DoomsEyeMotion.cpp:
+Game/Player/Npc/NpcDoomsEyeMotion.cpp:
 	.text       start:0x801ECC98 end:0x801ED410
 	.ctors      start:0x804A9DE8 end:0x804A9DEC
 	.rodata     start:0x804D29D0 end:0x804D2AE0
@@ -3785,14 +3785,14 @@ Game/Sound/AudioGCN.cpp:
 	.sdata      start:0x805E8EB0 end:0x805E8EC0
 	.sdata2     start:0x805F61D8 end:0x805F6200
 
-Game/Player/Npc/PlayerBehaviorFly.cpp:
+Game/Player/Npc/NpcBehaviorFly.cpp:
 	.text       start:0x801F2C6C end:0x801F30E0
 	.rodata     start:0x804D30A8 end:0x804D30E8
 	.data       start:0x8053E3B0 end:0x8053E3E0
 	.sdata      start:0x805E8EC0 end:0x805E8ED8
 	.sdata2     start:0x805F6200 end:0x805F6238
 
-Game/Player/Npc/PlayerBehaviorHide.cpp:
+Game/Player/Npc/NpcBehaviorHide.cpp:
 	.text       start:0x801F30E0 end:0x801F326C
 	.rodata     start:0x804D30E8 end:0x804D3128
 	.data       start:0x8053E3E0 end:0x8053E410
@@ -4120,7 +4120,7 @@ Game/Common/MessageTask.cpp:
 	.sdata      start:0x805E9108 end:0x805E9120
 	.sdata2     start:0x805F6700 end:0x805F6718
 
-Game/Player/Npc/PlayerBehaviorFirstMeet.cpp:
+Game/Player/Npc/NpcBehaviorFirstMeet.cpp:
 	.text       start:0x801FBEB4 end:0x801FCFD4
 	.rodata     start:0x804EBE00 end:0x804EC088
 	.data       start:0x80542720 end:0x80542768
@@ -4135,7 +4135,7 @@ Game/Player/Npc/NpcMotion.cpp:
 	.sdata      start:0x805E9148 end:0x805E9160
 	.sdata2     start:0x805F6720 end:0x805F6738
 
-Game/Player/Npc/EggMonitorMotion.cpp:
+Game/Player/Npc/NpcEggMonitorMotion.cpp:
 	.text       start:0x801FD67C end:0x801FDF3C
 	.ctors      start:0x804A9E0C end:0x804A9E10
 	.rodata     start:0x804EC0B8 end:0x804EC1E0
@@ -5167,28 +5167,28 @@ Game/Player/BossSonic/BossSonicTarget.cpp:
 	.sbss       start:0x805F0360 end:0x805F0368
 	.sdata2     start:0x805F85C8 end:0x805F85D0
 
-Game/Player/Npc/SonicTypeBehaviorFactory.cpp:
+Game/Player/Npc/NpcSonicTypeBehaviorFactory.cpp:
 	.text       start:0x80295DE4 end:0x8029642C
 	.rodata     start:0x804FA558 end:0x804FA740
 	.data       start:0x805527A0 end:0x805527E0
 	.sdata      start:0x805EB4C0 end:0x805EB4E8
 	.sbss       start:0x805F0368 end:0x805F0370
 
-Game/Player/Npc/FlyTypeControlFactory.cpp:
+Game/Player/Npc/NpcFlyTypeControlFactory.cpp:
 	.text       start:0x8029642C end:0x80296A90
 	.rodata     start:0x804FA740 end:0x804FA888
 	.data       start:0x805527E0 end:0x80552820
 	.sdata      start:0x805EB4E8 end:0x805EB510
 	.sbss       start:0x805F0370 end:0x805F0378
 
-Game/Player/Npc/FlyTypeBehaviorFactory.cpp:
+Game/Player/Npc/NpcFlyTypeBehaviorFactory.cpp:
 	.text       start:0x80296A90 end:0x802970D8
 	.rodata     start:0x804FA888 end:0x804FA9F8
 	.data       start:0x80552820 end:0x80552860
 	.sdata      start:0x805EB510 end:0x805EB538
 	.sbss       start:0x805F0378 end:0x805F0380
 
-Game/Player/Npc/SonicTypeControlFactory.cpp:
+Game/Player/Npc/NpcSonicTypeControlFactory.cpp:
 	.text       start:0x802970D8 end:0x8029773C
 	.rodata     start:0x804FA9F8 end:0x804FAB50
 	.data       start:0x80552860 end:0x805528A0
@@ -5676,62 +5676,62 @@ Game/Boss/Diablon/DiablonPartsModelBase.cpp:
 	.sdata      start:0x805EC4D8 end:0x805EC4E8
 	.sdata2     start:0x805F8F88 end:0x805F8F90
 
-Game/Player/Npc/VectorSound.cpp:
+Game/Player/Npc/NpcVectorSound.cpp:
 	.text       start:0x802DB664 end:0x802DB688
 	.rodata     start:0x805020F8 end:0x80502500
 	.sdata2     start:0x805F8F90 end:0x805F8F98
 
-Game/Player/Npc/AmySound.cpp:
+Game/Player/Npc/NpcAmySound.cpp:
 	.text       start:0x802DB688 end:0x802DB6AC
 	.rodata     start:0x80502500 end:0x80502908
 	.sdata2     start:0x805F8F98 end:0x805F8FA0
 
-Game/Player/Npc/BeeSound.cpp:
+Game/Player/Npc/NpcBeeSound.cpp:
 	.text       start:0x802DB6AC end:0x802DB6D0
 	.rodata     start:0x80502908 end:0x80502D10
 	.sdata2     start:0x805F8FA0 end:0x805F8FA8
 
-Game/Player/Npc/DoomsEyeSound.cpp:
+Game/Player/Npc/NpcDoomsEyeSound.cpp:
 	.text       start:0x802DB6D0 end:0x802DB6F4
 	.rodata     start:0x80502D10 end:0x80503118
 	.sdata2     start:0x805F8FA8 end:0x805F8FB0
 
-Game/Player/Npc/EggMonitorSound.cpp:
+Game/Player/Npc/NpcEggMonitorSound.cpp:
 	.text       start:0x802DB6F4 end:0x802DB718
 	.rodata     start:0x80503118 end:0x80503520
 	.sdata2     start:0x805F8FB0 end:0x805F8FB8
 
-Game/Player/Npc/EspioSound.cpp:
+Game/Player/Npc/NpcEspioSound.cpp:
 	.text       start:0x802DB718 end:0x802DB73C
 	.rodata     start:0x80503520 end:0x80503928
 	.sdata2     start:0x805F8FB8 end:0x805F8FC0
 
-Game/Player/Npc/KnucklesSound.cpp:
+Game/Player/Npc/NpcKnucklesSound.cpp:
 	.text       start:0x802DB73C end:0x802DB760
 	.rodata     start:0x80503928 end:0x80503D30
 	.sdata2     start:0x805F8FC0 end:0x805F8FC8
 
-Game/Player/Npc/MariaSound.cpp:
+Game/Player/Npc/NpcMariaSound.cpp:
 	.text       start:0x802DB760 end:0x802DB784
 	.rodata     start:0x80503D30 end:0x80504138
 	.sdata2     start:0x805F8FC8 end:0x805F8FD0
 
-Game/Player/Npc/OmegaSound.cpp:
+Game/Player/Npc/NpcOmegaSound.cpp:
 	.text       start:0x802DB784 end:0x802DB7A8
 	.rodata     start:0x80504138 end:0x80504540
 	.sdata2     start:0x805F8FD0 end:0x805F8FD8
 
-Game/Player/Npc/RougeSound.cpp:
+Game/Player/Npc/NpcRougeSound.cpp:
 	.text       start:0x802DB7A8 end:0x802DB7CC
 	.rodata     start:0x80504540 end:0x80504948
 	.sdata2     start:0x805F8FD8 end:0x805F8FE0
 
-Game/Player/Npc/SonicSound.cpp:
+Game/Player/Npc/NpcSonicSound.cpp:
 	.text       start:0x802DB7CC end:0x802DB7F0
 	.rodata     start:0x80504948 end:0x80504D50
 	.sdata2     start:0x805F8FE0 end:0x805F8FE8
 
-Game/Player/Npc/TailsSound.cpp:
+Game/Player/Npc/NpcTailsSound.cpp:
 	.text       start:0x802DB7F0 end:0x802DB814
 	.rodata     start:0x80504D50 end:0x80505158
 	.sdata2     start:0x805F8FE8 end:0x805F8FF0
@@ -6071,7 +6071,7 @@ Game/Weapon/Bullet/BulletChaosSpear.cpp:
 	.sbss       start:0x805F07B8 end:0x805F07D0
 	.sdata2     start:0x805F93F8 end:0x805F9410
 
-Game/Gadget/Common/NpcMessage.cpp:
+Game/Player/Npc/NpcTalk.cpp:
 	.text       start:0x802F28A8 end:0x802F2D94
 	.rodata     start:0x805095A8 end:0x80509D58
 	.sdata      start:0x805ECA68 end:0x805ECA70
@@ -6508,14 +6508,14 @@ Game/System/DiscError.cpp:
 	.sbss       start:0x805F0B88 end:0x805F0BE8
 	.sdata2     start:0x805F9D58 end:0x805F9D90
 
-Game/Player/Npc/TailsTail.cpp:
+Game/Player/Npc/NpcTailsTail.cpp:
 	.text       start:0x8032CD30 end:0x8032D15C
 	.rodata     start:0x8050E8E0 end:0x8050EA20
 	.data       start:0x8055D1E0 end:0x8055D200
 	.sdata      start:0x805ED450 end:0x805ED460
 	.sdata2     start:0x805F9D90 end:0x805F9DA8
 
-Game/Player/Npc/BeeFeather.cpp:
+Game/Player/Npc/NpcBeeFeather.cpp:
 	.text       start:0x8032D15C end:0x8032D518
 	.rodata     start:0x8050EA20 end:0x8050EA70
 	.data       start:0x8055D200 end:0x8055D220

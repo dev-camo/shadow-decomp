@@ -1,7 +1,7 @@
 #include "Game/Player/Npc/NpcEggMonitor.h"
 
-#include "Game/Player/Npc/EggMonitorMotion.h"
-#include "Game/Player/Npc/FlyTypeExecuter.h"
+#include "Game/Player/Npc/NpcEggMonitorMotion.h"
+#include "Game/Player/Npc/NpcFlyTypeExecuter.h"
 #include "Game/Math/MetersToUnits.h"
 #include "Game/Player/Npc/Npc.h"
 #include "Game/Player/Npc/NpcFlyType.h"

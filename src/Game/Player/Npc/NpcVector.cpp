@@ -5,7 +5,7 @@
 #include "Game/Player/Npc/NpcManage.h"
 #include "Game/Player/PlayerCharaColli.h"
 #include "Game/Player/PlayerInput.h"
-#include "Game/Player/Npc/VectorMotion.h"
+#include "Game/Player/Npc/NpcVectorMotion.h"
 #include "Game/Player/Npc/NpcSonicType.h"
 #include "Game/Player/Npc/NpcSound.h"
 #include "Game/Player/Npc/NpcTarget.h"

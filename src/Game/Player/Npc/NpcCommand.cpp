@@ -5,7 +5,7 @@
 #include "Game/Player/Npc/NpcCommand.h"
 #include "Game/Player/PlayerControl.h"
 #include "Game/Player/PlayerController.h"
-#include "Game/Gadget/Common/NpcMessage.h"
+#include "Game/Player/Npc/NpcTalk.h"
 #include <cstdio>
 
 namespace Player {

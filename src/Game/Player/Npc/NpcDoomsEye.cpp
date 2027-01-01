@@ -1,7 +1,7 @@
 #include "Game/Player/Npc/NpcDoomsEye.h"
 
-#include "Game/Player/Npc/DoomsEyeMotion.h"
-#include "Game/Player/Npc/FlyTypeExecuter.h"
+#include "Game/Player/Npc/NpcDoomsEyeMotion.h"
+#include "Game/Player/Npc/NpcFlyTypeExecuter.h"
 #include "Game/Math/MetersToUnits.h"
 #include "Game/Player/Npc/Npc.h"
 #include "Game/Player/Npc/NpcFlyType.h"

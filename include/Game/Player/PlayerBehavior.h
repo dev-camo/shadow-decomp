@@ -74,8 +74,8 @@ CHECK_SIZEOF(InitializeArgs, 0x8);
 /* Player::Behavior::InitializeArgsDamage (class name from RTTI): the arguments for Damage, 0x14
  * bytes. The executers pass the vector at 0x18 of the DamageCommand that they handle. The
  * constructor (0x800723CC in USA (GUPE8P)) and the destructor (0x80072370) are defined in the class
- * (inferred): their only copies are among the code of SonicTypeExecuter.cpp, the first file in the
- * link that uses them. */
+ * (inferred): their only copies are among the code of NpcSonicTypeExecuter.cpp, the first file in
+ * the link that uses them. */
 class InitializeArgsDamage : public InitializeArgs {
   public:
     InitializeArgsDamage(const Vector3 &direction)
@@ -153,7 +153,7 @@ CHECK_SIZEOF(InitializeArgsWallJump, 0x20);
  *
  * The constructor (0x80076C3C in USA), the destructor (0x80076B38), OnCommand (0x80072420) and
  * PrintDebug (0x80076CA4) are defined in the class (inferred): their only copies are among the code
- * of the first files in the link that need them, SonicTypeExecuter.cpp for OnCommand and
+ * of the first files in the link that need them, NpcSonicTypeExecuter.cpp for OnCommand and
  * PlayerBehaviorElectricCircuit.cpp for the others. */
 class Behavior {
   public:

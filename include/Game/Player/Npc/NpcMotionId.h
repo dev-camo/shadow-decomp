@@ -41,7 +41,7 @@ enum AmyMotionId {
     AMY_WALK
 };
 
-/* BEE.MTP. BEEWING is the feather in BeeFeather.cpp. */
+/* BEE.MTP. BEEWING is the feather in NpcBeeFeather.cpp. */
 enum BeeMotionId {
     BEE_BREAK_A = 1,
     BEE_BREAK_B,
@@ -247,7 +247,7 @@ enum SonicMotionId {
     SN_WALK
 };
 
-/* TAILS.MTP. TAILSTAIL is the model of the tails (TailsTail.cpp). */
+/* TAILS.MTP. TAILSTAIL is the model of the tails (NpcTailsTail.cpp). */
 enum TailsMotionId {
     TAILS_ATC = 1,
     TAILS_BREAK_A,

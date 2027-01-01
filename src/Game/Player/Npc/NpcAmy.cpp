@@ -2,7 +2,7 @@
 
 #include "Game/Math/MetersToUnits.h"
 #include "Game/Player/Npc/Npc.h"
-#include "Game/Player/Npc/AmyMotion.h"
+#include "Game/Player/Npc/NpcAmyMotion.h"
 #include "Game/Player/Npc/NpcManage.h"
 #include "Game/Player/Npc/NpcSonicType.h"
 #include "Game/Player/Npc/NpcSound.h"

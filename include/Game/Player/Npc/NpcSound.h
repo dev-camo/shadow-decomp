@@ -28,9 +28,9 @@ class Sound : public SoundBase {
 };
 CHECK_SIZEOF(Sound, 0x40);
 
-/* Each creator below is defined in its own file (VectorSound.cpp and AmySound.cpp
- * through TailsSound.cpp) together with that character's sound table (names inferred,
- * matching CreateMotion). */
+/* Each creator below is defined in its own file (NpcVectorSound.cpp and NpcAmySound.cpp through
+ * NpcTailsSound.cpp) together with that character's sound table (names inferred, matching
+ * CreateMotion). */
 namespace Knuckles {
 /* Creates Knuckles's sound task: Sound::Create with Knuckles's sound table. */
 SoundBase *CreateSound(Task *parent, const boost::shared_ptr<PlayerBase> &player);
