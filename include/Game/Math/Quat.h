@@ -14,9 +14,9 @@ struct Matrix34;
 struct Quat {
     Quat() {}
     Quat(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
-    /* Matching workaround: the copy constructor and the assignment call Copy, as those of Vector3
-     * call Set. The original calls both of them (USA (GUPE8P) 0x801B1DD4 and 0x8007A34C). With Set
-     * as the inner call, two registers are swapped. Revisit together with Vector3. */
+    /* The copy constructor and the assignment call Copy, as those of Vector3 do. The PS2 release
+     * (SLUS-21261) keeps Copy at 0x31ED30, and the GameCube releases call the two functions (USA
+     * (GUPE8P) 0x801B1DD4 and 0x8007A34C). */
     Quat(const Quat &other) {
         Copy(other);
     }
