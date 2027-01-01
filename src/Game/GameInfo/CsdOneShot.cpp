@@ -138,7 +138,7 @@ void CsdOneShot::StartLoad() {
     s_fileRequest.callback = OnLoadComplete;
     FileManager::Instance()->LoadAsync(&s_fileRequest, READ_PRIORITY_NORMAL);
     m_state = STATE_LOADING;
-    InitManagerSingleton::Instance()->Register(this, 1, "CsdOneShot");
+    InitManagerSingleton::Instance()->Register(this, InitManager::KIND_1, "CsdOneShot");
 }
 
 void CsdOneShot::OnLoadComplete(FileRequest *request) {

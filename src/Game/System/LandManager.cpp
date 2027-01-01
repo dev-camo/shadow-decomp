@@ -399,7 +399,7 @@ LandALoadMananger::LandALoadMananger(Task *parent, const char *name, int block, 
     m_entry = TOneFile::FIRST_FILE;
     m_texIndex = 0;
     m_block = block;
-    InitManagerSingleton::Instance()->Register(this, 0, "LandALoadManager");
+    InitManagerSingleton::Instance()->Register(this, InitManager::KIND_0, "LandALoadManager");
 }
 
 LandALoadMananger::~LandALoadMananger() {

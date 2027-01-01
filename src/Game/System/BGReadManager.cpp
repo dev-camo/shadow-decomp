@@ -168,7 +168,7 @@ void TBGReadManager::Update(float dt) {
 void TBGReadManager::SetLoading(bool loading) {
     if (m_loading != loading) {
         if (loading) {
-            InitManagerSingleton::Instance()->Register(this, 1, "File Loading");
+            InitManagerSingleton::Instance()->Register(this, InitManager::KIND_1, "File Loading");
         } else {
             InitManagerSingleton::Instance()->Unregister(this);
         }

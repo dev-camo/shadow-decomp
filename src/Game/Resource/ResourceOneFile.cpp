@@ -82,7 +82,8 @@ void ResourceOneFile::Read() {
                 const char *name = m_fileName.c_str();
                 if (file->LoadOneFileAsync(name, OnArchiveRead, &m_readParam, 0, 0)) {
                     m_state = LOAD_READING;
-                    InitManagerSingleton::Instance()->Register(this, 0, "ResourceOneFile");
+                    InitManagerSingleton::Instance()->Register(this, InitManager::KIND_0,
+                                                               "ResourceOneFile");
                 } else {
                     m_state = LOAD_FAILED;
                 }

@@ -59,7 +59,7 @@ TPjsEventActionManager::TPjsEventActionManager(Task *parent, int eventId) : Task
     s_isHalfRate = true;
     g_gameState.frameTime.frameInterval = 2;
     g_gameState.frameTime.SetMaxFrameCount(60);
-    InitManagerSingleton::Instance()->Register(this, 1, "EventManager");
+    InitManagerSingleton::Instance()->Register(this, InitManager::KIND_1, "EventManager");
     s_holdsLastFrame = s_eventId < 950;
     PlayerManager::Instance()->EndAwake();
     if (eventId == 8203) {

@@ -124,7 +124,7 @@ NpcNameDisplay::NpcNameDisplay(Task *parent, int character) : Task(parent) {
     StartLoad(character);
     m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&NpcNameDisplay::OnDraw, this, _1));
-    InitManagerSingleton::Instance()->Register(this, 1, "NpcName");
+    InitManagerSingleton::Instance()->Register(this, InitManager::KIND_1, "NpcName");
 }
 
 NpcNameDisplay::~NpcNameDisplay() {
