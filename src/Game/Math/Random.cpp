@@ -103,7 +103,7 @@ u32 Random::NextInt(u32 count) {
     //! in single precision (fmuls at USA 0x8040EAF0, Japan 0x8040F130, PAL 0x8040FB40), returning
     //! count (or overflowing u32 when float(count) rounds to 2^32 for count >= 0xFFFFFF80). Callers
     //! that index an array with the result then read past the end (for example ChaoHolder.cpp,
-    //! EggLastMechSlotManager.cpp, EggShadowAndroidAI.cpp, GunSoldierVoice.cpp, NpcMessage.cpp and
+    //! EggLastMechSlotManager.cpp, EggShadowAndroidAI.cpp, GunSoldierVoice.cpp, NpcTalk.cpp and
     //! RainEffect.cpp; FleetHolder.cpp passes it to vector::at, which aborts). Builds without
     //! SHADOW_MATCHING keep the single-precision product, return 0 when count is 0, and clamp
     //! values >= double(count) to count - 1 before casting to u32.

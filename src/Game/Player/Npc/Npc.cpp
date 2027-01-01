@@ -14,7 +14,7 @@
 #include "Game/Mission/MissionManager.h"
 #include "Game/Player/PlayerManager.h"
 #include "Game/Stage/Action/StageActionManager.h"
-#include "Game/Gadget/Common/NpcMessage.h"
+#include "Game/Player/Npc/NpcTalk.h"
 #include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"

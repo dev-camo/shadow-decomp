@@ -3,7 +3,7 @@
 #include "Game/Math/MetersToUnits.h"
 #include "Game/Player/Npc/Npc.h"
 #include "Game/Player/Npc/NpcManage.h"
-#include "Game/Player/Npc/OmegaMotion.h"
+#include "Game/Player/Npc/NpcOmegaMotion.h"
 #include "Game/Player/Npc/NpcSonicType.h"
 #include "Game/Player/Npc/NpcSound.h"
 #include "Game/Player/Npc/NpcTarget.h"

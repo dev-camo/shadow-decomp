@@ -447,7 +447,7 @@ typename __vector_imp<T, Allocator>::iterator __vector_imp<T, Allocator>::erase(
 
 /* Inserts n copies of x before position. In place when the capacity allows, after moving the tail
  * up by n; otherwise into new storage, grown by doubling from the old capacity (1 when there is none)
- * up to max_size(). The game has one out-of-line copy (USA 0x8006CD9C, in SonicMotion.cpp). */
+ * up to max_size(). The game has one out-of-line copy (USA 0x8006CD9C, in NpcSonicMotion.cpp). */
 template <class T, class Allocator>
 void __vector_imp<T, Allocator>::insert(iterator position, size_type n, const value_type &x) {
     if (n == 0) {

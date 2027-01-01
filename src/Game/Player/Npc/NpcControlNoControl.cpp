@@ -4,8 +4,8 @@
 #include "Game/Player/Npc/NpcControlNoControl.h"
 /* Matching workaround: nothing in this file uses the default parameters. The first copy of their
  * instance pointer (USA (GUPE8P) 0x805EE2F0) comes from a file that is linked behind the one with
- * the player manager's pointer (0x805EE2E8, see SonicMotion.cpp) and in front of
- * NpcControlRestartFollow.cpp. If the other file is SonicMotion.cpp, only this one is left, so
+ * the player manager's pointer (0x805EE2E8, see NpcSonicMotion.cpp) and in front of
+ * NpcControlRestartFollow.cpp. If the other file is NpcSonicMotion.cpp, only this one is left, so
  * this choice is as much inferred as that one. Revisit if something shows which files have the two
  * pointers. */
 #include "Game/Common/GameDefaultParam.h"
