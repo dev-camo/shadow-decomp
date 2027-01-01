@@ -176,9 +176,9 @@ void BkChaosAI::OnCommand(CharCommand &command) {
 void BkChaosAI::OnStart() {
     if (m_chaos->m_combineState == BkChaos::COMBINE_ON) {
         m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_Wait::Instance());
-    } else {
-        m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_WaitChibi::Instance());
+        return;
     }
+    m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_WaitChibi::Instance());
 }
 
 void BkChaosAI::OnWait() {
@@ -315,6 +315,7 @@ void EnemyAIState_BkChaosAI_AttackStrech::Update() {
     case 1:
         if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
             m_ai->m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_Wait::Instance());
+            return;
         }
         break;
     }

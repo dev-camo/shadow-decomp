@@ -407,6 +407,7 @@ void EnemyAIState_BkSoldierAI_Attack::Update() {
     }
     if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_GoHome::Instance());
+        return;
     }
 }
 

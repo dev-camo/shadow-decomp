@@ -75,9 +75,8 @@ void EnemyAIState_FlyerCommonAI_WaitFloating::Update() {
         }
 
         Vector3 offset = m_ai->m_enemy->GetHomePosition() - m_ai->m_enemy->GetPosition();
-        float width = m_ai->m_flyer->GetFloatWidth();
-        float wave = std::sin(0.5f * m_ai->m_swing * g_pi / width);
-        float swing = wave * width;
+        float phase = 0.5f * m_ai->m_swing * g_pi / m_ai->m_flyer->GetFloatWidth();
+        float swing = std::sin(phase) * m_ai->m_flyer->GetFloatWidth();
         switch (m_ai->m_flyer->m_floatDirection) {
         case FlyerCommonBase::FLOAT_LEFT_RIGHT:
             offset -= RotateY(Vector3(swing, 0.0f, 0.0f), m_ai->m_enemy->GetHomeRotation().y);

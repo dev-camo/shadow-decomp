@@ -27,6 +27,13 @@ class EggShadowAndroidAI : public EnemyBaseAI {
     /* Starts the MissileAttack state. */
     virtual void OnAttack();
 
+    /* In the PS2 release (SLUS-21261), Jump and RejectHoming call the getter at 0x555320
+     * before checking whether the target has expired. It returns the address of the weak
+     * pointer at 0x88 in that build. Name and const qualifiers inferred. */
+    const boost::weak_ptr<CharInfo> &GetTarget() const {
+        return m_target;
+    }
+
   protected:
     /* Requires the enemy to be bound already, as BkWormAI's constructor does: it reads the
      * virtual EnemyReferer's pointer (USA (GUPE8P) 0x8029F264) and dereferences it without a null
