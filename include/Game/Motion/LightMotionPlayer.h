@@ -1,7 +1,7 @@
 #ifndef GAME_MOTION_LIGHTMOTIONPLAYER_H
 #define GAME_MOTION_LIGHTMOTIONPLAYER_H
 
-#include "Game/System/CLIGHT.h"
+#include "Game/System/Light.h"
 #include "Game/Motion/KeyFrameLight.h"
 #include <dolphin/types.h>
 #include "layout_check.h"

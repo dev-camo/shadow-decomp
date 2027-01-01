@@ -6,11 +6,11 @@
 #include "Game/Set/SetDataControl.h"
 #include "Game/Gadget/Gadget.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/System/FileManager.h"
 #include "Game/Set/SetAdapter.h"
 #include "Game/Gadget/Common/SetControl.h"
-#include "Game/System/ByteOrder.h"
+#include "Game/System/Endian.h"
 #include "Game/Math/Geometry.h"
 #include "Game/Common/TaskManager.h"
 #include <cstring>

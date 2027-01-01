@@ -11,7 +11,7 @@
 #include "Game/Debug/DebugDisp.h"
 #include "Game/Gadget/GadgetCommonData.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Resource/ResourceRequest.h"
 #include "Game/Math/Geometry.h"

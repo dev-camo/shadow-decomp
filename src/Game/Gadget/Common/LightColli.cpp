@@ -16,7 +16,7 @@
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/Common/CharCommonCommand.h"
 #include "Game/System/Singleton.h"
-#include "Game/System/CLIGHT.h"
+#include "Game/System/Light.h"
 #include "Game/Common/TaskManager.h"
 #include "Game/Collision/CharaColliManager.h"
 #include "Game/Collision/CollisionResultList.h"

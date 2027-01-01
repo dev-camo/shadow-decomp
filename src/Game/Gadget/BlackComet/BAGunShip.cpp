@@ -12,7 +12,7 @@
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/Math/MetersToUnits.h"
 #include "Game/Gadget/GadgetUtility.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/Weapon/Bullet/Bullet.h"
 #include "Game/Resource/ResourceManager.h"
 #include "Game/Sound/AudioManager.h"

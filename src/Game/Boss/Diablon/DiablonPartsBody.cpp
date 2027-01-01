@@ -22,7 +22,7 @@
 #include "Game/Boss/Diablon/DiablonPartsChargeMeter.h"
 #include "Game/Boss/Diablon/DiablonPartsHead.h"
 #include "Game/Boss/Diablon/DiablonPartsShoulder.h"
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/Boss/EggLastMech/EggLastMech.h"
 #include "Game/Enemy/EnemyMotionEventArg.h"
 #include "Game/Boss/MaterialBlink.h"

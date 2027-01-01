@@ -7,7 +7,7 @@
 #include "Game/GameInfo/CsdOneShot.h"
 #include "Game/Effect/EffectElement.h"
 #include "Game/Boss/HeavyDog/HeavyDog0410CtrlUnit.h"
-#include "Game/Boss/HeavyDog/HeavyDogCtrlUnit.h"
+#include "Game/Boss/HeavyDog/HeavyDog.h"
 #include "Game/Boss/HeavyDog/HeavyDogVarParam.h"
 #include "Game/Motion/MotionUtility.h"
 #include "Game/Peripheral/VibrationRequest.h"

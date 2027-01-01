@@ -21,7 +21,7 @@
 #include "Game/System/MaterialParam.h"
 #include "Game/System/ClumpUtility.h"
 #include "Game/System/LandManager.h"
-#include "Game/Gadget/ClumpAttribute.h"
+#include "Game/Gadget/GadgetUserData.h"
 #include "Game/Math/NearZero.h"
 #include "Game/Math/Geometry.h"
 #include "Game/Motion/MotionControl.h"

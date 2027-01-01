@@ -11,7 +11,7 @@
 #include "Game/Set/SetAdapterState.h"
 #include "Game/System/BitSet.h"
 #include "Game/Set/SetAdapter.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/Gadget/Common/SetGeneratorManager.h"
 #include "Game/Set/SetManager.h"
 #include "Game/Common/TaskManager.h"

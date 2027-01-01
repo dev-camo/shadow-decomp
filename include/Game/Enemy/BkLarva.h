@@ -4,7 +4,7 @@
 #include "Game/Collision/CharaColliBase.h"
 #include "Game/Enemy/SBkLarvaStateData.h"
 #include "Game/Enemy/SetEnemyBase.h"
-#include "Game/Enemy/EnemyBoundary.h"
+#include "Game/Enemy/EnemyRange.h"
 #include "Game/Motion/MotionControl.h"
 #include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"

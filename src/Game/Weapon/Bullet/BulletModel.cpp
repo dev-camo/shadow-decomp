@@ -9,7 +9,7 @@
 #include "Game/Math/ToRwMatrix.h"
 #include "Game/Resource/ResourceManager.h"
 #include "Game/System/LandManager.h"
-#include "Game/Gadget/ClumpAttribute.h"
+#include "Game/Gadget/GadgetUserData.h"
 #include "Game/Math/Geometry.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"

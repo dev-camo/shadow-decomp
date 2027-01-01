@@ -13,7 +13,7 @@
 
 #include "Game/Camera/CameraScreenManager.h"
 #include "Game/Camera/CameraUtility.h"
-#include "Game/Camera/CameraView.h"
+#include "Game/Camera/Camera.h"
 #include "Game/Math/NearZero.h"
 #include "Game/Math/ToRwMatrix.h"
 #include "Game/Camera/CameraManager.h"

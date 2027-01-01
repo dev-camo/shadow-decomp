@@ -26,7 +26,7 @@
 #include "Game/Advertise/MenuSettings.h"
 #include "Game/Common/SaveData.h"
 #include "Game/Common/StoryCheck.h"
-#include "Game/Advertise/CsdProjectCache.h"
+#include "Game/Advertise/AdvCsdProjectCache.h"
 #include "Game/Advertise/AdvModeManager.h"
 #include "Game/Advertise/fn_802C8308.h"
 #include "boost/shared_ptr.hpp"

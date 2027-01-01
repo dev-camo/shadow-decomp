@@ -5,7 +5,7 @@
 #include "Game/Math/RotateOrder.h"
 #include "Game/Enemy/EnemyKind.h"
 #include "Game/Resource/ResourceKey.h"
-#include "Game/Enemy/EnemyBoundary.h"
+#include "Game/Enemy/EnemyRange.h"
 #include "Game/Enemy/EnemyManager.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Math/Geometry.h"

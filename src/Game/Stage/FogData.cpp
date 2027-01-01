@@ -2,10 +2,10 @@
  * is inferred too. The file ends before TFogSet's functions: each of the two files has a 1.0f
  * literal of its own, and the cached pointer and the guard start at an eight-byte boundary. */
 #include "Game/Stage/FogData.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/System/FileManager.h"
 #include "Game/GameState/GameState.h"
-#include "Game/System/ByteOrder.h"
+#include "Game/System/Endian.h"
 #include <cstdio>
 
 FogData::FogData() {

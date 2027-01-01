@@ -16,7 +16,7 @@
 #include "Game/Stage/Status/StageStatus.h"
 #include "Game/Stage/StageInfoTable.h"
 #include "Game/Set/SetManager.h"
-#include "Game/System/CLIGHT.h"
+#include "Game/System/Light.h"
 #include "Game/Gadget/GadgetMultiTrigerManager.h"
 #include "Game/Enemy/EnemyManager.h"
 #include "Game/Player/Npc/NpcManage.h"

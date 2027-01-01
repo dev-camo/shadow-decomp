@@ -3,11 +3,11 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  * Method names are inferred from the implementations and callers.
  *
- * Matching workaround: EffectLauncher.h and FrameRotationAxes.h come first, for data that no code
- * here reads: .rodata starts with the zero templates of ToRwV3d.h and of EffectLauncher.h, which
+ * Matching workaround: EffectUtility.h and FrameRotationAxes.h come first, for data that no code
+ * here reads: .rodata starts with the zero templates of ToRwV3d.h and of EffectUtility.h, which
  * includes it (0x28 bytes at USA 0x804C3C90), and the axes. The type names of NumEdit.h, which come
  * with SetManager.h, follow them. Revisit when the source of this data is known. */
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/Math/FrameRotationAxes.h"
 #include "Game/Event/PjsEventActionManager.h"
 #include "Game/Event/EventControl.h"

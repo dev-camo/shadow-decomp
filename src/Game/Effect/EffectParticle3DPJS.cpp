@@ -3,7 +3,7 @@
  * first). */
 #include "Game/Effect/EffectParticle3DPJS.h"
 #include "Game/System/LandManager.h"
-#include "Game/Gadget/ClumpAttribute.h"
+#include "Game/Gadget/GadgetUserData.h"
 
 namespace Effect {
 namespace PJS {

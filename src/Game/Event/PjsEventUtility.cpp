@@ -3,7 +3,7 @@
  * scene's parts in alphabetical order, and there the function stands behind those of the players
  * (0x22D000) and the tag behind the players' data (0x51B0D0). */
 #include "Game/Event/PjsEventUtility.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include <cstring>
 
 const char *g_eventCutTag = "_CT";

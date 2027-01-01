@@ -2,7 +2,7 @@
 #define GAME_GAMEINFO_STAGETITLETASK_H
 
 #include "Game/System/Singleton.h"
-#include "Game/System/TPjsCsd.h"
+#include "Game/System/Csd.h"
 #include "Game/System/Task.h"
 #include <dolphin/types.h>
 #include "layout_check.h"

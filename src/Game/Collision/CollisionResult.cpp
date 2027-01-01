@@ -8,7 +8,7 @@
  * because they would contain a call that could be expanded as well. */
 #include "Game/Collision/CollisionResultPool.h"
 
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Range::RangeBase;

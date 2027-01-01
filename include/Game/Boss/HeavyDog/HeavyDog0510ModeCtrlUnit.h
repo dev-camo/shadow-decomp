@@ -8,7 +8,7 @@
 #include "Game/Gadget/Common/DebugMissionClearCollision.h"
 #include "Game/Boss/HeavyDog/HeavyDog0510CtrlUnit.h"
 #include "Game/Boss/HeavyDog/HeavyDog0510VarParam.h"
-#include "Game/Boss/HeavyDog/HeavyDogCtrlUnit.h"
+#include "Game/Boss/HeavyDog/HeavyDog.h"
 #include "Game/Motion/MotionUtility.h"
 #include "Game/Math/SharedConstants.h"
 #include "Game/GameState/GameState.h"

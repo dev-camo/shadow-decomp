@@ -31,7 +31,7 @@
 #include "rw/rpworld.h"
 #include "Game/Effect/EffectElement.h"
 #include "Game/System/RpAtomicMCC.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/Stage/Status/StageStatus.h"
 #include "rw/rpdmorph.h"
 #include <cstring>

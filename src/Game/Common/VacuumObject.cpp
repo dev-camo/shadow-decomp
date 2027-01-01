@@ -6,7 +6,7 @@
 #include "Game/Math/AngleConversion.h"
 #include "Game/Common/CharInfo.h"
 #include "Game/Effect/EffectElement.h"
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/Math/MetersToUnits.h"
 #include "Game/Common/CharCommonCommand.h"
 #include "Game/System/BitSet.h"

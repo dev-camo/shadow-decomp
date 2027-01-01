@@ -18,7 +18,7 @@
 #include "Game/Mission/MissionManager.h"
 #include "Game/GameInfo/ResultTask.h"
 #include "Game/Stage/Action/StageActionManager.h"
-#include "Game/Common/CharacterResourceManager.h"
+#include "Game/Player/PlayerResourceManager.h"
 #include "Game/Stage/Status/StageStatus.h"
 #include "Game/Common/MessageManager.h"
 #include "Game/GameInfo/ResultManager.h"

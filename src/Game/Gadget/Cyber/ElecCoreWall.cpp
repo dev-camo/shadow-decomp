@@ -13,7 +13,7 @@
  * from the boost headers. */
 /* ToRwV3d.h and FrameRotationAxes.h come first: in the unit's .rodata the zero templates of the one
  * and the axes of the other stand before the type names of NumEdit.h and CharaColliBase.h.
- * Matching workaround: ToRwV3d.h and EffectLauncher.h are included only for their zero templates
+ * Matching workaround: ToRwV3d.h and EffectUtility.h are included only for their zero templates
  * (USA (GUPE8P) 0x804F59E0 and 0x804F5AC4). Revisit when the headers from which the original has
  * them are found. */
 #include "Game/Math/ToRwV3d.h"
@@ -21,7 +21,7 @@
 #include "Game/Gadget/GadgetCallback.h"
 #include "Game/Gadget/Cyber/ElecCoreWall.h"
 #include "Game/Common/CharInfo.h"
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/Math/SharedConstants.h"
 #include "Game/Resource/ResourceManager.h"

@@ -3,7 +3,7 @@
 #include "Game/Common/CharCommand.h"
 #include "Game/Common/CharCommandUnit.h"
 #include "Game/Common/CharCommandManager.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 

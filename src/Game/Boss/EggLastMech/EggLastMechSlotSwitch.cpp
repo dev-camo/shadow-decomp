@@ -14,7 +14,7 @@
 #include "Game/Collision/CharaColliAttack.h"
 #include "Game/Collision/CharaColliBase.h"
 #include "Game/Effect/EffectElement.h"
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/Enemy/EnemyDispFunc.h"
 #include "Game/Math/SharedConstants.h"
 #include "Game/Common/Target.h"

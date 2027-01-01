@@ -19,7 +19,7 @@
 #include "Game/Camera/CameraManager.h"
 #include "Game/Mission/MissionManager.h"
 #include "Game/Common/MessageManager.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/Common/TextureUVAnimManager.h"
 #include "Game/Resource/ResourceManager.h"
 #include "Game/Sound/AudioManager.h"

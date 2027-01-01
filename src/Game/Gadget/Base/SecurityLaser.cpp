@@ -13,7 +13,7 @@
 #include "Game/Math/MetersToUnits.h"
 #include "Game/Gadget/GadgetUtility.h"
 #include "Game/Resource/ResourceManager.h"
-#include "Game/Gadget/GadgetData.h"
+#include "Game/Gadget/GadgetBuilder.h"
 #include "Game/Weapon/Bullet/BulletUtility.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Collision/CollisionManager.h"

@@ -8,7 +8,7 @@
 #include "Game/Gadget/GadgetCharInfo.h"
 #include "Game/Common/CharCommonCommand.h"
 #include "Game/System/Render.h"
-#include "Game/System/CLIGHT.h"
+#include "Game/System/Light.h"
 #include "Game/Resource/ResourceManager.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Gadget/Common/VacuumRing.h"

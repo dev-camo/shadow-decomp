@@ -10,7 +10,7 @@
 #include "Game/Resource/ResourceManager.h"
 #include "Game/System/ClumpUtility.h"
 #include "Game/System/LandManager.h"
-#include "Game/Gadget/ClumpAttribute.h"
+#include "Game/Gadget/GadgetUserData.h"
 #include "rw/rpworld.h"
 
 namespace Player {

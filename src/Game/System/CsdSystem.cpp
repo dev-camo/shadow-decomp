@@ -7,7 +7,7 @@
 #include "Game/CSD/csdTexListRW.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/System/FileManager.h"
 #include "Game/System/RsFramework.h"
 #include <cstdio>

@@ -4,7 +4,7 @@
 #include "Game/Camera/CameraManagerUnit.h"
 #include "Game/Camera/CameraShakeType.h"
 #include "Game/Camera/CameraTargetInfo.h"
-#include "Game/Camera/CameraView.h"
+#include "Game/Camera/Camera.h"
 #include "Game/System/Singleton.h"
 #include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"

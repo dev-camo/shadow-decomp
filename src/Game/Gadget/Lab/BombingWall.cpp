@@ -9,7 +9,7 @@
 #include "Game/Gadget/GadgetCollision.h"
 #include "Game/Gadget/GadgetCrash3D.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/Resource/ResourceManager.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Resource/ResourceRequest.h"

@@ -4,8 +4,8 @@
  * because the compiler emits them in reverse definition order. */
 #include "Game/System/TextureChangeManager.h"
 #include "Game/System/TextureChange.h"
-#include "Game/System/AllocateMemory.h"
-#include "Game/System/ByteOrder.h"
+#include "Game/System/Memory.h"
+#include "Game/System/Endian.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include <cstring>

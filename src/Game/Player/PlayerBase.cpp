@@ -21,7 +21,7 @@
 #include "Game/Player/PlayerTargetBase.h"
 #include "Game/System/Task.h"
 #include "Game/System/BitSet.h"
-#include "Game/Common/CharacterResourceManager.h"
+#include "Game/Player/PlayerResourceManager.h"
 #include "Game/Stage/Status/StageStatus.h"
 #include "Game/System/MaterialParam.h"
 #include "Game/Math/Geometry.h"

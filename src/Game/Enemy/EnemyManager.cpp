@@ -11,7 +11,7 @@
 #include "Game/Enemy/SBkLarvaStateData.h"
 #include "Game/Set/SetAdapter.h"
 #include "Game/GameState/GameState.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/Set/SetManager.h"
 #include "Game/Resource/ResourceManager.h"
 #include <cstring>

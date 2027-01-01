@@ -5,7 +5,7 @@
 #include "Game/Player/PlayerManage.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Camera/CameraManager.h"
-#include "Game/Sound/AudioTableUnit.h"
+#include "Game/Sound/IsndAudioTableUnit.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Sound/IsndCallSE.h"
 #include "Game/Sound/SoundEffectRange.h"

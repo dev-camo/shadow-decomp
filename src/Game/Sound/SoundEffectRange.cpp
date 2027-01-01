@@ -3,7 +3,7 @@
 #include "Game/Common/CharInfo.h"
 #include "Game/Player/PlayerManage.h"
 #include "Game/GameState/GameState.h"
-#include "Game/Sound/AudioTableUnit.h"
+#include "Game/Sound/IsndAudioTableUnit.h"
 #include "Game/Sound/SoundEffectRange.h"
 #include "Game/Math/Geometry.h"
 #include "Game/Player/PlayerManager.h"

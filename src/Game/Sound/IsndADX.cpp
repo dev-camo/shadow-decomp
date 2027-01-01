@@ -19,7 +19,7 @@
 #include "CRI/adx_f.h"
 #include "CRI/adx_t.h"
 #include "Game/System/Task.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Common/TaskManager.h"
 #include "layout_check.h"

@@ -6,7 +6,7 @@
 #include "Game/System/OneFile.h"
 #include "Game/Motion/KeyFrameFile.h"
 #include "Game/Motion/KeyFrameMotion.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Motion/LightMotionPlayer.h"
 #include <cstring>

@@ -16,7 +16,7 @@
 #include "Game/Common/CommonBomb.h"
 #include "Game/Common/CommonEffectId.h"
 #include "Game/Effect/EffectElement.h"
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/Enemy/EnemyFile.h"
 #include "Game/Math/MetersToUnits.h"
 #include "Game/Common/PickupCharInfo.h"

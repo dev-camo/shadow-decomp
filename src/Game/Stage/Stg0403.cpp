@@ -5,7 +5,7 @@
  * stages 501 through 602. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/Player/PlayerEffect.h"
-#include "Game/Common/CharacterResourceManager.h"
+#include "Game/Player/PlayerResourceManager.h"
 #include "Game/Common/CommonEffectId.h"
 #include "Game/Stage/StageInfoTable.h"
 #include "Game/Sound/SoundId.h"

@@ -4,7 +4,7 @@
 #include "Game/Common/NowLoading.h"
 #include "Game/System/MovieManager.h"
 #include "Game/System/Task.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/System/FileManager.h"
 #include "Game/GameState/GameState.h"
 #include "Game/System/Render.h"

@@ -37,7 +37,7 @@
 #include "Game/Player/PlayerBehaviorTurnOver.h"
 #include "Game/Player/PlayerBehaviorWallHang.h"
 #include "Game/Player/PlayerBehaviorWallJump.h"
-#include "Game/Player/Super.h"
+#include "Game/Player/PlayerBehaviorSuper.h"
 
 namespace Player {
 namespace Shadow {

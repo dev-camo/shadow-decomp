@@ -5,7 +5,7 @@
 #include "Game/Gadget/GadgetStageData.h"
 #include "Game/Effect/EffectElement.h"
 #include "Game/Effect/EffectManagerPJS.h"
-#include "Game/Effect/PJSLauncher.h"
+#include "Game/Effect/EffectLauncherPJS.h"
 #include "Game/Resource/ResourceOneFileReq.h"
 #include "Game/System/FileManager.h"
 #include "Game/GameState/GameState.h"

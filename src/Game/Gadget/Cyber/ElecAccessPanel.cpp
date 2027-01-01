@@ -19,7 +19,7 @@
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/Set/SetAdapter.h"
 #include "Game/GameState/GameState.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/System/MaterialState.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Sound/SoundId.h"

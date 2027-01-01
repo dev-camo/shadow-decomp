@@ -2,7 +2,7 @@
  * (GUPP8P) 0x28 higher). Definitions are in reverse address order (deferred inlining emits the
  * last-defined function first). */
 #include "Game/System/BitTable.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include <cstring>
 
 namespace SonicteamUSA {

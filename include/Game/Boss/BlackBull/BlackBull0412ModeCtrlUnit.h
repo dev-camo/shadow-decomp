@@ -3,7 +3,7 @@
 
 #include "Game/Boss/AttackCallbackContainer.h"
 #include "Game/Boss/BlackBull/BlackBull0412CtrlUnit.h"
-#include "Game/Boss/BlackBull/BlackBullCtrlUnit.h"
+#include "Game/Boss/BlackBull/BlackBull.h"
 #include "Game/Boss/BossCtrlUnit.h"
 #include "Game/Boss/BossFile.h"
 #include "Game/Boss/BossMotionId.h"

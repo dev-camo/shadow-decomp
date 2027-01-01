@@ -2,7 +2,7 @@
 #define GAME_CAMERA_CAMERAADJUST_H
 
 #include "Game/Camera/CameraAdjustParam.h"
-#include "Game/Camera/CameraView.h"
+#include "Game/Camera/Camera.h"
 #include "layout_check.h"
 
 namespace SonicteamUSA {

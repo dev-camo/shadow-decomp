@@ -1,7 +1,7 @@
 #ifndef GAME_COLLISION_COLLISIONDETAILPOOL_H
 #define GAME_COLLISION_COLLISIONDETAILPOOL_H
 
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/Collision/CollisionDetail.h"
 
 namespace SonicteamUSA {

@@ -5,7 +5,7 @@
 #include "Game/Vehicle/VehicleBase.h"
 #include "Game/Vehicle/Vehicle.h"
 #include "Game/System/WorldIndex.h"
-#include "Game/Vehicle/CarDriverMotions.h"
+#include "Game/Vehicle/VehicleCarDriver.h"
 #include "Game/Vehicle/CarTypes.h"
 #include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"

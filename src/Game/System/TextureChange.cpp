@@ -4,7 +4,7 @@
  * order. */
 #include "Game/System/TextureChange.h"
 #include "Game/System/TextureChangeManager.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/Common/TaskManager.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"

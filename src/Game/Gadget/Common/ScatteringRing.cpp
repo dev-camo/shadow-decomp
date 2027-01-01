@@ -16,7 +16,7 @@
 #include "Game/Gadget/Common/CommonGadgetFile.h"
 #include "Game/Math/FrameRotationAxes.h"
 #include "Game/Gadget/GadgetCharCollision.h"
-#include "Game/System/CLIGHT.h"
+#include "Game/System/Light.h"
 #include "Game/Resource/ResourceManager.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Math/Random.h"

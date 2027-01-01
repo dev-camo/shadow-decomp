@@ -7,7 +7,7 @@
 #include "Game/Gadget/Cyber/ElecSecurityCode.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/GameState/GameState.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/Set/OwnerSet.h"
 #include "Game/Resource/ResourceRequest.h"
 #include "Game/Math/Geometry.h"

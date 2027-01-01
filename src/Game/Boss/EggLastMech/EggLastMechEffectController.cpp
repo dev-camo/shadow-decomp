@@ -4,7 +4,7 @@
 #include "Game/Effect/EffectElement.h"
 #include "Game/Boss/BossEffectId.h"
 #include "Game/Common/CommonEffectId.h"
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/Boss/EggLastMech/EggLastMech.h"
 #include "Game/Effect/EffectFileData.h"
 #include "Game/Sound/AudioManager.h"

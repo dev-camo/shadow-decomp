@@ -7,7 +7,7 @@
 #include "Game/Collision/RangeTriangle.h"
 
 #include "Game/Collision/RangeSphere.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/Math/ToRwV3d.h"
 #include "rw/rpcollis.h"
 

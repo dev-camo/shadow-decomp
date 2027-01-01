@@ -13,7 +13,7 @@
 #include "Game/Math/MetersToUnits.h"
 #include "Game/Common/CharCommonCommand.h"
 #include "Game/Common/Target.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Collision/CharaColliManager.h"
 #include "Game/Vehicle/VehicleCollision.h"

@@ -6,7 +6,7 @@
 #include "Game/Event/PjsEventActionEffect.h"
 #include "Game/Common/CommonEffectId.h"
 #include "Game/Effect/EffectElement.h"
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/Math/Geometry.h"
 #include "Game/Math/ToRwMatrix.h"
 #include "boost/shared_ptr.hpp"

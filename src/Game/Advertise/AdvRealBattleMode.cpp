@@ -14,7 +14,7 @@
 #include "Game/Advertise/MenuSettings.h"
 #include "Game/Common/SystemModeManager.h"
 #include "Game/Peripheral/GamePeripheral.h"
-#include "Game/Advertise/CsdProjectCache.h"
+#include "Game/Advertise/AdvCsdProjectCache.h"
 #include "Game/Advertise/AdvModeManager.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Sound/SoundId.h"

@@ -15,7 +15,7 @@
 #include "Game/Math/AngleConversion.h"
 #include "Game/Vehicle/BirdBase.h"
 #include "Game/Common/CharInfo.h"
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/Math/MetersToUnits.h"
 #include "Game/Math/MinMax.h"
 #include "Game/Player/PlayerCalc.h"

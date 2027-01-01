@@ -5,7 +5,7 @@
  * inlining emits functions last-defined first). */
 #include "Game/Enemy/EnemyVacuumBullet.h"
 #include "Game/Common/CommonEffectId.h"
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/Enemy/EnemyVacuumObject.h"
 #include "Game/Math/MetersToUnits.h"
 #include "Game/Common/ThrowObject.h"

@@ -2,7 +2,7 @@
  * EnemyManager.cpp. The file name is inferred from that order and the calls below. */
 #include "Game/Enemy/EnemyEffect.h"
 #include "Game/Effect/EffectElement.h"
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Math/Geometry.h"
 

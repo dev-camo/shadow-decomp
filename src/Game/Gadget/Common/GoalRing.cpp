@@ -7,7 +7,7 @@
 #include "Game/Gadget/Common/GoalRing.h"
 #include "Game/Common/CharInfo.h"
 #include "Game/Common/CommonEffectId.h"
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/Gadget/GadgetCallback.h"
 #include "Game/Gadget/GadgetCommonData.h"
 #include "Game/Gadget/GadgetTypeInfo.h"

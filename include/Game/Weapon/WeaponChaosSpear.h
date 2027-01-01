@@ -1,7 +1,7 @@
 #ifndef GAME_WEAPON_WEAPONCHAOSSPEAR_H
 #define GAME_WEAPON_WEAPONCHAOSSPEAR_H
 
-#include "Game/Effect/PJSLauncher.h"
+#include "Game/Effect/EffectLauncherPJS.h"
 #include "Game/Sound/AudioLoopHandle.h"
 #include "Game/Weapon/WeaponGunBase.h"
 #include "Game/Math/Geometry.h"

@@ -9,7 +9,7 @@
 #include "Game/Common/LineTarget.h"
 #include "Game/System/BitSet.h"
 #include "Game/Gadget/GadgetCharCollision.h"
-#include "Game/Gadget/GadgetData.h"
+#include "Game/Gadget/GadgetBuilder.h"
 #include "Game/Gadget/GadgetParticleCtrl.h"
 #include "rw/rwcore.h"
 #include "boost/shared_ptr.hpp"

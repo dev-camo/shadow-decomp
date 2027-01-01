@@ -4,7 +4,7 @@
 #include "Game/Gadget/Gadget.h"
 #include "Game/Common/CharCommand.h"
 #include "Game/Collision/CharaColliAttack.h"
-#include "Game/Gadget/CrashInfoCtrl.h"
+#include "Game/Gadget/GadgetBuilderCrashInfoCtrl.h"
 #include "Game/Gadget/GadgetCharInfo.h"
 #include "Game/Gadget/GadgetModelInfo.h"
 #include "Game/Gadget/GadgetParticleCtrl.h"

@@ -28,7 +28,7 @@
 #include "Game/Sound/ActStageController.h"
 #include "Game/Gadget/Gadget.h"
 #include "Game/Sound/IAudio.h"
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/GameInfo/GameInfomation.h"
 #include "Game/Event/EventControl.h"
 #include "Game/Common/CharCommandManager.h"
@@ -57,12 +57,12 @@
 #include "Game/System/MessageDisp.h"
 #include "boost/weak_ptr.hpp"
 #include "Game/System/OneFile.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Stage/StageTriggerEvent.h"
 #include "Game/Set/SetManager.h"
 #include "Game/System/RelocatableFile.h"
-#include "Game/System/CLIGHT.h"
+#include "Game/System/Light.h"
 #include "Game/Common/TaskManager.h"
 
 #include <cstdio>

@@ -3,7 +3,7 @@
 
 #include "Game/System/HandleUser.h"
 #include "Game/System/Singleton.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 

@@ -27,7 +27,7 @@
 #include "Game/System/LandManager.h"
 #include "Game/Math/Random.h"
 #include "Game/Math/Geometry.h"
-#include "Game/Gadget/ClumpAttribute.h"
+#include "Game/Gadget/GadgetUserData.h"
 #include "Game/Motion/MotionControl.h"
 #include "boost/bind.hpp"
 #include "boost/weak_ptr.hpp"

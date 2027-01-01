@@ -27,7 +27,7 @@
 #include "Game/Gadget/GadgetCrash3D.h"
 #include "Game/Gadget/GadgetModelInfo.h"
 #include "Game/Resource/ResourceManager.h"
-#include "Game/Gadget/GadgetData.h"
+#include "Game/Gadget/GadgetBuilder.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"

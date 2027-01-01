@@ -18,7 +18,7 @@
 #include "Game/Math/MinMax.h"
 #include "Game/System/MaterialState.h"
 #include "Game/Resource/ResourceManager.h"
-#include "Game/Gadget/GadgetData.h"
+#include "Game/Gadget/GadgetBuilder.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Sound/SoundId.h"
 #include "Game/Math/NearZero.h"

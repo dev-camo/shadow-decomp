@@ -5,7 +5,7 @@
  * and on its distance from the gadget (behaviour inferred). File name inferred from the class.
  * Method and member names are inferred. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
-/* Matching workaround: EffectLauncher.h is included only for its zero template, which follows the
+/* Matching workaround: EffectUtility.h is included only for its zero template, which follows the
  * type names of CharaColliBase.h in the unit's .rodata (USA (GUPE8P) 0x804BF550). Revisit when the
  * header from which the original has it is found. */
 #include "Game/Gadget/GadgetCallback.h"
@@ -16,7 +16,7 @@
 #include "Game/Resource/ResourceManager.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/Common/CharInfo.h"
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/Common/CharCommonCommand.h"
 #include "Game/Player/PlayerCommand.h"

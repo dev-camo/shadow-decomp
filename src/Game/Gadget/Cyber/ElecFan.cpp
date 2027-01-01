@@ -18,7 +18,7 @@
 #include "Game/Player/PlayerUtility.h"
 #include "Game/Math/SharedConstants.h"
 #include "Game/GameState/GameState.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/Resource/ResourceManager.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Sound/SoundId.h"

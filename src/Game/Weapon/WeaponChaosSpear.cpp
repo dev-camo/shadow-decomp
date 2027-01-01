@@ -5,7 +5,7 @@
 #include "Game/Weapon/WeaponChaosSpear.h"
 #include "Game/Weapon/Bullet/BulletChaosSpear.h"
 #include "Game/Common/CharInfo.h"
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/Player/SuperShadowEffectId.h"
 #include "Game/Peripheral/VibrationRequest.h"
 #include "Game/Math/MinMax.h"

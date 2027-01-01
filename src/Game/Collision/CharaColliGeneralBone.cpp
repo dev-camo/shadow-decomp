@@ -2,7 +2,7 @@
  * from the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/Collision/CharaColliGeneralBone.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 
 using SonicteamUSA::System::Range::RangeDesc;
 

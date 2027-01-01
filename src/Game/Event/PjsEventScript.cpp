@@ -18,12 +18,12 @@
 #include "Game/Event/EventControl.h"
 #include "Game/Event/PjsEventActionManager.h"
 #include "Game/Event/PjsEventActionScene.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/System/FileManager.h"
 #include "Game/Common/MessageManager.h"
 #include "Game/Camera/CameraScreenManager.h"
 #include "Game/Sound/AudioManager.h"
-#include "Game/System/ByteOrder.h"
+#include "Game/System/Endian.h"
 #include <cstdio>
 
 using SonicteamUSA::System::Camera::CameraScreenManager;

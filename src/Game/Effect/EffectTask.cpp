@@ -6,7 +6,7 @@
 #include "Game/Effect/EffectSystem.h"
 #include "Game/Effect/EffectKage.h"
 #include "Game/Resource/ResourceOneFile.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/GameState/GameState.h"
 #include "Game/System/Render.h"
 #include "Game/Resource/ResourceManager.h"

@@ -5,7 +5,7 @@
 #include "Game/CSD/csdmScene.h"
 #include "Game/Common/GameDefaultParam.h"
 #include "Game/GameInfo/GameInfomation.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/System/FileManager.h"
 #include "Game/Common/PlayTime.h"
 #include "Game/GameState/GameState.h"

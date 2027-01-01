@@ -14,7 +14,7 @@
 #include "Game/Motion/MotionBinding.h"
 #include "Game/System/LandManager.h"
 #include "Game/System/ClumpUtility.h"
-#include "Game/Gadget/ClumpAttribute.h"
+#include "Game/Gadget/GadgetUserData.h"
 #include "Game/Enemy/EnemyModel.h"
 #include "Game/Motion/MotionControl.h"
 #include "Game/Math/Geometry.h"

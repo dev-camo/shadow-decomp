@@ -2,7 +2,7 @@
 #define GAME_COLLISION_RANGETRIANGLE_H
 
 #include "Game/Collision/RangeBase.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/Math/RotateOrder.h"
 #include "Game/System/Singleton.h"
 #include "Game/System/ObjectPool.h"

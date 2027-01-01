@@ -11,7 +11,7 @@
 #include "Game/Vehicle/BirdBase.h"
 #include "Game/Common/CharInfo.h"
 #include "Game/Common/CommonEffectId.h"
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/Math/MetersToUnits.h"
 #include "Game/Math/MinMax.h"

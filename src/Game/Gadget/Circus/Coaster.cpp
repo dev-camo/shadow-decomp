@@ -33,7 +33,7 @@
 #include "Game/Gadget/GadgetCharCollision.h"
 #include "Game/Collision/CharaColliManager.h"
 #include "Game/Resource/ResourceManager.h"
-#include "Game/Gadget/GadgetData.h"
+#include "Game/Gadget/GadgetBuilder.h"
 #include "Game/Sound/AudioLoopHandle.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Gadget/GadgetParticleCtrl.h"

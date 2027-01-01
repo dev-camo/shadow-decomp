@@ -1,7 +1,7 @@
 #ifndef GAME_BOSS_BLACKBULL_BLACKBULL0412_H
 #define GAME_BOSS_BLACKBULL_BLACKBULL0412_H
 
-#include "Game/Boss/BlackBull/BlackBullCtrlUnit.h"
+#include "Game/Boss/BlackBull/BlackBull.h"
 #include "Game/Boss/BossRootTask.h"
 #include "layout_check.h"
 

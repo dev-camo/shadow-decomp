@@ -29,7 +29,7 @@
 #include "Game/Player/Npc/HideDistantNpc.h"
 #include "Game/Math/Random.h"
 #include "Game/Mission/EnemyMissionQuery.h"
-#include "Game/Common/CharacterTable.h"
+#include "Game/Player/PlayerKind.h"
 #include "Game/Math/Geometry.h"
 #include "layout_check.h"
 #include <cmath>

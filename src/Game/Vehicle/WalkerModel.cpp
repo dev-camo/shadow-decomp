@@ -5,7 +5,7 @@
 
 #include "Game/Common/CommonEffectId.h"
 #include "Game/Effect/EffectElement.h"
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/Vehicle/VehicleBase.h"
 #include "Game/System/Task.h"
 #include "Game/System/BitSet.h"

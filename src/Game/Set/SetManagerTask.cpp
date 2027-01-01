@@ -12,7 +12,7 @@
 #include "Game/Set/SetDataControl.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Camera/CameraManager.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/Set/SetManager.h"
 #include "Game/Resource/ResourceManager.h"
 #include "Game/Set/SetFileName.h"

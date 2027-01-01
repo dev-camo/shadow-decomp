@@ -1,7 +1,7 @@
 #ifndef GAME_GAMEINFO_GIHISSATU_H
 #define GAME_GAMEINFO_GIHISSATU_H
 
-#include "Game/System/TPjsCsd.h"
+#include "Game/System/Csd.h"
 #include "Game/System/Task.h"
 #include "Game/System/Render.h"
 #include "boost/shared_ptr.hpp"

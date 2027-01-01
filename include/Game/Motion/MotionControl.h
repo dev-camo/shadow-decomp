@@ -2,7 +2,7 @@
 #define GAME_MOTION_MOTIONCONTROL_H
 
 #include "Game/Math/Geometry.h"
-#include "Game/Motion/Bone.h"
+#include "Game/Motion/MotionBone.h"
 #include "Game/Motion/MotionMatrix.h"
 #include "Game/Motion/MotionCurve.h"
 #include "Game/Motion/MotionRange.h"

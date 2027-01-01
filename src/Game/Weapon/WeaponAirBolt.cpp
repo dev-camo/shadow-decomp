@@ -5,7 +5,7 @@
 #include "Game/Math/AngleConversion.h"
 #include "Game/Math/ColorARGB.h"
 #include "Game/Common/CommonEffectId.h"
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/Weapon/Bullet/Bullet.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Sound/SoundId.h"
