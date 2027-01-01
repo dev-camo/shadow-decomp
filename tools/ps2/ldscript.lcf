@@ -1,0 +1,52 @@
+# The linker command file of the PS2 releases. tools/ps2/split.py writes it to build/<version>/ with
+# the names for FORCE_ACTIVE. The names of the symbols are those of an unstripped PS2 binary of
+# Sonic Heroes, which has the same sections in the same order.
+
+MEMORY {
+	main (RWX) : ORIGIN = 0x00100000, LENGTH = 0
+	heap (RW) : ORIGIN = AFTER(main)
+}
+
+# One symbol of every section that no other file refers to. The linker would drop them.
+FORCE_ACTIVE {
+$FORCE_ACTIVE
+}
+
+SECTIONS {
+	.main : {
+		*(.text)
+		. = ALIGN(128);
+		*(.vutext)
+		. = ALIGN(128);
+		# The releases align all data to 8 bytes, whatever alignment the compiler gives it.
+		ALIGNALL(8);
+		*(.data)
+		. = ALIGN(128);
+		*(.vudata)
+		. = ALIGN(128);
+		*(.rodata)
+		. = ALIGN(128);
+		*(.init)
+
+		ALIGNALL(4);
+		__static_init = .;
+		*(.ctor)
+		__static_init_end = .;
+
+		ALIGNALL(8);
+		*(.vtables)
+		. = ALIGN(128);
+		_gp = . + 0x7FF0;
+		*(.sdata)
+
+		. = ALIGN(128);
+		_fbss = .;
+		*(.bss)
+		. = ALIGN(128);
+		_end = .;
+	} > main
+
+	.heap : {
+		_heap = .;
+	} > heap
+}
