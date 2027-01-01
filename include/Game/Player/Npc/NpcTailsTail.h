@@ -69,7 +69,7 @@ class Tail : public Task {
     void Show();
     /* Starts motion, a Motion, and makes it loop, when the model was created. The Tails motion
      * passes a word of its motion-state table here (name inferred). */
-    void SetMotion(int motion);
+    void SetMotion(Motion motion);
     /* Does nothing. The Tails motion passes its list of objects here, as other motion files pass
      * theirs to the hand task; the parameter type and name follow that call (name inferred). */
     void CollectClumps(std::vector<void *> &objects);
