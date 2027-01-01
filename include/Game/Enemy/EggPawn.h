@@ -139,8 +139,8 @@ class EggPawnBase : public EnemyWalker {
     /* Index into s_weaponKinds. PS2 (SLUS-21261, 0x48F310) reads a byte from the 32-bit field.
      * The USA GameCube (GUPE8P, 0x8017C8BC) and North American Xbox releases (0x1409A0) read
      * the whole word. Name and return type inferred. */
-    WeaponType GetWeaponType();
-    AppearType GetAppearType();
+    WeaponType GetWeaponType() const;
+    AppearType GetAppearType() const;
     /* The shield (EGGSHIELD.DFF) attaches to pos_shield on the pawn. */
     boost::weak_ptr<EnemyShield> CreateShield();
 

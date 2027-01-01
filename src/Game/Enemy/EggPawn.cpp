@@ -181,7 +181,7 @@ ScoreId EggPawnBase::GetScoreId() {
 void EggPawnBase::LoadSetData(SetAdapter *owner) {
     TEnemySetBase::LoadSetData(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
-    if (m_setData.appearType != APPEAR_WAIT_ACT) {
+    if (GetAppearType() != APPEAR_WAIT_ACT) {
         GetPosition().x += m_setData.offsetPosX;
         GetPosition().y += m_setData.offsetPosY;
         GetPosition().z += m_setData.offsetPosZ;
@@ -189,7 +189,7 @@ void EggPawnBase::LoadSetData(SetAdapter *owner) {
     if (m_setData.haveShield != 0) {
         m_hasShield = true;
     }
-    if (m_setData.appearType == APPEAR_WARP) {
+    if (GetAppearType() == APPEAR_WARP) {
         m_appearDelay = 1.0f;
     }
 }
@@ -290,11 +290,11 @@ void EggPawnBase::OnMotionEvent(EnemyMotionEventArg &event) {
     }
 }
 
-EggPawnBase::AppearType EggPawnBase::GetAppearType() {
+EggPawnBase::AppearType EggPawnBase::GetAppearType() const {
     return static_cast<AppearType>(m_setData.appearType);
 }
 
-EggPawnBase::WeaponType EggPawnBase::GetWeaponType() {
+EggPawnBase::WeaponType EggPawnBase::GetWeaponType() const {
     return static_cast<WeaponType>(m_setData.weaponType);
 }
 
@@ -303,7 +303,7 @@ bool EggPawnBase::HasShield() const {
 }
 
 int EggPawnBase::GetWaitMotion() const {
-    if (m_setData.weaponType == WEAPON_AUTORIFLE || m_setData.weaponType == WEAPON_BAZOOKA) {
+    if (GetWeaponType() == WEAPON_AUTORIFLE || GetWeaponType() == WEAPON_BAZOOKA) {
         if (m_hasShield) {
             return MOTION_WAIT_GUN_SHIELD;
         }
@@ -313,7 +313,7 @@ int EggPawnBase::GetWaitMotion() const {
 }
 
 int EggPawnBase::GetMoveMotion() {
-    if (m_setData.weaponType == WEAPON_AUTORIFLE || m_setData.weaponType == WEAPON_BAZOOKA) {
+    if (GetWeaponType() == WEAPON_AUTORIFLE || GetWeaponType() == WEAPON_BAZOOKA) {
         if (m_hasShield) {
             return MOTION_MOVE_GUN_SHIELD;
         }
@@ -331,13 +331,13 @@ int EggPawnBase::GetCautionMotion() const {
 }
 
 int EggPawnBase::GetAttackMotion() {
-    if (m_setData.weaponType == WEAPON_AUTORIFLE || m_setData.weaponType == WEAPON_BAZOOKA) {
+    if (GetWeaponType() == WEAPON_AUTORIFLE || GetWeaponType() == WEAPON_BAZOOKA) {
         if (m_hasShield) {
             return MOTION_GUN_ATTACK_SHIELD;
         }
         return MOTION_GUN_ATTACK;
     }
-    if (m_setData.weaponType == WEAPON_LANCE) {
+    if (GetWeaponType() == WEAPON_LANCE) {
         return m_hasShield ? MOTION_YARI_ATTACK_SHIELD : MOTION_YARI_ATTACK;
     }
     return MOTION_WAIT;
@@ -430,7 +430,7 @@ WaitActMoveType EggPawnBase::GetWaitActMoveType() {
 
 void EggPawnBase::CheckAppearance() {
     // The PS2 release (SLUS-21261, 0x48ECCC) also tests WARP separately.
-    if (m_setData.appearType != APPEAR_WAIT_ACT || m_setData.appearType == APPEAR_WARP) {
+    if (GetAppearType() != APPEAR_WAIT_ACT || GetAppearType() == APPEAR_WARP) {
         if (!m_enemy->IsInBoundary(m_control->GetTargetPosition())) {
             if (m_weapon) {
                 m_weapon->Hide();
