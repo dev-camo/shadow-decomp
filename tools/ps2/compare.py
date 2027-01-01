@@ -100,6 +100,7 @@ def main() -> None:
     )
     parser.add_argument("config", type=Path, help="config/<version>/config.yml")
     parser.add_argument("linked", type=Path, help="the linker's output")
+    parser.add_argument("--stamp", type=Path, help="touch this file on success")
     args = parser.parse_args()
 
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
@@ -128,6 +129,8 @@ def main() -> None:
                 messages[:MAX_LINES] + ([f"... and {more} more"] if more > 0 else [])
             )
         )
+    if args.stamp:
+        args.stamp.touch()
 
 
 if __name__ == "__main__":

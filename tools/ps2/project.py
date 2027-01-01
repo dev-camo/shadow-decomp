@@ -1,0 +1,493 @@
+"""Ninja build for the retail PlayStation 2 executables."""
+
+import io
+import json
+import shlex
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from tools.ninja_syntax import Writer, escape, escape_path
+from tools.project import (
+    EXE,
+    Object,
+    ProjectConfig,
+    build_dtk_and_objdiff,
+    calculate_progress,
+    generate_objdiff_config,
+    is_windows,
+    prepare_build_sha_manifest,
+)
+
+COMPILER = "3.0.1b151-050317"
+BINUTILS = "v0.10"
+SCRIPTS = Path("tools/ps2")
+Matching = True  # Use the compiled object in the link, as in configure.py.
+
+
+def configure_ps2(
+    config: ProjectConfig, mode: str, warn: str | None, msl_includes: list[str]
+) -> None:
+    config.linker_version = f"PS2/{COMPILER}"
+    config.ldflags = ["-nostdlib", "-map closure,unused"]
+
+    def flags(inline: str, opt: str = "-O4,p", enum: str = "min") -> list[str]:
+        return [
+            opt,
+            "-inline " + inline,
+            "-str reuse,readonly",
+            "-RTTI on",
+            "-Cpp_exceptions off",
+            "-wchar_t on",
+            "-bool on",
+            "-enum " + enum,
+            "-sdatathreshold 0",
+            "-nodefaults",
+            "-nosyspath",
+            "-stderr",
+            "-multibyte",
+            "-DNDEBUG=1",
+            "-DPLATFORM_PS2",
+            f"-DVERSION_{config.version.replace('.', '_')}",
+            "-DSHADOW_MATCHING",
+            "-i include",
+            *msl_includes,
+            *([f"-W {warn}"] if warn else []),
+        ]
+
+    csd_flags = flags("auto,bottomup,deferred", enum="int")
+    effect_flags = flags("auto,bottomup,deferred")
+    motion_flags = flags("on")
+    heap_flags = flags("auto,bottomup,level=1,deferred")
+    config.libs = [
+        {
+            "lib": "Game",
+            "cflags": flags("auto,bottomup,level=1,deferred", opt="-O4,s"),
+            "objects": [
+                Object(Matching, "Game/CSD/csdInit.cpp", cflags=csd_flags),
+                Object(Matching, "Game/CSD/csdMemoryAlloc.cpp", cflags=csd_flags),
+                Object(Matching, "Game/CSD/csdNode.cpp", cflags=csd_flags),
+                Object(Matching, "Game/CSD/fn_80361A24.cpp", cflags=csd_flags),
+                Object(Matching, "Game/Motion/MotionMemory.cpp", cflags=motion_flags),
+                Object(Matching, "Game/Motion/StrIDTable.cpp", cflags=motion_flags),
+                Object(Matching, "Game/Camera/CameraModeParam.cpp"),
+                Object(Matching, "Game/System/UnkLock_800379E4.cpp"),
+                Object(Matching, "Game/Common/CharCommandUnit.cpp"),
+                Object(Matching, "Game/Common/UnkObject_801DDE9C.cpp"),
+                Object(Matching, "Game/Common/UnkObject_801E29CC.cpp"),
+                Object(Matching, "Game/Common/TaskManager.cpp"),
+                Object(Matching, "Game/Common/throw_exception.cpp"),
+                Object(Matching, "Game/Set/SetFileName.cpp"),
+                Object(Matching, "Game/Gadget/Gadget.cpp"),
+                Object(Matching, "Game/Gadget/GadgetSwitchManager.cpp"),
+                Object(Matching, "Game/Debug/TestEffect.cpp"),
+                Object(Matching, "Game/Stage/Status/BulletCount.cpp"),
+                Object(Matching, "Game/Collision/UnkObject_800C18AC.cpp"),
+                Object(Matching, "Game/Event/EventFolder.cpp"),
+                Object(Matching, "Game/Enemy/EnemyDataFile.cpp"),
+                Object(Matching, "Game/Common/PlayTime.cpp"),
+                Object(Matching, "Game/System/MD5.cpp"),
+                Object(Matching, "Game/Gadget/GadgetCommand.cpp"),
+                Object(Matching, "Game/Stage/Status/VehicleHealth.cpp"),
+                Object(Matching, "Game/Mission/CountMission.cpp"),
+                Object(Matching, "Game/Camera/SetCameraData.cpp"),
+                Object(Matching, "Game/Camera/ExternalCameraRequest.cpp"),
+                Object(Matching, "Game/Camera/StageDefaultCamera.cpp"),
+                Object(Matching, "Game/Camera/StageUtilityCamera.cpp"),
+                Object(Matching, "Game/Path/JointPathList.cpp"),
+                Object(Matching, "Game/System/BitTable.cpp"),
+                Object(Matching, "Game/System/HandleUser.cpp"),
+                Object(Matching, "Game/System/SharedListPool.cpp"),
+                Object(Matching, "Game/System/WeakListPool.cpp"),
+                Object(Matching, "Game/Stage/Stg0000.cpp"),
+                Object(Matching, "Game/Stage/Stg0402.cpp"),
+                Object(Matching, "Game/Player/Npc/NpcSpawn.cpp"),
+                Object(Matching, "Game/Mission/GoalMission.cpp"),
+                Object(Matching, "Game/GameState/FrameTime.cpp"),
+                Object(Matching, "Game/Gadget/GadgetBuilderCrashInfoCtrl.cpp"),
+                Object(Matching, "Game/Stage/Stg0501.cpp"),
+                Object(Matching, "Game/Stage/Stg0502.cpp"),
+                Object(Matching, "Game/Weapon/WeaponSpecial.cpp"),
+                Object(Matching, "Game/Weapon/Bullet/BulletVacuum.cpp"),
+                Object(Matching, "Game/GameState/SplitScreen.cpp"),
+                Object(Matching, "Game/Stage/Stg0710.cpp"),
+                Object(Matching, "Game/Advertise/AdvBase.cpp"),
+                Object(Matching, "Game/Advertise/AdvModeManager.cpp"),
+                Object(Matching, "Game/Advertise/MenuInput.cpp"),
+                Object(Matching, "Game/Mission/TimerGoalMission.cpp"),
+                Object(Matching, "Game/Stage/StageSequenceBase.cpp"),
+                Object(Matching, "Game/Player/Npc/NpcAmySound.cpp"),
+                Object(Matching, "Game/Player/Npc/NpcBeeSound.cpp"),
+                Object(Matching, "Game/Player/Npc/NpcDoomsEyeSound.cpp"),
+                Object(Matching, "Game/Player/Npc/NpcEggMonitorSound.cpp"),
+                Object(Matching, "Game/Player/Npc/NpcEspioSound.cpp"),
+                Object(Matching, "Game/Player/Npc/NpcKnucklesSound.cpp"),
+                Object(Matching, "Game/Player/Npc/NpcMariaSound.cpp"),
+                Object(Matching, "Game/Player/Npc/NpcOmegaSound.cpp"),
+                Object(Matching, "Game/Player/Npc/NpcRougeSound.cpp"),
+                Object(Matching, "Game/Player/Npc/NpcSonicSound.cpp"),
+                Object(Matching, "Game/Player/Npc/NpcTailsSound.cpp"),
+                Object(Matching, "Game/Player/Npc/NpcVectorSound.cpp"),
+                Object(Matching, "Game/Effect/EffectSystem.cpp", cflags=effect_flags),
+                Object(Matching, "Game/Boss/BossForceClear.cpp"),
+                Object(Matching, "Game/System/RasterCache.cpp"),
+                Object(Matching, "Game/Mission/TimerCountMission.cpp"),
+                Object(Matching, "Game/GameState/OptionFlags.cpp"),
+                Object(Matching, "Game/Stage/Stg0202.cpp"),
+                Object(Matching, "Game/Stage/Stg0503.cpp"),
+                Object(Matching, "Game/Stage/Stg0301.cpp"),
+                Object(Matching, "Game/Stage/Stg0504.cpp"),
+                Object(Matching, "Game/Stage/Stg0601.cpp"),
+                Object(Matching, "Game/Stage/Stg0602.cpp"),
+                Object(Matching, "Game/Event/PjsEventUtility.cpp"),
+                Object(Matching, "Game/Player/BossSonic/BossSonicDesireBase.cpp"),
+                Object(Matching, "Game/Peripheral/VibrationParams.cpp"),
+                Object(Matching, "Game/Peripheral/VibrationServer.cpp"),
+                Object(
+                    Matching, "Game/Stage/Sequence/StageSequencePlayFlashbackQueue.cpp"
+                ),
+                Object(Matching, "Game/System/Heap.cpp", cflags=heap_flags),
+                Object(Matching, "Game/Math/RandomGenerator.cpp"),
+                Object(
+                    Matching,
+                    "Game/Peripheral/MouseManager.cpp",
+                    cflags=flags("auto,bottomup,deferred", opt="-O4,s"),
+                ),
+            ],
+        }
+    ]
+    if mode == "progress":
+        calculate_progress(config)
+        return
+
+    config.build_check_sha_path = prepare_build_sha_manifest(config)
+    build = config.out_path()
+    manifest = build / "config.json"
+    split = None
+    if manifest.is_file():
+        split = json.loads(manifest.read_text(encoding="utf-8"))
+
+    data = io.StringIO()
+    ninja = Writer(data)
+    ninja.variable("ninja_required_version", "1.10")
+    ninja.variable("python", f'"{sys.executable}"')
+    args = config.configure_args
+    command = subprocess.list2cmdline(args) if is_windows() else shlex.join(args)
+    ninja.variable("configure_args", escape(command))
+    ninja.variable("outdir", build)
+    ninja.newline()
+
+    tools = tool_paths(ninja, config)
+    ninja.rule(
+        "split",
+        command='$python tools/ps2/split.py $in "$outdir" --as "$as" -j4',
+        description="SPLIT $in",
+        depfile=build / "dep",
+        # configure learns the implicit outputs only after the first split.
+        generator=True,
+    )
+    original = Path("orig") / config.version / config.version
+    targets = []
+    if split:
+        targets.append(split["ldscript"])
+        for unit in split["units"]:
+            targets.append(unit["object"])
+            targets.append(build / "asm" / Path(unit["name"]).with_suffix(".s"))
+    ninja.build(
+        manifest,
+        "split",
+        inputs=config.config_path,
+        implicit=[
+            original,
+            config.check_sha_path,
+            SCRIPTS / "split.py",
+            "uv.lock",
+            tools["as"],
+        ],
+        implicit_outputs=targets,
+        variables={"as": tools["as"]},
+    )
+
+    # Assembly browsing and m2c need only the split, without the CodeWarrior tools.
+    ninja.build("split", "phony", inputs=manifest)
+
+    # As with the GameCube build, Ninja reruns configure after the first split.
+    ninja.rule(
+        "configure",
+        command="$python configure.py $configure_args",
+        generator=True,
+        description="RUN configure.py",
+        restat=True,
+    )
+    template = build / "objdiff.json.in"
+    generated = ["build.ninja"]
+    if split:
+        generated.extend([template, build / "objects.txt"])
+    ninja.build(
+        generated,
+        "configure",
+        implicit=[
+            manifest,
+            "configure.py",
+            "tools/project.py",
+            "tools/ninja_syntax.py",
+            "tools/versions.py",
+            SCRIPTS / "project.py",
+        ],
+    )
+
+    if split:
+        objects = config.objects()
+        missing = objects.keys() - {unit["name"] for unit in split["units"]}
+        if missing:
+            raise ValueError(f"Missing PS2 split for {sorted(missing)}")
+        # objdiff preserves user mappings by unit name across reconfigurations.
+        # Keep compiler-specific names separate from the GameCube units.
+        generate_objdiff_config(config, objects, dict(split, name="PS2"), template)
+        link_inputs = compile_units(ninja, config, tools, split, objects)
+        ninja.rule(
+            "objdiff_config",
+            command="$python tools/ps2/objdiff_config.py $in $out",
+            description="CONFIG $out",
+            restat=True,
+        )
+        ninja.build(
+            "objdiff.json",
+            "objdiff_config",
+            inputs=template,
+            implicit=["all_source", SCRIPTS / "objdiff_config.py"],
+        )
+        link(ninja, config, tools, split, link_inputs)
+        reports(ninja, config, tools)
+    else:
+        ninja.default(escape_path(str(manifest)))
+
+    Path("build.ninja").write_text(data.getvalue(), encoding="utf-8")
+
+
+def tool_paths(ninja: Writer, config: ProjectConfig) -> dict[str, Path]:
+    """Use a supplied toolchain or download the tools into the build directory."""
+    base = config.build_dir / "tools"
+    downloader = config.tools_dir / "download_tool.py"
+    ninja.rule(
+        "download_tool",
+        command=f"$python {downloader} $tool $out --tag $tag",
+        description="TOOL $out",
+    )
+    dtk, objdiff = build_dtk_and_objdiff(ninja, config)
+
+    # The compiler and assembler downloads take a directory as their destination.
+    # Track the actual executables, whose archived timestamps can be older.
+    ninja.rule(
+        "download_archive",
+        command=f'$python {downloader} $tool "$destination" --tag $tag',
+        description="TOOL $tool $tag",
+        restat=True,
+    )
+
+    def download(tool, tag, destination, files):
+        ninja.build(
+            [destination / name for name in files],
+            "download_archive",
+            implicit=downloader,
+            variables={"tool": tool, "tag": tag, "destination": destination},
+        )
+
+    compilers = config.compilers_path or base / "ps2" / COMPILER
+    if not config.compilers_path:
+        download("mwcps2", COMPILER, compilers, ["mwccps2.exe", "mwldps2.exe"])
+
+    assembler = f"mips-ps2-decompals-as{EXE}"
+    binutils = config.binutils_path or base / "ps2" / BINUTILS
+    if not config.binutils_path:
+        download("ps2-binutils", BINUTILS, binutils, [assembler])
+
+    wrapper = config.compiler_wrapper()
+    if config.use_wibo():
+        ninja.build(
+            wrapper,
+            "download_tool",
+            implicit=downloader,
+            variables={"tool": "wibo", "tag": config.wibo_tag},
+        )
+    elif wrapper:
+        wrapper = Path(shutil.which(str(wrapper)) or wrapper)
+    ninja.variable("wrapper", f'"{wrapper}"' if wrapper else "")
+
+    return {
+        "as": binutils / assembler,
+        "cc": compilers / "mwccps2.exe",
+        "ld": compilers / "mwldps2.exe",
+        "wrapper": wrapper,
+        "dtk": dtk,
+        "objdiff": objdiff,
+    }
+
+
+def compile_units(ninja, config, tools, split, objects):
+    command = '$wrapper "$cc" $cflags -gccdep -MMD -c $in -o $out'
+    compiler_deps = [tools["cc"]]
+    if not is_windows():
+        command += ' && $python tools/transform_dep.py "$depfile" "$depfile"'
+        compiler_deps.extend([tools["wrapper"], "tools/transform_dep.py"])
+    ninja.rule(
+        "cc", command=command, depfile="$depfile", deps="gcc", description="CC $out"
+    )
+    for obj in objects.values():
+        ninja.build(
+            obj.src_obj_path,
+            "cc",
+            inputs=obj.src_path,
+            implicit=compiler_deps,
+            variables={
+                "cc": tools["cc"],
+                "cflags": obj.options["cflags"] + obj.options["extra_cflags"],
+                "depfile": obj.src_obj_path.with_suffix(".d"),
+            },
+        )
+    ninja.build(
+        "all_source", "phony", inputs=[o.src_obj_path for o in objects.values()]
+    )
+
+    # For inline functions and template statics, mwldps2 keeps the first
+    # CodeWarrior definition. Preserve the order of the split.
+    inputs = []
+    for unit in split["units"]:
+        obj = objects.get(unit["name"])
+        if obj and obj.completed:
+            inputs.append(obj.src_obj_path)
+        else:
+            inputs.append(unit["object"])
+    return inputs
+
+
+def link(ninja, config, tools, split, inputs):
+    build = config.out_path()
+    elf = build / "main.elf"
+    binary = build / config.version
+    # Keep the response file so coverage checks can use the actual link order.
+    response = build / "objects.txt"
+    contents = "".join(f'"{Path(path).as_posix()}"\n' for path in inputs)
+    if not response.is_file() or response.read_text(encoding="utf-8") != contents:
+        response.write_text(contents, encoding="utf-8")
+    ninja.rule(
+        "link",
+        command='$wrapper "$ld" $ldflags -main $entry -o $out @"$outdir/objects.txt" "$script"',
+        description="LINK $out",
+    )
+    ninja.build(
+        elf,
+        "link",
+        inputs=inputs,
+        implicit=[tools["ld"], response, split["ldscript"]]
+        + ([tools["wrapper"]] if tools["wrapper"] else []),
+        implicit_outputs=[build / "main.elf.xMAP"],
+        variables={
+            "ld": tools["ld"],
+            "ldflags": config.ldflags,
+            "entry": split["entry"],
+            "script": split["ldscript"],
+        },
+    )
+    ninja.rule(
+        "strip",
+        command="$python tools/ps2/strip.py $in $out",
+        description="STRIP $out",
+    )
+    ninja.build(binary, "strip", inputs=elf, implicit=SCRIPTS / "strip.py")
+    # Check global symbol placement in the unstripped ELF as well as the
+    # final file. Stripping removes the names, so a hash alone cannot do both.
+    compared = build / "main.elf.ok"
+    ninja.rule(
+        "compare",
+        command='$python tools/ps2/compare.py "$config" $in --stamp $out',
+        description="COMPARE $in",
+    )
+    ninja.build(
+        compared,
+        "compare",
+        inputs=elf,
+        implicit=SCRIPTS / "compare.py",
+        variables={"config": config.config_path},
+    )
+    ninja.rule(
+        "check",
+        command='"$dtk" shasum -c "$sha" -o $out',
+        description="CHECK $in",
+        restat=True,
+    )
+    ninja.build(
+        build / "ok",
+        "check",
+        inputs=binary,
+        implicit=[compared, tools["dtk"], config.build_check_sha_path],
+        variables={
+            "dtk": tools["dtk"],
+            "sha": config.build_check_sha_path,
+        },
+    )
+    ninja.build("diff", "phony", inputs=[build / "ok", "objdiff.json"])
+
+
+def reports(ninja, config, tools):
+    build = config.out_path()
+    raw = build / "report_unverified.json"
+    report = build / "report.json"
+    baseline = build / "baseline.json"
+    changes = build / "report_changes.json"
+    ninja.variable("objdiff", tools["objdiff"])
+    ninja.build("always", "phony")
+
+    # Developers need changes and changes_all even while a unit fails to
+    # match. Only a verified build can produce report.json or a new baseline.
+    ninja.rule(
+        "report",
+        command='"$objdiff" report generate -o $out',
+        description="REPORT $out",
+    )
+    ninja.build(
+        raw,
+        "report",
+        implicit=[
+            tools["objdiff"],
+            "objdiff.json",
+            "all_source",
+            build / "config.json",
+        ],
+    )
+    ninja.rule(
+        "verify",
+        command='$python tools/ps2/report.py "$outdir" $in $out',
+        description="VERIFY $out",
+        restat=True,
+    )
+    deps = [
+        SCRIPTS / "report.py",
+        build / "ok",
+        build / "main.elf.xMAP",
+        build / "objects.txt",
+    ]
+    ninja.build(report, "verify", inputs=raw, implicit=deps)
+    ninja.build("report", "phony", inputs=report)
+    ninja.build(baseline, "verify", inputs=raw, implicit=[*deps, "always"])
+    ninja.build("baseline", "phony", inputs=baseline)
+    ninja.rule(
+        "changes",
+        # Only an explicit baseline command may update the reference.
+        command='"$objdiff" report changes --format json-pretty "$outdir/baseline.json" $in -o $out',
+        description="CHANGES",
+    )
+    ninja.build(changes, "changes", inputs=raw, implicit=[tools["objdiff"], "always"])
+    ninja.rule("format", command="$python tools/changes_fmt.py $args $in")
+    for name, args in (("changes", ""), ("changes_all", "--all")):
+        ninja.build(
+            name,
+            "format",
+            inputs=changes,
+            implicit="tools/changes_fmt.py",
+            variables={"args": args},
+        )
+    ninja.rule("progress", command="$python configure.py $configure_args progress")
+    ninja.build("progress", "progress", inputs=report)
+    ninja.default("progress" if config.progress else "diff")

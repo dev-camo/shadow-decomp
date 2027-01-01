@@ -29,6 +29,7 @@ from tools.project import (
     normalize_configure_args,
     prepare_build_sha_manifest,
 )
+from tools.versions import PS2_VERSIONS
 
 # Game versions
 DEFAULT_VERSION = 0
@@ -49,7 +50,7 @@ parser.add_argument(
 parser.add_argument(
     "-v",
     "--version",
-    choices=VERSIONS,
+    choices=VERSIONS + PS2_VERSIONS,
     type=str.upper,
     default=VERSIONS[DEFAULT_VERSION],
     help="version to build",
@@ -149,7 +150,6 @@ args = parser.parse_args()
 config = ProjectConfig()
 config.version = str(args.version)
 config.configure_args = normalize_configure_args(sys.argv[1:], parser, args.mode)
-version_num = VERSIONS.index(config.version)
 
 # Apply arguments
 config.build_dir = args.build_dir
@@ -179,9 +179,30 @@ config.objdiff_tag = "v3.8.3-fuzzyfix.1"
 config.sjiswrap_tag = "v1.2.2"
 config.wibo_tag = "1.0.3"
 
+# The MSL C, math and C++ library headers. The C++ files of src/Game search them in place of
+# include/libc, and the CRI middleware before it (cflags_cri). The C files of src/Game and src/rw
+# keep the C declarations in include/libc.
+msl_includes = [
+    "-i src/PowerPC_EABI_Support",
+    "-i src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Include",
+    "-i src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Include",
+    "-i src/PowerPC_EABI_Support/MSL/MSL_C/PPC_EABI/Include",
+    "-i src/PowerPC_EABI_Support/MSL/MSL_C++/MSL_Common/Include",
+    "-i src/PowerPC_EABI_Support/Runtime/Inc",
+]
+
 # Project
 config.config_path = Path("config") / config.version / "config.yml"
 config.check_sha_path = Path("config") / config.version / "build.sha1"
+if config.version in PS2_VERSIONS:
+    from tools.ps2.project import configure_ps2
+
+    if args.debug or args.non_matching:
+        parser.error("PS2 builds currently support matching release builds only")
+    configure_ps2(config, args.mode, args.warn, msl_includes)
+    sys.exit(0)
+
+version_num = VERSIONS.index(config.version)
 config.build_check_sha_path = prepare_build_sha_manifest(config)
 build_include = build_include_path(config)
 config.asflags = [
@@ -252,18 +273,6 @@ elif args.warn == "error":
 cflags_game = [
     *cflags_base,
     "-i include/libc",
-]
-
-# The MSL C, math and C++ library headers. The C++ files of src/Game search them in place of
-# include/libc, and the CRI middleware before it (cflags_cri). The C files of src/Game and src/rw
-# keep the C declarations in include/libc.
-msl_includes = [
-    "-i src/PowerPC_EABI_Support",
-    "-i src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Include",
-    "-i src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Include",
-    "-i src/PowerPC_EABI_Support/MSL/MSL_C/PPC_EABI/Include",
-    "-i src/PowerPC_EABI_Support/MSL/MSL_C++/MSL_Common/Include",
-    "-i src/PowerPC_EABI_Support/Runtime/Inc",
 ]
 
 # CRI middleware: C with its constants and strings in .rodata. Short functions are expanded without

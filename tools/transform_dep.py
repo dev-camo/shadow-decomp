@@ -13,6 +13,7 @@
 
 import argparse
 import os
+import re
 from platform import uname
 
 wineprefix = os.path.join(os.environ["HOME"], ".wine")
@@ -31,10 +32,8 @@ def import_d_file(in_file: str) -> str:
     with open(in_file) as file:
         for idx, line in enumerate(file):
             if idx == 0:
-                if line.endswith(" \\\n"):
-                    out_text += line[:-3].replace("\\", "/") + " \\\n"
-                else:
-                    out_text += line.replace("\\", "/")
+                # Preserve the escapes for spaces and the line continuation.
+                out_text += re.sub(r"\\(?=\S)", "/", line)
             else:
                 suffix = ""
                 if line.endswith(" \\\n"):
@@ -42,6 +41,9 @@ def import_d_file(in_file: str) -> str:
                     path = line.lstrip()[:-3]
                 else:
                     path = line.strip()
+                # Each remaining line contains one path. Unescape spaces
+                # before resolving it and escape them again for Ninja.
+                path = path.replace("\\ ", " ")
                 # lowercase drive letter
                 path = path[0].lower() + path[1:]
                 if path[0] == "z":
@@ -55,7 +57,7 @@ def import_d_file(in_file: str) -> str:
                     path = os.path.realpath(
                         os.path.join(winedevices, path.replace("\\", "/"))
                     )
-                out_text += "\t" + path + suffix + "\n"
+                out_text += "\t" + path.replace(" ", "\\ ") + suffix + "\n"
 
     return out_text
 
