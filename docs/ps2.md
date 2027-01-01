@@ -33,8 +33,9 @@ either an executable or a source tree to build with Cargo.
 
 The build checks the input hash before splat disassembles the executable. GNU as assembles each
 unit into an object under `build/<version>/obj/`. These objects are the reference for objdiff.
-The linker takes a compiled object from `build/<version>/src/` for each completed unit and
-the reference object for every remaining unit. The order in `build/<version>/objects.txt`
+The build compiles every source file named under `Game/` in the release's `splits.txt` for
+comparison. The linker takes a compiled object from `build/<version>/src/` for each completed
+unit and the reference object for every remaining unit. The order in `build/<version>/objects.txt`
 matters because several files can define the same inline function.
 
 The linker always writes `build/<version>/main.elf.xMAP` for the coverage check.
@@ -98,13 +99,20 @@ earns no code credit. The vector unit microcode in `.vutext` is compared as data
 - **Linked** counts the contributions of the compiled units. The build checks their input
   paths and the linker map, including which file supplied each retained inline function.
   Each retained function needs a counterpart of the same size in the compiled object.
-  The build pairs the space-padded initializer names in `objdiff.json` without editing
-  the objects or the scores.
 - **Matched** counts functions and data sections that score 100% in objdiff. A compiled file
   can earn matches while the linker still uses the split object. Both full and partial scores
   need a compiled counterpart. In a file still linked from the split, a function of a
   different size can earn a partial score.
 - A unit with no compiled object contributes to the totals and earns no match or link credit.
+
+The build pairs compiler-generated locals in `objdiff.json`. It ignores spaces at the end of
+initializer names and the number in names such as `__arraydtor$992` if each object has a
+single local of that name and type.
+
+A 100% function score can hide a different call target. For example, the instruction at
+`0x659490` in the USA release (`SLUS_212.61`) calls the `ServerPS2` constructor. The
+corresponding relocation in the compiled `VibrationManagerUnit.o` names the `ServerGC`
+constructor. Check the relocations before linking a file from source.
 
 A data section can score below 100% even when the linked bytes match. For example,
 CodeWarrior emits separate `.rodata` sections for the tables in `NpcAmySound.cpp`. The linker
@@ -119,13 +127,12 @@ the report and the linker map as separate artifacts.
 
 1. Save a baseline. Find the file's ranges in `config/<version>/splits.txt` and the names
    at those addresses in `symbols.txt`.
-2. In the object list in `tools/ps2/project.py`, use `False` to compile a file for comparison
-   while keeping the split object in the link. For example, to try this on an existing entry,
-   change `Object(Matching, "Game/Math/RandomGenerator.cpp")` to
-   `Object(False, "Game/Math/RandomGenerator.cpp")`. Use `Matching` to link the compiled object
-   in the same position.
-3. Run `ninja -j4 objdiff.json` to compile and pair the objects. You can inspect the
-   differences in objdiff or with `ninja changes_all` before the full link succeeds.
+2. Run `ninja -j4 objdiff.json` to compile and pair the objects. Inspect the differences
+   in objdiff or with `ninja changes_all`. Named game files absent from the object list
+   in `tools/ps2/project.py` use the default flags and keep the split object in the link.
+3. To try the compiled object in the link, change its entry from `NonMatching` to `Matching`.
+   If the file has no entry, add one like `Object(Matching, "Game/Math/RandomGenerator.cpp")`.
+   To test other compiler flags without changing the link, use `NonMatching` and set `cflags`.
 4. Run `ninja -j4 progress` to test the link, symbol addresses, file contents and report.
    Even if all functions match, check the data and the order of static initializers.
    Repeat for each affected release. Keep extracted files under `orig/` and `build/` out of Git.
