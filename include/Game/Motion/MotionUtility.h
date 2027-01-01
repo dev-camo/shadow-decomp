@@ -3,7 +3,7 @@
 
 #include "Game/Math/Geometry.h"
 
-typedef struct RwMatrixTag RwMatrix;
+struct RwMatrixTag;
 
 /* Functions for the matrices of motions: conversions and the solvers of joint chains. No release
  * names them, so their names and the names of their parameters are inferred. All pointers must be
@@ -18,8 +18,8 @@ void MotionVectorToVector3(Vector3 *vector, const Vector3 *motionVector);
 void MotionMatrixToMatrix34(Matrix34 *matrix, const Matrix34 *motionMatrix);
 void Matrix34ToMotionMatrix(Matrix34 *motionMatrix, const Matrix34 *matrix);
 /* These two copy right, up, at and pos, and not the flags and the padding of an RwMatrix. */
-void MotionMatrixToRwMatrix(RwMatrix *rwMatrix, const Matrix34 *motionMatrix);
-void RwMatrixToMotionMatrix(Matrix34 *motionMatrix, const RwMatrix *rwMatrix);
+void MotionMatrixToRwMatrix(RwMatrixTag *rwMatrix, const Matrix34 *motionMatrix);
+void RwMatrixToMotionMatrix(Matrix34 *motionMatrix, const RwMatrixTag *rwMatrix);
 
 /* Turn a chain of two or three joints so that its end reaches target (inverse kinematics; IK is the
  * original's word, as in Player::IKEventArgs). The chain starts at the position of frame, and each

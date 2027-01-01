@@ -213,7 +213,7 @@ typedef struct Rt2dGlobalVars {
     /* 0xD50 */ RwInt32 numCharCodes;
     /* 0xD54 */ RwUInt8 field_0xD54[0x4];
 } Rt2dGlobalVars;
-CHECK_SIZEOF(Rt2dGlobalVars, 0xD58);
+CHECK_SIZEOF_GC(Rt2dGlobalVars, 0xD58);
 
 extern Rt2dGlobalVars Rt2dGlobals;
 

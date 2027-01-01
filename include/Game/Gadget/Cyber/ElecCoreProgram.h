@@ -86,6 +86,7 @@ class ElecCoreProgram : public Gadget {
     /* 0x2DC */ float m_hitTime; /* how long the current hit is still shown */
     /* 0x2E0 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
 };
-CHECK_SIZEOF(ElecCoreProgram, 0x2E8);
+CHECK_SIZEOF_GC(ElecCoreProgram, 0x2E8);
+CHECK_SIZEOF_PS2(ElecCoreProgram, 0x300);
 
 #endif

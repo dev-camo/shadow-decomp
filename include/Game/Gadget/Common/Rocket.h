@@ -252,7 +252,8 @@ class RocketBase : public Gadget {
     /* 0x98 */ State m_state;
     /* 0x9C */ float field_0x9C; /* ReadOwner zeroes it; nothing in this file reads it */
 };
-CHECK_SIZEOF(RocketBase, 0xA0);
+CHECK_SIZEOF_GC(RocketBase, 0xA0);
+CHECK_SIZEOF_PS2(RocketBase, 0xB0);
 
 } // namespace Rocket
 

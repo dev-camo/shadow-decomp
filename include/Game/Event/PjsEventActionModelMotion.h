@@ -8,7 +8,7 @@
 
 struct RpAtomic;
 struct RpClump;
-typedef struct RwMatrixTag RwMatrix;
+struct RwMatrixTag;
 struct RwFrame;
 struct RpDMorphAnimation;
 class MotionBinding;
@@ -205,7 +205,7 @@ class TPjsEventActionModelMotion {
         return transform;
     }
     /* Copies that node's matrix to matrix. Returns false when there is none. */
-    bool GetAttachMatrix(RwMatrix *matrix);
+    bool GetAttachMatrix(RwMatrixTag *matrix);
     /* The frame of the model that has the id, or null. */
     FrameRef FindFrame(int id);
 

@@ -55,6 +55,14 @@ typedef union RwSplitBits {
 CHECK_SIZEOF(RwSplitBits, 0x4);
 typedef char RwChar;
 
+/* The PS2 loads the rows of a matrix as quadwords (RwMatrixMultiply, 0x2269E8 in the PS2 release
+ * (SLUS-21261)), so its matrices are aligned to 16 bytes. */
+#ifdef PLATFORM_PS2
+#define RW_QUADWORD_ALIGN ATTRIBUTE_ALIGN(16)
+#else
+#define RW_QUADWORD_ALIGN
+#endif
+
 #define RW_STREAM_VERSION 0x37002
 #define RW_STREAM_BUILD 0x37
 #define rwLIBRARYBASEVERSION 0x35000 /* the oldest stream version that is read */
@@ -817,8 +825,12 @@ CHECK_SIZEOF(RwObject, 0x8);
         (dst)->parent = NULL;                                                                      \
     } while (0)
 
-/* A matrix: three axes and a position (0x40 bytes) */
-typedef struct RwMatrixTag {
+/* A matrix: three axes and a position (0x40 bytes). The alignment for the PS2 belongs to the
+ * typedef: in the PS2 release (SLUS-21261) the matrices of BatteryArmy and other classes are at
+ * multiples of 16, while ToRwMatrix (0x2B0F90) copies one in words. CodeWarrior copies a structure
+ * that is aligned itself in quadwords. It also rejects a second typedef without the alignment, so
+ * headers that do not include this one declare struct RwMatrixTag. */
+struct RwMatrixTag {
     /* 0x00 */ RwV3d right;
     /* 0x0C */ RwUInt32 flags;
     /* 0x10 */ RwV3d up;
@@ -827,7 +839,8 @@ typedef struct RwMatrixTag {
     /* 0x2C */ RwUInt32 pad2;
     /* 0x30 */ RwV3d pos;
     /* 0x3C */ RwUInt32 pad3;
-} RwMatrix;
+};
+typedef struct RwMatrixTag RwMatrix RW_QUADWORD_ALIGN;
 CHECK_SIZEOF(RwMatrix, 0x40);
 
 /* A rectangle */
@@ -938,7 +951,8 @@ struct RwCamera {
     /* 0x10C */ RwBBox frustumBoundBox;
     /* 0x124 */ RwV3d frustumCorners[8];
 };
-CHECK_SIZEOF(struct RwCamera, 0x184);
+CHECK_SIZEOF_GC(struct RwCamera, 0x184);
+CHECK_SIZEOF_PS2(struct RwCamera, 0x190);
 
 /* Makes a list empty */
 #define rwLinkListInitialize(list)                                                                 \
@@ -1528,7 +1542,8 @@ struct RwFrame {
     /* 0x9C */ struct RwFrame *next;
     /* 0xA0 */ struct RwFrame *root;
 };
-CHECK_SIZEOF(struct RwFrame, 0xA4);
+CHECK_SIZEOF_GC(struct RwFrame, 0xA4);
+CHECK_SIZEOF_PS2(struct RwFrame, 0xB0);
 
 /* The squared errors a matrix may have and still count as normal, orthogonal or the identity */
 typedef struct RwMatrixTolerance {
@@ -2371,7 +2386,7 @@ typedef struct RxMeshStateVector {
     /* 0xB4 */ void *SourceMesh;
     /* 0xB8 */ void *DataObject;
 } RxMeshStateVector;
-CHECK_SIZEOF(RxMeshStateVector, 0xBC);
+CHECK_SIZEOF_GC(RxMeshStateVector, 0xBC);
 
 /* The transformed vertices and primitive an Im3D render pipeline works on */
 typedef struct _rwIm3DPoolStash {
