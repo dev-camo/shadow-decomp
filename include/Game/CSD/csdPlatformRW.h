@@ -37,7 +37,8 @@ class CPlatformRW : public CPlatform {
     /* 0x7C */ s32 m_savedCullMode;
     /* 0x80 */ RwTexDictionary *m_savedDictionary;
 };
-CHECK_SIZEOF(Chao::CSD::CPlatformRW, 0x84);
+CHECK_SIZEOF_GC(Chao::CSD::CPlatformRW, 0x84);
+CHECK_SIZEOF_PS2(Chao::CSD::CPlatformRW, 0x130);
 
 } // namespace CSD
 } // namespace Chao

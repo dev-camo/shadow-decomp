@@ -44,7 +44,7 @@ struct VolumeShadow {
     /* 0x9C */ RwInt32 m_shadeMode;
     /* 0xA0 */ RwInt32 m_cullMode;
 };
-CHECK_SIZEOF(VolumeShadow, 0xA4);
+CHECK_SIZEOF_GC(VolumeShadow, 0xA4);
 
 } // namespace RW3
 } // namespace Effect

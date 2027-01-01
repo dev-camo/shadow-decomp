@@ -35,7 +35,8 @@ struct ScreenColor {
     /* 0x14 */ RwRaster *m_ownedRaster;
     /* 0x18 */ RwIm2DVertex m_vertices[4];
 };
-CHECK_SIZEOF(ScreenColor, 0x78);
+CHECK_SIZEOF_GC(ScreenColor, 0x78);
+CHECK_SIZEOF_PS2(ScreenColor, 0x120);
 
 } // namespace RW3
 } // namespace Effect

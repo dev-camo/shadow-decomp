@@ -79,7 +79,8 @@ class FadeManager {
     /* 0x3E4 */ RwIm2DVertex m_logoVertices[4];
     /* 0x444 */ BOOL m_showLogo;
 };
-CHECK_SIZEOF(FadeManager, 0x448);
+CHECK_SIZEOF_GC(FadeManager, 0x448);
+CHECK_SIZEOF_PS2(FadeManager, 0xB40);
 
 } // namespace Fade
 } // namespace System

@@ -47,9 +47,11 @@ class TMovieManager : public Task {
 };
 /* The size PlayMovie allocates (0x8003714C in USA). */
 #if defined(VERSION_GUPE8P) || defined(VERSION_SLUS_212_61)
-CHECK_SIZEOF(TMovieManager, 0x130);
+CHECK_SIZEOF_GC(TMovieManager, 0x130);
+CHECK_SIZEOF_PS2(TMovieManager, 0x1D0);
 #else
-CHECK_SIZEOF(TMovieManager, 0x138);
+CHECK_SIZEOF_GC(TMovieManager, 0x138);
+CHECK_SIZEOF_PS2(TMovieManager, 0x1E0);
 #endif
 
 /* The greatest size of a movie's pictures, which selects the settings of the player (names

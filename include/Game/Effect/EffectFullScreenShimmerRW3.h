@@ -58,7 +58,8 @@ struct FullScreenShimmer {
     /* 0xCC */ s32 m_gridWidth;
     /* 0xD0 */ s32 m_gridHeight;
 };
-CHECK_SIZEOF(FullScreenShimmer, 0xD4);
+CHECK_SIZEOF_GC(FullScreenShimmer, 0xD4);
+CHECK_SIZEOF_PS2(FullScreenShimmer, 0x180);
 
 } // namespace RW3
 } // namespace Effect

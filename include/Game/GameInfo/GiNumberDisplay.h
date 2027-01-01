@@ -143,7 +143,8 @@ class TGiNumberDisplay {
     TGiNumberDisplay(const TGiNumberDisplay &);
     TGiNumberDisplay &operator=(const TGiNumberDisplay &);
 };
-CHECK_SIZEOF(TGiNumberDisplay, 0x4E0);
+CHECK_SIZEOF_GC(TGiNumberDisplay, 0x4E0);
+CHECK_SIZEOF_PS2(TGiNumberDisplay, 0xC70);
 CHECK_SIZEOF(TGiNumberDisplay::Layout, 0x5C);
 
 #endif

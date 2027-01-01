@@ -52,7 +52,8 @@ class StaffRollFont {
     /* 0x80 */ s32 m_x;
     /* 0x84 */ s32 m_y;
 };
-CHECK_SIZEOF(StaffRollFont, 0x88);
+CHECK_SIZEOF_GC(StaffRollFont, 0x88);
+CHECK_SIZEOF_PS2(StaffRollFont, 0x130);
 
 } // namespace StaffRoll
 } // namespace AdvReal
