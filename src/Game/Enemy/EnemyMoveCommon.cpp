@@ -28,8 +28,7 @@ bool FilterEnemyGround(const CollisionFilterRecord *record) {
 /* Take the first hit that did not start inside the range. Leave the outputs alone on a miss. */
 unsigned int FindEnemyGround(const Vector3 *position, float *height, Vector3 *normal, int flags,
                              int group) {
-    Vector3 end(position->x, position->y - 10000.0f, position->z);
-    Line segment(*position, end);
+    Line segment(*position, Vector3(position->x, position->y - 10000.0f, position->z));
     CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
         &segment, flags, group, FilterEnemyGround, 0);
     unsigned int result = 0;
@@ -87,12 +86,11 @@ void EnemyWallProbe::Update(const Vector3 &nextPosition) {
     m_contact.Set(touched);
 }
 
-EnemyWallProbe::EnemyWallProbe() {
-    m_displacement.Set(0.0f, 0.0f, 0.0f);
+inline EnemyWallProbe::EnemyWallProbe() : m_displacement(0.0f, 0.0f, 0.0f) {
     m_contact.Reset(false);
 }
 
-void EnemyWallProbe::Setup(Enemy *enemy) {
+inline void EnemyWallProbe::Setup(Enemy *enemy) {
     SetEnemy(enemy);
     m_sphere.center = m_enemy->GetPosition();
     m_sphere.radius = m_enemy->m_parameter->GetDimensions()->radius;
@@ -104,8 +102,7 @@ EnemyMoveCommon::EnemyMoveCommon() {
     m_heightAboveGround = 0.0f;
     m_groundHeight = -999999.0f;
     m_groundKind = 15;
-    const Vector3 up(0.0f, 1.0f, 0.0f);
-    m_groundNormal = up;
+    m_groundNormal = Vector3(0.0f, 1.0f, 0.0f);
     m_wallCheckEnabled = true;
     m_knockbackActive = false;
     m_firstKnockbackFrame = false;
@@ -118,14 +115,9 @@ void EnemyMoveCommon::SetupMovement() {
     UpdateMovement(0.0f);
 }
 
-const Vector3 &EnemyWallProbe::GetDisplacement() const {
-    return m_displacement;
-}
-
 void EnemyMoveCommon::UpdateMovement(float deltaTime) {
     if (IsFlyer()) {
-        const Vector3 &currentPosition = m_enemy->GetPosition();
-        m_enemy->m_boundary.SetMoveCenter(currentPosition);
+        m_enemy->SetMoveCenter(m_enemy->GetPosition());
     }
     if (m_knockbackActive) {
         m_enemy->GetMovementDelta() += UpdateKnockback(deltaTime);
@@ -136,7 +128,7 @@ void EnemyMoveCommon::UpdateMovement(float deltaTime) {
         Vector3 fromOrigin = m_nextPosition - m_enemy->GetHomePosition();
         fromOrigin.y = 0.0f;
         fromOrigin.Normalize();
-        fromOrigin *= m_enemy->GetMoveRange();
+        fromOrigin.Scale(m_enemy->GetMoveRange());
         m_nextPosition.x = fromOrigin.x + m_enemy->GetHomePosition().x;
         m_nextPosition.z = fromOrigin.z + m_enemy->GetHomePosition().z;
         movement.x = m_nextPosition.x - m_enemy->GetPosition().x;
@@ -167,9 +159,9 @@ void EnemyMoveCommon::UpdateMovement(float deltaTime) {
     Vector3 position = probePosition;
     probePosition.y += 10.0f;
     m_groundHeight = -999999.0f;
-    unsigned int flags = FindEnemyGround(&probePosition, &m_groundHeight, &m_groundNormal,
-                                         COLLISION_QUERY_ALL, CULLING_GROUP_GROUND_SEARCH);
-    if (flags != 0) {
+    unsigned int flags;
+    if ((flags = FindEnemyGround(&probePosition, &m_groundHeight, &m_groundNormal,
+                                 COLLISION_QUERY_ALL, CULLING_GROUP_GROUND_SEARCH)) != 0) {
         float groundHeight = m_groundHeight;
         position.y = position.y > groundHeight ? position.y : groundHeight;
     } else if (!IsFlyer()) {
@@ -178,9 +170,8 @@ void EnemyMoveCommon::UpdateMovement(float deltaTime) {
         position.z = m_enemy->GetPosition().z;
         probePosition = position;
         m_groundHeight = -999999.0f;
-        flags = FindEnemyGround(&probePosition, &m_groundHeight, &m_groundNormal,
-                                COLLISION_QUERY_ALL, CULLING_GROUP_GROUND_SEARCH);
-        if (flags != 0) {
+        if ((flags = FindEnemyGround(&probePosition, &m_groundHeight, &m_groundNormal,
+                                     COLLISION_QUERY_ALL, CULLING_GROUP_GROUND_SEARCH)) != 0) {
             float groundHeight = m_groundHeight;
             position.y = position.y > groundHeight ? position.y : groundHeight;
         }
@@ -212,10 +203,6 @@ void EnemyMoveCommon::UpdateMovement(float deltaTime) {
 
 bool EnemyMoveCommon::IsOnGround() {
     return m_heightAboveGround < 5.0f;
-}
-
-bool EnemyWallProbe::IsTouchingWall() const {
-    return m_contact.GetCurrent();
 }
 
 bool EnemyMoveCommon::IsTouchingWall() {

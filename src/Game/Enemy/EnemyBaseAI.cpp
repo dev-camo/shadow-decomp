@@ -276,20 +276,18 @@ bool EnemyTurnControl::TurnToDirection(const Vector3 &direction) {
     return pitchDone & yawDone;
 }
 
-EnemyTurnControl::EnemyTurnControl() {}
-
-void EnemyAIStateMachine::Initialize(EnemyBaseAI *ai) {
+inline void EnemyAIStateMachine::Initialize(EnemyBaseAI *ai) {
     m_ai = ai;
     ChangeState(EnemyAIState_EnemyBaseAI_None::Instance());
     m_locked = 0;
 }
 
-void EnemyTargetInfo::Initialize(Enemy *enemy, EnemyBaseAI *ai) {
+inline void EnemyTargetInfo::Initialize(Enemy *enemy, EnemyBaseAI *ai) {
     SetEnemy(enemy);
     m_ai = ai;
 }
 
-void EnemyTurnControl::Initialize(Enemy *enemy, EnemyBaseAI *ai) {
+inline void EnemyTurnControl::Initialize(Enemy *enemy, EnemyBaseAI *ai) {
     SetEnemy(enemy);
     m_ai = ai;
     m_turnSpeed = m_enemy->m_parameter->GetTurnSpeed();

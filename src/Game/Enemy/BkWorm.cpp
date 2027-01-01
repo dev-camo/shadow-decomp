@@ -94,7 +94,7 @@ const int s_wormBoneIndices[3] = {BkWormFile::BKWORM_BON, BkWormFile::BKWORM6_BO
 BkWormBase::BkWormBase() : EnemyWalkerCommon(ENEMY_BK_WORM) {
     SetEnemy(this);
     SetPushOutEnabled(false);
-    m_wallCheckEnabled = false;
+    SetWallCheckEnabled(false);
     m_voiceTimer = RandomRange(8.0f, 12.0f);
 }
 

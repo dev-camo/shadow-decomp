@@ -12,7 +12,7 @@ template <class Base, class AI> class EnemyTemplate : public Base, public AI, pu
   public:
     EnemyTemplate(Task *parent, SetAdapter *owner) : Base(), AI(), TEnemySetTask(parent, owner) {
         SetEnemy(this);
-        this->m_control = this;
+        this->SetControl(this);
     }
     virtual ~EnemyTemplate() {}
     virtual SetAdapter *GetSetAdapter() {

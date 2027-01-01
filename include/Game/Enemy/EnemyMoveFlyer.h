@@ -11,7 +11,7 @@ class EnemyMoveFlyer : public EnemyMoveCommon, public virtual EnemyReferer {
   public:
     /* The constructor at 0x801909DC disables the wall check that EnemyMoveCommon enables. */
     EnemyMoveFlyer() {
-        m_wallCheckEnabled = false;
+        SetWallCheckEnabled(false);
     }
     /* Defined in the class: the DOL keeps BkWingLarge.cpp's copy (USA (GUPE8P) 0x8018FBD0) among
      * the copies that the vtables of that file bring, and this class's vtable (0x80532FC0) with

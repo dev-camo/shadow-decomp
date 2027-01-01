@@ -23,15 +23,20 @@ class CharCommand;
 class EnemyBaseAI;
 class TEnemyAIState;
 
-/* Each EnemyBaseAI has its own state machine. States can serve several enemies, so SetOwner selects
- * the AI before Enter, Update or Exit. Names and const qualifiers inferred. */
+/* Each EnemyBaseAI has its own state machine. States can serve several enemies, so SetOwner
+ * selects the AI before Enter, Update or Exit. Names and const qualifiers inferred.
+ *
+ * EnemyBaseAI.cpp defines the three Initialize methods beside their only caller. In USA
+ * (GUPE8P) their copies follow the constructor in reverse call order, starting at 0x8019F114.
+ * The PS2 release (SLUS-21261) expands them there, with calls to SetEnemy for the target and
+ * turn helpers at 0x3BDFF8 and 0x3BE00C. */
 struct EnemyAIStateMachine {
     /* EnemyBaseAI's constructor clears the three pointers inline (USA (GUPE8P)
      * 0x8019EE60-0x8019EE68). */
     EnemyAIStateMachine();
 
     /* Binds the AI, tries to enter None and then clears the lock. See the constructor. */
-    void Initialize(EnemyBaseAI *ai);
+    inline void Initialize(EnemyBaseAI *ai);
     /* A null state never matches, even when there is no current state. */
     bool IsState(const TEnemyAIState *state) const;
     void ReturnToPreviousState();
@@ -57,7 +62,7 @@ CHECK_SIZEOF(EnemyAIStateMachine, 0x10);
  * types are inferred. */
 struct EnemyTargetInfo : public EnemyReferer {
     EnemyTargetInfo();
-    void Initialize(Enemy *enemy, EnemyBaseAI *ai);
+    inline void Initialize(Enemy *enemy, EnemyBaseAI *ai);
     /* Target position minus enemy position, including height. */
     const Vector3 &GetDirection();
     float GetYawError();
@@ -96,8 +101,8 @@ CHECK_SIZEOF(EnemyTargetInfo, 0x28);
 /* The AI takes its turn speed from slot 0x34 of the enemy's parameters. Names and reference types
  * inferred. */
 struct EnemyTurnControl : public EnemyReferer {
-    EnemyTurnControl();
-    void Initialize(Enemy *enemy, EnemyBaseAI *ai);
+    EnemyTurnControl() {}
+    inline void Initialize(Enemy *enemy, EnemyBaseAI *ai);
 
     /* Each pitch or yaw step covers half the remaining angle, capped at the turn speed times the
      * elapsed time and then raised to at least one degree. AdjustAngle stops at the target if it is
