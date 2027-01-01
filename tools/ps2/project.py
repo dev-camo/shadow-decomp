@@ -111,6 +111,7 @@ def configure_ps2(
                 Object(Matching, "Game/Stage/Stg0402.cpp"),
                 Object(Matching, "Game/Player/Npc/NpcSpawn.cpp"),
                 Object(Matching, "Game/Mission/GoalMission.cpp"),
+                Object(Matching, "Game/System/FileList.cpp"),
                 Object(Matching, "Game/GameState/FrameTime.cpp"),
                 Object(Matching, "Game/Gadget/GadgetBuilderCrashInfoCtrl.cpp"),
                 Object(Matching, "Game/Stage/Stg0501.cpp"),
