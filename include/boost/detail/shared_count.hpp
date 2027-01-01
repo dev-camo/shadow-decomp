@@ -108,10 +108,12 @@ class sp_counted_base {
     sp_counted_base(sp_counted_base const &);
     sp_counted_base &operator=(sp_counted_base const &);
 
+    // long has 64 bits on the PS2, so the counts are at 0x8 and 0x10 there.
     /* 0x4 */ long use_count_;  // #shared
     /* 0x8 */ long weak_count_; // #weak + (#shared != 0)
 };
-CHECK_SIZEOF(boost::detail::sp_counted_base, 0xC);
+CHECK_SIZEOF_GC(boost::detail::sp_counted_base, 0xC);
+CHECK_SIZEOF_PS2(boost::detail::sp_counted_base, 0x18);
 
 template <class P, class D> class sp_counted_base_impl : public sp_counted_base {
   private:
