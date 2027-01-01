@@ -37,6 +37,7 @@ def configure_ps2(
     ) -> list[str]:
         return [
             opt,
+            "-opt nointrinsics",
             "-inline " + inline,
             "-str reuse,readonly",
             "-RTTI " + rtti,
