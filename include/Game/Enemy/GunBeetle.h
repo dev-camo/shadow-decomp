@@ -19,7 +19,7 @@ class SetAdapter;
 struct GunBeetleSetData : public FlyerSetData {
     GunBeetleSetData();
 
-    /* 0x38 */ int bodyType;   /* 1 for the one with twice the health, see GetMaxHp */
+    /* 0x38 */ int bodyType;   /* a GunBeetleBase::BodyType */
     /* 0x3C */ int weaponType; /* a GunBeetleWeapon::Type */
     /* How long the spark of ACTION_SPARK lasts, in seconds, and the fuse time of the bombs of
      * GunBeetleWeapon::TYPE_BOMB. */
@@ -119,6 +119,10 @@ class GunBeetleBase : public FlyerCommonBase {
     /* The values of m_sparkState. */
     enum SparkState { SPARK_STATE_START = 0, SPARK_STATE_WAIT = 1, SPARK_STATE_DISCHARGE = 2 };
 
+    /* The values of GunBeetleSetData::bodyType, named after the models BEETLEBOMB_DFF and
+     * BEETLEGOLD_DFF. The golden one has twice the health, see GetMaxHp. */
+    enum BodyType { BODY_NORMAL = 0, BODY_GOLD = 1 };
+
     GunBeetleBase();
     virtual ~GunBeetleBase();
     virtual void CheckAppearance();
@@ -146,6 +150,14 @@ class GunBeetleBase : public FlyerCommonBase {
     virtual void CreateRender();
     virtual void SetupDisplay();
     virtual void UpdateDisplay(float dt);
+
+    /* Matching workaround: this inline getter is inferred. The PS2 release (SLUS-21261) loads one
+     * byte of the 32-bit field in OnDeath, SetupDisplay and ResetFromSetData (0x423798, 0x4235A0
+     * and 0x423114), but the whole word for the last test of ResetFromSetData (0x4231D4). On the
+     * GameCube a read of the field gives the same code. Revisit if a build retains the getter. */
+    GunBeetleWeapon::Type GetWeaponType() const {
+        return static_cast<GunBeetleWeapon::Type>(m_setData.weaponType);
+    }
 
     /* 0x310 */ GunBeetleSetData m_setData;
     /* 0x358 */ GunBeetleWeapon *m_weapon;
