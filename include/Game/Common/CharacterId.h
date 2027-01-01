@@ -7,7 +7,9 @@
  * 0x80086618, PAL (GUPP8P) 0x80086654), indexing g_characterTable by PlayerObject::GetCharacter
  * puts the player pointer in r4 and the table address in r3; GC/2.7 assigns those registers when
  * GetCharacter returns an enum, whereas changing only its return type to int swaps r3 and r4 (the
- * load order is unchanged, and casting from an integer field also matches this lookup). */
+ * load order is unchanged, and casting from an integer field also matches this lookup). In the PS2
+ * release (SLUS-21261) PlayerBase's constructor stores its argument of this type as a word
+ * (0x48A488), although enums take one byte there when their values allow it. */
 enum CharacterId {
     CHARACTER_NONE, /* "---" */
     CHARACTER_SONIC,
@@ -28,7 +30,11 @@ enum CharacterId {
     CHARACTER_2P_GUN_PINK,
     CHARACTER_2P_GUN_BLUE,
     CHARACTER_2P_CANNON_ORANGE,
-    CHARACTER_2P_CANNON_GREEN
+    CHARACTER_2P_CANNON_GREEN,
+
+    /* Matching workaround: makes the enumeration a word on the PS2, as in the release (see above).
+     * The enumerator is inferred; a pragma would do the same. Revisit if a release shows which. */
+    CHARACTER_FORCE_INT = 0x7FFFFFFF
 };
 
 #endif

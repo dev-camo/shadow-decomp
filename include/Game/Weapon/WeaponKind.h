@@ -12,9 +12,9 @@ namespace Weapon {
  * new and the held weapon (USA (GUPE8P) 0x8023B238-0x8023B248), an accessor that returns an enum
  * gives the original's registers (r0 and r4), while int, long and unsigned types exchange them. The
  * PS2 release (SLUS-21261) loads a word here (0x502054), although enums take one byte there when
- * their values allow it, so the original has an enumerator that needs more; it is unknown. Kind and
- * Id are inferred names. Their form is that of ShootingGame::Kind::__Kind, which the RTTI strings
- * give, and of the weapons' Type::Laser (WeaponBase.h). */
+ * their values allow it. Kind and Id are inferred names. Their form is that of
+ * ShootingGame::Kind::__Kind, which the RTTI strings give, and of the weapons' Type::Laser
+ * (WeaponBase.h). */
 namespace Kind {
 enum Id {
     None = 0,
@@ -104,7 +104,11 @@ enum Id {
     EmbeddedBazooka,
     ChaosSpear,
 
-    Count
+    Count,
+
+    /* Matching workaround: makes the enumeration a word on the PS2, as in the release (see above).
+     * The enumerator is inferred; a pragma would do the same. Revisit if a release shows which. */
+    ForceInt = 0x7FFFFFFF
 };
 } // namespace Kind
 

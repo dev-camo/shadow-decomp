@@ -169,6 +169,7 @@ class AirSaucer : public TVehicleBase {
     static const char *s_name;
 };
 CHECK_SIZEOF_GC(Vehicle::AirSaucer, 0x180);
+CHECK_SIZEOF_PS2(Vehicle::AirSaucer, 0x200);
 
 } // namespace Vehicle
 

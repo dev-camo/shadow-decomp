@@ -254,6 +254,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     /* 0x11C */ State m_state;
 };
 CHECK_SIZEOF_GC(ContainerNormal, 0x120);
+CHECK_SIZEOF_PS2(ContainerNormal, 0x180);
 
 } // namespace Container
 

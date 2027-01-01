@@ -39,6 +39,7 @@ class InternalOption : public PlayerObject {
     /* 0x68 */ boost::shared_ptr<PlayerBase> m_player; /* name inferred */
 };
 CHECK_SIZEOF_GC(InternalOption, 0x70);
+CHECK_SIZEOF_PS2(InternalOption, 0xA0);
 
 /* A second character info of the same shape (class name from RTTI). It differs from InternalOption
  * in ExecuteCommand, which executes the command on the player where InternalOption passes it on,
@@ -68,6 +69,7 @@ class ExternalOption : public PlayerObject {
     /* 0x68 */ boost::shared_ptr<PlayerBase> m_player; /* name inferred */
 };
 CHECK_SIZEOF_GC(ExternalOption, 0x70);
+CHECK_SIZEOF_PS2(ExternalOption, 0xA0);
 
 InternalOption::InternalOption(const boost::shared_ptr<PlayerBase> &player, Id id)
     : PlayerObject(id), m_player(player) {

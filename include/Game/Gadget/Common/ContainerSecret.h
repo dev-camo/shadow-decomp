@@ -174,6 +174,7 @@ class ContainerSecret : public GadgetPickup::PickupBase {
     /* 0xF8 */ BitSet32 m_sweepFlags; /* SweepFlag bits */
 };
 CHECK_SIZEOF_GC(ContainerSecret, 0xFC);
+CHECK_SIZEOF_PS2(ContainerSecret, 0x150);
 
 } // namespace Container
 

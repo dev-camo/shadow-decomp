@@ -273,6 +273,7 @@ class Diablon : public CharInfo {
 };
 /* Matches Create's 0xD4 allocation size. */
 CHECK_SIZEOF_GC(Boss::Diablon::Diablon, 0xD4);
+CHECK_SIZEOF_PS2(Boss::Diablon::Diablon, 0xF0);
 
 } // namespace Diablon
 } // namespace Boss
