@@ -36,7 +36,6 @@ class ElecWakka : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ GadgetModelInfo *m_model;
-    /* 0x3C */ u32 field_0x3C;
 };
 CHECK_SIZEOF(ElecWakka, 0x40);
 

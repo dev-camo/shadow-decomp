@@ -48,7 +48,6 @@ class ElecCube : public Gadget {
     /* 0x40 */ float m_timer;         /* time into the current turn (inferred) */
     /* 0x44 */ Angle3 m_rotationFrom; /* names inferred */
     /* 0x50 */ Angle3 m_rotationTo;
-    /* 0x5C */ u32 field_0x5C;
 };
 CHECK_SIZEOF(ElecCube, 0x60);
 

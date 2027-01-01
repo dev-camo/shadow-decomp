@@ -39,7 +39,6 @@ class ElecCircuitExit : public Gadget {
     /* 0x38 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* 0x3C */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x44 */ boost::weak_ptr<CharInfo> field_0x44;
-    /* 0x4C */ u32 field_0x4C;
 };
 CHECK_SIZEOF(ElecCircuitExit, 0x50);
 

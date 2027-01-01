@@ -57,7 +57,6 @@ class Gadget : public Task {
     static const char *s_name;
 
     /* 0x28 */ SetAdapter *m_owner;
-    /* 0x2C */ u32 field_0x2C;
 };
 CHECK_SIZEOF(Gadget, 0x30);
 

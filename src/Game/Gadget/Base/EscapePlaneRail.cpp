@@ -64,7 +64,6 @@ class EscapePlaneRail : public Gadget {
     /* 0x48 */ State m_state;
     /* 0x4C */ s32 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* 0x50 */ Vector3 m_startPosition;
-    /* 0x5C */ u32 field_0x5C; /* in the allocation size (0x60); no code here touches it */
 };
 CHECK_SIZEOF(EscapePlaneRail, 0x60);
 

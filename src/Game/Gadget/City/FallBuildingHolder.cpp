@@ -153,7 +153,6 @@ class FallBuildingHolder : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<FallBuilding> m_building;
     /* 0x38 */ FallBuildingParams m_params;
-    /* 0x3C */ u32 field_0x3C; /* not accessed here; the object is 0x40 bytes */
 };
 CHECK_SIZEOF(FallBuildingHolder, 0x40);
 

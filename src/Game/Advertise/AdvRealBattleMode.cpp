@@ -93,7 +93,6 @@ class Phase::phaseImpl {
     /* The last player whose box is marked as taken (name inferred from UpdateDisplay). */
     /* 0x38 */ int m_activePlayer;
     /* 0x3C */ bool m_selectShown; /* the arena's "Select" motion has started (name inferred) */
-    /* 0x3D */ u8 field_0x3D[0x40 - 0x3D];
     /* Seconds left before the character select goes on (name inferred). */
     /* 0x40 */ float m_wait;
     /* 0x44 */ int field_0x44;

@@ -39,8 +39,6 @@ class ElecSmallCube : public Gadget {
     /* 0x40 */ float m_timer;
     /* 0x44 */ Angle3 m_rotationFrom;
     /* 0x50 */ Angle3 m_rotationTo;
-    /* Unclassified storage in the original 0x60-byte allocation; no accesses are identified. */
-    /* 0x5C */ unsigned char field_0x5C[4];
 
   private:
     void PickNextRotation();

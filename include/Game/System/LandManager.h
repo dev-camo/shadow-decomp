@@ -184,7 +184,6 @@ class LandManager : public Sonicteam::System::Singleton<LandManager> {
     /* The constructor sets it, TPauseManager sets it when the pause opens and clears it when the
      * pause ends. Nothing reads it, in the PS2 release either (meaning unknown). */
     /* 0x180A */ bool field_0x180A;
-    /* 0x180B */ u8 field_0x180B;
     /* The K value of the block textures' mipmaps, from the stage's settings. Only the PS2 release
      * uses it: it passes the value with the block textures to its texture manager (0x469160). */
     /* 0x180C */ f32 m_mipmapK;

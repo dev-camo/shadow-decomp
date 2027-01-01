@@ -40,7 +40,6 @@ class Effect : public Task {
     void SetMatrix(const Matrix34 *matrix);
 
     /* 0x28 */ boost::scoped_ptr<Impl> m_impl;
-    /* 0x2C */ u8 field_0x2C[0x30 - 0x2C];
 };
 CHECK_SIZEOF(Vehicle::Effect, 0x30);
 

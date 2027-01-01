@@ -37,7 +37,6 @@ class VehicleTask : public Task {
     /* 0x28 */ boost::shared_ptr<TVehicleBase> m_vehicle;
     /* -1 at first; the vehicle is removed only when the range is positive. */
     /* 0x30 */ float m_removalRange;
-    /* 0x34 */ u32 field_0x34; /* not seen used; the creator allocates 0x38 bytes */
 };
 CHECK_SIZEOF(Vehicle::VehicleTask, 0x38);
 

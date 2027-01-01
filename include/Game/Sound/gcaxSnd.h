@@ -320,7 +320,6 @@ typedef struct GcaxWork {
     /* 0x00008 */ s32 lock;   /* nesting count; the frame update runs only at 1 */
     /* 0x0000C */ s32 numVoices;
     /* 0x00010 */ s32 numNotes;
-    /* 0x00014 */ u8 field_0x14[0x4];
     /* 0x00018 */ OSTime time; /* of the current frame update */
     /* 0x00020 */ OSTime prevTime;
     /* 0x00028 */ s32 elapsed;      /* low word of time - the sequence's last time */

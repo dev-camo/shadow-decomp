@@ -38,7 +38,6 @@ class ShadowExecuter : public Executer {
 
     /* The time in seconds since UpdateSuper last took a ring. */
     /* 0x50 */ float m_superTime;
-    /* 0x54 */ u8 field_0x54[0x58 - 0x54];
 };
 CHECK_SIZEOF(ShadowExecuter, 0x58);
 

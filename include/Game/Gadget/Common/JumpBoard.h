@@ -52,8 +52,6 @@ class JumpBoard : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GadgetUtility::Watcher> m_watcher;
     /* 0x48 */ JumpBoardParams m_params;
-    /* Unclassified storage in the original 0x58-byte allocation; no accesses are identified. */
-    /* 0x54 */ unsigned char field_0x54[4];
 };
 CHECK_SIZEOF(JumpBoard, 0x58);
 

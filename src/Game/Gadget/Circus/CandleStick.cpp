@@ -127,7 +127,6 @@ class CandleStick : public Gadget {
     /* 0x50 */ CandleStickSetState *m_data;
     /* 0x54 */ CandleStickParams m_params;
     /* 0x58 */ AudioLoopHandle m_sound;
-    /* 0x74 */ u32 field_0x74; /* not accessed here; the object is 0x78 bytes */
 };
 CHECK_SIZEOF(CandleStick, 0x78);
 

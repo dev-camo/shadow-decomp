@@ -39,7 +39,6 @@ class DebugDisp : public Task {
     /* 0x28 */ Render *m_opaqueLayer;
     /* 0x2C */ Render *m_translucentLayer;
     /* 0x30 */ Render *m_spriteLayer;
-    /* 0x34 */ u8 field_0x34[0x38 - 0x34];
 };
 CHECK_SIZEOF(DebugDisp, 0x38);
 

@@ -94,6 +94,8 @@ class Task {
 
     /* 0x20 */ TickCount m_updateTicks;
 };
+/* m_updateTicks aligns Task to 8 bytes, so the size of every class derived from it is a multiple of
+ * 8. What is left behind the last member is padding. */
 CHECK_SIZEOF(Task, 0x28);
 
 /* Create and delete the counter that UpdateTimed reads. The game calls them once, when it starts

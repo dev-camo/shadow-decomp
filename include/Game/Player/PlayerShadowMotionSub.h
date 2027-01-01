@@ -37,7 +37,6 @@ class MotionSub : public Task {
     virtual void Update(float dt);
 
     /* 0x28 */ boost::scoped_ptr<Impl> m_impl;
-    /* 0x2C */ u8 field_0x2C[4]; /* Unrecovered storage. */
 
   private:
     /* The task tree destroys the task through Task's virtual destructor, and this file never

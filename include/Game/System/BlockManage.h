@@ -163,7 +163,6 @@ class TBlockManage : public Task, public HandleUser {
     /* 0x978 */ bool m_loading; /* whether a block of the current row is still loading */
     /* Set once every block of the current row was loaded; ForceUpdate and Unload clear it. */
     /* 0x979 */ bool m_loaded;
-    /* 0x97A */ u8 field_0x97A[0x980 - 0x97A]; /* nothing uses it */
 };
 CHECK_OFFSETOF(TBlockManage, m_slot, 0x30);
 CHECK_OFFSETOF(TBlockManage, m_waitFrames, 0x40);

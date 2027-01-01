@@ -49,8 +49,6 @@ class NpcHand : public Task {
 
   private:
     /* 0x28 */ boost::scoped_ptr<NpcHandImpl> m_impl;
-    /* 0x2C: not written by the constructor or destructor (meaning unknown). */
-    /* 0x2C */ u8 field_0x2C[4];
 };
 CHECK_SIZEOF(NpcHand, 0x30);
 

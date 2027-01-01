@@ -93,7 +93,6 @@ class ShadowWeapon : public WeaponBase {
     /* 0x40 */ Vector3 m_recoil;
     /* 0x4C */ Vector3 m_gripOffset;
     /* 0x58 */ float m_gripAngle; /* in degrees, from Weapon::GetGripAngleRatio */
-    /* 0x5C */ u32 field_0x5C;    /* not touched by the constructor; size from Create */
 };
 CHECK_SIZEOF(ShadowWeapon, 0x60);
 

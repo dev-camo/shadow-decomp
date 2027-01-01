@@ -52,7 +52,6 @@ class TOneFileNotice : public Task {
     /* 0x28 */ ExpandCallback m_callback;
     /* 0x2C */ int m_size;
     /* 0x30 */ void *m_user;
-    /* 0x34 */ u32 field_0x34;
 };
 CHECK_SIZEOF(TOneFileNotice, 0x38);
 
@@ -181,7 +180,6 @@ template <class T> class TOneFileAsync : public Task {
     /* 0x50 */ bool m_reading;
     /* 0x54 */ RwTexDictionary *m_textures; /* the current dictionary when the task was created */
     /* 0x58 */ bool m_done;                 /* nothing sets it */
-    /* 0x5C */ u32 field_0x5C;
 };
 CHECK_SIZEOF(TOneFileAsync<void>, 0x60);
 

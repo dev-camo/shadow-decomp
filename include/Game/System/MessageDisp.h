@@ -74,7 +74,6 @@ class TMessageDisp {
     /* 0x5C */ MessageTable *m_table;
     /* 0x60 */ u8 field_0x60;
     /* 0x61 */ bool m_useFontBank;
-    /* 0x62 */ u8 field_0x62[2];
     /* 0x64 */ float m_fontHeight;
     /* 0x68 */ float field_0x68;
     /* 0x6C */ float m_lineSpacing;

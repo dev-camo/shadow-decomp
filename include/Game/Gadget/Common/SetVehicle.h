@@ -69,7 +69,6 @@ class SetVehicleTask : public Gadget {
      * check fails; from then on UpdateBody only watches the vehicle (inferred). */
     /* 0x58 */ u8 m_vehicleCreated;
     /* 0x59 */ u8 m_comId;
-    /* 0x5C */ u32 field_0x5C; /* never accessed; Create allocates 0x60 bytes */
 };
 CHECK_SIZEOF(SetVehicle::SetVehicleTask, 0x60);
 

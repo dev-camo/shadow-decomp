@@ -147,7 +147,6 @@ class SetHintCollision : public Gadget {
     /* 0x74 */ s32 m_comId;
     /* Flag bits (FLAG_ALLOW_NPC, FLAG_PLAYED). */
     /* 0x78 */ BitSet32 m_hintFlags;
-    /* 0x7C */ u8 field_0x7C[0x80 - 0x7C]; /* allocated by Create; not read by this file */
 };
 CHECK_SIZEOF(SetHintCollision, 0x80);
 

@@ -122,8 +122,6 @@ class Fan : public Gadget {
     /* 0x90 */ float m_speedStep;
     /* 0x94 */ float m_speed;    /* the motion's frame speed, from 0 to 1 */
     /* 0x98 */ BitSet32 m_flags; /* Flag bits */
-    /* Unclassified storage in the original 0xA0-byte allocation; no accesses are identified. */
-    /* 0x9C */ unsigned char field_0x9C[4];
 };
 CHECK_SIZEOF(Fan, 0xA0);
 

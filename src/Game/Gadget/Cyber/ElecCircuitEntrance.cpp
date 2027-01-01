@@ -76,7 +76,6 @@ class ElecCircuitEntrance : public Gadget {
      * circuit (name inferred): OnHitChar ignores the currently stored player, overwrites it when
      * another qualifying player hits, and OnCollisionEnd clears the last live pointer. */
     /* 0x44 */ boost::weak_ptr<CharInfo> m_ignoredPlayer;
-    /* 0x4C */ u32 field_0x4C;
 };
 CHECK_SIZEOF(ElecCircuitEntrance, 0x50);
 

@@ -66,7 +66,6 @@ class GravityChangeCollision : public Gadget {
     /* 0x40 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x48 */ boost::shared_ptr<CharaColliBase> m_colli;
     /* 0x50 */ BitSet32 m_hitFlags; /* Flag bits */
-    /* 0x54 */ u32 field_0x54;
 };
 CHECK_SIZEOF(GravityChangeCollision, 0x58);
 

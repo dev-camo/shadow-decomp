@@ -42,8 +42,6 @@ class ElecKyuu : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x40 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x48 */ RpClump *m_clump;
-    /* Unclassified storage in the original 0x50-byte allocation; no accesses are identified. */
-    /* 0x4C */ unsigned char field_0x4C[4];
 };
 CHECK_SIZEOF(ElecKyuu, 0x50);
 
