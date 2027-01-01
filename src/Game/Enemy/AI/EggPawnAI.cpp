@@ -163,7 +163,9 @@ void EnemyAIState_EggPawnAI_DashAttack::Update() {
     case 1:
         if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
             m_ai->OnWait();
-        } else if (m_ai->m_timer.IsExpired()) {
+            return;
+        }
+        if (m_ai->m_timer.IsExpired()) {
             m_ai->m_timer.Set(3.0f);
             m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
             if (m_ai->m_pawn->HasShield()) {
@@ -209,7 +211,9 @@ void EnemyAIState_EggPawnAI_TukiAttack::Update() {
     case 2:
         if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
             m_ai->OnWait();
-        } else if (m_ai->m_timer.IsExpired()) {
+            return;
+        }
+        if (m_ai->m_timer.IsExpired()) {
             m_ai->m_timer.Set(3.0f);
             m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
             if (m_ai->m_pawn->HasShield()) {
@@ -244,7 +248,9 @@ void EnemyAIState_EggPawnAI_WeaponAttack::Update() {
     case 1:
         if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
             m_ai->OnWait();
-        } else if (m_ai->m_pawn->MoveToDestination() || m_ai->m_timer.IsExpired()) {
+            return;
+        }
+        if (m_ai->m_pawn->MoveToDestination() || m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->SetDesiredDirection(m_ai->m_targetInfo.GetDirection());
             m_ai->m_step++;
         }

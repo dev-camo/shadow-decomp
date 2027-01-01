@@ -171,17 +171,17 @@ void GunBigfootAI::OnStart() {
 void GunBigfootAI::OnWait() {
     if (m_bigfoot->m_hovering) {
         m_stateMachine.ChangeState(EnemyAIState_GunBigfootAI_WaitHovering::Instance());
-    } else {
-        m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Wait::Instance());
+        return;
     }
+    m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Wait::Instance());
 }
 
 void GunBigfootAI::OnAttack() {
     if (m_bigfoot->m_hovering) {
         m_stateMachine.ChangeState(EnemyAIState_GunBigfootAI_HoverAttack::Instance());
-    } else {
-        m_stateMachine.ChangeState(EnemyAIState_GunBigfootAI_GunAttack::Instance());
+        return;
     }
+    m_stateMachine.ChangeState(EnemyAIState_GunBigfootAI_GunAttack::Instance());
 }
 
 void EnemyAIState_GunBigfootAI_WaitCrouching::Enter() {
@@ -325,7 +325,9 @@ void EnemyAIState_GunBigfootAI_GunAttack::Update() {
     case 1:
         if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
             m_ai->OnWait();
-        } else if (m_ai->m_timer.IsExpired()) {
+            return;
+        }
+        if (m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->SetDesiredDirection(m_ai->m_targetInfo.GetDirection());
             m_ai->m_step++;
         }
@@ -369,10 +371,9 @@ void EnemyAIState_GunBigfootAI_HoverAttack::Update() {
         break;
     }
     case 1: {
-        float ratio = m_ai->m_timer.GetRatio();
         m_ai->m_bigfoot->SetAimPosition(
             m_ai->GetAimPosition(-1.0f) +
-            RotateY(Vector3(0.0f, 0.0f, -20.0f * ratio), m_ai->GetTargetYaw()));
+            RotateY(Vector3(0.0f, 0.0f, -20.0f * m_ai->m_timer.GetRatio()), m_ai->GetTargetYaw()));
         if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
             m_ai->m_enemy->m_status->SetMotion(GunBigfoot::MOTION_WAIT_HOVERING, true);
             m_ai->m_enemy->SetDestination(
@@ -389,18 +390,17 @@ void EnemyAIState_GunBigfootAI_HoverAttack::Update() {
         if (m_ai->m_enemy->GetHorizontalDistance(m_ai->m_enemy->GetDestination()) < 2.0f) {
             m_ai->m_timer.Set(1.0f);
             m_ai->m_step = 0;
-        } else {
-            Vector3 direction = m_ai->m_enemy->GetDestination() - m_ai->m_enemy->GetPosition();
-            float speed =
-                m_ai->m_enemy->m_parameter->GetMoveSpeed() * m_ai->m_enemy->GetDeltaTime();
-            float distance = direction.Length();
-            if (speed > distance) {
-                speed = distance;
-            }
-            direction.Normalize();
-            direction *= speed;
-            m_ai->m_enemy->GetMovementDelta() += direction;
+            return;
         }
+        Vector3 direction = m_ai->m_enemy->GetDestination() - m_ai->m_enemy->GetPosition();
+        float speed = m_ai->m_enemy->m_parameter->GetMoveSpeed() * m_ai->m_enemy->GetDeltaTime();
+        float distance = direction.Length();
+        if (speed > distance) {
+            speed = distance;
+        }
+        direction.Normalize();
+        direction *= speed;
+        m_ai->m_enemy->GetMovementDelta() += direction;
         break;
     }
     }

@@ -77,6 +77,7 @@ void EnemyAIState_EnemyWalkerAI_ReturnHome::Enter() {
 void EnemyAIState_EnemyWalkerAI_ReturnHome::Update() {
     if (m_ai->m_walker->MoveToDestination()) {
         m_ai->OnWait();
+        return;
     }
 }
 
@@ -90,6 +91,7 @@ void EnemyAIState_EnemyWalkerAI_ReturnHomeDash::Enter() {
 void EnemyAIState_EnemyWalkerAI_ReturnHomeDash::Update() {
     if (m_ai->m_walker->MoveToDestination()) {
         m_ai->OnWait();
+        return;
     }
 }
 
@@ -237,8 +239,11 @@ void EnemyAIState_EnemyWalkerAI_Caution::Update() {
     m_ai->m_enemy->TurnToDesiredYaw();
     if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->OnWait();
-    } else if (m_ai->m_timer.IsExpired()) {
+        return;
+    }
+    if (m_ai->m_timer.IsExpired()) {
         m_ai->OnAttack();
+        return;
     }
 }
 
