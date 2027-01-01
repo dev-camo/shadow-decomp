@@ -2,7 +2,7 @@
 #define GAME_CAMERA_PJSCAMERATARGETINFO_H
 
 #include "Game/Camera/CameraTargetInfo.h"
-#include "Game/Player/PlayerBase.h"
+#include "Game/Player/PlayerStatus.h"
 #include "Game/Math/Geometry.h"
 #include "layout_check.h"
 
