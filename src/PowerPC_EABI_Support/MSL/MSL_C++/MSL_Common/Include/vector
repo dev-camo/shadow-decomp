@@ -5,9 +5,9 @@
 #include <memory>
 
 /* The parts of <vector> that the game uses so far: the vector of pointers (the Chao::CSD code), the
- * vectors of unsigned long and float values (__vector_val below) and the vector of objects
- * (__vector_obj_imp below, for example for the targets of the DEFENSE_SYSTEM gadget, the CityLaser
- * gadget's weak pointers and the mission messages). Their messages ("vector::reserve length error",
+ * vectors of u32 and float values (__vector_val below) and the vector of objects (__vector_obj_imp
+ * below, for example for the targets of the DEFENSE_SYSTEM gadget, the CityLaser gadget's weak
+ * pointers and the mission messages). Their messages ("vector::reserve length error",
  * "vector::insert length error") are the library's.
  *
  * Every vector of pointers is implemented by one shared vector of words (__vector_word below),
@@ -27,6 +27,14 @@ namespace std {
  * (placeholder name). The game passes these as empty one-byte temporaries read from .sbss. */
 template <bool B> struct __vector_int2type {};
 
+/* The unsigned type of four bytes that has a vector of its own below, the type of u32 (placeholder
+ * name). unsigned long has eight bytes on the PS2. */
+#ifdef PLATFORM_PS2
+typedef unsigned int __vector_uint32;
+#else
+typedef unsigned long __vector_uint32;
+#endif
+
 /* The type in which the shared vector stores pointers and other values of four bytes (placeholder
  * name). In the game it is not void *, inferred from the constructor of this vector's capacity
  * pair (USA 0x80019AA0): the same file has a second, identical copy (0x8001BE90) for the size pair
@@ -35,7 +43,7 @@ template <bool B> struct __vector_int2type {};
  * pointers, because unsigned long can be narrower than a pointer there; only the vectors of
  * pointers share the vector then (see __vector_val). */
 #ifdef __MWERKS__
-typedef unsigned long __vector_word;
+typedef __vector_uint32 __vector_word;
 #else
 typedef void *__vector_word;
 #endif
@@ -49,18 +57,19 @@ template <class T, class Allocator> class __vector_imp {
 
     __vector_imp() : cap_(0), size_(0), data_(0) {}
     ~__vector_imp() {
-        if (data_ != 0) {
+        if (__data()) {
             __alloc().deallocate(__data(), __cap());
         }
     }
 
-    /* Matching workaround: begin(), end() and back() read the data pointer through the accessor
-     * __data(). The game calls begin() and end() out of line (0x8006D008 and 0x8006CB68 in the USA
-     * release) from push_back, insert, erase and the vector of pointers' begin() and end(), and
-     * with level-1 inlining a function stays out of line only when it calls another inline
-     * function. back() does not call end(): the Chao::CSD copy of back() (0x8035F88C) has end()'s
-     * arithmetic expanded in place. What the original library's members called is not known;
-     * revisit when it is. */
+    /* begin(), end(), back() and operator[] read the data pointer through the accessor __data().
+     * The PS2 release (SLUS-21261) shows its calls where begin() and operator[] are expanded
+     * (0x2F4888 for the Tornado gadget's pointers and 0x2A683C for float values). The GameCube
+     * release calls begin() and end() out of line (0x8006D008 and 0x8006CB68 in the USA release)
+     * from push_back, insert, erase and the vector of pointers' begin() and end(), and with level-1
+     * inlining a function stays out of line only when it calls another inline function. back() does
+     * not call end(): the Chao::CSD copy of back() (0x8035F88C) has end()'s arithmetic expanded in
+     * place. */
     iterator begin() {
         return __data();
     }
@@ -114,10 +123,10 @@ template <class T, class Allocator> class __vector_imp {
     }
 
   private:
-    /* Copying is unrecovered in this partial interface: no copy of a pointer or unsigned-long
-     * vector has been identified in the game's code. The vector owns data_, so a memberwise copy
-     * would free the same buffer twice. Declared only (as in C++03), which also makes an implicit
-     * copy of __vector_ptr, __vector_val and the vectors built on them ill-formed. */
+    /* Copying is unrecovered in this partial interface: no copy of a pointer or u32 vector has been
+     * identified in the game's code. The vector owns data_, so a memberwise copy would free the
+     * same buffer twice. Declared only (as in C++03), which also makes an implicit copy of
+     * __vector_ptr, __vector_val and the vectors built on them ill-formed. */
     __vector_imp(const __vector_imp &);
     __vector_imp &operator=(const __vector_imp &);
 
@@ -267,15 +276,15 @@ class __vector_ptr : private __vector_imp<__vector_word, allocator<__vector_word
 };
 
 #ifdef __MWERKS__
-/* A vector of unsigned long or float values stored in the shared vector, as __vector_ptr's pointers
- * are. The game has an out-of-line copy of each member of vector<unsigned long> and of this layer,
- * each calling the next layer (in the USA release 0x800CC35C-0x800CE4BC, used by the index vectors
- * of the EGG_FLEET and STONE_POLE gadgets). The path data's vector<float> has the same layers: its
- * constructor, destructor and operator[] (0x80019A00, 0x800197F8 and 0x80016A5C) each reach the
- * shared vector's through this one. That the library implements these vectors with the shared
- * vector, as it does for pointers, is inferred from those calls; the name __vector_val is a
- * placeholder. T must have the size of __vector_word, as both types do on the GameCube: the values
- * are read and written through references to words. */
+/* A vector of u32 or float values stored in the shared vector, as __vector_ptr's pointers are. The
+ * game has an out-of-line copy of each member of vector<u32> and of this layer, each calling the
+ * next layer (in the USA release 0x800CC35C-0x800CE4BC, used by the index vectors of the EGG_FLEET
+ * and STONE_POLE gadgets). The path data's vector<float> has the same layers: its constructor,
+ * destructor and operator[] (0x80019A00, 0x800197F8 and 0x80016A5C) each reach the shared vector's
+ * through this one. That the library implements these vectors with the shared vector, as it does
+ * for pointers, is inferred from those calls; the name __vector_val is a placeholder. T must have
+ * the size of __vector_word, as both types do on both consoles: the values are read and written
+ * through references to words. */
 template <class T>
 class __vector_val : private __vector_imp<__vector_word, allocator<__vector_word> > {
     typedef __vector_imp<__vector_word, allocator<__vector_word> > base;
@@ -346,11 +355,25 @@ template <class T> inline T *__copy_backward_objects(T *first, T *last, T *resul
     return __copy_backward_objects_loop(first, last, result);
 }
 
+/* The PS2's library has the filling loop in a function of its own, too: insert calls it with the
+ * wrapper expanded (SLUS-21261 0x596AC4 for the CSD project cache). The GameCube's wrapper has the
+ * loop itself. */
+#ifdef PLATFORM_PS2
+template <class T> inline void __fill_objects_loop(T *first, size_t count, const T &value) {
+    for (; count != 0; ++first, --count) {
+        *first = value;
+    }
+}
+template <class T> inline void __fill_objects(T *first, size_t count, const T &value) {
+    __fill_objects_loop(first, count, value);
+}
+#else
 template <class T> inline void __fill_objects(T *first, size_t count, const T &value) {
     for (; count != 0; ++first, --count) {
         *first = value;
     }
 }
+#endif
 
 template <class T, class Allocator>
 void __vector_imp<T, Allocator>::assign(size_type n, const value_type &x) {
@@ -360,12 +383,12 @@ void __vector_imp<T, Allocator>::assign(size_type n, const value_type &x) {
             abort();
         }
         size_ = 0;
-        if (data_ != 0) {
+        if (__data()) {
             __alloc().deallocate(__data(), __cap());
-            data_ = 0;
+            __data() = 0;
             __cap() = 0;
         }
-        data_ = __alloc().allocate(n);
+        __data() = __alloc().allocate(n);
         __cap() = n;
     }
     __fill_objects(__data(), n, x);
@@ -407,12 +430,12 @@ void __vector_imp<T, Allocator>::assign(ForwardIterator first, ForwardIterator l
             abort();
         }
         size_ = 0;
-        if (data_ != 0) {
+        if (__data()) {
             __alloc().deallocate(__data(), __cap());
-            data_ = 0;
+            __data() = 0;
             __cap() = 0;
         }
-        data_ = __alloc().allocate(n, 0);
+        __data() = __alloc().allocate(n, 0);
         __cap() = n;
     }
     __vector_copy(first, last, data_);
@@ -426,7 +449,7 @@ template <class T, class Allocator> void __vector_imp<T, Allocator>::reserve(siz
             abort();
         }
         T *old_data = data_;
-        data_ = __alloc().allocate(n, 0);
+        __data() = __alloc().allocate(n, 0);
         if (old_data != 0) {
             __copy_objects(old_data, old_data + size_, data_);
             __alloc().deallocate(old_data, __cap());
@@ -486,7 +509,7 @@ void __vector_imp<T, Allocator>::insert(iterator position, size_type n, const va
                 new_cap = limit;
             }
         }
-        data_ = __alloc().allocate(new_cap, 0);
+        __data() = __alloc().allocate(new_cap, 0);
         __fill_objects(__data() + offset, n, x);
         if (old_data != 0) {
             __copy_objects(old_data, old_data + offset, data_);
@@ -527,12 +550,13 @@ template <class T, class Allocator> class __vector_obj_imp {
      * the destructor in MissionManagerTask and BasicMessage. */
     void clear();
 
-    /* Matching workaround: begin(), end() and back() read the data pointer through __data(), as
-     * __vector_imp's do: the game calls them out of line (begin() 0x8022400C and end() 0x80223FD8
-     * for the DEFENSE_SYSTEM gadget's targets, back() 0x802EECC4 for the timer messages), so their
-     * bodies call an inline function. __data() is the library's (the destructor's deallocation
-     * calls it out of line, 0x8022521C), but what begin(), end() and back() called is not known;
-     * revisit when it is. */
+    /* begin(), end(), back() and pop_back() read the data pointer through __data(), as
+     * __vector_imp's do. The PS2 release (SLUS-21261) shows the calls where they are expanded: in
+     * the begin() and end() of a vector of character pointers (0x452B80 and 0x452BE8) and for the
+     * count messages in back() and pop_back() (0x5FC41C and 0x5FC3BC). The GameCube release calls
+     * them out of line (begin() 0x8022400C and end() 0x80223FD8 for the DEFENSE_SYSTEM gadget's
+     * targets, back() 0x802EECC4 for the timer messages), as their bodies call an inline
+     * function. */
     iterator begin() {
         return __data();
     }
@@ -558,7 +582,7 @@ template <class T, class Allocator> class __vector_obj_imp {
         return size_;
     }
     void pop_back() {
-        __alloc().destroy(data_ + --size_);
+        __alloc().destroy(__data() + --size_);
     }
 
     bool empty() const {
@@ -619,7 +643,7 @@ inline void swap(__vector_obj_imp<T, Allocator> &x, __vector_obj_imp<T, Allocato
 
 template <class T, class Allocator> __vector_obj_imp<T, Allocator>::~__vector_obj_imp() {
     clear();
-    if (__data() != 0) {
+    if (__data()) {
         __alloc().deallocate(__data(), __cap());
     }
 }
@@ -814,6 +838,83 @@ void __vector_obj<T, Allocator>::insert(iterator position, size_type n, const va
     }
 }
 
+#ifdef PLATFORM_PS2
+/* The iterator of a vector on the PS2, where it is a class around a pointer (placeholder name). For
+ * NpcManager's units the PS2 release (SLUS-21261) has copies of the constructor from a pointer
+ * (0x497130), the copy constructor (0x497170), operator++ (0x497150), operator* (0x497190) and
+ * operator== (0x4970B0). NpcManager::ShowNpcs (0x4974C0) expands operator++(int), and operator!= as
+ * the negation of operator==. */
+template <class Pointer> class __wrap_iterator {
+  public:
+    typedef ptrdiff_t difference_type;
+    typedef typename iterator_traits<Pointer>::value_type value_type;
+    typedef typename iterator_traits<Pointer>::pointer pointer;
+    typedef typename iterator_traits<Pointer>::reference reference;
+    typedef random_access_iterator_tag iterator_category;
+
+    __wrap_iterator() {}
+    explicit __wrap_iterator(const Pointer &pointer) : current_(pointer) {}
+    template <class OtherPointer>
+    __wrap_iterator(const __wrap_iterator<OtherPointer> &other) : current_(other.base()) {}
+
+    reference operator*() const {
+        return *current_;
+    }
+    pointer operator->() const {
+        return current_;
+    }
+    __wrap_iterator &operator++() {
+        ++current_;
+        return *this;
+    }
+    __wrap_iterator operator++(int) {
+        __wrap_iterator old(*this);
+        ++*this;
+        return old;
+    }
+    __wrap_iterator &operator--() {
+        --current_;
+        return *this;
+    }
+    __wrap_iterator &operator+=(difference_type n) {
+        current_ += n;
+        return *this;
+    }
+    __wrap_iterator &operator-=(difference_type n) {
+        current_ -= n;
+        return *this;
+    }
+    __wrap_iterator operator+(difference_type n) const {
+        return __wrap_iterator(*this) += n;
+    }
+    __wrap_iterator operator-(difference_type n) const {
+        return __wrap_iterator(*this) -= n;
+    }
+    difference_type operator-(const __wrap_iterator &other) const {
+        return base() - other.base();
+    }
+    Pointer base() const {
+        return current_;
+    }
+
+    friend bool operator==(const __wrap_iterator &x, const __wrap_iterator &y) {
+        return x.base() == y.base();
+    }
+    friend bool operator!=(const __wrap_iterator &x, const __wrap_iterator &y) {
+        return !(x == y);
+    }
+    friend bool operator<(const __wrap_iterator &x, const __wrap_iterator &y) {
+        return x.base() < y.base();
+    }
+    friend bool operator>=(const __wrap_iterator &x, const __wrap_iterator &y) {
+        return !(x < y);
+    }
+
+  private:
+    Pointer current_;
+};
+#endif
+
 template <class T, class Allocator = allocator<T> > class vector;
 
 /* A vector of objects. MWCC expands the reserve() and erase() wrappers into their callers,
@@ -823,6 +924,22 @@ template <class T, class Allocator> class vector : private __vector_obj<T, Alloc
 
   public:
     typedef size_t size_type;
+#ifdef PLATFORM_PS2
+    typedef __wrap_iterator<T *> iterator;
+
+    iterator begin() {
+        return __make_iterator(base::begin());
+    }
+    iterator end() {
+        return __make_iterator(base::end());
+    }
+    iterator erase(iterator position) {
+        return __make_iterator(base::erase(__get_pointer(position)));
+    }
+    iterator erase(iterator first, iterator last) {
+        return __make_iterator(base::erase(__get_pointer(first), __get_pointer(last)));
+    }
+#else
     typedef T *iterator;
 
     iterator begin() {
@@ -831,6 +948,13 @@ template <class T, class Allocator> class vector : private __vector_obj<T, Alloc
     iterator end() {
         return base::end();
     }
+    iterator erase(iterator position) {
+        return base::erase(position);
+    }
+    iterator erase(iterator first, iterator last) {
+        return base::erase(first, last);
+    }
+#endif
     bool empty() const {
         return base::empty();
     }
@@ -852,24 +976,30 @@ template <class T, class Allocator> class vector : private __vector_obj<T, Alloc
     void pop_back() {
         base::pop_back();
     }
-    iterator erase(iterator position) {
-        return base::erase(position);
-    }
-    iterator erase(iterator first, iterator last) {
-        return base::erase(first, last);
-    }
     void clear() {
         base::clear();
     }
     void reserve(size_type n) {
         base::reserve(n);
     }
+
+#ifdef PLATFORM_PS2
+  private:
+    /* Placeholder names. __make_iterator is out of line for NpcManager's units at 0x4971A0.
+     * EventPackList's copy of erase (0x5E10E0) has __get_pointer expanded, with the call of base()
+     * in it. */
+    iterator __make_iterator(T *const &pointer) {
+        return iterator(pointer);
+    }
+    static T *__get_pointer(const iterator &position) {
+        return position.base();
+    }
+#endif
 };
 
-/* Only the default allocator is supported by the vectors of unsigned long and float values
- * (placeholder name): they store their values through the shared vector and its default
- * allocator, so any other allocator leaves the type below undefined and fails to compile instead of
- * being ignored. */
+/* Only the default allocator is supported by the vectors of u32 and float values (placeholder
+ * name): they store their values through the shared vector and its default allocator, so any other
+ * allocator leaves the type below undefined and fails to compile instead of being ignored. */
 template <class Allocator, class T> struct __vector_val_default_allocator;
 template <class T> struct __vector_val_default_allocator<allocator<T>, T> {
     typedef int type;
@@ -892,14 +1022,24 @@ template <class Allocator> class vector<float, Allocator> : private __vector_val
 };
 
 template <class Allocator>
-class vector<unsigned long, Allocator> : private __vector_val<unsigned long> {
-    typedef typename __vector_val_default_allocator<Allocator, unsigned long>::type
+class vector<__vector_uint32, Allocator> : private __vector_val<__vector_uint32> {
+    typedef typename __vector_val_default_allocator<Allocator, __vector_uint32>::type
         default_allocator_only;
-    typedef __vector_val<unsigned long> base;
+    typedef __vector_val<__vector_uint32> base;
 
   public:
     typedef size_t size_type;
-    typedef unsigned long *iterator;
+#ifdef PLATFORM_PS2
+    typedef __wrap_iterator<__vector_uint32 *> iterator;
+
+    iterator begin() {
+        return __make_iterator(base::begin());
+    }
+    iterator end() {
+        return __make_iterator(base::end());
+    }
+#else
+    typedef __vector_uint32 *iterator;
 
     iterator begin() {
         return base::begin();
@@ -907,6 +1047,7 @@ class vector<unsigned long, Allocator> : private __vector_val<unsigned long> {
     iterator end() {
         return base::end();
     }
+#endif
     bool empty() const {
         return base::empty();
     }
@@ -916,9 +1057,16 @@ class vector<unsigned long, Allocator> : private __vector_val<unsigned long> {
     void reserve(size_type n) {
         base::reserve(n);
     }
-    void push_back(const unsigned long &x) {
+    void push_back(const __vector_uint32 &x) {
         base::push_back(x);
     }
+
+#ifdef PLATFORM_PS2
+  private:
+    iterator __make_iterator(__vector_uint32 *const &pointer) {
+        return iterator(pointer);
+    }
+#endif
 };
 
 /* Only the default allocator is supported by the vectors of pointers: they store their values
@@ -935,8 +1083,24 @@ template <class T, class Allocator> class vector<T *, Allocator> : private __vec
 
   public:
     typedef size_t size_type;
-    typedef T **iterator;
+#ifdef PLATFORM_PS2
+    typedef __wrap_iterator<T **> iterator;
+    typedef __wrap_iterator<T *const *> const_iterator;
 
+    iterator begin() {
+        return __make_iterator(base::begin());
+    }
+    iterator end() {
+        return __make_iterator(base::end());
+    }
+    const_iterator begin() const {
+        return __make_iterator(base::begin());
+    }
+    iterator erase(iterator position) {
+        return __make_iterator(base::erase(__get_pointer(position)));
+    }
+#else
+    typedef T **iterator;
     typedef T *const *const_iterator;
 
     iterator begin() {
@@ -948,6 +1112,10 @@ template <class T, class Allocator> class vector<T *, Allocator> : private __vec
     const_iterator begin() const {
         return base::begin();
     }
+    iterator erase(iterator position) {
+        return base::erase(position);
+    }
+#endif
     size_type size() const {
         return base::size();
     }
@@ -976,14 +1144,24 @@ template <class T, class Allocator> class vector<T *, Allocator> : private __vec
     void pop_back() {
         base::pop_back();
     }
-    iterator erase(iterator position) {
-        return base::erase(position);
-    }
     void clear() {
         base::clear();
     }
 
   private:
+#ifdef PLATFORM_PS2
+    /* StageCameraSystem::RemoveStageCameraManager calls __get_pointer for erase (0x432390) and
+     * base() to compare two iterators (0x4323A0). */
+    static T **__get_pointer(const iterator &position) {
+        return position.base();
+    }
+    iterator __make_iterator(T **const &pointer) {
+        return iterator(pointer);
+    }
+    const_iterator __make_iterator(T *const *const &pointer) const {
+        return const_iterator(pointer);
+    }
+#endif
     /* The game's copy for TargetSearchList is USA 0x801E87EC (placeholder name). */
     template <class InputIterator>
     void choose_assign(InputIterator first, InputIterator last, __vector_int2type<false>) {
