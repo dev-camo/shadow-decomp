@@ -20,15 +20,23 @@ extern "C" {
 #undef va_arg
 #undef va_end
 
+#ifdef PLATFORM_PS2
+/* Eight registers hold arguments. __builtin_args_info(2) is the number that the named arguments
+ * take, and the function saves the others in front of the arguments on the stack.
+ * EventControl::LogMessage shows this form in the PS2 release (SLUS-21261 0x37F470). */
+#define __va_start(list, fmt)                                                                      \
+    (list = (__va_list)__builtin_next_arg(fmt) -                                                   \
+            (__builtin_args_info(2) >= 8 ? 0 : (8 - __builtin_args_info(2)) * 8))
+#else
 #define __va_start(list, fmt) __builtin_va_info(&list)
 #define __va_arg(list, type) (*((type*)__va_arg(list, _var_arg_typeof(type))))
-#define va_start __va_start
 #define va_arg __va_arg
+#define __va_copy(a, b) (*(a) = *(b))
+#endif
+#define va_start __va_start
 #define va_end __va_end
 #define va_list __va_list
 #define __va_end(list) ((void)0)
-
-#define __va_copy(a, b) (*(a) = *(b))
 
 #ifdef __cplusplus
 }
