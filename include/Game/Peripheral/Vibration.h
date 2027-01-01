@@ -18,8 +18,8 @@
 #include "layout_check.h"
 
 /* The pad vibration (rumble) system. The class names Vibration::ManagerTask, ManagerUnit,
- * RequestHandle, Request, RequestWithPos, Server and ServerGC come from the RTTI and type-name
- * strings; member names are placeholders or inferred from behaviour, as marked. */
+ * RequestHandle, Request, RequestWithPos, Server, ServerGC and ServerPS2 come from the RTTI and
+ * type-name strings. Member names are placeholders or inferred from behaviour, as marked. */
 namespace Vibration {
 
 class Request;
@@ -176,6 +176,34 @@ class ServerGC : public Server {
     /* 0x10 */ float m_pulseAccum;
 };
 CHECK_SIZEOF(ServerGC, 0x14);
+
+/* In the USA PS2 release (SLUS_212.61) the name is at 0x861CB0 and the vtable at 0x881560.
+ * ManagerUnit::Impl allocates 0x14 bytes at 0x65947C. The call at 0x659490 goes to the
+ * constructor at 0x65B650. Member and flag names are inferred from Start and Update. */
+class ServerPS2 : public Server {
+  public:
+    enum Flag {
+        FLAG_START_PENDING = 0,
+        FLAG_STOP_PENDING = 1,
+        FLAG_MOTOR_DRIVEN = 2,
+        FLAG_RUN = 3,
+        FLAG_PULSE = 4
+    };
+
+    explicit ServerPS2(int pad);
+    virtual ~ServerPS2();
+    /* Sends the pending command when the pad is ready. A failed send leaves it pending. */
+    virtual void Update(float dt);
+    /* The left motor takes a strength. The right motor runs above 0.8, stays off below 0.1
+     * and pulses when the sum of the strengths in between passes 0.8. */
+    virtual void Start(float left, float right);
+    virtual void Stop();
+
+    /* 0x08 */ BitSet32 m_flags;
+    /* 0x0C */ float m_strength;
+    /* 0x10 */ float m_pulseAccum;
+};
+CHECK_SIZEOF_PS2(ServerPS2, 0x14);
 
 /* One pad's vibration state (Vibration::ManagerUnit). It owns its 0x18-byte implementation object
  * (ManagerUnit::Impl, defined in VibrationManagerUnit.cpp; name inferred): the destructor is

@@ -163,6 +163,11 @@ def configure_ps2(
                 Object(Matching, "Game/Peripheral/VibrationParams.cpp"),
                 Object(Matching, "Game/Peripheral/VibrationServer.cpp"),
                 Object(
+                    Matching,
+                    "Game/Peripheral/VibrationServerPS2.cpp",
+                    progress_category=["game"],
+                ),
+                Object(
                     Matching, "Game/Stage/Sequence/StageSequencePlayFlashbackQueue.cpp"
                 ),
                 Object(Matching, "Game/System/Heap.cpp", cflags=heap_flags),
