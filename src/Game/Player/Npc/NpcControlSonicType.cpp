@@ -482,9 +482,7 @@ void NpcSonicType::WatchPlayer(float) {
 void NpcSonicType::UpdateTargetPoint() {
     if (Target::IsEnabled(m_target)) {
         m_point = m_target.lock()->GetClosestPoint(&m_npc->m_position);
-        return;
-    }
-    if (m_npc->IsActive()) {
+    } else if (m_npc->IsActive()) {
         boost::shared_ptr<PlayerBase> player = m_npc->GetFollowTarget().lock();
         if (!player) {
             return;
