@@ -32,13 +32,13 @@ Ghidra rejects project paths that contain a directory starting with `.`. Keep `g
 
 ## Game versions
 
-Each directory in `config/` is a game version with its own DOL, `symbols.txt`, and `splits.txt`. The script keeps them apart: version `GUPE8P` lives in `ghidra_project/GUPE8P.gpr`, and every command reads the configuration of the version it works on.
+Each GameCube version has its own DOL and a directory in `config/` with its `symbols.txt` and `splits.txt`. (The PS2 releases are in `config/` too, but the script only reads PowerPC code.) The script keeps the versions apart: version `GUPE8P` lives in `ghidra_project/GUPE8P.gpr`, and every command reads the configuration of the version it works on.
 
 The version is chosen in this order:
 
 1. `-v GAMEID` on the command line. Case does not matter.
 2. The `DTK_VERSION` environment variable.
-3. The only directory in `config/`, if there is just one.
+3. The only GameCube version in `config/`, if there is just one.
 4. The default version in `configure.py` (`GUPE8P`), with a note on stderr saying which one was picked.
 
 [`tools/decomp.py`](m2c.md) follows the same order.
