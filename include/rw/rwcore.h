@@ -1750,8 +1750,35 @@ RwStream *RwStreamOpen(RwStreamType type, RwStreamAccessType accessType, const v
 RwMatrix *RwFrameGetLTM(RwFrame *frame); /* the local-to-world matrix */
 
 /* maths and intersection tests */
-RwReal _rwSqrt(RwReal num);                         /* sqrt(x) */
-RwReal _rwInvSqrt(RwReal num);                      /* 1 / sqrt(x) */
+#ifdef PLATFORM_PS2
+/* The PS2 has an instruction for the square root, and the PS2 release (SLUS-21261) has it in place:
+ * 0x3F5CD4 in UpdateBoundingSphereCallBack and 0x2B8810 in SweepSphereInWorld, which divides only
+ * if the root is positive. _rwInvSqrt repeats the instruction because the game's files expand one
+ * level of inline functions. */
+inline RwReal _rwSqrt(RwReal num) {
+    register RwReal value = num;
+    register RwReal root;
+    // clang-format off
+    asm {
+        sqrt.s root, value
+    }
+    // clang-format on
+    return root;
+}
+inline RwReal _rwInvSqrt(RwReal num) {
+    register RwReal value = num;
+    register RwReal root;
+    // clang-format off
+    asm {
+        sqrt.s root, value
+    }
+    // clang-format on
+    return root > 0.0f ? 1.0f / root : root;
+}
+#else
+RwReal _rwSqrt(RwReal num);    /* sqrt(x) */
+RwReal _rwInvSqrt(RwReal num); /* 1 / sqrt(x) */
+#endif
 RwReal RwV3dNormalize(RwV3d *out, const RwV3d *in); /* normalizes, returning the length */
 RwReal RwV3dLength(const RwV3d *in);                /* the length of a vector */
 
