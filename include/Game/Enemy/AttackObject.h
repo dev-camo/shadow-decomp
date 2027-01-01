@@ -136,7 +136,7 @@ struct FlyingObjectParams {
     /* 0x00 */ float speed;
     /* 0x04 */ u8 field_0x4[0xC - 0x4];
     /* 0x0C */ float fallSpeed; // Subtracted along world Y after moving along local -Z.
-    /* 0x10 */ u32 flags;
+    /* 0x10 */ Flags flags;
     /* 0x14 */ int field_0x14; // A negative value skips BeforeMove.
 };
 CHECK_OFFSETOF(FlyingObjectParams, fallSpeed, 0xC);
