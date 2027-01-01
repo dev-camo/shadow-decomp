@@ -30,11 +30,17 @@ struct RwTexDictionary;
 /* The "number.txd" texture dictionary that TGameInfomation's constructor loads and its destructor
  * releases (name inferred); null while no TGameInfomation exists. */
 extern RwTexDictionary *g_numberTexDictionary;
-/* Which of its lines' two layouts ResultTask uses (name inferred). Nothing writes it here, in the
- * PS2 release (SLUS-21261, 0x9C0098) or in the North American Xbox release (0x55956C), and the two
- * layouts of every line are the same. It is a word in the GameCube releases and a single byte in
- * the PS2 release (0x4BF8D4), so an enumeration in the original, whose values are unknown. */
-extern u32 g_resultLayoutIndex;
+
+/* ResultTask uses this index to select one of two layouts per line. The USA GameCube release
+ * (GUPE8P) reads a word at 0x80202BDC. The USA PS2 release (SLUS_212.61) reads a byte at
+ * 0x4BF8D4. The enum and its names are inferred. Both layouts are the same for every line.
+ * Nothing writes the index here, on PS2 (0x9C0098) or on the North American Xbox (0x55956C). */
+enum ResultLayoutIndex { RESULT_LAYOUT_FIRST, RESULT_LAYOUT_SECOND };
+CHECK_SIZEOF_GC(ResultLayoutIndex, 4);
+CHECK_SIZEOF_PS2(ResultLayoutIndex, 1);
+
+extern ResultLayoutIndex g_resultLayoutIndex;
+
 /* Returns the file name of a texture dictionary for the text language (name inferred): name, the
  * suffix ("_JP", "_EN", ...) that g_gameState.languageSettings.language selects and ".txd",
  * normalized by RsPathnameCreate. The result stands in a static buffer of 0x40 bytes, which the

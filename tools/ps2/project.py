@@ -180,6 +180,7 @@ def configure_ps2(
                 Object(Matching, "Game/Camera/AdjustOnlyAov.cpp"),
                 Object(Matching, "Game/Set/SetAdapter.cpp"),
                 Object(Matching, "Game/Set/SetManagerTask.cpp"),
+                Object(Matching, "Game/GameInfo/GameInfomation.cpp"),
                 Object(Matching, "Game/Gadget/GadgetCallback.cpp"),
                 Object(Matching, "Game/Gadget/GadgetCharInfo.cpp"),
                 Object(Matching, "Game/Gadget/GadgetList.cpp"),

@@ -30,12 +30,9 @@
 /* The task that Create made (name inferred). */
 static TGameInfomation *s_gameInfomation;
 RwTexDictionary *g_numberTexDictionary;
-u32 g_resultLayoutIndex;
+ResultLayoutIndex g_resultLayoutIndex;
 /* The pause screen's task (name inferred). */
 static TGiPause *s_giPause;
-
-/* The buffer of GetLocalizedTxdFileName (name inferred). */
-static char s_txdFileName[0x40];
 
 TGameInfomation::TGameInfomation(Task *parent) : Task(parent) {
     m_name = "TGameInfomation";
@@ -108,6 +105,9 @@ bool TGameInfomation::ClosePause() {
     }
     return false;
 }
+
+/* The buffer of GetLocalizedTxdFileName (name inferred). */
+static char s_txdFileName[0x40];
 
 const char *GetLocalizedTxdFileName(const char *name) {
     std::sprintf(s_txdFileName, "%s%s.txd", name,

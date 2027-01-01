@@ -41743,6 +41743,7 @@ s_flags = .bss:0x009C0B88; // type:object size:0x4 scope:local
 s_instance__Q39Sonicteam6System77Singleton<13SwitchManager,Q39Sonicteam6System29CreateStatic<13SwitchManager>> = .bss:0x009C0BB0; // type:object size:0x4 scope:weak
 s_gameInfomation = .bss:0x009C0BB8; // type:object size:0x4 scope:local
 g_numberTexDictionary = .bss:0x009C0BC0; // type:object size:0x4 scope:global
+g_resultLayoutIndex = .bss:0x009C0BC8; // type:object size:0x1 scope:global
 s_giPause = .bss:0x009C0BD0; // type:object size:0x4 scope:local
 @GUARD@Create__Q39Sonicteam6System33CreateStatic<Q28ItemIcon7Manager>Fv@instance = .bss:0x009C0BD8; // type:object size:0x1 scope:weak
 @LOCAL@Create__Q39Sonicteam6System33CreateStatic<Q28ItemIcon7Manager>Fv@instance = .bss:0x009C0BF0; // type:object size:0x10 scope:weak
