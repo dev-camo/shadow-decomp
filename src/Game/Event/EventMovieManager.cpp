@@ -101,7 +101,7 @@ static const EventMovie s_eventMovieBit84 = {8203, 904};
 static const EventMovie s_eventMovieBit85 = {8204, 905};
 
 /* The event movies with a bit in the save data, in bit order. */
-static const EventMovie *s_eventMovies[86] = {
+static const EventMovie *s_eventMovies[EVENT_MOVIE_BIT_COUNT] = {
     &s_eventMovieBit0,  &s_eventMovieBit1,  &s_eventMovieBit2,  &s_eventMovieBit3,
     &s_eventMovieBit4,  &s_eventMovieBit5,  &s_eventMovieBit6,  &s_eventMovieBit7,
     &s_eventMovieBit8,  &s_eventMovieBit9,  &s_eventMovieBit10, &s_eventMovieBit11,
@@ -426,11 +426,11 @@ int EventMovieManager::GetGoalEventId(int character) {
     return 0;
 }
 
-int EventMovieManager::GetMovieBit(s32 eventId) {
-    for (int bit = 0; bit < 86; bit++) {
+EventMovieBit EventMovieManager::GetMovieBit(s32 eventId) {
+    for (int bit = 0; bit < EVENT_MOVIE_BIT_COUNT; bit++) {
         if (eventId == s_eventMovies[bit]->eventId) {
-            return bit;
+            return static_cast<EventMovieBit>(bit);
         }
     }
-    return -1;
+    return EVENT_MOVIE_BIT_NONE;
 }

@@ -33,8 +33,8 @@ void EventControl::StartEvent(int eventId) {
     if (m_folder) {
         m_manager = new TPjsEventActionManager(m_folder, eventId);
     }
-    int bit = EventMovieManager::GetMovieBit(eventId);
-    if (bit != -1) {
+    EventMovieBit bit = EventMovieManager::GetMovieBit(eventId);
+    if (bit != EVENT_MOVIE_BIT_NONE) {
         SaveData *save = SaveData::Instance();
         if (save->m_current.game.watchedEvents.Test(bit)) {
             m_isFirstTime = false;

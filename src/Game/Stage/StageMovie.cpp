@@ -171,8 +171,8 @@ bool StageMovie::StartMovie() {
     m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteBack));
     m_layer->m_drawCallback =
         boost::function1<void, RednerDrawArgs &>(boost::bind(&StageMovie::Draw, this, _1));
-    int movieBit = EventMovieManager::GetMovieBit(m_eventId);
-    if (movieBit != -1) {
+    EventMovieBit movieBit = EventMovieManager::GetMovieBit(m_eventId);
+    if (movieBit != EVENT_MOVIE_BIT_NONE) {
         SaveData *save = SaveData::Instance();
         if (save->m_current.game.watchedEvents.Test(movieBit)) {
             m_unskippable = false;
