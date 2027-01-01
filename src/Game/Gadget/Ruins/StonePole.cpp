@@ -294,7 +294,7 @@ void FallingStoneSoft::OnDamage(AttackCallbackParam &param) {
 }
 
 boost::shared_ptr<FallingStone> FallingStone::Create(SetAdapter *owner, StonePole *pole, u32 index,
-                                                     int kind) {
+                                                     PoleHolderParams::Step kind) {
     if (kind == PoleHolderParams::STEP_HARD) {
         return boost::shared_ptr<FallingStone>(new FallingStoneHard(owner, pole, index));
     }
@@ -505,7 +505,9 @@ void StonePole::CreateStones() {
      * For PoleHolder::ResetFromOwner the PS2 release (SLUS-21261) shows it (0x2EDFD0). */
     for (int i = 0; i < sizeof(m_holder->m_params.steps) / sizeof(m_holder->m_params.steps[0]);
          i++) {
-        m_stones.push_back(FallingStone::Create(m_owner, this, i, m_holder->GetParams()->steps[i]));
+        m_stones.push_back(FallingStone::Create(
+            m_owner, this, i,
+            static_cast<PoleHolderParams::Step>(m_holder->GetParams()->steps[i])));
     }
 }
 
