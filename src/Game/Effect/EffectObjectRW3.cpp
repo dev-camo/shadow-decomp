@@ -55,18 +55,18 @@ void EffectObjectRW3::Update(float deltaTime) {
         RwMatrix *matrix = &frame->modelling;
         /* The original also tests this member address after checking the frame. */
         if (matrix) {
-            matrix->right.x = m_transform.values[0][0];
-            matrix->right.y = m_transform.values[1][0];
-            matrix->right.z = m_transform.values[2][0];
-            matrix->up.x = m_transform.values[0][1];
-            matrix->up.y = m_transform.values[1][1];
-            matrix->up.z = m_transform.values[2][1];
-            matrix->at.x = m_transform.values[0][2];
-            matrix->at.y = m_transform.values[1][2];
-            matrix->at.z = m_transform.values[2][2];
-            matrix->pos.x = m_transform.values[0][3];
-            matrix->pos.y = m_transform.values[1][3];
-            matrix->pos.z = m_transform.values[2][3];
+            matrix->right.x = m_transform.m00;
+            matrix->right.y = m_transform.m10;
+            matrix->right.z = m_transform.m20;
+            matrix->up.x = m_transform.m01;
+            matrix->up.y = m_transform.m11;
+            matrix->up.z = m_transform.m21;
+            matrix->at.x = m_transform.m02;
+            matrix->at.y = m_transform.m12;
+            matrix->at.z = m_transform.m22;
+            matrix->pos.x = m_transform.m03;
+            matrix->pos.y = m_transform.m13;
+            matrix->pos.z = m_transform.m23;
             matrix->flags &= ~(rwMATRIXTYPEORTHONORMAL | rwMATRIXINTERNALIDENTITY);
             RwFrameUpdateObjects(frame);
         }

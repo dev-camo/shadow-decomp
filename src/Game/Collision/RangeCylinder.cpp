@@ -709,9 +709,9 @@ bool RangeCylinder::TestRangeBox(const RangeBase *range, const RangeBase *other)
         offset = rotation.TransformDirection(*box->GetPosition() - cylinder->m_position);
         /* The box's axes in the turned space, then the separating axis test. */
         rotation *= *box->GetWorldMatrix();
-        Vector3 axisX(rotation.values[0][0], rotation.values[1][0], rotation.values[2][0]);
-        Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
-        Vector3 axisZ(rotation.values[0][2], rotation.values[1][2], rotation.values[2][2]);
+        Vector3 axisX(rotation.m00, rotation.m10, rotation.m20);
+        Vector3 axisY(rotation.m01, rotation.m11, rotation.m21);
+        Vector3 axisZ(rotation.m02, rotation.m12, rotation.m22);
         Vector3 halfSize(box->GetHalfSize());
         float h = cylinder->GetHalfLength();
         float r = cylinder->GetRadius();
@@ -823,9 +823,9 @@ bool TestRangeCapsule(const RangeBase *range, const RangeBase *other) {
         /* The capsule's axes in the turned space, then the separating axis test of the
          * cylinder against the capsule's cylinder part (its segment widened by its radius). */
         rotation *= *capsule->GetWorldMatrix() * Matrix34::RotationZ(otherAngle);
-        Vector3 axisX(rotation.values[0][0], rotation.values[1][0], rotation.values[2][0]);
-        Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
-        Vector3 axisZ(rotation.values[0][2], rotation.values[1][2], rotation.values[2][2]);
+        Vector3 axisX(rotation.m00, rotation.m10, rotation.m20);
+        Vector3 axisY(rotation.m01, rotation.m11, rotation.m21);
+        Vector3 axisZ(rotation.m02, rotation.m12, rotation.m22);
         float h = cylinder->GetHalfLength();
         float r = cylinder->GetRadius();
         float otherH = capsule->GetHalfLength();
@@ -982,9 +982,9 @@ bool TestRangeCylinder(const RangeBase *range, const RangeBase *other) {
          * radius r reaches r * (|cosine * a| + |sine * b|) along an axis, with the sine and cosine
          * of the angle of the axis's components in the disc's plane (GetDirectionSineCosine). */
         rotation *= *otherCylinder->GetWorldMatrix() * Matrix34::RotationZ(otherAngle);
-        Vector3 axisX(rotation.values[0][0], rotation.values[1][0], rotation.values[2][0]);
-        Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
-        Vector3 axisZ(rotation.values[0][2], rotation.values[1][2], rotation.values[2][2]);
+        Vector3 axisX(rotation.m00, rotation.m10, rotation.m20);
+        Vector3 axisY(rotation.m01, rotation.m11, rotation.m21);
+        Vector3 axisZ(rotation.m02, rotation.m12, rotation.m22);
         float h = cylinder->GetHalfLength();
         float r = cylinder->GetRadius();
         float otherH = otherCylinder->GetHalfLength();

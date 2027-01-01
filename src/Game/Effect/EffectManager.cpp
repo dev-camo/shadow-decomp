@@ -31,21 +31,20 @@ void EffectElement::SetBaseMatrix(const Matrix34 &matrix) {
 }
 
 void EffectElement::SetBasePosition(const Vector3 &position) {
-    m_baseTransform.values[0][3] = position.x;
-    m_baseTransform.values[1][3] = position.y;
-    m_baseTransform.values[2][3] = position.z;
+    m_baseTransform.m03 = position.x;
+    m_baseTransform.m13 = position.y;
+    m_baseTransform.m23 = position.z;
 }
 
 void EffectElement::SetBaseRotation(const Vector3 &rotation) {
     Matrix34 matrix = g_identityMatrix;
-    Vector3 translation(m_baseTransform.values[0][3], m_baseTransform.values[1][3],
-                        m_baseTransform.values[2][3]);
+    Vector3 translation(m_baseTransform.m03, m_baseTransform.m13, m_baseTransform.m23);
     matrix.RotateZ(rotation.z);
     matrix.RotateY(rotation.y);
     matrix.RotateX(rotation.x);
-    matrix.values[0][3] = translation.x;
-    matrix.values[1][3] = translation.y;
-    matrix.values[2][3] = translation.z;
+    matrix.m03 = translation.x;
+    matrix.m13 = translation.y;
+    matrix.m23 = translation.z;
     m_baseTransform = matrix;
 }
 
@@ -67,7 +66,7 @@ void EffectElement::UpdateTransform(float deltaTime) {
     m_transform.RotateY(m_rotation.y);
     m_transform.RotateX(m_rotation.x);
     m_transform.Scale(m_scale);
-    Vector3 position(m_transform.values[0][3], m_transform.values[1][3], m_transform.values[2][3]);
+    Vector3 position(m_transform.m03, m_transform.m13, m_transform.m23);
     Vector3 difference;
     if ((m_flags & ELEMENT_UPDATED) != 0) {
         difference = position - m_previousTranslation;

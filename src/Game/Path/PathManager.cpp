@@ -79,7 +79,7 @@ void PathManager::LoadTransformedPath(const PathPointList *resource, const Vecto
         reflection = Matrix34::RotationY(-yaw) * reflection;
         reflection = Matrix34::RotationX(-pitch) * reflection;
         flip = g_identityMatrix;
-        flip.values[2][2] = -1.0f;
+        flip.m22 = -1.0f;
         reflection = flip * reflection;
         reflection = Matrix34::RotationX(pitch) * reflection;
         reflection = Matrix34::RotationY(yaw) * reflection;

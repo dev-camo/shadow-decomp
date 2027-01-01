@@ -430,8 +430,7 @@ class BlackBull0412ModeCtrlUnit_ATK_BREATH : public BlackBull0412CtrlUnit {
             MotionMatrixGetTranslation(&translation, &transform->matrix);
             Vector3 position;
             MotionVectorToVector3(&position, &translation);
-            Vector3 velocity(transform->matrix.values[0][2], transform->matrix.values[1][2],
-                             transform->matrix.values[2][2]);
+            Vector3 velocity(transform->matrix.m02, transform->matrix.m12, transform->matrix.m22);
             velocity = -velocity;
             velocity.Normalize();
             velocity *= m_blackBull0412Param->m_params.fireBallSpeed;

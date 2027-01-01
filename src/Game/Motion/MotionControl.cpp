@@ -53,9 +53,9 @@ static void InterpolateVector(Vector3 *result, const Vector3 *a, const Vector3 *
  * release). */
 static void InterpolateTranslation(Matrix34 *result, const Matrix34 *a, const Matrix34 *b,
                                    float t) {
-    result->values[0][3] = t * a->values[0][3] + (1.0f - t) * b->values[0][3];
-    result->values[1][3] = t * a->values[1][3] + (1.0f - t) * b->values[1][3];
-    result->values[2][3] = t * a->values[2][3] + (1.0f - t) * b->values[2][3];
+    result->m03 = t * a->m03 + (1.0f - t) * b->m03;
+    result->m13 = t * a->m13 + (1.0f - t) * b->m13;
+    result->m23 = t * a->m23 + (1.0f - t) * b->m23;
 }
 
 /* Blends two matrices: their rotations as quaternions, interpolated, then normalised to unit
@@ -515,9 +515,9 @@ void MotionStepBlendMatrixDynamicTranslate(void *data) {
         blend = MOTION_POINTER(MotionBlend, data, index * 2 + 1);
         if ((blend->flags & MOTION_BLEND_ACTIVE) && i == 0) {
             Vector3 translation;
-            translation.x = state->matrix.values[0][3];
-            translation.y = state->matrix.values[1][3];
-            translation.z = state->matrix.values[2][3];
+            translation.x = state->matrix.m03;
+            translation.y = state->matrix.m13;
+            translation.z = state->matrix.m23;
             *g_motionMatrixStack->GetTop() = s_matrices[4];
             g_motionMatrixStack->GetTop()->Translate(translation);
             s_matrices[4] = *g_motionMatrixStack->GetTop();
@@ -559,9 +559,9 @@ void MotionStepBlendMatrixDynamicTranslate(void *data) {
             if (s_isDone[index] != 0) {
                 continue;
             }
-            current.x = s_matrices[i].values[0][3];
-            current.y = s_matrices[i].values[1][3];
-            current.z = s_matrices[i].values[2][3];
+            current.x = s_matrices[i].m03;
+            current.y = s_matrices[i].m13;
+            current.z = s_matrices[i].m23;
             source = &current;
             if (s_isWaiting[index] != 0) {
                 if (s_hasBlended[index] == 0) {
@@ -589,9 +589,9 @@ void MotionStepBlendMatrixDynamicTranslate(void *data) {
             blend = MOTION_POINTER(MotionBlend, data, index * 2 + 1);
             if (blend->flags & MOTION_BLEND_ACTIVE) {
                 if (i == 0) {
-                    parent.x = s_matrices[4].values[0][3];
-                    parent.y = s_matrices[4].values[1][3];
-                    parent.z = s_matrices[4].values[2][3];
+                    parent.x = s_matrices[4].m03;
+                    parent.y = s_matrices[4].m13;
+                    parent.z = s_matrices[4].m23;
                     previous = &parent;
                 }
                 InterpolateVector(destination, value, previous, s_ratios[index]);
@@ -602,9 +602,9 @@ void MotionStepBlendMatrixDynamicTranslate(void *data) {
     } while (pending);
     g_motionMatrixStack->Pop();
     matrix = *g_motionMatrixStack->GetTop();
-    matrix.values[0][3] = result.x;
-    matrix.values[1][3] = result.y;
-    matrix.values[2][3] = result.z;
+    matrix.m03 = result.x;
+    matrix.m13 = result.y;
+    matrix.m23 = result.z;
     *g_motionMatrixStack->GetTop() = matrix;
 }
 
@@ -644,7 +644,7 @@ void MotionStepBlendMatrixDynamicRotate(void *data) {
         MotionBlend *blend = MOTION_POINTER(MotionBlend, data, index * 2 + 1);
         if ((blend->flags & MOTION_BLEND_ACTIVE) && i == 0) {
             matrix = state->matrix;
-            matrix.values[0][3] = matrix.values[1][3] = matrix.values[2][3] = 0.0f;
+            matrix.m03 = matrix.m13 = matrix.m23 = 0.0f;
             *g_motionMatrixStack->GetTop() = s_matrices[4];
             g_motionMatrixStack->GetTop()->Multiply(matrix);
             s_matrices[4] = *g_motionMatrixStack->GetTop();
@@ -1068,9 +1068,9 @@ void MotionStepBlendDynamicTranslate(void *data) {
             MotionBlend *blend = MOTION_POINTER(MotionBlend, data, index * 2 + 1);
             if (blend->flags & MOTION_BLEND_ACTIVE) {
                 if (i == 0) {
-                    translation.x = state->matrix.values[0][3];
-                    translation.y = state->matrix.values[1][3];
-                    translation.z = state->matrix.values[2][3];
+                    translation.x = state->matrix.m03;
+                    translation.y = state->matrix.m13;
+                    translation.z = state->matrix.m23;
                     previous = &translation;
                 }
                 InterpolateVector(destination, value, previous, s_ratios[index]);
@@ -3813,9 +3813,9 @@ void MotionUpdateTransforms(_stMtnPlayWork *control) {
                     Matrix34 rotation;
                     matrix = *g_motionMatrixStack->GetTop();
                     if (changedPosition) {
-                        matrix.values[0][3] = control->lastPosition.value.x;
-                        matrix.values[1][3] = control->lastPosition.value.y;
-                        matrix.values[2][3] = control->lastPosition.value.z;
+                        matrix.m03 = control->lastPosition.value.x;
+                        matrix.m13 = control->lastPosition.value.y;
+                        matrix.m23 = control->lastPosition.value.z;
                     }
                     if (changedRotation) {
                         g_motionMatrixStack->Push();
@@ -3843,9 +3843,9 @@ void MotionUpdateTransforms(_stMtnPlayWork *control) {
                         Matrix34 rotation;
                         matrix = *g_motionMatrixStack->GetTop();
                         if (changedPosition) {
-                            matrix.values[0][3] = control->lastPosition.value.x;
-                            matrix.values[1][3] = control->lastPosition.value.y;
-                            matrix.values[2][3] = control->lastPosition.value.z;
+                            matrix.m03 = control->lastPosition.value.x;
+                            matrix.m13 = control->lastPosition.value.y;
+                            matrix.m23 = control->lastPosition.value.z;
                         }
                         if (changedRotation) {
                             g_motionMatrixStack->Push();
@@ -3890,9 +3890,9 @@ void MotionFinalizeStep(_stMtnPlayWork *control) {
 
     if (control->rootNode->definition->type == BONE_NODE_ROOT &&
         (control->rootNode->definition->curveFlags & BONE_CURVES_TRANSLATION)) {
-        control->rootPosition.value.x = control->transforms->matrix.values[0][3];
-        control->rootPosition.value.y = control->transforms->matrix.values[1][3];
-        control->rootPosition.value.z = control->transforms->matrix.values[2][3];
+        control->rootPosition.value.x = control->transforms->matrix.m03;
+        control->rootPosition.value.y = control->transforms->matrix.m13;
+        control->rootPosition.value.z = control->transforms->matrix.m23;
         if (control->flags & MOTION_CONTROL_Y_MOVE) {
             control->movement.value.x = control->rootPosition.value.x - control->position.value.x;
             control->movement.value.y = control->rootPosition.value.y - control->position.value.y;
@@ -4243,9 +4243,9 @@ void stMtnSetRotationMatrix(_stMtnPlayWork *control, const Matrix34 *matrix) {
         control->rotation.value.y = 0.0f;
         control->rotation.value.z = 0.0f;
         control->matrix = *matrix;
-        control->matrix.values[0][3] = 0.0f;
-        control->matrix.values[1][3] = 0.0f;
-        control->matrix.values[2][3] = 0.0f;
+        control->matrix.m03 = 0.0f;
+        control->matrix.m13 = 0.0f;
+        control->matrix.m23 = 0.0f;
     }
 }
 
@@ -4256,16 +4256,16 @@ void stMtnSetMatrix(_stMtnPlayWork *control, const Matrix34 *matrix) {
         return;
     }
     if (matrix) {
-        control->position.value.x = matrix->values[0][3];
-        control->position.value.y = matrix->values[1][3];
-        control->position.value.z = matrix->values[2][3];
+        control->position.value.x = matrix->m03;
+        control->position.value.y = matrix->m13;
+        control->position.value.z = matrix->m23;
         control->rotation.value.x = 0.0f;
         control->rotation.value.y = 0.0f;
         control->rotation.value.z = 0.0f;
         control->matrix = *matrix;
-        control->matrix.values[0][3] = 0.0f;
-        control->matrix.values[1][3] = 0.0f;
-        control->matrix.values[2][3] = 0.0f;
+        control->matrix.m03 = 0.0f;
+        control->matrix.m13 = 0.0f;
+        control->matrix.m23 = 0.0f;
     }
 }
 
@@ -4326,9 +4326,9 @@ void stMtnRequestRotationMatrix(_stMtnPlayWork *control, int id, const Matrix34 
     player->startRotation.value.y = 0.0f;
     player->startRotation.value.z = 0.0f;
     player->startMatrix = *matrix;
-    player->startMatrix.values[0][3] = 0.0f;
-    player->startMatrix.values[1][3] = 0.0f;
-    player->startMatrix.values[2][3] = 0.0f;
+    player->startMatrix.m03 = 0.0f;
+    player->startMatrix.m13 = 0.0f;
+    player->startMatrix.m23 = 0.0f;
     player->stateFlags |= MOTION_PLAYER_REQUEST_ROTATION;
 }
 
@@ -4343,17 +4343,17 @@ void stMtnRequestMatrix(_stMtnPlayWork *control, int id, const Matrix34 *matrix)
     if (player == 0 || matrix == 0) {
         return;
     }
-    player->startPosition.value.x = matrix->values[0][3];
-    player->startPosition.value.y = matrix->values[1][3];
-    player->startPosition.value.z = matrix->values[2][3];
+    player->startPosition.value.x = matrix->m03;
+    player->startPosition.value.y = matrix->m13;
+    player->startPosition.value.z = matrix->m23;
     player->stateFlags |= MOTION_PLAYER_REQUEST_POSITION;
     player->startRotation.value.x = 0.0f;
     player->startRotation.value.y = 0.0f;
     player->startRotation.value.z = 0.0f;
     player->startMatrix = *matrix;
-    player->startMatrix.values[0][3] = 0.0f;
-    player->startMatrix.values[1][3] = 0.0f;
-    player->startMatrix.values[2][3] = 0.0f;
+    player->startMatrix.m03 = 0.0f;
+    player->startMatrix.m13 = 0.0f;
+    player->startMatrix.m23 = 0.0f;
     player->stateFlags |= MOTION_PLAYER_REQUEST_ROTATION;
 }
 
@@ -5205,9 +5205,9 @@ void stMtnTranslate(_stMtnPlayWork *control, const Vector3 *offset) {
     }
 
     for (i = 0, transform = control->transforms; i < control->transformCount; i++, transform++) {
-        transform->matrix.values[0][3] += offset->x;
-        transform->matrix.values[1][3] += offset->y;
-        transform->matrix.values[2][3] += offset->z;
+        transform->matrix.m03 += offset->x;
+        transform->matrix.m13 += offset->y;
+        transform->matrix.m23 += offset->z;
     }
 
     MotionVectorAdd(&control->translation.value, &control->translation.value, offset);

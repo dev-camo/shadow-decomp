@@ -531,9 +531,9 @@ bool RangeCapsule::TestRangeBox(RangeBase *range, RangeBase *other) {
          * capsule's x and z axes, the box's three axes and the cross products of each capsule
          * axis with each box axis. */
         rotation *= *box->GetWorldMatrix();
-        Vector3 axisX(rotation.values[0][0], rotation.values[1][0], rotation.values[2][0]);
-        Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
-        Vector3 axisZ(rotation.values[0][2], rotation.values[1][2], rotation.values[2][2]);
+        Vector3 axisX(rotation.m00, rotation.m10, rotation.m20);
+        Vector3 axisY(rotation.m01, rotation.m11, rotation.m21);
+        Vector3 axisZ(rotation.m02, rotation.m12, rotation.m22);
         Vector3 b = box->GetHalfSize();
         float h = capsule->GetHalfLength();
         float r = capsule->GetRadius();

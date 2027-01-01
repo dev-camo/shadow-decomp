@@ -13,18 +13,18 @@
  * calls EnemyModelPart::SetMatrix (USA (GUPE8P) 0x801A36EC). SetMatrix itself contains a call
  * that can be expanded. */
 inline RwMatrix *ToRwMatrix(RwMatrix *out, const Matrix34 &matrix) {
-    out->right.x = matrix.values[0][0];
-    out->right.y = matrix.values[1][0];
-    out->right.z = matrix.values[2][0];
-    out->up.x = matrix.values[0][1];
-    out->up.y = matrix.values[1][1];
-    out->up.z = matrix.values[2][1];
-    out->at.x = matrix.values[0][2];
-    out->at.y = matrix.values[1][2];
-    out->at.z = matrix.values[2][2];
-    out->pos.x = matrix.values[0][3];
-    out->pos.y = matrix.values[1][3];
-    out->pos.z = matrix.values[2][3];
+    out->right.x = matrix.m00;
+    out->right.y = matrix.m10;
+    out->right.z = matrix.m20;
+    out->up.x = matrix.m01;
+    out->up.y = matrix.m11;
+    out->up.z = matrix.m21;
+    out->at.x = matrix.m02;
+    out->at.y = matrix.m12;
+    out->at.z = matrix.m22;
+    out->pos.x = matrix.m03;
+    out->pos.y = matrix.m13;
+    out->pos.z = matrix.m23;
     out->flags = out->pad1 = out->pad2 = out->pad3 = 0;
     return out;
 }
@@ -38,18 +38,18 @@ inline RwMatrix *ToRwMatrix(RwMatrix *out, const Matrix34 &matrix) {
  * used the one above. */
 inline RwMatrix ToRwMatrix(const Matrix34 &matrix) {
     RwMatrix result;
-    result.right.x = matrix.values[0][0];
-    result.right.y = matrix.values[1][0];
-    result.right.z = matrix.values[2][0];
-    result.up.x = matrix.values[0][1];
-    result.up.y = matrix.values[1][1];
-    result.up.z = matrix.values[2][1];
-    result.at.x = matrix.values[0][2];
-    result.at.y = matrix.values[1][2];
-    result.at.z = matrix.values[2][2];
-    result.pos.x = matrix.values[0][3];
-    result.pos.y = matrix.values[1][3];
-    result.pos.z = matrix.values[2][3];
+    result.right.x = matrix.m00;
+    result.right.y = matrix.m10;
+    result.right.z = matrix.m20;
+    result.up.x = matrix.m01;
+    result.up.y = matrix.m11;
+    result.up.z = matrix.m21;
+    result.at.x = matrix.m02;
+    result.at.y = matrix.m12;
+    result.at.z = matrix.m22;
+    result.pos.x = matrix.m03;
+    result.pos.y = matrix.m13;
+    result.pos.z = matrix.m23;
     result.flags = result.pad1 = result.pad2 = result.pad3 = 0;
     return result;
 }
@@ -62,18 +62,18 @@ inline RwMatrix ToRwMatrix(const Matrix34 &matrix) {
  * GadgetParticle::GadgetParticleCtrl::Update at 0x3CE1B0. Revisit when a release with a copy turns
  * up. */
 inline void ToMatrix34(Matrix34 *out, const RwMatrix *matrix) {
-    out->values[0][0] = matrix->right.x;
-    out->values[0][1] = matrix->up.x;
-    out->values[0][2] = matrix->at.x;
-    out->values[0][3] = matrix->pos.x;
-    out->values[1][0] = matrix->right.y;
-    out->values[1][1] = matrix->up.y;
-    out->values[1][2] = matrix->at.y;
-    out->values[1][3] = matrix->pos.y;
-    out->values[2][0] = matrix->right.z;
-    out->values[2][1] = matrix->up.z;
-    out->values[2][2] = matrix->at.z;
-    out->values[2][3] = matrix->pos.z;
+    out->m00 = matrix->right.x;
+    out->m01 = matrix->up.x;
+    out->m02 = matrix->at.x;
+    out->m03 = matrix->pos.x;
+    out->m10 = matrix->right.y;
+    out->m11 = matrix->up.y;
+    out->m12 = matrix->at.y;
+    out->m13 = matrix->pos.y;
+    out->m20 = matrix->right.z;
+    out->m21 = matrix->up.z;
+    out->m22 = matrix->at.z;
+    out->m23 = matrix->pos.z;
 }
 
 /* The same conversion with the matrix as the result (inline function; the name is inferred). The

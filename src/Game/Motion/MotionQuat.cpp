@@ -11,64 +11,63 @@ void MotionQuatToMatrix(Matrix34 *matrix, const Quat *quaternion) {
     float w = quaternion->w;
     float base = 2.0f * w * w - 1.0f;
 
-    matrix->values[0][0] = 2.0f * x * x + base;
-    matrix->values[1][0] = (x * y + w * z) * 2.0f;
-    matrix->values[2][0] = (x * z - w * y) * 2.0f;
-    matrix->values[0][1] = (x * y - w * z) * 2.0f;
-    matrix->values[1][1] = 2.0f * y * y + base;
-    matrix->values[2][1] = (y * z + w * x) * 2.0f;
-    matrix->values[0][2] = (x * z + w * y) * 2.0f;
-    matrix->values[1][2] = (y * z - w * x) * 2.0f;
-    matrix->values[2][2] = 2.0f * z * z + base;
-    matrix->values[2][3] = 0.0f;
-    matrix->values[1][3] = 0.0f;
-    matrix->values[0][3] = 0.0f;
+    matrix->m00 = 2.0f * x * x + base;
+    matrix->m10 = (x * y + w * z) * 2.0f;
+    matrix->m20 = (x * z - w * y) * 2.0f;
+    matrix->m01 = (x * y - w * z) * 2.0f;
+    matrix->m11 = 2.0f * y * y + base;
+    matrix->m21 = (y * z + w * x) * 2.0f;
+    matrix->m02 = (x * z + w * y) * 2.0f;
+    matrix->m12 = (y * z - w * x) * 2.0f;
+    matrix->m22 = 2.0f * z * z + base;
+    matrix->m23 = 0.0f;
+    matrix->m13 = 0.0f;
+    matrix->m03 = 0.0f;
 }
 
 void MotionMatrixToQuat(Quat *quaternion, const Matrix34 *matrix) {
-    const float (*m)[4] = matrix->values;
-    float trace = m[0][0] + m[1][1] + m[2][2] + 1.0f;
+    float trace = matrix->m00 + matrix->m11 + matrix->m22 + 1.0f;
     float scale;
 
     if (trace < 1.0f) {
         /* The sum of the diagonal is negative: start from its largest element. */
-        if (m[0][0] > m[1][1]) {
-            if (m[0][0] > m[2][2]) {
-                scale = std::sqrt(m[0][0] - m[1][1] - m[2][2] + 1.0f) * 0.5f;
+        if (matrix->m00 > matrix->m11) {
+            if (matrix->m00 > matrix->m22) {
+                scale = std::sqrt(matrix->m00 - matrix->m11 - matrix->m22 + 1.0f) * 0.5f;
                 quaternion->x = scale;
                 scale = 1.0f / (4.0f * scale);
-                quaternion->y = (m[1][0] + m[0][1]) * scale;
-                quaternion->z = (m[2][0] + m[0][2]) * scale;
-                quaternion->w = (m[2][1] - m[1][2]) * scale;
+                quaternion->y = (matrix->m10 + matrix->m01) * scale;
+                quaternion->z = (matrix->m20 + matrix->m02) * scale;
+                quaternion->w = (matrix->m21 - matrix->m12) * scale;
             } else {
-                scale = std::sqrt(m[2][2] - m[0][0] - m[1][1] + 1.0f) * 0.5f;
+                scale = std::sqrt(matrix->m22 - matrix->m00 - matrix->m11 + 1.0f) * 0.5f;
                 quaternion->z = scale;
                 scale = 1.0f / (4.0f * scale);
-                quaternion->x = (m[0][2] + m[2][0]) * scale;
-                quaternion->y = (m[1][2] + m[2][1]) * scale;
-                quaternion->w = (m[1][0] - m[0][1]) * scale;
+                quaternion->x = (matrix->m02 + matrix->m20) * scale;
+                quaternion->y = (matrix->m12 + matrix->m21) * scale;
+                quaternion->w = (matrix->m10 - matrix->m01) * scale;
             }
-        } else if (m[1][1] > m[2][2]) {
-            scale = std::sqrt(m[1][1] - m[2][2] - m[0][0] + 1.0f) * 0.5f;
+        } else if (matrix->m11 > matrix->m22) {
+            scale = std::sqrt(matrix->m11 - matrix->m22 - matrix->m00 + 1.0f) * 0.5f;
             quaternion->y = scale;
             scale = 1.0f / (4.0f * scale);
-            quaternion->z = (m[2][1] + m[1][2]) * scale;
-            quaternion->x = (m[0][1] + m[1][0]) * scale;
-            quaternion->w = (m[0][2] - m[2][0]) * scale;
+            quaternion->z = (matrix->m21 + matrix->m12) * scale;
+            quaternion->x = (matrix->m01 + matrix->m10) * scale;
+            quaternion->w = (matrix->m02 - matrix->m20) * scale;
         } else {
-            scale = std::sqrt(m[2][2] - m[0][0] - m[1][1] + 1.0f) * 0.5f;
+            scale = std::sqrt(matrix->m22 - matrix->m00 - matrix->m11 + 1.0f) * 0.5f;
             quaternion->z = scale;
             scale = 1.0f / (4.0f * scale);
-            quaternion->x = (m[0][2] + m[2][0]) * scale;
-            quaternion->y = (m[1][2] + m[2][1]) * scale;
-            quaternion->w = (m[1][0] - m[0][1]) * scale;
+            quaternion->x = (matrix->m02 + matrix->m20) * scale;
+            quaternion->y = (matrix->m12 + matrix->m21) * scale;
+            quaternion->w = (matrix->m10 - matrix->m01) * scale;
         }
     } else {
         trace = std::sqrt(trace);
         scale = 1.0f / (2.0f * trace);
-        quaternion->x = (m[2][1] - m[1][2]) * scale;
-        quaternion->y = (m[0][2] - m[2][0]) * scale;
-        quaternion->z = (m[1][0] - m[0][1]) * scale;
+        quaternion->x = (matrix->m21 - matrix->m12) * scale;
+        quaternion->y = (matrix->m02 - matrix->m20) * scale;
+        quaternion->z = (matrix->m10 - matrix->m01) * scale;
         quaternion->w = trace * 0.5f;
     }
 }

@@ -377,18 +377,18 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
         }
         RwFrame *frame = static_cast<RwFrame *>(m_clumps[0]->object.parent);
         RwMatrix *modelling = &frame->modelling;
-        modelling->right.x = matrix.values[0][0];
-        modelling->right.y = matrix.values[1][0];
-        modelling->right.z = matrix.values[2][0];
-        modelling->up.x = matrix.values[0][1];
-        modelling->up.y = matrix.values[1][1];
-        modelling->up.z = matrix.values[2][1];
-        modelling->at.x = matrix.values[0][2];
-        modelling->at.y = matrix.values[1][2];
-        modelling->at.z = matrix.values[2][2];
-        modelling->pos.x = matrix.values[0][3];
-        modelling->pos.y = matrix.values[1][3];
-        modelling->pos.z = matrix.values[2][3];
+        modelling->right.x = matrix.m00;
+        modelling->right.y = matrix.m10;
+        modelling->right.z = matrix.m20;
+        modelling->up.x = matrix.m01;
+        modelling->up.y = matrix.m11;
+        modelling->up.z = matrix.m21;
+        modelling->at.x = matrix.m02;
+        modelling->at.y = matrix.m12;
+        modelling->at.z = matrix.m22;
+        modelling->pos.x = matrix.m03;
+        modelling->pos.y = matrix.m13;
+        modelling->pos.z = matrix.m23;
         RwFrameUpdateObjects(frame);
         if (animation) {
             RwTexDictionary *textures = static_cast<RwTexDictionary *>(
@@ -418,18 +418,18 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
             }
             RwFrame *frame = static_cast<RwFrame *>(m_clumps[1]->object.parent);
             RwMatrix *modelling = &frame->modelling;
-            modelling->right.x = matrix.values[0][0];
-            modelling->right.y = matrix.values[1][0];
-            modelling->right.z = matrix.values[2][0];
-            modelling->up.x = matrix.values[0][1];
-            modelling->up.y = matrix.values[1][1];
-            modelling->up.z = matrix.values[2][1];
-            modelling->at.x = matrix.values[0][2];
-            modelling->at.y = matrix.values[1][2];
-            modelling->at.z = matrix.values[2][2];
-            modelling->pos.x = matrix.values[0][3];
-            modelling->pos.y = matrix.values[1][3];
-            modelling->pos.z = matrix.values[2][3];
+            modelling->right.x = matrix.m00;
+            modelling->right.y = matrix.m10;
+            modelling->right.z = matrix.m20;
+            modelling->up.x = matrix.m01;
+            modelling->up.y = matrix.m11;
+            modelling->up.z = matrix.m21;
+            modelling->at.x = matrix.m02;
+            modelling->at.y = matrix.m12;
+            modelling->at.z = matrix.m22;
+            modelling->pos.x = matrix.m03;
+            modelling->pos.y = matrix.m13;
+            modelling->pos.z = matrix.m23;
             RwFrameUpdateObjects(frame);
         }
     }
