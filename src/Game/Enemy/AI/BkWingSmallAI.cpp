@@ -115,6 +115,7 @@ void EnemyAIState_BkWingSmallAI_Caution::Update() {
     m_ai->m_turnControl.TurnToDirection(m_ai->m_targetInfo.GetDirection());
     if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWingSmallAI_Attack::Instance());
+        return;
     }
 }
 

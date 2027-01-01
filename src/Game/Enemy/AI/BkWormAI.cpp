@@ -229,6 +229,7 @@ void EnemyAIState_BkWormAI_WaitAppear::Update() {
     case 1:
         if (m_ai->m_timer.IsExpired()) {
             m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWormAI_Appear::Instance());
+            return;
         }
         break;
     }
@@ -253,6 +254,7 @@ void EnemyAIState_BkWormAI_Appear::Update() {
     m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection());
     if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWormAI_WaitStanding::Instance());
+        return;
     }
 }
 
@@ -269,6 +271,7 @@ void EnemyAIState_BkWormAI_WaitStanding::Update() {
     if (m_ai->m_timer.IsExpired()) {
         m_ai->m_attacksLeft = m_ai->m_worm->m_setData.attackTimes;
         m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWormAI_Attack::Instance());
+        return;
     }
 }
 
@@ -282,6 +285,7 @@ void EnemyAIState_BkWormAI_Attack::Update() {
     m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection());
     if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWormAI_AfterAttack::Instance());
+        return;
     }
 }
 
@@ -301,6 +305,7 @@ void EnemyAIState_BkWormAI_AfterAttack::Update() {
         } else {
             m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWormAI_Attack::Instance());
         }
+        return;
     }
 }
 

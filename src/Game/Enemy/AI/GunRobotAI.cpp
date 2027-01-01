@@ -104,7 +104,9 @@ void EnemyAIState_GunRobotAI_WeaponAttack::Update() {
     case 1:
         if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
             m_ai->OnWait();
-        } else if (m_ai->m_robot->MoveToDestination()) {
+            return;
+        }
+        if (m_ai->m_robot->MoveToDestination()) {
             m_ai->m_enemy->SetDesiredDirection(m_ai->m_targetInfo.GetDirection());
             m_ai->m_step++;
         }

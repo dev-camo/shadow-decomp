@@ -81,6 +81,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Standing::Update() {
     }
     if (m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->OnCaution();
+        return;
     }
 }
 

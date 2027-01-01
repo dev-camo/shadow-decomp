@@ -305,8 +305,11 @@ void EnemyAIState_BkSoldierAI_Caution::Update() {
     if (m_ai->m_bkSoldier->GetWeaponType() == BkSoldierBase::WEAPON_NONE ||
         m_ai->m_bkSoldier->GetWeaponType() == BkSoldierBase::WEAPON_BLACK_SWORD) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_ChaseTarget::Instance());
-    } else if (m_ai->m_enemy->m_status->IsMotionEnd()) {
+        return;
+    }
+    if (m_ai->m_enemy->m_status->IsMotionEnd()) {
         m_ai->SelectAttackState();
+        return;
     }
 }
 
@@ -320,8 +323,11 @@ void EnemyAIState_BkSoldierAI_ChaseTarget::Update() {
     m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection());
     if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_GoHome::Instance());
-    } else if (m_ai->m_targetInfo.GetDistanceXZ() < 30.0f) {
+        return;
+    }
+    if (m_ai->m_targetInfo.GetDistanceXZ() < 30.0f) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_NearAttack::Instance());
+        return;
     }
 }
 
@@ -345,12 +351,12 @@ void EnemyAIState_BkSoldierAI_NearAttack::Update() {
     if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
         if (m_ai->m_targetInfo.GetDistanceXZ() > 30.0f) {
             m_ai->m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_ChaseTarget::Instance());
-        } else {
-            m_ai->m_nearAttackRestarted = true;
-            m_ai->m_bkSoldier->m_grapple =
-                static_cast<BkSoldierBase::Grapple>(g_gameState.clock.frameCount & 1);
-            m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
+            return;
         }
+        m_ai->m_nearAttackRestarted = true;
+        m_ai->m_bkSoldier->m_grapple =
+            static_cast<BkSoldierBase::Grapple>(g_gameState.clock.frameCount & 1);
+        m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
     }
 }
 
@@ -447,6 +453,7 @@ void EnemyAIState_BkSoldierAI_AttackVacuum::Update() {
     }
     if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_GoHome::Instance());
+        return;
     }
 }
 
@@ -465,11 +472,12 @@ void EnemyAIState_BkSoldierAI_GoHome::Update() {
     m_ai->m_turnControl.TurnYawToDirection(direction);
     if (m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_Caution::Instance());
-    } else {
-        direction.y = 0.0f;
-        if (direction.Length() < 10.0f) {
-            m_ai->OnWait();
-        }
+        return;
+    }
+    direction.y = 0.0f;
+    if (direction.Length() < 10.0f) {
+        m_ai->OnWait();
+        return;
     }
 }
 
@@ -486,6 +494,7 @@ void EnemyAIState_BkSoldierAI_AppearHome::Update() {
     direction.y = 0.0f;
     if (direction.Length() < 10.0f) {
         m_ai->SelectAttackState();
+        return;
     }
 }
 
