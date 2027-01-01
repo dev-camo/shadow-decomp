@@ -31,5 +31,6 @@ class BossCharInfo : public CharInfo {
     /* 0x64 */ boost::shared_ptr<CharCommandUnit> m_commandUnit;
 };
 CHECK_SIZEOF_GC(BossCharInfo, 0x6C);
+CHECK_SIZEOF_PS2(BossCharInfo, 0x90);
 
 #endif

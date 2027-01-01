@@ -12,8 +12,7 @@ namespace Mission {
  *
  * An enumeration in the original: folderTargetWindow's Update and ResultTask::ShowRank keep the
  * value in a variable that GC/2.7 leaves alone only for an enum. The PS2 release (SLUS-21261)
- * stores a word (0x428200), although enums take one byte there when their values allow it, so the
- * original has an enumerator that needs more; it is unknown. */
+ * stores a word (0x428220), although enums take one byte there when their values allow it. */
 namespace Type {
 enum Id {
     None = -1, /* no mission, or no particular one */
@@ -22,7 +21,11 @@ enum Id {
     Normal,
     Hero,
 
-    Count
+    Count,
+
+    /* Matching workaround: makes the enumeration a word on the PS2, as in the release (see above).
+     * The enumerator is inferred; a pragma would do the same. Revisit if a release shows which. */
+    ForceInt = 0x7FFFFFFF
 };
 } // namespace Type
 

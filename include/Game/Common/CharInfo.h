@@ -337,6 +337,7 @@ class CharInfo {
     /* 0x60 */ ScaledTime *m_frameTime;
 };
 CHECK_SIZEOF_GC(CharInfo, 0x64);
+CHECK_SIZEOF_PS2(CharInfo, 0x80);
 
 /* Two pointers that are always empty (names inferred). The owner of a collision that has none,
  * which the functions of CharaColliManager take and return (defined in

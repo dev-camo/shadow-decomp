@@ -262,6 +262,7 @@ class Bomb : public GadgetPickup::PickupBase {
     /* 0xF8 */ BitSet32 m_sweepFlags;             /* SweepFlag bits */
 };
 CHECK_SIZEOF_GC(Bomb, 0xFC);
+CHECK_SIZEOF_PS2(Bomb, 0x150);
 
 } // namespace Bomb
 

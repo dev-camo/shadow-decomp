@@ -37,6 +37,7 @@ class GadgetCharInfo : public CharInfo {
     /* 0x64 */ boost::shared_ptr<CharCommandUnit> m_commandUnit;
 };
 CHECK_SIZEOF_GC(GadgetCharInfo, 0x6C);
+CHECK_SIZEOF_PS2(GadgetCharInfo, 0x90);
 
 /* These create the character info of a gadget (names inferred). All callers of the last two pass
  * CATEGORY_GADGET, which the constructor sets as well; name must not be null. Those two do not

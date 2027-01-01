@@ -673,6 +673,7 @@ CHECK_OFFSETOF_GC(EggLastMech, m_timer, 0x118);
 CHECK_OFFSETOF_GC(EggLastMech, m_phase, 0x120);
 CHECK_OFFSETOF_GC(EggLastMech, m_reverseFlee, 0x124);
 CHECK_SIZEOF_GC(EggLastMech, 0x128);
+CHECK_SIZEOF_PS2(EggLastMech, 0x170);
 
 } // namespace EggLastMech
 

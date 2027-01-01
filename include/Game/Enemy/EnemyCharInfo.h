@@ -106,6 +106,7 @@ CHECK_OFFSETOF_GC(EnemyCharInfo, m_moveSpeed, 0xAC);
 CHECK_OFFSETOF_GC(EnemyCharInfo, m_turnSpeed, 0xB4);
 CHECK_OFFSETOF_GC(EnemyCharInfo, m_maxPitch, 0xB8);
 CHECK_SIZEOF_GC(EnemyCharInfo, 0xBC);
+CHECK_SIZEOF_PS2(EnemyCharInfo, 0x100);
 
 /* Creates the character info of an enemy (0x801A0030; name inferred). */
 boost::shared_ptr<EnemyCharInfo> CreateEnemyCharInfo(CharInfo::Id id);

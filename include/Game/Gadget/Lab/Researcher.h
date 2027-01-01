@@ -24,6 +24,7 @@ class ResearcherCharInfo : public GadgetCharInfo {
     }
 };
 CHECK_SIZEOF_GC(ResearcherCharInfo, 0x6C);
+CHECK_SIZEOF_PS2(ResearcherCharInfo, 0x90);
 
 /* The word that the gadget parameter "Type 0:FaceUp 1:FaceDown" fills. */
 struct ResearcherParams {

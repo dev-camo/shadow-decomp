@@ -182,6 +182,7 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
     ContainerWeapon &operator=(const ContainerWeapon &);
 };
 CHECK_SIZEOF_GC(ContainerWeapon, 0x104);
+CHECK_SIZEOF_PS2(ContainerWeapon, 0x160);
 
 } // namespace Container
 

@@ -110,6 +110,7 @@ class AirBolt : public BirdBase {
     }
 };
 CHECK_SIZEOF_GC(Vehicle::BirdBase::AirBolt, 0x284);
+CHECK_SIZEOF_PS2(Vehicle::BirdBase::AirBolt, 0x350);
 
 } // namespace BirdBase
 } // namespace Vehicle

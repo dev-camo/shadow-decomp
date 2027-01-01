@@ -54,6 +54,7 @@ class PickupCharInfo : public CharInfo {
     /* 0x74 */ CallbackSlot<void, SetGrabPositionArgs &> m_grabHandler;
 };
 CHECK_SIZEOF_GC(PickupCharInfo, 0x80);
+CHECK_SIZEOF_PS2(PickupCharInfo, 0xA0);
 CHECK_SIZEOF(PickupCharInfo::SetGrabPositionArgs, 0x4);
 
 #endif

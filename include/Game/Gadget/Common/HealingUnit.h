@@ -237,6 +237,7 @@ class HealingUnit : public GadgetPickup::PickupBase {
     /* 0xE4 */ BitSet32 m_sweepFlags;             /* SweepFlag bits */
 };
 CHECK_SIZEOF_GC(HealingUnit, 0xE8);
+CHECK_SIZEOF_PS2(HealingUnit, 0x130);
 
 } // namespace HealingUnit
 
