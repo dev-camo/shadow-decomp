@@ -33,8 +33,8 @@ bool PjsEventCenter::Load(TOneFile *archive, int index) {
 }
 
 bool PjsEventCenter::Update(float frame) {
-    bool found = false;
     int previousCut = TPjsEventActionData::s_cut;
+    bool found = false;
 
     if (m_keyCount == 0) {
         memset(&TPjsEventActionData::s_cutCenter, 0, sizeof(TPjsEventActionData::s_cutCenter));
@@ -49,7 +49,7 @@ bool PjsEventCenter::Update(float frame) {
                 break;
             }
         }
-        if (!found) {
+        if (found == false) {
             TPjsEventActionData::s_cut = previousCut;
             return false;
         }
@@ -59,11 +59,11 @@ bool PjsEventCenter::Update(float frame) {
     PjsEventScriptData *script = PjsEventScriptSingleton::Instance()->m_script;
     switch (TPjsEventActionData::s_eventId) {
     case 950:
-    case 970:
-    case 972:
-    case 974:
-    case 976:
     case 978:
+    case 976:
+    case 970:
+    case 974:
+    case 972:
         TPjsEventActionData::s_basePosition =
             TGameDefaultParam::Instance()->m_stages[g_gameState.currentStage.stage].start2PPosition;
         break;

@@ -859,8 +859,8 @@ void PlayerCharaColliImpl::Update() {
                         if (m_touchedCharInfo.expired() || bestDistSq > distSq) {
                             switch (info->GetId()) {
                             case CharInfo::ID_WARP_HOLE:
-                            case CharInfo::ID_VEHICLE:
                             case CharInfo::ID_WEAPON:
+                            case CharInfo::ID_VEHICLE:
                             case CharInfo::ID_DARK_SPIN_ENTRANCE:
                                 m_touchedCharInfo = info;
                                 bestDistSq = distSq;
@@ -876,8 +876,7 @@ void PlayerCharaColliImpl::Update() {
 
     Vector3 midPos((m_player->m_position + m_player->m_previousPosition) * 0.5f);
     Vector3 delta(m_player->m_position - m_player->m_previousPosition);
-    Angle2 angles = ForwardToAngles(delta);
-    Angle3 rot(angles, 0.0f);
+    Angle3 rot(ForwardToAngles(delta), 0.0f);
     m_collision->SetPosition(midPos);
     m_collision->SetRotation(rot);
     radius = m_player->m_radius;

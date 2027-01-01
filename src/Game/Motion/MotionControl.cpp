@@ -2498,7 +2498,6 @@ void MotionResetPlayerCurves(_stMtnPlayWork *control, int playerIndex) {
 int MotionApplyRangeRequest(MotionRange *range, MotionRange *request, float firstFrame,
                             float lastFrame) {
     int result = 0;
-    float speed;
     float startFrame;
     float endFrame;
     float currentFrame;
@@ -2506,7 +2505,7 @@ int MotionApplyRangeRequest(MotionRange *range, MotionRange *request, float firs
     if (range->speed * request->speed < MOTION_LIMIT_EPSILON) {
         result |= MOTION_RANGE_RESET_CURVES;
     }
-    speed = range->speed = request->speed;
+    float speed = range->speed = request->speed;
 
     if (request->startFrame < 0.0f) {
         startFrame = range->startFrame;
@@ -4169,7 +4168,7 @@ void MotionFinalizeStep(_stMtnPlayWork *control) {
 void stMtnRequestSingleMotion(_stMtnPlayWork *control, unsigned short motionId) {
     MotionPlayer *player;
 
-    if (control == 0 || motionId == 0) {
+    if (control == 0 || !motionId) {
         return;
     }
     player = FindPlayer(control, 0);
@@ -4184,7 +4183,7 @@ void stMtnRequestSingleMotion(_stMtnPlayWork *control, unsigned short motionId) 
 void stMtnRequestMotion(_stMtnPlayWork *control, int id, unsigned short motionId) {
     MotionPlayer *player;
 
-    if (control == 0 || motionId == 0) {
+    if (control == 0 || !motionId) {
         return;
     }
     /* The original tests the control a second time (0x80417504); the Xbox and PS2 releases have the
@@ -5267,7 +5266,7 @@ int stMtnGetEventData(_stMtnPlayWork *control, int id, unsigned short eventId, v
     }
 
     result = MotionFindEvent(motionId, eventId, &range, destination, stopped);
-    while (repeats-- != 0 && result != 0) {
+    while (repeats-- && result != 0) {
         motionId = 0;
         result = MotionFindEvent(motionId, eventId, &range, destination, stopped);
     }
@@ -5323,7 +5322,7 @@ int stMtnGetEvent(_stMtnPlayWork *control, int id, unsigned short *eventId, void
     }
 
     result = MotionNextEvent(motionId, eventId, &range, payload, stopped);
-    while (repeats-- != 0 && result != 0) {
+    while (repeats-- && result != 0) {
         motionId = 0;
         result = MotionNextEvent(motionId, eventId, &range, payload, stopped);
     }

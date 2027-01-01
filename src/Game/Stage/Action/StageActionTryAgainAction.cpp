@@ -95,7 +95,7 @@ void TryAgainAction::Update() {
         }
         break;
     case STATE_WAIT_CLOSE:
-        if (!GiGameOver::IsBusy()) {
+        if (GiGameOver::IsBusy() == false) {
             if (record && (record->flags & StageInfo::FLAG_TWO_PLAYER) != 0) {
                 StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
                 if (m_selection) {
