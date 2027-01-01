@@ -2,6 +2,7 @@
 #define GAME_ENEMY_BKWORM_H
 
 #include "Game/Enemy/EnemyWalkerCommon.h"
+#include "Game/Enemy/EnemyNode.h"
 #include "Game/Enemy/AI/BkWormAI.h"
 #include "Game/Enemy/EnemyTemplate.h"
 #include "Game/Enemy/EnemySetData.h"
@@ -43,7 +44,7 @@ struct BkWormSetData : public EnemySetDataCommon {
     }
 
     /* 0x18 */ float moveSpeedRatio;
-    /* 0x1C */ int weaponType; /* 0 to 2: NORMAL, WIDE, BIG (the table's labels) */
+    /* 0x1C */ int weaponType; /* a BkWormBase::WeaponType */
     /* 0x20 */ int attackTimes;
     /* 0x24 */ float intervalSec;
 };
@@ -52,7 +53,7 @@ CHECK_SIZEOF(BkWormSetData, 0x28);
 /* What the worm shoots with each WeaponType, and from where (type name inferred). */
 struct BkWormWeaponParam {
     /* The nodes of the model that the shots start from, for GetNodeMatrix. */
-    /* 0x0 */ const int *nodeIds;
+    /* 0x0 */ const BkWormNode::Id *nodeIds;
     /* 0x4 */ int nodeCount;
     /* The weapon kind of the bullets (Weapon::Bullet::Create) and of the weapon that the enemy
      * drops (SpawnScatteringWeapon). */
@@ -65,6 +66,9 @@ CHECK_SIZEOF(BkWormWeaponParam, 0xC);
  * the primary vtable. */
 class BkWormBase : public EnemyWalkerCommon {
   public:
+    /* The values of BkWormSetData::weaponType, named after the labels of the table. */
+    enum WeaponType { WEAPON_NORMAL = 0, WEAPON_WIDE = 1, WEAPON_BIG = 2 };
+
     /* The motions of the enemy, for SetMotion: the indices of the sequences in its table (names
      * inferred). They are int constants and not an enum because the original has no branch in
      * GetWaitMotion, which returns one of two. */
@@ -115,6 +119,15 @@ class BkWormBase : public EnemyWalkerCommon {
     /* Requests a stop for the hole's live effect, if there is one, before starting its
      * replacement. */
     void PlayHoleEffect(const Vector3 &position, Hole hole);
+
+    /* Matching workaround: this inline getter is inferred. The PS2 release (SLUS-21261) stores a
+     * word in the constructor (0x3DBDE4), but the five functions that use the weapon type load one
+     * byte (0x3DB744 in OnDeath). In USA (GUPE8P), OnDeath loads the type at 0x80192DEC, before it
+     * builds the arguments of SpawnScatteringWeapon. Reading the member there, with or without a
+     * cast, moves the load behind them. Revisit if a build retains the getter. */
+    WeaponType GetWeaponType() const {
+        return static_cast<WeaponType>(m_setData.weaponType);
+    }
 
     /* IntervalSec in the BK_WORM table gives the initial delay in WaitAppear. The PS2
      * getter is at 0x3DD4F0 in SLUS-21261. The GameCube copy follows WaitAppear::Enter (USA
