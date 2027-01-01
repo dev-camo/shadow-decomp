@@ -384,13 +384,13 @@ void GunSoldierBase::CheckAppearance() {
         }
         m_status->SetHidden(true);
         m_status->SetAppeared(false);
-    } else {
-        if (m_weapon) {
-            m_weapon->Show();
-        }
-        m_status->SetHidden(false);
-        m_status->SetAppeared(true);
+        return;
     }
+    if (m_weapon) {
+        m_weapon->Show();
+    }
+    m_status->SetHidden(false);
+    m_status->SetAppeared(true);
 }
 
 /* Attaches the eye model to the soldier's head. */
@@ -789,22 +789,17 @@ void GunSoldierBase::ResetCollisionFlags() {
 /* Saves the soldier's condition in the owner for the next call to LoadSetData. */
 void GunSoldier::SaveState() {
     SetAdapter *owner = TEnemySetTask::m_owner;
-    if (!owner) {
-        return;
-    }
-    if (owner->m_adapterState == 0) {
-        return;
-    }
-    STemporaryData *data = static_cast<STemporaryData *>(owner->m_adapterState);
-    if (!data) {
-        return;
-    }
-    if (m_appearType == APPEAR_HINSHI) {
-        data->state = STemporaryData::HINSHI;
-    } else if (m_recovered) {
-        data->state = STemporaryData::RECOVERED;
-    } else {
-        data->state = STemporaryData::NORMAL;
+    if (owner && owner->m_adapterState != 0) {
+        STemporaryData *data = static_cast<STemporaryData *>(owner->m_adapterState);
+        if (data) {
+            if (m_appearType == APPEAR_HINSHI) {
+                data->state = STemporaryData::HINSHI;
+            } else if (m_recovered) {
+                data->state = STemporaryData::RECOVERED;
+            } else {
+                data->state = STemporaryData::NORMAL;
+            }
+        }
     }
 }
 
