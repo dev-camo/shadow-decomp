@@ -24,9 +24,9 @@ class EnemyWalkerCommon : public TEnemyCommonBase,
   public:
     EnemyWalkerCommon(EnemyKind kind) : TEnemyCommonBase(kind) {
         SetEnemy(this);
-        m_display = this;
-        m_movement = this;
-        m_set = this;
+        SetDisplay(this);
+        SetMovement(this);
+        SetPlacement(this);
         m_groundEffect = boost::shared_ptr<CollisionEffect>(new CollisionEffect);
     }
     virtual ~EnemyWalkerCommon() {}

@@ -30,41 +30,86 @@ struct RangeDesc;
 } // namespace System
 } // namespace SonicteamUSA
 
-/* Original RTTI names. These nonpolymorphic bases each hold the corresponding
- * borrowed interface pointer; Enemy's own vptr follows the six bases. */
+/* The default components are defined in Enemy.cpp. Names inferred. */
+extern EnemyParaFunc g_defaultEnemyParaFunc;
+extern EnemyStatFunc g_defaultEnemyStatFunc;
+extern EnemyDispFunc g_defaultEnemyDispFunc;
+extern EnemyMoveFunc g_defaultEnemyMoveFunc;
+extern EnemyCtrlFunc g_defaultEnemyCtrlFunc;
+extern EnemySetFunc g_defaultEnemySetFunc;
+
+/* Original RTTI names. Each base borrows one of the shared components until a derived class
+ * installs its own through the corresponding setter. Enemy's vptr follows the six pointers.
+ * The PS2 release (SLUS-21261) calls the six default constructors in order in EnemyRefBase
+ * (0x37BE14 to 0x37BE3C). The setter names are inferred. */
 class EnemyParamObjBase {
   public:
-    EnemyParamObjBase(EnemyParaFunc *component) : m_parameter(component) {}
+    EnemyParamObjBase() : m_parameter(&g_defaultEnemyParaFunc) {}
+
+    void SetParameter(EnemyParaFunc *component) {
+        m_parameter = component;
+    }
+
     /* 0x00 */ EnemyParaFunc *m_parameter;
 };
 CHECK_SIZEOF(EnemyParamObjBase, 0x4);
+
 class EnemyStatusObjBase {
   public:
-    EnemyStatusObjBase(EnemyStatFunc *component) : m_status(component) {}
+    EnemyStatusObjBase() : m_status(&g_defaultEnemyStatFunc) {}
+
+    void SetStatus(EnemyStatFunc *component) {
+        m_status = component;
+    }
+
     /* 0x00 */ EnemyStatFunc *m_status;
 };
 CHECK_SIZEOF(EnemyStatusObjBase, 0x4);
+
 class EnemyDispObjBase {
   public:
-    EnemyDispObjBase(EnemyDispFunc *component) : m_display(component) {}
+    EnemyDispObjBase() : m_display(&g_defaultEnemyDispFunc) {}
+
+    void SetDisplay(EnemyDispFunc *component) {
+        m_display = component;
+    }
+
     /* 0x00 */ EnemyDispFunc *m_display;
 };
 CHECK_SIZEOF(EnemyDispObjBase, 0x4);
+
 class EnemyMoveObjBase {
   public:
-    EnemyMoveObjBase(EnemyMoveFunc *component) : m_movement(component) {}
+    EnemyMoveObjBase() : m_movement(&g_defaultEnemyMoveFunc) {}
+
+    void SetMovement(EnemyMoveFunc *component) {
+        m_movement = component;
+    }
+
     /* 0x00 */ EnemyMoveFunc *m_movement;
 };
 CHECK_SIZEOF(EnemyMoveObjBase, 0x4);
+
 class EnemyCtrlObjBase {
   public:
-    EnemyCtrlObjBase(EnemyCtrlFunc *component) : m_control(component) {}
+    EnemyCtrlObjBase() : m_control(&g_defaultEnemyCtrlFunc) {}
+
+    void SetControl(EnemyCtrlFunc *component) {
+        m_control = component;
+    }
+
     /* 0x00 */ EnemyCtrlFunc *m_control;
 };
 CHECK_SIZEOF(EnemyCtrlObjBase, 0x4);
+
 class EnemySetObjBase {
   public:
-    EnemySetObjBase(EnemySetFunc *component) : m_set(component) {}
+    EnemySetObjBase() : m_set(&g_defaultEnemySetFunc) {}
+
+    void SetPlacement(EnemySetFunc *component) {
+        m_set = component;
+    }
+
     /* 0x00 */ EnemySetFunc *m_set;
 };
 CHECK_SIZEOF(EnemySetObjBase, 0x4);
@@ -128,6 +173,15 @@ class Enemy : public EnemyParamObjBase,
 
     /* A positional loop follows the enemy. Its position must stay alive until the loop stops. */
     AudioLoopHandle PlayLoopSound(u16 id, bool positional = true);
+
+    /* Matching workaround: inferred inline setter. In UpdateMovement the PS2 release
+     * (SLUS-21261) calls GetPosition at 0x3C1DA0 and EnemyBoundary::SetMoveCenter at 0x3C1DB4.
+     * Calling the boundary directly expands GetPosition and changes four instructions on
+     * GameCube. Saving the position first restores the GameCube code but still expands
+     * GetPosition on PS2. Revisit if a copy of the setter turns up. */
+    void SetMoveCenter(const Vector3 &position) {
+        m_boundary.SetMoveCenter(position);
+    }
 
     /* The first call (USA (GUPE8P) 0x80183360) is in BkWormAI. The copy at 0x8018346C follows
      * that caller. The PS2 release (SLUS-21261, 0x3DD558) calls the boundary getter directly.
@@ -299,9 +353,11 @@ class Enemy : public EnemyParamObjBase,
     /* 0x6C */ Vector3 m_destination;
     /* 0x78 */ Vector3 m_rotatedForward;
     /* 0x84 */ Angle3 m_desiredRotation;
-    // Actual uninitialized region; field types remain unmapped, not alignment padding.
-    /* 0x90 */ unsigned char field_0x90[0xC];
-    /* 0x9C */ Vector3 field_0x9C;
+    /* In the PS2 release (SLUS-21261) these two fields are at 0xA0 and 0xB0. The calls at
+     * 0x37BEC0 and 0x37BEC8 repeat the Vector3 and Angle3 default constructors above. The
+     * vector starts uninitialized and the three angles at zero. Their uses are unknown. */
+    /* 0x90 */ Vector3 field_0x90;
+    /* 0x9C */ Angle3 field_0x9C;
     /* 0xA8 */ EnemyBoundary m_boundary;
     /* 0xEC */ float m_alpha;
     /* 0xF0 */ float m_cameraTransparency;
@@ -311,6 +367,8 @@ class Enemy : public EnemyParamObjBase,
     /* Frames since creation at the last request through PlayVoice. */
     /* 0xFC */ unsigned int m_lastVoiceFrame;
 };
+CHECK_OFFSETOF(Enemy, field_0x90, 0x90);
+CHECK_OFFSETOF(Enemy, field_0x9C, 0x9C);
 CHECK_SIZEOF(Enemy, 0x100);
 
 /* GunSoldier and EggPierrot's ball use the first word as collision flags. The second is zero
@@ -324,25 +382,13 @@ const char *GetEnemyKindName(EnemyKind kind);
  * range list or null if the resource is missing (function name and return type inferred). */
 const SonicteamUSA::System::Range::RangeDesc *GetEnemyCollisionData(int key, int index);
 
-/* Each enemy starts with these six shared components from Enemy.cpp. A derived class can replace
- * each one independently. The names are inferred. */
-extern EnemyParaFunc g_defaultEnemyParaFunc;
-extern EnemyStatFunc g_defaultEnemyStatFunc;
-extern EnemyDispFunc g_defaultEnemyDispFunc;
-extern EnemyMoveFunc g_defaultEnemyMoveFunc;
-extern EnemyCtrlFunc g_defaultEnemyCtrlFunc;
-extern EnemySetFunc g_defaultEnemySetFunc;
-
 /* The linker keeps the first copy, just after EnemyRefBase's constructor in BkSoldier.cpp (USA
  * (GUPE8P) 0x8018F458). The PS2 release (SLUS-21261) has a copy at 0x3DC320 and expands the
  * constructor in EnemyRefBase at 0x37BDF0. */
 inline Enemy::Enemy(EnemyKind kind)
-    : EnemyParamObjBase(&g_defaultEnemyParaFunc), EnemyStatusObjBase(&g_defaultEnemyStatFunc),
-      EnemyDispObjBase(&g_defaultEnemyDispFunc), EnemyMoveObjBase(&g_defaultEnemyMoveFunc),
-      EnemyCtrlObjBase(&g_defaultEnemyCtrlFunc), EnemySetObjBase(&g_defaultEnemySetFunc),
-      m_charInfoId(static_cast<CharInfo::Id>(CharInfo::ID_GUN_SOLDIER + kind)), m_kind(kind),
+    : m_charInfoId(static_cast<CharInfo::Id>(CharInfo::ID_GUN_SOLDIER + kind)), m_kind(kind),
       m_resourceKey(static_cast<ResourceKey>(RESOURCE_GUN_SOLDIER + kind)),
-      m_creationFrame(g_gameState.clock.stageFrameCount), field_0x9C(0.0f, 0.0f, 0.0f) {
+      m_creationFrame(g_gameState.clock.stageFrameCount) {
     m_registrationId = EnemyManager::Instance()->Register(this);
     m_charInfo = CreateEnemyCharInfo(m_charInfoId);
     m_charInfo->SetName(GetEnemyKindName(kind));

@@ -15,8 +15,8 @@ class TEnemyCommonBase : public EnemyRefBase, public EnemyParamCommon, public En
      * bases. */
     TEnemyCommonBase(EnemyKind kind) : EnemyRefBase(kind) {
         SetEnemy(this);
-        m_parameter = this;
-        m_status = this;
+        SetParameter(this);
+        SetStatus(this);
     }
     virtual ~TEnemyCommonBase() {}
 };

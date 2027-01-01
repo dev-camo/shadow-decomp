@@ -19,9 +19,9 @@ class EnemyFlyerCommon : public TEnemyCommonBase,
      * object's components. */
     EnemyFlyerCommon(EnemyKind kind) : TEnemyCommonBase(kind) {
         SetEnemy(this);
-        m_display = this;
-        m_movement = this;
-        m_set = this;
+        SetDisplay(this);
+        SetMovement(this);
+        SetPlacement(this);
     }
     /* Defined in the class, like FlyerCommonBase's destructor: its copy (0x801905EC) directly
      * follows FlyerCommonBase's (0x8019055C), which calls it (0x801905C0). Because

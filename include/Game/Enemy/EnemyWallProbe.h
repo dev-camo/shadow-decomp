@@ -10,14 +10,22 @@
 class Enemy;
 
 /* Uses a sphere to push the enemy away from walls. The names are inferred.
- * EnemyReferer holds a borrowed pointer. */
+ * EnemyReferer holds a borrowed pointer. EnemyMoveCommon.cpp defines the constructor and
+ * Setup beside their only caller, EnemyMoveCommon's constructor. Their copies follow it in
+ * reverse call order in USA (GUPE8P), Setup at 0x801A5DF0 and EnemyWallProbe at 0x801A5E50.
+ * The PS2 release (SLUS-21261) expands both, calling FlagHistory::Reset at 0x3C226C and
+ * SetEnemy at 0x3C227C. */
 class EnemyWallProbe : public EnemyReferer {
   public:
-    EnemyWallProbe();
-    void Setup(Enemy *enemy);
+    inline EnemyWallProbe();
+    inline void Setup(Enemy *enemy);
     void Update(const Vector3 &nextPosition);
-    bool IsTouchingWall() const;
-    const Vector3 &GetDisplacement() const;
+    bool IsTouchingWall() const {
+        return m_contact.GetCurrent();
+    }
+    const Vector3 &GetDisplacement() const {
+        return m_displacement;
+    }
 
     /* 0x04 */ Sonicteam::System::Geometry::Sphere m_sphere;
     /* 0x14 */ Vector3 m_displacement;

@@ -36,6 +36,12 @@ class EnemyMoveCommon : public virtual EnemyReferer, public EnemyMoveFunc {
 
     Vector3 UpdateKnockback(float deltaTime);
 
+    /* The PS2 release (SLUS-21261) calls this setter at 0x420B60 when constructing a flyer.
+     * It stores a byte at 0x420C44. The name is inferred. */
+    void SetWallCheckEnabled(bool enabled) {
+        m_wallCheckEnabled = enabled;
+    }
+
     /* 0x08 */ EnemyWallProbe m_wallProbe;
     /* 0x2C */ Vector3 m_nextPosition;
     /* Distance above the surface before subtracting the ground probe offset. */
