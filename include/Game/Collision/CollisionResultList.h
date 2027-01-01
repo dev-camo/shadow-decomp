@@ -31,11 +31,11 @@ class CollisionResultIterator {
         return *this;
     }
 
-    /* Returns the result at this position (inferred from SweepSphere in VehicleCollision.cpp,
-     * whose code differs when it reads the member itself). The list owns the node. As with
+    /* Returns the result at this position (inferred from SweepSphere in VehicleCollision.cpp, whose
+     * code differs when it reads the member itself). The list owns the node. As with
      * AttackWeakListIterator, compare with the end marker before dereferencing. The list's own
-     * functions read the member: with this operator Insert and the three functions that insert in
-     * order get other code. */
+     * Insert reads the member: with this operator it gets other code, as do the three functions
+     * that expand it. */
     CollisionResult *operator*() const {
         return m_node;
     }

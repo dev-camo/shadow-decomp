@@ -262,15 +262,13 @@ void MotionImpl::SetNodes(const int *nodeIds) {
             case -2:
                 matrix = &m_playerMatrix;
                 break;
-            default: {
-                MotionTransform *transform = stMtnGetNodeTransform(m_playWork, id);
-                if (!transform) {
+            default:
+                /* As in NpcMotion::SetNodes: the matrix is MotionTransform's first member. */
+                matrix = reinterpret_cast<Matrix34 *>(stMtnGetNodeTransform(m_playWork, id));
+                if (!matrix) {
                     owned = false;
                 }
-                /* As in NpcMotion::SetNodes: matrix is MotionTransform's first member. */
-                matrix = reinterpret_cast<Matrix34 *>(transform);
                 break;
-            }
             }
             m_nodes[i].matrix = matrix;
             m_nodes[i].isBodyNode = owned;

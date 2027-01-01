@@ -90,8 +90,8 @@ RpAtomic *EffectManagerRW3::AcquirePTank(int count) {
     if (!m_ptankCache) {
         return 0;
     }
-    PTankCacheNode *previous = 0;
     PTankCacheNode *node = m_ptankCache;
+    PTankCacheNode *previous = 0;
     while (node) {
         if (node->count == count) {
             RpAtomic *atomic = node->atomic;

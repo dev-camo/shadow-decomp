@@ -410,7 +410,7 @@ void Phase::phaseImpl::UpdateGrid(bool panelOpen) {
             if (stage != Stage::None) {
                 char name[0x20];
                 sprintf(name, "%04d", StageInfoTable::Instance()->GetRecord(stage)->stageNumber);
-                RCPtr<CNode> node =
+                const RCPtr<CNode> node =
                     m_tours.GetTour(s_tourNames[TOUR_STAR])->GetScene()->GetNode(name);
                 if (node == g_nullNode) {
                     continue;
@@ -476,7 +476,8 @@ void Phase::phaseImpl::UpdateExtraStage(Stage::Id stage, int stageNumber, int sl
                                         bool panelOpen) {
     char iconName[0x20];
     sprintf(iconName, "%d", slot + 1);
-    RCPtr<CNode> icon = m_tours.GetTour(s_tourNames[TOUR_ICONS_BG])->GetScene()->GetNode(iconName);
+    const RCPtr<CNode> icon =
+        m_tours.GetTour(s_tourNames[TOUR_ICONS_BG])->GetScene()->GetNode(iconName);
     if (icon == g_nullNode) {
         return;
     }
@@ -487,8 +488,7 @@ void Phase::phaseImpl::UpdateExtraStage(Stage::Id stage, int stageNumber, int sl
         mission->SetPattern(s_stagePatterns[stage]);
         cursor->SetHidden(0);
         icon->GetTranslation();
-        Chao::CSD::Vector2 position = icon->GetTranslation();
-        cursor->SetTranslation(position);
+        cursor->SetTranslation(icon->GetTranslation());
         cursor->SetScaleX(0.5f);
         cursor->SetScaleY(0.5f);
 
@@ -563,7 +563,8 @@ void Phase::phaseImpl::UpdateExpertStage(Stage::Id stage, int stageNumber, bool 
                                          bool panelOpen) {
     char iconName[0x20];
     sprintf(iconName, "%04d", stageNumber);
-    RCPtr<CNode> icon = m_tours.GetTour(s_tourNames[TOUR_STAR])->GetScene()->GetNode(iconName);
+    const RCPtr<CNode> icon =
+        m_tours.GetTour(s_tourNames[TOUR_STAR])->GetScene()->GetNode(iconName);
     if (icon == g_nullNode) {
         return;
     }
@@ -574,8 +575,7 @@ void Phase::phaseImpl::UpdateExpertStage(Stage::Id stage, int stageNumber, bool 
         mission->SetPattern(s_stagePatterns[stage]);
         cursor->SetHidden(0);
         icon->GetTranslation();
-        Chao::CSD::Vector2 position = icon->GetTranslation();
-        cursor->SetTranslation(position);
+        cursor->SetTranslation(icon->GetTranslation());
         cursor->SetScaleX(0.5f);
         cursor->SetScaleY(0.5f);
 

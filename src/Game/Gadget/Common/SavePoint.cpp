@@ -105,8 +105,8 @@ static void SaveStage(boost::shared_ptr<CharInfo> hit, void *arg) {
             matrix.RotateX(info->m_rotation.x);
             matrix.RotateZ(info->m_rotation.z);
             position = matrix.TransformPoint(position);
-            StageStatus::Instance()->m_savePoints.Save(position, info->m_rotation,
-                                                       *context->m_priority);
+            StageStatus::Instance()->GetSavePoints().Save(position, info->m_rotation,
+                                                          *context->m_priority);
             AudioManager::Instance()->Play(SE_SY19_CHECKPOINT, 0, 0);
         }
 

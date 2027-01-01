@@ -71,16 +71,14 @@ void NpcMotion::SetNodes(const int *nodeIds) {
             case -2:
                 matrix = &m_playerMatrix;
                 break;
-            default: {
-                MotionTransform *transform = stMtnGetNodeTransform(m_playWork, id);
-                if (!transform) {
-                    isBodyNode = false;
-                }
+            default:
                 /* The matrix is MotionTransform's first member (CHECK_OFFSETOF in its header), so
                  * the pointer converts directly, and a null transform gives a null matrix. */
-                matrix = reinterpret_cast<Matrix34 *>(transform);
+                matrix = reinterpret_cast<Matrix34 *>(stMtnGetNodeTransform(m_playWork, id));
+                if (!matrix) {
+                    isBodyNode = false;
+                }
                 break;
-            }
             }
             m_nodes[i].matrix = matrix;
             m_nodes[i].isBodyNode = isBodyNode;

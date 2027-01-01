@@ -125,9 +125,9 @@ bool TPjsEventActionScene::StartLoadArchive() {
 
 void TPjsEventActionScene::UnloadResources() {
     SetVisible(false);
-    TextureChangeNode *node = m_textureChange;
-    if (node) {
-        TTextureChangeManagerSingleton::Instance()->ReleaseAdsFile(node);
+
+    if (m_textureChange) {
+        TTextureChangeManagerSingleton::Instance()->ReleaseAdsFile(m_textureChange);
         m_textureChange = 0;
     }
     if (m_txd) {

@@ -215,7 +215,7 @@ void LockonTargetList::PruneExpired() {
         if (!target || !target->IsEnabled()) {
             it = m_targets.erase(it);
         } else {
-            ++it;
+            it++;
         }
     }
 }
@@ -230,7 +230,7 @@ int LockonTargetList::Count() {
 
 void LockonTargetList::UpdateMarks(const Vector3 &referencePos) {
     for (std::vector<boost::shared_ptr<LockonTarget> >::iterator it = m_targets.begin();
-         it != m_targets.end(); ++it) {
+         it != m_targets.end(); it++) {
         (*it)->UpdateMarkReference(referencePos);
     }
 }

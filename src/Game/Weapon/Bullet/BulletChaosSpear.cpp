@@ -105,10 +105,13 @@ namespace Bullet {
 namespace ChaosSpear {
 
 void ChaosSpear::PlayHitEffect(const BulletHit &hit) {
-    m_launcher->LaunchAtDirection(&hit.m_position, &hit.m_normal,
-                                  m_fullCharge ? SUPER_SHADOW_EFFECT_CSHIT_MAX
-                                               : SUPER_SHADOW_EFFECT_CSHIT,
-                                  GetTimeScaleSource(m_owner));
+    int id;
+    if (m_fullCharge) {
+        id = SUPER_SHADOW_EFFECT_CSHIT_MAX;
+    } else {
+        id = SUPER_SHADOW_EFFECT_CSHIT;
+    }
+    m_launcher->LaunchAtDirection(&hit.m_position, &hit.m_normal, id, GetTimeScaleSource(m_owner));
 }
 
 void ChaosSpear::StartEffect() {

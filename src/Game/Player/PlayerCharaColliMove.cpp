@@ -89,7 +89,7 @@ void CharaColliMove::Impl::Update() {
         }
         m_deltaPos = m_player->m_position - prevPos;
         if (!IsNearZero(m_player->GetFrameTime()->time)) {
-            m_velocity = m_deltaPos * (1.0f / m_player->GetFrameTime()->time);
+            m_velocity = m_deltaPos / m_player->GetFrameTime()->time;
         }
     }
 }
