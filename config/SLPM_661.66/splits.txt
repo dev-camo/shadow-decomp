@@ -6172,7 +6172,7 @@ Game/Peripheral/VibrationServer.cpp:
 	.rodata     start:0x00862750 end:0x00862770
 	.vtables    start:0x00882060 end:0x00882080
 
-Game/Peripheral/VibrationServerGC.cpp:
+Game/Peripheral/VibrationServerPS2.cpp:
 	.text       start:0x0065BC30 end:0x0065C090
 	.data       start:0x007D5678 end:0x007D5680
 	.rodata     start:0x00862770 end:0x008627C0

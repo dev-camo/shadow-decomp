@@ -121,10 +121,11 @@ The build pairs compiler-generated locals in `objdiff.json`. It ignores spaces a
 initializer names and the number in names such as `__arraydtor$992` if each object has a
 single local of that name and type.
 
-A 100% function score can hide a different call target. For example, the instruction at
-`0x659490` in the USA release (`SLUS_212.61`) calls the `ServerPS2` constructor. The
-corresponding relocation in the compiled `VibrationManagerUnit.o` names the `ServerGC`
-constructor. Check the relocations before linking a file from source.
+A 100% function score can hide a different call target. For example, in the USA release
+(`SLUS_212.61`), the call at `0x659490` in `Vibration::ManagerUnit::Impl` goes to the
+`ServerPS2` constructor at `0x65B650`. Before we selected the server by console, objdiff gave
+the caller 100% even though its relocation named the `ServerGC` constructor. Check the
+relocations before linking a file from source.
 
 A data section can score below 100% even when the linked bytes match. For example,
 CodeWarrior emits separate `.rodata` sections for the tables in `NpcAmySound.cpp`. The linker

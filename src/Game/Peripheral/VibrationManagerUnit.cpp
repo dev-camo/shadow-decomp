@@ -60,7 +60,11 @@ CHECK_SIZEOF(ManagerUnit::Impl, 0x18);
 
 ManagerUnit::Impl::Impl(int pad) : m_pad(pad), m_character(-1), m_server(NULL) {
     m_requests.clear();
+#ifdef PLATFORM_PS2
+    m_server = new ServerPS2(pad);
+#else
     m_server = new ServerGC(pad);
+#endif
 }
 
 ManagerUnit::Impl::~Impl() {

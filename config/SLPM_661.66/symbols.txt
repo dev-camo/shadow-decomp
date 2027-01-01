@@ -31397,7 +31397,7 @@ Update__Q239@unnamed@DiablonPartsCameraControl_cpp@10UpdateTaskFf = .text:0x0062
 __dt__Q239@unnamed@DiablonPartsCameraControl_cpp@10UpdateTaskFv = .text:0x0062DCA0; // type:function size:0x74 scope:local
 __ct__Q239@unnamed@DiablonPartsCameraControl_cpp@10UpdateTaskFPPQ239@unnamed@DiablonPartsCameraControl_cpp@10UpdateTaskPQ34Boss6Camera11Lamborghini = .text:0x0062DD20; // type:function size:0xAC scope:local
 func_0062DDD0 = .text:0x0062DDD0; // type:function size:0x80 scope:global
-func_0062DE50 = .text:0x0062DE50; // type:function size:0xEC scope:global
+SendPadCommandPS2 = .text:0x0062DE50; // type:function size:0xEC scope:global
 Fall__30DevilDoomCtrlUnit_PsychoObjectFf = .text:0x0062DF40; // type:function size:0x84 scope:global
 FollowOrbit__30DevilDoomCtrlUnit_PsychoObjectFf = .text:0x0062DFD0; // type:function size:0x98 scope:global
 GetOrbitPosition__30DevilDoomCtrlUnit_PsychoObjectFv = .text:0x0062E070; // type:function size:0x114 scope:global
@@ -32625,7 +32625,7 @@ dispose__Q35boost6detail105sp_counted_base_impl<PQ215EmbeddedBazooka7Bazooka,Q25
 get_deleter__Q35boost6detail105sp_counted_base_impl<PQ215EmbeddedBazooka7Bazooka,Q25boost44checked_deleter<Q215EmbeddedBazooka7Bazooka>>FRCQ23std9type_info = .text:0x0065E310; // type:function size:0x44 scope:weak
 dispose__Q35boost6detail101sp_counted_base_impl<PQ211EmbeddedGun9AutoRifle,Q25boost42checked_deleter<Q211EmbeddedGun9AutoRifle>>Fv = .text:0x0065E360; // type:function size:0x8 scope:weak
 get_deleter__Q35boost6detail101sp_counted_base_impl<PQ211EmbeddedGun9AutoRifle,Q25boost42checked_deleter<Q211EmbeddedGun9AutoRifle>>FRCQ23std9type_info = .text:0x0065E370; // type:function size:0x44 scope:weak
-func_0065E3C0 = .text:0x0065E3C0; // type:function size:0x18 scope:global
+GetPadHandlePS2 = .text:0x0065E3C0; // type:function size:0x18 scope:global
 func_0065E3E0 = .text:0x0065E3E0; // type:function size:0x28 scope:global
 func_0065E410 = .text:0x0065E410; // type:function size:0x1DC scope:global
 func_0065E5F0 = .text:0x0065E5F0; // type:function size:0x8 scope:global
