@@ -93,6 +93,7 @@ def configure_ps2(
                 Object(Matching, "Game/Stage/Status/GaugeMax.cpp"),
                 Object(Matching, "Game/Collision/UnkObject_800C18AC.cpp"),
                 Object(Matching, "Game/Event/EventFolder.cpp"),
+                Object(Matching, "Game/Event/PjsEventActionData.cpp"),
                 Object(Matching, "Game/Enemy/EnemyDataFile.cpp"),
                 Object(Matching, "Game/Common/PlayTime.cpp"),
                 Object(Matching, "Game/System/MD5.cpp"),
