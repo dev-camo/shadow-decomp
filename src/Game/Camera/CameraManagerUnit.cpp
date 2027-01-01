@@ -55,7 +55,7 @@ void CameraManagerUnit::Update(float dt) {
     std::list<boost::weak_ptr<CameraRequest> >::iterator it = m_requests.begin();
     boost::shared_ptr<CameraRequest> current = it->lock();
     if (current) {
-        if (g_tasksPaused && current->m_priority >= 0 && current->m_priority <= 0x400) {
+        if (g_tasksPaused && 0 <= current->m_priority && current->m_priority <= 0x400) {
             return;
         }
 

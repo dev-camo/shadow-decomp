@@ -286,7 +286,7 @@ void Manager::CreateIconForItem(int playerIdx, ItemKind item, int count) {
  * the icon textures on first use and does nothing while the dictionary is not loaded. A texture
  * that is missing from the dictionary leaves its raster null. */
 void Manager::CreateIcon(int player, int type) {
-    if (player >= 0 && player < 2 && type > -1 && type < 10) {
+    if (0 <= player && player < 2 && type > -1 && type < 10) {
         if (!s_dictionary) {
             s_dictionary = static_cast<RwTexDictionary *>(
                 ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, s_dictionaryName));

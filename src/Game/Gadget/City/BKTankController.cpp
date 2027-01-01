@@ -292,7 +292,7 @@ void Controller::OnCommand(CharCommand &command) {
         if (switchCommand && m_pathControl) {
             s32 route = switchCommand->m_userData;
 
-            if (route >= 0 && route < ROUTE_COUNT) {
+            if (0 <= route && route < ROUTE_COUNT) {
                 s_routes[route].switched = s_routes[route].switched == 1 ? 0 : 1;
             }
         }
