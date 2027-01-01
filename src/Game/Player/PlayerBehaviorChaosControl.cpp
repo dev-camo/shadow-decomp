@@ -16,7 +16,7 @@
 #include "Game/Player/SoundBase.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Math/NearZero.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/Math/Geometry.h"
 #include "boost/bind.hpp"
 

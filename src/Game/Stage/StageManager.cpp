@@ -18,7 +18,7 @@
 #include "Game/Common/TargetManageTask.h"
 #include "Game/Camera/StageCameraSystem.h"
 #include "Game/Mission/MissionManager.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/Common/PauseManager.h"
 #include "Game/System/BGReadManager.h"
 #include "Game/System/Fade.h"

@@ -13,7 +13,7 @@
 #include "Game/Camera/CameraRequest.h"
 #include "Game/Common/CharacterFile.h"
 #include "Game/Camera/PJSCameraIds.h"
-#include "Game/Camera/KeyFrameCamera.h"
+#include "Game/Motion/KeyFrameCamera.h"
 #include "Game/Motion/KeyFrameMotion.h"
 #include "Game/Player/Npc/Npc.h"
 #include "Game/GameInfo/NpcNameDisplay.h"

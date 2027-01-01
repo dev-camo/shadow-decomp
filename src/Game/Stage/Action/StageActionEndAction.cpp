@@ -1,6 +1,6 @@
 /* StageAction::EndAction (file name inferred from the class name). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/Event/StageAction.h"
+#include "Game/Stage/StageAction.h"
 #include "Game/Stage/StageManager.h"
 #include "Game/System/OneFileAsyncManager.h"
 #include "Game/Common/PauseManager.h"

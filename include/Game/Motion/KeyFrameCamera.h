@@ -1,5 +1,5 @@
-#ifndef GAME_CAMERA_KEYFRAMECAMERA_H
-#define GAME_CAMERA_KEYFRAMECAMERA_H
+#ifndef GAME_MOTION_KEYFRAMECAMERA_H
+#define GAME_MOTION_KEYFRAMECAMERA_H
 
 #include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"

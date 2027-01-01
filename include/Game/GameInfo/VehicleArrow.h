@@ -1,5 +1,5 @@
-#ifndef GAME_VEHICLE_VEHICLEARROW_H
-#define GAME_VEHICLE_VEHICLEARROW_H
+#ifndef GAME_GAMEINFO_VEHICLEARROW_H
+#define GAME_GAMEINFO_VEHICLEARROW_H
 
 #include "Game/Math/Geometry.h"
 #include "boost/scoped_ptr.hpp"

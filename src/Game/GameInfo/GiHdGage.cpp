@@ -5,7 +5,7 @@
 #include "Game/GameInfo/GiHdGage.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/GameState/GameState.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/System/CsdSystem.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"

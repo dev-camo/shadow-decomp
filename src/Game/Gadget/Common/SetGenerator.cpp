@@ -15,7 +15,7 @@
 #include "Game/Gadget/Common/SetGeneratorManager.h"
 #include "Game/Set/SetManager.h"
 #include "Game/Common/TaskManager.h"
-#include "Game/Gadget/Common/SetControl.h"
+#include "Game/Set/SetControl.h"
 #include "boost/shared_ptr.hpp"
 
 /* The radius of the generator's debug sphere (name inferred). */

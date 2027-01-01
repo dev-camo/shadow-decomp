@@ -25,7 +25,7 @@
 #include "Game/Effect/EffectUtility.h"
 #include "Game/System/Memory.h"
 #include "Game/System/FileManager.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/Event/PjsEventScript.h"
 #include <cstdio>
 #include <cstring>

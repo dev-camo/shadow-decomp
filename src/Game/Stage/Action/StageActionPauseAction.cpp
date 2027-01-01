@@ -1,6 +1,6 @@
 /* StageAction::PauseAction (file name inferred from the namespace/class name). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/Event/StageAction.h"
+#include "Game/Stage/StageAction.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Sound/AudioManager.h"
 

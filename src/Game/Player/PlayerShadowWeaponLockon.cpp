@@ -1,7 +1,7 @@
 #include "Game/Player/PlayerShadowWeapon.h"
 #include "Game/Player/PlayerBase.h"
 #include "Game/Player/PlayerMotion.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/Weapon/WeaponLockonBase.h"
 #include "boost/shared_ptr.hpp"
 

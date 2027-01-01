@@ -32,7 +32,7 @@
 #include "Game/Vehicle/VehicleEffect.h"
 #include "Game/Vehicle/VehicleUtility.h"
 #include "Game/Vehicle/Vehicle.h"
-#include "Game/Weapon/ScatteringWeapon.h"
+#include "Game/Gadget/Common/ScatteringWeapon.h"
 #include "Game/Resource/ResourceRequest.h"
 #include "Game/Sound/SoundId.h"
 #include "boost/bind.hpp"

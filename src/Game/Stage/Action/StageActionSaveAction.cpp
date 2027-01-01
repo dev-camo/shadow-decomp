@@ -1,7 +1,7 @@
 /* StageAction::SaveAction (file name inferred from the namespace/class name). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/System/Singleton.h"
-#include "Game/Event/StageAction.h"
+#include "Game/Stage/StageAction.h"
 #include "Game/Stage/StageManager.h"
 #include "Game/Stage/Sequence/StageSequencePlayHard.h"
 #include "Game/System/Render.h"

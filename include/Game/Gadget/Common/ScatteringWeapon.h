@@ -1,5 +1,5 @@
-#ifndef GAME_WEAPON_SCATTERINGWEAPON_H
-#define GAME_WEAPON_SCATTERINGWEAPON_H
+#ifndef GAME_GADGET_COMMON_SCATTERINGWEAPON_H
+#define GAME_GADGET_COMMON_SCATTERINGWEAPON_H
 
 #include "Game/Weapon/WeaponKind.h"
 #include "Game/Math/Geometry.h"

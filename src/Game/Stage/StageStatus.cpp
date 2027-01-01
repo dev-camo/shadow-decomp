@@ -1,7 +1,7 @@
 /* StageStatus and PlayerStageStatus. The file name is inferred from the class name. The functions
  * use a 0.0f of their own and not StageManager's, and they follow the shared pointer functions of
  * StageManager in all three releases. */
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/Math/SharedConstants.h"
 #include "Game/GameState/GameState.h"
 

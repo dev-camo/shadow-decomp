@@ -30,7 +30,7 @@
 #include "Game/Enemy/EnemyEffect.h"
 #include "Game/Player/Player.h"
 #include "Game/Player/PlayerManage.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/Motion/MotionBinding.h"
 #include "Game/Motion/MotionMatrix.h"
 #include "Game/System/LandManager.h"

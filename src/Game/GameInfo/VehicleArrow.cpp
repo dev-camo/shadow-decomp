@@ -2,7 +2,7 @@
  * class VehicleArrowImpl (name from the RTTI name of its draw callback's binder). File name
  * inferred from the class. Method, member, static and local names are inferred. Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/Vehicle/VehicleArrow.h"
+#include "Game/GameInfo/VehicleArrow.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/Camera/CameraUtility.h"
 #include "Game/Math/MetersToUnits.h"

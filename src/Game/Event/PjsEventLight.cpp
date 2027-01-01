@@ -8,7 +8,7 @@
 #include "Game/Motion/KeyFrameMotion.h"
 #include "Game/System/Memory.h"
 #include "Game/GameState/GameState.h"
-#include "Game/Motion/LightMotionPlayer.h"
+#include "Game/System/LightMotionPlayer.h"
 #include <cstring>
 #include <dolphin/types.h>
 #include "layout_check.h"

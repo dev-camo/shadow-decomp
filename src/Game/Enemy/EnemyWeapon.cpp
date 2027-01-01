@@ -12,7 +12,7 @@
 #include "Game/Weapon/WeaponLockonBase.h"
 #include "Game/Weapon/WeaponStickBase.h"
 #include "Game/Weapon/WeaponVacuumBase.h"
-#include "Game/Weapon/ScatteringWeapon.h"
+#include "Game/Gadget/Common/ScatteringWeapon.h"
 #include "Game/Player/PlayerManager.h"
 
 EnemyWeapon::EnemyWeapon(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id weaponKind)

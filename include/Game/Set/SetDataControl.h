@@ -3,7 +3,7 @@
 
 #include "Game/System/BitSet.h"
 #include "Game/Set/SetAdapter.h"
-#include "Game/Gadget/Common/SetControl.h"
+#include "Game/Set/SetControl.h"
 #include "Game/Set/SetFileFormat.h"
 #include "Game/Math/Geometry.h"
 #include <dolphin/types.h>

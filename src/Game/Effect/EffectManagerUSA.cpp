@@ -1,9 +1,11 @@
 /* SonicteamUSA::System::Effect::EffectManagerUSA::CreateElement and the manager's seven render
- * passes (class name from RTTI; the file name is inferred). The manager's vtable and RTTI sit with
- * its other out-of-line members, in EffectVolumeShadowUSA.cpp. EffectShimmerUSA's destructor,
- * vtable and RTTI are here: all members of that class are inline, and this is the first linked file
- * that constructs one. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+ * passes (class name from RTTI). The file name is inferred from the class and the link order: most
+ * files of this folder are linked in alphabetical order, and this one stands between
+ * EffectArrangerUSA.cpp and EffectObjectUSA.cpp. The manager's vtable and RTTI sit with its other
+ * out-of-line members, in EffectVolumeShadowUSA.cpp. EffectShimmerUSA's destructor, vtable and RTTI
+ * are here: all members of that class are inline, and this is the first linked file that constructs
+ * one. Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
 #include "Game/Effect/EffectManagerUSA.h"
 #include "Game/Effect/EffectArrangerUSA.h"
 #include "Game/Effect/EffectGlobalParamUSA.h"
@@ -24,8 +26,8 @@ namespace Effect {
 /* With launch information from the USA resource loader, creates the USA element class for the
  * definition's type tag (EFFECT_ELEMENT_PARTICLE through EFFECT_ELEMENT_GLOBAL_PARAM and
  * EFFECT_ELEMENT_SHIMMER). EFFECT_ELEMENT_LENS_FLARE and other launch information go to the RW3
- * manager. Unchecked: definition must be non-null and its dynamic type must match its tag; each
- * new expression returns 0 when allocation fails. */
+ * manager. Unchecked: definition must be non-null and its dynamic type must match its tag; each new
+ * expression returns 0 when allocation fails. */
 ::Effect::System::EffectElement *
 EffectManagerUSA::CreateElement(::Effect::System::EffectElementDefinition *definition,
                                 ::Effect::System::EffectLaunchInfo *info) {

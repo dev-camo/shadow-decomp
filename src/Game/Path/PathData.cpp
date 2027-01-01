@@ -15,7 +15,7 @@
  * 0x805EE01C and 0x805EE020). The sound manager's pointer between the first two (0x805EE018), its
  * flag (0x805EE010) and its static object (.bss 0x80570B74) come with SaveData.h, which includes
  * LanguageSettings.h. Revisit if a header that brings the three is found. */
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/Stage/StageInfoTable.h"
 #include "Game/Common/SaveData.h"
 

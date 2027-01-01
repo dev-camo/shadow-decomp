@@ -1,5 +1,5 @@
-#ifndef GAME_BOSS_MATERIALBLINK_H
-#define GAME_BOSS_MATERIALBLINK_H
+#ifndef GAME_COMMON_MATERIALBLINK_H
+#define GAME_COMMON_MATERIALBLINK_H
 
 class Task;
 struct MaterialParam;

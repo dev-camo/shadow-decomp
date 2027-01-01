@@ -7,7 +7,7 @@
 #include "Game/Boss/Diablon/DiablonExecuter.h"
 #include "Game/Math/AngleConversion.h"
 #include "Game/Camera/CameraModeUser.h"
-#include "Game/Camera/KeyFrameCamera.h"
+#include "Game/Motion/KeyFrameCamera.h"
 #include "Game/Boss/Diablon/DiablonCommand.h"
 #include "Game/GameInfo/CsdOneShot.h"
 #include "Game/Camera/StageCameraSystem.h"

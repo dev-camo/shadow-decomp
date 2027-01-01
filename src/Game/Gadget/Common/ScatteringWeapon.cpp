@@ -4,7 +4,7 @@
  * from its start rotation; Update finishes the task on the conditions described there. Member and
  * method names are inferred from the code. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
-#include "Game/Weapon/ScatteringWeapon.h"
+#include "Game/Gadget/Common/ScatteringWeapon.h"
 #include "Game/Math/MetersToUnits.h"
 #include "Game/Math/MinMax.h"
 #include "Game/Math/NearZero.h"

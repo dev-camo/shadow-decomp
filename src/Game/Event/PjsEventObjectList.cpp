@@ -14,7 +14,7 @@
 #include "Game/Event/PjsEventUtility.h"
 #include "Game/Effect/EffectElement.h"
 #include "Game/System/Memory.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include <cstring>
 
 PjsEventObjectList::PjsEventObjectList() {

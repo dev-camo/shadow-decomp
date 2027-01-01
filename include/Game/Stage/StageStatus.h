@@ -1,5 +1,5 @@
-#ifndef GAME_STAGE_STATUS_STAGESTATUS_H
-#define GAME_STAGE_STATUS_STAGESTATUS_H
+#ifndef GAME_STAGE_STAGESTATUS_H
+#define GAME_STAGE_STAGESTATUS_H
 
 #include "Game/Stage/Status/ActionButtons.h"
 #include "Game/Stage/Status/BulletCount.h"

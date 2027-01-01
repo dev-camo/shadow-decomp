@@ -2,7 +2,7 @@
 #define GAME_STAGE_ACTION_STAGEACTIONMANAGER_H
 
 #include "Game/System/Singleton.h"
-#include "Game/Event/StageAction.h"
+#include "Game/Stage/StageAction.h"
 #include "Game/Stage/StageEndMode.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>

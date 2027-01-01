@@ -26,7 +26,7 @@
 #include "Game/Enemy/EnemyModel.h"
 #include "Game/Enemy/EnemyMotionId.h"
 #include "Game/Enemy/EnemyNode.h"
-#include "Game/Weapon/ScatteringWeapon.h"
+#include "Game/Gadget/Common/ScatteringWeapon.h"
 #include "Game/Math/Geometry.h"
 #include "Game/Motion/MotionControl.h"
 #include "Game/Player/PlayerManager.h"

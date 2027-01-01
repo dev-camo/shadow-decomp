@@ -11,7 +11,7 @@
 #include "Game/Common/PlayTime.h"
 #include "Game/GameState/GameState.h"
 #include "Game/System/Render.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/System/CsdSystem.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Sound/SoundId.h"

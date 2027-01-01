@@ -29,7 +29,7 @@
 #include "Game/Boss/BossCharaColliImpl.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Player/PlayerManager.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/System/SharedList.h"
 #include "Game/Resource/ResourceManager.h"
 #include "Game/Sound/AudioManager.h"

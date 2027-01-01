@@ -30,7 +30,7 @@
 #include "Game/Vehicle/Vehicle.h"
 #include "Game/Math/ToRwMatrix.h"
 #include "Game/Weapon/Weapon.h"
-#include "Game/Weapon/ScatteringWeapon.h"
+#include "Game/Gadget/Common/ScatteringWeapon.h"
 #include "Game/Resource/ResourceRequest.h"
 #include "Game/Common/ScoreData.h"
 #include "Game/Sound/SoundId.h"

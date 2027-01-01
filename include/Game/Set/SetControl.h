@@ -1,5 +1,5 @@
-#ifndef GAME_GADGET_COMMON_SETCONTROL_H
-#define GAME_GADGET_COMMON_SETCONTROL_H
+#ifndef GAME_SET_SETCONTROL_H
+#define GAME_SET_SETCONTROL_H
 
 #include "Game/Math/Geometry.h"
 #include <dolphin/types.h>

@@ -1,6 +1,7 @@
 /* Matrices that turn about an axis, the translation of a matrix and a test of a vector. The names
- * of the functions are inferred, and so is the file name, which fits the alphabetical link order
- * (see Math.cpp). Definitions are in reverse address order, because deferred inlining emits the
+ * of the functions are inferred, and so is that of the file, from the contents and the link order:
+ * most files of this folder are linked in alphabetical order, and this one stands between Math.cpp
+ * and Memory.cpp. Definitions are in reverse address order, because deferred inlining emits the
  * last one first. */
 #include <cmath>
 

@@ -2,7 +2,7 @@
 #define GAME_EVENT_PJSEVENTLIGHT_H
 
 #include "Game/Motion/KeyFrameFile.h"
-#include "Game/Motion/LightMotionPlayer.h"
+#include "Game/System/LightMotionPlayer.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 

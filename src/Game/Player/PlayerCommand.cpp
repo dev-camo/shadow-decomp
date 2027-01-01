@@ -40,7 +40,7 @@
 #include "Game/Common/CharCommandManager.h"
 #include "Game/Camera/StageCameraSystem.h"
 #include "Game/GameInfo/ItemIcon.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/Peripheral/VibrationRequest.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Math/NearZero.h"

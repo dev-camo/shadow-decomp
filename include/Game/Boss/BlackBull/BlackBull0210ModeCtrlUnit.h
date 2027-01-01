@@ -9,7 +9,7 @@
 #include "Game/GameInfo/CsdOneShot.h"
 #include "Game/Effect/EffectElement.h"
 #include "Game/Math/SharedConstants.h"
-#include "Game/Gadget/Common/SetControl.h"
+#include "Game/Set/SetControl.h"
 #include "Game/Peripheral/VibrationRequest.h"
 #include "Game/Math/Geometry.h"
 #include "Game/Motion/MotionControl.h"

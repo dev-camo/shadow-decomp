@@ -2,7 +2,7 @@
  * in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/GameInfo/GiGameOver.h"
 #include "Game/System/Singleton.h"
-#include "Game/Event/StageAction.h"
+#include "Game/Stage/StageAction.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Stage/Action/StageActionManager.h"
 #include "Game/SaveCycle/SaveMessageManager.h"

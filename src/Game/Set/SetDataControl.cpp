@@ -9,7 +9,7 @@
 #include "Game/System/Memory.h"
 #include "Game/System/FileManager.h"
 #include "Game/Set/SetAdapter.h"
-#include "Game/Gadget/Common/SetControl.h"
+#include "Game/Set/SetControl.h"
 #include "Game/System/Endian.h"
 #include "Game/Math/Geometry.h"
 #include "Game/Common/TaskManager.h"

@@ -14,7 +14,7 @@
 #include "Game/Player/PlayerOption.h"
 #include "Game/Gadget/Common/ScatteringRing.h"
 #include "Game/Player/SoundBase.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/Math/Geometry.h"
 #include "Game/Player/PlayerManager.h"
 #include "boost/shared_ptr.hpp"

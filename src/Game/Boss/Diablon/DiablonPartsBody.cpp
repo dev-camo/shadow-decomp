@@ -25,7 +25,7 @@
 #include "Game/Effect/EffectUtility.h"
 #include "Game/Boss/EggLastMech/EggLastMech.h"
 #include "Game/Enemy/EnemyMotionEventArg.h"
-#include "Game/Boss/MaterialBlink.h"
+#include "Game/Common/MaterialBlink.h"
 #include "Game/Math/MetersToUnits.h"
 #include "Game/Math/MinMax.h"
 #include "Game/Peripheral/VibrationRequest.h"

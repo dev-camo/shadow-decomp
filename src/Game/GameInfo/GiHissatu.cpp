@@ -5,7 +5,7 @@
  * last-defined first). */
 #include "Game/GameInfo/GiHissatu.h"
 #include "Game/GameState/GameState.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 

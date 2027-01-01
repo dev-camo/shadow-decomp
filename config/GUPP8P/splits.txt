@@ -97,7 +97,7 @@ Game/Camera/CameraViewWindow.cpp:
 	.text       start:0x8000F860 end:0x8000F8B4
 	.sdata2     start:0x805F2848 end:0x805F2850
 
-Game/Camera/KeyFrameCamera.cpp:
+Game/Motion/KeyFrameCamera.cpp:
 	.text       start:0x8000F8B4 end:0x80010290
 	.sdata2     start:0x805F2850 end:0x805F2880
 
@@ -216,7 +216,7 @@ Game/Effect/EffectArrangerUSA.cpp:
 	.data       start:0x8051D8A0 end:0x8051D918
 	.sdata      start:0x805E4620 end:0x805E4650
 
-Game/Effect/EffectManagerUSACreate.cpp:
+Game/Effect/EffectManagerUSA.cpp:
 	.text       start:0x8002761C end:0x80027A4C
 	.rodata     start:0x804AB9F8 end:0x804ABB50
 	.data       start:0x8051D918 end:0x8051D9C0
@@ -475,7 +475,7 @@ Game/System/Light.cpp:
 	.sdata      start:0x805E4978 end:0x805E4980
 	.sdata2     start:0x805F2CD8 end:0x805F2CE8
 
-Game/Motion/LightMotionPlayer.cpp:
+Game/System/LightMotionPlayer.cpp:
 	.text       start:0x80048864 end:0x80048EB8
 	.rodata     start:0x804ACB38 end:0x804ACB48
 	.data       start:0x8051E598 end:0x8051E5E0
@@ -490,11 +490,11 @@ Game/System/main.cpp:
 	.sbss       start:0x805EF210 end:0x805EF220
 	.sdata2     start:0x805F2D10 end:0x805F2D18
 
-Game/Math/Math.cpp:
+Game/System/Math.cpp:
 	.text       start:0x80049274 end:0x80049654
 	.sdata2     start:0x805F2D18 end:0x805F2D20
 
-Game/Math/MatrixUtility.cpp:
+Game/System/MatrixUtility.cpp:
 	.text       start:0x80049654 end:0x80049B1C
 	.sdata2     start:0x805F2D20 end:0x805F2D28
 
@@ -2622,7 +2622,7 @@ Game/Event/EventFolder.cpp:
 	.sdata      start:0x805E7920 end:0x805E7938
 	.sdata2     start:0x805F5E70 end:0x805F5E78
 
-Game/Event/StageAction.cpp:
+Game/Stage/StageAction.cpp:
 	.text       start:0x801748E8 end:0x80176FC8
 	.rodata     start:0x804C4EA8 end:0x804C5888
 	.data       start:0x8052CC68 end:0x8052CEC8
@@ -2652,7 +2652,7 @@ Game/Stage/StageManager.cpp:
 	.sbss       start:0x805F03C0 end:0x805F03E8
 	.sdata2     start:0x805F5F08 end:0x805F5F28
 
-Game/Stage/Status/StageStatus.cpp:
+Game/Stage/StageStatus.cpp:
 	.text       start:0x80178ED4 end:0x801791AC
 	.sdata2     start:0x805F5F28 end:0x805F5F30
 
@@ -3793,7 +3793,7 @@ Game/Player/Npc/NpcDoomsEyeMotion.cpp:
 	.sdata      start:0x805E9EB0 end:0x805E9ED8
 	.sdata2     start:0x805F71B8 end:0x805F71D0
 
-Game/Gadget/Common/SetControl.cpp:
+Game/Set/SetControl.cpp:
 	.text       start:0x801ED720 end:0x801EDA90
 	.rodata     start:0x804D3B90 end:0x804D3BC8
 	.data       start:0x8053EEF8 end:0x8053EF20
@@ -4240,7 +4240,7 @@ Game/Weapon/WeaponLaserRifle.cpp:
 	.sdata      start:0x805EAA60 end:0x805EAA88
 	.sdata2     start:0x805F7E30 end:0x805F7E48
 
-Game/Weapon/ScatteringWeapon.cpp:
+Game/Gadget/Common/ScatteringWeapon.cpp:
 	.text       start:0x80221E8C end:0x802226EC
 	.ctors      start:0x804AAEE0 end:0x804AAEE4
 	.rodata     start:0x804F1E08 end:0x804F1E48
@@ -4587,7 +4587,7 @@ Game/Gadget/Common/VacuumContainer.cpp:
 	.sbss       start:0x805F1058 end:0x805F1068
 	.sdata2     start:0x805F8718 end:0x805F8738
 
-Game/Gadget/Base/Stg0501.cpp:
+Game/Stage/Stg0501.cpp:
 	.text       start:0x80255214 end:0x802552A4
 
 Game/Gadget/Base/EscapePlane.cpp:
@@ -6089,7 +6089,7 @@ Game/Gadget/City/Helicopter.cpp:
 	.sbss       start:0x805F18F8 end:0x805F1928
 	.sdata2     start:0x805FA550 end:0x805FA5C8
 
-Game/Gadget/Common/SecretDisk.cpp:
+Game/Gadget/Castle/SecretDisk.cpp:
 	.text       start:0x802FA360 end:0x802FAF38
 	.ctors      start:0x804AB02C end:0x804AB030
 	.rodata     start:0x8050B7D0 end:0x8050B8D8
@@ -6354,7 +6354,7 @@ Game/Boss/Diablon/DiablonPartsBomb.cpp:
 	.sbss       start:0x805F1BA0 end:0x805F1BB8
 	.sdata2     start:0x805FABF0 end:0x805FAC08
 
-Game/Gadget/City/Stg0202.cpp:
+Game/Stage/Stg0202.cpp:
 	.text       start:0x8031FFB8 end:0x80320048
 
 Game/Gadget/City/BKTank.cpp:
@@ -6567,7 +6567,7 @@ Game/Boss/BossVarParam.cpp:
 	.sdata      start:0x805EE5B8 end:0x805EE5F0
 	.sbss       start:0x805F1D20 end:0x805F1D40
 
-Game/Boss/MaterialBlink.cpp:
+Game/Common/MaterialBlink.cpp:
 	.text       start:0x80337664 end:0x803378C0
 	.rodata     start:0x80510E40 end:0x80510E80
 	.data       start:0x8055E4A8 end:0x8055E4C8
@@ -6649,7 +6649,7 @@ Game/Player/BossSonic/BossSonicDesireAttack.cpp:
 Game/Player/BossSonic/BossSonicWork.cpp:
 	.text       start:0x8033B3B0 end:0x8033B6CC
 
-Game/Vehicle/VehicleArrow.cpp:
+Game/GameInfo/VehicleArrow.cpp:
 	.text       start:0x8033B6CC end:0x8033C854
 	.ctors      start:0x804AB074 end:0x804AB078
 	.rodata     start:0x805116A8 end:0x80511828

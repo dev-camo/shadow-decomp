@@ -1,7 +1,7 @@
 #ifndef GAME_STAGE_ACTION_STAGEACTIONRESULT2PACTION_H
 #define GAME_STAGE_ACTION_STAGEACTIONRESULT2PACTION_H
 
-#include "Game/Event/StageAction.h"
+#include "Game/Stage/StageAction.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"

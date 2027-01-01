@@ -19,11 +19,11 @@
 #include "Game/Player/PlayerOption.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Math/Random.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/Weapon/WeaponBase.h"
 #include "Game/Weapon/WeaponModel.h"
 #include "Game/Weapon/Weapon.h"
-#include "Game/Weapon/ScatteringWeapon.h"
+#include "Game/Gadget/Common/ScatteringWeapon.h"
 #include "Game/Peripheral/VibrationRequest.h"
 #include "Game/Sound/SoundId.h"
 
