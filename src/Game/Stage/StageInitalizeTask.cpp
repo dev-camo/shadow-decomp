@@ -175,10 +175,10 @@ void TStageKeyNoInput::Update(float dt) {
         return;
     }
     if (m_delayFrames == 0) {
-        if (!GamePeripheralSingleton::Instance()->IsHeld(4, PadState::BUTTON_A) &&
-            !GamePeripheralSingleton::Instance()->IsHeld(4, PadState::BUTTON_B) &&
-            !GamePeripheralSingleton::Instance()->IsHeld(4, PadState::BUTTON_X) &&
-            !GamePeripheralSingleton::Instance()->IsHeld(4, PadState::BUTTON_Y) &&
+        if (GamePeripheralSingleton::Instance()->IsHeld(4, PadState::BUTTON_A) == false &&
+            GamePeripheralSingleton::Instance()->IsHeld(4, PadState::BUTTON_B) == false &&
+            GamePeripheralSingleton::Instance()->IsHeld(4, PadState::BUTTON_X) == false &&
+            GamePeripheralSingleton::Instance()->IsHeld(4, PadState::BUTTON_Y) == false &&
             0.0f == GamePeripheralSingleton::Instance()->GetStickX(4) &&
             0.0f == GamePeripheralSingleton::Instance()->GetStickY(4)) {
             m_elapsed += dt;

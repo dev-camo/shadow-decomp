@@ -760,7 +760,7 @@ MotionCurve *MotionNextCurve(unsigned short id) {
     MotionPackEntry *entry;
     MotionData *data;
 
-    if (id != 0) {
+    if (id) {
         entry = FindEntry(id);
         if (entry) {
             data = entry->data;
