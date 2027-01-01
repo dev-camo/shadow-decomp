@@ -232,7 +232,7 @@ const Vector3 &EnemyTargetInfo::GetDirection() {
 
 bool EnemyTurnControl::TurnYawToDirection(const Vector3 &direction) {
     float yaw = std::atan2(-direction.x, -direction.z);
-    float limit = m_turnSpeed * m_ai->GetDeltaTime();
+    float limit = m_turnSpeed * m_ai->m_deltaTime;
     float step = std::fabs(0.5f * NormalizeAngle(m_enemy->GetRotation().y - yaw));
     step = limit < step ? limit : step;
     float minimum = DegreesToRadians(1.0f);
@@ -252,7 +252,7 @@ bool EnemyTurnControl::TurnToDirection(const Vector3 &direction) {
     } else if (angles.x < DegreesToRadians(-45.0f)) {
         angles.x = DegreesToRadians(-45.0f);
     }
-    float limit = m_turnSpeed * m_ai->GetDeltaTime();
+    float limit = m_turnSpeed * m_ai->m_deltaTime;
     float pitchStep = std::fabs(0.5f * NormalizeAngle(m_enemy->GetRotation().x - angles.x));
     float yawStep = std::fabs(0.5f * NormalizeAngle(m_enemy->GetRotation().y - angles.y));
     pitchStep = limit < pitchStep ? limit : pitchStep;
@@ -467,7 +467,7 @@ void EnemyBaseAI::OnCommand(CharCommand &command) {
         if (model) {
             model->ClearMotionEventCallback();
             model->GetModel()->HideSecondaryParts();
-            if (GetEnemyVacuumBulletMotionId(m_enemy->GetKind()) != 0) {
+            if (GetEnemyVacuumBulletMotionId(m_enemy->GetKind()) > 0) {
                 model->PlayMotion(GetEnemyVacuumBulletMotionId(m_enemy->GetKind()), 30.0f);
                 model->GetMotion()->SetLoop(true);
                 model->Show();
@@ -545,7 +545,7 @@ Vector3 EnemyBaseAI::GetAimPosition(float radius) {
     boost::weak_ptr<CharInfo> target =
         PlayerManager::Instance()->GetNearestPlayer(&m_enemy->GetPosition());
     if (!target.expired()) {
-        boost::shared_ptr<Player::PlayerBase> player =
+        const boost::shared_ptr<Player::PlayerBase> player =
             boost::dynamic_pointer_cast<Player::PlayerBase>(target.lock());
         if (player->GetUserID() != -1) {
             const CameraView &view = CameraManager::Instance()->GetView(player->GetUserID());
@@ -758,6 +758,7 @@ void EnemyAIState_EnemyBaseAI_Caution::Update() {
     }
     if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_GoHome::Instance());
+        return;
     }
 }
 

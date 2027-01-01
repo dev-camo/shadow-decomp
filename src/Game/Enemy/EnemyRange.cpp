@@ -17,9 +17,9 @@ void EnemyBoundary::Setup(const Vector3 &position, const Angle3 &rotation,
     m_moveArea.radius = setData.moveRange;
     m_moveArea.radiusSquared = setData.moveRange * setData.moveRange;
 
-    float turn = DegreesToRadians(setData.searchAngle + 180.0f);
     m_searchArea.center = position +
-                          RotateY(Vector3(0.0f, 0.0f, setData.searchRange), rotation.y + turn) +
+                          RotateY(Vector3(0.0f, 0.0f, setData.searchRange),
+                                  rotation.y + DegreesToRadians(setData.searchAngle + 180.0f)) +
                           Vector3(0.0f, setData.searchHeightOffset, 0.0f);
 
     m_searchArea.center2D.x = m_searchArea.center.x;
@@ -33,14 +33,18 @@ void EnemyBoundary::Setup(const Vector3 &position, const Angle3 &rotation,
  * also builds a local point from the three coordinates (SLUS-21261, 0x482800). */
 bool EnemyBoundary::IsInMoveSphere(const Vector3 &position) const {
     Vector3 point(position.x, position.y, position.z);
-    bool inside = DistanceSquared(point, m_moveArea.center) < m_moveArea.radiusSquared;
-    return inside;
+    if (DistanceSquared(point, m_moveArea.center) < m_moveArea.radiusSquared) {
+        return true;
+    }
+    return false;
 }
 
 bool EnemyBoundary::IsInMoveRange(const Vector3 &position) const {
     Vector3 horizontal(position.x, 0.0f, position.z);
-    bool inside = DistanceSquared(horizontal, m_moveArea.center2D) < m_moveArea.radiusSquared;
-    return inside;
+    if (DistanceSquared(horizontal, m_moveArea.center2D) < m_moveArea.radiusSquared) {
+        return true;
+    }
+    return false;
 }
 
 /* Points on the side or either cap fall outside the cylinder.
