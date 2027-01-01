@@ -7,6 +7,11 @@ dependencies = [
 ]
 
 [dependency-groups]
+ps2 = [
+    "pyelftools>=0.32",
+    "pyyaml>=6.0",
+    "splat64[mips]==0.50.1",
+]
 dev = [
     "black>=26.10.0",
     # Pinned exactly: other versions, even minor ones, can format the same code
