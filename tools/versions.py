@@ -1,8 +1,8 @@
 ###
-# Picks the GameCube version that the helper scripts work on.
+# Picks the game version that the helper scripts work on.
 #
 # Order: the --version argument, the DTK_VERSION environment variable, the only
-# GameCube version in config/, and last the default version in configure.py.
+# supported version in config/, and last the default version in configure.py.
 ###
 
 import ast
@@ -11,10 +11,11 @@ import sys
 from pathlib import Path
 from typing import List, Optional
 
+PS2_VERSIONS = ["SLUS_212.61", "SLPM_661.66", "SLES_535.42", "SLKA_253.35"]
+
 
 def list_versions(root: Path) -> List[str]:
-    """Lists the GameCube versions, which are the ones with a DOL. config/ also holds the
-    PS2 releases, but the helper scripts only read PowerPC code."""
+    """List only the releases that the DOL tools can read."""
     return sorted(
         path.parent.name
         for path in (root / "config").glob("*/config.yml")
@@ -40,10 +41,14 @@ def configure_default(root: Path) -> Optional[str]:
         return None
 
 
-def detect_version(root: Path, arg: Optional[str]) -> str:
+def detect_version(root: Path, arg: Optional[str], *, include_ps2: bool = False) -> str:
     versions = list_versions(root)
+    if include_ps2:
+        versions.extend(
+            v for v in PS2_VERSIONS if (root / "config" / v / "config.yml").is_file()
+        )
     if not versions:
-        sys.exit("error: config/ has no GameCube versions")
+        sys.exit("error: config/ has no supported versions")
     listed = ", ".join(versions)
 
     for source, value in (

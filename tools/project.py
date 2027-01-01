@@ -561,6 +561,58 @@ def generate_build(config: ProjectConfig) -> None:
     generate_compile_commands(config, objects, build_config)
 
 
+def build_dtk_and_objdiff(
+    n: ninja_syntax.Writer, config: ProjectConfig
+) -> Tuple[Path, Path]:
+    """Use each supplied executable or source tree, or fetch the pinned release."""
+    build_tools_path = config.build_dir / "tools"
+    download_tool = config.tools_dir / "download_tool.py"
+    cargo_rule_written = False
+
+    def write_cargo_rule():
+        nonlocal cargo_rule_written
+        if not cargo_rule_written:
+            n.pool("cargo", 1)
+            n.rule(
+                name="cargo",
+                command="cargo build --release --manifest-path $in --bin $bin --target-dir $target",
+                description="CARGO $bin",
+                pool="cargo",
+                depfile=Path("$target") / "release" / "$bin.d",
+                deps="gcc",
+            )
+            cargo_rule_written = True
+
+    def tool(name: str, path: Optional[Path], tag: Optional[str]) -> Path:
+        if path is not None:
+            if path.is_file():
+                return path
+            output = build_tools_path / "release" / f"{name}{EXE}"
+            write_cargo_rule()
+            n.build(
+                outputs=output,
+                rule="cargo",
+                inputs=path / "Cargo.toml",
+                implicit=path / "Cargo.lock",
+                variables={"bin": name, "target": build_tools_path},
+            )
+            return output
+        if not tag:
+            sys.exit(f"Missing version for {name}")
+        output = build_tools_path / f"{name}{EXE}"
+        n.build(
+            outputs=output,
+            rule="download_tool",
+            implicit=download_tool,
+            variables={"tool": name, "tag": tag},
+        )
+        return output
+
+    dtk = tool("dtk", config.dtk_path, config.dtk_tag)
+    objdiff = tool("objdiff-cli", config.objdiff_path, config.objdiff_tag)
+    return dtk, objdiff
+
+
 # Generate build.ninja
 def generate_build_ninja(
     config: ProjectConfig,
@@ -618,79 +670,7 @@ def generate_build_ninja(
         deps="gcc",
     )
 
-    cargo_rule_written = False
-
-    def write_cargo_rule():
-        nonlocal cargo_rule_written
-        if not cargo_rule_written:
-            n.pool("cargo", 1)
-            n.rule(
-                name="cargo",
-                command="cargo build --release --manifest-path $in --bin $bin --target-dir $target",
-                description="CARGO $bin",
-                pool="cargo",
-                depfile=Path("$target") / "release" / "$bin.d",
-                deps="gcc",
-            )
-            cargo_rule_written = True
-
-    if config.dtk_path is not None and config.dtk_path.is_file():
-        dtk = config.dtk_path
-    elif config.dtk_path is not None:
-        dtk = build_tools_path / "release" / f"dtk{EXE}"
-        write_cargo_rule()
-        n.build(
-            outputs=dtk,
-            rule="cargo",
-            inputs=config.dtk_path / "Cargo.toml",
-            implicit=config.dtk_path / "Cargo.lock",
-            variables={
-                "bin": "dtk",
-                "target": build_tools_path,
-            },
-        )
-    elif config.dtk_tag:
-        dtk = build_tools_path / f"dtk{EXE}"
-        n.build(
-            outputs=dtk,
-            rule="download_tool",
-            implicit=download_tool,
-            variables={
-                "tool": "dtk",
-                "tag": config.dtk_tag,
-            },
-        )
-    else:
-        sys.exit("ProjectConfig.dtk_tag missing")
-
-    if config.objdiff_path is not None and config.objdiff_path.is_file():
-        objdiff = config.objdiff_path
-    elif config.objdiff_path is not None:
-        objdiff = build_tools_path / "release" / f"objdiff-cli{EXE}"
-        write_cargo_rule()
-        n.build(
-            outputs=objdiff,
-            rule="cargo",
-            inputs=config.objdiff_path / "Cargo.toml",
-            implicit=config.objdiff_path / "Cargo.lock",
-            variables={
-                "bin": "objdiff-cli",
-                "target": build_tools_path,
-            },
-        )
-    elif config.objdiff_tag:
-        objdiff = build_tools_path / f"objdiff-cli{EXE}"
-        n.build(
-            outputs=objdiff,
-            rule="download_tool",
-            implicit=download_tool,
-            variables={
-                "tool": "objdiff-cli",
-                "tag": config.objdiff_tag,
-            },
-        )
-    else:
-        sys.exit("ProjectConfig.objdiff_tag missing")
+    dtk, objdiff = build_dtk_and_objdiff(n, config)
 
     if config.sjiswrap_path:
         sjiswrap = config.sjiswrap_path
@@ -1726,6 +1706,7 @@ def generate_objdiff_config(
     config: ProjectConfig,
     objects: Dict[str, Object],
     build_config: Optional[BuildConfig],
+    output: Path = Path("objdiff.json"),
 ) -> None:
     if build_config is None:
         return
@@ -1869,9 +1850,12 @@ def generate_objdiff_config(
                 elif value == "nodeferred":
                     reverse_fn_order = False
 
-        compiler_version = COMPILER_MAP.get(obj.options["mw_version"])
+        mw_version = obj.options["mw_version"]
+        compiler_version = COMPILER_MAP.get(mw_version)
         if compiler_version is None:
-            print(f"Missing scratch compiler mapping for {obj.options['mw_version']}")
+            # The scratch settings below are specific to GameCube and Wii.
+            if not str(mw_version).startswith("PS2/"):
+                print(f"Missing scratch compiler mapping for {mw_version}")
         else:
             cflags_str = make_flags_str(all_cflags)
             unit_config["scratch"] = {
@@ -1948,7 +1932,7 @@ def generate_objdiff_config(
             return d
 
     # Write objdiff.json
-    with open("objdiff.json", "w", encoding="utf-8") as w:
+    with open(output, "w", encoding="utf-8") as w:
 
         def unix_path(input: Any) -> str:
             return str(input).replace(os.sep, "/") if input else ""

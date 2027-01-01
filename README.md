@@ -14,11 +14,21 @@ A work-in-progress decompilation of Shadow the Hedgehog.
 
 This repository does **not** contain any game assets or assembly whatsoever. An existing copy of the game is required.
 
-Supported versions:
+Supported versions
+==================
+
+**GameCube**
 
 - `GUPE8P`: Rev 0 (USA)
 - `GUPJ8P`: Rev 0 (Japan)
 - `GUPP8P`: Rev 0 (Europe / Australia)
+
+**[PlayStation 2](docs/ps2.md)**
+
+- `SLUS_212.61` (USA)
+- `SLPM_661.66` (Japan)
+- `SLES_535.42` (Europe)
+- `SLKA_253.35` (Korea)
 
 AI Use Disclosure
 ========================
@@ -43,7 +53,7 @@ Keep `pyproject.toml` and `uv.lock` together when setting up another checkout.
 If `--locked` reports an inconsistent lockfile, resolve the manifest/lockfile mismatch
 instead of bypassing the check or upgrading dependencies as part of a normal build.
 
-The build downloads its pinned decomp-toolkit, objdiff CLI, compiler package,
+The GameCube build downloads its pinned decomp-toolkit, objdiff CLI, compiler package,
 and other native tools into `build/`. These are separate from uv's Python
 environment. On x86 Linux, the compilers run as native Linux programs or in process
 (see [docs/mwcc_tools.md](docs/mwcc_tools.md)), and the linker and any other Windows tools
@@ -52,6 +62,9 @@ automatic rebuilds, so rebuild explicitly if changes are not detected.
 
 Building
 ========
+
+For PlayStation 2, follow the [PS2 instructions](docs/ps2.md).
+The steps below build the GameCube versions.
 
 - Clone the repository:
 
@@ -100,7 +113,7 @@ Decompilation helpers
 
 Optional helper scripts for [m2c](https://github.com/matt-kempster/m2c) (`tools/decomp.py`) and [PyGhidra](https://github.com/NationalSecurityAgency/ghidra/tree/master/Ghidra/Features/PyGhidra) (`tools/ghidra_dtk.py`) live in the `decomp` uv dependency group (`uv sync --locked --group decomp`).
 
-- [m2c helper](docs/m2c.md): generate rough C drafts from `build/<VERSION>/asm`
+- [m2c helper](docs/m2c.md): generate rough C drafts from GameCube or PS2 assembly in `build/<VERSION>/asm`
 - [Ghidra helper](docs/ghidra.md): headless DOL import, decompilation, cross-references, string search, and `symbols.txt` sync
 
 Attribution
