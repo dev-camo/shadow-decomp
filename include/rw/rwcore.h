@@ -600,7 +600,16 @@ typedef struct RwGlobals {
 } RwGlobals;
 CHECK_SIZEOF(RwGlobals, 0x12C);
 
+#ifdef PLATFORM_PS2
+/* The globals start an array that also holds the data of the engine's plugins: the engine's plugin
+ * registry allows 0x4000 bytes (0x784CC8 in the PS2 release (SLUS-21261)). Code reaches a member by
+ * its address and not through a pointer: 0x537564 loads fpRenderStateSet from 0x8A9650, and the
+ * array is at 0x8A9630. The name is from an unstripped PS2 binary of Sonic Heroes. */
+extern RwUInt8 ourGlobals[0x4000];
+#define RwEngineInstance ((RwGlobals *)ourGlobals)
+#else
 extern RwGlobals *RwEngineInstance;
+#endif
 
 #define RwMalloc(size, hint) (RwEngineInstance->memoryFuncs.rwmalloc((size), (hint)))
 #define RwFree(mem) (RwEngineInstance->memoryFuncs.rwfree(mem))
