@@ -5,6 +5,9 @@
  * it (RenderLevelManager::GetLevel). The enumerators are spelled like the names of these tasks. An
  * enumeration: the PS2 release (SLUS-21261) passes the level as one byte (0x2FBB60). */
 enum RenderLevel {
+    /* No level (name and value inferred): that byte is sign-extended, and CodeWarrior makes the
+     * byte of an enumeration signed only when one of the enumerators is negative. */
+    RenderLevel_None = -1,
     RenderLevel_PreRender,
     RenderLevel_OpeqWorld,
     RenderLevel_Opeq,

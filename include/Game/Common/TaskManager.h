@@ -13,6 +13,10 @@ class Task;
  * two compilers are. */
 namespace TaskRoot {
 enum Id {
+    /* No root (name and value inferred). The PS2 release sign-extends the ids from one byte
+     * (0x2D6F90), and CodeWarrior makes the byte of an enumeration signed only when one of the
+     * enumerators is negative. */
+    None = -1,
     System = 0,
     Audio = 1,
     Debug = 2,
