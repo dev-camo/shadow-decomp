@@ -50,12 +50,14 @@ static const int s_modelFiles[3] = {EggLastMechFile::EGGLBSLOTPANELR_DFF,
                                     EggLastMechFile::EGGLBSLOTPANELRL_DFF};
 
 /* Matching workaround: an inferred inline helper (name inferred). In Update the matrix passed to
- * SetMatrix is computed before m_model is loaded (USA (GUPE8P) 0x8032F1D0-0x8032F1E4), while
- * the next statement loads m_model before its argument's call (0x8032F1EC). The compiler expands
- * an inline call in an argument before the statement's other loads; the same two calls written in
+ * SetMatrix is computed before m_model is loaded (USA (GUPE8P) 0x8032F1D0-0x8032F1E4), while the
+ * next statement loads m_model before its argument's call (0x8032F1EC). The compiler expands an
+ * inline call in an argument before the statement's other loads; the same two calls written in
  * place come after the m_model load. EggLastMech::GetNodeMatrix has the same body but is an
- * ordinary function, called out of line at 0x80336CE4. Revisit when the original declaration of
- * the node lookup is known. */
+ * ordinary function, called out of line at 0x80336CE4. Only Update uses the helper: with it in the
+ * three effect launches their code differs from the PS2 release's (SLUS-21261; the functions at
+ * 0x639120, 0x639260 and 0x639B90). Revisit when the original declaration of the node lookup is
+ * known. */
 inline Matrix34 *SlotSwitch::GetNodeMatrix() {
     return m_mech->GetMotionControl()->GetNodeMatrix(m_nodeId);
 }
@@ -89,9 +91,9 @@ SlotSwitch::SlotSwitch(EggLastMech *mech, SlotId index)
         }
     }
 
-    m_effect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_BOSS, GetNodeMatrix(),
-                                           EGG_LAST_MECH_EFFECT_SWLIGHT_ON,
-                                           &m_mech->GetFrameTime()->scale);
+    m_effect = LaunchEffectFollowingMatrix(
+        EFFECT_LAUNCHER_BOSS, m_mech->GetMotionControl()->GetNodeMatrix(m_nodeId),
+        EGG_LAST_MECH_EFFECT_SWLIGHT_ON, &m_mech->GetFrameTime()->scale);
 }
 
 SlotSwitch::~SlotSwitch() {
@@ -103,12 +105,12 @@ SlotSwitch::~SlotSwitch() {
 }
 
 void SlotSwitch::Update() {
-    int previous = static_cast<int>(m_reelPos / (1.0f / 6.0f));
+    SlotMark previous = static_cast<SlotMark>(static_cast<int>(m_reelPos / (1.0f / 6.0f)));
     m_reelPos += (1.0f + (0.03f * m_index + 0.03f)) * m_mech->GetDeltaTime();
     if (m_reelPos > 5.0f / 6.0f) {
         m_reelPos -= 5.0f / 6.0f;
     }
-    int current = static_cast<int>(m_reelPos / (1.0f / 6.0f));
+    SlotMark current = static_cast<SlotMark>(static_cast<int>(m_reelPos / (1.0f / 6.0f)));
 
     switch (m_state) {
     case STATE_START:
@@ -169,9 +171,9 @@ void SlotSwitch::StopAt(SlotMark mark) {
         effect->SetMatrixSource(0);
         effect->RequestStop();
         m_effect.reset();
-        m_effect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_BOSS, GetNodeMatrix(),
-                                               EGG_LAST_MECH_EFFECT_SWLIGHT_OFF,
-                                               &m_mech->GetFrameTime()->scale);
+        m_effect = LaunchEffectFollowingMatrix(
+            EFFECT_LAUNCHER_BOSS, m_mech->GetMotionControl()->GetNodeMatrix(m_nodeId),
+            EGG_LAST_MECH_EFFECT_SWLIGHT_OFF, &m_mech->GetFrameTime()->scale);
     }
 }
 
@@ -182,9 +184,9 @@ void SlotSwitch::Reset() {
         effect->SetMatrixSource(0);
         effect->RequestStop();
         m_effect.reset();
-        m_effect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_BOSS, GetNodeMatrix(),
-                                               EGG_LAST_MECH_EFFECT_SWLIGHT_ON,
-                                               &m_mech->GetFrameTime()->scale);
+        m_effect = LaunchEffectFollowingMatrix(
+            EFFECT_LAUNCHER_BOSS, m_mech->GetMotionControl()->GetNodeMatrix(m_nodeId),
+            EGG_LAST_MECH_EFFECT_SWLIGHT_ON, &m_mech->GetFrameTime()->scale);
     }
 
     m_target->SetFlags(Target::Status::Enabled);

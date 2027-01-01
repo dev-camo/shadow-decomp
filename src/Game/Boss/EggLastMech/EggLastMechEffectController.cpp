@@ -31,27 +31,11 @@ const EffectSetting s_effects[6] = {
     {COMMON_EFFECT_BOSS_END, EFFECT_LAUNCHER_COMMON},
 };
 
-/* Model frame ids used by s_frames below (names inferred from the hex ids). An enum type: two
- * signed bytes per entry in the PS2 release (SLUS-21261 0x85F8A0, loaded with lh at 0x64150C),
- * four bytes on GameCube (USA (GUPE8P) 0x8050FD98); FRAME_NONE is an inferred negative sentinel
- * giving the enum a signed underlying type. */
-enum FrameId {
-    FRAME_NONE = -1,
-    FRAME_1388 = 0x1388,
-    FRAME_1389 = 0x1389,
-    FRAME_1394 = 0x1394,
-    FRAME_139E = 0x139E,
-    FRAME_13A8 = 0x13A8,
-    FRAME_13B2 = 0x13B2,
-    FRAME_13CE = 0x13CE,
-    FRAME_13CF = 0x13CF
-};
-
-/* The model frame each slot's effect follows (USA (GUPE8P) 0x8050FD98); slots 5 and 7 share frame
- * 0x13CE and slots 6 and 8 frame 0x13CF. */
-const FrameId s_frames[10] = {
-    FRAME_1394, FRAME_139E, FRAME_13A8, FRAME_13B2, FRAME_1388,
-    FRAME_13CE, FRAME_13CF, FRAME_13CE, FRAME_13CF, FRAME_1389,
+/* The node of the boss's model that each slot's effect follows (USA (GUPE8P) 0x8050FD98); slots 5
+ * and 7 share node 0x13CE and slots 6 and 8 node 0x13CF. */
+const NodeId s_frames[10] = {
+    NODE_1394, NODE_139E, NODE_13A8, NODE_13B2, NODE_1388,
+    NODE_13CE, NODE_13CF, NODE_13CE, NODE_13CF, NODE_1389,
 };
 
 } // namespace

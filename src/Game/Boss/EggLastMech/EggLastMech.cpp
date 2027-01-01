@@ -148,15 +148,16 @@ void EggLastMech::Init(SetAdapter *owner) {
  * argument. */
 void EggLastMech::HandleSlotReaction() {
     SlotReaction index = m_slotManager->m_reaction;
-    if (index >= 0) {
-        ShowReactionMessage(index);
-        EventId event = s_reactionEvents[index];
-        if (event == EVENT_NONE || m_playedEvents.Test(event)) {
-            StartReactionState(index);
-        } else {
-            ChangeState(AIState::EventStart::Instance(), event);
-        }
+    if (index < 0) {
+        return;
     }
+    ShowReactionMessage(index);
+    EventId event = s_reactionEvents[index];
+    if (event == EVENT_NONE || m_playedEvents.Test(event)) {
+        StartReactionState(index);
+        return;
+    }
+    ChangeState(AIState::EventStart::Instance(), reinterpret_cast<void *>(event));
 }
 
 /* When health reaches zero or below and the end event has yet to play, set bit 0 of
@@ -228,7 +229,7 @@ void EggLastMech::Update(float dt) {
     AddShadow(position, Vector3(0.0f, 1.0f, 0.0f), 25.0f);
 }
 
-void EggLastMech::ChangeState(EggLastMechAIStateBase *state, std::intptr_t arg) {
+void EggLastMech::ChangeState(EggLastMechAIStateBase *state, void *arg) {
     m_stateMachine->ChangeState(state, arg);
 }
 
@@ -241,8 +242,7 @@ void EggLastMech::UnlockStateMachine() {
 }
 
 /* For reaction 0 to 7, changes to the Brake state with the reaction state of that reaction as the
- * argument (the pointer converted to std::intptr_t); for any other value, changes to the Idle
- * state with 0. */
+ * argument; for any other value, changes to the Idle state without an argument. */
 void EggLastMech::StartReactionState(SlotReaction reaction) {
     EggLastMechAIStateBase *state = 0;
     switch (reaction) {
@@ -268,7 +268,7 @@ void EggLastMech::StartReactionState(SlotReaction reaction) {
         break;
     }
     if (state) {
-        ChangeState(AIState::Brake::Instance(), reinterpret_cast<std::intptr_t>(state));
+        ChangeState(AIState::Brake::Instance(), state);
     } else {
         ChangeState(AIState::Idle::Instance(), 0);
     }
@@ -438,7 +438,7 @@ void EggLastMech::ApplyDamage(AttackCallbackParam &param) {
     m_velocity *= 0.5f;
     if (!m_playedEvents.Test(EVENT_HALF_HEALTH) && m_health < 75.0f) {
         Vibration::StartWithPos(12, &m_position, Vibration::PAD_ALL);
-        ChangeState(AIState::Event::Instance(), EVENT_HALF_HEALTH);
+        ChangeState(AIState::Event::Instance(), reinterpret_cast<void *>(EVENT_HALF_HEALTH));
         return;
     }
     CreateMaterialBlink(m_task, m_model->GetModel()->GetMaterialParam(0), 1.0f, 0.0f, 0.0f, 1.0f);
@@ -506,7 +506,7 @@ EnemyMotion *EggLastMech::GetMotionControl() {
     return m_model->GetMotion();
 }
 
-Matrix34 *EggLastMech::GetNodeMatrix(unsigned int nodeId) {
+Matrix34 *EggLastMech::GetNodeMatrix(NodeId nodeId) {
     return GetMotionControl()->GetNodeMatrix(nodeId);
 }
 
