@@ -176,6 +176,7 @@ class TMemoryCardCtrl : public Task {
     /* 0x27C */ bool m_checkID;
 };
 CHECK_SIZEOF_GC(TMemoryCardCtrl, 0x280);
+CHECK_SIZEOF_PS2(TMemoryCardCtrl, 0x150);
 
 /* Namespace and function names (nMemoryCardUtil::CheckMD5, MakeMD5 and Crypt) come from an
  * unstripped PS2 binary of Sonic Heroes, where they perform the same MD5 and DES steps over the

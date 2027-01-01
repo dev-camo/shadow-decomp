@@ -176,6 +176,7 @@ class Coaster : public Gadget {
     /* 0x12C */ boost::shared_ptr<CameraModeUser> m_camera;
 };
 CHECK_SIZEOF_GC(Coaster, 0x138);
+CHECK_SIZEOF_PS2(Coaster, 0x180);
 
 /* The path numbers of each stage with a coaster (names inferred). */
 static const s32 s_horrorCastlePaths[4] = {0x1E, 0x1F, 0x20, 0x21};

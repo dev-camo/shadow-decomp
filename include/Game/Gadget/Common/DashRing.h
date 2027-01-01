@@ -59,6 +59,7 @@ class DashRing : public Gadget {
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF_GC(DashRing, 0x70);
+CHECK_SIZEOF_PS2(DashRing, 0x80);
 
 } // namespace DashRing
 

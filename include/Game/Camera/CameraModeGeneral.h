@@ -206,6 +206,7 @@ CHECK_OFFSETOF_GC(GeneralImpl, m_wantedScreenRange, 0x118);
 CHECK_OFFSETOF_GC(GeneralImpl, m_stickShare, 0x138);
 CHECK_OFFSETOF_GC(GeneralImpl, m_parallelDistance, 0x14C);
 CHECK_SIZEOF_GC(GeneralImpl, 0x150);
+CHECK_SIZEOF_PS2(GeneralImpl, 0x1F0);
 
 /* PJSCamera::CameraModeGeneral (class name from RTTI): the camera that a stage uses by default. It
  * follows the player, who can turn it with the sub stick. Create allocates 0xB0 bytes. The virtual
@@ -235,6 +236,7 @@ class CameraModeGeneral : public PJSCameraMode {
 };
 CHECK_OFFSETOF_GC(CameraModeGeneral, m_impl, 0xAC);
 CHECK_SIZEOF_GC(CameraModeGeneral, 0xB0);
+CHECK_SIZEOF_PS2(CameraModeGeneral, 0xE0);
 
 } // namespace PJSCamera
 

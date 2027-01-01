@@ -51,6 +51,7 @@ class AntiTankMissile : public WeaponLockonBase {
     static const char *s_name;
 };
 CHECK_SIZEOF_GC(Weapon::AntiTankMissile, 0x3C);
+CHECK_SIZEOF_PS2(Weapon::AntiTankMissile, 0x50);
 
 const char *AntiTankMissile::s_name = "AntiTankMissile";
 

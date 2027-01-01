@@ -114,5 +114,6 @@ class ContainerBehavior {
 };
 CHECK_SIZEOF_GC(ContainerBehavior::FallState, 0x20);
 CHECK_SIZEOF_GC(ContainerBehavior, 0x44);
+CHECK_SIZEOF_PS2(ContainerBehavior, 0x60);
 
 #endif

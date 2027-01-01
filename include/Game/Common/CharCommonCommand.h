@@ -58,6 +58,7 @@ class AccelerateInputCommand : public CharCommand {
     /* 0x14 */ Vector3 m_input;
 };
 CHECK_SIZEOF_GC(AccelerateInputCommand, 0x20);
+CHECK_SIZEOF_PS2(AccelerateInputCommand, 0x30);
 
 /* Execute puts the receiver at a position. Most senders are gadgets that catch, hold or launch a
  * character. The controllers of the rail rides (BKTankController, EggBalloonController and
@@ -74,6 +75,7 @@ class SetPositionCommand : public CharCommand {
     /* 0x14 */ Vector3 m_position;
 };
 CHECK_SIZEOF_GC(SetPositionCommand, 0x20);
+CHECK_SIZEOF_PS2(SetPositionCommand, 0x30);
 
 /* Execute gives the receiver a rotation. order says how the three angles are applied; all senders
  * give ROTATE_ORDER_ZXY. The angles are converted when the receiver has another order
@@ -115,6 +117,7 @@ class SetVelocityCommand : public CharCommand {
     /* 0x14 */ Vector3 m_velocity;
 };
 CHECK_SIZEOF_GC(SetVelocityCommand, 0x20);
+CHECK_SIZEOF_PS2(SetVelocityCommand, 0x30);
 
 /* Execute adds an acceleration to the receiver's. The fans, the vacuum weapons and the controls of
  * the NPCs send it. The controllers of the rail rides take x as the new speed of the ride, and
@@ -130,6 +133,7 @@ class AccelerateCommand : public CharCommand {
     /* 0x14 */ Vector3 m_acceleration;
 };
 CHECK_SIZEOF_GC(AccelerateCommand, 0x20);
+CHECK_SIZEOF_PS2(AccelerateCommand, 0x30);
 
 /* Hurts the receiver. Only the vehicles AirSaucer, BirdBase and Walker read m_damage. Players and
  * NPCs start Player::Behavior::Damage with the direction of the hit; the constructor without one
@@ -145,6 +149,7 @@ class DamageCommand : public CharCommand {
     /* 0x18 */ Vector3 m_direction;
 };
 CHECK_SIZEOF_GC(DamageCommand, 0x24);
+CHECK_SIZEOF_PS2(DamageCommand, 0x30);
 
 /* Kills a player. The player's controller sends it when the player has touched something deadly, a
  * vehicle to its rider when that happens to the vehicle. A balloon of the shooting game
@@ -184,6 +189,7 @@ class WallJumpCommand : public CharCommand {
     /* 0x1C */ Vector3 m_position;
 };
 CHECK_SIZEOF_GC(WallJumpCommand, 0x28);
+CHECK_SIZEOF_PS2(WallJumpCommand, 0x30);
 
 /* From now on rider stands or hangs on the receiver, or the receiver controls it. The behaviours
  * LineHang, SomethingHang and ExternalControl send it when they start, and the CharaColliMove of a
@@ -199,6 +205,7 @@ class RideCommand : public CharCommand {
     /* 0x1C */ Vector3 m_position;
 };
 CHECK_SIZEOF_GC(RideCommand, 0x28);
+CHECK_SIZEOF_PS2(RideCommand, 0x30);
 
 /* Ends what a RideCommand started; the same classes send it. No receiver reads what it carries. */
 class LeaveCommand : public CharCommand {
@@ -211,6 +218,7 @@ class LeaveCommand : public CharCommand {
     /* 0x1C */ Vector3 m_position;
 };
 CHECK_SIZEOF_GC(LeaveCommand, 0x28);
+CHECK_SIZEOF_PS2(LeaveCommand, 0x30);
 
 /* user uses the receiver: takes the weapon (Arms) or the ring (Ring), enters the warp hole
  * (SetWarpHole), is shot off (Catapult, Rocket), turns the object over (TurnOverTask) and so on.
@@ -287,6 +295,7 @@ class PickupCommand : public CharCommand {
     /* 0x2C */ Vector3 m_up;
 };
 CHECK_SIZEOF_GC(PickupCommand, 0x38);
+CHECK_SIZEOF_PS2(PickupCommand, 0x50);
 
 /* caster drops the receiver, which it held (Player::DropHeldObject). The object flies up and falls
  * in the direction of -up. No receiver reads the caster. */
@@ -299,6 +308,7 @@ class CastCommand : public CharCommand {
     /* 0x1C */ Vector3 m_up;
 };
 CHECK_SIZEOF_GC(CastCommand, 0x28);
+CHECK_SIZEOF_PS2(CastCommand, 0x30);
 
 /* thrower throws the receiver, which it held (ThrowHeldObject). The object flies forward and falls
  * in the direction of -up. A Bomb and the containers keep the thrower as the one who breaks them.
@@ -312,6 +322,7 @@ class ThrowCommand : public CharCommand {
     /* 0x1C */ Vector3 m_up;
 };
 CHECK_SIZEOF_GC(ThrowCommand, 0x28);
+CHECK_SIZEOF_PS2(ThrowCommand, 0x30);
 
 /* A vacuum weapon (VacuumPod or VacuumEgg) or the magnet barrier of a player (MagnetEffect) sucks
  * the receiver in. The receiver makes a VacuumObject from the command, which copies m_weapon,
@@ -448,6 +459,7 @@ class GenerateCommand : public CharCommand {
     /* 0x20 */ Angle3 m_rotation;
 };
 CHECK_SIZEOF_GC(GenerateCommand, 0x2C);
+CHECK_SIZEOF_PS2(GenerateCommand, 0x40);
 
 /* sender, a cage (CAGE or CAPTURE_CAGE), holds the receiver from now on. An ItemBox, a Spring and a
  * SpringPanel then cannot be targeted, a CityBombBig cannot be damaged, and an enemy that has just

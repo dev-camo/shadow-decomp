@@ -89,6 +89,7 @@ class RangeTriangle : public RangeBase {
 };
 CHECK_OFFSETOF_GC(RangeTriangle, m_vertices, 0x38);
 CHECK_SIZEOF_GC(RangeTriangle, 0x6C);
+CHECK_SIZEOF_PS2(RangeTriangle, 0x90);
 } // namespace Range
 } // namespace System
 } // namespace SonicteamUSA

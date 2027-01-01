@@ -55,6 +55,7 @@ class WallJump : public Behavior {
     /* 0x38 */ float m_timer;     /* seconds until the player falls */
 };
 CHECK_SIZEOF_GC(WallJump, 0x3C);
+CHECK_SIZEOF_PS2(WallJump, 0x50);
 
 extern const BehaviorDesc g_wallJumpBehaviorDesc;
 

@@ -80,5 +80,6 @@ class FootingRoll : public Gadget {
     /* 0x80 */ u8 m_comId;
 };
 CHECK_SIZEOF_GC(FootingRoll, 0x88);
+CHECK_SIZEOF_PS2(FootingRoll, 0x80);
 
 #endif

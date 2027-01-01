@@ -107,6 +107,7 @@ class Bomb : public PartsBase {
     /* 0x98 */ s32 m_state; /* a State */
 };
 CHECK_SIZEOF_GC(Boss::Diablon::Parts::Bomb, 0x9C);
+CHECK_SIZEOF_PS2(Boss::Diablon::Parts::Bomb, 0xD0);
 
 /* Creates a Boss::Diablon::Parts::Bomb under parent at the translation of *matrix and returns it
  * (null when the allocation fails). The body part's OnAction calls it for one action kind, passing

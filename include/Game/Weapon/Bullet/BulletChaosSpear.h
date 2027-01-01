@@ -75,6 +75,7 @@ class ChaosSpear : public BulletBase {
     /* 0x60 */ bool m_fullCharge;
 };
 CHECK_SIZEOF_GC(Weapon::Bullet::ChaosSpear::ChaosSpear, 0x64);
+CHECK_SIZEOF_PS2(Weapon::Bullet::ChaosSpear::ChaosSpear, 0x90);
 
 /* Functions of the same file that Weapon::ChaosSpear::ChaosSpear calls (names, parameter names
  * and const reference spellings inferred). */

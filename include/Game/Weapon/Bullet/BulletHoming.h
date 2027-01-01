@@ -109,6 +109,7 @@ class Homing : public BulletBase {
     /* 0x68 */ BitSet32 m_flags;
 };
 CHECK_SIZEOF_GC(Weapon::Bullet::Homing, 0x6C);
+CHECK_SIZEOF_PS2(Weapon::Bullet::Homing, 0x90);
 
 } // namespace Bullet
 } // namespace Weapon

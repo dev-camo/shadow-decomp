@@ -102,6 +102,7 @@ class EggLastMechFeverRing : public Task {
     /* 0x74 */ BitSet32 m_flags; /* Flag bits (hides Task::m_flags) */
 };
 CHECK_SIZEOF_GC(EggLastMechFeverRing, 0x78);
+CHECK_SIZEOF_PS2(EggLastMechFeverRing, 0x90);
 
 /* EggLastMechFeverRing::EggLastMechFeverRingGenerator (class name from RTTI): throws out three
  * waves of m_params.ringCount rings from one position (behaviour inferred). During a wave each
@@ -136,6 +137,7 @@ class EggLastMechFeverRingGenerator : public Task {
     /* 0x48 */ bool m_playSound; /* set when the wave's sound is still to play */
 };
 CHECK_SIZEOF_GC(EggLastMechFeverRingGenerator, 0x50);
+CHECK_SIZEOF_PS2(EggLastMechFeverRingGenerator, 0x70);
 
 } // namespace EggLastMechFeverRing
 

@@ -81,6 +81,7 @@ class Container : public VacuumObject {
     /* 0x44 */ ScoreId m_scoreId;
 };
 CHECK_SIZEOF_GC(Container, 0x48);
+CHECK_SIZEOF_PS2(Container, 0x60);
 
 } // namespace VacuumContainer
 

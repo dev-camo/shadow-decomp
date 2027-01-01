@@ -77,6 +77,7 @@ class TVehicleCamera {
 };
 CHECK_SIZEOF_GC(Vehicle::TVehicleCamera::Target, 0x14);
 CHECK_SIZEOF_GC(Vehicle::TVehicleCamera, 0x40);
+CHECK_SIZEOF_PS2(Vehicle::TVehicleCamera, 0x60);
 
 } // namespace Vehicle
 

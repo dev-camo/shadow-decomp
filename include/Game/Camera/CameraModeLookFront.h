@@ -56,6 +56,7 @@ struct LookFrontImpl {
 };
 CHECK_OFFSETOF_GC(LookFrontImpl, m_direction, 0x18);
 CHECK_SIZEOF_GC(LookFrontImpl, 0x28);
+CHECK_SIZEOF_PS2(LookFrontImpl, 0x40);
 
 /* PJSCamera::CameraModeLookFront (class name from RTTI): a camera that stands behind the player of
  * its camera unit and looks where the player is going. Create allocates 0xB0 bytes. The virtual
@@ -85,6 +86,7 @@ class CameraModeLookFront : public PJSCameraMode {
 };
 CHECK_OFFSETOF_GC(CameraModeLookFront, m_impl, 0xAC);
 CHECK_SIZEOF_GC(CameraModeLookFront, 0xB0);
+CHECK_SIZEOF_PS2(CameraModeLookFront, 0xE0);
 
 } // namespace PJSCamera
 

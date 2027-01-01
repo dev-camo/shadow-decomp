@@ -70,6 +70,7 @@ CHECK_OFFSETOF_GC(CameraModeFixLookChar, m_target, 0xB4);
 CHECK_OFFSETOF_GC(CameraModeFixLookChar, m_offset, 0xBC);
 CHECK_OFFSETOF_GC(CameraModeFixLookChar, m_process, 0xC8);
 CHECK_SIZEOF_GC(CameraModeFixLookChar, 0xD0);
+CHECK_SIZEOF_PS2(CameraModeFixLookChar, 0x100);
 
 } // namespace PJSCamera
 

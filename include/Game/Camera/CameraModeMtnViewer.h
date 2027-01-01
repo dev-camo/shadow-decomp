@@ -29,6 +29,7 @@ class CameraModeMtnViewer : public CameraMode {
     virtual ~CameraModeMtnViewer();
 };
 CHECK_SIZEOF_GC(CameraModeMtnViewer, 0xAC);
+CHECK_SIZEOF_PS2(CameraModeMtnViewer, 0xD0);
 
 } // namespace Camera
 } // namespace System

@@ -101,6 +101,7 @@ class phaseImpl {
     /* 0x10 */ u32 m_expectedResult;
 };
 CHECK_SIZEOF_GC(phaseImpl, 0x14);
+CHECK_SIZEOF_PS2(phaseImpl, 0xC);
 
 } // namespace Save
 } // namespace SaveCycle

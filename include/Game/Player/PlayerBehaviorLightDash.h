@@ -65,6 +65,7 @@ class LightDash : public Behavior {
 };
 #if !defined(VERSION_GUPE8P)
 CHECK_SIZEOF_GC(LightDash, 0x60);
+CHECK_SIZEOF_PS2(LightDash, 0x90);
 #else
 CHECK_SIZEOF(LightDash, 0x5C);
 #endif

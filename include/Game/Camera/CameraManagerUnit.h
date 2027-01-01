@@ -94,6 +94,7 @@ CHECK_OFFSETOF_GC(CameraManagerUnit, m_shake, 0xEC);
 CHECK_OFFSETOF_GC(CameraManagerUnit, m_targetInfo, 0xF4);
 CHECK_OFFSETOF_GC(CameraManagerUnit, m_snapshot, 0xF8);
 CHECK_SIZEOF_GC(CameraManagerUnit, 0x144);
+CHECK_SIZEOF_PS2(CameraManagerUnit, 0x1D0);
 
 } // namespace Camera
 } // namespace System

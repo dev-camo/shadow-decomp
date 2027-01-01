@@ -49,6 +49,7 @@ class HeavyShot : public WeaponGunBase {
     static const char *s_name;
 };
 CHECK_SIZEOF_GC(Weapon::HeavyShot, 0x3C);
+CHECK_SIZEOF_PS2(Weapon::HeavyShot, 0x50);
 
 const char *HeavyShot::s_name = "HeavyShot";
 

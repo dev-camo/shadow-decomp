@@ -62,6 +62,7 @@ class ChaosSpear : public WeaponGunBase {
     /* 0x84 */ AudioLoopHandle m_sound; /* the charge sound */
 };
 CHECK_SIZEOF_GC(Weapon::ChaosSpear::ChaosSpear, 0xA0);
+CHECK_SIZEOF_PS2(Weapon::ChaosSpear::ChaosSpear, 0xE0);
 
 } // namespace ChaosSpear
 } // namespace Weapon

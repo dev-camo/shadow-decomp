@@ -46,6 +46,7 @@ class ShadowRifle : public Weapon::WeaponGunBase {
     static const char *s_name;
 };
 CHECK_SIZEOF_GC(ShadowRifle, 0x3C);
+CHECK_SIZEOF_PS2(ShadowRifle, 0x50);
 
 const char *ShadowRifle::s_name = "ShadowRifle";
 

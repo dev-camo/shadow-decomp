@@ -86,6 +86,7 @@ class PathImpl {
     /* 0x8C */ PathDirection m_direction;
 };
 CHECK_SIZEOF_GC(PathImpl, 0x90);
+CHECK_SIZEOF_PS2(PathImpl, 0xA0);
 
 PathImpl::PathImpl(const boost::shared_ptr<PlayerBase> &player)
     : m_player(player), m_blendRotation(false) {}

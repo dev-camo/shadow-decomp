@@ -60,6 +60,7 @@ class BlackBull0210CtrlUnit_FixLookCharCamera : public BlackBull0210CtrlUnit,
     virtual bool UpdateCondition();
 };
 CHECK_SIZEOF_GC(BlackBull0210CtrlUnit_FixLookCharCamera, 0x50);
+CHECK_SIZEOF_PS2(BlackBull0210CtrlUnit_FixLookCharCamera, 0x60);
 
 /* BlackBull0210ModeCtrlUnit (class name from RTTI): the BlackBull0210 boss's mode unit. Its
  * Update and CreateUnit are out of line elsewhere. */

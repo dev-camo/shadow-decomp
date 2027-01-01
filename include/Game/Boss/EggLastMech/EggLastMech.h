@@ -259,6 +259,7 @@ CHECK_OFFSETOF_GC(SlotSwitch, m_effect, 0x30);
 CHECK_OFFSETOF_GC(SlotSwitch, m_reelPos, 0x38);
 CHECK_OFFSETOF_GC(SlotSwitch, m_reelClump, 0x40);
 CHECK_SIZEOF_GC(SlotSwitch, 0x44);
+CHECK_SIZEOF_PS2(SlotSwitch, 0x40);
 
 /* The record at 0x08 of SlotManager (class, method and member names inferred; no RTTI): the mark
  * given to each of the three SlotSwitch objects and whether all three were the same. SlotManager's
@@ -374,6 +375,7 @@ CHECK_OFFSETOF_GC(SlotManager, m_spinSound, 0x38);
 CHECK_OFFSETOF_GC(SlotManager, m_spinningMask, 0x54);
 CHECK_OFFSETOF_GC(SlotManager, m_selectedMark, 0x64);
 CHECK_SIZEOF_GC(SlotManager, 0x6C);
+CHECK_SIZEOF_PS2(SlotManager, 0x80);
 
 /* The part at 0xF0 (class, method and member names inferred; EggLastMechPathNavigator.cpp):
  * moves the boss along a path. The boss's Pursuit and Flee states take their destination and their

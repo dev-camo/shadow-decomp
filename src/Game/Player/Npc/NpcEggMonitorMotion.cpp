@@ -66,6 +66,7 @@ class MotionImpl : public NpcMotion {
     /* 0x47C */ MotionBinding *m_models[5];
 };
 CHECK_SIZEOF_GC(MotionImpl, 0x490);
+CHECK_SIZEOF_PS2(MotionImpl, 0x700);
 
 struct StateFunctions {
     /* 0x00 */ MotionImpl::StateFunction preUpdate;

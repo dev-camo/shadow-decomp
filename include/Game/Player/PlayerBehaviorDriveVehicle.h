@@ -95,6 +95,7 @@ class DriveVehicle : public Behavior {
     /* 0x40 */ boost::weak_ptr<Vehicle::TVehicleBase> m_vehicle;
 };
 CHECK_SIZEOF_GC(DriveVehicle, 0x48);
+CHECK_SIZEOF_PS2(DriveVehicle, 0x60);
 
 extern const BehaviorDesc g_driveVehicleBehaviorDesc;
 

@@ -45,6 +45,7 @@ class ElecCircuit : public Gadget {
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment (0x40 bytes in the PS2
  * release (SLUS-21261), allocation at 0x4B2238). */
 CHECK_SIZEOF_GC(ElecCircuit, 0x48);
+CHECK_SIZEOF_PS2(ElecCircuit, 0x40);
 
 const char *ElecCircuit::s_name = "ElecCircuit";
 

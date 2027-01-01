@@ -44,6 +44,7 @@ class ChargeMeter : public ModelBase {
     /* 0x30 */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect;
 };
 CHECK_SIZEOF_GC(Boss::Diablon::Parts::ChargeMeter, 0x38);
+CHECK_SIZEOF_PS2(Boss::Diablon::Parts::ChargeMeter, 0x34);
 
 /* Create the left or the right charge meter beneath parent following matrix and return it, or null
  * when the allocation of the ChargeMeter itself fails. With a non-null matrix (as Body passes) the

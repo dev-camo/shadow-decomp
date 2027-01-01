@@ -24,6 +24,7 @@ class AdjustLinerWorld : public SonicteamUSA::System::Camera::CameraAdjust {
     virtual ~AdjustLinerWorld();
 };
 CHECK_SIZEOF_GC(AdjustLinerWorld, 0xB0);
+CHECK_SIZEOF_PS2(AdjustLinerWorld, 0xF0);
 
 } // namespace PJSCamera
 

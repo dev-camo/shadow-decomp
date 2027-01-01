@@ -220,6 +220,7 @@ class FallingStoneHard : public FallingStone {
     /* 0x38 */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF_GC(FallingStoneHard, 0x54);
+CHECK_SIZEOF_PS2(FallingStoneHard, 0x70);
 
 /* StonePoleFlat (class name from RTTI, derived from StonePole): a pole whose stones stay where the
  * fall leaves them (FallingStone::UpdatePosition does not roll the stones of TYPE_FLAT, and its
@@ -247,6 +248,7 @@ class StonePoleFlat : public StonePole {
     static const Vector3 s_rollVelocity;
 };
 CHECK_SIZEOF_GC(StonePoleFlat, 0x58);
+CHECK_SIZEOF_PS2(StonePoleFlat, 0x54);
 
 /* StonePoleSlope (class name from RTTI, derived from StonePole): a pole on a slope whose stones
  * roll down after the fall (behaviour inferred). */
@@ -270,6 +272,7 @@ class StonePoleSlope : public StonePole {
     static const Vector3 s_rollVelocity;
 };
 CHECK_SIZEOF_GC(StonePoleSlope, 0x58);
+CHECK_SIZEOF_PS2(StonePoleSlope, 0x54);
 
 /* StonePoleAir (class name from RTTI, derived from StonePole): a pole in the air whose stones drop
  * after the fall (behaviour inferred). */

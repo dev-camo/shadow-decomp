@@ -37,6 +37,7 @@ class CameraModeTestPlayerNoRot : public PJSCameraMode {
 };
 CHECK_OFFSETOF_GC(CameraModeTestPlayerNoRot, m_eyeOffset, 0xAC);
 CHECK_SIZEOF_GC(CameraModeTestPlayerNoRot, 0xB8);
+CHECK_SIZEOF_PS2(CameraModeTestPlayerNoRot, 0xE0);
 
 } // namespace PJSCamera
 

@@ -50,6 +50,7 @@ class Head : public ModelBase {
     /* 0x40 */ boost::shared_ptr<Target> m_target;
 };
 CHECK_SIZEOF_GC(Boss::Diablon::Parts::Head, 0x48);
+CHECK_SIZEOF_PS2(Boss::Diablon::Parts::Head, 0x44);
 
 /* Creates the Head part beneath parent following matrix, with targetMatrix as its target matrix,
  * and returns it, or null when the allocation of the Head itself fails. With a non-null matrix

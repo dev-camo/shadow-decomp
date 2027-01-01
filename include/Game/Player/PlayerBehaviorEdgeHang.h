@@ -86,6 +86,7 @@ class EdgeHang : public Behavior {
     /* 0x48 */ boost::weak_ptr<CharInfo> m_edgeInfo; /* to which the edge belongs */
 };
 CHECK_SIZEOF_GC(EdgeHang, 0x50);
+CHECK_SIZEOF_PS2(EdgeHang, 0x60);
 
 extern const BehaviorDesc g_edgeHangBehaviorDesc;
 

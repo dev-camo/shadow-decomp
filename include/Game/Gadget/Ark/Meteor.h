@@ -70,5 +70,6 @@ class Meteor : public Gadget {
     /* 0x84 */ float m_health;      /* 1 at start; attacks subtract their damage (inferred) */
 };
 CHECK_SIZEOF_GC(Meteor, 0x88);
+CHECK_SIZEOF_PS2(Meteor, 0xA0);
 
 #endif

@@ -129,6 +129,7 @@ class Grind : public Behavior {
     /* 0x6C */ Mode m_mode;
 };
 CHECK_SIZEOF_GC(Grind, 0x70);
+CHECK_SIZEOF_PS2(Grind, 0x90);
 CHECK_OFFSETOF_GC(Grind, m_jumpPos, 0x1C);
 CHECK_OFFSETOF_GC(Grind, m_pathUp, 0x28);
 CHECK_OFFSETOF_GC(Grind, m_forward, 0x34);

@@ -692,6 +692,7 @@ class BlackBull0412ModeCtrlUnit_ATK_CHARGE : public BlackBull0412CtrlUnit,
     /* 0x48 */ CallbackSlot<void, _stMtnCallbackParam &> m_callback;
 };
 CHECK_SIZEOF_GC(BlackBull0412ModeCtrlUnit_ATK_CHARGE, 0x64);
+CHECK_SIZEOF_PS2(BlackBull0412ModeCtrlUnit_ATK_CHARGE, 0x70);
 
 class BlackBull0412ModeCtrlUnit_ATK_CLOSERANGE : public BlackBull0412CtrlUnit {
   public:

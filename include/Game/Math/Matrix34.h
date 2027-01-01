@@ -20,10 +20,17 @@ struct Matrix34 {
     Matrix34(const Matrix34 &other) {
         Copy(other);
     }
+#ifdef PLATFORM_PS2
+    Matrix34(float m00_, float m01_, float m02_, float m03_, float m10_, float m11_, float m12_,
+             float m13_, float m20_, float m21_, float m22_, float m23_)
+        : m00(m00_), m10(m10_), m20(m20_), m30(0.0f), m01(m01_), m11(m11_), m21(m21_), m31(0.0f),
+          m02(m02_), m12(m12_), m22(m22_), m32(0.0f), m03(m03_), m13(m13_), m23(m23_), m33(1.0f) {}
+#else
     Matrix34(float m00_, float m01_, float m02_, float m03_, float m10_, float m11_, float m12_,
              float m13_, float m20_, float m21_, float m22_, float m23_)
         : m00(m00_), m01(m01_), m02(m02_), m03(m03_), m10(m10_), m11(m11_), m12(m12_), m13(m13_),
           m20(m20_), m21(m21_), m22(m22_), m23(m23_) {}
+#endif
 
     Matrix34 &operator=(const Matrix34 &other) {
         Copy(other);
@@ -74,6 +81,25 @@ struct Matrix34 {
     /* The view from eye towards target. */
     static Matrix34 LookAt(const Vector3 &eye, const Vector3 &up, const Vector3 &target);
 
+#ifdef PLATFORM_PS2
+    /* One column after the other, each of them a quadword. The fourth row is 0, 0, 0, 1. */
+    /* 0x00 */ float m00;
+    /* 0x04 */ float m10;
+    /* 0x08 */ float m20;
+    /* 0x0C */ float m30;
+    /* 0x10 */ float m01;
+    /* 0x14 */ float m11;
+    /* 0x18 */ float m21;
+    /* 0x1C */ float m31;
+    /* 0x20 */ float m02;
+    /* 0x24 */ float m12;
+    /* 0x28 */ float m22;
+    /* 0x2C */ float m32;
+    /* 0x30 */ float m03;
+    /* 0x34 */ float m13;
+    /* 0x38 */ float m23;
+    /* 0x3C */ float m33;
+#else
     /* 0x00 */ float m00;
     /* 0x04 */ float m01;
     /* 0x08 */ float m02;
@@ -86,8 +112,10 @@ struct Matrix34 {
     /* 0x24 */ float m21;
     /* 0x28 */ float m22;
     /* 0x2C */ float m23;
-};
-CHECK_SIZEOF(Matrix34, 0x30);
+#endif
+} QUADWORD_ALIGN;
+CHECK_SIZEOF_GC(Matrix34, 0x30);
+CHECK_SIZEOF_PS2(Matrix34, 0x40);
 
 /* Applies right first. */
 inline Matrix34 operator*(const Matrix34 &left, const Matrix34 &right) {

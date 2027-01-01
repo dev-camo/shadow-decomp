@@ -143,6 +143,7 @@ class Elevator : public Gadget {
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF_GC(Elevator, 0x88);
+CHECK_SIZEOF_PS2(Elevator, 0x90);
 
 } // namespace Elevator
 

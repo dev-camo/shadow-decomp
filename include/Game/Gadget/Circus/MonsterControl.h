@@ -60,5 +60,6 @@ class MonsterControl : public Gadget {
     /* 0x58 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
 };
 CHECK_SIZEOF_GC(MonsterControl, 0x60);
+CHECK_SIZEOF_PS2(MonsterControl, 0x70);
 
 #endif

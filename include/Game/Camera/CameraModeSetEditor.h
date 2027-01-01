@@ -43,6 +43,7 @@ CHECK_OFFSETOF_GC(CameraModeSetEditor, m_angles, 0xAC);
 CHECK_OFFSETOF_GC(CameraModeSetEditor, m_moveSpeed, 0xB8);
 CHECK_OFFSETOF_GC(CameraModeSetEditor, m_distance, 0xBC);
 CHECK_SIZEOF_GC(CameraModeSetEditor, 0xC0);
+CHECK_SIZEOF_PS2(CameraModeSetEditor, 0xF0);
 
 } // namespace PJSCamera
 

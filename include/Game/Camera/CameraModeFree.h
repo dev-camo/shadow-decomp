@@ -37,6 +37,7 @@ class CameraModeFree : public PJSCameraMode {
 };
 CHECK_OFFSETOF_GC(CameraModeFree, m_moveSpeed, 0xAC);
 CHECK_SIZEOF_GC(CameraModeFree, 0xB0);
+CHECK_SIZEOF_PS2(CameraModeFree, 0xE0);
 
 } // namespace PJSCamera
 

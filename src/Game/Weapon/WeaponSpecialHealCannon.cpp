@@ -46,6 +46,7 @@ class HealCannon : public Weapon::WeaponCannonBase {
     static const char *s_name02;
 };
 CHECK_SIZEOF_GC(HealCannon, 0x3C);
+CHECK_SIZEOF_PS2(HealCannon, 0x50);
 
 /* The model descriptions of the weapon and of its item; both weapon kinds use them. */
 const WeaponModelPartDesc s_weaponParts[3] = {

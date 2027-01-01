@@ -65,6 +65,7 @@ class NpcFlyType : public ControlBase {
     /* 0x30 */ float m_sideDistance;
 };
 CHECK_SIZEOF_GC(NpcFlyType, 0x34);
+CHECK_SIZEOF_PS2(NpcFlyType, 0x40);
 
 const char *NpcFlyType::s_name = "NpcFlyType";
 

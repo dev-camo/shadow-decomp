@@ -24,6 +24,7 @@ struct EffBeltPoint {
     /* 0x28 */ float alpha;
 };
 CHECK_SIZEOF_GC(EffBeltPoint, 0x2C);
+CHECK_SIZEOF_PS2(EffBeltPoint, 0x40);
 
 /* A ring buffer of the last capacity - 1 points (class name inferred). */
 class EffBeltPoints {

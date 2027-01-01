@@ -59,6 +59,7 @@ class Sight {
     /* 0x10 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
 };
 CHECK_SIZEOF_GC(Sight, 0x18);
+CHECK_SIZEOF_PS2(Sight, 0x20);
 
 /* WatchCamera::Monitor (class name from RTTI): a second instance of the model WATCHCAMERA.BIN that
  * the gadget shows from StartCamera to StopCamera, placed in front of the camera (behaviour
@@ -258,6 +259,7 @@ class SetWatchCamera : public Gadget {
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF_GC(SetWatchCamera, 0xF8);
+CHECK_SIZEOF_PS2(SetWatchCamera, 0x110);
 
 } // namespace WatchCamera
 

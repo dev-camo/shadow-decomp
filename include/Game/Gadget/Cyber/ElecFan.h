@@ -85,5 +85,6 @@ class ElecFanDraw : public Task {
     /* 0x50 */ float m_angle; /* radians about the y axis */
 };
 CHECK_SIZEOF_GC(ElecFanDraw, 0x58);
+CHECK_SIZEOF_PS2(ElecFanDraw, 0x70);
 
 #endif

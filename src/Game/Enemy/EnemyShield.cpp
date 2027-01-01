@@ -62,6 +62,7 @@ class EnemyShield::Impl {
     /* 0x30 */ Angle3 m_rotation;
 };
 CHECK_SIZEOF_GC(EnemyShield::Impl, 0x3C);
+CHECK_SIZEOF_PS2(EnemyShield::Impl, 0x50);
 
 class EnemyShieldTask : public Task {
   public:

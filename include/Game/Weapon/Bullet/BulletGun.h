@@ -114,6 +114,7 @@ class BulletGun : public BulletBase {
     /* 0x58 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
 };
 CHECK_SIZEOF_GC(Weapon::Bullet::BulletGun, 0x60);
+CHECK_SIZEOF_PS2(Weapon::Bullet::BulletGun, 0x80);
 
 } // namespace Bullet
 } // namespace Weapon

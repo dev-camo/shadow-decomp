@@ -74,6 +74,7 @@ class NpcNameDisplay : public Task, public TPjsCsd {
     /* 0x84 */ boost::shared_ptr<Render> m_layer;
 };
 CHECK_SIZEOF_GC(NpcNameDisplay, 0x90);
+CHECK_SIZEOF_PS2(NpcNameDisplay, 0x88);
 
 /* The single instance (name inferred; USA 0x805EFC04): the constructor sets it, and
  * CloseNpcNameDisplay and the destructor clear it. */

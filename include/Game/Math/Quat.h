@@ -32,10 +32,21 @@ struct Quat {
     }
 
     void Copy(const Quat &other) {
+#ifdef PLATFORM_PS2
+        register const Quat *source = &other;
+        register Quat *destination = this;
+        // clang-format off
+        asm {
+            lqc2 vf4, 0(source)
+            sqc2 vf4, 0(destination)
+        }
+        // clang-format on
+#else
         x = other.x;
         y = other.y;
         z = other.z;
         w = other.w;
+#endif
     }
     void SetIdentity();
     void Add(const Quat &other);
@@ -63,7 +74,7 @@ struct Quat {
     /* 0x04 */ float y;
     /* 0x08 */ float z;
     /* 0x0C */ float w;
-};
+} QUADWORD_ALIGN;
 CHECK_SIZEOF(Quat, 0x10);
 
 inline Quat operator*(const Quat &left, const Quat &right) {

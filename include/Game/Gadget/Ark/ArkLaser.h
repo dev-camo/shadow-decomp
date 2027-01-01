@@ -147,5 +147,6 @@ class ArkLaser : public Gadget {
     /* 0x64 */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF_GC(ArkLaser, 0x80);
+CHECK_SIZEOF_PS2(ArkLaser, 0xA0);
 
 #endif

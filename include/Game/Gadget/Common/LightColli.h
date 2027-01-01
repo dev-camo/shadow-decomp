@@ -149,5 +149,6 @@ class LightColli : public Gadget {
 };
 CHECK_SIZEOF(LightColli::Params, 0x24);
 CHECK_SIZEOF_GC(LightColli, 0xA8);
+CHECK_SIZEOF_PS2(LightColli, 0xC0);
 
 #endif

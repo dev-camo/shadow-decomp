@@ -43,6 +43,7 @@ class HandGun : public WeaponGunBase {
     static const char *s_name;
 };
 CHECK_SIZEOF_GC(Weapon::HandGun, 0x3C);
+CHECK_SIZEOF_PS2(Weapon::HandGun, 0x50);
 
 const char *HandGun::s_name = "HandGun";
 

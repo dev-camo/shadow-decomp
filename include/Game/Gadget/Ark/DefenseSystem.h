@@ -105,5 +105,6 @@ class DefenseSystem : public Gadget {
     /* 0x74 */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF_GC(DefenseSystem, 0x90);
+CHECK_SIZEOF_PS2(DefenseSystem, 0xB0);
 
 #endif

@@ -54,6 +54,7 @@ class BlackBullCtrlUnit_WallFire : public BlackBullCtrlUnit, public AttackCallba
     /* 0x40 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
 };
 CHECK_SIZEOF_GC(BlackBullCtrlUnit_WallFire, 0x58);
+CHECK_SIZEOF_PS2(BlackBullCtrlUnit_WallFire, 0x70);
 
 /* BlackBullCtrlUnit_WaveRingFire (class name from RTTI): a ring of fire that grows from m_center by
  * m_growth per unit of time, with an effect drawn through m_matrix. While the variables'
@@ -78,6 +79,7 @@ class BlackBullCtrlUnit_WaveRingFire : public BlackBullCtrlUnit, public AttackCa
     /* 0x60 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
 };
 CHECK_SIZEOF_GC(BlackBullCtrlUnit_WaveRingFire, 0x78);
+CHECK_SIZEOF_PS2(BlackBullCtrlUnit_WaveRingFire, 0xA0);
 
 /* BlackBullCtrlUnit_FireExplosion (class name from RTTI): an explosion at m_center with an effect
  * scaled to m_maxRadius / 50. After 0.167 its radius jumps from -1 to m_maxRadius; while the
@@ -99,6 +101,7 @@ class BlackBullCtrlUnit_FireExplosion : public BlackBullCtrlUnit, public AttackC
     /* 0x30 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
 };
 CHECK_SIZEOF_GC(BlackBullCtrlUnit_FireExplosion, 0x48);
+CHECK_SIZEOF_PS2(BlackBullCtrlUnit_FireExplosion, 0x60);
 
 /* BlackBullCtrlUnit_FireBall (class name from RTTI): a fireball of radius m_radius that flies from
  * m_start along m_velocity with an attacking collision object at m_position. When it hits the
@@ -129,6 +132,7 @@ class BlackBullCtrlUnit_FireBall : public BlackBullCtrlUnit, public AttackCallba
     /* 0x48 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
 };
 CHECK_SIZEOF_GC(BlackBullCtrlUnit_FireBall, 0x60);
+CHECK_SIZEOF_PS2(BlackBullCtrlUnit_FireBall, 0x80);
 
 /* BlackBullCtrlUnit_AttackCallback (class name from RTTI): the base of the units that take the hits
  * on one of the boss's collision objects. Its constructor installs OnHitBefore and OnDamage of this
@@ -262,6 +266,7 @@ class BlackBullCtrlUnit_KnockOff : public BlackBullCtrlUnit {
     /* 0x0C */ Vector3 m_velocity;
 };
 CHECK_SIZEOF_GC(BlackBullCtrlUnit_KnockOff, 0x28);
+CHECK_SIZEOF_PS2(BlackBullCtrlUnit_KnockOff, 0x30);
 
 class BlackBullCtrlUnit_CheckMotionAttribute : public BlackBullCtrlUnit,
                                                public BossCtrlUnit_CheckMotionAttribute {

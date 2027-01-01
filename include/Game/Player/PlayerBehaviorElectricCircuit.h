@@ -71,6 +71,7 @@ class ElectricCircuit : public Behavior {
     /* 0x40 */ Mode m_mode;
 };
 CHECK_SIZEOF_GC(ElectricCircuit, 0x44);
+CHECK_SIZEOF_PS2(ElectricCircuit, 0x50);
 
 extern const BehaviorDesc g_electricCircuitBehaviorDesc;
 

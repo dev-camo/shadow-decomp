@@ -118,6 +118,7 @@ class LockonBaseImpl {
     /* 0x54 */ float m_lockonCooldown;
 };
 CHECK_SIZEOF_GC(Weapon::LockonBaseImpl, 0x58);
+CHECK_SIZEOF_PS2(Weapon::LockonBaseImpl, 0x70);
 
 /* --- Weapon::LockonTarget --- */
 

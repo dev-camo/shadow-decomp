@@ -153,6 +153,7 @@ class Balloon : public Task {
     /* 0x44 */ BalloonParam m_param;
 };
 CHECK_SIZEOF_GC(ShootingGame::Balloon, 0x68);
+CHECK_SIZEOF_PS2(ShootingGame::Balloon, 0x80);
 
 /* The gadget parameters in the order of the descriptor's table. The constructor clears them. */
 struct BalloonGeneratorParams {

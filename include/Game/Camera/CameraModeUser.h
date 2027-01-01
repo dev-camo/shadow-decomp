@@ -50,6 +50,7 @@ CHECK_OFFSETOF_GC(CameraModeUser, m_switchOnCallback, 0xAC);
 CHECK_OFFSETOF_GC(CameraModeUser, m_switchOffCallback, 0xB8);
 CHECK_OFFSETOF_GC(CameraModeUser, m_updateCallback, 0xC4);
 CHECK_SIZEOF_GC(CameraModeUser, 0xD0);
+CHECK_SIZEOF_PS2(CameraModeUser, 0x100);
 
 /* Create and release a camera mode that runs the callbacks which the caller sets afterwards (see
  * CreateCameraMode and ReleaseCameraMode; names inferred). */

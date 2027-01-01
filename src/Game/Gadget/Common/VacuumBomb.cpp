@@ -63,6 +63,7 @@ class Bomb : public VacuumObject {
     /* 0x38 */ float m_spin;
 };
 CHECK_SIZEOF_GC(Bomb, 0x3C);
+CHECK_SIZEOF_PS2(Bomb, 0x50);
 
 Bomb::Bomb(VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model, int kind)
     : VacuumObject(SelectHoldableVacuumKind(command), command), m_kind(kind), m_spin(0.0f) {

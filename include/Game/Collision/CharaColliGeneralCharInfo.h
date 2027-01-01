@@ -37,6 +37,7 @@ class CharaColliGeneralCharInfo : public CharaColliGeneral {
     virtual void FollowOwner();
 };
 CHECK_SIZEOF_GC(CharaColliGeneralCharInfo, 0x6C);
+CHECK_SIZEOF_PS2(CharaColliGeneralCharInfo, 0x70);
 
 } // namespace CharaColli
 } // namespace System

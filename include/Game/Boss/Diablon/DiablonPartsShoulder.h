@@ -55,6 +55,7 @@ class Shoulder : public ModelBase {
     /* 0x40 */ s32 m_state;
 };
 CHECK_SIZEOF_GC(Boss::Diablon::Parts::Shoulder, 0x44);
+CHECK_SIZEOF_PS2(Boss::Diablon::Parts::Shoulder, 0x40);
 
 /* Creates a Shoulder part beneath parent following matrix and returns it, or null when the
  * allocation of the Shoulder itself fails. With a non-null matrix (as Body passes) the inner model

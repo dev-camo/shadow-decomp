@@ -178,6 +178,7 @@ class StartJumpCommand : public PlayerCommand {
     /* 0x14 */ Vector3 m_direction;
 };
 CHECK_SIZEOF_GC(StartJumpCommand, 0x20);
+CHECK_SIZEOF_PS2(StartJumpCommand, 0x30);
 
 /* The jump button has gone up, so it does not make the jump higher any more (Behavior::Jump). The
  * control of the NPCs like Sonic (NpcSonicType) sends it too. */
@@ -253,6 +254,7 @@ class HomingJumpCommand : public PlayerCommand {
     /* 0x14 */ Vector3 m_direction;
 };
 CHECK_SIZEOF_GC(HomingJumpCommand, 0x20);
+CHECK_SIZEOF_PS2(HomingJumpCommand, 0x30);
 
 /* The player touches a loop, whose path is given (Path::KIND_LOOP). Behavior::Ground follows it; no
  * other behaviour uses the command. The controller sends it. */
@@ -608,6 +610,7 @@ class IgnoreInputCommand : public PlayerCommand {
     /* 0x1C */ Kind m_kind;
 };
 CHECK_SIZEOF_GC(IgnoreInputCommand, 0x20);
+CHECK_SIZEOF_PS2(IgnoreInputCommand, 0x1C);
 
 /* Lets the player play a motion (PlayerMotion::SetMotion). StretchGrass and ElecSearchLight send
  * it, and the control Bukuu. The PS2 release (SLUS-21261) reads the state as one byte (0x3A04C0).
@@ -690,6 +693,7 @@ class SetGravityCommand : public PlayerCommand {
     /* 0x14 */ Vector3 m_direction;
 };
 CHECK_SIZEOF_GC(SetGravityCommand, 0x20);
+CHECK_SIZEOF_PS2(SetGravityCommand, 0x30);
 
 /* From now on the player counts as standing on the ground (the status bit OnGround). DashPanel
  * sends it. */
@@ -741,6 +745,7 @@ class SetLookAtPositionCommand : public PlayerCommand {
     /* 0x20 */ float m_seconds;
 };
 CHECK_SIZEOF_GC(SetLookAtPositionCommand, 0x24);
+CHECK_SIZEOF_PS2(SetLookAtPositionCommand, 0x40);
 
 /* The player runs in the direction for a time (CreateAccelerateInput in PlayerActingInput.h).
  * DashPanel and JumpBoard send it with the value of their parameter "nocontrol time (sec)". */
@@ -753,6 +758,7 @@ class ActingAccelerateCommand : public PlayerCommand {
     /* 0x18 */ Vector3 m_direction;
 };
 CHECK_SIZEOF_GC(ActingAccelerateCommand, 0x24);
+CHECK_SIZEOF_PS2(ActingAccelerateCommand, 0x30);
 
 /* Ends what ActingAccelerateCommands started (Controller::CancelActing). WarpCharacter
  * (PlayerUtility.h) sends it. */

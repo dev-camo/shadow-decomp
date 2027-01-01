@@ -65,6 +65,7 @@ class GoalRing : public Gadget {
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF_GC(GoalRing, 0x78);
+CHECK_SIZEOF_PS2(GoalRing, 0x90);
 
 } // namespace GoalRing
 

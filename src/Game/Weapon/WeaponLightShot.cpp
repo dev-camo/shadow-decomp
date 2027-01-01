@@ -43,6 +43,7 @@ class LightShot : public WeaponGunBase {
     static const char *s_name;
 };
 CHECK_SIZEOF_GC(Weapon::LightShot, 0x3C);
+CHECK_SIZEOF_PS2(Weapon::LightShot, 0x50);
 
 const char *LightShot::s_name = "LightShot";
 

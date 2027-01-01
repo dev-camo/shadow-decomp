@@ -265,6 +265,7 @@ class BkChibiChaos {
     /* 0x30 */ Vector3 m_destination;
 };
 CHECK_SIZEOF_GC(BkChibiChaos, 0x3C);
+CHECK_SIZEOF_PS2(BkChibiChaos, 0x40);
 
 /* BkChaos::BkChaosTask (class name from RTTI): the BK_CHAOS gadget. */
 class BkChaosTask : public EnemyTemplate<BkChaos, BkChaosAI> {
@@ -279,6 +280,7 @@ class BkChaosTask : public EnemyTemplate<BkChaos, BkChaosAI> {
     static const char *s_name;
 };
 CHECK_SIZEOF_GC(BkChaosTask, 0x3F8);
+CHECK_SIZEOF_PS2(BkChaosTask, 0x4E0);
 
 } // namespace BkChaos
 

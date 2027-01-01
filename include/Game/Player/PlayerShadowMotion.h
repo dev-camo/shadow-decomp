@@ -75,6 +75,7 @@ class IKTarget {
     /* 0xD0 */ float m_weight; /* of an arm, 0 (the motion alone) to 1 */
 };
 CHECK_SIZEOF_GC(IKTarget, 0xD4);
+CHECK_SIZEOF_PS2(IKTarget, 0x120);
 
 /* The rotation that the head has in addition to that of the motion (name inferred). */
 class HeadRotation {
@@ -182,6 +183,7 @@ class ShadowMotion : public PlayerMotion {
     /* 0x7EC */ MotionResources m_resources;
 };
 CHECK_SIZEOF_GC(ShadowMotion, 0x868);
+CHECK_SIZEOF_PS2(ShadowMotion, 0xC20);
 CHECK_OFFSETOF_GC(ShadowMotion, m_mode, 0x458);
 CHECK_OFFSETOF_GC(ShadowMotion, m_preUpdateFn, 0x460);
 CHECK_OFFSETOF_GC(ShadowMotion, m_headRotation, 0x47C);

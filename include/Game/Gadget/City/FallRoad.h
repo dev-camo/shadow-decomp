@@ -58,5 +58,6 @@ class FallRoad : public Gadget {
     /* 0x74 */ float m_prevBounce; /* m_bounce of the previous frame */
 };
 CHECK_SIZEOF_GC(FallRoad, 0x78);
+CHECK_SIZEOF_PS2(FallRoad, 0x90);
 
 #endif

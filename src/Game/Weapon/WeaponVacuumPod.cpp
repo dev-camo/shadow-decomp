@@ -63,6 +63,7 @@ class VacuumPod : public WeaponVacuumBase {
     /* 0x84 */ Vector3 m_muzzlePos;
 };
 CHECK_SIZEOF_GC(Weapon::VacuumPod, 0x90);
+CHECK_SIZEOF_PS2(Weapon::VacuumPod, 0xB0);
 
 /* How far the pod finds objects to pull (name inferred). */
 static const float s_vacuumRadius = MetersToUnits(20.0f);

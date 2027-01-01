@@ -145,5 +145,6 @@ class ElecPanel : public Gadget {
     /* 0x94 */ std::set<boost::weak_ptr<CharInfo> > m_touchingChars;
 };
 CHECK_SIZEOF_GC(ElecPanel, 0xA0);
+CHECK_SIZEOF_PS2(ElecPanel, 0xC0);
 
 #endif

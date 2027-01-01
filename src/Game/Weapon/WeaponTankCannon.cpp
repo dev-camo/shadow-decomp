@@ -38,6 +38,7 @@ class TankCannon : public WeaponCannonBase {
     static const char *s_name;
 };
 CHECK_SIZEOF_GC(Weapon::TankCannon, 0x3C);
+CHECK_SIZEOF_PS2(Weapon::TankCannon, 0x50);
 
 const char *TankCannon::s_name = "TankCannon";
 

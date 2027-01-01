@@ -86,6 +86,7 @@ class Tornado : public Gadget {
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF_GC(Tornado, 0x98);
+CHECK_SIZEOF_PS2(Tornado, 0xB0);
 
 /* TornadoTowing (class name from RTTI, derived from Task): the task that carries one character
  * info for a Tornado. It takes the character out of control, moves it to the bottom of the
@@ -135,5 +136,6 @@ class TornadoTowing : public Task {
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF_GC(TornadoTowing, 0x78);
+CHECK_SIZEOF_PS2(TornadoTowing, 0x90);
 
 #endif

@@ -43,6 +43,7 @@ class EggGun : public WeaponGunBase {
     static const char *s_name;
 };
 CHECK_SIZEOF_GC(Weapon::EggGun, 0x3C);
+CHECK_SIZEOF_PS2(Weapon::EggGun, 0x50);
 
 const char *EggGun::s_name = "EggGun";
 

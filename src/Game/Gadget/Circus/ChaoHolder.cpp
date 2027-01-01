@@ -162,6 +162,7 @@ class Chao {
     /* 0x58 */ const ChaoMotion *m_motion; /* the motion being shown */
 };
 CHECK_SIZEOF_GC(Chao, 0x5C);
+CHECK_SIZEOF_PS2(Chao, 0x70);
 
 class ChaoHolder : public Gadget {
   public:

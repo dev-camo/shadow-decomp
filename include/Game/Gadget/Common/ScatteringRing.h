@@ -160,6 +160,7 @@ class ScatteringRing : public Task {
     /* 0x84 */ BitSet32 m_flags; /* Flag bits (hides Task::m_flags) */
 };
 CHECK_SIZEOF_GC(ScatteringRing, 0x88);
+CHECK_SIZEOF_PS2(ScatteringRing, 0xA0);
 
 } // namespace ScatteringRing
 

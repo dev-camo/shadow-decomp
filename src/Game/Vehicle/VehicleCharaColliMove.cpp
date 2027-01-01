@@ -58,6 +58,7 @@ class CharaColliMove::Impl {
     /* 0x98 */ Vector3 m_velocity;
 };
 CHECK_SIZEOF_GC(CharaColliMove::Impl, 0xA4);
+CHECK_SIZEOF_PS2(CharaColliMove::Impl, 0xD0);
 
 CharaColliMove::Impl::Impl(const boost::shared_ptr<TVehicleBase> &vehicle) : m_vehicle(vehicle) {
     m_args.m_owner = m_vehicle;

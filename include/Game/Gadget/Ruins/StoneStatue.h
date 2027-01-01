@@ -95,5 +95,6 @@ class StoneStatue : public Gadget {
     /* 0x80 */ boost::shared_ptr<Target> m_target;
 };
 CHECK_SIZEOF_GC(StoneStatue, 0x88);
+CHECK_SIZEOF_PS2(StoneStatue, 0xA0);
 
 #endif

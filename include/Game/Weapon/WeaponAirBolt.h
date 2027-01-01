@@ -43,6 +43,7 @@ class AirBolt : public WeaponLockonBase {
     /* 0x70 */ boost::weak_ptr<Effect::System::EffectElement> m_lockonEffect;
 };
 CHECK_SIZEOF_GC(Weapon::AirBolt::AirBolt, 0x78);
+CHECK_SIZEOF_PS2(Weapon::AirBolt::AirBolt, 0xB0);
 
 } // namespace AirBolt
 } // namespace Weapon

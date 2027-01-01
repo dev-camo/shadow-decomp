@@ -72,6 +72,7 @@ class GravitySignBoard : public Gadget {
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment (0x150 bytes in the PS2
  * release (SLUS-21261), allocation at 0x5256D8). */
 CHECK_SIZEOF_GC(GravitySignBoard, 0x100);
+CHECK_SIZEOF_PS2(GravitySignBoard, 0x150);
 
 const char *GravitySignBoard::s_name = "GravitySignBoard";
 

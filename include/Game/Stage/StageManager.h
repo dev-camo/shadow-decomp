@@ -102,6 +102,7 @@ CHECK_OFFSETOF_GC(StageManager, m_fogSet, 0x18);
 CHECK_OFFSETOF_GC(StageManager, m_messageDisp, 0x20);
 CHECK_OFFSETOF_GC(StageManager, m_loadsPathData, 0x28);
 CHECK_SIZEOF_GC(StageManager, 0x2C);
+CHECK_SIZEOF_PS2(StageManager, 0x28);
 
 /* The functions through which the rest of the game asks for the running stage (names inferred). */
 

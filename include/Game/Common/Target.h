@@ -163,6 +163,7 @@ class Target {
     /* 0x34 */ u8 field_0x34[0x38 - 0x34];       /* Unrecovered. */
 };
 CHECK_SIZEOF_GC(Target, 0x38);
+CHECK_SIZEOF_PS2(Target, 0x50);
 CHECK_OFFSETOF_GC(Target, m_position, 0x8);
 CHECK_OFFSETOF_GC(Target, m_direction, 0x14);
 CHECK_OFFSETOF_GC(Target, m_range, 0x20);

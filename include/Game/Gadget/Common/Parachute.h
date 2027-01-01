@@ -99,6 +99,7 @@ class Parachute : public Task {
      * original declares anything there is not known. */
 };
 CHECK_SIZEOF_GC(Parachute, 0x68);
+CHECK_SIZEOF_PS2(Parachute, 0x80);
 
 } // namespace Parachute
 

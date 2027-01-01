@@ -58,5 +58,6 @@ class SetParticle : public Gadget {
     /* 0x50 */ Matrix34 m_matrix; /* stored as the effect's matrix source */
 };
 CHECK_SIZEOF_GC(SetParticle, 0x80);
+CHECK_SIZEOF_PS2(SetParticle, 0x90);
 
 #endif

@@ -84,5 +84,6 @@ class EnemyWeapon {
     }
 };
 CHECK_SIZEOF_GC(EnemyWeapon, 0x68);
+CHECK_SIZEOF_PS2(EnemyWeapon, 0x80);
 
 #endif

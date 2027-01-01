@@ -172,5 +172,6 @@ class BkWorm : public EnemyTemplate<BkWormBase, BkWormAI> {
     static const char *s_name;
 };
 CHECK_SIZEOF_GC(BkWorm, 0x3A0);
+CHECK_SIZEOF_PS2(BkWorm, 0x460);
 
 #endif

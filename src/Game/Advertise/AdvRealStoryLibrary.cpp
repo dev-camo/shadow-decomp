@@ -101,6 +101,7 @@ class Phase::phaseImpl {
     /* 0x118 */ int m_moveDelay;  /* frames left before the next move (name inferred) */
 };
 CHECK_SIZEOF_GC(Phase::phaseImpl, 0x11C);
+CHECK_SIZEOF_PS2(Phase::phaseImpl, 0x114);
 
 static const char *s_projectName = "csdFiles/Story_Library";
 

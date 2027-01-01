@@ -237,6 +237,7 @@ class FireBall : public Task {
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF_GC(FireBall, 0x68);
+CHECK_SIZEOF_PS2(FireBall, 0x80);
 
 /* Vine::FireBallBlast (class name from RTTI): the blast of a fire ball, a collision sphere at a
  * fixed position. It plays SE_Z5068_FIRE2 and starts STAGE_EFFECT_FIREBALL_EXP. After 0.13 seconds,
@@ -274,6 +275,7 @@ class FireBallBlast : public Task {
     /* 0x44 */ State m_state;
 };
 CHECK_SIZEOF_GC(FireBallBlast, 0x48);
+CHECK_SIZEOF_PS2(FireBallBlast, 0x60);
 
 } // namespace Vine
 

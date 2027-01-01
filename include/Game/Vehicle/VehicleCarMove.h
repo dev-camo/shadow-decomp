@@ -378,6 +378,7 @@ class TVehicleCarMove {
 };
 CHECK_OFFSETOF_GC(Vehicle::TVehicleCarMove, m_hitList, 0x2E4);
 CHECK_SIZEOF_GC(Vehicle::TVehicleCarMove, 0x2F0);
+CHECK_SIZEOF_PS2(Vehicle::TVehicleCarMove, 0x3E0);
 
 } // namespace Vehicle
 

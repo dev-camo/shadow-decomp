@@ -203,6 +203,7 @@ class BkNinjaTask : public EnemyTemplate<BkNinja, BkNinjaAI> {
     static const char *s_name;
 };
 CHECK_SIZEOF_GC(BkNinjaTask, 0x3D8);
+CHECK_SIZEOF_PS2(BkNinjaTask, 0x4B0);
 
 } // namespace BkNinja
 

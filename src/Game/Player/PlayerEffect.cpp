@@ -272,6 +272,7 @@ class Grind : public Task {
     /* 0x38 */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF_GC(Grind, 0x58);
+CHECK_SIZEOF_PS2(Grind, 0x70);
 
 /* The jets at the player's feet: copies of the model SHADOW_FOOTEFF_R.DFF at the nodes s_jetNodes,
  * which turn and fade in and out. */
@@ -351,6 +352,7 @@ class Jet : public Task {
     /* 0x7C */ float m_angles[4];
 };
 CHECK_SIZEOF_GC(Jet, 0x90);
+CHECK_SIZEOF_PS2(Jet, 0xB0);
 
 /* The belt that follows the player, and the effect in the slot EFFECT_SLOT_BELT. */
 class Belt : public Task {

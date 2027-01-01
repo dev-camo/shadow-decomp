@@ -125,6 +125,7 @@ CHECK_SIZEOF_GC(WalkerCannonModel::Impl::BarrelRecoil, 0x14);
 CHECK_SIZEOF_GC(WalkerCannonModel::Impl::BarrelState, 0x4C);
 CHECK_SIZEOF_GC(WalkerCannonModel::Impl::TurretAim, 0x20);
 CHECK_SIZEOF_GC(WalkerCannonModel::Impl, 0x1C4);
+CHECK_SIZEOF_PS2(WalkerCannonModel::Impl, 0x280);
 
 /* The direction from the turret bone's matrix to the nearest target that is in front of it, not too
  * far above or below and within the range of Weapon::Kind::AntiAircraftRifle (and within the

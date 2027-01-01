@@ -65,6 +65,7 @@ class VehicleArrowImpl {
     /* 0x1C */ Vector3 m_position;
 };
 CHECK_SIZEOF_GC(VehicleArrowImpl, 0x28);
+CHECK_SIZEOF_PS2(VehicleArrowImpl, 0x30);
 
 VehicleArrowImpl::VehicleArrowImpl() {
     m_project = 0;

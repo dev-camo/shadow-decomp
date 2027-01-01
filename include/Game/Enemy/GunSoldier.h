@@ -170,6 +170,7 @@ class GunSoldier : public EnemyTemplate<GunSoldierBase, GunSoldierAI> {
     static const char *s_name;
 };
 CHECK_SIZEOF_GC(GunSoldier, 0x418);
+CHECK_SIZEOF_PS2(GunSoldier, 0x500);
 
 } // namespace GunSoldier
 

@@ -165,6 +165,7 @@ class ItemBox {
     /* 0x54 */ BitSet32 m_flags; /* Flag bits */
 };
 CHECK_SIZEOF_GC(SetItem::ItemBox, 0x58);
+CHECK_SIZEOF_PS2(SetItem::ItemBox, 0x70);
 
 /* SetItem::VacuumItemBox (class name from RTTI, with VacuumObject as its only base): the box's item
  * while a character pulls it in (inferred from the name). Its constructor passes m_item to

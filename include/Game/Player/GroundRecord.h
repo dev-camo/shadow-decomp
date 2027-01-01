@@ -29,5 +29,6 @@ struct GroundRecord {
     /* 0x24 */ bool isFound;
 };
 CHECK_SIZEOF_GC(GroundRecord, 0x28);
+CHECK_SIZEOF_PS2(GroundRecord, 0x30);
 
 #endif

@@ -26,5 +26,6 @@ class BlackDoom : public BossRootTask {
     /* 0x38 */ BlackDoomVarParam m_varParam;
 };
 CHECK_SIZEOF_GC(BlackDoom, 0x2C0);
+CHECK_SIZEOF_PS2(BlackDoom, 0x410);
 
 #endif

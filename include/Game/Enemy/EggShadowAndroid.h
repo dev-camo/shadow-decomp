@@ -228,6 +228,7 @@ class EggShadowAndroidTask : public EnemyTemplate<EggShadowAndroid, EggShadowAnd
     static const char *s_name;
 };
 CHECK_SIZEOF_GC(EggShadowAndroidTask, 0x3E8);
+CHECK_SIZEOF_PS2(EggShadowAndroidTask, 0x4D0);
 
 } // namespace EggShadowAndroid
 

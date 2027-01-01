@@ -60,6 +60,7 @@ class CEnemyVacuumObject : public VacuumObject {
     /* 0x34 */ boost::shared_ptr<EnemyRender> m_model;
 };
 CHECK_SIZEOF_GC(CEnemyVacuumObject, 0x3C);
+CHECK_SIZEOF_PS2(CEnemyVacuumObject, 0x50);
 
 /* Creates a CEnemyVacuumObject, gives it position, rotation and COMMON_EFFECT_ENE_BULLET_A and
  * starts a VacuumObjectTask for it (behaviour from its body; name inferred). */

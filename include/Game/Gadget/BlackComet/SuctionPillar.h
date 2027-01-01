@@ -77,6 +77,7 @@ class SuctionPillar : public Gadget {
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF_GC(SuctionPillar, 0x80);
+CHECK_SIZEOF_PS2(SuctionPillar, 0x90);
 
 } // namespace SuctionPillar
 

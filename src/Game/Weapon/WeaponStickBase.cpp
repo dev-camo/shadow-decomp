@@ -92,6 +92,7 @@ class WeaponStickBaseImpl {
     /* 0x50 */ AttackLevel m_strength; /* of the attack object: 3 for a player's stick, else 4 */
 };
 CHECK_SIZEOF_GC(Weapon::WeaponStickBaseImpl, 0x54);
+CHECK_SIZEOF_PS2(Weapon::WeaponStickBaseImpl, 0x70);
 
 /* The distance between two tested segments of a sweep (name inferred). */
 static const float s_sweepStep = MetersToUnits(0.5f);

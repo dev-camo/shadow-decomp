@@ -103,6 +103,7 @@ class VacuumEgg : public Weapon::WeaponVacuumBase {
     /* 0x8C */ Vector3 m_muzzlePos;
 };
 CHECK_SIZEOF_GC(VacuumEgg, 0x98);
+CHECK_SIZEOF_PS2(VacuumEgg, 0xC0);
 
 class VacuumEggItem : public Weapon::Item {
   public:

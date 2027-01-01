@@ -104,5 +104,6 @@ class FootingBreak : public Gadget {
     /* 0xC4 */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF_GC(FootingBreak, 0xE0);
+CHECK_SIZEOF_PS2(FootingBreak, 0x130);
 
 #endif

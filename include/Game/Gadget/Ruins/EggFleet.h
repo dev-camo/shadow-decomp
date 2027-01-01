@@ -99,6 +99,7 @@ class EggCannonBullet : public Task {
     /* 0x68 */ float m_spin;     /* roll angle, turning 720 degrees a second */
 };
 CHECK_SIZEOF_GC(EggCannonBullet, 0x70);
+CHECK_SIZEOF_PS2(EggCannonBullet, 0x80);
 
 /* Class name from RTTI (derived from SetAdapterState): what the owner keeps of the fleet between
  * placements. EggFleet's constructor creates it when the owner has none (0x28 bytes). Member names
@@ -197,6 +198,7 @@ class EggFleet {
     /* 0x60 */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF_GC(EggFleet, 0x7C);
+CHECK_SIZEOF_PS2(EggFleet, 0x90);
 
 /* Class name from the original smart-pointer RTTI; the other names are inferred. One gun of the
  * fleet: a base that turns about its vertical axis and a barrel that pitches, each with its own
@@ -261,5 +263,6 @@ class EggCannon {
     /* 0x6C */ Matrix34 m_barrelMatrix;
 };
 CHECK_SIZEOF_GC(EggCannon, 0x9C);
+CHECK_SIZEOF_PS2(EggCannon, 0xC0);
 
 #endif

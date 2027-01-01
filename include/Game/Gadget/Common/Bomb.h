@@ -72,6 +72,7 @@ class BombBlast : public Task {
     /* 0x44 */ State m_state;
 };
 CHECK_SIZEOF_GC(BombBlast, 0x48);
+CHECK_SIZEOF_PS2(BombBlast, 0x60);
 
 /* Bomb::Bomb (class name from RTTI, with GadgetPickup::PickupBase, GadgetCharInfo and CharInfo as
  * its bases): the BOMB gadget's bomb, an object that the player picks up, throws or casts, and that

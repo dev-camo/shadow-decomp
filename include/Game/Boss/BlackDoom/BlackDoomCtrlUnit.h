@@ -90,6 +90,7 @@ class BlackDoomCtrlUnit_Boomerang : public BlackDoomCtrlUnit, public AttackCallb
     /* 0x58 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
 };
 CHECK_SIZEOF_GC(BlackDoomCtrlUnit_Boomerang, 0x70);
+CHECK_SIZEOF_PS2(BlackDoomCtrlUnit_Boomerang, 0x90);
 
 /* A meteor sent by Black Doom or an alter ego (behaviour from the bodies; member names inferred).
  * It moves along m_velocity with an attacking collision object and a lock-on target at its position
@@ -113,6 +114,7 @@ class BlackDoomCtrlUnit_Meteor : public BlackDoomCtrlUnit, public AttackCallback
     /* 0x40 */ boost::shared_ptr<Target> m_target;
 };
 CHECK_SIZEOF_GC(BlackDoomCtrlUnit_Meteor, 0x58);
+CHECK_SIZEOF_PS2(BlackDoomCtrlUnit_Meteor, 0x60);
 
 /* A disk thrown by Black Doom or an alter ego (behaviour from the bodies; member names inferred).
  * It flies along its velocity, stops falling at 40 below the variables' m_homePosition.y, and
@@ -143,6 +145,7 @@ class BlackDoomCtrlUnit_Disk : public BlackDoomCtrlUnit, public AttackCallbackCo
     /* 0xB4 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
 };
 CHECK_SIZEOF_GC(BlackDoomCtrlUnit_Disk, 0xCC);
+CHECK_SIZEOF_PS2(BlackDoomCtrlUnit_Disk, 0x110);
 
 /* Constructor at 0x802822F8. */
 class BlackDoomCtrlUnit_AttackCallback : public BlackDoomCtrlUnit, public AttackCallbackContainer {
@@ -186,6 +189,7 @@ class BlackDoomCtrlUnit_FixLookCharCamera : public BlackDoomCtrlUnit,
     virtual bool UpdateCondition();
 };
 CHECK_SIZEOF_GC(BlackDoomCtrlUnit_FixLookCharCamera, 0x4C);
+CHECK_SIZEOF_PS2(BlackDoomCtrlUnit_FixLookCharCamera, 0x60);
 
 /* The constructor is inline; the linker keeps the copy in the BLACK_DOOM unit (0x802833BC). */
 class BlackDoomCtrlUnit_CheckMotionAttribute : public BlackDoomCtrlUnit,
@@ -288,5 +292,6 @@ class BlackDoomCtrlUnit_AlterEgo : public BlackDoomCtrlUnit {
     /* 0x98 */ s32 m_point;
 };
 CHECK_SIZEOF_GC(BlackDoomCtrlUnit_AlterEgo, 0xAC);
+CHECK_SIZEOF_PS2(BlackDoomCtrlUnit_AlterEgo, 0xD0);
 
 #endif
