@@ -100,11 +100,15 @@ earns no code credit. The vector unit microcode in `.vutext` is compared as data
   Each retained function needs a counterpart of the same size in the compiled object.
   The build pairs the space-padded initializer names in `objdiff.json` without editing
   the objects or the scores.
-- **Matched** comes from objdiff's comparison with the reference objects. A data section can
-  score below 100% even when the linked bytes match. For example, CodeWarrior emits
-  separate `.rodata` sections for the tables in `NpcAmySound.cpp`. The linker aligns them.
-  The split object has one `.rodata` section that already includes that padding.
-- A unit supplied entirely by the split contributes to the totals and earns no source credit.
+- **Matched** counts functions and data sections that score 100% in objdiff. A compiled file
+  can earn matches while the linker still uses the split object. Both full and partial scores
+  need a compiled counterpart. In a file still linked from the split, a function of a
+  different size can earn a partial score.
+- A unit with no compiled object contributes to the totals and earns no match or link credit.
+
+A data section can score below 100% even when the linked bytes match. For example,
+CodeWarrior emits separate `.rodata` sections for the tables in `NpcAmySound.cpp`. The linker
+aligns them. The split object has one `.rodata` section that already includes that padding.
 
 Pull requests from branches in this repository run the checks. On pushes to `main`, each
 successful release publishes its verified report under the version ID in the table. The
@@ -115,9 +119,11 @@ the report and the linker map as separate artifacts.
 
 1. Save a baseline. Find the file's ranges in `config/<version>/splits.txt` and the names
    at those addresses in `symbols.txt`.
-2. Add the file to the object list in `tools/ps2/project.py`. For example,
-   `Object(Matching, "Game/Math/RandomGenerator.cpp")` builds the corresponding file under
-   `src/` with the default game flags. The link order comes from the split.
+2. In the object list in `tools/ps2/project.py`, use `False` to compile a file for comparison
+   while keeping the split object in the link. For example, to try this on an existing entry,
+   change `Object(Matching, "Game/Math/RandomGenerator.cpp")` to
+   `Object(False, "Game/Math/RandomGenerator.cpp")`. Use `Matching` to link the compiled object
+   in the same position.
 3. Run `ninja -j4 objdiff.json` to compile and pair the objects. You can inspect the
    differences in objdiff or with `ninja changes_all` before the full link succeeds.
 4. Run `ninja -j4 progress` to test the link, symbol addresses, file contents and report.
