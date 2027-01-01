@@ -19,7 +19,7 @@
 #include "Game/System/ClumpUtility.h"
 #include "Game/System/MaterialParam.h"
 #include "Game/System/LandManager.h"
-#include "Game/Gadget/ClumpAttribute.h"
+#include "Game/Gadget/GadgetUserData.h"
 #include "Game/Player/PlayerUtility.h"
 #include "Game/Peripheral/VibrationRequest.h"
 #include "Game/Math/Geometry.h"

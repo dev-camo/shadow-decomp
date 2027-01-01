@@ -5,7 +5,7 @@
 #include "Game/Boss/BossCtrlUnit.h"
 #include "Game/Collision/CharaColliBase.h"
 #include "Game/Effect/EffectElement.h"
-#include "Game/Boss/HeavyDog/HeavyDogCtrlUnit.h"
+#include "Game/Boss/HeavyDog/HeavyDog.h"
 #include "Game/Boss/HeavyDog/HeavyDogVarParam.h"
 #include "Game/Common/Target.h"
 #include "boost/shared_ptr.hpp"
@@ -16,9 +16,8 @@
 struct RpClump;
 struct RwFrame;
 
-/* The control units of the HEAVY_DOG_0410 boss (class names and bases from RTTI; see
- * HeavyDogCtrlUnit.h). The parameter types are inferred from the boss task, which passes its
- * HeavyDog0410VarParam. */
+/* The control units of the HEAVY_DOG_0410 boss (class names and bases from RTTI; see HeavyDog.h).
+ * The parameter types are inferred from the boss task, which passes its HeavyDog0410VarParam. */
 
 /* The constructor and the destructor are inline; the copies the linker keeps (constructor
  * 0x8024EB1C, destructor 0x8024EA8C) and the vtable are those of the HEAVY_DOG_0410 unit. The

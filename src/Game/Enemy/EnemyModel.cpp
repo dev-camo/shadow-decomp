@@ -1,6 +1,6 @@
 #include "Game/Enemy/EnemyModel.h"
 #include "Game/Motion/MotionBinding.h"
-#include "Game/Gadget/ClumpAttribute.h"
+#include "Game/Gadget/GadgetUserData.h"
 #include "Game/System/ClumpUtility.h"
 #include "Game/System/MaterialParam.h"
 #include "Game/System/LandManager.h"

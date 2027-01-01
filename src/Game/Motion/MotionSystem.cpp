@@ -2,7 +2,7 @@
  * (deferred inlining emits functions last-defined first). */
 #include "Game/Motion/MotionSystem.h"
 
-#include "Game/Motion/Bone.h"
+#include "Game/Motion/MotionBone.h"
 #include "Game/Motion/MotionMemory.h"
 #include "Game/Motion/MotionMatrix.h"
 #include "Game/Motion/MotionByteOrder.h"

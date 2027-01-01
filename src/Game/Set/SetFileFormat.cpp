@@ -8,7 +8,7 @@
  * That the two functions for setid.bin belong here and not to the paths is inferred from what they
  * do. */
 #include "Game/Set/SetFileFormat.h"
-#include "Game/System/ByteOrder.h"
+#include "Game/System/Endian.h"
 
 const char *const g_setFileMagic = "sky2";
 

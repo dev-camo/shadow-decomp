@@ -6,7 +6,7 @@
 #include "Game/System/Singleton.h"
 #include "Game/Stage/StageSequenceManager.h"
 #include "Game/System/Fade.h"
-#include "Game/Advertise/CsdProjectCache.h"
+#include "Game/Advertise/AdvCsdProjectCache.h"
 #include "Game/Advertise/AdvModeManager.h"
 #include "Game/Advertise/AdvMessageManager.h"
 #include "Game/Advertise/fn_802C8308.h"

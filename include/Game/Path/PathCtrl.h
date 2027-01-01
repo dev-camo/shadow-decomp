@@ -10,7 +10,7 @@
 #include "Game/Math/Plane.h"
 #include "Game/Math/RotateOrder.h"
 #include "Game/System/Singleton.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/Math/Geometry.h"
 #include "rw/rwcore.h"
 #include "boost/function.hpp"

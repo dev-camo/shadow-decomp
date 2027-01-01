@@ -8,8 +8,8 @@
 #include "Game/Player/PlayerBase.h"
 #include "Game/Player/PlayerHistory.h"
 #include "Game/Camera/SetCameraData.h"
-#include "Game/Stage/StageGravity.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Common/Gravity.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/Collision/CharaColliManager.h"
 #include "Game/Math/NearZero.h"
 

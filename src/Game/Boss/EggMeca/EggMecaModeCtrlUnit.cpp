@@ -6,7 +6,7 @@
  * (deferred inlining emits functions last-defined first). */
 #include "Game/Boss/EggMeca/EggMecaModeCtrlUnit.h"
 #include "Game/Boss/BossCtrlUnit.h"
-#include "Game/Boss/EggMeca/EggMecaCtrlUnit.h"
+#include "Game/Boss/EggMeca/EggMeca.h"
 #include "Game/Boss/EggMeca/EggMecaVarParam.h"
 
 BossCtrlUnit *EggMecaModeCtrlUnit::CreateUnit(int mode) {

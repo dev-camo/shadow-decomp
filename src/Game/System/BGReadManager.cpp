@@ -4,7 +4,7 @@
  * stands behind FileManager.cpp in the three console releases. The functions are defined in reverse
  * address order because the compiler emits them in reverse definition order. */
 #include "Game/System/BGReadManager.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/System/InitManager.h"
 #include "rw/rtfsyst.h"
 #include <cstdio>

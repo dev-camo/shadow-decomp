@@ -6,7 +6,7 @@
 #include "Game/Gadget/Common/DebugMissionClearCollision.h"
 #include "Game/System/FileName.h"
 #include "Game/System/OneFile.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Stage/Action/StageActionManager.h"
 #include "Game/Common/GameDefaultParam.h"

@@ -4,7 +4,7 @@
  * (0x470470-0x4704D8), separated from stage 403 by stages 202 through 402. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/Player/PlayerEffect.h"
-#include "Game/Common/CharacterResourceManager.h"
+#include "Game/Player/PlayerResourceManager.h"
 #include "Game/Common/CommonEffectId.h"
 #include "Game/Stage/StageInfoTable.h"
 #include "Game/Sound/SoundId.h"

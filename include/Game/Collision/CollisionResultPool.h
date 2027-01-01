@@ -3,7 +3,7 @@
 
 #include "Game/Collision/CollisionDetailPool.h"
 #include "Game/Collision/CollisionResultList.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 
 namespace SonicteamUSA {
 namespace System {

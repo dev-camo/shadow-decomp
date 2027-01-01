@@ -5,7 +5,7 @@
 #include "Game/Common/CharInfo.h"
 #include "Game/Common/CharCommonCommand.h"
 #include "Game/Math/SharedConstants.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/System/FileManager.h"
 #include "Game/System/RelocatableFile.h"
 #include <dolphin/types.h>

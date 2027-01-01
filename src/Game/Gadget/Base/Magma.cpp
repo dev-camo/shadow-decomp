@@ -6,7 +6,7 @@
 #include "Game/Debug/DebugDisp.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/Gadget/GadgetUtility.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/Resource/ResourceRequest.h"
 #include "Game/Math/Geometry.h"
 #include "Game/Common/TaskManager.h"

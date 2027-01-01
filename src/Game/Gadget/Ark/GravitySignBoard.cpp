@@ -10,7 +10,7 @@
 #include "Game/Gadget/GadgetModelInfo.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/System/BitSet.h"
-#include "Game/Stage/StageGravity.h"
+#include "Game/Common/Gravity.h"
 #include "Game/Sound/AudioLoopHandle.h"
 #include "Game/Sound/SoundId.h"
 #include "Game/Math/NearZero.h"

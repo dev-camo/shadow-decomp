@@ -9,7 +9,7 @@
 #include "Game/Math/MetersToUnits.h"
 #include "Game/Set/SetAdapterState.h"
 #include "Game/System/BitSet.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/Set/SetAdapter.h"
 #include "Game/Set/SetManager.h"
 #include "Game/Gadget/GadgetUtility.h"

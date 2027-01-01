@@ -4,7 +4,7 @@
  * functions last-defined first). */
 #include "Game/Gadget/Common/HintController.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/System/FileManager.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Mission/MissionManager.h"

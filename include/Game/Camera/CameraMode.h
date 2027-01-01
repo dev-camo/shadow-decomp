@@ -2,7 +2,7 @@
 #define GAME_CAMERA_CAMERAMODE_H
 
 #include "Game/Camera/CameraModeParam.h"
-#include "Game/Camera/CameraView.h"
+#include "Game/Camera/Camera.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"

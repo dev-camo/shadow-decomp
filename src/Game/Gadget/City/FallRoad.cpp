@@ -10,7 +10,7 @@
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/Gadget/GadgetUtility.h"
 #include "Game/Camera/CameraManager.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/Peripheral/VibrationRequest.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Resource/ResourceRequest.h"

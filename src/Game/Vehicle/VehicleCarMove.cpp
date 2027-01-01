@@ -1,7 +1,7 @@
 /* Vehicle::TVehicleCarMove, the object that moves a car (class name from the type names of the
  * shared pointer that Vehicle::TVehicleCar keeps it in; the file name is inferred from it, without
  * its T, see VehicleCar.cpp). Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first, as in fn_8026EE9C.cpp). */
+ * functions last-defined first, as in ElecUtility.cpp). */
 /* VehicleCar.h, FrameRotationAxes.h and ToRwV3d.h come before CharaColliBase.h: the unit's .rodata
  * starts with the type names of NumEdit.h, which the first one includes through GadgetTypeInfo.h,
  * the axes (USA (GUPE8P) 0x804CE3C4) and the zero templates of ToRwV3d.h (0x804CE3E8), and the type

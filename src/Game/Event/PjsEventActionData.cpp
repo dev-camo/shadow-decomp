@@ -4,9 +4,9 @@
  *
  * Why it is a file of its own: the static initializer, which the compiler writes last, ends its
  * code in front of the event manager's (0x80172F44), and in the PS2 release (SLUS-21261) Reset
- * (0x37F7A0) stands behind TPjsEventFolder.cpp, far from the player list's functions that precede
- * it here (0x300390-0x300F5C). In the North American Xbox release the function stands between those
- * of two other files as well (0x227950). That release repeats the constant 0.0001f once per source
+ * (0x37F7A0) stands behind EventFolder.cpp, far from the player list's functions that precede it
+ * here (0x300390-0x300F5C). In the North American Xbox release the function stands between those of
+ * two other files as well (0x227950). That release repeats the constant 0.0001f once per source
  * file, in front of the data that the file's code uses, and between the copies of those two files
  * (0x46DD24, 0x46DD38) it has one without such data (0x46DD28).
  *

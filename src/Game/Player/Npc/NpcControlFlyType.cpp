@@ -9,7 +9,7 @@
 #include "Game/Common/CharCommonCommand.h"
 #include "Game/Player/PlayerHistory.h"
 #include "Game/Player/Npc/HideDistantNpc.h"
-#include "Game/Common/CharacterTable.h"
+#include "Game/Player/PlayerKind.h"
 #include "Game/Math/Geometry.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"

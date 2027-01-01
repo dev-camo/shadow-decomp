@@ -9,7 +9,7 @@
 #include "Game/Gadget/GadgetCharInfo.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/Player/PlayerManager.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/Common/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"

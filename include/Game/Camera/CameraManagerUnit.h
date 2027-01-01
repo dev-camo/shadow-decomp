@@ -1,7 +1,7 @@
 #ifndef GAME_CAMERA_CAMERAMANAGERUNIT_H
 #define GAME_CAMERA_CAMERAMANAGERUNIT_H
 
-#include "Game/Camera/CameraView.h"
+#include "Game/Camera/Camera.h"
 #include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"

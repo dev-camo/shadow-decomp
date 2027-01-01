@@ -8,7 +8,7 @@
 #include "Game/Effect/EffectFileData.h"
 #include "Game/Common/TextureUVAnimManager.h"
 #include "Game/System/LandManager.h"
-#include "Game/Gadget/ClumpAttribute.h"
+#include "Game/Gadget/GadgetUserData.h"
 #include "rw/rpworld.h"
 #ifndef __MWERKS__
 #include <cinttypes>

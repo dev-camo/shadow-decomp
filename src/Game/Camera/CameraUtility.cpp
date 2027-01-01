@@ -5,7 +5,7 @@
  * inlining emits functions last-defined first). */
 #include "Game/Math/AngleConversion.h"
 #include "Game/Camera/CameraUtility.h"
-#include "Game/Camera/CameraView.h"
+#include "Game/Camera/Camera.h"
 #include "Game/Camera/CameraManager.h"
 #include "Game/Camera/CameraScreen.h"
 #include "Game/Camera/CameraScreenManager.h"

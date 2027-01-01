@@ -22,7 +22,7 @@
 #include "Game/Set/SetAdapter.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Camera/CameraManager.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/Stage/Status/StageStatus.h"
 #include "Game/Resource/ResourceManager.h"
 #include "Game/Sound/AudioManager.h"

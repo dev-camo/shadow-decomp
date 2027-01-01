@@ -13,7 +13,7 @@
 #include "Game/Gadget/GadgetCommonData.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/GameState/GameState.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/Stage/Status/StageStatus.h"
 #include "Game/Common/SaveData.h"
 #include "Game/Sound/AudioManager.h"

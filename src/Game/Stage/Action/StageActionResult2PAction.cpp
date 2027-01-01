@@ -9,7 +9,7 @@
 #include "Game/Event/EventControl.h"
 #include "Game/Event/PjsEventActionManager.h"
 #include "Game/Common/CharacterId.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/System/FileManager.h"
 #include "Game/GameState/GameState.h"
 #include "Game/System/Render.h"

@@ -2,7 +2,7 @@
 #define GAME_GADGET_BASE_SUPERCOMPUTER_H
 
 #include "Game/Collision/CharaColliAttack.h"
-#include "Game/Gadget/CrashInfoCtrl.h"
+#include "Game/Gadget/GadgetBuilderCrashInfoCtrl.h"
 #include "Game/Gadget/Gadget.h"
 #include "Game/Gadget/GadgetCharInfo.h"
 #include "Game/Gadget/GadgetModelInfo.h"

@@ -4,7 +4,7 @@
  * other there from 0x2C0210. */
 #include "Game/Collision/CollisionResultPool.h"
 
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 
 using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionHitInfo;

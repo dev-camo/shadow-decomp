@@ -1,13 +1,13 @@
 /* BkLarvaGenerator, its base SetEnemyBase, and BkLarva, the BK_LARVA enemy (class names from the
  * names their constructors store); original filename unknown. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-/* FrameRotationAxes.h comes before EffectLauncher.h: the unit's .rodata starts with the zero
+/* FrameRotationAxes.h comes before EffectUtility.h: the unit's .rodata starts with the zero
  * templates of ToRwV3d.h (USA (GUPE8P) 0x804C8380) and the type names of CharaColliBase.h and
- * NumEdit.h, which all come with BkLarva.h, the axes and the zero template of EffectLauncher.h
+ * NumEdit.h, which all come with BkLarva.h, the axes and the zero template of EffectUtility.h
  * (0x804C8464).
- * Matching workaround: EffectLauncher.h is included only for that template; nothing here uses the
+ * Matching workaround: EffectUtility.h is included only for that template; nothing here uses the
  * header. Revisit when the header from which the original has it is found. */
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/Enemy/BkLarva.h"
 #include "Game/Common/CommonEffectId.h"
 #include "Game/Enemy/EnemyFile.h"
@@ -17,7 +17,7 @@
 #include "Game/Common/AttackCallback.h"
 #include "Game/Common/CharInfo.h"
 #include "Game/Collision/CharaColliAttack.h"
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/Enemy/EnemyCharInfo.h"
 #include "Game/Enemy/EnemyEffect.h"
 #include "Game/Enemy/EnemyDispFunc.h"

@@ -3,7 +3,7 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/Gadget/GadgetMultiTrigerManager.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "layout_check.h"
 
 /* A count towards a target, kept per id by the switch counter (names inferred from the counter's

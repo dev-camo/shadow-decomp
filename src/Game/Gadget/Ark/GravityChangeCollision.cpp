@@ -13,7 +13,7 @@
 #include "Game/Math/MetersToUnits.h"
 #include "Game/System/BitSet.h"
 #include "Game/Set/SetAdapter.h"
-#include "Game/Stage/StageGravity.h"
+#include "Game/Common/Gravity.h"
 #include "Game/Collision/CharaColliManager.h"
 #include "Game/Math/Geometry.h"
 #include "Game/Common/TaskManager.h"

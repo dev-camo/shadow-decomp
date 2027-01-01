@@ -26,7 +26,7 @@
 #include "Game/Collision/CharaColliMoveRecord.h"
 #include "Game/Player/Npc/HideDistantNpc.h"
 #include "Game/Math/NearZero.h"
-#include "Game/Common/CharacterTable.h"
+#include "Game/Player/PlayerKind.h"
 #include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"

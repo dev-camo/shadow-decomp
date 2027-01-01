@@ -16,7 +16,7 @@
 #include "Game/SaveCycle/SaveMessageManager.h"
 #include "Game/Advertise/MenuSettings.h"
 #include "Game/Common/SaveData.h"
-#include "Game/Advertise/CsdProjectCache.h"
+#include "Game/Advertise/AdvCsdProjectCache.h"
 #include "Game/Advertise/AdvModeManager.h"
 #include "Game/Advertise/LoadingCsdProject.h"
 #include "Game/Advertise/AdvMessageManager.h"

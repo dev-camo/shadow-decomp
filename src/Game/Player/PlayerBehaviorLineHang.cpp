@@ -17,7 +17,7 @@
 #include "Game/Peripheral/VibrationRequest.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Math/NearZero.h"
-#include "Game/Common/CharacterTable.h"
+#include "Game/Player/PlayerKind.h"
 #include "Game/Math/Geometry.h"
 #include "Game/Sound/SoundId.h"
 #include <cmath>

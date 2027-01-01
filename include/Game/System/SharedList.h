@@ -86,7 +86,7 @@ struct SharedListPool {
     /* Releases the node's element, puts the node back at the head of the free list, resets its
      * pointer again as a pool node and counts it as free. The second reset is
      * shared_ptr<SharedListPoolElement>::reset (USA (GUPE8P) 0x80028A1C), whose out-of-line copy
-     * the linker keeps from EffectManagerUSA.cpp. */
+     * the linker keeps from EffectVolumeShadowUSA.cpp. */
     template <class T> void Free(SharedListNode<T> *node) {
         SharedListPoolNode *poolNode = reinterpret_cast<SharedListPoolNode *>(node);
 

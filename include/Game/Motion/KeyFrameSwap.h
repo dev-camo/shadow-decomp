@@ -3,9 +3,9 @@
 
 #include <dolphin/types.h>
 
-/* The key frame files are little-endian (KeyFrameFile.h). These functions reverse the byte
- * order of one value in place. The compiler expands every call, so their names are inferred.
- * ByteOrder.h has the functions for the tables of the game's other files. */
+/* The key frame files are little-endian (KeyFrameFile.h). These functions reverse the byte order of
+ * one value in place. The compiler expands every call, so their names are inferred. Endian.h has
+ * the functions for the tables of the game's other files. */
 
 inline void SwapHalf(void *half) {
     u8 *bytes = static_cast<u8 *>(half);

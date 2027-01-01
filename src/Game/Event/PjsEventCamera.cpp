@@ -17,7 +17,7 @@
 #include "Game/Common/GameDefaultParam.h"
 #include "Game/Math/AngleConversion.h"
 #include "Game/Effect/EffectElement.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/Stage/Status/StageStatus.h"
 #include "Game/Camera/StageCameraSystem.h"
 #include <cstring>

@@ -9,7 +9,7 @@
 
 #include "Game/Camera/CameraAdjustParam.h"
 #include "Game/Camera/CameraModeParam.h"
-#include "Game/Camera/CameraView.h"
+#include "Game/Camera/Camera.h"
 
 using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraView;

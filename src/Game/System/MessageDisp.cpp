@@ -2,8 +2,8 @@
  * language suffix. The file name is inferred from the class name, without its T (see
  * VehicleCar.cpp). */
 #include "Game/System/MessageDisp.h"
-#include "Game/System/AllocateMemory.h"
-#include "Game/System/ByteOrder.h"
+#include "Game/System/Memory.h"
+#include "Game/System/Endian.h"
 #include "Game/System/FileManager.h"
 #include "Game/GameState/GameState.h"
 #include "Game/GameState/LanguageSettings.h"

@@ -12,7 +12,7 @@
 #include "Game/Math/MetersToUnits.h"
 #include "Game/Common/Target.h"
 #include "Game/Mission/MissionManager.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/Collision/CharaColliManager.h"
 #include "Game/Math/Geometry.h"
 #include "Game/Common/MessageManager.h"

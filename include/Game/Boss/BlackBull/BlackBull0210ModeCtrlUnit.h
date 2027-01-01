@@ -2,7 +2,7 @@
 #define GAME_BOSS_BLACKBULL_BLACKBULL0210MODECTRLUNIT_H
 
 #include "Game/Boss/BlackBull/BlackBull0210CtrlUnit.h"
-#include "Game/Boss/BlackBull/BlackBullCtrlUnit.h"
+#include "Game/Boss/BlackBull/BlackBull.h"
 #include "Game/Boss/BossCtrlUnit.h"
 #include "Game/Boss/BossFile.h"
 #include "Game/Boss/BossMotionId.h"

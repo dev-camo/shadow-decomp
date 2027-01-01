@@ -5,7 +5,7 @@
 #include "Game/Sound/AudioGCN.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Sound/AudioManagerTask.h"
-#include "Game/Sound/AudioTableUnit.h"
+#include "Game/Sound/IsndAudioTableUnit.h"
 #include "Game/Sound/IAudio.h"
 #include "Game/Sound/IsndADX.h"
 #include "Game/Sound/IsndCallSE.h"

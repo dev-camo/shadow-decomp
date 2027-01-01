@@ -21,7 +21,7 @@
 #include "Game/Math/SharedConstants.h"
 #include "Game/Gadget/GadgetCharCollision.h"
 #include "Game/Player/PlayerPath.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/Collision/CharaColliManager.h"
 #include "Game/Math/Geometry.h"
 #include "Game/Math/ScaledSinCos.h"

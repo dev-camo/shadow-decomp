@@ -1,11 +1,11 @@
 #ifndef GAME_GADGET_GADGETCRASH3D_H
 #define GAME_GADGET_GADGETCRASH3D_H
 
-/* Nothing in this header uses EffectLauncher.h. The include is inferred: the two files that call
+/* Nothing in this header uses EffectUtility.h. The include is inferred: the two files that call
  * SetEffectCrash3D_R and keep their whole .rodata, FleetHolder.cpp and DefenseSystem.cpp, have the
- * zero template of EffectLauncher.h (USA (GUPE8P) 0x804B67E8 and 0x804F0F70), and so have the nine
+ * zero template of EffectUtility.h (USA (GUPE8P) 0x804B67E8 and 0x804F0F70), and so have the nine
  * such files of the E3 2005 prototype (G9SJ8P). */
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/Math/RotateOrder.h"
 #include "Game/System/Task.h"
 #include "Game/Math/Geometry.h"

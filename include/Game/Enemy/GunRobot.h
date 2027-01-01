@@ -7,7 +7,7 @@
 #include "Game/Enemy/EnemyWalker.h"
 #include "Game/Enemy/AI/GunRobotAI.h"
 #include "Game/Enemy/EnemyTemplate.h"
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/Enemy/EnemyWeapon.h"
 #include "Game/Enemy/EnemySetData.h"
 #include "Game/Math/Geometry.h"

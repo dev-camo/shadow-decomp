@@ -18,7 +18,7 @@
 #include "Game/Stage/Status/StageStatus.h"
 #include "Game/Weapon/WeaponBase.h"
 #include "Game/Peripheral/VibrationRequest.h"
-#include "Game/Common/CharacterTable.h"
+#include "Game/Player/PlayerKind.h"
 #include "Game/Math/Geometry.h"
 
 namespace {

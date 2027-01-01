@@ -6,7 +6,7 @@
 #include "Game/System/MovieManager.h"
 #include "Game/System/Perfomance.h"
 #include "Game/GameState/GameState.h"
-#include "Game/System/CLIGHT.h"
+#include "Game/System/Light.h"
 #include "Game/Camera/CameraScreenManager.h"
 #include "Game/System/LandManager.h"
 #include "rw/rpworld.h"

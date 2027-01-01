@@ -1,7 +1,7 @@
 #include "Game/Collision/CollisionEffect.h"
 #include "Game/Common/CommonEffectId.h"
 #include "Game/Effect/EffectElement.h"
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/Math/MetersToUnits.h"
 #include "Game/Player/PlayerEffect.h"
 #include "Game/Math/SharedConstants.h"

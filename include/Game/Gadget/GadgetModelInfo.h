@@ -3,7 +3,7 @@
 
 #include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"
-#include "Game/Gadget/GadgetData.h"
+#include "Game/Gadget/GadgetBuilder.h"
 #include "Game/System/HandleUser.h"
 #include <list>
 #include "Game/System/BitSet.h"
@@ -41,7 +41,7 @@ struct GadgetModelPart {
 CHECK_SIZEOF(GadgetModelPart, 0xC);
 
 /* The models of a gadget with their motions and collisions, made from the data in one file (see
- * GadgetData.h). A model consists of parts, and each part has its own clump.
+ * GadgetBuilder.h). A model consists of parts, and each part has its own clump.
  *
  * The class name is known from RTTI. The North American Xbox release has the names of Attach,
  * AttachChild, CreateModel, CreateModelSub, EnableMaterialSetting, EnableMaterialSettingSub,

@@ -6,7 +6,7 @@
 #include "Game/Boss/HeavyDog/HeavyDog0510.h"
 #include "Game/Boss/HeavyDog/HeavyDog0510CtrlUnit.h"
 #include "Game/Boss/HeavyDog/HeavyDog0510VarParam.h"
-#include "Game/Boss/HeavyDog/HeavyDogCtrlUnit.h"
+#include "Game/Boss/HeavyDog/HeavyDog.h"
 #include "Game/Math/SharedConstants.h"
 #include "Game/Common/ThrowBomb.h"
 #include "Game/Sound/AudioManager.h"

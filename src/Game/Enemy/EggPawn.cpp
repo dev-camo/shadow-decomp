@@ -1,12 +1,12 @@
 /* EggPawn, the EGG_PAWN enemy, and its base EggPawnBase (class names from RTTI); original filename
  * unknown. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-/* Matching workaround: nothing in this file uses EffectLauncher.h. It comes first because the
- * unit's .rodata starts with the zero templates of ToRwV3d.h and of EffectLauncher.h, which
- * includes it (0x28 bytes at USA (GUPE8P) 0x804C60A0), and the type names of CharaColliBase.h and
- * NumEdit.h (0x804C60C8-0x804C616C) follow them. Revisit when the header from which the original
- * has the templates is found. */
-#include "Game/Effect/EffectLauncher.h"
+/* Matching workaround: nothing in this file uses EffectUtility.h. It comes first because the unit's
+ * .rodata starts with the zero templates of ToRwV3d.h and of EffectUtility.h, which includes it
+ * (0x28 bytes at USA (GUPE8P) 0x804C60A0), and the type names of CharaColliBase.h and NumEdit.h
+ * (0x804C60C8-0x804C616C) follow them. Revisit when the header from which the original has the
+ * templates is found. */
+#include "Game/Effect/EffectUtility.h"
 #include "Game/Enemy/EggPawn.h"
 #include "Game/Enemy/EnemyFile.h"
 #include "Game/Enemy/EnemyRender.h"

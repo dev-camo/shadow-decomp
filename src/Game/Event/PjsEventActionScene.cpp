@@ -5,8 +5,8 @@
  *
  * Matching workaround: ToRwV3d.h and FrameRotationAxes.h come first, for data that no code here
  * reads: .rodata starts with the zero templates of the one and the axes of the other (USA
- * 0x804C3668 and 0x804C3684), in front of the zero template of EffectLauncher.h (0x804C36A8) and
- * the texts. Revisit when the source of this data is known. */
+ * 0x804C3668 and 0x804C3684), in front of the zero template of EffectUtility.h (0x804C36A8) and the
+ * texts. Revisit when the source of this data is known. */
 #include "Game/Math/ToRwV3d.h"
 #include "Game/Math/FrameRotationAxes.h"
 #include "Game/Math/ToRwMatrix.h"
@@ -22,8 +22,8 @@
 #include "Game/System/OneFile.h"
 #include "Game/System/AlignUp.h"
 #include "Game/Common/GameDefaultParam.h"
-#include "Game/Effect/EffectLauncher.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/Effect/EffectUtility.h"
+#include "Game/System/Memory.h"
 #include "Game/System/FileManager.h"
 #include "Game/Stage/Status/StageStatus.h"
 #include "Game/Event/PjsEventScript.h"

@@ -25,7 +25,7 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "rw/rwcore.h"
-#include "Game/Boss/EggMeca/EggMecaCtrlUnit.h"
+#include "Game/Boss/EggMeca/EggMeca.h"
 #include "Game/Boss/EggMeca/EggMecaVarParam.h"
 #include "Game/Enemy/EnemyMotionEventArg.h"
 #include "Game/GameState/GameState.h"

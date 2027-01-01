@@ -10,7 +10,7 @@
 #include "Game/Gadget/GadgetCallback.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/Gadget/GadgetUtility.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Collision/CharaColliManager.h"
 #include "Game/Motion/MotionControl.h"

@@ -34,7 +34,7 @@
 #include "Game/Motion/MotionBinding.h"
 #include "Game/Motion/MotionMatrix.h"
 #include "Game/System/LandManager.h"
-#include "Game/Gadget/ClumpAttribute.h"
+#include "Game/Gadget/GadgetUserData.h"
 #include "Game/Motion/MotionPack.h"
 #include "Game/Motion/MotionControl.h"
 #include "Game/Motion/MotionRange.h"

@@ -17,7 +17,7 @@
 #include "Game/System/Singleton.h"
 #include "Game/Set/SetAdapter.h"
 #include "Game/Player/PlayerManager.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/System/MaterialState.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Sound/SoundId.h"

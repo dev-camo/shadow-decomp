@@ -8,7 +8,7 @@
 #include <dolphin/mix.h>
 #include <dolphin/os.h>
 #include "Game/Sound/AudioGCN.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/System/FileManager.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Sound/gcaxSnd.h"

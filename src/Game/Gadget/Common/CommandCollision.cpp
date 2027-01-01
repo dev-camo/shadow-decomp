@@ -2,7 +2,7 @@
 
 #include "Game/Collision/CharaColliBase.h"
 #include "Game/Gadget/GadgetCharInfo.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/Collision/CharaColliManager.h"
 #include "Game/Math/Geometry.h"
 #include "boost/bind.hpp"

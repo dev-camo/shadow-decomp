@@ -9,7 +9,7 @@
 #include "Game/Weapon/WeaponEffect.h"
 #include "Game/Common/CharInfo.h"
 #include "Game/Effect/EffectElement.h"
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/GameState/GameState.h"
 
 namespace Weapon {

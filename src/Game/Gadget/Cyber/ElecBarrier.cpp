@@ -7,7 +7,7 @@
 #include "Game/Gadget/Cyber/ElecBarrier.h"
 #include "Game/Math/ColorARGB.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/System/MaterialState.h"
 #include "Game/Collision/CharaColliManager.h"
 #include "Game/Sound/AudioManager.h"

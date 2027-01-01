@@ -2,7 +2,7 @@
 #define GAME_SYSTEM_MATERIALSTATE_H
 
 #include "Game/Math/ColorARGB.h"
-#include "Game/Gadget/GadgetData.h"
+#include "Game/Gadget/GadgetBuilder.h"
 #include "Game/System/BitSet.h"
 #include <dolphin/types.h>
 #include "layout_check.h"

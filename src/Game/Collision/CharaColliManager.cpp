@@ -4,7 +4,7 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/Collision/CharaColliManager.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/Collision/CharaColliAttack.h"
 #include "Game/Collision/CharaColliBody.h"
 #include "Game/Collision/CharaColliGeneral.h"

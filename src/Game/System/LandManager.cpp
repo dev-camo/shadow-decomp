@@ -16,7 +16,7 @@
 #include "Game/System/TextureChangeManager.h"
 #include "Game/System/InitManager.h"
 #include "Game/System/TextureManager.h"
-#include "Game/System/CLIGHT.h"
+#include "Game/System/Light.h"
 #include "Game/Camera/CameraScreenManager.h"
 #include "Game/System/ClumpUtility.h"
 #include "Game/Common/TaskManager.h"

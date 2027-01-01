@@ -1,7 +1,7 @@
 #ifndef GAME_MOTION_MOTIONSYSTEM_H
 #define GAME_MOTION_MOTIONSYSTEM_H
 
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/System/Singleton.h"
 
 /* Starts the motion library and shuts it down: the functions with which it allocates memory, the

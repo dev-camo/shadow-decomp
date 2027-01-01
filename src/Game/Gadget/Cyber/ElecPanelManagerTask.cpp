@@ -12,7 +12,7 @@
 #include "Game/Gadget/Cyber/ElecPanelManagerTask.h"
 #include "Game/Gadget/Cyber/ElecPanel.h"
 #include "Game/Set/SetAdapter.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/Set/SetManager.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Sound/SoundId.h"

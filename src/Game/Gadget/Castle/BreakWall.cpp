@@ -14,7 +14,7 @@
 #include "Game/Gadget/GadgetUtility.h"
 #include "Game/Common/CharCommonCommand.h"
 #include "Game/Resource/ResourceManager.h"
-#include "Game/Gadget/GadgetData.h"
+#include "Game/Gadget/GadgetBuilder.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Resource/ResourceRequest.h"
 #include "Game/Math/Geometry.h"

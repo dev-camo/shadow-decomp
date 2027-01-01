@@ -7,7 +7,7 @@
 #include <cstring>
 #include "Game/Gadget/Common/SetVehicle.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/Common/TaskManager.h"
 #include "Game/Vehicle/Vehicle.h"
 #include "Game/Vehicle/VehicleTask.h"

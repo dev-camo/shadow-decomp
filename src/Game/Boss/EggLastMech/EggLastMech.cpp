@@ -15,7 +15,7 @@
 #include "Game/Boss/EggLastMech/EggLastMechCamera.h"
 #include "Game/Boss/BossForceClear.h"
 #include "Game/Common/CharCommand.h"
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/Enemy/Enemy.h"
 #include "Game/Enemy/EnemyDispFunc.h"
 #include "Game/Gadget/Gadget.h"

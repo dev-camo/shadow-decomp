@@ -2,7 +2,7 @@
  * class.
  *
  * Why it is a file of its own: in the PS2 release (SLUS-21261) these functions stand in the same
- * order (0x37F460-0x37F69F), but in front of TPjsEventFolder.cpp (0x37F700), while
+ * order (0x37F460-0x37F69F), but in front of EventFolder.cpp (0x37F700), while
  * PjsEventActionManager.cpp starts behind that file (0x37F800). Initialize calls the folder's
  * constructor, which the compiler expands within one file, and the members of BitArray<256>, which
  * it writes at the end of a file's code, stand between the two files. The North American Xbox
@@ -14,7 +14,7 @@
  * first). */
 #include "Game/Event/EventControl.h"
 #include "Game/Event/PjsEventActionManager.h"
-#include "Game/Event/TPjsEventFolder.h"
+#include "Game/Event/EventFolder.h"
 #include "Game/Event/EventMovieManager.h"
 #include "Game/Common/SaveData.h"
 #include "Game/Common/TaskManager.h"

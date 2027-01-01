@@ -18,7 +18,7 @@
 #include "Game/Set/SetAdapter.h"
 #include "Game/Gadget/GadgetCharCollision.h"
 #include "Game/Camera/CameraManager.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/GameInfo/GiMissionTarget.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Gadget/GadgetParticleCtrl.h"

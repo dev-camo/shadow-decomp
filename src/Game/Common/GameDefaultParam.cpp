@@ -8,7 +8,7 @@
  * without a terminator, so the file's values must be shorter. */
 #include "Game/Common/GameDefaultParam.h"
 #include <cstring>
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/System/FileManager.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Mission/MissionManager.h"

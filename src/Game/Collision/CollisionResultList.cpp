@@ -2,7 +2,7 @@
  * (GUPE8P) 0x800268B0 to 0x800273E4, end excluded). The file's name is inferred from the class. */
 #include "Game/Collision/CollisionResultPool.h"
 
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #ifndef SHADOW_MATCHING
 #include <new>
 #endif

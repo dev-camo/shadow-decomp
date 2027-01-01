@@ -10,7 +10,7 @@
 #include "Game/Gadget/Common/DebugMissionClearCollision.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/Stage/Action/StageActionManager.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/Collision/CharaColliManager.h"
 #include "Game/Math/Geometry.h"
 #include "Game/Common/TaskManager.h"

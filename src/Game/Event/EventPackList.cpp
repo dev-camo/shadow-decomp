@@ -4,7 +4,7 @@
  * the files of a folder in alphabetical order. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
 #include "Game/Event/EventPackList.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include <cstring>
 
 static const char *s_ebn = "EBN";

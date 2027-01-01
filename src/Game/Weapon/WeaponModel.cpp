@@ -13,7 +13,7 @@
 #include "Game/System/UpdateClumpUVAnim.h"
 #include "Game/System/MaterialParam.h"
 #include "Game/System/LandManager.h"
-#include "Game/Gadget/ClumpAttribute.h"
+#include "Game/Gadget/GadgetUserData.h"
 #include "Game/Enemy/EnemyModel.h"
 #include "Game/Motion/MotionPack.h"
 #include "Game/Motion/MotionControl.h"

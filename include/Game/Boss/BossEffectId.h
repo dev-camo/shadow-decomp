@@ -2,7 +2,7 @@
 #define GAME_BOSS_BOSSEFFECTID_H
 
 /* The effects of the bosses' files that the code asks for by number. A boss asks the file of its
- * stage (EFFECT_LAUNCHER_BOSS, see s_bossEffectPaths in EffectLauncher.cpp), and each file has its
+ * stage (EFFECT_LAUNCHER_BOSS, see s_bossEffectPaths in EffectUtility.cpp), and each file has its
  * own numbers. The numbers and names are those of the records in the file's .EFD entry, and the
  * names are formed like those in CommonEffectId.h. That they were enumerations is inferred. */
 

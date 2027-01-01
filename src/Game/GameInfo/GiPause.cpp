@@ -6,7 +6,7 @@
  * functions last-defined first). */
 #include "Game/GameInfo/GiPause.h"
 #include "Game/GameInfo/GameInfomation.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/System/FileManager.h"
 #include "Game/System/RsFramework.h"
 #include "Game/GameState/GameState.h"

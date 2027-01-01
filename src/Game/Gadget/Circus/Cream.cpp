@@ -18,7 +18,7 @@
 #include "Game/Collision/CharaColliAttack.h"
 #include "Game/System/BitSet.h"
 #include "Game/Set/SetAdapter.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/GameInfo/GiMissionTarget.h"
 #include "Game/Collision/CharaColliManager.h"
 #include "Game/Sound/AudioManager.h"

@@ -2,15 +2,15 @@
 #define GAME_BOSS_HEAVYDOG_HEAVYDOG0510CTRLUNIT_H
 
 #include "Game/Boss/BossCtrlUnit.h"
-#include "Game/Boss/HeavyDog/HeavyDogCtrlUnit.h"
+#include "Game/Boss/HeavyDog/HeavyDog.h"
 #include "Game/Boss/HeavyDog/HeavyDog0510VarParam.h"
 #include "Game/Common/ThrowBomb.h"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The control units of the HEAVY_DOG_0510 boss that its boss task and its mode units create
- * (class names and bases from RTTI; see HeavyDogCtrlUnit.h). The mode units are declared in
+/* The control units of the HEAVY_DOG_0510 boss that its boss task and its mode units create (class
+ * names and bases from RTTI; see HeavyDog.h). The mode units are declared in
  * HeavyDog0510ModeCtrlUnit.h; of the other units only what their users call is declared. The
  * parameter types are inferred from the boss task, which passes its HeavyDog0510VarParam. */
 

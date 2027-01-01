@@ -9,7 +9,7 @@
  * names of NumEdit.h, which the first one includes, and the axes, and the zero templates of
  * ToRwV3d.h (USA (GUPE8P) 0x804C11C0) and the type names of CharaColliBase.h, which come with
  * StretchGrass.h, follow them.
- * Matching workaround: EffectLauncher.h is included only for its zero template, the next in .rodata
+ * Matching workaround: EffectUtility.h is included only for its zero template, the next in .rodata
  * (0x804C124C). Revisit when the header from which the original has it is found. */
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/Math/FrameRotationAxes.h"
@@ -19,7 +19,7 @@
 #include "Game/Common/CharCommandUnit.h"
 #include "Game/Common/CharInfo.h"
 #include "Game/Debug/DebugDisp.h"
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/Common/CharCommonCommand.h"
 #include "Game/Player/PlayerCommand.h"
 #include "Game/Player/PlayerBehaviorExternalControl.h"

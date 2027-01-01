@@ -1,9 +1,9 @@
 /* NpcNameDisplay (file name inferred from the class name in RTTI). Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/GameInfo/NpcNameDisplay.h"
-#include "Game/System/TPjsCsd.h"
+#include "Game/System/Csd.h"
 #include "Game/System/Task.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/System/FileManager.h"
 #include "Game/System/Render.h"
 #include "Game/System/InitManager.h"

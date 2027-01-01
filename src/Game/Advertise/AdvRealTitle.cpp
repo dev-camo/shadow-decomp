@@ -17,7 +17,7 @@
 #include "Game/Peripheral/GamePeripheral.h"
 #include "Game/Common/SaveData.h"
 #include "Game/Common/SystemModeManager.h"
-#include "Game/Advertise/CsdProjectCache.h"
+#include "Game/Advertise/AdvCsdProjectCache.h"
 #include "Game/Advertise/AdvModeManager.h"
 #include "Game/SaveCycle/SaveCycleController.h"
 #include "Game/Sound/AudioManager.h"

@@ -15,7 +15,7 @@
 #include "Game/Player/SoundBase.h"
 #include "Game/Common/Target.h"
 #include "Game/Collision/CharaColliManager.h"
-#include "Game/Common/CharacterTable.h"
+#include "Game/Player/PlayerKind.h"
 #include "boost/bind.hpp"
 #include <cmath>
 

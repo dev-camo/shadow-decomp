@@ -11,7 +11,7 @@
 #include "Game/System/ClumpUtility.h"
 #include "Game/System/LandManager.h"
 #include "Game/Math/RandomGenerator.h"
-#include "Game/Gadget/ClumpAttribute.h"
+#include "Game/Gadget/GadgetUserData.h"
 #include "Game/Common/TaskManager.h"
 #include "Game/Math/ToRwMatrix.h"
 #include "rw/rphanim.h"

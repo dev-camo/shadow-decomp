@@ -1,5 +1,5 @@
 #include "Game/Advertise/AdvRealStaffRoll.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/System/Render.h"
 #include "Game/System/Singleton.h"
 #include "Game/Stage/StageManager.h"

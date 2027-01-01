@@ -2,7 +2,7 @@
 #define GAME_EVENT_PJSEVENTUTILITY_H
 
 #include <cstring>
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 
 /* What the lists of an event scene's players and objects need to read file names (names inferred).
  *

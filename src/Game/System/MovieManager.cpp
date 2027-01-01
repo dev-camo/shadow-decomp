@@ -13,7 +13,7 @@
 #include "Game/Math/ToRwV3d.h"
 #include "Game/Advertise/AdvRealStaffRoll.h"
 #include "Game/System/Task.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/System/FileManager.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Camera/CameraScreenManager.h"

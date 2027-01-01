@@ -5,7 +5,7 @@
  * the header says that a name is inferred. All other names are inferred. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/System/RpAtomicMCC.h"
-#include "Game/System/CLIGHT.h"
+#include "Game/System/Light.h"
 #include "Game/Camera/CameraScreenManager.h"
 #include "Game/System/MaterialParam.h"
 #include "Game/System/ClumpUtility.h"

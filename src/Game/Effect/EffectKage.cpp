@@ -12,7 +12,7 @@
 #include "Game/System/Render.h"
 #include "Game/System/Task.h"
 #include "Game/Math/ToRwMatrix.h"
-#include "Game/Common/CharacterResourceManager.h"
+#include "Game/Player/PlayerResourceManager.h"
 #include "Game/Resource/ResourceManager.h"
 #include "Game/Math/SafeAcos.h"
 #include "Game/Math/Geometry.h"

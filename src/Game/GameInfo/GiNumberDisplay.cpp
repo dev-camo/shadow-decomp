@@ -4,7 +4,7 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/GameInfo/GiNumberDisplay.h"
-#include "Game/System/TPjsCsd.h"
+#include "Game/System/Csd.h"
 #include <cstring>
 #include <cstdint>
 

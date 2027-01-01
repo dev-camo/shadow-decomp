@@ -4,7 +4,7 @@
 #include "Game/Gadget/Common/SetSeOneShot.h"
 #include "Game/Common/CharInfo.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
-#include "Game/Gadget/SwitchManager.h"
+#include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Collision/CharaColliManager.h"
 #include "Game/Collision/CollisionResultList.h"

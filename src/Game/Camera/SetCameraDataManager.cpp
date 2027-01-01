@@ -2,9 +2,9 @@
  * 0x801C7E8C-0x801C8470. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/Camera/SetCameraDataManager.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/System/FileManager.h"
-#include "Game/System/ByteOrder.h"
+#include "Game/System/Endian.h"
 #include "Game/Camera/SetCameraData.h"
 #include <cstdio>
 #include <cstring>

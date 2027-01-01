@@ -11,11 +11,11 @@ namespace Effect {
 
 /* SonicteamUSA::System::Effect::GeneralVolumeShadow (class name from RTTI in the RC1 prototype
  * (disc ID GUPP8P); the retail builds keep no trace of it). The volume-shadow manager of
- * EffectManagerUSA.cpp keeps a list of these and uses them through GeneralVolumeShadowBase.
+ * EffectVolumeShadowUSA.cpp keeps a list of these and uses them through GeneralVolumeShadowBase.
  * The prototype links no object of either class (it has no virtual table for them), so their
- * virtual functions are known only from the two slots that the manager calls; the five slots
- * before those are unknown, and whether they belong to this class or to GeneralVolumeShadowBase
- * is not known either. */
+ * virtual functions are known only from the two slots that the manager calls; the five slots before
+ * those are unknown, and whether they belong to this class or to GeneralVolumeShadowBase is not
+ * known either. */
 class GeneralVolumeShadow {
   public:
     virtual void UnkSlot0();

@@ -18,7 +18,7 @@
 #include "Game/Gadget/GadgetCommonData.h"
 #include "Game/Gadget/Common/ScatteringRing.h"
 #include "Game/GameState/GameState.h"
-#include "Game/System/CLIGHT.h"
+#include "Game/System/Light.h"
 #include "Game/Resource/ResourceManager.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Math/Random.h"

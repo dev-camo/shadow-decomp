@@ -37,7 +37,7 @@ Game/Camera/CameraModeUser.cpp:
 	.sdata      start:0x805E3468 end:0x805E3490
 	.sbss       start:0x805EDFA0 end:0x805EDFA8
 
-Game/Camera/CameraView.cpp:
+Game/Camera/Camera.cpp:
 	.text       start:0x8000A2D4 end:0x8000ABA4
 	.ctors      start:0x804A9C04 end:0x804A9C08
 	.bss        start:0x8056EE28 end:0x8056EE50
@@ -249,7 +249,7 @@ Game/Effect/EffectSystemUSA.cpp:
 	.sdata      start:0x805E3668 end:0x805E3680
 	.sbss       start:0x805EE090 end:0x805EE098
 
-Game/Effect/EffectManagerUSA.cpp:
+Game/Effect/EffectVolumeShadowUSA.cpp:
 	.text       start:0x800288D8 end:0x80028C94
 	.rodata     start:0x804AAE10 end:0x804AAE80
 	.data       start:0x8051CA38 end:0x8051CA78
@@ -371,11 +371,11 @@ Game/System/BlockManage.cpp:
 	.sbss       start:0x805EE0F8 end:0x805EE100
 	.sdata2     start:0x805F1AD0 end:0x805F1AD8
 
-Game/Math/fn_8003B03C.cpp:
+Game/System/Calc.cpp:
 	.text       start:0x8003B03C end:0x8003C79C
 	.sdata2     start:0x805F1AD8 end:0x805F1B20
 
-Game/System/TPjsCsd.cpp:
+Game/System/Csd.cpp:
 	.text       start:0x8003C79C end:0x80042164
 	.rodata     start:0x804AB348 end:0x804AB638
 	.data       start:0x8051CF00 end:0x8051CFA0
@@ -402,7 +402,7 @@ Game/System/DestroyManager.cpp:
 	.sbss       start:0x805EE120 end:0x805EE128
 	.sdata2     start:0x805F1B48 end:0x805F1B50
 
-Game/System/ByteOrder.cpp:
+Game/System/Endian.cpp:
 	.text       start:0x80043C58 end:0x80043D34
 	.data       start:0x8051D038 end:0x8051D110
 
@@ -468,7 +468,7 @@ Game/System/LandManager.cpp:
 	.sbss       start:0x805EE168 end:0x805EE170
 	.sdata2     start:0x805F1BB0 end:0x805F1C38
 
-Game/System/CLIGHT.cpp:
+Game/System/Light.cpp:
 	.text       start:0x80047780 end:0x8004883C
 	.rodata     start:0x804ABAA8 end:0x804ABAD8
 	.data       start:0x8051D3F8 end:0x8051D478
@@ -498,7 +498,7 @@ Game/Math/MatrixUtility.cpp:
 	.text       start:0x8004962C end:0x80049AF4
 	.sdata2     start:0x805F1C80 end:0x805F1C88
 
-Game/System/AllocateMemory.cpp:
+Game/System/Memory.cpp:
 	.text       start:0x80049AF4 end:0x80049BC0
 
 Game/System/MessageDisp.cpp:
@@ -1272,7 +1272,7 @@ Game/Player/PlayerShadowMotionEye.cpp:
 	.sdata      start:0x805E4B38 end:0x805E4B48
 	.sdata2     start:0x805F2D50 end:0x805F2D68
 
-Game/Player/PlayerShadowTarget.cpp:
+Game/Player/PlayerTarget.cpp:
 	.text       start:0x800B66A0 end:0x800B75DC
 	.rodata     start:0x804B3D40 end:0x804B3D80
 	.data       start:0x80522348 end:0x80522388
@@ -1531,7 +1531,7 @@ Game/Gadget/Ruins/RollCircle.cpp:
 	.sbss       start:0x805EE7C0 end:0x805EE7D8
 	.sdata2     start:0x805F3230 end:0x805F3268
 
-Game/Gadget/Ruins/PoleHolder.cpp:
+Game/Gadget/Ruins/StonePole.cpp:
 	.text       start:0x800D762C end:0x800DC40C
 	.ctors      start:0x804A9D0C end:0x804A9D10
 	.rodata     start:0x804B7690 end:0x804B7E48
@@ -1592,7 +1592,7 @@ Game/Gadget/City/FallBuildingHolder.cpp:
 	.sbss       start:0x805EE870 end:0x805EE888
 	.sdata2     start:0x805F3398 end:0x805F33B0
 
-Game/Gadget/Common/BreakableOrnament.cpp:
+Game/Gadget/Common/ArtWorkBreakableOrnament.cpp:
 	.text       start:0x800E3EE8 end:0x800E59F8
 	.rodata     start:0x804B86D8 end:0x804B8848
 	.data       start:0x805242D8 end:0x805243C8
@@ -1600,7 +1600,7 @@ Game/Gadget/Common/BreakableOrnament.cpp:
 	.sbss       start:0x805EE888 end:0x805EE898
 	.sdata2     start:0x805F33B0 end:0x805F33E0
 
-Game/Gadget/Common/Ornament.cpp:
+Game/Gadget/Common/ArtWorkOrnament.cpp:
 	.text       start:0x800E59F8 end:0x800E6380
 	.rodata     start:0x804B8848 end:0x804B88A8
 	.data       start:0x805243C8 end:0x80524518
@@ -2292,7 +2292,7 @@ Game/Gadget/Cyber/ElecBlock.cpp:
 	.sdata      start:0x805E6520 end:0x805E6548
 	.sdata2     start:0x805F49C8 end:0x805F4A28
 
-Game/Gadget/Cyber/SpringPanel.cpp:
+Game/Gadget/Cyber/ElecSpringPanel.cpp:
 	.text       start:0x80158FC0 end:0x8015A768
 	.ctors      start:0x804A9D80 end:0x804A9D84
 	.rodata     start:0x804C21F8 end:0x804C2430
@@ -2400,11 +2400,11 @@ Game/Gadget/GadgetStageData.cpp:
 	.sbss       start:0x805EF240 end:0x805EF248
 	.sdata2     start:0x805F4B68 end:0x805F4B70
 
-Game/Gadget/SwitchManager.cpp:
+Game/Gadget/GadgetSwitchManager.cpp:
 	.text       start:0x8016904C end:0x80169350
 	.sdata2     start:0x805F4B70 end:0x805F4B78
 
-Game/Gadget/ClumpAttribute.cpp:
+Game/Gadget/GadgetUserData.cpp:
 	.text       start:0x80169350 end:0x8016952C
 	.rodata     start:0x804C2EC0 end:0x804C2F00
 	.data       start:0x8052B6C0 end:0x8052B6F8
@@ -2559,7 +2559,7 @@ Game/Event/EventControl.cpp:
 	.text       start:0x80174234 end:0x80174468
 	.sbss       start:0x805EF2C8 end:0x805EF2D0
 
-Game/Event/TPjsEventFolder.cpp:
+Game/Event/EventFolder.cpp:
 	.text       start:0x80174468 end:0x80174504
 	.rodata     start:0x804C3DC8 end:0x804C3DD8
 	.data       start:0x8052BB28 end:0x8052BB48
@@ -2916,7 +2916,7 @@ Game/Enemy/EnemyPath.cpp:
 	.rodata     start:0x804CC828 end:0x804CC838
 	.sdata2     start:0x805F5818 end:0x805F5820
 
-Game/Enemy/EnemyBoundary.cpp:
+Game/Enemy/EnemyRange.cpp:
 	.text       start:0x801A687C end:0x801A6AFC
 	.sdata2     start:0x805F5820 end:0x805F5828
 
@@ -3205,7 +3205,7 @@ Game/Vehicle/VehicleCar.cpp:
 	.sbss       start:0x805EF838 end:0x805EF848
 	.sdata2     start:0x805F5A58 end:0x805F5A60
 
-Game/Vehicle/CarDriverMotions.cpp:
+Game/Vehicle/VehicleCarDriver.cpp:
 	.text       start:0x801B982C end:0x801B995C
 	.rodata     start:0x804CE270 end:0x804CE390
 	.bss        start:0x80581058 end:0x80581068
@@ -3461,7 +3461,7 @@ Game/Effect/EffectTask.cpp:
 	.sdata      start:0x805E8A18 end:0x805E8AB0
 	.sdata2     start:0x805F5DA0 end:0x805F5DB8
 
-Game/Effect/EffectLauncher.cpp:
+Game/Effect/EffectUtility.cpp:
 	.text       start:0x801D2AFC end:0x801D2FD4
 	.ctors      start:0x804A9DD8 end:0x804A9DDC
 	.rodata     start:0x804D0198 end:0x804D02D8
@@ -3517,7 +3517,7 @@ Game/Sound/IsndADX.cpp:
 	.sbss       start:0x805EF978 end:0x805EF980
 	.sdata2     start:0x805F5DE8 end:0x805F5E00
 
-Game/Sound/AudioTableUnit.cpp:
+Game/Sound/IsndAudioTableUnit.cpp:
 	.text       start:0x801D844C end:0x801D88EC
 	.rodata     start:0x804D0550 end:0x804D0830
 	.data       start:0x8053CF20 end:0x8053D0E0
@@ -4283,7 +4283,7 @@ Game/Gadget/Ark/GrindGadget.cpp:
 	.sdata      start:0x805E9B08 end:0x805E9B28
 	.sdata2     start:0x805F6F18 end:0x805F6F30
 
-Game/Common/CharacterTable.cpp:
+Game/Player/PlayerKind.cpp:
 	.text       start:0x802285A0 end:0x802285E8
 	.rodata     start:0x804F17C0 end:0x804F1BA8
 	.data       start:0x80546768 end:0x805467B8
@@ -4506,7 +4506,7 @@ Game/Weapon/WeaponTorch.cpp:
 	.sbss       start:0x805EFF48 end:0x805EFF60
 	.sdata2     start:0x805F7368 end:0x805F7388
 
-Game/Boss/BlackBull/BlackBullCtrlUnit.cpp:
+Game/Boss/BlackBull/BlackBull.cpp:
 	.text       start:0x8023F150 end:0x80243494
 	.rodata     start:0x804F35D8 end:0x804F3830
 	.data       start:0x80547DE8 end:0x805482F0
@@ -4565,7 +4565,7 @@ Game/Gadget/Cyber/ElecAccessPanel.cpp:
 	.sbss       start:0x805EFF80 end:0x805EFF98
 	.sdata2     start:0x805F74F0 end:0x805F7518
 
-Game/Boss/HeavyDog/HeavyDogCtrlUnit.cpp:
+Game/Boss/HeavyDog/HeavyDog.cpp:
 	.text       start:0x802498AC end:0x8024E104
 	.rodata     start:0x804F3F18 end:0x804F4290
 	.data       start:0x80548BE0 end:0x80549098
@@ -4829,7 +4829,7 @@ Game/Gadget/Ark/ArkLaser.cpp:
 	.sbss       start:0x805F0128 end:0x805F0148
 	.sdata2     start:0x805F7E30 end:0x805F7E70
 
-Game/Collision/fn_8026EE9C.cpp:
+Game/Gadget/Cyber/ElecUtility.cpp:
 	.text       start:0x8026EE9C end:0x8026F444
 	.sdata2     start:0x805F7E70 end:0x805F7E90
 
@@ -4923,7 +4923,7 @@ Game/Gadget/Common/ContainerSecret.cpp:
 	.sbss       start:0x805F01D8 end:0x805F0218
 	.sdata2     start:0x805F8010 end:0x805F8040
 
-Game/Common/CharacterResourceManager.cpp:
+Game/Player/PlayerResourceManager.cpp:
 	.text       start:0x8027A5CC end:0x8027AE9C
 	.rodata     start:0x804F7C30 end:0x804F7E20
 	.data       start:0x8054D8D8 end:0x8054DB28
@@ -5129,7 +5129,7 @@ Game/Gadget/Common/Parachute.cpp:
 	.sbss       start:0x805F0328 end:0x805F0340
 	.sdata2     start:0x805F8560 end:0x805F8590
 
-Game/Stage/StageGravity.cpp:
+Game/Common/Gravity.cpp:
 	.text       start:0x80293928 end:0x80293C80
 	.ctors      start:0x804A9F64 end:0x804A9F68
 	.bss        start:0x80584360 end:0x805843B8
@@ -5247,7 +5247,7 @@ Game/Enemy/AI/EggShadowAndroidAI.cpp:
 	.sbss       start:0x805F03A8 end:0x805F03E8
 	.sdata2     start:0x805F86B0 end:0x805F86E8
 
-Game/Boss/EggMeca/EggMecaCtrlUnit.cpp:
+Game/Boss/EggMeca/EggMeca.cpp:
 	.text       start:0x8029F4D0 end:0x802A7C9C
 	.rodata     start:0x804FC160 end:0x804FCB18
 	.data       start:0x80553D80 end:0x805542C0
@@ -5322,7 +5322,7 @@ Game/Advertise/AdvBase.cpp:
 	.data       start:0x80557670 end:0x80557688
 	.sdata      start:0x805EBDE8 end:0x805EBDF0
 
-Game/Advertise/CsdProjectCache.cpp:
+Game/Advertise/AdvCsdProjectCache.cpp:
 	.text       start:0x802B5234 end:0x802B61B8
 	.rodata     start:0x804FDFB0 end:0x804FE018
 
@@ -5990,7 +5990,7 @@ Game/Boss/EggMeca/EggMeca310.cpp:
 	.sdata      start:0x805EC8D0 end:0x805EC8E8
 	.sdata2     start:0x805F9328 end:0x805F9348
 
-Game/Player/Super.cpp:
+Game/Player/PlayerBehaviorSuper.cpp:
 	.text       start:0x802EB014 end:0x802EB5E8
 	.ctors      start:0x804A9FB0 end:0x804A9FB4
 	.rodata     start:0x80507B50 end:0x80507B90
@@ -6214,7 +6214,7 @@ Game/Gadget/BlackComet/SuctionPillar.cpp:
 	.sbss       start:0x805F0938 end:0x805F0950
 	.sdata2     start:0x805F9770 end:0x805F9798
 
-Game/Effect/PJSLauncher.cpp:
+Game/Effect/EffectLauncherPJS.cpp:
 	.text       start:0x80304F40 end:0x80305AD8
 	.rodata     start:0x8050B660 end:0x8050B798
 	.data       start:0x8055AF98 end:0x8055B008
@@ -8771,7 +8771,7 @@ Game/Math/IntegrateMotion.cpp:
 	.text       start:0x804103E8 end:0x80410630
 	.rodata     start:0x8051A540 end:0x8051A558
 
-Game/Motion/Bone.cpp:
+Game/Motion/MotionBone.cpp:
 	extab       start:0x80005BEC end:0x80005C4C
 	extabindex  start:0x80007B98 end:0x80007C28
 	.text       start:0x80410630 end:0x804110EC
@@ -9755,11 +9755,11 @@ Game/Gadget/Common/HintCollision.cpp:
 	.sbss       start:0x805EFC50 end:0x805EFC68
 	.sdata2     start:0x805F6968 end:0x805F6A18
 
-Game/Gadget/CrashInfoCtrl.cpp:
+Game/Gadget/GadgetBuilderCrashInfoCtrl.cpp:
 	.text       start:0x802085FC end:0x80208848
 	.sdata2     start:0x805F6A18 end:0x805F6A20
 
-Game/Gadget/GadgetData.cpp:
+Game/Gadget/GadgetBuilder.cpp:
 	.text       start:0x80208848 end:0x80208CD0
 	.rodata     start:0x804EDA40 end:0x804EDB18
 	.data       start:0x80544148 end:0x80544170

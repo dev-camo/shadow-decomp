@@ -2,9 +2,9 @@
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/GameInfo/CsdOneShot.h"
 #include "Game/CSD/csdmProject.h"
-#include "Game/System/TPjsCsd.h"
+#include "Game/System/Csd.h"
 #include "Game/System/Task.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/System/FileManager.h"
 #include "Game/System/Render.h"
 #include "Game/System/InitManager.h"

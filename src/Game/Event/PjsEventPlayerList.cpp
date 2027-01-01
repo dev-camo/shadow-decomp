@@ -14,7 +14,7 @@
 #include "Game/Common/GameDefaultParam.h"
 #include "Game/Event/PjsEventUtility.h"
 #include "Game/Effect/EffectElement.h"
-#include "Game/System/AllocateMemory.h"
+#include "Game/System/Memory.h"
 #include "Game/Stage/Status/StageStatus.h"
 #include <cstring>
 

@@ -10,7 +10,7 @@
 #include <cstring>
 #include <dolphin/ar.h>
 
-#include "Game/Motion/Bone.h"
+#include "Game/Motion/MotionBone.h"
 #include "Game/Motion/MotionAram.h"
 #include "Game/Motion/MotionByteOrder.h"
 #include "Game/Motion/MotionMemory.h"

@@ -4,8 +4,8 @@
 /* The unit's .rodata starts with the data of these headers, in this order: the type names of
  * NumEdit.h, which GadgetTypeInfo.h includes, the zero templates of ToRwV3d.h (USA (GUPE8P)
  * 0x804C882C) and the type names of CharaColliBase.h, which come with BkSoldier.h, the axes of
- * FrameRotationAxes.h and the zero template of EffectLauncher.h (0x804C88DC).
- * Matching workaround: FrameRotationAxes.h and EffectLauncher.h are included only for this data;
+ * FrameRotationAxes.h and the zero template of EffectUtility.h (0x804C88DC).
+ * Matching workaround: FrameRotationAxes.h and EffectUtility.h are included only for this data;
  * nothing here uses them. Revisit when the headers from which the original has it are found. */
 #include "Game/Enemy/EnemyFile.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
@@ -17,7 +17,7 @@
 #include "Game/Math/AngleConversion.h"
 #include "Game/Collision/CharaColliAttack.h"
 #include "Game/Common/CharInfo.h"
-#include "Game/Effect/EffectLauncher.h"
+#include "Game/Effect/EffectUtility.h"
 #include "Game/Gadget/Gadget.h"
 #include "Game/Enemy/EnemyCharInfo.h"
 #include "Game/Common/CharCommonCommand.h"

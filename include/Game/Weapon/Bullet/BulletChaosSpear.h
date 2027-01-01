@@ -2,7 +2,7 @@
 #define GAME_WEAPON_BULLET_BULLETCHAOSSPEAR_H
 
 #include "Game/Weapon/Bullet/BulletBase.h"
-#include "Game/Effect/PJSLauncher.h"
+#include "Game/Effect/EffectLauncherPJS.h"
 #include "Game/Weapon/Bullet/Bullet.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
