@@ -95,8 +95,9 @@ void StaffRollFont::DrawLine(const StaffRollLine *line) {
 }
 
 void StaffRollFont::DrawChar(int *x, int y, char c) {
-    /* The caller passes the byte as loaded; the lookup sign-extends it, so bytes 0x80 to 0xFF
-     * become large values that fail the range test and draw nothing. */
+    /* char is signed in the game, and the cast keeps that for compilers whose char is unsigned: the
+     * bytes 0x80 to 0xFF become large values in the lookup, fail its range test and draw
+     * nothing. */
     const StaffRollGlyph *glyph = GetGlyph(this, static_cast<s8>(c));
     if (glyph) {
         int width = glyph->width * m_scale;
