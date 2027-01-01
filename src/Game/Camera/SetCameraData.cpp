@@ -1,6 +1,6 @@
 /* The destructor of a set camera, USA (GUPE8P) 0x801C7D3C-0x801C7E8C. File name inferred: the North
- * American Xbox release links the files of a folder in alphabetical order, and this one (0x165770)
- * stands in front of SetCameraDataManager.cpp there. It is a file of its own:
+ * American Xbox release links this part of the folder in alphabetical order, and this one
+ * (0x165770) stands in front of SetCameraDataManager.cpp there. It is a file of its own:
  * SetCameraDataManager::Clear calls ~SetCameraData (0x801C7EB8), which the game's automatic
  * inlining would have expanded within one file, and BitSet32's copy constructor (0x801C7E80) stands
  * where the compiler puts the copy of such a template member, at the end of an object. The PS2

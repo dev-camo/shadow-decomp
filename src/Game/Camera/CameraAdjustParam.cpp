@@ -1,10 +1,9 @@
-/* The parameters of the camera adjusters (CameraAdjustParam.h) and the view in the parameters
- * of the camera modes (CameraViewParam in CameraModeParam.h), USA (GUPE8P)
- * 0x8000B228-0x8000B50C (the same in Japan (GUPJ8P) and PAL (GUPP8P)). File name inferred from
- * CameraAdjustParam: the North American Xbox release links the files of a folder in alphabetical
- * order, and this one (0x283A0) stands between CameraAdjust.cpp and CameraFactory.cpp there.
- * Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
+/* The parameters of the camera adjusters (CameraAdjustParam.h) and the view in the parameters of
+ * the camera modes (CameraViewParam in CameraModeParam.h), USA (GUPE8P) 0x8000B228-0x8000B50C (the
+ * same in Japan (GUPJ8P) and PAL (GUPP8P)). File name inferred from CameraAdjustParam: the North
+ * American Xbox release links this part of the folder in alphabetical order, and this one (0x283A0)
+ * stands between CameraAdjust.cpp and CameraFactory.cpp there. Definitions are in reverse address
+ * order (deferred inlining emits functions last-defined first). */
 #include <cstring>
 
 #include "Game/Camera/CameraAdjustParam.h"

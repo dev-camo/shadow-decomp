@@ -1,9 +1,9 @@
 /* The key frame files with the motions of cameras and lights: converting a loaded file and finding
  * a chunk in it. USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P) 0x80010290-0x800106B4. The file name
  * is inferred, as those of KeyFrameCamera, KeyFrameLight and KeyFrameMotion are: the four files
- * follow each other here and in the North American Xbox release (0x237D0-0x24A90), which links the
- * files of a folder in alphabetical order. Definitions are in reverse address order (deferred
- * inlining emits functions last-defined first). */
+ * follow each other in alphabetical order here and in the North American Xbox release
+ * (0x237D0-0x24A90). Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first). */
 #include "Game/Motion/KeyFrameFile.h"
 #include "Game/Motion/KeyFrameCamera.h"
 #include "Game/Motion/KeyFrameLight.h"

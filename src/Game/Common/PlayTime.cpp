@@ -1,6 +1,6 @@
 /* The time class PlayTime and the constructor of BuildDate. File name inferred from the class: the
- * North American Xbox release links the files of a folder in alphabetical order, and there this one
- * (0x5B540) stands between PickupCharInfo.cpp and RenderStatic.cpp. Definitions are in reverse
+ * North American Xbox release links most files of this folder in alphabetical order, and there this
+ * one (0x5B540) stands between PickupCharInfo.cpp and RenderStatic.cpp. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include <dolphin/types.h>
 #include <cstdio>

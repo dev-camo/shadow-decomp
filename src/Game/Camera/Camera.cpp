@@ -1,8 +1,8 @@
 /* The view of a camera (Camera.h) and the default values that its constructors copy. The file name
- * is inferred from the contents and the link order: the North American Xbox release links most
- * files of this folder in alphabetical order, and this one (0x274A0) stands right before
- * CameraAdjust.cpp (0x27D70) there. Definitions are in reverse address order (deferred inlining
- * emits functions last-defined first). */
+ * is inferred from the contents and the link order: the North American Xbox release links this part
+ * of the folder in alphabetical order, and this one (0x274A0) stands right before CameraAdjust.cpp
+ * (0x27D70) there. Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first). */
 #include "Game/Camera/CameraUtility.h"
 #include "Game/Camera/Camera.h"
 #include "Game/Math/AngleConversion.h"

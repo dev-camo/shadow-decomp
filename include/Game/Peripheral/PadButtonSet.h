@@ -4,13 +4,13 @@
 #include <dolphin/types.h>
 
 /* The sets of buttons by which the menus and messages ask for input, and their tests: any button of
- * a set will do. File name inferred: the North American Xbox release links the files of a folder in
- * alphabetical order, and this one (0x2A7D40) stands between GamePeripheralTask.cpp and
+ * a set will do. File name inferred: the North American Xbox release links this part of the folder
+ * in alphabetical order, and this one (0x2A7D40) stands between GamePeripheralTask.cpp and
  * VibrationManager.cpp there. The other names are inferred, too.
  *
- * ButtonSet is an enumeration in the original too: the table of sets in MenuInput.cpp has a
- * word for each in the GameCube releases (USA (GUPE8P) 0x804FE628) and a single byte in the PS2
- * release (SLUS-21261, 0x84D488), as the enumerations of the two compilers are. */
+ * ButtonSet is an enumeration in the original too: the table of sets in MenuInput.cpp has a word
+ * for each in the GameCube releases (USA (GUPE8P) 0x804FE628) and a single byte in the PS2 release
+ * (SLUS-21261, 0x84D488), as the enumerations of the two compilers are. */
 enum ButtonSet {
     BUTTON_SET_START,
     BUTTON_SET_DECIDE, /* START, X or A */

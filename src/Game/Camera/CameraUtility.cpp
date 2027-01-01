@@ -1,6 +1,6 @@
 /* The view angles for one given angle and the projection of points onto the screen. USA (GUPE8P),
  * Japan (GUPJ8P) and PAL (GUPP8P) 0x8000F2E8-0x8000F860. The file name is inferred: the North
- * American Xbox release links the files of a folder in alphabetical order, and this one (0x2D3F0)
+ * American Xbox release links this part of the folder in alphabetical order, and this one (0x2D3F0)
  * follows CameraTargetInfo.cpp (0x2D3B0) there. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
 #include "Game/Math/AngleConversion.h"

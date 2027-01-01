@@ -1,8 +1,8 @@
 /* SavedataAnalyzer::StoryCheck (USA (GUPE8P) .text 0x801ABDB8..0x801AC8E4, Japan (GUPJ8P)
- * 0x801AC11C..0x801ACC48, PAL (GUPP8P) 0x801AC158..0x801ACC84). File name inferred from the class:
- * the North American Xbox release links the files of a folder in alphabetical order, and there this
- * one (0x2A0D20) stands between ResourceOneFileReq.cpp and WaitInitialize.cpp. Definitions are in
- * reverse address order (deferred inlining emits functions last-defined first). */
+ * 0x801AC11C..0x801ACC48, PAL (GUPP8P) 0x801AC158..0x801ACC84). File name inferred from the class.
+ * The North American Xbox release links this file (0x2A0D20) between ResourceOneFileReq.cpp and
+ * WaitInitialize.cpp, which fits the alphabetical order that many of its folders have. Definitions
+ * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/Common/StoryCheck.h"
 
 #include <cstdio>

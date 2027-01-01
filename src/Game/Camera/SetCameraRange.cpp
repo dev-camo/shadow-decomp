@@ -1,6 +1,6 @@
 /* The destructor of a set camera's range and the function that makes its collision object, USA
- * (GUPE8P) 0x801C8470-0x801C88A8. File name inferred: the North American Xbox release links the
- * files of a folder in alphabetical order, and this one (0x165E40) stands behind
+ * (GUPE8P) 0x801C8470-0x801C88A8. File name inferred: the North American Xbox release links this
+ * part of the folder in alphabetical order, and this one (0x165E40) stands behind
  * SetCameraDataManager.cpp there. They are a file of their own: ~SetCameraData calls
  * ~SetCameraRange (0x801C7D94), which the game's automatic inlining would have expanded within one
  * file, and the next file has a constant 0.0 of its own (0x805F5CC8 behind this one's at

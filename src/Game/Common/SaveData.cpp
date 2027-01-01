@@ -4,9 +4,10 @@
 
 /* The save data: the player's progress, results and options, with the tables of the routes through
  * the story and of the sound list (USA (GUPE8P) 0x801E4F70 to 0x801E5840). File name inferred from
- * the class: in the North American Xbox release, which links the files of a folder in alphabetical
- * order, this one (0x5BC20) stands between RenderStatic.cpp and ScoreData.cpp. Definitions are in
- * reverse address order because MWCC with -inline deferred emits functions last-defined first. */
+ * the class: in the North American Xbox release, which links most files of this folder in
+ * alphabetical order, this one (0x5BC20) stands between RenderStatic.cpp and ScoreData.cpp.
+ * Definitions are in reverse address order because MWCC with -inline deferred emits functions
+ * last-defined first. */
 
 /* The routes through the story: for each step the branch that the route takes, an index into
  * s_routeStages[step]. */

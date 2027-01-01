@@ -1,9 +1,9 @@
 /* The commands that are not only for players, NPCs or gadgets: the members of 29 children of
  * CharCommand that are not inline (CharCommonCommand.h).
  *
- * File name inferred: the North American Xbox release links the files of a folder in alphabetical
- * order, without regard to case, and this one (0x504B0) stands between CharCommandUnit.cpp and
- * CharInfo.cpp there.
+ * File name inferred: the North American Xbox release links most files of this folder in
+ * alphabetical order, without regard to case, and this one (0x504B0) stands between
+ * CharCommandUnit.cpp and CharInfo.cpp there.
  *
  * The overrides of GetDescription format their values with sprintf into a 64-byte local buffer
  * without a bound, so the text, including its terminator, must fit in 64 bytes; the widths in the
