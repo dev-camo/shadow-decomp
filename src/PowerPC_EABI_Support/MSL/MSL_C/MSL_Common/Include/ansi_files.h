@@ -98,7 +98,7 @@ typedef struct _FILE {
     /* 0x48 */ __idle_proc idle_fn;
     /* 0x4C */ struct _FILE *next_file;
 } FILE;
-CHECK_SIZEOF(FILE, 0x50);
+CHECK_SIZEOF_GC(FILE, 0x50);
 
 typedef struct _files {
     FILE _stdin;
@@ -106,7 +106,7 @@ typedef struct _files {
     FILE _stderr;
     FILE empty;
 } files;
-CHECK_SIZEOF(files, 0x140);
+CHECK_SIZEOF_GC(files, 0x140);
 
 #define _IONBF 0
 #define _IOLBF 1
