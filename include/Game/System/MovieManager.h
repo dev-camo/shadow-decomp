@@ -17,10 +17,11 @@ typedef void (*TMovieManagerCallback)(void *arg);
  * at a time (g_movieManager). */
 class TMovieManager : public Task {
   public:
-    /* Inline (expanded in PlayMovie, no out-of-line copy). Japan (GUPJ8P) and PAL (GUPP8P) also
-     * save g_gameState.frameTime.noFrameWait and set it, so that the game does not wait for its
-     * frame period while the movie plays (meaning of the flag from UpdateFrameTime); the destructor
-     * restores it. */
+    /* Inline (expanded in PlayMovie, no out-of-line copy). Outside the USA it also saves
+     * g_gameState.frameTime.noFrameWait and sets it, so that the game does not wait for its frame
+     * period while the movie plays (meaning of the flag from UpdateFrameTime); the destructor
+     * restores it. This holds for both consoles: the PS2's releases for Japan, Europe and Korea
+     * allocate 0x10 bytes more than the one for the USA. */
     TMovieManager(Task *parent, TMovieManagerCallback callback, void *callbackArg);
     virtual ~TMovieManager();
     /* Copies the current frame into the next texture of the ring and finishes the task when the
@@ -37,7 +38,7 @@ class TMovieManager : public Task {
     /* 0x094 */ int m_rasterIndex;          /* the texture holding the newest frame */
     /* 0x098 */ TMovieManagerCallback m_callback;
     /* 0x09C */ void *m_callbackArg;
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
     /* 0x0A0 */ bool m_savedNoFrameWait;    /* name inferred */
     /* 0x0A1 */ u8 field_0xA1[0xA8 - 0xA1]; /* not accessed in this file */
 #endif
@@ -45,7 +46,7 @@ class TMovieManager : public Task {
     /* 0x0A0 (USA) / 0x0A8 (JP/PAL) */ MwsfdFrmObj m_frame;
 };
 /* The size PlayMovie allocates (0x8003714C in USA). */
-#if defined(VERSION_GUPE8P)
+#if defined(VERSION_GUPE8P) || defined(VERSION_SLUS_212_61)
 CHECK_SIZEOF(TMovieManager, 0x130);
 #else
 CHECK_SIZEOF(TMovieManager, 0x138);
