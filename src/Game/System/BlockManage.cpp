@@ -201,8 +201,7 @@ void TBlockManage::UpdateParts() {
     }
 }
 
-bool TBlockManage::IsInsideBox(const Vector3 *min, const Vector3 *max,
-                               const Vector3 *position) const {
+bool TBlockManage::IsInsideBox(const RwV3d *min, const RwV3d *max, const Vector3 *position) const {
     if (!position) {
         const Vector3 &camera = CameraManager::Instance()->GetEye(0);
         if (camera.x < min->x) {

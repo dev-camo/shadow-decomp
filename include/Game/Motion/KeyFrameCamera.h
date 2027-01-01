@@ -4,6 +4,7 @@
 #include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
+#include <rw/rwcore.h>
 #include "layout_check.h"
 
 struct KeyFrameMotion;
@@ -29,8 +30,8 @@ struct TargetRollCameraRecord {
     /* 0x08 */ float aspectRatio;
     /* 0x0C */ float nearPlane;
     /* 0x10 */ float farPlane;
-    /* 0x14 */ Vector3 position;
-    /* 0x20 */ Vector3 target;
+    /* 0x14 */ RwV3d position;
+    /* 0x20 */ RwV3d target;
     /* 0x2C */ s32 roll;
 };
 CHECK_SIZEOF(TargetRollCameraRecord, 0x30);
