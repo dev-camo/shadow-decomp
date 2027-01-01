@@ -53,8 +53,8 @@ class NpcMotion : public PlayerMotion {
 
     /* 0x458 */ boost::shared_ptr<Npc> m_npcOwner;
 };
-CHECK_SIZEOF(NpcMotion, 0x460);
-CHECK_OFFSETOF(NpcMotion, m_npcOwner, 0x458);
+CHECK_SIZEOF_GC(NpcMotion, 0x460);
+CHECK_OFFSETOF_GC(NpcMotion, m_npcOwner, 0x458);
 
 namespace Sonic {
 /* Creates Sonic's motion task for owner under parent and returns it, or null when the allocation

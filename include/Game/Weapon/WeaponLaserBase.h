@@ -27,7 +27,7 @@ class WeaponLaserBase : public WeaponGunBase {
     /* Every shot gets a copy of it (BulletParam::m_reflectCallback). */
     /* 0x3C */ LaserReflectCallbackHolder m_reflectCallback;
 };
-CHECK_SIZEOF(Weapon::WeaponLaserBase, 0x48);
+CHECK_SIZEOF_GC(Weapon::WeaponLaserBase, 0x48);
 
 } // namespace Weapon
 

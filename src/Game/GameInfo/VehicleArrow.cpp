@@ -64,7 +64,7 @@ class VehicleArrowImpl {
     /* 0x18 */ float m_farDistance;  /* nor above this one */
     /* 0x1C */ Vector3 m_position;
 };
-CHECK_SIZEOF(VehicleArrowImpl, 0x28);
+CHECK_SIZEOF_GC(VehicleArrowImpl, 0x28);
 
 VehicleArrowImpl::VehicleArrowImpl() {
     m_project = 0;

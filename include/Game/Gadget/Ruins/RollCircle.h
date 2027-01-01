@@ -134,7 +134,7 @@ class RollCircle : public Gadget {
     /* 0x88 */ std::vector<u32> m_queued;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
-CHECK_SIZEOF(RollCircle, 0x98);
+CHECK_SIZEOF_GC(RollCircle, 0x98);
 CHECK_SIZEOF(RollCircle::ObjList, 0xC);
 CHECK_SIZEOF(std::vector<u32>, 0xC);
 

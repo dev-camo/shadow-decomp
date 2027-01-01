@@ -91,7 +91,7 @@ class SetPopFooting : public Gadget {
     /* 0x74 */ float m_offset;   /* along the z axis: 0 out, -s_hiddenDepth hidden */
     /* 0x78 */ BitSet32 m_flags; /* Flag bits */
 };
-CHECK_SIZEOF(SetPopFooting, 0x80);
+CHECK_SIZEOF_GC(SetPopFooting, 0x80);
 
 const char *SetPopFooting::s_name = "SetPopFooting";
 

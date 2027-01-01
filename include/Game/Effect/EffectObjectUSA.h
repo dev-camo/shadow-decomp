@@ -22,7 +22,7 @@ class EffectObjectUSA : public ::Effect::RW3::EffectObjectRW3 {
     /* Material parameters applied to m_clump with SetClumpMaterialParam. */
     /* 0x134 */ MaterialParam m_materialParam;
 };
-CHECK_SIZEOF(EffectObjectUSA, 0x160);
+CHECK_SIZEOF_GC(EffectObjectUSA, 0x160);
 
 } // namespace Effect
 } // namespace System

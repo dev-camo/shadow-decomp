@@ -43,7 +43,7 @@ class SatelliteLaser : public Task {
     /* 0x48 */ int m_kind;         /* Kind value (KIND_01 or KIND_02), from the create function */
     /* 0x4C */ float m_timer;      /* time left until the explosion; starts at 1 */
 };
-CHECK_SIZEOF(SatelliteLaser, 0x50);
+CHECK_SIZEOF_GC(SatelliteLaser, 0x50);
 
 } // namespace BulletSatelliteLaser
 

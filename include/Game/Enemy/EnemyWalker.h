@@ -29,6 +29,6 @@ class EnemyWalker : public EnemyWalkerCommon {
     virtual WaitActMoveType GetWaitActMoveType() = 0;
     virtual int GetDashMotion() const = 0;
 };
-CHECK_SIZEOF(EnemyWalker, 0x274);
+CHECK_SIZEOF_GC(EnemyWalker, 0x274);
 
 #endif

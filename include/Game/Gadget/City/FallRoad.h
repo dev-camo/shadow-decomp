@@ -57,6 +57,6 @@ class FallRoad : public Gadget {
     /* 0x70 */ float m_bounce;     /* the model's vertical offset after landing */
     /* 0x74 */ float m_prevBounce; /* m_bounce of the previous frame */
 };
-CHECK_SIZEOF(FallRoad, 0x78);
+CHECK_SIZEOF_GC(FallRoad, 0x78);
 
 #endif

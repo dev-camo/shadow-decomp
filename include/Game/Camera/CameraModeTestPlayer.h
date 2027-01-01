@@ -32,7 +32,7 @@ class CameraModeTestPlayer : public PJSCameraMode {
     /* 0x801C6454. */
     virtual ~CameraModeTestPlayer();
 };
-CHECK_SIZEOF(CameraModeTestPlayer, 0xAC);
+CHECK_SIZEOF_GC(CameraModeTestPlayer, 0xAC);
 
 } // namespace PJSCamera
 

@@ -31,7 +31,7 @@ class InitializeArgsEdgeHang : public InitializeArgs {
     /* 0x14 */ Vector3 m_normal;                     /* of the wall below the edge */
     /* 0x20 */ boost::weak_ptr<CharInfo> m_charInfo; /* to which the wall belongs; may be empty */
 };
-CHECK_SIZEOF(InitializeArgsEdgeHang, 0x28);
+CHECK_SIZEOF_GC(InitializeArgsEdgeHang, 0x28);
 
 /* Player::Behavior::EdgeHang (class name from RTTI): the player hangs on an edge and climbs up or
  * lets go, 0x50 bytes. m_mode, m_restTime and m_passedUpTime have their names from the debug
@@ -85,7 +85,7 @@ class EdgeHang : public Behavior {
     /* 0x3C */ Vector3 m_edgeNormal;                 /* of the wall below the edge */
     /* 0x48 */ boost::weak_ptr<CharInfo> m_edgeInfo; /* to which the edge belongs */
 };
-CHECK_SIZEOF(EdgeHang, 0x50);
+CHECK_SIZEOF_GC(EdgeHang, 0x50);
 
 extern const BehaviorDesc g_edgeHangBehaviorDesc;
 

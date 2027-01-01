@@ -89,7 +89,7 @@ class WeaponVacuumBase : public WeaponBase {
     /* 0x50 */ int m_vacuumedAmmo;
     /* 0x54 */ int m_pendingVacuumedAmmo;
 };
-CHECK_SIZEOF(Weapon::WeaponVacuumBase, 0x58);
+CHECK_SIZEOF_GC(Weapon::WeaponVacuumBase, 0x58);
 
 } // namespace Weapon
 

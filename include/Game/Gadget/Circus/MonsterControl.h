@@ -59,6 +59,6 @@ class MonsterControl : public Gadget {
     /* 0x48 */ MonsterControlParams m_params;
     /* 0x58 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
 };
-CHECK_SIZEOF(MonsterControl, 0x60);
+CHECK_SIZEOF_GC(MonsterControl, 0x60);
 
 #endif

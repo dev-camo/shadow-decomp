@@ -107,7 +107,7 @@ class PowerDeviceCage : public Gadget {
     /* 0x60 */ AudioLoopHandle m_idleSound;
     /* 0x7C */ AudioLoopHandle m_activeSound;
 };
-CHECK_SIZEOF(PowerDeviceCage, 0x98);
+CHECK_SIZEOF_GC(PowerDeviceCage, 0x98);
 
 /* The state that the owner keeps between the creations of the gadget (class name from RTTI, derived
  * from SetAdapterState; the member name is inferred). m_triggered is false when the constructor of

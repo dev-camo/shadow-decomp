@@ -113,7 +113,7 @@ class BulletGun : public BulletBase {
     /* 0x50 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
     /* 0x58 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
 };
-CHECK_SIZEOF(Weapon::Bullet::BulletGun, 0x60);
+CHECK_SIZEOF_GC(Weapon::Bullet::BulletGun, 0x60);
 
 } // namespace Bullet
 } // namespace Weapon

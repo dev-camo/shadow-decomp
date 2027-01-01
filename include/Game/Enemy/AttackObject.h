@@ -55,8 +55,8 @@ CHECK_OFFSETOF(AttackObjectParams, ranges, 0x04);
 CHECK_OFFSETOF(AttackObjectParams, damage, 0x10);
 CHECK_OFFSETOF(AttackObjectParams, defense, 0x1C);
 CHECK_OFFSETOF(AttackObjectParams, position, 0x20);
-CHECK_OFFSETOF(AttackObjectParams, rotation, 0x2C);
-CHECK_SIZEOF(AttackObjectParams, 0x38);
+CHECK_OFFSETOF_GC(AttackObjectParams, rotation, 0x2C);
+CHECK_SIZEOF_GC(AttackObjectParams, 0x38);
 
 class AttackObject {
   public:
@@ -117,18 +117,18 @@ class AttackObject {
     AttackObject(const AttackObject &);
     AttackObject &operator=(const AttackObject &);
 };
-CHECK_OFFSETOF(AttackObject, m_position, 0x04);
-CHECK_OFFSETOF(AttackObject, m_previousPosition, 0x10);
-CHECK_OFFSETOF(AttackObject, m_rotation, 0x1C);
-CHECK_OFFSETOF(AttackObject, field_0x28, 0x28);
-CHECK_OFFSETOF(AttackObject, m_params, 0x34);
-CHECK_OFFSETOF(AttackObject, m_elapsedTime, 0x6C);
-CHECK_OFFSETOF(AttackObject, m_finished, 0x70);
-CHECK_OFFSETOF(AttackObject, field_0x71, 0x71);
-CHECK_OFFSETOF(AttackObject, field_0x72, 0x72);
-CHECK_OFFSETOF(AttackObject, field_0x74, 0x74);
-CHECK_OFFSETOF(AttackObject, m_colli, 0x78);
-CHECK_SIZEOF(AttackObject, 0x80);
+CHECK_OFFSETOF_GC(AttackObject, m_position, 0x04);
+CHECK_OFFSETOF_GC(AttackObject, m_previousPosition, 0x10);
+CHECK_OFFSETOF_GC(AttackObject, m_rotation, 0x1C);
+CHECK_OFFSETOF_GC(AttackObject, field_0x28, 0x28);
+CHECK_OFFSETOF_GC(AttackObject, m_params, 0x34);
+CHECK_OFFSETOF_GC(AttackObject, m_elapsedTime, 0x6C);
+CHECK_OFFSETOF_GC(AttackObject, m_finished, 0x70);
+CHECK_OFFSETOF_GC(AttackObject, field_0x71, 0x71);
+CHECK_OFFSETOF_GC(AttackObject, field_0x72, 0x72);
+CHECK_OFFSETOF_GC(AttackObject, field_0x74, 0x74);
+CHECK_OFFSETOF_GC(AttackObject, m_colli, 0x78);
+CHECK_SIZEOF_GC(AttackObject, 0x80);
 
 struct FlyingObjectParams {
     enum Flags { CHECK_LAND = 1 };
@@ -165,8 +165,8 @@ class FlyingObject : public AttackObject {
     FlyingObject(const FlyingObject &);
     FlyingObject &operator=(const FlyingObject &);
 };
-CHECK_OFFSETOF(FlyingObject, field_0x80, 0x80);
-CHECK_OFFSETOF(FlyingObject, m_flight, 0x8C);
-CHECK_SIZEOF(FlyingObject, 0xA4);
+CHECK_OFFSETOF_GC(FlyingObject, field_0x80, 0x80);
+CHECK_OFFSETOF_GC(FlyingObject, m_flight, 0x8C);
+CHECK_SIZEOF_GC(FlyingObject, 0xA4);
 
 #endif

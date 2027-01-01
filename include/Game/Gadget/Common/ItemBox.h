@@ -35,7 +35,7 @@ struct ItemBoxIcon {
     /* 0x20 */ s32 m_item;    /* the item shown, an ItemBox::Type */
     /* 0x24 */ float m_timer; /* the roulette's countdown to the next item (see ItemBox::Update) */
 };
-CHECK_SIZEOF(SetItem::ItemBoxIcon, 0x28);
+CHECK_SIZEOF_GC(SetItem::ItemBoxIcon, 0x28);
 
 /* SetItem::ItemBox (class name from the RTTI of boost's checked_deleter<SetItem::ItemBox>, which
  * owns it through shared pointers): an item box holding one of the items in s_itemNames, with the
@@ -164,7 +164,7 @@ class ItemBox {
     /* 0x50 */ float m_delay;    /* seconds until the callbacks are set */
     /* 0x54 */ BitSet32 m_flags; /* Flag bits */
 };
-CHECK_SIZEOF(SetItem::ItemBox, 0x58);
+CHECK_SIZEOF_GC(SetItem::ItemBox, 0x58);
 
 /* SetItem::VacuumItemBox (class name from RTTI, with VacuumObject as its only base): the box's item
  * while a character pulls it in (inferred from the name). Its constructor passes m_item to

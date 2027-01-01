@@ -17,7 +17,7 @@ class PJSCameraMode : public SonicteamUSA::System::Camera::CameraMode {
     /* 0x801D06D8. */
     virtual ~PJSCameraMode();
 };
-CHECK_SIZEOF(PJSCameraMode, 0xAC);
+CHECK_SIZEOF_GC(PJSCameraMode, 0xAC);
 
 } // namespace PJSCamera
 

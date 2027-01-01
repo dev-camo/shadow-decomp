@@ -103,6 +103,6 @@ class ElecSecurityCode {
     /* 0x110 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
     /* 0x118 */ SplitSide m_splitSide;
 };
-CHECK_SIZEOF(ElecSecurityCode, 0x11C);
+CHECK_SIZEOF_GC(ElecSecurityCode, 0x11C);
 
 #endif

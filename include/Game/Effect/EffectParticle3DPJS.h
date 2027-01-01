@@ -18,7 +18,7 @@ class EffectParticle3DPJS : public SonicteamUSA::System::Effect::EffectParticle3
                         System::EffectManager *manager);
     virtual ~EffectParticle3DPJS();
 };
-CHECK_SIZEOF(EffectParticle3DPJS, 0x188);
+CHECK_SIZEOF_GC(EffectParticle3DPJS, 0x188);
 
 } // namespace PJS
 } // namespace Effect

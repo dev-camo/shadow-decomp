@@ -80,7 +80,7 @@ class WarpStateTable : public Sonicteam::System::Singleton<WarpStateTable> {
 
     /* 0x000 */ WarpState m_busy[256];
 };
-CHECK_SIZEOF(WarpHole::WarpStateTable, 0x400);
+CHECK_SIZEOF_GC(WarpHole::WarpStateTable, 0x400);
 
 /* Walks the owners with the com id of the search's owner and, for the first other owner of kind
  * 0x1F (also the id in this file's descriptor; that both mean the warp hole is inferred), copies

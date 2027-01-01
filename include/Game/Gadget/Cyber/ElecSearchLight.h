@@ -137,6 +137,6 @@ class ElecSearchLight : public Gadget {
     /* 0x428 */ float m_brightness; /* scales the cone's colours; 0 while broken */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
-CHECK_SIZEOF(ElecSearchLight, 0x430);
+CHECK_SIZEOF_GC(ElecSearchLight, 0x430);
 
 #endif

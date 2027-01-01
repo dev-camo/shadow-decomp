@@ -24,7 +24,7 @@ class EffectGlobalParam : public EffectElement {
     /* 0x104 */ float m_duration;
     /* 0x108 */ const EffectGlobalParamData *m_paramData;
 };
-CHECK_SIZEOF(EffectGlobalParam, 0x10C);
+CHECK_SIZEOF_GC(EffectGlobalParam, 0x10C);
 
 } // namespace System
 } // namespace Effect

@@ -244,7 +244,7 @@ class BirdBase : public TVehicleBase {
     /* 0x118 */ float m_damageCooldown;  /* remaining damage cooldown and blink timer */
     /* 0x11C */ float m_pathReturnTimer; /* idle time toward m_params->pathReturnDelay */
 };
-CHECK_SIZEOF(Vehicle::BirdBase::BirdBase, 0x120);
+CHECK_SIZEOF_GC(Vehicle::BirdBase::BirdBase, 0x120);
 
 } // namespace BirdBase
 } // namespace Vehicle

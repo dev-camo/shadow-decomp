@@ -56,7 +56,7 @@ class PickupBase : public GadgetCharInfo {
 
     /* 0x6C */ u8 field_0x6C[0x70 - 0x6C];
 };
-CHECK_SIZEOF(PickupBase, 0x70);
+CHECK_SIZEOF_GC(PickupBase, 0x70);
 
 /* GadgetPickup::PickupBaseTask (class name from RTTI, with Task as its only base): the task that
  * updates a pickup object. Its constructor (0x80168944) builds the Task under parent, copies unit,

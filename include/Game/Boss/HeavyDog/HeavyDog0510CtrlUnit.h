@@ -72,7 +72,7 @@ class HeavyDog0510CtrlUnit_FixLookCharCamera : public HeavyDog0510CtrlUnit,
      * STATE_RESET (name inferred). */
     /* 0x40 */ State m_state;
 };
-CHECK_SIZEOF(HeavyDog0510CtrlUnit_FixLookCharCamera, 0x54);
+CHECK_SIZEOF_GC(HeavyDog0510CtrlUnit_FixLookCharCamera, 0x54);
 
 /* Holds a weak pointer to a thrown bomb. The constructor creates the bomb under the boss task
  * (CreateThrowBomb, ThrowBomb::KIND_STANDARD) and, when the weak pointer then locks, passes the

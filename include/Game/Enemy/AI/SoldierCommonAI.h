@@ -37,7 +37,7 @@ class SoldierCommonAI : public EnemyBaseAI {
     SoldierCommonAI(const SoldierCommonAI &);
     SoldierCommonAI &operator=(const SoldierCommonAI &);
 };
-CHECK_SIZEOF(SoldierCommonAI, 0x80);
+CHECK_SIZEOF_GC(SoldierCommonAI, 0x80);
 
 /* Original RTTI names: the two waiting states that the soldier AI classes share. Each has one
  * instance, constructed on first use by its accessor (name inferred); the constructors and slots

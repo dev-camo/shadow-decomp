@@ -39,8 +39,8 @@ class PlayerStageStatus {
     /* 0x2C */ ScoreCounters m_scores;
     /* 0x44 */ VehicleHealth m_vehicle;
 };
-CHECK_OFFSETOF(PlayerStageStatus, m_lives, 0x20);
-CHECK_SIZEOF(PlayerStageStatus, 0x4C);
+CHECK_OFFSETOF_GC(PlayerStageStatus, m_lives, 0x20);
+CHECK_SIZEOF_GC(PlayerStageStatus, 0x4C);
 
 /* The singleton with all of it (accessor USA (GUPE8P) 0x80079808). */
 class StageStatus : public Sonicteam::System::Singleton<StageStatus> {
@@ -68,8 +68,8 @@ class StageStatus : public Sonicteam::System::Singleton<StageStatus> {
     /* 0x728 */ PlayerStageStatus m_players[2];
     /* 0x7C0 */ u8 field_0x7C0[0x7C4 - 0x7C0];
 };
-CHECK_OFFSETOF(StageStatus, m_gauges, 0x70C);
-CHECK_OFFSETOF(StageStatus, m_keys, 0x724);
-CHECK_SIZEOF(StageStatus, 0x7C4);
+CHECK_OFFSETOF_GC(StageStatus, m_gauges, 0x70C);
+CHECK_OFFSETOF_GC(StageStatus, m_keys, 0x724);
+CHECK_SIZEOF_GC(StageStatus, 0x7C4);
 
 #endif

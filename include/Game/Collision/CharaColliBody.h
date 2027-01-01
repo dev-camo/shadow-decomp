@@ -89,8 +89,8 @@ class CharaColliBody : public CharaColliBaseCharInfo {
     CharaColliBody &operator=(const CharaColliBody &);
 };
 CHECK_OFFSETOF(CharaColliBody, m_position, 0x40);
-CHECK_OFFSETOF(CharaColliBody, m_range, 0x5C);
-CHECK_SIZEOF(CharaColliBody, 0x64);
+CHECK_OFFSETOF_GC(CharaColliBody, m_range, 0x5C);
+CHECK_SIZEOF_GC(CharaColliBody, 0x64);
 
 } // namespace CharaColli
 } // namespace System

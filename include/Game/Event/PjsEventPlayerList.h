@@ -137,7 +137,7 @@ class PjsEventPlayerList {
     /* The scene that has the list; the actors get it when they are created. */
     /* 0xE08 */ TPjsEventActionScene *m_scene;
 };
-CHECK_SIZEOF(PjsEventPlayerList::Entry, 0x38);
-CHECK_SIZEOF(PjsEventPlayerList, 0xE0C);
+CHECK_SIZEOF_GC(PjsEventPlayerList::Entry, 0x38);
+CHECK_SIZEOF_GC(PjsEventPlayerList, 0xE0C);
 
 #endif

@@ -89,7 +89,7 @@ struct WorkState {
     /* 0x4 */ Action m_current;
     /* 0x8 */ Action m_next;
 };
-CHECK_SIZEOF(WorkState, 0xC);
+CHECK_SIZEOF_GC(WorkState, 0xC);
 
 /* Player::Npc::BossSonic::BossSonicWork (class name from boost::checked_deleter RTTI): shared
  * state held by Boss Sonic's controls, created by BossSonic (BossSonic.cpp). Member types
@@ -148,12 +148,12 @@ struct BossSonicWork {
     /* 0x30 */ Vector3 m_moveGoal;
     /* 0x3C */ boost::scoped_ptr<UnkObject_8033A8B4> field_0x3C;
 };
-CHECK_OFFSETOF(BossSonicWork, m_npc, 0x10);
-CHECK_OFFSETOF(BossSonicWork, m_target, 0x18);
-CHECK_OFFSETOF(BossSonicWork, m_partner, 0x20);
-CHECK_OFFSETOF(BossSonicWork, m_desires, 0x28);
-CHECK_OFFSETOF(BossSonicWork, field_0x3C, 0x3C);
-CHECK_SIZEOF(BossSonicWork, 0x40);
+CHECK_OFFSETOF_GC(BossSonicWork, m_npc, 0x10);
+CHECK_OFFSETOF_GC(BossSonicWork, m_target, 0x18);
+CHECK_OFFSETOF_GC(BossSonicWork, m_partner, 0x20);
+CHECK_OFFSETOF_GC(BossSonicWork, m_desires, 0x28);
+CHECK_OFFSETOF_GC(BossSonicWork, field_0x3C, 0x3C);
+CHECK_SIZEOF_GC(BossSonicWork, 0x40);
 
 /* Allocates the Boss Sonic restart control (an unnamed-namespace subclass of
  * Player::Control::ControlBase, 0x1C bytes, name "BossSonicRestart") bound to work. Returns null if

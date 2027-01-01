@@ -58,6 +58,6 @@ struct SequenceState {
      * StageAction::Result2PAction indexes them by GameState::roundWinner. */
     /* 0x70 */ CharacterId characters[2];
 };
-CHECK_SIZEOF(SequenceState, 0x78);
+CHECK_SIZEOF_GC(SequenceState, 0x78);
 
 #endif

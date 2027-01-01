@@ -22,7 +22,7 @@ class EffectRayUSA : public ::Effect::RW3::EffectRayRW3 {
 
     /* 0x138 */ int m_savedRenderGroup;
 };
-CHECK_SIZEOF(EffectRayUSA, 0x13C);
+CHECK_SIZEOF_GC(EffectRayUSA, 0x13C);
 
 } // namespace Effect
 } // namespace System

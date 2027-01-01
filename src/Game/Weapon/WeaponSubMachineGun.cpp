@@ -42,7 +42,7 @@ class SubMachineGun : public WeaponGunBase {
 
     static const char *s_name;
 };
-CHECK_SIZEOF(Weapon::SubMachineGun, 0x3C);
+CHECK_SIZEOF_GC(Weapon::SubMachineGun, 0x3C);
 
 const char *SubMachineGun::s_name = "SubMachineGun";
 

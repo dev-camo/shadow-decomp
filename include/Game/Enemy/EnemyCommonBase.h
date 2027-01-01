@@ -20,6 +20,6 @@ class TEnemyCommonBase : public EnemyRefBase, public EnemyParamCommon, public En
     }
     virtual ~TEnemyCommonBase() {}
 };
-CHECK_SIZEOF(TEnemyCommonBase, 0x1AC);
+CHECK_SIZEOF_GC(TEnemyCommonBase, 0x1AC);
 
 #endif

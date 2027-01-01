@@ -60,7 +60,7 @@ struct BalloonHitContext {
     /* Set by GiveItem, which then does nothing in later calls. */
     /* 0x10 */ bool done;
 };
-CHECK_SIZEOF(BalloonHitContext, 0x14);
+CHECK_SIZEOF_GC(BalloonHitContext, 0x14);
 
 /* Gives the context's item to a character (name inferred): the callback for the players that touch
  * the balloon, also called directly for the character that attacks it (OnDamage) or draws it in

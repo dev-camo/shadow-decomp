@@ -98,7 +98,7 @@ class Parachute : public Task {
      * bytes after m_sweepFlags are alignment padding (the class is 8-byte aligned); whether the
      * original declares anything there is not known. */
 };
-CHECK_SIZEOF(Parachute, 0x68);
+CHECK_SIZEOF_GC(Parachute, 0x68);
 
 } // namespace Parachute
 

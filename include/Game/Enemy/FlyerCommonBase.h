@@ -153,20 +153,20 @@ class FlyerCommonBase : public EnemyFlyerCommon {
     /* 0x300 */ Vector3 m_pathMovement;
     /* 0x30C */ bool m_movingOnPath; /* set while FlyerCommonAI's path state is active */
 };
-CHECK_OFFSETOF(FlyerCommonBase, m_path, 0x268);
-CHECK_OFFSETOF(FlyerCommonBase, field_0x2D4, 0x2D4);
-CHECK_OFFSETOF(FlyerCommonBase, m_floatDirection, 0x2D8);
-CHECK_OFFSETOF(FlyerCommonBase, m_floatWidth, 0x2DC);
-CHECK_OFFSETOF(FlyerCommonBase, m_pathSpeed, 0x2E0);
-CHECK_OFFSETOF(FlyerCommonBase, m_pathDistance, 0x2E4);
-CHECK_OFFSETOF(FlyerCommonBase, m_attackStart, 0x2E8);
-CHECK_OFFSETOF(FlyerCommonBase, m_attackEnd, 0x2EC);
-CHECK_OFFSETOF(FlyerCommonBase, m_attackDuration, 0x2F0);
-CHECK_OFFSETOF(FlyerCommonBase, m_pathState, 0x2F4);
-CHECK_OFFSETOF(FlyerCommonBase, m_rotationBlend, 0x2F8);
-CHECK_OFFSETOF(FlyerCommonBase, m_rotationBlendRate, 0x2FC);
-CHECK_OFFSETOF(FlyerCommonBase, m_pathMovement, 0x300);
-CHECK_OFFSETOF(FlyerCommonBase, m_movingOnPath, 0x30C);
-CHECK_SIZEOF(FlyerCommonBase, 0x314);
+CHECK_OFFSETOF_GC(FlyerCommonBase, m_path, 0x268);
+CHECK_OFFSETOF_GC(FlyerCommonBase, field_0x2D4, 0x2D4);
+CHECK_OFFSETOF_GC(FlyerCommonBase, m_floatDirection, 0x2D8);
+CHECK_OFFSETOF_GC(FlyerCommonBase, m_floatWidth, 0x2DC);
+CHECK_OFFSETOF_GC(FlyerCommonBase, m_pathSpeed, 0x2E0);
+CHECK_OFFSETOF_GC(FlyerCommonBase, m_pathDistance, 0x2E4);
+CHECK_OFFSETOF_GC(FlyerCommonBase, m_attackStart, 0x2E8);
+CHECK_OFFSETOF_GC(FlyerCommonBase, m_attackEnd, 0x2EC);
+CHECK_OFFSETOF_GC(FlyerCommonBase, m_attackDuration, 0x2F0);
+CHECK_OFFSETOF_GC(FlyerCommonBase, m_pathState, 0x2F4);
+CHECK_OFFSETOF_GC(FlyerCommonBase, m_rotationBlend, 0x2F8);
+CHECK_OFFSETOF_GC(FlyerCommonBase, m_rotationBlendRate, 0x2FC);
+CHECK_OFFSETOF_GC(FlyerCommonBase, m_pathMovement, 0x300);
+CHECK_OFFSETOF_GC(FlyerCommonBase, m_movingOnPath, 0x30C);
+CHECK_SIZEOF_GC(FlyerCommonBase, 0x314);
 
 #endif

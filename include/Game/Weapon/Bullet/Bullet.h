@@ -92,7 +92,7 @@ class BulletParam {
      * the same with 0x44 and 0x48). */
     /* 0x38 */ LaserReflectCallbackHolder m_reflectCallback;
 };
-CHECK_SIZEOF(BulletParam, 0x44);
+CHECK_SIZEOF_GC(BulletParam, 0x44);
 
 /* The bullet table: the description of the bullet that each weapon kind shoots. The functions index
  * the table without a range check and require a kind below Weapon::Kind::Count. The kind None, the

@@ -68,7 +68,7 @@ class AirWing : public BirdBase {
         }
     }
 };
-CHECK_SIZEOF(Vehicle::BirdBase::AirWing, 0x120);
+CHECK_SIZEOF_GC(Vehicle::BirdBase::AirWing, 0x120);
 
 } // namespace BirdBase
 } // namespace Vehicle

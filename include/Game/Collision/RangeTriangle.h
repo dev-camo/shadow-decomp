@@ -87,8 +87,8 @@ class RangeTriangle : public RangeBase {
     /* 0x5C */ Vector3 m_normal;
     /* 0x68 */ bool m_hasNormal;
 };
-CHECK_OFFSETOF(RangeTriangle, m_vertices, 0x38);
-CHECK_SIZEOF(RangeTriangle, 0x6C);
+CHECK_OFFSETOF_GC(RangeTriangle, m_vertices, 0x38);
+CHECK_SIZEOF_GC(RangeTriangle, 0x6C);
 } // namespace Range
 } // namespace System
 } // namespace SonicteamUSA

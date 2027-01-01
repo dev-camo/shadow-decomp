@@ -158,7 +158,7 @@ class GunRobot : public EnemyWalker {
     /* 0x2F0 */ boost::weak_ptr<Effect::System::EffectElement> m_dashEffect;
     // The shared EnemyReferer base follows at 0x2F8 (type record base list 0x8052FB68, USA).
 };
-CHECK_SIZEOF(GunRobot, 0x2FC);
+CHECK_SIZEOF_GC(GunRobot, 0x2FC);
 
 /* Original RTTI name: the GUN_ROBOT gadget. */
 class GunRobotTask : public EnemyTemplate<GunRobot, GunRobotAI> {
@@ -172,6 +172,6 @@ class GunRobotTask : public EnemyTemplate<GunRobot, GunRobotAI> {
     static void Create(SetAdapter *owner);
     static const char *s_name;
 };
-CHECK_SIZEOF(GunRobotTask, 0x3B0);
+CHECK_SIZEOF_GC(GunRobotTask, 0x3B0);
 
 #endif

@@ -253,7 +253,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     /* 0x118 */ BitSet32 m_sweepFlags; /* SweepFlag bits */
     /* 0x11C */ State m_state;
 };
-CHECK_SIZEOF(ContainerNormal, 0x120);
+CHECK_SIZEOF_GC(ContainerNormal, 0x120);
 
 } // namespace Container
 

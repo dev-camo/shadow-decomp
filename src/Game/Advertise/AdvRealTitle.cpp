@@ -119,7 +119,7 @@ class Phase::phaseImpl {
      * GameState::isFirstTitle; name inferred). */
     /* 0x34 */ float m_firstTitleDelay;
 };
-CHECK_SIZEOF(Phase::phaseImpl, 0x38);
+CHECK_SIZEOF_GC(Phase::phaseImpl, 0x38);
 
 static const char *s_projectName = "csdFiles/honban";
 

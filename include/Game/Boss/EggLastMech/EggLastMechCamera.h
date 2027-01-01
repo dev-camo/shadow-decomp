@@ -108,11 +108,11 @@ class EggLastMechCamera {
 };
 CHECK_OFFSETOF(EggLastMechCamera, m_request, 0xC);
 CHECK_OFFSETOF(EggLastMechCamera, m_motion, 0x1C);
-CHECK_OFFSETOF(EggLastMechCamera, m_matrix, 0x28);
-CHECK_OFFSETOF(EggLastMechCamera, m_finished, 0x58);
-CHECK_OFFSETOF(EggLastMechCamera, m_updateDisabled, 0x5A);
-CHECK_OFFSETOF(EggLastMechCamera, m_stopDistanceSquared, 0x5C);
-CHECK_SIZEOF(EggLastMechCamera, 0x60);
+CHECK_OFFSETOF_GC(EggLastMechCamera, m_matrix, 0x28);
+CHECK_OFFSETOF_GC(EggLastMechCamera, m_finished, 0x58);
+CHECK_OFFSETOF_GC(EggLastMechCamera, m_updateDisabled, 0x5A);
+CHECK_OFFSETOF_GC(EggLastMechCamera, m_stopDistanceSquared, 0x5C);
+CHECK_SIZEOF_GC(EggLastMechCamera, 0x60);
 
 } // namespace EggLastMech
 

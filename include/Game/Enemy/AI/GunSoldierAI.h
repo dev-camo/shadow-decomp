@@ -36,7 +36,7 @@ class GunSoldierAI : public SoldierCommonAI {
     // here.
     /* 0x7C */ GunSoldierBase *m_gunSoldier;
 };
-CHECK_SIZEOF(GunSoldierAI, 0x84);
+CHECK_SIZEOF_GC(GunSoldierAI, 0x84);
 
 } // namespace GunSoldier
 

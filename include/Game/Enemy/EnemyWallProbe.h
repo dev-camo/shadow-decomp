@@ -32,9 +32,9 @@ class EnemyWallProbe : public EnemyReferer {
     /* 0x20 */ FlagHistory m_contact;
 };
 CHECK_OFFSETOF(EnemyWallProbe, m_enemy, 0x0);
-CHECK_OFFSETOF(EnemyWallProbe, m_sphere, 0x4);
-CHECK_OFFSETOF(EnemyWallProbe, m_displacement, 0x14);
-CHECK_OFFSETOF(EnemyWallProbe, m_contact, 0x20);
-CHECK_SIZEOF(EnemyWallProbe, 0x24);
+CHECK_OFFSETOF_GC(EnemyWallProbe, m_sphere, 0x4);
+CHECK_OFFSETOF_GC(EnemyWallProbe, m_displacement, 0x14);
+CHECK_OFFSETOF_GC(EnemyWallProbe, m_contact, 0x20);
+CHECK_SIZEOF_GC(EnemyWallProbe, 0x24);
 
 #endif

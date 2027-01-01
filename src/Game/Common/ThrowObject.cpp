@@ -148,7 +148,7 @@ class ThrowObjectImpl {
     /* 0x58 */ boost::weak_ptr<EffectElement> m_effect;
     /* 0x60 */ boost::weak_ptr<CharInfo> m_owner;
 };
-CHECK_SIZEOF(ThrowObjectImpl, 0x68);
+CHECK_SIZEOF_GC(ThrowObjectImpl, 0x68);
 
 ThrowObjectImpl::ThrowObjectImpl() {
     m_distance = 0.0f;

@@ -132,7 +132,7 @@ class Balloon : public Gadget {
     /* 0x78 */ float m_angularSpeed;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
-CHECK_SIZEOF(Balloon, 0x80);
+CHECK_SIZEOF_GC(Balloon, 0x80);
 
 /* Balloon::VacuumBalloon (class name from RTTI, with VacuumObject as its only base): the balloon's
  * model while a character pulls it in (inferred from the names). Update places the model, when

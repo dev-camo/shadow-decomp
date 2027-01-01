@@ -37,7 +37,7 @@ class EnergyCoreTask : public Task {
     /* 0x38 */ Angle3 m_rotation;
     /* 0x44 */ float m_rangeSquared; /* the square of the constructor's range */
 };
-CHECK_SIZEOF(EnergyCoreTask, 0x48);
+CHECK_SIZEOF_GC(EnergyCoreTask, 0x48);
 
 /* EnergyCore::SetEnergyCoreTask (class name from RTTI; the gadget's descriptor is "ENERGY_CORE"):
  * the placed energy core. It reads its position, rotation and parameter from its owner and, once
@@ -76,7 +76,7 @@ class SetEnergyCoreTask : public Gadget {
     /* 0x40 */ Angle3 m_rotation;
     /* 0x4C */ s32 m_type; /* Type: the parameter "type" */
 };
-CHECK_SIZEOF(SetEnergyCoreTask, 0x50);
+CHECK_SIZEOF_GC(SetEnergyCoreTask, 0x50);
 
 } // namespace EnergyCore
 

@@ -53,7 +53,7 @@ struct GongHitContext {
     /* 0x24 */ u32 m_flags;
     /* 0x28 */ bool m_hit;
 };
-CHECK_SIZEOF(GongHitContext, 0x2C);
+CHECK_SIZEOF_GC(GongHitContext, 0x2C);
 
 static const char *s_modelFileName = "GONG.BIN";
 

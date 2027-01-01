@@ -254,11 +254,11 @@ class SlotSwitch {
     /* The reel's model (s_modelFiles in EggLastMechSlotSwitch.cpp, by m_index). */
     /* 0x40 */ RpClump *m_reelClump;
 };
-CHECK_OFFSETOF(SlotSwitch, m_model, 0x18);
-CHECK_OFFSETOF(SlotSwitch, m_effect, 0x30);
-CHECK_OFFSETOF(SlotSwitch, m_reelPos, 0x38);
-CHECK_OFFSETOF(SlotSwitch, m_reelClump, 0x40);
-CHECK_SIZEOF(SlotSwitch, 0x44);
+CHECK_OFFSETOF_GC(SlotSwitch, m_model, 0x18);
+CHECK_OFFSETOF_GC(SlotSwitch, m_effect, 0x30);
+CHECK_OFFSETOF_GC(SlotSwitch, m_reelPos, 0x38);
+CHECK_OFFSETOF_GC(SlotSwitch, m_reelClump, 0x40);
+CHECK_SIZEOF_GC(SlotSwitch, 0x44);
 
 /* The record at 0x08 of SlotManager (class, method and member names inferred; no RTTI): the mark
  * given to each of the three SlotSwitch objects and whether all three were the same. SlotManager's
@@ -299,7 +299,7 @@ class SlotResult {
     /* The side (player or boss) of the last mark stored; EggLastMech::FireMissile receives it. */
     /* 0x10 */ SlotSide m_side;
 };
-CHECK_SIZEOF(SlotResult, 0x14);
+CHECK_SIZEOF_GC(SlotResult, 0x14);
 
 /* The part at 0xEC: the boss's slot machine and reaction sequence, with three SlotSwitch objects
  * (class, method and member names inferred except m_uEnableMarkBit; no RTTI;
@@ -367,13 +367,13 @@ class SlotManager {
     /* For each side, the mark picked (SLOT_MARK_MISSILE at first). */
     /* 0x64 */ SlotMark m_selectedMark[2];
 };
-CHECK_OFFSETOF(SlotManager, m_result, 0x8);
-CHECK_OFFSETOF(SlotManager, m_waitTimer, 0x1C);
-CHECK_OFFSETOF(SlotManager, m_display, 0x30);
-CHECK_OFFSETOF(SlotManager, m_spinSound, 0x38);
-CHECK_OFFSETOF(SlotManager, m_spinningMask, 0x54);
-CHECK_OFFSETOF(SlotManager, m_selectedMark, 0x64);
-CHECK_SIZEOF(SlotManager, 0x6C);
+CHECK_OFFSETOF_GC(SlotManager, m_result, 0x8);
+CHECK_OFFSETOF_GC(SlotManager, m_waitTimer, 0x1C);
+CHECK_OFFSETOF_GC(SlotManager, m_display, 0x30);
+CHECK_OFFSETOF_GC(SlotManager, m_spinSound, 0x38);
+CHECK_OFFSETOF_GC(SlotManager, m_spinningMask, 0x54);
+CHECK_OFFSETOF_GC(SlotManager, m_selectedMark, 0x64);
+CHECK_SIZEOF_GC(SlotManager, 0x6C);
 
 /* The part at 0xF0 (class, method and member names inferred; EggLastMechPathNavigator.cpp):
  * moves the boss along a path. The boss's Pursuit and Flee states take their destination and their
@@ -667,10 +667,10 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
      * initialise it. */
     /* 0x124 */ bool m_reverseFlee;
 };
-CHECK_OFFSETOF(EggLastMech, m_timer, 0x118);
-CHECK_OFFSETOF(EggLastMech, m_phase, 0x120);
-CHECK_OFFSETOF(EggLastMech, m_reverseFlee, 0x124);
-CHECK_SIZEOF(EggLastMech, 0x128);
+CHECK_OFFSETOF_GC(EggLastMech, m_timer, 0x118);
+CHECK_OFFSETOF_GC(EggLastMech, m_phase, 0x120);
+CHECK_OFFSETOF_GC(EggLastMech, m_reverseFlee, 0x124);
+CHECK_SIZEOF_GC(EggLastMech, 0x128);
 
 } // namespace EggLastMech
 
@@ -685,7 +685,7 @@ struct EggLastMechFeverRingParams {
     /* 0x0 */ Vector3 position;
     /* 0xC */ int ringCount;
 };
-CHECK_SIZEOF(EggLastMechFeverRingParams, 0x10);
+CHECK_SIZEOF_GC(EggLastMechFeverRingParams, 0x10);
 
 namespace EggLastMechFeverRing {
 /* Creates an EggLastMechFeverRing::EggLastMechFeverRingGenerator task (class name from RTTI, USA

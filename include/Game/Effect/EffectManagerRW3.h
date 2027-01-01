@@ -134,7 +134,7 @@ class EffectManagerRW3 : public System::EffectManager {
     EffectManagerRW3 &operator=(const EffectManagerRW3 &);
 };
 /* Extent inferred from the final pointer at 0x50 and the derived manager's field at 0x54. */
-CHECK_SIZEOF(EffectManagerRW3, 0x54);
+CHECK_SIZEOF_GC(EffectManagerRW3, 0x54);
 
 } // namespace RW3
 } // namespace Effect

@@ -96,6 +96,6 @@ class CityBombBig : public Gadget {
     /* 0x68 */ s32 m_comId;       /* the owner's com id (SetAdapter::GetComId) */
     /* 0x6C */ AudioLoopHandle m_sound;
 };
-CHECK_SIZEOF(CityBombBig, 0x88);
+CHECK_SIZEOF_GC(CityBombBig, 0x88);
 
 #endif

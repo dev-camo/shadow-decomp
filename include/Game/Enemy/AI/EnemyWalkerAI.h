@@ -34,9 +34,9 @@ class EnemyWalkerAI : public EnemyBaseAI {
     EnemyWalkerAI(const EnemyWalkerAI &);
     EnemyWalkerAI &operator=(const EnemyWalkerAI &);
 };
-CHECK_OFFSETOF(EnemyWalkerAI, m_walker, 0x74);
-CHECK_OFFSETOF(EnemyWalkerAI, m_waitPointIndex, 0x78);
-CHECK_SIZEOF(EnemyWalkerAI, 0x80);
+CHECK_OFFSETOF_GC(EnemyWalkerAI, m_walker, 0x74);
+CHECK_OFFSETOF_GC(EnemyWalkerAI, m_waitPointIndex, 0x78);
+CHECK_SIZEOF_GC(EnemyWalkerAI, 0x80);
 
 /* Original RTTI names: states that the walking enemies' AI classes share. Each has one instance,
  * constructed on first use by its accessor (name inferred); the constructors and slots 0x0C-0x18

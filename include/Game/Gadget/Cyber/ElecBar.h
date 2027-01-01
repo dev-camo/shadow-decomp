@@ -137,6 +137,6 @@ class ElecBar : public Gadget {
     /* 0x78 */ Angle3 m_rotation;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
-CHECK_SIZEOF(ElecBar, 0x88);
+CHECK_SIZEOF_GC(ElecBar, 0x88);
 
 #endif

@@ -118,7 +118,7 @@ class Barrier : public PartsBase {
     /* 0x90 */ s32 m_state; /* a State */
     /* 0x94 */ float m_delayTimer;
 };
-CHECK_SIZEOF(Boss::Diablon::Parts::Barrier, 0x98);
+CHECK_SIZEOF_GC(Boss::Diablon::Parts::Barrier, 0x98);
 
 /* Creates a Boss::Diablon::Parts::Barrier under parent tracking *matrix and returns it (null when
  * the allocation fails). The body part calls it with itself, its m_diablon and a matrix pointer

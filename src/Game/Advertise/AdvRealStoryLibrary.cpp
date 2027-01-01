@@ -100,7 +100,7 @@ class Phase::phaseImpl {
     /* 0x114 */ int m_entryCount; /* unlocked entries (name inferred) */
     /* 0x118 */ int m_moveDelay;  /* frames left before the next move (name inferred) */
 };
-CHECK_SIZEOF(Phase::phaseImpl, 0x11C);
+CHECK_SIZEOF_GC(Phase::phaseImpl, 0x11C);
 
 static const char *s_projectName = "csdFiles/Story_Library";
 

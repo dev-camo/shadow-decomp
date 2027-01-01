@@ -240,7 +240,7 @@ struct HeavyDogVarParam : public BossVarParam {
      * handler (0x8024A590) like EggMecaVarParam::m_motionAttribute. */
     /* 0x1D4 */ const EnemyMotionAttribute *m_motionAttribute;
 };
-CHECK_SIZEOF(HeavyDogVarParam, 0x1D8);
+CHECK_SIZEOF_GC(HeavyDogVarParam, 0x1D8);
 
 /* HeavyDog0410VarParam (class name from RTTI; bases HeavyDogVarParam and BossVarParam): the
  * variables of the HEAVY_DOG_0410 boss. Member names other than field_0x1FC are inferred from
@@ -278,6 +278,6 @@ struct HeavyDog0410VarParam : public HeavyDogVarParam {
     /* Set in the constructor; unread in retail code. */
     /* 0x1FC */ float field_0x1FC;
 };
-CHECK_SIZEOF(HeavyDog0410VarParam, 0x200);
+CHECK_SIZEOF_GC(HeavyDog0410VarParam, 0x200);
 
 #endif

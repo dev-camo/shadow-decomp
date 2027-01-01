@@ -38,10 +38,10 @@ class FlyerCommonAI : public EnemyBaseAI {
     FlyerCommonAI(const FlyerCommonAI &);
     FlyerCommonAI &operator=(const FlyerCommonAI &);
 };
-CHECK_OFFSETOF(FlyerCommonAI, m_swingIncreasing, 0x78);
-CHECK_OFFSETOF(FlyerCommonAI, m_swing, 0x7C);
-CHECK_OFFSETOF(FlyerCommonAI, field_0x80, 0x80);
-CHECK_SIZEOF(FlyerCommonAI, 0x90);
+CHECK_OFFSETOF_GC(FlyerCommonAI, m_swingIncreasing, 0x78);
+CHECK_OFFSETOF_GC(FlyerCommonAI, m_swing, 0x7C);
+CHECK_OFFSETOF_GC(FlyerCommonAI, field_0x80, 0x80);
+CHECK_SIZEOF_GC(FlyerCommonAI, 0x90);
 
 /* Original RTTI names: the two states that the flying enemies' AI classes share. Each has one
  * instance, constructed on first use by its accessor (name inferred). */

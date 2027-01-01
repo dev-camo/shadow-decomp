@@ -54,7 +54,7 @@ class AutoRifle : public Weapon::WeaponGunBase {
 
     /* 0x3C */ boost::weak_ptr<Player::PlayerBase> m_player;
 };
-CHECK_SIZEOF(EmbeddedGun::AutoRifle, 0x44);
+CHECK_SIZEOF_GC(EmbeddedGun::AutoRifle, 0x44);
 
 } // namespace EmbeddedGun
 
@@ -84,7 +84,7 @@ class Bazooka : public Weapon::WeaponCannonBase {
 
     /* 0x3C */ boost::weak_ptr<Player::PlayerBase> m_player;
 };
-CHECK_SIZEOF(EmbeddedBazooka::Bazooka, 0x44);
+CHECK_SIZEOF_GC(EmbeddedBazooka::Bazooka, 0x44);
 
 } // namespace EmbeddedBazooka
 

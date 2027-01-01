@@ -228,7 +228,7 @@ struct DevilDoomBitSlot {
     /* Set to call the bit back from its attack. */
     /* 0x1F */ u8 m_recall;
 };
-CHECK_SIZEOF(DevilDoomBitSlot, 0x20);
+CHECK_SIZEOF_GC(DevilDoomBitSlot, 0x20);
 
 /* A group of eight bits (struct and member names inferred like those above), one of the three at
  * DevilDoomVarParam::m_bitGroups: a frame that DevilDoomCtrlUnit_BitGroupControl turns and moves
@@ -247,7 +247,7 @@ struct DevilDoomBitGroup {
     /* 0x58 */ u8 m_hold;
     /* 0x5C */ DevilDoomBitSlot m_slots[8];
 };
-CHECK_SIZEOF(DevilDoomBitGroup, 0x15C);
+CHECK_SIZEOF_GC(DevilDoomBitGroup, 0x15C);
 
 /* A link of one of DevilDoomVarParam's two lists of psycho objects (struct and member names
  * inferred), the member at 0x10 of DevilDoomCtrlUnit_PsychoObject. The object's constructor
@@ -413,6 +413,6 @@ struct DevilDoomVarParam : public BossVarParam {
      * (DevilDoomCtrlUnit_CheckMotionAttribute::OnMotionEvent); mode units test and clear it. */
     /* 0x634 */ const EnemyMotionAttribute *m_motionAttribute;
 };
-CHECK_SIZEOF(DevilDoomVarParam, 0x638);
+CHECK_SIZEOF_GC(DevilDoomVarParam, 0x638);
 
 #endif

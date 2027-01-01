@@ -23,7 +23,7 @@ class STemporaryData : public SetAdapterState {
     /* 0x04 */ State state;
     /* 0x08 */ State savedState;
 };
-CHECK_SIZEOF(STemporaryData, 0xC);
+CHECK_SIZEOF_GC(STemporaryData, 0xC);
 } // namespace GunSoldier
 
 /* The parameters common to BK_SOLDIER and GUN_SOLDIER. Member names follow their tables.

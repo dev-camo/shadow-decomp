@@ -29,7 +29,7 @@ struct GameParam {
     /* 0xE */ bool writeLogFile;
     /* 0xF */ bool checkSize;
 };
-CHECK_SIZEOF(GameParam, 0x10);
+CHECK_SIZEOF_GC(GameParam, 0x10);
 
 /* One player's settings for the start of a stage (name inferred): PLAYER gives the position and the
  * rotation, STARTSPD the speed, and STARTDEMO whether a demo is played back. SavePoints::Reset
@@ -42,7 +42,7 @@ struct StartParam {
     /* 0x18 */ Vector3 speed;
     /* 0x24 */ bool startDemo;
 };
-CHECK_SIZEOF(StartParam, 0x28);
+CHECK_SIZEOF_GC(StartParam, 0x28);
 
 /* A stage's settings for one Mission::Type (name inferred). RANK_H, RANK_N and RANK_D give the
  * scores for the ranks A to D, for a boss the times in seconds, which ResultTask's ShowRank
@@ -68,7 +68,7 @@ struct StageParam {
     /* START2P: the place of the events that present the two players of a battle. */
     /* 0xB4 */ RwV3d start2PPosition;
 };
-CHECK_SIZEOF(StageParam, 0xC0);
+CHECK_SIZEOF_GC(StageParam, 0xC0);
 
 /* The handler of a parameter key (typedef name inferred). */
 typedef boost::function1<void, TGameDefaultParam *const &> GameParamHandler;
@@ -178,6 +178,6 @@ class TGameDefaultParam : public Sonicteam::System::Singleton<TGameDefaultParam>
 };
 /* The static object's .bss space is 0x2E0C bytes (it is followed by a 32-byte aligned object);
  * the declared members end at 0x2E08. */
-CHECK_SIZEOF(TGameDefaultParam, 0x2E08);
+CHECK_SIZEOF_GC(TGameDefaultParam, 0x2E08);
 
 #endif

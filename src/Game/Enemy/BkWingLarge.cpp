@@ -80,10 +80,10 @@ class BkWingLargeAirCutter : public FlyingObject, public Task {
     // The flight sound plays when the timer drops below zero.
     /* 0xE4 */ float m_soundTimer;
 };
-CHECK_OFFSETOF(BkWingLargeAirCutter, m_effect, 0xD0);
-CHECK_OFFSETOF(BkWingLargeAirCutter, m_effectAngles, 0xD8);
-CHECK_OFFSETOF(BkWingLargeAirCutter, m_soundTimer, 0xE4);
-CHECK_SIZEOF(BkWingLargeAirCutter, 0xE8);
+CHECK_OFFSETOF_GC(BkWingLargeAirCutter, m_effect, 0xD0);
+CHECK_OFFSETOF_GC(BkWingLargeAirCutter, m_effectAngles, 0xD8);
+CHECK_OFFSETOF_GC(BkWingLargeAirCutter, m_soundTimer, 0xE4);
+CHECK_SIZEOF_GC(BkWingLargeAirCutter, 0xE8);
 
 // Flight and attack parameters for BK_WING_LARGE_AIR_CUTTER. Names inferred.
 FlyingObjectParams g_bkWingLargeAirCutterFlight = {

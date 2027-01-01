@@ -69,6 +69,6 @@ class Meteor : public Gadget {
     /* 0x80 */ float m_timer;       /* counts the lifetime down while moving (inferred) */
     /* 0x84 */ float m_health;      /* 1 at start; attacks subtract their damage (inferred) */
 };
-CHECK_SIZEOF(Meteor, 0x88);
+CHECK_SIZEOF_GC(Meteor, 0x88);
 
 #endif

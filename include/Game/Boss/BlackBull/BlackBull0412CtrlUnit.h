@@ -209,12 +209,12 @@ struct BlackBullVarParam : public BossVarParam {
     /* The payload of MOTION_EVENT_ATTRIBUTE (see BlackBullCtrlUnit_CheckMotionAttribute). */
     /* 0x184 */ const EnemyMotionAttribute *m_motionAttribute;
 };
-CHECK_SIZEOF(BlackBullVarParam, 0x188);
-CHECK_OFFSETOF(BlackBullVarParam, m_remainingTurn, 0x118);
-CHECK_OFFSETOF(BlackBullVarParam, m_moveStopped, 0x120);
-CHECK_OFFSETOF(BlackBullVarParam, m_turnStopped, 0x121);
-CHECK_OFFSETOF(BlackBullVarParam, m_playerPosition, 0x150);
-CHECK_OFFSETOF(BlackBullVarParam, m_targetDistance, 0x15C);
+CHECK_SIZEOF_GC(BlackBullVarParam, 0x188);
+CHECK_OFFSETOF_GC(BlackBullVarParam, m_remainingTurn, 0x118);
+CHECK_OFFSETOF_GC(BlackBullVarParam, m_moveStopped, 0x120);
+CHECK_OFFSETOF_GC(BlackBullVarParam, m_turnStopped, 0x121);
+CHECK_OFFSETOF_GC(BlackBullVarParam, m_playerPosition, 0x150);
+CHECK_OFFSETOF_GC(BlackBullVarParam, m_targetDistance, 0x15C);
 
 /* The BlackBull0412 boss's own tuning values, set by its constructor (USA (GUPE8P) 0x80243BC4).
  * Struct and member names are inferred from their uses across the BlackBull0412 units. */
@@ -237,7 +237,7 @@ struct BlackBull0412Params {
     /* Radius of ATK_CHARGE's two attacking collision spheres. */
     /* 0x28 */ float chargeColliRadius;
 };
-CHECK_SIZEOF(BlackBull0412Params, 0x2C);
+CHECK_SIZEOF_GC(BlackBull0412Params, 0x2C);
 
 struct BlackBull0412VarParam : public BlackBullVarParam {
     BlackBull0412VarParam() {}
@@ -247,7 +247,7 @@ struct BlackBull0412VarParam : public BlackBullVarParam {
 };
 /* Embedded in BlackBull0412, where Task's 8-byte alignment adds 4 bytes of tail padding on
  * GameCube (nothing accesses the 4 bytes after m_stageParams). */
-CHECK_SIZEOF(BlackBull0412VarParam, 0x1B4);
+CHECK_SIZEOF_GC(BlackBull0412VarParam, 0x1B4);
 
 /* Original RTTI names (BlackBullCtrlUnit, BlackBull0412CtrlUnit,
  * BlackBull0412CtrlUnit_MoveMotion, BlackBull0412CtrlUnit_FixLookCharCamera). Parameter pointers
@@ -335,7 +335,7 @@ class BlackBull0412CtrlUnit_FixLookCharCamera : public BlackBull0412CtrlUnit,
 
     /* 0x40 */ CameraState m_cameraState; /* name inferred */
 };
-CHECK_SIZEOF(BlackBull0412CtrlUnit_FixLookCharCamera, 0x54);
+CHECK_SIZEOF_GC(BlackBull0412CtrlUnit_FixLookCharCamera, 0x54);
 
 /* BlackBull0412ModeCtrlUnit (class name from RTTI): the BlackBull0412 boss's mode unit. Its
  * Update and CreateUnit are out of line elsewhere. */

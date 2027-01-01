@@ -38,7 +38,7 @@ class EffectManagerPJS
     EffectManagerPJS(const EffectManagerPJS &);
     EffectManagerPJS &operator=(const EffectManagerPJS &);
 };
-CHECK_SIZEOF(EffectManagerPJS, 0x5C);
+CHECK_SIZEOF_GC(EffectManagerPJS, 0x5C);
 
 } // namespace PJS
 } // namespace Effect

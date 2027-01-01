@@ -96,16 +96,16 @@ class EnemyCharInfo : public CharInfo {
     /* 0xB4 */ float m_turnSpeed;       /* Default turn speed in radians per second. */
     /* 0xB8 */ float m_maxPitch;        /* Pitch limit in radians, initially 30 degrees. */
 };
-CHECK_OFFSETOF(EnemyCharInfo, m_commandUnit, 0x64);
-CHECK_OFFSETOF(EnemyCharInfo, field_0x78, 0x78);
-CHECK_OFFSETOF(EnemyCharInfo, field_0x84, 0x84);
-CHECK_OFFSETOF(EnemyCharInfo, field_0x90, 0x90);
-CHECK_OFFSETOF(EnemyCharInfo, m_movementDelta, 0x9C);
-CHECK_OFFSETOF(EnemyCharInfo, field_0xA8, 0xA8);
-CHECK_OFFSETOF(EnemyCharInfo, m_moveSpeed, 0xAC);
-CHECK_OFFSETOF(EnemyCharInfo, m_turnSpeed, 0xB4);
-CHECK_OFFSETOF(EnemyCharInfo, m_maxPitch, 0xB8);
-CHECK_SIZEOF(EnemyCharInfo, 0xBC);
+CHECK_OFFSETOF_GC(EnemyCharInfo, m_commandUnit, 0x64);
+CHECK_OFFSETOF_GC(EnemyCharInfo, field_0x78, 0x78);
+CHECK_OFFSETOF_GC(EnemyCharInfo, field_0x84, 0x84);
+CHECK_OFFSETOF_GC(EnemyCharInfo, field_0x90, 0x90);
+CHECK_OFFSETOF_GC(EnemyCharInfo, m_movementDelta, 0x9C);
+CHECK_OFFSETOF_GC(EnemyCharInfo, field_0xA8, 0xA8);
+CHECK_OFFSETOF_GC(EnemyCharInfo, m_moveSpeed, 0xAC);
+CHECK_OFFSETOF_GC(EnemyCharInfo, m_turnSpeed, 0xB4);
+CHECK_OFFSETOF_GC(EnemyCharInfo, m_maxPitch, 0xB8);
+CHECK_SIZEOF_GC(EnemyCharInfo, 0xBC);
 
 /* Creates the character info of an enemy (0x801A0030; name inferred). */
 boost::shared_ptr<EnemyCharInfo> CreateEnemyCharInfo(CharInfo::Id id);

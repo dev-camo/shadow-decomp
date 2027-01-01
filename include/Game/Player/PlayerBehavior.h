@@ -84,7 +84,7 @@ class InitializeArgsDamage : public InitializeArgs {
 
     /* 0x8 */ Vector3 m_direction; /* of the hit, zero when it has none (name inferred) */
 };
-CHECK_SIZEOF(InitializeArgsDamage, 0x14);
+CHECK_SIZEOF_GC(InitializeArgsDamage, 0x14);
 
 /* Player::Behavior::InitializeArgsJump (class name from RTTI): the arguments for Jump, 0x14 bytes.
  * With the zero vector as the direction the player jumps along its own up vector. The constructor
@@ -99,7 +99,7 @@ class InitializeArgsJump : public InitializeArgs {
 
     /* 0x8 */ Vector3 m_direction; /* name inferred */
 };
-CHECK_SIZEOF(InitializeArgsJump, 0x14);
+CHECK_SIZEOF_GC(InitializeArgsJump, 0x14);
 
 /* Player::Behavior::InitializeArgsWallJump (class name from RTTI): the arguments for WallJump, 0x20
  * bytes. The constructor (0x80092068 in USA (GUPE8P)) and the destructor (0x8009200C) are defined
@@ -114,7 +114,7 @@ class InitializeArgsWallJump : public InitializeArgs {
     /* 0x08 */ Vector3 m_wallNormal; /* of the wall from which the player jumps */
     /* 0x14 */ Vector3 m_direction;
 };
-CHECK_SIZEOF(InitializeArgsWallJump, 0x20);
+CHECK_SIZEOF_GC(InitializeArgsWallJump, 0x20);
 
 /* Player::Behavior::Behavior (class name from RTTI): the base of the player's behaviours (Ground,
  * Jump, Super and the others), 0x1C bytes. The player's Executer runs one of them at a time:

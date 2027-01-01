@@ -42,7 +42,7 @@ struct CaptureCageHitContext {
     /* 0x14 */ float m_distanceSquared;
     /* 0x18 */ bool m_found;
 };
-CHECK_SIZEOF(CaptureCageHitContext, 0x1C);
+CHECK_SIZEOF_GC(CaptureCageHitContext, 0x1C);
 
 /* Stores an enemy that touches the cage in the context when it is nearer than the ones before (name
  * inferred). */

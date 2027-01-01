@@ -22,7 +22,7 @@ class CameraModeStop : public CameraMode {
     /* The create function that CameraFactory registers (name inferred). */
     static CameraMode *Create(const CameraModeParam *params, int unitIndex);
 };
-CHECK_SIZEOF(CameraModeStop, 0xAC);
+CHECK_SIZEOF_GC(CameraModeStop, 0xAC);
 
 } // namespace Camera
 } // namespace System

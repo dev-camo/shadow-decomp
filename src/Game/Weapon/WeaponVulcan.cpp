@@ -42,7 +42,7 @@ class Vulcan : public WeaponGunBase {
 
     static const char *s_name;
 };
-CHECK_SIZEOF(Weapon::Vulcan, 0x3C);
+CHECK_SIZEOF_GC(Weapon::Vulcan, 0x3C);
 
 const char *Vulcan::s_name = "Vulcan";
 

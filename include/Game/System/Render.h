@@ -47,7 +47,7 @@ class Render {
     /* 0x20 */ Task *m_owner; /* set but not read */
     /* 0x24 */ Task *m_task;  /* the task that draws the layer, a RenderUnit */
 };
-CHECK_SIZEOF(Render, 0x28);
+CHECK_SIZEOF_GC(Render, 0x28);
 
 /* The tasks of the render levels and the four tasks that they stand under. The class has no RTTI;
  * its name is inferred from the names of the tasks, "RenderLevel_PreRender" and so on. Its

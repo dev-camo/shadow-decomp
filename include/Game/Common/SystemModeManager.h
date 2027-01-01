@@ -62,7 +62,7 @@ class SystemModeManager : public Sonicteam::System::Singleton<SystemModeManager>
     /* 0x0 */ Mode m_nextMode; /* the next mode */
     /* 0x4 */ u8 field_0x4[0x8 - 0x4];
 };
-CHECK_SIZEOF(SystemModeManager, 0x8);
+CHECK_SIZEOF_GC(SystemModeManager, 0x8);
 
 /* Calls 85 different singleton accessors and other start-up functions in a fixed order, 104 calls
  * in all (InitializeGame calls it at start-up). Nineteen are called twice, among them the

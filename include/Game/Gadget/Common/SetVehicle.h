@@ -70,7 +70,7 @@ class SetVehicleTask : public Gadget {
     /* 0x58 */ u8 m_vehicleCreated;
     /* 0x59 */ u8 m_comId;
 };
-CHECK_SIZEOF(SetVehicle::SetVehicleTask, 0x60);
+CHECK_SIZEOF_GC(SetVehicle::SetVehicleTask, 0x60);
 
 } // namespace SetVehicle
 

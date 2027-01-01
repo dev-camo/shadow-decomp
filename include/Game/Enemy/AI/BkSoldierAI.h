@@ -37,6 +37,6 @@ class BkSoldierAI : public SoldierCommonAI {
     // The constructor stores a dynamic_cast of the enemy's display component to BkSoldierBase here.
     /* 0x80 */ BkSoldierBase *m_bkSoldier;
 };
-CHECK_SIZEOF(BkSoldierAI, 0x88);
+CHECK_SIZEOF_GC(BkSoldierAI, 0x88);
 
 #endif

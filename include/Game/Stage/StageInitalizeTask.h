@@ -42,7 +42,7 @@ class TStageInitalizeTask : public Task {
     /* Set once the block manager has the start position. */
     /* 0x40 */ bool m_blocksRequested;
 };
-CHECK_SIZEOF(TStageInitalizeTask, 0x48);
+CHECK_SIZEOF_GC(TStageInitalizeTask, 0x48);
 
 /* TStageKeyNoInput (class name from RTTI) ends the stage with EndMode::Exit when the first player
  * has held none of four buttons and has not moved the stick for timeout seconds. The stage manager

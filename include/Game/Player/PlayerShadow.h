@@ -31,7 +31,7 @@ class PlayerShadow : public Player {
     /* Creates a player and initializes it (name inferred). */
     static boost::shared_ptr<Player> Create(CharacterId character);
 };
-CHECK_SIZEOF(PlayerShadow, 0x29C);
+CHECK_SIZEOF_GC(PlayerShadow, 0x29C);
 
 namespace Shadow {
 

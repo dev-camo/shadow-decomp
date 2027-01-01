@@ -35,7 +35,7 @@ struct PlayerHistoryRecord {
     /* 0x68 */ u32 stageFrameCount;
     /* 0x6C */ float frameTime;
 };
-CHECK_SIZEOF(PlayerHistoryRecord, 0x70);
+CHECK_SIZEOF_GC(PlayerHistoryRecord, 0x70);
 
 /* The states of a player in the last 120 updates, 0x20 bytes. PlayerBase::Initialize creates it.
  * The North American Xbox release calls it a history: when pos is 120 or more, GetRecord prints

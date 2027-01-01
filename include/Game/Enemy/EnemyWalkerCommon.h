@@ -62,6 +62,6 @@ class EnemyWalkerCommon : public TEnemyCommonBase,
 
     /* 0x268 */ boost::shared_ptr<CollisionEffect> m_groundEffect;
 };
-CHECK_SIZEOF(EnemyWalkerCommon, 0x274);
+CHECK_SIZEOF_GC(EnemyWalkerCommon, 0x274);
 
 #endif

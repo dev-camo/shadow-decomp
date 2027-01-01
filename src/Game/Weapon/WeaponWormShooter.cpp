@@ -84,9 +84,9 @@ class WormShooterBase : public Weapon::WeaponLockonBase {
     /* The number of worms fired at the present targets (shotIndex + 1 of the last shot). */
     /* 0x40 */ int m_firedWorms;
 };
-CHECK_SIZEOF(WormShooterBase, 0x44);
-CHECK_OFFSETOF(WormShooterBase, m_worms, 0x3C);
-CHECK_OFFSETOF(WormShooterBase, m_firedWorms, 0x40);
+CHECK_SIZEOF_GC(WormShooterBase, 0x44);
+CHECK_OFFSETOF_GC(WormShooterBase, m_worms, 0x3C);
+CHECK_OFFSETOF_GC(WormShooterBase, m_firedWorms, 0x40);
 
 const char *WormShooterBase::s_name = "WormShooter";
 int WormShooterBase::s_ammo = 6;

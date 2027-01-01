@@ -216,9 +216,9 @@ class SetBKTank : public PathObject {
     /* Set when m_speed is 1800 or more; cleared by the next Update in which it is below 1800. */
     /* 0xAB */ bool m_speedExceeded;
 };
-CHECK_SIZEOF(SetBKTank, 0xAC);
-CHECK_OFFSETOF(SetBKTank, m_effects, 0x58);
-CHECK_OFFSETOF(SetBKTank, m_barrierShown, 0xA8);
+CHECK_SIZEOF_GC(SetBKTank, 0xAC);
+CHECK_OFFSETOF_GC(SetBKTank, m_effects, 0x58);
+CHECK_OFFSETOF_GC(SetBKTank, m_barrierShown, 0xA8);
 
 /* Stage controller helpers called by Stg0202.cpp (names and namespace placement inferred
  * from bodies and callers; cdecl in the North American Xbox release: CreateController at 0x1CFC60,

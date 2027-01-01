@@ -145,9 +145,9 @@ class CameraView {
      * known. */
     /* 0x30 */ BitSet32 m_flags;
 };
-CHECK_OFFSETOF(CameraView, m_viewAngles, 0x1C);
-CHECK_OFFSETOF(CameraView, m_up, 0x24);
-CHECK_SIZEOF(CameraView, 0x34);
+CHECK_OFFSETOF_GC(CameraView, m_viewAngles, 0x1C);
+CHECK_OFFSETOF_GC(CameraView, m_up, 0x24);
+CHECK_SIZEOF_GC(CameraView, 0x34);
 
 } // namespace Camera
 } // namespace System

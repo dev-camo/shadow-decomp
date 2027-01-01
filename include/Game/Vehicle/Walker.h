@@ -168,7 +168,7 @@ class Walker : public TVehicleBase {
         m_stateTime = 0.0f;
     }
 };
-CHECK_SIZEOF(Vehicle::Walker, 0x118);
+CHECK_SIZEOF_GC(Vehicle::Walker, 0x118);
 
 /* Kind::WalkerCannon also builds a Vehicle::Walker. It has its own name, hooks and creation
  * function, which no RTTI names (struct and member names inferred). */

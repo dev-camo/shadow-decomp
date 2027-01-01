@@ -128,17 +128,17 @@ class Grind : public Behavior {
     /* 0x68 */ BitSet32 m_flags;    /* Flag */
     /* 0x6C */ Mode m_mode;
 };
-CHECK_SIZEOF(Grind, 0x70);
-CHECK_OFFSETOF(Grind, m_jumpPos, 0x1C);
-CHECK_OFFSETOF(Grind, m_pathUp, 0x28);
-CHECK_OFFSETOF(Grind, m_forward, 0x34);
-CHECK_OFFSETOF(Grind, m_switchTargetPos, 0x40);
-CHECK_OFFSETOF(Grind, m_switchStartPos, 0x4C);
-CHECK_OFFSETOF(Grind, m_rail, 0x58);
-CHECK_OFFSETOF(Grind, m_switchTimer, 0x60);
-CHECK_OFFSETOF(Grind, m_speed, 0x64);
-CHECK_OFFSETOF(Grind, m_flags, 0x68);
-CHECK_OFFSETOF(Grind, m_mode, 0x6C);
+CHECK_SIZEOF_GC(Grind, 0x70);
+CHECK_OFFSETOF_GC(Grind, m_jumpPos, 0x1C);
+CHECK_OFFSETOF_GC(Grind, m_pathUp, 0x28);
+CHECK_OFFSETOF_GC(Grind, m_forward, 0x34);
+CHECK_OFFSETOF_GC(Grind, m_switchTargetPos, 0x40);
+CHECK_OFFSETOF_GC(Grind, m_switchStartPos, 0x4C);
+CHECK_OFFSETOF_GC(Grind, m_rail, 0x58);
+CHECK_OFFSETOF_GC(Grind, m_switchTimer, 0x60);
+CHECK_OFFSETOF_GC(Grind, m_speed, 0x64);
+CHECK_OFFSETOF_GC(Grind, m_flags, 0x68);
+CHECK_OFFSETOF_GC(Grind, m_mode, 0x6C);
 
 extern const BehaviorDesc g_grindBehaviorDesc;
 

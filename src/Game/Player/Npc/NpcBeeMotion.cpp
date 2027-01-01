@@ -54,7 +54,7 @@ class MotionImpl : public NpcMotion {
     /* 0x480 */ NpcHand *m_hand;
     /* 0x484 */ Feather *m_feather;
 };
-CHECK_SIZEOF(MotionImpl, 0x488);
+CHECK_SIZEOF_GC(MotionImpl, 0x488);
 
 struct StateFunctions {
     /* 0x00 */ MotionImpl::StateFunction preUpdate;

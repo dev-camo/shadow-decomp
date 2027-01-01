@@ -42,7 +42,7 @@ class AirBolt : public WeaponLockonBase {
     /* 0x40 */ Matrix34 m_effectMatrix;
     /* 0x70 */ boost::weak_ptr<Effect::System::EffectElement> m_lockonEffect;
 };
-CHECK_SIZEOF(Weapon::AirBolt::AirBolt, 0x78);
+CHECK_SIZEOF_GC(Weapon::AirBolt::AirBolt, 0x78);
 
 } // namespace AirBolt
 } // namespace Weapon

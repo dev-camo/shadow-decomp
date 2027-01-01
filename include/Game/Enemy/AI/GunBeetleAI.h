@@ -28,6 +28,6 @@ class GunBeetleAI : public FlyerCommonAI {
     GunBeetleAI(const GunBeetleAI &);
     GunBeetleAI &operator=(const GunBeetleAI &);
 };
-CHECK_SIZEOF(GunBeetleAI, 0x94);
+CHECK_SIZEOF_GC(GunBeetleAI, 0x94);
 
 #endif

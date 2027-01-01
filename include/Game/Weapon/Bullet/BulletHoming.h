@@ -108,7 +108,7 @@ class Homing : public BulletBase {
     /* 0x60 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x68 */ BitSet32 m_flags;
 };
-CHECK_SIZEOF(Weapon::Bullet::Homing, 0x6C);
+CHECK_SIZEOF_GC(Weapon::Bullet::Homing, 0x6C);
 
 } // namespace Bullet
 } // namespace Weapon

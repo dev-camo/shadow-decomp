@@ -69,6 +69,6 @@ class GiantLantern : public Gadget {
     /* 0x58 */ AudioLoopHandle m_sound;
     /* 0x74 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
 };
-CHECK_SIZEOF(GiantLantern, 0x78);
+CHECK_SIZEOF_GC(GiantLantern, 0x78);
 
 #endif

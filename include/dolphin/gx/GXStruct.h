@@ -24,7 +24,7 @@ typedef struct _GXRenderModeObj {
     /* 0x1A */ u8 sample_pattern[12][2];
     /* 0x32 */ u8 vfilter[7];
 } GXRenderModeObj;
-CHECK_SIZEOF(GXRenderModeObj, 0x3C);
+CHECK_SIZEOF_GC(GXRenderModeObj, 0x3C);
 
 typedef struct _GXColor {
     u8 r, g, b, a;
@@ -70,7 +70,7 @@ typedef struct _GXVtxDescList {
     GXAttr attr;
     GXAttrType type;
 } GXVtxDescList;
-CHECK_SIZEOF(GXVtxDescList, 0x8);
+CHECK_SIZEOF_GC(GXVtxDescList, 0x8);
 
 typedef struct _GXVtxAttrFmtList {
     GXAttr attr;
@@ -78,7 +78,7 @@ typedef struct _GXVtxAttrFmtList {
     GXCompType type;
     u8 frac;
 } GXVtxAttrFmtList;
-CHECK_SIZEOF(GXVtxAttrFmtList, 0x10);
+CHECK_SIZEOF_GC(GXVtxAttrFmtList, 0x10);
 
 #ifdef __cplusplus
 }

@@ -148,6 +148,6 @@ class LightColli : public Gadget {
     /* 0xA0 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
 };
 CHECK_SIZEOF(LightColli::Params, 0x24);
-CHECK_SIZEOF(LightColli, 0xA8);
+CHECK_SIZEOF_GC(LightColli, 0xA8);
 
 #endif

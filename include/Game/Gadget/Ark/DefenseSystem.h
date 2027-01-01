@@ -104,6 +104,6 @@ class DefenseSystem : public Gadget {
     /* 0x70 */ float m_angle; /* the model's turn about the z axis, 12 degrees a second */
     /* 0x74 */ AudioLoopHandle m_sound;
 };
-CHECK_SIZEOF(DefenseSystem, 0x90);
+CHECK_SIZEOF_GC(DefenseSystem, 0x90);
 
 #endif

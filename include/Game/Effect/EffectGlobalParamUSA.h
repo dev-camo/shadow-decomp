@@ -24,7 +24,7 @@ class EffectGlobalParamUSA : public ::Effect::RW3::EffectGlobalParamRW3 {
     /* 0x1F4 */ VolumeShadowParam m_initialVolumeShadow;
     /* 0x200 */ VolumeShadowParam m_targetVolumeShadow;
 };
-CHECK_SIZEOF(EffectGlobalParamUSA, 0x20C);
+CHECK_SIZEOF_GC(EffectGlobalParamUSA, 0x20C);
 
 } // namespace Effect
 } // namespace System

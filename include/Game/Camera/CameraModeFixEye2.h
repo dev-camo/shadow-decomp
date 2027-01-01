@@ -25,7 +25,7 @@ struct FixEye2Impl {
     /* Where on this line the camera is: 0 at m_eye1, 1 at m_eye2. No function reads it. */
     /* 0x18 */ float m_currentRate;
 };
-CHECK_SIZEOF(FixEye2Impl, 0x1C);
+CHECK_SIZEOF_GC(FixEye2Impl, 0x1C);
 
 /* PJSCamera::CameraModeFixEye2 (class name from RTTI): a camera that looks at the target of its
  * camera unit from the nearest point of the line between two eyes. Create allocates 0xB0 bytes. The
@@ -51,8 +51,8 @@ class CameraModeFixEye2 : public PJSCameraMode {
 
     /* 0xAC */ boost::scoped_ptr<FixEye2Impl> m_impl;
 };
-CHECK_OFFSETOF(CameraModeFixEye2, m_impl, 0xAC);
-CHECK_SIZEOF(CameraModeFixEye2, 0xB0);
+CHECK_OFFSETOF_GC(CameraModeFixEye2, m_impl, 0xAC);
+CHECK_SIZEOF_GC(CameraModeFixEye2, 0xB0);
 
 } // namespace PJSCamera
 

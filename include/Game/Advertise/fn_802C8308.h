@@ -48,6 +48,6 @@ struct AdvBgmSelector {
 
     /* 0x0 */ BgmId m_currentBgm;
 };
-CHECK_SIZEOF(AdvBgmSelector, 0x4);
+CHECK_SIZEOF_GC(AdvBgmSelector, 0x4);
 
 #endif

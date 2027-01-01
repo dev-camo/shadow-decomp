@@ -194,7 +194,7 @@ class BkChaos : public EnemyFlyerCommon {
     /* 0x30C */ AudioLoopHandle m_bodySound;
     /* 0x328 */ AudioLoopHandle m_rollingSound;
 };
-CHECK_SIZEOF(BkChaos, 0x348);
+CHECK_SIZEOF_GC(BkChaos, 0x348);
 
 /* BkChaos::BkChibiChaos (class name from the RTTI names of the boost::bind objects it builds; the
  * class itself has no type record): one of the small chaos parts a BkChaos creates (ChibiNum of
@@ -264,7 +264,7 @@ class BkChibiChaos {
      * a world point from GetRandomPosition. */
     /* 0x30 */ Vector3 m_destination;
 };
-CHECK_SIZEOF(BkChibiChaos, 0x3C);
+CHECK_SIZEOF_GC(BkChibiChaos, 0x3C);
 
 /* BkChaos::BkChaosTask (class name from RTTI): the BK_CHAOS gadget. */
 class BkChaosTask : public EnemyTemplate<BkChaos, BkChaosAI> {
@@ -278,7 +278,7 @@ class BkChaosTask : public EnemyTemplate<BkChaos, BkChaosAI> {
     static void Create(SetAdapter *owner);
     static const char *s_name;
 };
-CHECK_SIZEOF(BkChaosTask, 0x3F8);
+CHECK_SIZEOF_GC(BkChaosTask, 0x3F8);
 
 } // namespace BkChaos
 

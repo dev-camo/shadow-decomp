@@ -83,7 +83,7 @@ class CannonBomb : public BulletBase {
     /* 0x48 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0x50 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
 };
-CHECK_SIZEOF(Weapon::Bullet::CannonBomb, 0x58);
+CHECK_SIZEOF_GC(Weapon::Bullet::CannonBomb, 0x58);
 
 } // namespace Bullet
 } // namespace Weapon

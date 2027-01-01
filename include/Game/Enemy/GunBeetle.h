@@ -167,7 +167,7 @@ class GunBeetleBase : public FlyerCommonBase {
     /* 0x36C */ AudioLoopHandle m_flySound;   // SE_EN054_KUMIFLYING, started by the update
     /* 0x388 */ AudioLoopHandle m_sparkSound; // SE_EN058_KUMISPARK, while discharging
 };
-CHECK_SIZEOF(GunBeetleBase, 0x3A8);
+CHECK_SIZEOF_GC(GunBeetleBase, 0x3A8);
 
 /* Original RTTI name: the GUN_BEETLE gadget. */
 class GunBeetle : public EnemyTemplate<GunBeetleBase, GunBeetleAI> {
@@ -181,6 +181,6 @@ class GunBeetle : public EnemyTemplate<GunBeetleBase, GunBeetleAI> {
     static void Create(SetAdapter *owner);
     static const char *s_name;
 };
-CHECK_SIZEOF(GunBeetle, 0x470);
+CHECK_SIZEOF_GC(GunBeetle, 0x470);
 
 #endif

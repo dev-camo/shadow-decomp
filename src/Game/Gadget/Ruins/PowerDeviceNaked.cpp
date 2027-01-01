@@ -110,7 +110,7 @@ class PowerDeviceNaked : public Gadget {
     /* 0x70 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* 0x74 */ AudioLoopHandle m_sound;
 };
-CHECK_SIZEOF(PowerDeviceNaked, 0x90);
+CHECK_SIZEOF_GC(PowerDeviceNaked, 0x90);
 
 /* The state that the owner remembers between the creations of the gadget (class name from RTTI,
  * derived from SetAdapterState; member names inferred): the core's health, 12 when full, and

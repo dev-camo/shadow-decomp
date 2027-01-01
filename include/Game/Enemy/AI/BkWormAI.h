@@ -43,6 +43,6 @@ class BkWormAI : public EnemyBaseAI {
     BkWormAI(const BkWormAI &);
     BkWormAI &operator=(const BkWormAI &);
 };
-CHECK_SIZEOF(BkWormAI, 0x84);
+CHECK_SIZEOF_GC(BkWormAI, 0x84);
 
 #endif

@@ -94,7 +94,7 @@ class DriveVehicle : public Behavior {
     /* 0x34 */ Angle3 m_startRot;
     /* 0x40 */ boost::weak_ptr<Vehicle::TVehicleBase> m_vehicle;
 };
-CHECK_SIZEOF(DriveVehicle, 0x48);
+CHECK_SIZEOF_GC(DriveVehicle, 0x48);
 
 extern const BehaviorDesc g_driveVehicleBehaviorDesc;
 

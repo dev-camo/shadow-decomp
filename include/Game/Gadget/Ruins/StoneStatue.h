@@ -94,6 +94,6 @@ class StoneStatue : public Gadget {
     /* 0x78 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
     /* 0x80 */ boost::shared_ptr<Target> m_target;
 };
-CHECK_SIZEOF(StoneStatue, 0x88);
+CHECK_SIZEOF_GC(StoneStatue, 0x88);
 
 #endif

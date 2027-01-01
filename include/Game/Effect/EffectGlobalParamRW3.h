@@ -24,7 +24,7 @@ class EffectGlobalParamRW3 : public System::EffectGlobalParam {
     /* 0x184 */ FullScreenShimmerParam m_initialShimmer;
     /* 0x1BC */ FullScreenShimmerParam m_targetShimmer;
 };
-CHECK_SIZEOF(EffectGlobalParamRW3, 0x1F4);
+CHECK_SIZEOF_GC(EffectGlobalParamRW3, 0x1F4);
 
 } // namespace RW3
 } // namespace Effect

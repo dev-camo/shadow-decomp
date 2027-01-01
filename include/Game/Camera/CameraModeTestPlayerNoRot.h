@@ -35,8 +35,8 @@ class CameraModeTestPlayerNoRot : public PJSCameraMode {
      * when OnSwitchOn did not store it. */
     /* 0xAC */ Vector3 m_eyeOffset;
 };
-CHECK_OFFSETOF(CameraModeTestPlayerNoRot, m_eyeOffset, 0xAC);
-CHECK_SIZEOF(CameraModeTestPlayerNoRot, 0xB8);
+CHECK_OFFSETOF_GC(CameraModeTestPlayerNoRot, m_eyeOffset, 0xAC);
+CHECK_SIZEOF_GC(CameraModeTestPlayerNoRot, 0xB8);
 
 } // namespace PJSCamera
 

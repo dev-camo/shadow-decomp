@@ -56,7 +56,7 @@ class WeaponLockonBase : public WeaponBase {
 
     /* 0x38 */ boost::scoped_ptr<LockonBaseImpl> m_impl;
 };
-CHECK_SIZEOF(Weapon::WeaponLockonBase, 0x3C);
+CHECK_SIZEOF_GC(Weapon::WeaponLockonBase, 0x3C);
 
 } // namespace Weapon
 

@@ -21,7 +21,7 @@ struct LaserReflectEventArgs {
     /* 0x3C */ Weapon::Bullet::BulletPosition motion;
     /* 0x60 */ Weapon::Bullet::BulletPosition next;
 };
-CHECK_SIZEOF(Weapon::Bullet::LaserReflectEventArgs, 0x84);
+CHECK_SIZEOF_GC(Weapon::Bullet::LaserReflectEventArgs, 0x84);
 
 } // namespace Bullet
 } // namespace Weapon

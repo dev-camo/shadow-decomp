@@ -118,7 +118,7 @@ class BkGiant : public EnemyWalkerCommon {
      * value between 8 and 12 (name inferred). */
     /* 0x2A8 */ float m_voiceTimer;
 };
-CHECK_SIZEOF(BkGiant, 0x2B0);
+CHECK_SIZEOF_GC(BkGiant, 0x2B0);
 
 /* BkGiant::BkGiantTask (class name from RTTI): the BK_GIANT gadget. */
 class BkGiantTask : public EnemyTemplate<BkGiant, BkGiantAI> {
@@ -132,7 +132,7 @@ class BkGiantTask : public EnemyTemplate<BkGiant, BkGiantAI> {
     static void Create(SetAdapter *owner);
     static const char *s_name;
 };
-CHECK_SIZEOF(BkGiantTask, 0x360);
+CHECK_SIZEOF_GC(BkGiantTask, 0x360);
 
 } // namespace BkGiant
 

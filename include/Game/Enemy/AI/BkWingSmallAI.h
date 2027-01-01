@@ -26,6 +26,6 @@ class BkWingSmallAI : public FlyerCommonAI {
     // Vector to the dive target or return point before normalization.
     /* 0x90 */ Vector3 m_toDestination;
 };
-CHECK_SIZEOF(BkWingSmallAI, 0xA0);
+CHECK_SIZEOF_GC(BkWingSmallAI, 0xA0);
 
 #endif

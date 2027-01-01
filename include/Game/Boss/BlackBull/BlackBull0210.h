@@ -27,6 +27,6 @@ class BlackBull0210 : public BossRootTask {
 
     /* 0x38 */ BlackBull0210VarParam m_varParam;
 };
-CHECK_SIZEOF(BlackBull0210, 0x1C8);
+CHECK_SIZEOF_GC(BlackBull0210, 0x1C8);
 
 #endif

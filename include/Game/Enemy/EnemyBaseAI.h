@@ -91,12 +91,12 @@ struct EnemyTargetInfo : public EnemyReferer {
 CHECK_OFFSETOF(EnemyTargetInfo, m_enemy, 0x0);
 CHECK_OFFSETOF(EnemyTargetInfo, m_ai, 0x4);
 CHECK_OFFSETOF(EnemyTargetInfo, m_isUpdated, 0x8);
-CHECK_OFFSETOF(EnemyTargetInfo, m_direction, 0xC);
-CHECK_OFFSETOF(EnemyTargetInfo, m_distanceXZ, 0x18);
-CHECK_OFFSETOF(EnemyTargetInfo, m_angleFromBack, 0x1C);
-CHECK_OFFSETOF(EnemyTargetInfo, m_yawError, 0x20);
-CHECK_OFFSETOF(EnemyTargetInfo, m_yaw, 0x24);
-CHECK_SIZEOF(EnemyTargetInfo, 0x28);
+CHECK_OFFSETOF_GC(EnemyTargetInfo, m_direction, 0xC);
+CHECK_OFFSETOF_GC(EnemyTargetInfo, m_distanceXZ, 0x18);
+CHECK_OFFSETOF_GC(EnemyTargetInfo, m_angleFromBack, 0x1C);
+CHECK_OFFSETOF_GC(EnemyTargetInfo, m_yawError, 0x20);
+CHECK_OFFSETOF_GC(EnemyTargetInfo, m_yaw, 0x24);
+CHECK_SIZEOF_GC(EnemyTargetInfo, 0x28);
 
 /* The AI takes its turn speed from slot 0x34 of the enemy's parameters. Names and reference types
  * inferred. */
@@ -221,9 +221,9 @@ class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
     EnemyBaseAI(const EnemyBaseAI &);
     EnemyBaseAI &operator=(const EnemyBaseAI &);
 };
-CHECK_OFFSETOF(EnemyBaseAI, m_deltaTime, 0x20);
-CHECK_OFFSETOF(EnemyBaseAI, m_timer, 0x6C);
-CHECK_SIZEOF(EnemyBaseAI, 0x78);
+CHECK_OFFSETOF_GC(EnemyBaseAI, m_deltaTime, 0x20);
+CHECK_OFFSETOF_GC(EnemyBaseAI, m_timer, 0x6C);
+CHECK_SIZEOF_GC(EnemyBaseAI, 0x78);
 
 /* Original RTTI names: states that the enemy AI classes share, in the order of their instance
  * statics in the DOL's .sbss (USA (GUPE8P) 0x805EF348-0x805EF3D8). Each has one instance,

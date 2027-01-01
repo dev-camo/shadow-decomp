@@ -54,7 +54,7 @@ class EggShadowAndroidAI : public EnemyBaseAI {
     EggShadowAndroidAI(const EggShadowAndroidAI &);
     EggShadowAndroidAI &operator=(const EggShadowAndroidAI &);
 };
-CHECK_SIZEOF(EggShadowAndroidAI, 0x84);
+CHECK_SIZEOF_GC(EggShadowAndroidAI, 0x84);
 
 } // namespace EggShadowAndroid
 

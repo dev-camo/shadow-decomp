@@ -162,12 +162,12 @@ class Target {
     /* 0x30 */ u32 m_flags;                      /* bits of Status (name inferred) */
     /* 0x34 */ u8 field_0x34[0x38 - 0x34];       /* Unrecovered. */
 };
-CHECK_SIZEOF(Target, 0x38);
-CHECK_OFFSETOF(Target, m_position, 0x8);
-CHECK_OFFSETOF(Target, m_direction, 0x14);
-CHECK_OFFSETOF(Target, m_range, 0x20);
-CHECK_OFFSETOF(Target, m_facingLimit, 0x24);
-CHECK_OFFSETOF(Target, m_info, 0x28);
-CHECK_OFFSETOF(Target, m_flags, 0x30);
+CHECK_SIZEOF_GC(Target, 0x38);
+CHECK_OFFSETOF_GC(Target, m_position, 0x8);
+CHECK_OFFSETOF_GC(Target, m_direction, 0x14);
+CHECK_OFFSETOF_GC(Target, m_range, 0x20);
+CHECK_OFFSETOF_GC(Target, m_facingLimit, 0x24);
+CHECK_OFFSETOF_GC(Target, m_info, 0x28);
+CHECK_OFFSETOF_GC(Target, m_flags, 0x30);
 
 #endif

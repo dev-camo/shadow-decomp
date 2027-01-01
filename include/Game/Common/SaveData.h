@@ -29,7 +29,7 @@ struct MissionRecord {
     /* 0x08 */ PlayTime bestTime;
     /* 0x14 */ s32 highScore;
 };
-CHECK_SIZEOF(MissionRecord, 0x18);
+CHECK_SIZEOF_GC(MissionRecord, 0x18);
 
 /* What the save data keeps of one stage. GoalAction::SaveResult updates it at the goal, except in
  * hard mode. The generated constructor (0x801E5684) constructs the three missions, and the
@@ -46,7 +46,7 @@ struct StageRecord {
      * and LoadKeys copy the gadget's own list to and from the current stage's record. */
     /* 0x4C */ s32 secretKeys[5];
 };
-CHECK_SIZEOF(StageRecord, 0x60);
+CHECK_SIZEOF_GC(StageRecord, 0x60);
 
 /* How far the player has got in the story and in hard mode. GoalAction::SaveResult updates it at
  * the goal of a stage: the two hardMode members in hard mode (StageSequence::PlayHard), the other
@@ -93,7 +93,7 @@ struct StoryProgress {
      * stores them, and a story that is continued starts with them. */
     /* 0x74 */ BitSet<u16> metCharacters;
 };
-CHECK_SIZEOF(StoryProgress, 0x78);
+CHECK_SIZEOF_GC(StoryProgress, 0x78);
 
 /* What the player has reached in the game. The generated constructor is at 0x801E5614, and the
  * generated copy assignment is at 0x801E53C4. */
@@ -122,7 +122,7 @@ struct GAME_DATA {
      * player can skip it from then on. */
     /* 0x1724 */ BitArray<256> watchedEvents;
 };
-CHECK_SIZEOF(GAME_DATA, 0x1744);
+CHECK_SIZEOF_GC(GAME_DATA, 0x1744);
 
 /* The options and the play time. SaveData::Init and the options menu take the options from
  * g_gameState; loading a file puts them back, except for the voice language. SAVEDATA's copy
@@ -138,7 +138,7 @@ struct SYSTEM_DATA {
     /* 0x10 */ u32 playFrameCount;
     /* 0x14 */ u32 field_0x14;
 };
-CHECK_SIZEOF(SYSTEM_DATA, 0x18);
+CHECK_SIZEOF_GC(SYSTEM_DATA, 0x18);
 
 /* The contents of a save file. The generated constructor is at 0x801E55E0, and the generated copy
  * assignment is at 0x801E52F0. */
@@ -157,7 +157,7 @@ struct SAVEDATA {
     /* 0x1778 */ char field_0x1778[0x1F54 - 0x1778];
     /* 0x1F54 */ char field_0x1F54[0x1F5C - 0x1F54];
 };
-CHECK_SIZEOF(SAVEDATA, 0x1F5C);
+CHECK_SIZEOF_GC(SAVEDATA, 0x1F5C);
 
 /* The object with the save data. The functions behind Init are its members rather than SAVEDATA's
  * because the source has them behind this constructor and Init, while the Sonic Heroes binary has
@@ -219,6 +219,6 @@ class SaveData : public Sonicteam::System::Singleton<SaveData> {
      * hard mode have unlocked since, and then sets their flags here too (PollUnlockNotices). */
     /* 0x1F5C */ SAVEDATA m_announced;
 };
-CHECK_SIZEOF(SaveData, 0x3EB8);
+CHECK_SIZEOF_GC(SaveData, 0x3EB8);
 
 #endif

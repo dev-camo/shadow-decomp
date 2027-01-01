@@ -26,7 +26,7 @@ struct RenderLevelInfo {
     /* 0x0C */ Matrix2DChange matrix2DChange;
     /* 0x10 */ RenderAttach attach;
 };
-CHECK_SIZEOF(RenderLevelInfo, 0x14);
+CHECK_SIZEOF_GC(RenderLevelInfo, 0x14);
 
 static const RenderLevelInfo s_renderLevels[RenderLevel_Count] = {
     {"RenderLevel_PreRender", false, 0, MATRIX_2D_KEEP, RenderAttach_Start},

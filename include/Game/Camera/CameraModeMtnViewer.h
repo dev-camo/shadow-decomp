@@ -28,7 +28,7 @@ class CameraModeMtnViewer : public CameraMode {
     virtual void OnSwitchOff(CameraRequest *request);
     virtual ~CameraModeMtnViewer();
 };
-CHECK_SIZEOF(CameraModeMtnViewer, 0xAC);
+CHECK_SIZEOF_GC(CameraModeMtnViewer, 0xAC);
 
 } // namespace Camera
 } // namespace System

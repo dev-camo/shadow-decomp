@@ -151,7 +151,7 @@ struct BlackDoomAlterEgoSlot {
     /* 0x08 */ Vector3 m_position;
     /* 0x14 */ float m_yaw;
 };
-CHECK_SIZEOF(BlackDoomAlterEgoSlot, 0x18);
+CHECK_SIZEOF_GC(BlackDoomAlterEgoSlot, 0x18);
 
 /* BlackDoomVarParam (class name from RTTI; base BossVarParam): the variables of the BLACK_DOOM
  * boss. Member names are inferred from their uses across the Black Doom units. */
@@ -282,6 +282,6 @@ struct BlackDoomVarParam : public BossVarParam {
      * (matches EggMecaVarParam::m_motionAttribute). */
     /* 0x284 */ const EnemyMotionAttribute *m_motionAttribute;
 };
-CHECK_SIZEOF(BlackDoomVarParam, 0x288);
+CHECK_SIZEOF_GC(BlackDoomVarParam, 0x288);
 
 #endif

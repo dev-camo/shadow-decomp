@@ -74,7 +74,7 @@ class IKTarget {
     /* 0xCC */ bool m_isSet;
     /* 0xD0 */ float m_weight; /* of an arm, 0 (the motion alone) to 1 */
 };
-CHECK_SIZEOF(IKTarget, 0xD4);
+CHECK_SIZEOF_GC(IKTarget, 0xD4);
 
 /* The rotation that the head has in addition to that of the motion (name inferred). */
 class HeadRotation {
@@ -181,13 +181,13 @@ class ShadowMotion : public PlayerMotion {
     /* 0x7E8 */ MotionSub *m_motionSub; /* null for a character without additional models */
     /* 0x7EC */ MotionResources m_resources;
 };
-CHECK_SIZEOF(ShadowMotion, 0x868);
-CHECK_OFFSETOF(ShadowMotion, m_mode, 0x458);
-CHECK_OFFSETOF(ShadowMotion, m_preUpdateFn, 0x460);
-CHECK_OFFSETOF(ShadowMotion, m_headRotation, 0x47C);
-CHECK_OFFSETOF(ShadowMotion, m_ikTargets, 0x490);
-CHECK_OFFSETOF(ShadowMotion, m_motionHand, 0x7E0);
-CHECK_OFFSETOF(ShadowMotion, m_resources, 0x7EC);
+CHECK_SIZEOF_GC(ShadowMotion, 0x868);
+CHECK_OFFSETOF_GC(ShadowMotion, m_mode, 0x458);
+CHECK_OFFSETOF_GC(ShadowMotion, m_preUpdateFn, 0x460);
+CHECK_OFFSETOF_GC(ShadowMotion, m_headRotation, 0x47C);
+CHECK_OFFSETOF_GC(ShadowMotion, m_ikTargets, 0x490);
+CHECK_OFFSETOF_GC(ShadowMotion, m_motionHand, 0x7E0);
+CHECK_OFFSETOF_GC(ShadowMotion, m_resources, 0x7EC);
 
 /* Creates the motion of a player (name inferred). */
 void CreateMotion(Task *parent, const boost::shared_ptr<PlayerBase> &owner,

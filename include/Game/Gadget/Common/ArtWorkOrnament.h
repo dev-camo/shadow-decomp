@@ -84,7 +84,7 @@ class Ornament : public Gadget {
     /* 0x88 */ bool m_hasMotion;
 };
 /* This layout uses 7 bytes of tail padding from Task's 8-byte alignment. */
-CHECK_SIZEOF(Ornament, 0x90);
+CHECK_SIZEOF_GC(Ornament, 0x90);
 } // namespace ArtWork
 
 #endif

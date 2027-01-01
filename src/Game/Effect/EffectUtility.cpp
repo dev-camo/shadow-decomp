@@ -16,7 +16,7 @@ struct LauncherArchiveEntry {
     /* 0x8 */ Stage::Id firstStage;
     /* 0xC */ Stage::Id lastStage;
 };
-CHECK_SIZEOF(LauncherArchiveEntry, 0x10);
+CHECK_SIZEOF_GC(LauncherArchiveEntry, 0x10);
 
 /* The effect files of the stages with a boss, Stage::BossBK1 to Stage::BossLast (behaviour from
  * LoadEffectLauncher). */

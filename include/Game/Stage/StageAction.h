@@ -379,7 +379,7 @@ class TryAgainAction : public IAction {
     TryAgainAction(const TryAgainAction &);
     TryAgainAction &operator=(const TryAgainAction &);
 };
-CHECK_SIZEOF(TryAgainAction, 0xC);
+CHECK_SIZEOF_GC(TryAgainAction, 0xC);
 
 /* StageAction::ShowAction is declared in StageActionShowAction.h. */
 

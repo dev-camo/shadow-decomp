@@ -83,14 +83,14 @@ class EnemyDispCommon : public virtual EnemyReferer, public EnemyDispFunc {
     EnemyDispCommon(const EnemyDispCommon &);
     EnemyDispCommon &operator=(const EnemyDispCommon &);
 };
-CHECK_OFFSETOF(EnemyDispCommon, m_render, 0x14);
-CHECK_OFFSETOF(EnemyDispCommon, m_shakeTimer, 0x1C);
-CHECK_OFFSETOF(EnemyDispCommon, m_showMissionTarget, 0x22);
-CHECK_OFFSETOF(EnemyDispCommon, m_hpGauge, 0x24);
-CHECK_OFFSETOF(EnemyDispCommon, m_missionTarget, 0x2C);
-CHECK_OFFSETOF(EnemyDispCommon, m_shadowWidth, 0x34);
-CHECK_OFFSETOF(EnemyDispCommon, m_shadowRatio, 0x38);
-CHECK_OFFSETOF(EnemyDispCommon, m_rootMotionScale, 0x3C);
-CHECK_SIZEOF(EnemyDispCommon, 0x44);
+CHECK_OFFSETOF_GC(EnemyDispCommon, m_render, 0x14);
+CHECK_OFFSETOF_GC(EnemyDispCommon, m_shakeTimer, 0x1C);
+CHECK_OFFSETOF_GC(EnemyDispCommon, m_showMissionTarget, 0x22);
+CHECK_OFFSETOF_GC(EnemyDispCommon, m_hpGauge, 0x24);
+CHECK_OFFSETOF_GC(EnemyDispCommon, m_missionTarget, 0x2C);
+CHECK_OFFSETOF_GC(EnemyDispCommon, m_shadowWidth, 0x34);
+CHECK_OFFSETOF_GC(EnemyDispCommon, m_shadowRatio, 0x38);
+CHECK_OFFSETOF_GC(EnemyDispCommon, m_rootMotionScale, 0x3C);
+CHECK_SIZEOF_GC(EnemyDispCommon, 0x44);
 
 #endif

@@ -58,7 +58,7 @@ class Fall : public Behavior {
     /* The stage's blocks that the player waits for (see Initialize). */
     /* 0x58 */ boost::shared_ptr<TBlockManage::forBlockCheck> m_blockCheck;
 };
-CHECK_SIZEOF(Fall, 0x60);
+CHECK_SIZEOF_GC(Fall, 0x60);
 
 extern const BehaviorDesc g_fallBehaviorDesc;
 

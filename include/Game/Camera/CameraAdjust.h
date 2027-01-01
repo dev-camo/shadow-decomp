@@ -71,7 +71,7 @@ class CameraAdjust {
     /* Does nothing, and nothing calls it. */
     virtual void UnkSlot6();
 };
-CHECK_SIZEOF(CameraAdjust, 0xB0);
+CHECK_SIZEOF_GC(CameraAdjust, 0xB0);
 
 } // namespace Camera
 } // namespace System

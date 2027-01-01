@@ -53,7 +53,7 @@ class PickupCharInfo : public CharInfo {
     /* 0x6C */ boost::shared_ptr<Target> m_target;
     /* 0x74 */ CallbackSlot<void, SetGrabPositionArgs &> m_grabHandler;
 };
-CHECK_SIZEOF(PickupCharInfo, 0x80);
+CHECK_SIZEOF_GC(PickupCharInfo, 0x80);
 CHECK_SIZEOF(PickupCharInfo::SetGrabPositionArgs, 0x4);
 
 #endif

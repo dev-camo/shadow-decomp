@@ -21,7 +21,7 @@ class EffectShimmerUSA : public ::Effect::RW3::EffectShimmerRW3 {
     }
     virtual ~EffectShimmerUSA() {}
 };
-CHECK_SIZEOF(EffectShimmerUSA, 0x1D8);
+CHECK_SIZEOF_GC(EffectShimmerUSA, 0x1D8);
 
 } // namespace Effect
 } // namespace System

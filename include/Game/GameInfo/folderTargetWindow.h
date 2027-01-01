@@ -69,6 +69,6 @@ class folderTargetWindow {
     /* 0x004 */ Window m_windows[WINDOW_COUNT];
     /* 0x03C */ TGiNumberDisplay m_font;
 };
-CHECK_SIZEOF(folderTargetWindow, 0x51C);
+CHECK_SIZEOF_GC(folderTargetWindow, 0x51C);
 
 #endif

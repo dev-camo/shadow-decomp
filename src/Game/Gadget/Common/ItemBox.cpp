@@ -74,7 +74,7 @@ struct ItemBoxHitContext {
     /* Set by GiveItem, which then does nothing in later calls. */
     /* 0x10 */ bool done;
 };
-CHECK_SIZEOF(ItemBoxHitContext, 0x14);
+CHECK_SIZEOF_GC(ItemBoxHitContext, 0x14);
 
 /* Gives the context's item to a character (name inferred): the callback for the players and NPCs
  * that touch the box, also called directly for the character that attacks it (OnDamage) or draws it

@@ -18,7 +18,7 @@ class EffectArrangerUSA : public ::Effect::RW3::EffectArrangerRW3 {
                       ::Effect::System::EffectManager *manager);
     virtual ~EffectArrangerUSA();
 };
-CHECK_SIZEOF(EffectArrangerUSA, 0x11C);
+CHECK_SIZEOF_GC(EffectArrangerUSA, 0x11C);
 
 } // namespace Effect
 } // namespace System

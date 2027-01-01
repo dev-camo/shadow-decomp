@@ -329,7 +329,7 @@ class EffCmdVector2Exec : public EffectCommandExec {
     /* 0x20 */ float m_duration;
     /* 0x24 */ Vector3 m_rate;
 };
-CHECK_SIZEOF(EffCmdVector2Exec, 0x30);
+CHECK_SIZEOF_GC(EffCmdVector2Exec, 0x30);
 
 class EffCmdVector3Exec : public EffectCommandExec {
   public:
@@ -342,7 +342,7 @@ class EffCmdVector3Exec : public EffectCommandExec {
     /* 0x20 */ float m_duration;
     /* 0x24 */ Vector3 m_rate;
 };
-CHECK_SIZEOF(EffCmdVector3Exec, 0x30);
+CHECK_SIZEOF_GC(EffCmdVector3Exec, 0x30);
 
 /* Class identities and inheritance are recorded in the original RTTI. */
 class EffCmd3DPosExec : public EffCmdVector3Exec {
@@ -350,21 +350,21 @@ class EffCmd3DPosExec : public EffCmdVector3Exec {
     EffCmd3DPosExec(const EffectCommandData *command, unsigned int *flags, Vector3 *target)
         : EffCmdVector3Exec(command, flags, target) {}
 };
-CHECK_SIZEOF(EffCmd3DPosExec, 0x30);
+CHECK_SIZEOF_GC(EffCmd3DPosExec, 0x30);
 
 class EffCmd3DRotExec : public EffCmdVector3Exec {
   public:
     EffCmd3DRotExec(const EffectCommandData *command, unsigned int *flags, Vector3 *target)
         : EffCmdVector3Exec(command, flags, target) {}
 };
-CHECK_SIZEOF(EffCmd3DRotExec, 0x30);
+CHECK_SIZEOF_GC(EffCmd3DRotExec, 0x30);
 
 class EffCmd3DVelExec : public EffCmdVector3Exec {
   public:
     EffCmd3DVelExec(const EffectCommandData *command, unsigned int *flags, Vector3 *target)
         : EffCmdVector3Exec(command, flags, target) {}
 };
-CHECK_SIZEOF(EffCmd3DVelExec, 0x30);
+CHECK_SIZEOF_GC(EffCmd3DVelExec, 0x30);
 
 class EffCmdMatAlphaExec : public EffectCommandExec {
   public:
@@ -432,7 +432,7 @@ class EffCmd2DSclExec : public EffectCommandExec {
     /* 0x20 */ float m_duration;
     /* 0x24 */ Vector3 m_rate;
 };
-CHECK_SIZEOF(EffCmd2DSclExec, 0x30);
+CHECK_SIZEOF_GC(EffCmd2DSclExec, 0x30);
 
 class EffCmd3DSclExec : public EffectCommandExec {
   public:
@@ -445,7 +445,7 @@ class EffCmd3DSclExec : public EffectCommandExec {
     /* 0x20 */ float m_duration;
     /* 0x24 */ Vector3 m_rate;
 };
-CHECK_SIZEOF(EffCmd3DSclExec, 0x30);
+CHECK_SIZEOF_GC(EffCmd3DSclExec, 0x30);
 
 class EffCmdPtnAnimExec : public EffectCommandExec {
   public:
@@ -492,7 +492,7 @@ class EffCmdLaunchExec : public EffectCommandExec {
     /* 0x44 */ Vector3 m_scale;
     /* 0x50 */ Matrix34 m_transform;
 };
-CHECK_SIZEOF(EffCmdLaunchExec, 0x80);
+CHECK_SIZEOF_GC(EffCmdLaunchExec, 0x80);
 
 /* Counts through the first record without a next flag or whose size this walker does not
  * supply (including types 0 and 2). Free function in the North American Xbox release (cdecl);

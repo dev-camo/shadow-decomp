@@ -90,7 +90,7 @@ class WeaponBase {
     /* 0x20 */ Vector3 m_position;   /* the sticks' sounds play here */
     /* 0x2C */ Angle3 m_rotation;
 };
-CHECK_SIZEOF(Weapon::WeaponBase, 0x38);
+CHECK_SIZEOF_GC(Weapon::WeaponBase, 0x38);
 
 } // namespace Weapon
 

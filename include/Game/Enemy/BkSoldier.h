@@ -156,7 +156,7 @@ class BkSoldierBase : public SoldierCommonBase {
     BkSoldierBase(const BkSoldierBase &);
     BkSoldierBase &operator=(const BkSoldierBase &);
 };
-CHECK_SIZEOF(BkSoldierBase, 0x380);
+CHECK_SIZEOF_GC(BkSoldierBase, 0x380);
 
 /* Original RTTI name. The composite enemy that Create allocates (0x438 bytes, USA 0x8018C71C). */
 class BkSoldier : public EnemyTemplate<BkSoldierBase, BkSoldierAI> {

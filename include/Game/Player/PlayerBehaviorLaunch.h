@@ -63,7 +63,7 @@ class Launch : public Behavior {
     /* 0x1C */ BitSet32 m_flags;    /* Flag */
     /* 0x20 */ Vector3 m_launchDir; /* the direction in which the player was launched */
 };
-CHECK_SIZEOF(Launch, 0x2C);
+CHECK_SIZEOF_GC(Launch, 0x2C);
 
 extern const BehaviorDesc g_launchBehaviorDesc;
 

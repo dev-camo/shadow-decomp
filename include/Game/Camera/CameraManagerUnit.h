@@ -30,9 +30,9 @@ struct CameraSnapshot {
     /* 0x34 */ Vector3 eyeVelocity;
     /* 0x40 */ Vector3 targetPosition;
 };
-CHECK_OFFSETOF(CameraSnapshot, eyeVelocity, 0x34);
-CHECK_OFFSETOF(CameraSnapshot, targetPosition, 0x40);
-CHECK_SIZEOF(CameraSnapshot, 0x4C);
+CHECK_OFFSETOF_GC(CameraSnapshot, eyeVelocity, 0x34);
+CHECK_OFFSETOF_GC(CameraSnapshot, targetPosition, 0x40);
+CHECK_SIZEOF_GC(CameraSnapshot, 0x4C);
 
 /* SonicteamUSA::System::Camera::CameraManagerUnit (class name from RTTI): the camera of one
  * player. It keeps the camera modes and the requests for them, updates the current ones and holds
@@ -84,16 +84,16 @@ class CameraManagerUnit {
     /* 0xF4 */ CameraTargetInfo *m_targetInfo;
     /* 0xF8 */ CameraSnapshot m_snapshot;
 };
-CHECK_OFFSETOF(CameraManagerUnit, m_view, 0x8);
-CHECK_OFFSETOF(CameraManagerUnit, m_viewMatrix, 0x3C);
-CHECK_OFFSETOF(CameraManagerUnit, m_matrix, 0x6C);
-CHECK_OFFSETOF(CameraManagerUnit, m_controlView, 0x9C);
-CHECK_OFFSETOF(CameraManagerUnit, m_modes, 0xD4);
-CHECK_OFFSETOF(CameraManagerUnit, m_requests, 0xE0);
-CHECK_OFFSETOF(CameraManagerUnit, m_shake, 0xEC);
-CHECK_OFFSETOF(CameraManagerUnit, m_targetInfo, 0xF4);
-CHECK_OFFSETOF(CameraManagerUnit, m_snapshot, 0xF8);
-CHECK_SIZEOF(CameraManagerUnit, 0x144);
+CHECK_OFFSETOF_GC(CameraManagerUnit, m_view, 0x8);
+CHECK_OFFSETOF_GC(CameraManagerUnit, m_viewMatrix, 0x3C);
+CHECK_OFFSETOF_GC(CameraManagerUnit, m_matrix, 0x6C);
+CHECK_OFFSETOF_GC(CameraManagerUnit, m_controlView, 0x9C);
+CHECK_OFFSETOF_GC(CameraManagerUnit, m_modes, 0xD4);
+CHECK_OFFSETOF_GC(CameraManagerUnit, m_requests, 0xE0);
+CHECK_OFFSETOF_GC(CameraManagerUnit, m_shake, 0xEC);
+CHECK_OFFSETOF_GC(CameraManagerUnit, m_targetInfo, 0xF4);
+CHECK_OFFSETOF_GC(CameraManagerUnit, m_snapshot, 0xF8);
+CHECK_SIZEOF_GC(CameraManagerUnit, 0x144);
 
 } // namespace Camera
 } // namespace System

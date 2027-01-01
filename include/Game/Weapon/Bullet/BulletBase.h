@@ -35,7 +35,7 @@ class BulletPosition {
     /* 0x0C */ Vector3 velocity;
     /* 0x18 */ Angle3 rotation;
 };
-CHECK_SIZEOF(Weapon::Bullet::BulletPosition, 0x24);
+CHECK_SIZEOF_GC(Weapon::Bullet::BulletPosition, 0x24);
 
 /* Weapon::Bullet::BulletBase (class name from RTTI): the base of the bullets. Its constructor
  * (0x8005230C) and destructor (0x80052240) are out of line; the constructor copies the parameters'
@@ -62,7 +62,7 @@ class BulletBase {
     /* Weapon::Bullet::ChaosSpear::ChaosSpear adds the length of each step to it. */
     /* 0x38 */ float m_distance;
 };
-CHECK_SIZEOF(Weapon::Bullet::BulletBase, 0x3C);
+CHECK_SIZEOF_GC(Weapon::Bullet::BulletBase, 0x3C);
 
 } // namespace Bullet
 } // namespace Weapon

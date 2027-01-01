@@ -129,7 +129,7 @@ class BreakableOrnament : public Gadget {
     /* 0x80 */ BitSet32 m_stateFlags; /* Flag bits */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
-CHECK_SIZEOF(BreakableOrnament, 0x88);
+CHECK_SIZEOF_GC(BreakableOrnament, 0x88);
 
 } // namespace ArtWork
 

@@ -37,7 +37,7 @@ class EffectParticle3DRW3 : public System::EffectParticle {
     /* 0x148 */ RpWorld *m_world;     // Borrowed.
     /* 0x14C */ Vector3 m_corners[4];
 };
-CHECK_SIZEOF(EffectParticle3DRW3, 0x17C);
+CHECK_SIZEOF_GC(EffectParticle3DRW3, 0x17C);
 
 } // namespace RW3
 } // namespace Effect

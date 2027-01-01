@@ -36,7 +36,7 @@ class BkChaosAI : public EnemyBaseAI {
     BkChaosAI(const BkChaosAI &);
     BkChaosAI &operator=(const BkChaosAI &);
 };
-CHECK_SIZEOF(BkChaosAI, 0x7C);
+CHECK_SIZEOF_GC(BkChaosAI, 0x7C);
 
 } // namespace BkChaos
 

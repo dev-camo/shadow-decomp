@@ -102,7 +102,7 @@ class VacuumEgg : public Weapon::WeaponVacuumBase {
     /* 0x70 */ AudioLoopHandle m_soundHandle;
     /* 0x8C */ Vector3 m_muzzlePos;
 };
-CHECK_SIZEOF(VacuumEgg, 0x98);
+CHECK_SIZEOF_GC(VacuumEgg, 0x98);
 
 class VacuumEggItem : public Weapon::Item {
   public:

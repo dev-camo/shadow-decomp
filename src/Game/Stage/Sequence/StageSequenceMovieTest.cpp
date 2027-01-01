@@ -47,7 +47,7 @@ class phaseImpl {
     /* 0x318 */ bool m_isFinished;                          /* name inferred */
     /* 0x31C */ State m_state;                              /* name inferred */
 };
-CHECK_SIZEOF(phaseImpl, 0x320);
+CHECK_SIZEOF_GC(phaseImpl, 0x320);
 
 phaseImpl::phaseImpl() : m_isFinished(false), m_state(STATE_MENU) {
     CollectMovieFiles();

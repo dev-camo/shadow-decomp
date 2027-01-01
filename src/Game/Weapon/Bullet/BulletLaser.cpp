@@ -117,7 +117,7 @@ class Laser : public Weapon::Bullet::BulletBase {
     /* A copy of the parameters' m_reflectCallback. */
     /* 0x58 */ LaserReflectCallbackHolder m_reflectCallback;
 };
-CHECK_SIZEOF(Laser, 0x64);
+CHECK_SIZEOF_GC(Laser, 0x64);
 
 /* The speeds (names inferred). */
 const float s_laserRifleSpeed = MetersToUnits(100.0f);

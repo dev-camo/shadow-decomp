@@ -77,6 +77,6 @@ class BlockChange : public Task {
     /* 0x54 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
-CHECK_SIZEOF(BlockChange, 0x60);
+CHECK_SIZEOF_GC(BlockChange, 0x60);
 
 #endif

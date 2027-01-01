@@ -71,7 +71,7 @@ class Stick : public WeaponStickBase {
     /* 0x40 */ Vector3 m_points[2]; /* the trail's points (its constructor gets them) */
     /* 0x58 */ Test::EffLocusMultiVtx *m_trail;
 };
-CHECK_SIZEOF(Weapon::Stick, 0x5C);
+CHECK_SIZEOF_GC(Weapon::Stick, 0x5C);
 
 Stick::~Stick() {
     delete m_model;

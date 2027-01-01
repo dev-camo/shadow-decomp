@@ -25,9 +25,9 @@ class PJSCameraTargetInfo : public SonicteamUSA::System::Camera::CameraTargetInf
      * of the stick. */
     /* 0x4C */ Vector2 m_subStick;
 };
-CHECK_OFFSETOF(PJSCameraTargetInfo, m_playerStatus, 0x40);
-CHECK_OFFSETOF(PJSCameraTargetInfo, m_subStick, 0x4C);
-CHECK_SIZEOF(PJSCameraTargetInfo, 0x54);
+CHECK_OFFSETOF_GC(PJSCameraTargetInfo, m_playerStatus, 0x40);
+CHECK_OFFSETOF_GC(PJSCameraTargetInfo, m_subStick, 0x4C);
+CHECK_SIZEOF_GC(PJSCameraTargetInfo, 0x54);
 
 } // namespace PJSCamera
 

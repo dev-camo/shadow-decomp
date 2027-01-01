@@ -36,7 +36,7 @@ class Grenade : public WeaponCannonBase {
 
     static const char *s_name;
 };
-CHECK_SIZEOF(Weapon::Grenade, 0x3C);
+CHECK_SIZEOF_GC(Weapon::Grenade, 0x3C);
 
 const char *Grenade::s_name = "Grenade";
 

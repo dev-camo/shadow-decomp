@@ -149,7 +149,7 @@ class Rocket {
     /* 0x64 */ BitSet32 m_flags;                                      /* Flag bits */
     /* 0x68 */ boost::weak_ptr<Vibration::RequestHandle> m_vibration; /* while it flies */
 };
-CHECK_SIZEOF(Rocket, 0x70);
+CHECK_SIZEOF_GC(Rocket, 0x70);
 
 /* Rocket::RocketTask (class name from RTTI): the task that keeps a launched rocket updating once
  * its base has let it go, and finishes after an update that leaves the rocket's FLAG_FINISHED set.

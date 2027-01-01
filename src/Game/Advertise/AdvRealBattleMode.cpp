@@ -98,7 +98,7 @@ class Phase::phaseImpl {
     /* 0x44 */ int field_0x44;
     /* 0x48 */ int field_0x48;
 };
-CHECK_SIZEOF(Phase::phaseImpl, 0x4C);
+CHECK_SIZEOF_GC(Phase::phaseImpl, 0x4C);
 
 static const char *s_projectName = "csdFiles/BattleMode";
 

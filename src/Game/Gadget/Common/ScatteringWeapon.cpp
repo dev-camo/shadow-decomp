@@ -58,7 +58,7 @@ class Impl : public Task {
     /* 0x70 */ Angle3 m_targetRotation;
     /* 0x7C */ float m_time; /* seconds since the throw */
 };
-CHECK_SIZEOF(Impl, 0x80);
+CHECK_SIZEOF_GC(Impl, 0x80);
 
 Impl::Impl(Task *parent, const Vector3 &position, const Angle3 &rotation, const Vector3 &velocity,
            Weapon::Kind::Id weaponKind, int ammo)

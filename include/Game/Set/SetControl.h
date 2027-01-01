@@ -37,7 +37,7 @@ class WakeupByRangeEventArgs : public SetAdapterEventArgs {
     /* 0x08 */ Vector3 m_center;
     /* 0x14 */ float m_rangeSquared;
 };
-CHECK_SIZEOF(WakeupByRangeEventArgs, 0x18);
+CHECK_SIZEOF_GC(WakeupByRangeEventArgs, 0x18);
 
 /* Puts the objects with the com id to sleep: those that exist remove themselves. The low byte of
  * comId counts; Sleep and Wakeup take a word, since their callers pass words without narrowing them

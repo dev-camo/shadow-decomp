@@ -25,7 +25,7 @@ struct CharaColliMovePose {
     /* 0x0C */ Angle3 m_rotation;
     /* 0x18 */ RotateOrder m_rotateOrder;
 };
-CHECK_SIZEOF(CharaColliMovePose, 0x1C);
+CHECK_SIZEOF_GC(CharaColliMovePose, 0x1C);
 
 /* The argument of the callbacks that Player::CharaColliMove and Vehicle::CharaColliMove call
  * (type name from the RTTI strings of the callback binders, e.g. USA (GUPE8P) 0x804B1440 and
@@ -40,7 +40,7 @@ struct CharaColliMoveArgs {
     /* 0x0C */ CharaColliMovePose m_currentPose;
     /* 0x28 */ CharaColliMovePose m_prevPose;
 };
-CHECK_SIZEOF(CharaColliMoveArgs, 0x44);
+CHECK_SIZEOF_GC(CharaColliMoveArgs, 0x44);
 
 /* The callback that Player::CharaColliMove and Vehicle::CharaColliMove store (typedef name
  * inferred). Its destructor (USA 0x8007FC44) and assignment (0x80094738) are the instances of the

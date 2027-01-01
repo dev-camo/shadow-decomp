@@ -99,7 +99,7 @@ class SpinDash : public Behavior {
 #endif
 };
 #if !defined(VERSION_GUPE8P)
-CHECK_SIZEOF(SpinDash, 0x58);
+CHECK_SIZEOF_GC(SpinDash, 0x58);
 #else
 CHECK_SIZEOF(SpinDash, 0x54);
 #endif

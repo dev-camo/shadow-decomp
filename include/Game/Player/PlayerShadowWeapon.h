@@ -94,7 +94,7 @@ class ShadowWeapon : public WeaponBase {
     /* 0x4C */ Vector3 m_gripOffset;
     /* 0x58 */ float m_gripAngle; /* in degrees, from Weapon::GetGripAngleRatio */
 };
-CHECK_SIZEOF(ShadowWeapon, 0x60);
+CHECK_SIZEOF_GC(ShadowWeapon, 0x60);
 
 /* Make the control object for each held weapon type (Gun and Laser, Cannon, Lockon, Stick and
  * Vacuum); each is defined with its class in its own translation unit (names inferred). */

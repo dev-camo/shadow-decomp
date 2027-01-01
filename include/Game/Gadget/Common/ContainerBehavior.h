@@ -112,7 +112,7 @@ class ContainerBehavior {
     /* The constructor and Reset set it; Update clears it when ProbeGround has found the land. */
     /* 0x40 */ bool m_isSearchingGround;
 };
-CHECK_SIZEOF(ContainerBehavior::FallState, 0x20);
-CHECK_SIZEOF(ContainerBehavior, 0x44);
+CHECK_SIZEOF_GC(ContainerBehavior::FallState, 0x20);
+CHECK_SIZEOF_GC(ContainerBehavior, 0x44);
 
 #endif

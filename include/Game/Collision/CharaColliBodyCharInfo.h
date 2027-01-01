@@ -30,7 +30,7 @@ class CharaColliBodyCharInfo : public CharaColliBody {
     virtual void SetRotation(const Angle3 &rotation);
     virtual void FollowOwner();
 };
-CHECK_SIZEOF(CharaColliBodyCharInfo, 0x64);
+CHECK_SIZEOF_GC(CharaColliBodyCharInfo, 0x64);
 
 } // namespace CharaColli
 } // namespace System

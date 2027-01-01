@@ -93,7 +93,7 @@ class ElecFootingRotate : public Gadget {
     /* 0x40 */ ElecFootingRotateParams m_params;
     /* 0x4C */ ObjList m_objs;
 };
-CHECK_SIZEOF(ElecFootingRotate, 0x58);
+CHECK_SIZEOF_GC(ElecFootingRotate, 0x58);
 
 /* m_holder's m_params.objNum is not zero here: CreateObjs creates footings only for indices below
  * it. The character info and the model that CreateGadgetCharInfo and CreateGadgetModelInfo return

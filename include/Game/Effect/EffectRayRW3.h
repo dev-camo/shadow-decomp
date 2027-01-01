@@ -26,7 +26,7 @@ class EffectRayRW3 : public System::EffectRay {
     EffectRayRW3(const EffectRayRW3 &);
     EffectRayRW3 &operator=(const EffectRayRW3 &);
 };
-CHECK_SIZEOF(EffectRayRW3, 0x138);
+CHECK_SIZEOF_GC(EffectRayRW3, 0x138);
 
 } // namespace RW3
 } // namespace Effect

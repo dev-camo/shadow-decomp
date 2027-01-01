@@ -57,7 +57,7 @@ struct EggFleetConfig {
     /* 0x2C */ float m_missionTargetFarDistance;
     /* 0x30 */ GiMissionTarget::Orientation m_missionTargetOrientation;
 };
-CHECK_SIZEOF(EggFleetConfig, 0x34);
+CHECK_SIZEOF_GC(EggFleetConfig, 0x34);
 
 /* The cannon's shell (class name from the task name "EggCannonBullet" in the file's .sdata). It
  * flies from the barrel towards the target position (behaviour inferred). */
@@ -98,7 +98,7 @@ class EggCannonBullet : public Task {
     /* 0x64 */ float m_distance; /* distance flown; the shell explodes past s_bulletMaxDistance */
     /* 0x68 */ float m_spin;     /* roll angle, turning 720 degrees a second */
 };
-CHECK_SIZEOF(EggCannonBullet, 0x70);
+CHECK_SIZEOF_GC(EggCannonBullet, 0x70);
 
 /* Class name from RTTI (derived from SetAdapterState): what the owner keeps of the fleet between
  * placements. EggFleet's constructor creates it when the owner has none (0x28 bytes). Member names
@@ -196,7 +196,7 @@ class EggFleet {
     /* 0x54 */ std::vector<u32> m_destroyedCannons;
     /* 0x60 */ AudioLoopHandle m_sound;
 };
-CHECK_SIZEOF(EggFleet, 0x7C);
+CHECK_SIZEOF_GC(EggFleet, 0x7C);
 
 /* Class name from the original smart-pointer RTTI; the other names are inferred. One gun of the
  * fleet: a base that turns about its vertical axis and a barrel that pitches, each with its own
@@ -260,6 +260,6 @@ class EggCannon {
     /* 0x3C */ Matrix34 m_baseMatrix;
     /* 0x6C */ Matrix34 m_barrelMatrix;
 };
-CHECK_SIZEOF(EggCannon, 0x9C);
+CHECK_SIZEOF_GC(EggCannon, 0x9C);
 
 #endif

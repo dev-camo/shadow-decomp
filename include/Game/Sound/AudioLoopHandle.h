@@ -62,7 +62,7 @@ class AudioLoopHandle {
     /* 0x0C */ Vector3 m_position;
     /* 0x18 */ const Vector3 *m_followedPosition;
 };
-CHECK_SIZEOF(AudioLoopHandle, 0x1C);
+CHECK_SIZEOF_GC(AudioLoopHandle, 0x1C);
 
 /* These functions start a sound effect that goes on until AudioLoopHandle::Stop ends it, and return
  * its handle. They are defined in AudioLoopManagerTask.cpp; their names are inferred. For the

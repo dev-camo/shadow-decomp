@@ -20,6 +20,6 @@ class EnemyMoveFlyer : public EnemyMoveCommon, public virtual EnemyReferer {
         return true;
     }
 };
-CHECK_SIZEOF(EnemyMoveFlyer, 0x6C);
+CHECK_SIZEOF_GC(EnemyMoveFlyer, 0x6C);
 
 #endif

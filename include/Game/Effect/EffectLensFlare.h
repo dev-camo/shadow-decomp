@@ -19,7 +19,7 @@ class EffectLensFlare : public EffectElement {
     /* 0x100 */ float m_progress;
     /* 0x104 */ float m_duration;
 };
-CHECK_SIZEOF(EffectLensFlare, 0x108);
+CHECK_SIZEOF_GC(EffectLensFlare, 0x108);
 
 } // namespace System
 } // namespace Effect

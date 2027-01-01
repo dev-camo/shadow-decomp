@@ -91,6 +91,6 @@ class PalSel {
     PalSel(const PalSel &);
     PalSel &operator=(const PalSel &);
 };
-CHECK_SIZEOF(PalSel, 0x54);
+CHECK_SIZEOF_GC(PalSel, 0x54);
 
 #endif

@@ -44,7 +44,7 @@ struct PlayerMotionNode {
     /* Whether PlayerMotion::GetNode has given the node to anybody. */
     /* 0x35 */ bool isUsed;
 };
-CHECK_SIZEOF(PlayerMotionNode, 0x38);
+CHECK_SIZEOF_GC(PlayerMotionNode, 0x38);
 
 /* The motion of a character: the base of Shadow's motion task (Shadow::ShadowMotion) and of those
  * of the NPCs (Npc::NpcMotion). The behaviours ask for a state with SetMotion, and the derived
@@ -306,15 +306,15 @@ class PlayerMotion : public Task {
     PlayerMotion(const PlayerMotion &);
     PlayerMotion &operator=(const PlayerMotion &);
 };
-CHECK_SIZEOF(PlayerMotion, 0x458);
+CHECK_SIZEOF_GC(PlayerMotion, 0x458);
 CHECK_OFFSETOF(PlayerMotion, m_owner, 0x58);
-CHECK_OFFSETOF(PlayerMotion, m_effectMatrix, 0x70);
-CHECK_OFFSETOF(PlayerMotion, m_playerMatrix, 0xA0);
-CHECK_OFFSETOF(PlayerMotion, m_nodes, 0xD0);
-CHECK_OFFSETOF(PlayerMotion, m_playWork, 0x3E8);
-CHECK_OFFSETOF(PlayerMotion, m_materialParam, 0x3F4);
-CHECK_OFFSETOF(PlayerMotion, m_requestedMotions, 0x420);
-CHECK_OFFSETOF(PlayerMotion, m_phase, 0x450);
+CHECK_OFFSETOF_GC(PlayerMotion, m_effectMatrix, 0x70);
+CHECK_OFFSETOF_GC(PlayerMotion, m_playerMatrix, 0xA0);
+CHECK_OFFSETOF_GC(PlayerMotion, m_nodes, 0xD0);
+CHECK_OFFSETOF_GC(PlayerMotion, m_playWork, 0x3E8);
+CHECK_OFFSETOF_GC(PlayerMotion, m_materialParam, 0x3F4);
+CHECK_OFFSETOF_GC(PlayerMotion, m_requestedMotions, 0x420);
+CHECK_OFFSETOF_GC(PlayerMotion, m_phase, 0x450);
 
 /* Returns true when the player's motion has reached its end, as of the last DispatchMotionEvents
  * (name inferred). The behaviours wait for this before they change. */

@@ -42,7 +42,7 @@ class SatelliteLaser : public Weapon::WeaponLockonBase {
     static const char *s_name01;
     static const char *s_name02;
 };
-CHECK_SIZEOF(SatelliteLaser, 0x3C);
+CHECK_SIZEOF_GC(SatelliteLaser, 0x3C);
 
 float SatelliteLaser::s_fireInterval = 0.25f;
 

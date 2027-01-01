@@ -59,7 +59,7 @@ class BulletHit {
      * stores a word here (0x311D74) and a byte in AttackCallbackParam::m_result. */
     /* 0x38 */ s32 m_attackResult;
 };
-CHECK_SIZEOF(BulletHit, 0x3C);
+CHECK_SIZEOF_GC(BulletHit, 0x3C);
 
 } // namespace Bullet
 } // namespace Weapon

@@ -67,7 +67,7 @@ class Ring : public BulletBase {
     /* 0x4C */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
     /* 0x54 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
 };
-CHECK_SIZEOF(Weapon::Bullet::Ring, 0x5C);
+CHECK_SIZEOF_GC(Weapon::Bullet::Ring, 0x5C);
 
 } // namespace Bullet
 } // namespace Weapon

@@ -46,7 +46,7 @@ class TornadoCollision : public Task {
     /* 0x38 */ Vector3 m_position;
     /* 0x44 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
 };
-CHECK_SIZEOF(TornadoCollision, 0x48);
+CHECK_SIZEOF_GC(TornadoCollision, 0x48);
 
 const char *TornadoCollision::s_name = "TornadoCollision";
 

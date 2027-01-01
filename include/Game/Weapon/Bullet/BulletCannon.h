@@ -80,7 +80,7 @@ class Cannon : public BulletBase {
     /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x50 */ CannonKind::Id m_kind;
 };
-CHECK_SIZEOF(Weapon::Bullet::Cannon, 0x54);
+CHECK_SIZEOF_GC(Weapon::Bullet::Cannon, 0x54);
 
 } // namespace Bullet
 } // namespace Weapon

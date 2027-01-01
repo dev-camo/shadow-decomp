@@ -148,7 +148,7 @@ class GunSoldierBase : public SoldierCommonBase {
     GunSoldierBase(const GunSoldierBase &);
     GunSoldierBase &operator=(const GunSoldierBase &);
 };
-CHECK_SIZEOF(GunSoldierBase, 0x364);
+CHECK_SIZEOF_GC(GunSoldierBase, 0x364);
 
 /* The GUN_SOLDIER task (RTTI name GunSoldier::GunSoldier). */
 class GunSoldier : public EnemyTemplate<GunSoldierBase, GunSoldierAI> {
@@ -169,7 +169,7 @@ class GunSoldier : public EnemyTemplate<GunSoldierBase, GunSoldierAI> {
     static void Create(SetAdapter *owner);
     static const char *s_name;
 };
-CHECK_SIZEOF(GunSoldier, 0x418);
+CHECK_SIZEOF_GC(GunSoldier, 0x418);
 
 } // namespace GunSoldier
 

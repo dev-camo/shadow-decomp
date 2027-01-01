@@ -195,6 +195,6 @@ class AudioManager : public Sonicteam::System::Singleton<AudioManager> {
     /* 0x14 */ BitSet32 m_flags;
     /* 0x18 */ float m_ringDelay; /* the seconds until PlayRing plays its sound again */
 };
-CHECK_SIZEOF(AudioManager, 0x1C);
+CHECK_SIZEOF_GC(AudioManager, 0x1C);
 
 #endif

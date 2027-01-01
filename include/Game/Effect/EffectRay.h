@@ -47,7 +47,7 @@ class EffectRay : public EffectElement {
     EffectRay(const EffectRay &);
     EffectRay &operator=(const EffectRay &);
 };
-CHECK_SIZEOF(EffectRay, 0x134);
+CHECK_SIZEOF_GC(EffectRay, 0x134);
 
 } // namespace System
 } // namespace Effect

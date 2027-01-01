@@ -27,7 +27,7 @@ class EffectObjectRW3 : public System::EffectObject {
     /* 0x12C */ RpWorld *m_world;
     /* 0x130 */ bool m_inWorld;
 };
-CHECK_SIZEOF(EffectObjectRW3, 0x134);
+CHECK_SIZEOF_GC(EffectObjectRW3, 0x134);
 
 } // namespace RW3
 } // namespace Effect

@@ -51,7 +51,7 @@ class AntiAircraftRifle : public WeaponGunBase {
 
     static const char *s_name;
 };
-CHECK_SIZEOF(Weapon::AntiAircraftRifle, 0x3C);
+CHECK_SIZEOF_GC(Weapon::AntiAircraftRifle, 0x3C);
 
 const char *AntiAircraftRifle::s_name = "AntiAircraftRifle";
 

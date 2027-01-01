@@ -71,7 +71,7 @@ class BombBlast : public Task {
     /* 0x40 */ float m_timer;
     /* 0x44 */ State m_state;
 };
-CHECK_SIZEOF(BombBlast, 0x48);
+CHECK_SIZEOF_GC(BombBlast, 0x48);
 
 /* Bomb::Bomb (class name from RTTI, with GadgetPickup::PickupBase, GadgetCharInfo and CharInfo as
  * its bases): the BOMB gadget's bomb, an object that the player picks up, throws or casts, and that
@@ -260,7 +260,7 @@ class Bomb : public GadgetPickup::PickupBase {
     /* 0xF4 */ BitSet32 m_flags;                  /* Flag bits */
     /* 0xF8 */ BitSet32 m_sweepFlags;             /* SweepFlag bits */
 };
-CHECK_SIZEOF(Bomb, 0xFC);
+CHECK_SIZEOF_GC(Bomb, 0xFC);
 
 } // namespace Bomb
 

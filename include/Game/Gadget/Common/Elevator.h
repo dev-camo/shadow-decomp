@@ -142,7 +142,7 @@ class Elevator : public Gadget {
     /* 0x80 */ BitSet32 m_hitFlags; /* Flag bits */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
-CHECK_SIZEOF(Elevator, 0x88);
+CHECK_SIZEOF_GC(Elevator, 0x88);
 
 } // namespace Elevator
 

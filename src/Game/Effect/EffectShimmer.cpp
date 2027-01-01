@@ -34,21 +34,21 @@ class EffCmd2DAmplitudeExec : public EffCmdVector2Exec {
     EffCmd2DAmplitudeExec(const EffectCommandData *command, unsigned int *flags, Vector3 *target)
         : EffCmdVector2Exec(command, flags, target) {}
 };
-CHECK_SIZEOF(EffCmd2DAmplitudeExec, 0x30);
+CHECK_SIZEOF_GC(EffCmd2DAmplitudeExec, 0x30);
 
 class EffCmd2DCycleExec : public EffCmdVector2Exec {
   public:
     EffCmd2DCycleExec(const EffectCommandData *command, unsigned int *flags, Vector3 *target)
         : EffCmdVector2Exec(command, flags, target) {}
 };
-CHECK_SIZEOF(EffCmd2DCycleExec, 0x30);
+CHECK_SIZEOF_GC(EffCmd2DCycleExec, 0x30);
 
 class EffCmd2DWaveLengthExec : public EffCmdVector2Exec {
   public:
     EffCmd2DWaveLengthExec(const EffectCommandData *command, unsigned int *flags, Vector3 *target)
         : EffCmdVector2Exec(command, flags, target) {}
 };
-CHECK_SIZEOF(EffCmd2DWaveLengthExec, 0x30);
+CHECK_SIZEOF_GC(EffCmd2DWaveLengthExec, 0x30);
 
 class EffCmdAmplitudeExec : public EffCmdSingleExec {
   public:

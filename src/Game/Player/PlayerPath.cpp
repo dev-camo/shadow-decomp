@@ -85,7 +85,7 @@ class PathImpl {
     /* 0x34 */ SonicteamUSA::System::PathCtrl m_path;
     /* 0x8C */ PathDirection m_direction;
 };
-CHECK_SIZEOF(PathImpl, 0x90);
+CHECK_SIZEOF_GC(PathImpl, 0x90);
 
 PathImpl::PathImpl(const boost::shared_ptr<PlayerBase> &player)
     : m_player(player), m_blendRotation(false) {}

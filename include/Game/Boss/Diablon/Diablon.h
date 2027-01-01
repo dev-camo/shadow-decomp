@@ -272,7 +272,7 @@ class Diablon : public CharInfo {
     Diablon &operator=(const Diablon &);
 };
 /* Matches Create's 0xD4 allocation size. */
-CHECK_SIZEOF(Boss::Diablon::Diablon, 0xD4);
+CHECK_SIZEOF_GC(Boss::Diablon::Diablon, 0xD4);
 
 } // namespace Diablon
 } // namespace Boss

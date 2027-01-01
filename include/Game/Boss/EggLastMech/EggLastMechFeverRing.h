@@ -35,7 +35,7 @@ struct FeverRingState {
     /* 0x2C */ float floor;
     /* 0x30 */ RpClump *clump; /* the clump of RING.DFF, drawn at the ring's position */
 };
-CHECK_SIZEOF(FeverRingState, 0x34);
+CHECK_SIZEOF_GC(FeverRingState, 0x34);
 
 /* EggLastMechFeverRing::EggLastMechFeverRing (class name from RTTI): one of the rings the generator
  * throws out, which flies, falls, bounces at its floor height, can be collected and finishes after
@@ -101,7 +101,7 @@ class EggLastMechFeverRing : public Task {
     /* 0x40 */ FeverRingState m_param;
     /* 0x74 */ BitSet32 m_flags; /* Flag bits (hides Task::m_flags) */
 };
-CHECK_SIZEOF(EggLastMechFeverRing, 0x78);
+CHECK_SIZEOF_GC(EggLastMechFeverRing, 0x78);
 
 /* EggLastMechFeverRing::EggLastMechFeverRingGenerator (class name from RTTI): throws out three
  * waves of m_params.ringCount rings from one position (behaviour inferred). During a wave each
@@ -135,7 +135,7 @@ class EggLastMechFeverRingGenerator : public Task {
     /* 0x44 */ float m_delay;    /* the wait before the wave starts */
     /* 0x48 */ bool m_playSound; /* set when the wave's sound is still to play */
 };
-CHECK_SIZEOF(EggLastMechFeverRingGenerator, 0x50);
+CHECK_SIZEOF_GC(EggLastMechFeverRingGenerator, 0x50);
 
 } // namespace EggLastMechFeverRing
 

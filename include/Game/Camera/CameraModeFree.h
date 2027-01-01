@@ -35,8 +35,8 @@ class CameraModeFree : public PJSCameraMode {
      * (G9SJ8P) displays it as "Move Speed" (0x80219CB0; name inferred from this label). */
     /* 0xAC */ float m_moveSpeed;
 };
-CHECK_OFFSETOF(CameraModeFree, m_moveSpeed, 0xAC);
-CHECK_SIZEOF(CameraModeFree, 0xB0);
+CHECK_OFFSETOF_GC(CameraModeFree, m_moveSpeed, 0xAC);
+CHECK_SIZEOF_GC(CameraModeFree, 0xB0);
 
 } // namespace PJSCamera
 

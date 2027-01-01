@@ -57,7 +57,7 @@ class LongSpring : public Gadget {
     /* 0x50 */ Vector3 m_launchPoints[3];
     /* 0x74 */ boost::shared_ptr<Target> m_targets[3]; /* moved with the launch points */
 };
-CHECK_SIZEOF(LongSpring, 0x90);
+CHECK_SIZEOF_GC(LongSpring, 0x90);
 
 } // namespace LongSpring
 

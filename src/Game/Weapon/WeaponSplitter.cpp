@@ -41,7 +41,7 @@ class Splitter : public Weapon::WeaponLaserBase {
 
     static const char *s_name;
 };
-CHECK_SIZEOF(Splitter, 0x48);
+CHECK_SIZEOF_GC(Splitter, 0x48);
 
 const char *Splitter::s_name = "Splitter";
 

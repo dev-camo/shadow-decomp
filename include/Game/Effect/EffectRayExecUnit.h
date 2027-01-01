@@ -56,7 +56,7 @@ class EffectRayExecUnit {
     EffectRayExecUnit(const EffectRayExecUnit &);
     EffectRayExecUnit &operator=(const EffectRayExecUnit &);
 };
-CHECK_SIZEOF(EffectRayExecUnit, 0x80);
+CHECK_SIZEOF_GC(EffectRayExecUnit, 0x80);
 
 } // namespace System
 } // namespace Effect

@@ -154,7 +154,7 @@ typedef struct MotionTransformState {
     /* 0x00 */ Matrix34 matrix;
     /* 0x30 */ MotionWorkVector scale;
 } MotionTransformState;
-CHECK_SIZEOF(MotionTransformState, 0x40);
+CHECK_SIZEOF_GC(MotionTransformState, 0x40);
 
 /* A transform of a control: the matrix that the last step has given a node, and its state in the
  * snapshot. */
@@ -162,7 +162,7 @@ typedef struct MotionTransform {
     /* 0x00 */ Matrix34 matrix;
     /* 0x30 */ MotionTransformState state;
 } MotionTransform;
-CHECK_SIZEOF(MotionTransform, 0x70);
+CHECK_SIZEOF_GC(MotionTransform, 0x70);
 CHECK_OFFSETOF(MotionTransform, matrix, 0x0);
 
 /* What a node holds for one player (the entries of a node are indexed by the index of the player):
@@ -255,8 +255,8 @@ typedef struct MotionBlend {
     /* 0x20 */ float elapsedFrames;
     /* 0x24 */ unsigned char field_0x24[8];
 } MotionBlend;
-CHECK_OFFSETOF(MotionBlend, speed, 0x1C);
-CHECK_SIZEOF(MotionBlend, 0x2C);
+CHECK_OFFSETOF_GC(MotionBlend, speed, 0x1C);
+CHECK_SIZEOF_GC(MotionBlend, 0x2C);
 
 /* A node of the chain of tracks of a player: two callbacks, the link to the next node, and the data
  * of the track, which follows the node. MotionEvaluateTracks walks the chain once to call evaluate,
@@ -308,7 +308,7 @@ typedef struct MotionPlayer {
     /* 0x128 */ unsigned short motionId;
     /* 0x12C */ float previousFrame; /* the current frame of the range before the step */
 } MotionPlayer;
-CHECK_SIZEOF(MotionPlayer, 0x130);
+CHECK_SIZEOF_GC(MotionPlayer, 0x130);
 
 /* The players of a control in three lists of indices; -1 stands for no player. The step callbacks
  * receive this block (name inferred). listedIndices has the players that are in use, in the order
@@ -348,10 +348,10 @@ typedef struct _stMtnPlayWork {
     /* 0x140 */ MotionWorkVector movement;     /* of the last step */
     /* 0x150 */ MotionWorkVector translation;  /* by stMtnTranslate since the last step */
 } _stMtnPlayWork;
-CHECK_SIZEOF(_stMtnPlayWork, 0x160);
+CHECK_SIZEOF_GC(_stMtnPlayWork, 0x160);
 CHECK_OFFSETOF(_stMtnPlayWork, playerList, 0x20);
-CHECK_OFFSETOF(_stMtnPlayWork, matrix, 0x90);
-CHECK_OFFSETOF(_stMtnPlayWork, position, 0xF0);
+CHECK_OFFSETOF_GC(_stMtnPlayWork, matrix, 0x90);
+CHECK_OFFSETOF_GC(_stMtnPlayWork, position, 0xF0);
 
 /* The fixed matrix-step payload: a pointer to its scale, translation or rotation vector. */
 typedef struct MotionStaticStepData {

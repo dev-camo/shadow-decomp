@@ -196,16 +196,16 @@ struct GeneralImpl {
     GeneralImpl(const GeneralImpl &);
     GeneralImpl &operator=(const GeneralImpl &);
 };
-CHECK_OFFSETOF(GeneralImpl, m_lastTarget, 0x1C);
-CHECK_OFFSETOF(GeneralImpl, m_mode, 0x70);
-CHECK_OFFSETOF(GeneralImpl, m_view, 0x74);
-CHECK_OFFSETOF(GeneralImpl, m_flags, 0xDC);
-CHECK_OFFSETOF(GeneralImpl, m_center, 0xE8);
-CHECK_OFFSETOF(GeneralImpl, m_avoidAxis, 0x100);
-CHECK_OFFSETOF(GeneralImpl, m_wantedScreenRange, 0x118);
-CHECK_OFFSETOF(GeneralImpl, m_stickShare, 0x138);
-CHECK_OFFSETOF(GeneralImpl, m_parallelDistance, 0x14C);
-CHECK_SIZEOF(GeneralImpl, 0x150);
+CHECK_OFFSETOF_GC(GeneralImpl, m_lastTarget, 0x1C);
+CHECK_OFFSETOF_GC(GeneralImpl, m_mode, 0x70);
+CHECK_OFFSETOF_GC(GeneralImpl, m_view, 0x74);
+CHECK_OFFSETOF_GC(GeneralImpl, m_flags, 0xDC);
+CHECK_OFFSETOF_GC(GeneralImpl, m_center, 0xE8);
+CHECK_OFFSETOF_GC(GeneralImpl, m_avoidAxis, 0x100);
+CHECK_OFFSETOF_GC(GeneralImpl, m_wantedScreenRange, 0x118);
+CHECK_OFFSETOF_GC(GeneralImpl, m_stickShare, 0x138);
+CHECK_OFFSETOF_GC(GeneralImpl, m_parallelDistance, 0x14C);
+CHECK_SIZEOF_GC(GeneralImpl, 0x150);
 
 /* PJSCamera::CameraModeGeneral (class name from RTTI): the camera that a stage uses by default. It
  * follows the player, who can turn it with the sub stick. Create allocates 0xB0 bytes. The virtual
@@ -233,8 +233,8 @@ class CameraModeGeneral : public PJSCameraMode {
 
     /* 0xAC */ boost::scoped_ptr<GeneralImpl> m_impl;
 };
-CHECK_OFFSETOF(CameraModeGeneral, m_impl, 0xAC);
-CHECK_SIZEOF(CameraModeGeneral, 0xB0);
+CHECK_OFFSETOF_GC(CameraModeGeneral, m_impl, 0xAC);
+CHECK_SIZEOF_GC(CameraModeGeneral, 0xB0);
 
 } // namespace PJSCamera
 
