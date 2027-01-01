@@ -248,7 +248,11 @@ void ItemBox::OnCollision(ColliDetectArgs &args) {
 void ItemBox::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
 
-    if (m_flags.Test(FLAG_ENABLED) && (m_state == STATE_WAITING || m_state == STATE_ROULETTE)) {
+    if (!m_flags.Test(FLAG_ENABLED)) {
+        return;
+    }
+
+    if (m_state == STATE_WAITING || m_state == STATE_ROULETTE) {
         boost::weak_ptr<CharaColliAttack> attackRef(param.m_attacker);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {

@@ -40,18 +40,23 @@ EffectLocusUSA::EffectLocusUSA(::Effect::System::EffectElementDefinition *defini
 
 void EffectLocusUSA::Update(float dt) {
     ::Effect::RW3::EffectLocusRW3::Update(dt);
-    if (IsActive() && !IsPaused()) {
-        if ((m_commandFlags & ::Effect::System::COMMAND_GLARE_CHANGED) != 0) {
-            if ((m_commandFlags & ::Effect::System::COMMAND_GLARE_ENABLED) != 0) {
-                if (m_renderGroup != ::Effect::System::RENDER_GROUP_GLARE) {
-                    m_savedRenderGroup = m_renderGroup;
-                    m_renderGroup = ::Effect::System::RENDER_GROUP_GLARE;
-                }
-            } else if (m_renderGroup == ::Effect::System::RENDER_GROUP_GLARE) {
-                m_renderGroup = m_savedRenderGroup;
+    if (!IsActive()) {
+        return;
+    }
+    if (IsPaused()) {
+        return;
+    }
+
+    if ((m_commandFlags & ::Effect::System::COMMAND_GLARE_CHANGED) != 0) {
+        if ((m_commandFlags & ::Effect::System::COMMAND_GLARE_ENABLED) != 0) {
+            if (m_renderGroup != ::Effect::System::RENDER_GROUP_GLARE) {
+                m_savedRenderGroup = m_renderGroup;
+                m_renderGroup = ::Effect::System::RENDER_GROUP_GLARE;
             }
-            m_commandFlags &= ~static_cast<unsigned int>(::Effect::System::COMMAND_GLARE_CHANGED);
+        } else if (m_renderGroup == ::Effect::System::RENDER_GROUP_GLARE) {
+            m_renderGroup = m_savedRenderGroup;
         }
+        m_commandFlags &= ~static_cast<unsigned int>(::Effect::System::COMMAND_GLARE_CHANGED);
     }
 }
 

@@ -138,11 +138,11 @@ void RequestResourceByIndex(int index, ResourceRequestKind kind) {
     req.kind = kind;
     ResourceRequestList::iterator it =
         std::find(g_resourceRequests.begin(), g_resourceRequests.end(), req);
-    if (it != g_resourceRequests.end()) {
-        return;
+    /* Not written as it == g_resourceRequests.end(): the PS2 release (SLUS-21261) calls the
+     * iterators' == and inverts its result (0x3169C4), as the library's != does. */
+    if (!(it != g_resourceRequests.end())) {
+        g_resourceRequests.push_back(req);
     }
-
-    g_resourceRequests.push_back(req);
 }
 
 void RequestResource(const char *fileName, ResourceRequestKind kind) {
@@ -153,11 +153,10 @@ void RequestResource(const char *fileName, ResourceRequestKind kind) {
     req.kind = kind;
     ResourceRequestList::iterator it =
         std::find(g_resourceRequests.begin(), g_resourceRequests.end(), req);
-    if (it != g_resourceRequests.end()) {
-        return;
+    /* The negated != as in RequestResourceByIndex. */
+    if (!(it != g_resourceRequests.end())) {
+        g_resourceRequests.push_back(req);
     }
-
-    g_resourceRequests.push_back(req);
 }
 
 ResourceOneFileReq::ResourceOneFileReq(const char *name, ResourceRequestList *requests) {
@@ -638,8 +637,7 @@ void ResourceOneFileReq::AddIndexRequest(int index) {
     req.flags = 0;
     req.kind = REQUEST_FILE;
     ResourceRequestList::iterator it = std::find(m_requests.begin(), m_requests.end(), req);
-    /* Not written as it == m_requests.end(): the PS2 release (SLUS-21261) calls the iterators' ==
-     * and inverts its result (0x3147F8), as the library's != does. */
+    /* The negated != as in RequestResourceByIndex. */
     if (!(it != m_requests.end())) {
         m_requests.push_back(req);
     }

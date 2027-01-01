@@ -58,23 +58,33 @@ TGiHPGaugeBossImpl::~TGiHPGaugeBossImpl() {
 }
 
 void TGiHPGaugeBossImpl::Update(float) {
-    if (m_project && s_enabled) {
-        RCPtr<CScene> scene = m_project->GetScene("Scene_0000");
+    if (!m_project) {
+        return;
+    }
+    if (!s_enabled) {
+        return;
+    }
 
-        if (scene) {
-            float frame = scene->GetMotionEnd() - 1.0f;
+    RCPtr<CScene> scene = m_project->GetScene("Scene_0000");
 
-            frame *= 1.0f - s_value;
-            scene->SetFrame(frame);
-            m_project->Update();
-        }
+    if (scene) {
+        float frame = scene->GetMotionEnd() - 1.0f;
+
+        frame *= 1.0f - s_value;
+        scene->SetFrame(frame);
+        m_project->Update();
     }
 }
 
 void TGiHPGaugeBossImpl::OnDraw(RednerDrawArgs &args) const {
-    if (g_gameState.displayFlags.isShown[0] && s_enabled) {
-        m_project->Draw();
+    if (!g_gameState.displayFlags.isShown[0]) {
+        return;
     }
+    if (!s_enabled) {
+        return;
+    }
+
+    m_project->Draw();
 }
 
 TGiHPGaugeBoss::TGiHPGaugeBoss(Task *parent) : Task(parent), m_impl(new TGiHPGaugeBossImpl) {

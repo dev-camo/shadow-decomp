@@ -64,7 +64,10 @@ static bool IsOtherCategory(TargetEntry entry, CharInfo::Category category) {
 static bool IsOutsideCone(TargetEntry entry, const Vector3 &position, const Vector3 &direction,
                           float limit) {
     Vector3 offset = entry->lock()->GetClosestPoint(&position) - position;
-    return !(Dot(direction, offset.Normalized()) > limit);
+    if (Dot(direction, offset.Normalized()) > limit) {
+        return false;
+    }
+    return true;
 }
 
 static bool IsSameTarget(TargetEntry entry, const boost::weak_ptr<Target> &target) {
@@ -172,10 +175,12 @@ void TargetSearchList::ExcludeTarget(const boost::weak_ptr<Target> &target) {
 }
 
 void TargetSearchList::ExcludeCharacter(const boost::weak_ptr<CharInfo> &info) {
-    if (!info.expired()) {
-        boost::shared_ptr<CharInfo> owner = info.lock();
-        m_end = std::remove_if(m_entries.begin(), m_end, boost::bind(IsCharacter, _1, owner));
+    if (info.expired()) {
+        return;
     }
+
+    boost::shared_ptr<CharInfo> owner = info.lock();
+    m_end = std::remove_if(m_entries.begin(), m_end, boost::bind(IsCharacter, _1, owner));
 }
 
 TargetManager::TargetManager() : m_debugDraw(false) {}
@@ -187,10 +192,12 @@ int TargetManager::GetTargetCount() const {
 }
 
 void TargetManager::AddTarget(boost::shared_ptr<Target> target) {
-    if (!(target->m_flags & Target::Status::Registered)) {
-        target->m_flags |= Target::Status::Registered;
-        m_list.m_targets.push_back(boost::weak_ptr<Target>(target));
+    if (target->m_flags & Target::Status::Registered) {
+        return;
     }
+
+    target->m_flags |= Target::Status::Registered;
+    m_list.m_targets.push_back(boost::weak_ptr<Target>(target));
 }
 
 void TargetManager::RemoveExpiredTargets() {

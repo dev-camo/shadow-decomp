@@ -219,7 +219,10 @@ void Event::Update(float dt) {
 }
 
 bool Event::HasPartner() {
-    return !m_diablon->m_partner.expired();
+    if (!m_diablon->m_partner.expired()) {
+        return true;
+    }
+    return false;
 }
 
 /* Preconditions: m_diablon and m_diablon->m_params must be non-null (EVENT_DEFEAT also requires
@@ -289,23 +292,22 @@ void Event::StartCamera() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_diablon->m_resourceKey;
     int motion = s_events[m_eventId].m_motion;
-    if (motion < 0) {
-        return;
+    if (motion >= 0) {
+        m_motion = resources->GetCameraMotion(key, motion);
+        m_cameraMode = SonicteamUSA::System::Camera::CreateCameraModeUser(0, 0);
+        if (m_cameraMode) {
+            m_cameraMode->m_switchOnCallback =
+                CameraSwitchCallback(boost::bind(&Event::OnSwitchOn, this, _1));
+            m_cameraMode->m_updateCallback =
+                CameraUpdateCallback(boost::bind(&Event::OnUpdate, this, _1));
+        }
+        if (m_motion) {
+            m_frame = m_motion->startFrame;
+        }
+        m_request = CreateExternalCameraRequest(m_cameraMode, 0, PJSCamera::Adjust::None, 0,
+                                                PJSCamera::Adjust::None, 0,
+                                                CameraRequest::FLAG_RESET_START);
     }
-    m_motion = resources->GetCameraMotion(key, motion);
-    m_cameraMode = SonicteamUSA::System::Camera::CreateCameraModeUser(0, 0);
-    if (m_cameraMode) {
-        m_cameraMode->m_switchOnCallback =
-            CameraSwitchCallback(boost::bind(&Event::OnSwitchOn, this, _1));
-        m_cameraMode->m_updateCallback =
-            CameraUpdateCallback(boost::bind(&Event::OnUpdate, this, _1));
-    }
-    if (m_motion) {
-        m_frame = m_motion->startFrame;
-    }
-    m_request =
-        CreateExternalCameraRequest(m_cameraMode, 0, PJSCamera::Adjust::None, 0,
-                                    PJSCamera::Adjust::None, 0, CameraRequest::FLAG_RESET_START);
 }
 
 void Event::OnSwitchOn(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &) {

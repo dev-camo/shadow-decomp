@@ -24,11 +24,13 @@ RenderState &GetRenderState() {
 }
 
 void RenderState::SetTexture(const RCPtr<CTexList> &texList, int texture) {
-    if (!(m_texList == texList) || m_texture != texture) {
-        m_texList = texList;
-        m_texture = texture;
-        MarkChanged();
+    if (m_texList == texList && m_texture == texture) {
+        return;
     }
+
+    m_texList = texList;
+    m_texture = texture;
+    MarkChanged();
 }
 
 void RenderState::SetAddressing(int addressU, int addressV) {

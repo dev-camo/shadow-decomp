@@ -88,7 +88,11 @@ bool TTextureChange::AddEntry(TextureChangeStock *stock) {
 void TTextureChange::ApplyEntry(int index) {
     TextureChangeEntry *entry = &m_entries[index];
     int item = CalcItemIndex(entry);
-    if (item >= 0 && item != entry->currentItem) {
+    if (item < 0) {
+        return;
+    }
+
+    if (item != entry->currentItem) {
         RpMaterialSetTexture(entry->material, entry->textures[item]);
         entry->currentItem = item;
     }
