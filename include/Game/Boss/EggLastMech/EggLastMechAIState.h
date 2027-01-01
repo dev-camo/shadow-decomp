@@ -37,7 +37,7 @@ enum StateId {
 class Nop : public EggLastMechAIStateBase {
   public:
     static Nop *Instance();
-    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Enter(EggLastMech *mech, void *arg);
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
@@ -51,7 +51,7 @@ CHECK_SIZEOF(Nop, 0x4);
 class EventStart : public EggLastMechAIStateBase {
   public:
     static EventStart *Instance();
-    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Enter(EggLastMech *mech, void *arg);
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
@@ -68,7 +68,7 @@ CHECK_SIZEOF(EventStart, 0x8);
 class Event : public EggLastMechAIStateBase {
   public:
     static Event *Instance();
-    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Enter(EggLastMech *mech, void *arg);
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
@@ -86,7 +86,7 @@ CHECK_SIZEOF(Event, 0x8);
 class Start : public EggLastMechAIStateBase {
   public:
     static Start *Instance();
-    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Enter(EggLastMech *mech, void *arg);
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
@@ -95,11 +95,11 @@ class Start : public EggLastMechAIStateBase {
 };
 CHECK_SIZEOF(Start, 0x4);
 
-/* Waits for the time at the address that arg holds, or 1 when arg is 0, then changes to Flee. */
+/* Waits for the time that arg points to, or 1 when arg is null, then changes to Flee. */
 class Idle : public EggLastMechAIStateBase {
   public:
     static Idle *Instance();
-    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Enter(EggLastMech *mech, void *arg);
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
@@ -114,7 +114,7 @@ CHECK_SIZEOF(Idle, 0x4);
 class Flee : public EggLastMechAIStateBase {
   public:
     static Flee *Instance();
-    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Enter(EggLastMech *mech, void *arg);
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
@@ -128,7 +128,7 @@ CHECK_SIZEOF(Flee, 0x4);
 class Pursuit : public EggLastMechAIStateBase {
   public:
     static Pursuit *Instance();
-    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Enter(EggLastMech *mech, void *arg);
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
@@ -147,7 +147,7 @@ CHECK_SIZEOF(Pursuit, 0xC);
 class Brake : public EggLastMechAIStateBase {
   public:
     static Brake *Instance();
-    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Enter(EggLastMech *mech, void *arg);
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
@@ -166,7 +166,7 @@ CHECK_SIZEOF(Brake, 0x8);
 class FeverMissile : public EggLastMechAIStateBase {
   public:
     static FeverMissile *Instance();
-    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Enter(EggLastMech *mech, void *arg);
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
@@ -180,7 +180,7 @@ CHECK_SIZEOF(FeverMissile, 0x4);
 class FeverBomb : public EggLastMechAIStateBase {
   public:
     static FeverBomb *Instance();
-    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Enter(EggLastMech *mech, void *arg);
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
@@ -194,7 +194,7 @@ CHECK_SIZEOF(FeverBomb, 0x4);
 class FeverBombFailed : public EggLastMechAIStateBase {
   public:
     static FeverBombFailed *Instance();
-    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Enter(EggLastMech *mech, void *arg);
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
@@ -209,7 +209,7 @@ CHECK_SIZEOF(FeverBombFailed, 0x4);
 class FeverPawn : public EggLastMechAIStateBase {
   public:
     static FeverPawn *Instance();
-    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Enter(EggLastMech *mech, void *arg);
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
@@ -223,7 +223,7 @@ CHECK_SIZEOF(FeverPawn, 0x4);
 class FeverShadow : public EggLastMechAIStateBase {
   public:
     static FeverShadow *Instance();
-    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Enter(EggLastMech *mech, void *arg);
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
@@ -237,7 +237,7 @@ CHECK_SIZEOF(FeverShadow, 0x4);
 class FeverRing : public EggLastMechAIStateBase {
   public:
     static FeverRing *Instance();
-    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Enter(EggLastMech *mech, void *arg);
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
@@ -251,7 +251,7 @@ CHECK_SIZEOF(FeverRing, 0x4);
 class BreakTime : public EggLastMechAIStateBase {
   public:
     static BreakTime *Instance();
-    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Enter(EggLastMech *mech, void *arg);
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {
@@ -266,7 +266,7 @@ CHECK_SIZEOF(BreakTime, 0x4);
 class End : public EggLastMechAIStateBase {
   public:
     static End *Instance();
-    virtual void Enter(EggLastMech *mech, std::intptr_t arg);
+    virtual void Enter(EggLastMech *mech, void *arg);
     virtual void Execute(EggLastMech *mech);
     virtual void Exit(EggLastMech *mech);
     virtual int GetId() {

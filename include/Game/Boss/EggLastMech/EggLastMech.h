@@ -1,7 +1,6 @@
 #ifndef GAME_BOSS_EGGLASTMECH_EGGLASTMECH_H
 #define GAME_BOSS_EGGLASTMECH_EGGLASTMECH_H
 
-#include <cstdint>
 #include "Game/Collision/CharaColliAttack.h"
 #include "Game/Common/CountdownTimer.h"
 #include "Game/Boss/EggLastMech/EggLastMechSlotDisp2D.h"
@@ -48,6 +47,26 @@ class EggLastMech;
 /* The model frame whose position the boss's Target follows. SpawnBomb's bomb starts there, and a
  * hit on the part with this frame id (param.m_defenderRange) hurts the boss (name inferred). */
 static const int kTargetFrame = 0x36;
+
+/* The nodes of the boss's model that its effects and the slot switches follow, by their ids (names
+ * inferred). One type for both by inference: in the PS2 release (SLUS-21261) the effects' table
+ * (0x85F8A0) and SlotSwitch hold the ids as two-byte enumerations, and GetNodeMatrix takes one: an
+ * entry of the table is passed to it unchanged (0x64150C), and it widens the id itself
+ * (0x602F54). */
+enum NodeId {
+    NODE_1388 = 0x1388,
+    NODE_1389 = 0x1389,
+    NODE_1394 = 0x1394,
+    NODE_139E = 0x139E,
+    NODE_13A8 = 0x13A8,
+    NODE_13B2 = 0x13B2,
+    NODE_13CE = 0x13CE,
+    NODE_13CF = 0x13CF,
+    /* The three switches: 0x13DA minus the SlotId. */
+    NODE_SLOT_2 = 0x13D8,
+    NODE_SLOT_1 = 0x13D9,
+    NODE_SLOT_0 = 0x13DA
+};
 
 /* Boss enumerations (type and enumerator names inferred from the state classes, tables and
  * callers). The PS2 release (SLUS-21261) stores and passes these as single bytes: SlotId
@@ -114,12 +133,16 @@ enum SlotReaction {
 class EggLastMechAIStateBase {
   public:
     virtual ~EggLastMechAIStateBase() {}
-    /* Called with the boss and the state change's argument when the state is entered. The
-     * argument is a number (0, 1, a bit index of m_playedEvents or an event index) or a pointer
-     * converted to std::intptr_t: the Brake state receives the state to change to next
-     * (StartReactionState, Pursuit and Flee), and the Idle state the address of the time to wait
-     * (FeverMissile) or 0. Each converts it back to the pointer type it was made from. */
-    virtual void Enter(EggLastMech *mech, std::intptr_t arg) = 0;
+    /* Called with the boss and the state change's argument when the state is entered. The Brake
+     * state receives the state to change to next, an EggLastMechAIStateBase * (StartReactionState,
+     * Pursuit and Flee), the Idle state the address of the time to wait, a float (FeverMissile), or
+     * null, and the EventStart and Event states an EventId converted to a pointer. The others
+     * ignore it. It is a void pointer because of two calls in the PS2 release (SLUS-21261).
+     * HandleSlotReaction sign-extends the event once more when it passes it (0x604E60), which
+     * CodeWarrior does for a conversion to a pointer or to an unsigned type, and
+     * FeverMissile::Execute completes the address of the time behind the state argument (0x60D934),
+     * which it does not for a conversion to an integer type. */
+    virtual void Enter(EggLastMech *mech, void *arg) = 0;
     /* Called with the boss on every update while the state is current. */
     virtual void Execute(EggLastMech *mech) = 0;
     /* Called with the boss when the state is left. */
@@ -150,7 +173,7 @@ class StateMachine {
     /* When the machine is not locked or m_updating is set, and there is a current state: makes the
      * current state the previous one, calls its Exit, makes state current and calls its Enter with
      * arg. Otherwise nothing changes and the request is dropped. */
-    void ChangeState(EggLastMechAIStateBase *state, std::intptr_t arg) {
+    void ChangeState(EggLastMechAIStateBase *state, void *arg) {
         if (!IsLocked() || m_updating) {
             if (m_current) {
                 m_previous = m_current;
@@ -179,10 +202,6 @@ CHECK_SIZEOF(StateMachine, 0x14);
 class SlotSwitch {
   public:
     enum State { STATE_START, STATE_TURN, STATE_STOP, STATE_SETTLE, STATE_DONE };
-    /* Node ids on the boss model for the three switches (0x13DA minus SlotId; names inferred).
-     * Four-byte enumeration on GameCube, two-byte enumeration at 0x0A in the PS2 release
-     * (SLUS-21261, sh at 0x639BC4), placing m_model at 0x14 and sizeof(SlotSwitch) at 0x40. */
-    enum NodeId { NODE_SLOT_2 = 0x13D8, NODE_SLOT_1 = 0x13D9, NODE_SLOT_0 = 0x13DA };
     /* index must be 0 to 2: it selects the model data from a three-entry table without a check. The
      * model (EnemyRender::Create) and the target (Target::Create) must be created: they are used
      * without a check. The collision object (CreateSphere) is tested before the callback is
@@ -528,7 +547,7 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     void SpawnBomb(SlotSide side);
     void FireMissile(SlotSide side, int index);
     Vector3 GetVectorToPlayer();
-    Matrix34 *GetNodeMatrix(unsigned int nodeId);
+    Matrix34 *GetNodeMatrix(NodeId nodeId);
     EnemyMotion *GetMotionControl();
     void StopEffect(EffectMode mode);
     void StartEffect(EffectMode mode);
@@ -545,7 +564,7 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     void StartReactionState(SlotReaction reaction);
     void UnlockStateMachine();
     void LockStateMachine();
-    void ChangeState(EggLastMechAIStateBase *state, std::intptr_t arg);
+    void ChangeState(EggLastMechAIStateBase *state, void *arg);
     void CheckDefeated();
     void HandleSlotReaction();
 
