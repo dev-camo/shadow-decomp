@@ -18,16 +18,16 @@
 struct Vector3 {
     Vector3() {}
     Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    /* Matching workaround: the copy constructor and the assignment store the components through
-     * Set. The original calls both of them (USA (GUPE8P) 0x800091EC and 0x800091D0). The game is
-     * compiled with one level of inlining, which leaves an inline function that calls another one
-     * as a call; with the stores written here, both are expanded everywhere. That the inner call is
-     * to Set is inferred. Revisit when a source for the class's inline functions is found. */
+    /* The copy constructor and the assignment call Copy (name inferred). The PS2 release
+     * (SLUS-21261) keeps Copy at 0x291590, and its copy constructor at 0x291C30 and assignment at
+     * 0x293E80 have the instructions of Copy and return the vector. The GameCube releases keep the
+     * two callers (USA (GUPE8P) 0x800091EC and 0x800091D0): the game is compiled with one level of
+     * inlining, which leaves an inline function that calls another one as a call. */
     Vector3(const Vector3 &other) {
-        Set(other.x, other.y, other.z);
+        Copy(other);
     }
     Vector3 &operator=(const Vector3 &other) {
-        Set(other.x, other.y, other.z);
+        Copy(other);
         return *this;
     }
     Vector3 &operator+=(const Vector3 &other) {
@@ -59,6 +59,11 @@ struct Vector3 {
         x = x_;
         y = y_;
         z = z_;
+    }
+    void Copy(const Vector3 &other) {
+        x = other.x;
+        y = other.y;
+        z = other.z;
     }
     void Clear();
     void Add(const Vector3 &other);
