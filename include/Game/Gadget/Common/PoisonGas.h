@@ -15,6 +15,17 @@
 
 namespace PoisonGas {
 
+/* The gadget's parameters "scale X", "scale Y" and "scale Z" (1 each by default). Nothing reads
+ * them (structure name inferred). */
+struct PoisonGasParams {
+    PoisonGasParams() : scaleX(1.0f), scaleY(1.0f), scaleZ(1.0f) {}
+
+    /* 0x0 */ float scaleX;
+    /* 0x4 */ float scaleY;
+    /* 0x8 */ float scaleZ;
+};
+CHECK_SIZEOF(PoisonGasParams, 0xC);
+
 /* PoisonGas::PoisonGas (class name from RTTI; the gadget's descriptor is "POISON_GAS"): a gas cloud
  * without a model. It starts COMMON_EFFECT_BKGAS at the owner's position and keeps a collision
  * sphere of radius 10 there with a GadgetCharCollision, and a Target. The constructor also asks
@@ -74,8 +85,7 @@ class PoisonGas : public Gadget {
     /* 0x40 */ boost::shared_ptr<Target> m_target;
     /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect; /* COMMON_EFFECT_BKGAS */
     /* 0x50 */ State m_state;
-    /* The parameters "scale X", "scale Y" and "scale Z"; nothing in this file reads them. */
-    /* 0x54 */ Vector3 m_scale;
+    /* 0x54 */ PoisonGasParams m_params;
     /* The owner's com id (SetAdapter::GetComId); nothing in this file reads it. */
     /* 0x60 */ u8 m_comId;
 };

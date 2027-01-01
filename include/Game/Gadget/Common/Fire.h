@@ -15,6 +15,17 @@
 
 namespace Fire {
 
+/* The gadget's parameters "scale X", "scale Y" and "scale Z" (1 each by default). Nothing reads
+ * them (structure name inferred). */
+struct FireParams {
+    FireParams() : scaleX(1.0f), scaleY(1.0f), scaleZ(1.0f) {}
+
+    /* 0x0 */ float scaleX;
+    /* 0x4 */ float scaleY;
+    /* 0x8 */ float scaleZ;
+};
+CHECK_SIZEOF(FireParams, 0xC);
+
 /* Fire::Fire (class name from RTTI; the gadget's descriptor is "FIRE"): a fire without a model. It
  * starts COMMON_EFFECT_FLAME at the owner's position and keeps a collision sphere of radius 10
  * there, with a GadgetCharCollision and an attack object, and a Target. While it waits
@@ -69,8 +80,7 @@ class Fire : public Gadget {
     /* 0x40 */ boost::shared_ptr<Target> m_target;
     /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect; /* COMMON_EFFECT_FLAME */
     /* 0x50 */ State m_state;
-    /* The parameters "scale X", "scale Y" and "scale Z"; nothing in this file reads them. */
-    /* 0x54 */ Vector3 m_scale;
+    /* 0x54 */ FireParams m_params;
 };
 CHECK_SIZEOF(Fire, 0x60);
 

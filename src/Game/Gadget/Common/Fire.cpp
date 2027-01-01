@@ -28,7 +28,7 @@ const char *Fire::s_name = "Fire";
 /* The range of the target (name inferred). */
 static const float s_targetRange = MetersToUnits(4.0f);
 
-Fire::Fire(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_scale(1.0f, 1.0f, 1.0f) {
+Fire::Fire(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_FIRE, CharInfo::CATEGORY_GADGET, "Fire");
     m_charInfo->PrepareReceiveCommand();
@@ -92,7 +92,7 @@ void Fire::ResetFromOwner(SetAdapter *owner) {
 void Fire::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
-    owner->GetParams(&m_scale, sizeof(m_scale));
+    owner->GetParams(&m_params, sizeof(m_params));
     m_state = STATE_START;
 }
 
