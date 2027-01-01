@@ -1,0 +1,214 @@
+object_base: orig/SLKA_253.35
+object: SLKA_253.35
+hash: 4849b46ad1a0a1d08375ea4d70b15a994e621e7b
+symbols: config/SLKA_253.35/symbols.txt
+splits: config/SLKA_253.35/splits.txt
+# Places that look like an address and are none: numbers, for example colors, and the ends of strings.
+# All four releases have the same values there.
+block_relocations:
+- {source: 0x0011AE28}
+- {source: 0x0011AF0C}
+- {source: 0x007C11B4}
+- {source: 0x007C11D8}
+- {source: 0x007C128C}
+- {source: 0x007D6EE8}
+- {source: 0x007DE294}
+- {source: 0x007DE8AC}
+- {source: 0x007E1E40}
+- {source: 0x007E220C}
+- {source: 0x007E5618}
+- {source: 0x007EB7D4}
+- {source: 0x007ED848}
+- {source: 0x007F3EA8}
+- {source: 0x007F4140}
+- {source: 0x007F45D8}
+- {source: 0x007F5490}
+- {source: 0x007F54CC}
+- {source: 0x007F5990}
+- {source: 0x007F5C40}
+- {source: 0x007F5F80}
+- {source: 0x007F5FBC}
+- {source: 0x007F62B0}
+- {source: 0x007F6470}
+- {source: 0x007F6638}
+- {source: 0x007F6EF0}
+- {source: 0x007F7394}
+- {source: 0x007F7398}
+- {source: 0x007F77E0}
+- {source: 0x007F7A30}
+- {source: 0x007F7FB8}
+- {source: 0x007F8490}
+- {source: 0x007F8780}
+- {source: 0x007F8B40}
+- {source: 0x007F8C20}
+- {source: 0x007F8C28}
+- {source: 0x007F9380}
+- {source: 0x007F9550}
+- {source: 0x007F9558}
+- {source: 0x007F9718}
+- {source: 0x007F9CA8}
+- {source: 0x008007B8}
+- {source: 0x00804118}
+- {source: 0x0080786C}
+- {source: 0x0080BB30}
+- {source: 0x0080BB38}
+- {source: 0x0080BDD0}
+- {source: 0x0080FE98}
+- {source: 0x008113D0}
+- {source: 0x00812938}
+- {source: 0x0081350C}
+- {source: 0x00815AE0}
+- {source: 0x00815AE8}
+- {source: 0x00815DC0}
+- {source: 0x00817A38}
+- {source: 0x00818C08}
+- {source: 0x00836F38}
+- {source: 0x00837170}
+- {source: 0x00837220}
+- {source: 0x00837500}
+- {source: 0x00837528}
+- {source: 0x00838160}
+- {source: 0x00838480}
+- {source: 0x00838940}
+- {source: 0x0083C440}
+- {source: 0x0083C4C0}
+- {source: 0x0083C5F8}
+- {source: 0x0083DB58}
+- {source: 0x0083EB00}
+- {source: 0x00841290}
+- {source: 0x00841298}
+- {source: 0x00841890}
+- {source: 0x00843BC0}
+- {source: 0x00843BC8}
+- {source: 0x008447D0}
+- {source: 0x0084604C}
+- {source: 0x00846460}
+- {source: 0x00846E90}
+- {source: 0x0084A358}
+- {source: 0x0084E818}
+- {source: 0x0084E938}
+- {source: 0x0084E968}
+- {source: 0x0084EFF4}
+- {source: 0x0084EFFC}
+- {source: 0x0084F004}
+- {source: 0x00854D98}
+- {source: 0x00857A60}
+- {source: 0x0085AD78}
+- {source: 0x0085F6D8}
+- {source: 0x0085FE08}
+- {source: 0x0085FE10}
+- {source: 0x0085FEB0}
+- {source: 0x008829E0}
+# Halves of an address in registers that splat loses track of, for example behind a jump table, and the bases
+# of tables whose first index is not 0: they are at a distance from the table and can be inside another object.
+add_relocations:
+- {source: 0x001132F0, type: hi, target: D_00887280}
+- {source: 0x001132F4, type: hi, target: D_008867C0}
+- {source: 0x00113538, type: hi, target: D_008867C0}
+- {source: 0x00115550, type: hi, target: D_00887280}
+- {source: 0x00115554, type: hi, target: D_008867C0}
+- {source: 0x001157B4, type: hi, target: D_00887280}
+- {source: 0x001157B8, type: hi, target: D_008867C0}
+- {source: 0x001164B8, type: hi, target: D_00887740}
+- {source: 0x001166C0, type: hi, target: D_00887740}
+- {source: 0x00116ADC, type: hi, target: D_00887740}
+- {source: 0x001448B8, type: hi, target: D_007DA410}
+- {source: 0x0019AA90, type: hi, target: D_007DF040}
+- {source: 0x0019AAA4, type: hi, target: D_007DF040}
+- {source: 0x0019AAB8, type: hi, target: D_007DF040}
+- {source: 0x0025B44C, type: lo, target: rwEngineGlobals}
+- {source: 0x0025B464, type: lo, target: rwEngineGlobals}
+- {source: 0x0025B47C, type: lo, target: rwEngineGlobals}
+- {source: 0x0025B4A8, type: lo, target: rwEngineGlobals}
+- {source: 0x0025B5E0, type: lo, target: rwEngineGlobals}
+- {source: 0x0025B5F8, type: lo, target: rwEngineGlobals}
+- {source: 0x0025B610, type: lo, target: rwEngineGlobals}
+- {source: 0x0025B628, type: lo, target: rwEngineGlobals}
+- {source: 0x00290554, type: hi, target: D_009B3BC4}
+- {source: 0x002905B8, type: hi, target: D_009B3BC8}
+- {source: 0x002905C8, type: hi, target: D_009B3BCC}
+- {source: 0x002905DC, type: hi, target: D_009B3BD0}
+- {source: 0x002905F0, type: hi, target: D_009B3BD4}
+- {source: 0x00290600, type: hi, target: D_009B3BE0}
+- {source: 0x00290614, type: hi, target: D_009B3BE4}
+- {source: 0x00290628, type: hi, target: D_009B3BE8}
+- {source: 0x00290638, type: hi, target: D_009B3BEC}
+- {source: 0x0029064C, type: hi, target: D_009B3BF0}
+- {source: 0x00290660, type: hi, target: D_009B3BF4}
+- {source: 0x00290670, type: hi, target: D_009B3BF8}
+- {source: 0x00290684, type: hi, target: D_009B3BFC}
+- {source: 0x00290694, type: hi, target: D_009B3C00}
+- {source: 0x002906AC, type: lo, target: D_009B3BC4}
+- {source: 0x002906B8, type: lo, target: D_009B3BC8}
+- {source: 0x002906C4, type: lo, target: D_009B3BCC}
+- {source: 0x002906D0, type: lo, target: D_009B3BD0}
+- {source: 0x002906E0, type: lo, target: D_009B3BD4}
+- {source: 0x002906EC, type: lo, target: D_009B3BE4}
+- {source: 0x002906F4, type: lo, target: D_009B3BE0}
+- {source: 0x002906F8, type: lo, target: D_009B3BE8}
+- {source: 0x00290700, type: lo, target: D_009B3BEC}
+- {source: 0x00290708, type: lo, target: D_009B3BF0}
+- {source: 0x00290710, type: lo, target: D_009B3BF4}
+- {source: 0x00290718, type: lo, target: D_009B3BF8}
+- {source: 0x00290720, type: lo, target: D_009B3BFC}
+- {source: 0x00290728, type: lo, target: D_009B3C00}
+- {source: 0x002CDC3C, type: hi, target: g_firstPathByLetter, addend: -0x104}
+- {source: 0x002CDC44, type: lo, target: g_firstPathByLetter, addend: -0x104}
+- {source: 0x002CDC4C, type: hi, target: g_firstPathByLetter, addend: -0x100}
+- {source: 0x002CDC54, type: lo, target: g_firstPathByLetter, addend: -0x100}
+- {source: 0x003D250C, type: hi, target: D_009C6200, addend: 0x200}
+- {source: 0x003D2514, type: lo, target: D_009C6200, addend: 0x200}
+- {source: 0x0046A73C, type: hi, target: NormalLight, addend: 0x1c}
+- {source: 0x0046A74C, type: hi, target: NormalLight, addend: 0x20}
+- {source: 0x0046A75C, type: hi, target: NormalLight, addend: 0x24}
+- {source: 0x0046A76C, type: hi, target: NormalLight, addend: 0x28}
+- {source: 0x0046A77C, type: hi, target: NormalLight, addend: 0x2c}
+- {source: 0x0046A78C, type: hi, target: NormalLight, addend: 0x30}
+- {source: 0x0046A88C, type: lo, target: NormalLight, addend: 0x1c}
+- {source: 0x0046A8B0, type: lo, target: NormalLight, addend: 0x20}
+- {source: 0x0046A8B8, type: lo, target: NormalLight, addend: 0x24}
+- {source: 0x0046A8C0, type: lo, target: NormalLight, addend: 0x28}
+- {source: 0x0046A8D4, type: lo, target: NormalLight, addend: 0x2c}
+- {source: 0x0046A8DC, type: lo, target: NormalLight, addend: 0x30}
+- {source: 0x004DFA6C, type: hi, target: s_speedBlendMotions__Q36Player3Npc5Tails, addend: -0x8}
+- {source: 0x004DFA74, type: lo, target: s_speedBlendMotions__Q36Player3Npc5Tails, addend: -0x8}
+- {source: 0x004DFA7C, type: hi, target: s_speedBlendMotions__Q36Player3Npc5Tails, addend: -0x4}
+- {source: 0x004DFA84, type: lo, target: s_speedBlendMotions__Q36Player3Npc5Tails, addend: -0x4}
+- {source: 0x004DFAD4, type: hi, target: s_speedBlendTailMotions__Q36Player3Npc5Tails, addend: -0x1}
+- {source: 0x004DFAD8, type: lo, target: s_speedBlendTailMotions__Q36Player3Npc5Tails, addend: -0x1}
+- {source: 0x0056EAF4, type: lo, target: D_009D1F60}
+- {source: 0x0056EAF8, type: lo, target: D_009D1F60}
+- {source: 0x0056FE64, type: lo, target: D_009D1A40}
+- {source: 0x0056FE68, type: lo, target: D_009D1A40}
+- {source: 0x0056FE88, type: lo, target: D_009D1A40}
+- {source: 0x0056FE8C, type: lo, target: D_009D1A40}
+- {source: 0x0056FEAC, type: lo, target: D_009D1A40}
+- {source: 0x0056FEB0, type: lo, target: D_009D1A40}
+- {source: 0x0056FED0, type: lo, target: D_009D1A40}
+- {source: 0x0056FED4, type: lo, target: D_009D1A40}
+- {source: 0x0056FEF4, type: lo, target: D_009D1A40}
+- {source: 0x0056FEFC, type: lo, target: D_009D1A40}
+- {source: 0x0056FF08, type: lo, target: D_009D1A40}
+- {source: 0x0056FF0C, type: lo, target: D_009D1A40}
+- {source: 0x0056FF24, type: lo, target: D_009D1A40}
+- {source: 0x0056FF28, type: lo, target: D_009D1A40}
+- {source: 0x0056FF3C, type: lo, target: D_009D1A40}
+- {source: 0x0056FF40, type: lo, target: D_009D1A40}
+- {source: 0x0056FF58, type: lo, target: D_009D1A40}
+- {source: 0x0056FF5C, type: lo, target: D_009D1A40}
+- {source: 0x0056FF74, type: lo, target: D_009D1A40}
+- {source: 0x0056FF78, type: lo, target: D_009D1A40}
+- {source: 0x0056FF9C, type: lo, target: D_009D1A40}
+- {source: 0x0056FFA0, type: lo, target: D_009D1A40}
+- {source: 0x0056FFB8, type: lo, target: D_009D1A40}
+- {source: 0x0056FFBC, type: lo, target: D_009D1A40}
+- {source: 0x0056FFD4, type: lo, target: D_009D1A40}
+- {source: 0x0056FFDC, type: lo, target: D_009D1A40}
+- {source: 0x0056FFE8, type: lo, target: D_009D1A40}
+- {source: 0x0056FFEC, type: lo, target: D_009D1A40}
+- {source: 0x00570004, type: lo, target: D_009D1A40}
+- {source: 0x00570008, type: lo, target: D_009D1A40}
+- {source: 0x005A9880, type: hi, target: s_stageNumbers__Q27AdvReal10BattleMode, addend: -0x4}
+- {source: 0x005A9888, type: lo, target: s_stageNumbers__Q27AdvReal10BattleMode, addend: -0x4}
+- {source: 0x0064CAA4, type: hi, target: s_lineVoices__Q27AdvReal8Synopsis, addend: -0x12abc}
+- {source: 0x0064CAB0, type: lo, target: s_lineVoices__Q27AdvReal8Synopsis, addend: -0x12abc}
