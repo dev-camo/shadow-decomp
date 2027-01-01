@@ -72,7 +72,7 @@ struct MotionState {
     /* 0x04 */ int motion;
     /* 0x08 */ int nextMotion; /* once motion has ended */
     /* 0x0C */ int handPair;
-    /* 0x10 */ int tailMotion; /* a Tail::Motion */
+    /* 0x10 */ Tail::Motion tailMotion;
     /* 0x14 */ const StateFunctions *functions;
 };
 CHECK_SIZEOF(MotionState, 0x18);
@@ -110,7 +110,7 @@ static const MotionState s_motionStates[14] = {
     {PlayerMotion::STATE_DAMAGE, TAILS_DAM_M_A, -1, 1, Tail::MOTION_DAM_M_A, &s_damageFunctions},
     {PlayerMotion::STATE_GROUND_ATTACK, TAILS_ATC, -1, 0, Tail::MOTION_ATC, &s_defaultFunctions},
     {PlayerMotion::STATE_FIRST_MEET, TAILS_MEET, -1, 0, Tail::MOTION_MEET, &s_defaultFunctions},
-    {PlayerMotion::STATE_MAX, 0, 0, 0, 0, 0},
+    {PlayerMotion::STATE_MAX, 0, 0, 0, Tail::MOTION_IDLE, 0},
 };
 
 /* The two motions that PreUpdateSpeedBlend blends for a motion parameter below 1, below 2, below 3
@@ -119,8 +119,8 @@ static const int s_speedBlendMotions[4][2] = {{TAILS_IDLE, TAILS_WALK},
                                               {TAILS_WALK, TAILS_SLOW_RUN},
                                               {TAILS_SLOW_RUN, TAILS_MID_RUN},
                                               {TAILS_MID_RUN, TAILS_TOP_RUN}};
-static const int s_speedBlendTailMotions[4] = {Tail::MOTION_WALK, Tail::MOTION_SLOW_RUN,
-                                               Tail::MOTION_MID_RUN, Tail::MOTION_TOP_RUN};
+static const Tail::Motion s_speedBlendTailMotions[4] = {Tail::MOTION_WALK, Tail::MOTION_SLOW_RUN,
+                                                        Tail::MOTION_MID_RUN, Tail::MOTION_TOP_RUN};
 
 /* Returns the entry of state, or that of STATE_IDLE if there is none. */
 static inline const MotionState *FindMotionState(PlayerMotion::State state) {
@@ -311,8 +311,7 @@ void MotionImpl::PostUpdateDefault() {
  * The tails get another motion as well; that they exist is not checked. */
 void MotionImpl::PreUpdateSpeedBlend() {
     float value = m_motionParameter;
-    int first;
-    int second;
+    int motions[2];
     int phase;
 
     if (value < 1.0f) {
@@ -330,22 +329,22 @@ void MotionImpl::PreUpdateSpeedBlend() {
     } else {
         m_blendRatio = value - 3.0f;
         m_blendRatio = m_blendRatio < 1.0f ? m_blendRatio : 1.0f;
-        phase = 4;
         m_speedFactor = 1.0f;
+        phase = 4;
     }
 
     /* phase is always 1 to 4 here. The original tests it all the same, and stores the pair in any
      * case (USA (GUPE8P) 0x802133D4-0x802133F0). */
 #ifndef SHADOW_MATCHING
-    first = 0;
-    second = 0;
+    motions[0] = 0;
+    motions[1] = 0;
 #endif
     if (phase > 0) {
-        first = s_speedBlendMotions[phase - 1][0];
-        second = s_speedBlendMotions[phase - 1][1];
+        motions[0] = s_speedBlendMotions[phase - 1][0];
+        motions[1] = s_speedBlendMotions[phase - 1][1];
     }
-    m_requestedMotions[0] = first + (m_firstMotionId - 1);
-    m_requestedMotions[1] = second + (m_firstMotionId - 1);
+    m_requestedMotions[0] = motions[0] + (m_firstMotionId - 1);
+    m_requestedMotions[1] = motions[1] + (m_firstMotionId - 1);
     if (m_phase != phase) {
         if (m_phase > 0) {
             m_blendFrames = 0.0f;

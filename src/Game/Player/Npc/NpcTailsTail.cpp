@@ -127,7 +127,7 @@ void Tail::Update(float dt) {
 
 void Tail::CollectClumps(std::vector<void *> &) {}
 
-void Tail::SetMotion(int motion) {
+void Tail::SetMotion(Motion motion) {
     if (m_impl->m_model) {
         m_impl->m_model->SetMotion(motion);
         m_impl->m_model->EnableMotionLoop();
