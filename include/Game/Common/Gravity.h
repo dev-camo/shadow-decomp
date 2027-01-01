@@ -30,7 +30,9 @@ namespace Utility {
 
 /* The vector of direction (0 to 5, unchecked) in the table of directions. In the North American
  * Xbox release, 0x57EC0 passes an assert string naming the function and its parameter type,
- * EDirection, to the stub at 0xE53B0 (single ret). Whether Utility is a namespace or a class is
+ * EDirection, to the stub at 0xE53B0 (single ret). The PS2 release (SLUS-21261) uses the whole
+ * argument register (0x57CC00), so the parameter is a word there: that compiler keeps an
+ * enumeration of six values in a byte and masks it. Whether Utility is a namespace or a class is
  * not known. */
 const Vector3 *GetVector(int direction);
 
