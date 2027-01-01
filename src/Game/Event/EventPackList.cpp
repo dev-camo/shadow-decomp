@@ -1,8 +1,8 @@
 /* The packs that the event scenes register: EventPackList (USA (GUPE8P) 0x802DFAB4-0x802E0514). The
  * names of the class and the file are inferred: the North American Xbox release links the file
  * (0x227420) between those of EventMovieManager (0x226CB0) and TPjsEventActionData (0x227950), and
- * the files of a folder in alphabetical order. Definitions are in reverse address order (deferred
- * inlining emits functions last-defined first). */
+ * most files of this folder in alphabetical order. Definitions are in reverse address order
+ * (deferred inlining emits functions last-defined first). */
 #include "Game/Event/EventPackList.h"
 #include "Game/System/Memory.h"
 #include <cstring>

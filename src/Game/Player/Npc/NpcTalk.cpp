@@ -1,5 +1,5 @@
 /* The hint requests that player code makes (behaviour in the header). The file name is inferred
- * from the contents and the link order: the North American Xbox release links most files of this
+ * from the contents and the link order: the North American Xbox release links this part of the
  * folder in alphabetical order, and this one (0xAEBE0) stands between NpcSound.cpp and
  * NpcTarget.cpp there. The PS2 release (SLUS-21261) has these functions at 0x601520, apart from
  * those of the hint controller at 0x5E4F40, so they are a file of their own. The data of the two

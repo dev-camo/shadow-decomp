@@ -1,5 +1,5 @@
 /* The default camera of the stages, USA (GUPE8P) 0x801CF36C-0x801CF520. File name inferred: the
- * North American Xbox release links the files of a folder in alphabetical order, and this one
+ * North American Xbox release links this part of the folder in alphabetical order, and this one
  * (0x165420) stands behind StageCameraSystem.cpp there. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include "Game/Camera/StageDefaultCamera.h"

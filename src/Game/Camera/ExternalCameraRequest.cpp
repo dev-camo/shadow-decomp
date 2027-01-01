@@ -1,6 +1,6 @@
 /* The constructor and the destructor of PJSCamera::ExternalCameraRequest, USA (GUPE8P)
  * 0x801C8B30-0x801C8CC4. File name inferred from the class: the North American Xbox release links
- * the files of a folder in alphabetical order, and this one (0x160640) stands in front of
+ * this part of the folder in alphabetical order, and this one (0x160640) stands in front of
  * StageBaseCamera.cpp there. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/Camera/ExternalCameraRequest.h"

@@ -1,5 +1,5 @@
 /* PJSCamera::PJSCameraSystem and the two tasks that it creates, USA (GUPE8P) 0x801D076C-0x801D0AFC.
- * File name inferred: the North American Xbox release links the files of a folder in alphabetical
+ * File name inferred: the North American Xbox release links this part of the folder in alphabetical
  * order, and this one (0x157B20) stands between PJSCameraMode.cpp and PJSCameraTargetInfo.cpp
  * there. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */

@@ -1,7 +1,7 @@
 /* The base camera of the stages, USA (GUPE8P) 0x801C8CC4-0x801C9304. File name inferred: the North
- * American Xbox release links the files of a folder in alphabetical order, and this one (0x160770)
- * stands between ExternalCameraRequest.cpp and StageCameraManager.cpp there. Definitions are in
- * reverse address order (deferred inlining emits functions last-defined first). */
+ * American Xbox release links this part of the folder in alphabetical order, and this one
+ * (0x160770) stands between ExternalCameraRequest.cpp and StageCameraManager.cpp there. Definitions
+ * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/Camera/StageBaseCamera.h"
 #include "Game/Camera/CameraMode.h"
 #include "Game/Camera/PJSCameraIds.h"

@@ -1,6 +1,6 @@
 /* SonicteamUSA::System::Camera::CameraScreen (described in CameraScreen.h), the table of the
  * screens and the functions that read it. USA (GUPE8P) 0x80272BFC-0x802733C4. File name inferred
- * from the class: the North American Xbox release links the files of a folder in alphabetical
+ * from the class: the North American Xbox release links this part of the folder in alphabetical
  * order, and this one (0x2CC20) stands between CameraRequest.cpp and CameraShake.cpp there.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */

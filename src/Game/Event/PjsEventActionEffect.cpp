@@ -1,8 +1,8 @@
 /* The effects on the frames of the actors in the event scenes: PjsEventActionEffect (USA (GUPE8P)
  * 0x803280E8-0x803285EC). The names of the class and the file are inferred: the North American Xbox
  * release links the file (0x227990) between those of TPjsEventActionData (0x227950) and
- * TPjsEventActionFade (0x228050), and the files of a folder in alphabetical order. Definitions are
- * in reverse address order (deferred inlining emits functions last-defined first). */
+ * TPjsEventActionFade (0x228050), and most files of this folder in alphabetical order. Definitions
+ * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/Event/PjsEventActionEffect.h"
 #include "Game/Common/CommonEffectId.h"
 #include "Game/Effect/EffectElement.h"

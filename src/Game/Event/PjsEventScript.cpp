@@ -1,8 +1,8 @@
 /* The script of an event: PjsEventScript (USA (GUPE8P) 0x80173C70-0x80174234). File name inferred
- * from the class. The original's name began differently: the North American Xbox release links the
- * file (0x229400) between those of TPjsEventActionManager (0x2285B0) and TPjsEventActionModelMotion
- * (0x229790), and the files of a folder in alphabetical order. Definitions are in reverse address
- * order (deferred inlining emits functions last-defined first).
+ * from the class. The original's name probably began differently: the North American Xbox release
+ * links the file (0x229400) between those of TPjsEventActionManager (0x2285B0) and
+ * TPjsEventActionModelMotion (0x229790), and most files of this folder in alphabetical order.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * Why it is a file of its own: the North American Xbox release repeats the constant 0.0001f once
  * per source file, in front of the data that the file's code uses, and one copy (0x46E040) stands

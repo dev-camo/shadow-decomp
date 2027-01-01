@@ -1,11 +1,10 @@
 /* SonicteamUSA::System::Effect::EffectManagerUSA::CreateElement and the manager's seven render
- * passes (class name from RTTI). The file name is inferred from the class and the link order: most
- * files of this folder are linked in alphabetical order, and this one stands between
- * EffectArrangerUSA.cpp and EffectObjectUSA.cpp. The manager's vtable and RTTI sit with its other
- * out-of-line members, in EffectVolumeShadowUSA.cpp. EffectShimmerUSA's destructor, vtable and RTTI
- * are here: all members of that class are inline, and this is the first linked file that constructs
- * one. Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
+ * passes (class name from RTTI). The file name is inferred from the class and the link order: here
+ * the files are linked in alphabetical order, and this one stands between EffectArrangerUSA.cpp and
+ * EffectObjectUSA.cpp. The manager's vtable and RTTI sit with its other out-of-line members, in
+ * EffectVolumeShadowUSA.cpp. EffectShimmerUSA's destructor, vtable and RTTI are here: all members
+ * of that class are inline, and this is the first linked file that constructs one. Definitions are
+ * in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/Effect/EffectManagerUSA.h"
 #include "Game/Effect/EffectArrangerUSA.h"
 #include "Game/Effect/EffectGlobalParamUSA.h"

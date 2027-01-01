@@ -1,9 +1,9 @@
 /* CameraScreenManager: the RenderWare camera of the game, the CameraScreen objects that share it
  * and the switch to the 2D view (USA (GUPE8P) 0x802717C0-0x80272BFC, Japan (GUPJ8P)
  * 0x80271BC0-0x80272FFC, PAL (GUPP8P) 0x80271BB4-0x80272FF0). The original file name is unknown,
- * but it sorts between CameraModeParam and CameraRequest: the North American Xbox release links the
- * files of a folder in alphabetical order, and this one (0x2BE60) stands between those two there.
- * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * but it sorts between CameraModeParam and CameraRequest: the North American Xbox release links
+ * this part of the folder in alphabetical order, and this one (0x2BE60) stands between those two
+ * there. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 /* Matching workaround: <vector> before CameraScreenManager.h (which includes Boost) places
  * __vector_obj_imp::at after sp_counted_base_impl::dispose and get_deleter (3 swapped functions
