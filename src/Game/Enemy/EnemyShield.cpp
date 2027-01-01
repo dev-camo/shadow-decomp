@@ -185,9 +185,10 @@ EnemyShieldTask::~EnemyShieldTask() {}
 void EnemyShieldTask::Update(float dt) {
     if (!m_shield || m_shield->m_impl->m_state >= EnemyShield::Impl::FINISHED) {
         Finish();
-    } else {
-        m_shield->m_impl->Update(dt);
+        return;
     }
+
+    m_shield->m_impl->Update(dt);
 }
 
 EnemyShield::EnemyShield(Enemy *owner) : m_impl(new Impl(owner)) {}

@@ -496,10 +496,14 @@ void BkSoldierBase::OnMotionEvent(EnemyMotionEventArg &event) {
             weapon->m_aimAtPlayer = false;
             weapon->Shoot();
         }
-    } else if (weapon && event.eventId == MOTION_EVENT_ATTACK_WINDOW) {
+        return;
+    }
+
+    if (weapon && event.eventId == MOTION_EVENT_ATTACK_WINDOW) {
         if (static_cast<const EnemyAttackWindow *>(event.payload)->id == 0) {
             m_stickAttackRequested = true;
         }
+        return;
     }
 }
 
