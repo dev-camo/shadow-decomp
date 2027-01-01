@@ -7,17 +7,19 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
+#include <rw/rwcore.h>
 #include "layout_check.h"
 
 /* Defined in LandManager.h. */
 struct BlockPart;
 
 /* A block of a stage's land and the box in which it is loaded (the names of the record and its
- * members are inferred). */
+ * members are inferred). The PS2 release (SLUS-21261) reads min and max at the same offsets
+ * (0x45D8C4 and 0x45D8CC), while its Vector3 takes 16 bytes, so the file has plain floats here. */
 struct BlockRecord {
     /* 0x00 */ s32 block;
-    /* 0x04 */ Vector3 min;
-    /* 0x10 */ Vector3 max;
+    /* 0x04 */ RwV3d min;
+    /* 0x10 */ RwV3d max;
     /* 0x1C */ u32 field_0x1C; /* nothing reads it */
 };
 CHECK_SIZEOF(BlockRecord, 0x20);
@@ -96,7 +98,7 @@ class TBlockManage : public Task, public HandleUser {
     void UpdateParts();
     /* Whether position, or the camera when position is null, is in the box from min (included) to
      * max (excluded). */
-    bool IsInsideBox(const Vector3 *min, const Vector3 *max, const Vector3 *position) const;
+    bool IsInsideBox(const RwV3d *min, const RwV3d *max, const Vector3 *position) const;
     /* Returns the loaded or loading part of block, or null. */
     BlockPart *GetPart(int block);
     /* Sets the position that decides which blocks are loaded. The manager keeps the pointer; null
