@@ -41,12 +41,12 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 static const Vector3 s_holeDirection(0.0f, ToRadians(90.0f), 0.0f);
 
 /* The nodes of the model that each WeaponType shoots from. */
-const int s_normalNodeIds[2] = {BkWormNode::SHOOTER_DOWN, BkWormNode::SHOOTER_LEFT};
-const int s_wideNodeIds[6] = {
+const BkWormNode::Id s_normalNodeIds[2] = {BkWormNode::SHOOTER_DOWN, BkWormNode::SHOOTER_LEFT};
+const BkWormNode::Id s_wideNodeIds[6] = {
     BkWormNode::SHOOTER_DOWN,   BkWormNode::SHOOTER_LEFT,   BkWormNode::SHOOTER_RIGHT,
     BkWormNode::SHOOTER_DOWN_1, BkWormNode::SHOOTER_LEFT_1, BkWormNode::SHOOTER_RIGHT_1,
 };
-const int s_bigNodeIds[2] = {BkWormNode::SHOOTER_DOWN, BkWormNode::SHOOTER_RIGHT};
+const BkWormNode::Id s_bigNodeIds[2] = {BkWormNode::SHOOTER_DOWN, BkWormNode::SHOOTER_RIGHT};
 
 const BkWormWeaponParam s_weaponParams[3] = {
     {s_normalNodeIds, 2, Weapon::Kind::WormShooter},
@@ -141,23 +141,17 @@ void BkWormBase::OnDamage(AttackCallbackParam *param) {
 void BkWormBase::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
-    unsigned int boneId = resources->GetBoneId(key, s_wormBoneIndices[m_setData.weaponType]);
+    unsigned int boneId = resources->GetBoneId(key, s_wormBoneIndices[GetWeaponType()]);
     u32 motionId = resources->GetMotionId(key, BkWormFile::BKWORM_MTP);
-    m_render = EnemyRender::Create(key, EnemyModelDesc(&s_wormModels[m_setData.weaponType], 1),
-                                   boneId, motionId);
+    m_render = EnemyRender::Create(key, EnemyModelDesc(&s_wormModels[GetWeaponType()], 1), boneId,
+                                   motionId);
 }
 
 void BkWormBase::OnDeath() {
-    // Declared ahead of their first use as the original compile needs: initialising them at their
-    // declarations (same statement order) swaps their registers, r29 and r30, in four words.
-    int weaponType;
-    Matrix34 *frame;
-
     EnemyStatusCommon::OnDeath();
-    frame = GetNodeMatrix(BkWormNode::HEAD);
-    weaponType = m_setData.weaponType;
+    Matrix34 *frame = GetNodeMatrix(BkWormNode::HEAD);
     SpawnScatteringWeapon(GetMatrixTranslation(*frame), GetRotation(), Vector3(0.0f, 40.0f, 0.0f),
-                          s_weaponParams[weaponType].kind, -1);
+                          s_weaponParams[GetWeaponType()].kind, -1);
 }
 
 void BkWormBase::UpdateDisplay(float dt) {
@@ -278,7 +272,7 @@ void BkWormBase::ShootBullet(Matrix34 *frame, const boost::shared_ptr<Weapon::Lo
 }
 
 void BkWormBase::LockOn() {
-    const BkWormWeaponParam &weapon = s_weaponParams[m_setData.weaponType];
+    const BkWormWeaponParam &weapon = s_weaponParams[GetWeaponType()];
     for (int i = 0; i < weapon.nodeCount; i++) {
         m_lockonTargets[i] = boost::shared_ptr<Weapon::LockonTarget>(new Weapon::LockonTarget());
         boost::weak_ptr<CharInfo> target = PlayerManager::Instance()->GetPlayer(g_player1Id);
@@ -295,7 +289,7 @@ void BkWormBase::LockOn() {
 }
 
 void BkWormBase::Shoot() {
-    const BkWormWeaponParam &weapon = s_weaponParams[m_setData.weaponType];
+    const BkWormWeaponParam &weapon = s_weaponParams[GetWeaponType()];
     for (int i = 0; i < weapon.nodeCount; i++) {
         Matrix34 *frame = GetNodeMatrix(weapon.nodeIds[i]);
         if (frame) {
@@ -343,11 +337,11 @@ BkWorm::BkWorm(Task *parent, SetAdapter *owner)
 BkWorm::~BkWorm() {}
 
 void BkWorm::ResetFromSetData(SetAdapter *owner) {
-    int weaponType = m_setData.weaponType;
+    WeaponType weaponType = GetWeaponType();
     LoadSetData(owner);
     SetDisplayPose(m_enemy->GetPosition(), m_enemy->GetRotation());
     m_control->ResetCtrl();
-    if (weaponType != m_setData.weaponType) {
+    if (weaponType != GetWeaponType()) {
         CreateRender();
     }
 }
