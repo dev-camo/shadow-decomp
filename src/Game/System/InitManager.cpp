@@ -18,7 +18,7 @@ InitManager::InitManager() {
     memset(m_records, 0, sizeof(m_records));
 }
 
-bool InitManager::Register(void *owner, int value, const char *name) {
+bool InitManager::Register(void *owner, Kind kind, const char *name) {
 #if !defined(VERSION_GUPE8P)
     BeginCriticalRegion();
 #endif
@@ -29,7 +29,7 @@ bool InitManager::Register(void *owner, int value, const char *name) {
             m_records[m_next].m_used = 1;
             Record *record = &m_records[m_next];
             record->m_owner = owner;
-            record->field_0x8 = value;
+            record->m_kind = kind;
 #if !defined(VERSION_GUPE8P)
             EndCriticalRegion();
 #endif
@@ -82,9 +82,9 @@ bool InitManager::Unregister(void *owner) {
     return false;
 }
 
-bool InitManager::HasActive(int value) {
+bool InitManager::HasActive(Kind kind) {
     for (int i = 0; i < 128; i++) {
-        if (m_records[i].m_used && value == m_records[i].field_0x8) {
+        if (m_records[i].m_used && kind == m_records[i].m_kind) {
             return true;
         }
     }

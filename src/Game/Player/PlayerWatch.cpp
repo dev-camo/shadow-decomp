@@ -48,7 +48,7 @@ Watch::~Watch() {
 WaitTask::WaitTask(Task *parent, const boost::weak_ptr<Player::PlayerBase> &player)
     : Task(parent), m_player(player) {
     m_name = "Wait";
-    InitManagerSingleton::Instance()->Register(this, 0, "Player");
+    InitManagerSingleton::Instance()->Register(this, InitManager::KIND_0, "Player");
 }
 
 WaitTask::~WaitTask() {

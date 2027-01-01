@@ -87,7 +87,7 @@ CHECK_SIZEOF(DiablonSet, 0x40);
 DiablonSet::DiablonSet(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = "DiablonSet";
     m_state = 0;
-    InitManagerSingleton::Instance()->Register(this, 0, "Diablon");
+    InitManagerSingleton::Instance()->Register(this, InitManager::KIND_0, "Diablon");
     InitManagerSingleton::Instance()->Unregister(this);
 }
 

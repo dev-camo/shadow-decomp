@@ -35,7 +35,7 @@ EndAction::~EndAction() {
 
 void EndAction::Update() {
     if (GetFadeState() == FadeManager::STATE_COVERED) {
-        if (InitManagerSingleton::Instance()->HasActive(2) ||
+        if (InitManagerSingleton::Instance()->HasActive(InitManager::KIND_2) ||
             TOneFileAsyncManagerSingleton::Instance()->IsEmpty() == false ||
             g_oneFileLoadCount != 0) {
             if (!m_flag) {

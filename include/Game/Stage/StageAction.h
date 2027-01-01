@@ -463,10 +463,10 @@ class EndAction : public IAction {
      * (StageManager::RequestFinalize). */
     ~EndAction();
 
-    /* While the screen is covered (GetFadeState), resets m_timer to 10 if
-     * InitManagerSingleton::Instance()->HasActive(2) returns true, TOneFileAsyncManager still has
-     * tasks or g_oneFileLoadCount is nonzero. Otherwise counts down to zero, requests
-     * StageAction::Reset and unlocks stage action requests. */
+    /* While the screen is covered (GetFadeState), resets m_timer to 10 if InitManager has an active
+     * record of KIND_2, TOneFileAsyncManager still has tasks or g_oneFileLoadCount is nonzero.
+     * Otherwise counts down to zero, requests StageAction::Reset and unlocks stage action
+     * requests. */
     virtual void Update(); /* 0x80204950 */
 
     /* 0x4 */ u8 m_flag;   /* name inferred */

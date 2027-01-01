@@ -22,7 +22,8 @@ bool TOneFileAsyncManager::Add(Task *item, TOneFile *, int) {
     s_busy = true;
 #endif
     if (IsEmpty()) {
-        InitManagerSingleton::Instance()->Register(this, 1, "TOneFileAsyncManager");
+        InitManagerSingleton::Instance()->Register(this, InitManager::KIND_1,
+                                                   "TOneFileAsyncManager");
     }
 #ifndef VERSION_GUPE8P
     BeginCriticalRegion();
