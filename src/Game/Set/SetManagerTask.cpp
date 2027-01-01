@@ -7,7 +7,6 @@
  * were in this file. The PS2 release (SLUS-21261) has the function that follows here,
  * BuildSettings::Init, far from the manager (0x40D920 and 0x2DAFA0). */
 #include "Game/Set/SetManagerTask.h"
-#include "Game/Gadget/Gadget.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/Set/SetDataControl.h"
 #include "Game/GameState/GameState.h"

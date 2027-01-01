@@ -201,6 +201,15 @@ CHECK_OFFSETOF(SetAdapter, m_adapterState, 0x14);
 CHECK_OFFSETOF(SetAdapter, m_next, 0x8);
 CHECK_SIZEOF(SetAdapter, 0x20);
 
+/* The suspension that SetAdapter::MustFinish tests, bit 0 of a flag word that all adapters share:
+ * an event sets it when it starts and clears it when it ends. The last two clear the whole word
+ * when a stage's set data is unloaded and before it is loaded (names inferred; Suspend, Resume,
+ * Unload and Load of SetManager call them). */
+void SuspendSetAdapters();
+void ResumeSetAdapters();
+void FinalizeSetAdapterFlags();
+void InitializeSetAdapterFlags();
+
 /* The adapter's record in the set data (class and member names inferred from the accessors).
  * SetDataControl's constructor (USA (GUPE8P) 0x800CB08C) allocates 0x800 of these 0x2C-byte records
  * and constructs them with 0x800CB1B0. */

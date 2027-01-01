@@ -5,7 +5,6 @@
 #include "Game/Collision/CollisionResultList.h"
 #include "Game/Math/Geometry.h"
 
-extern "C" {
 /* Moves a sphere of the given radius from start towards position, sliding along the land and the
  * collision objects that it meets, and stores where it ends up in position (behaviour and names
  * inferred; the original names are unknown). It passes velocity, radius, a copy of start, the way
@@ -39,6 +38,5 @@ bool SlideSphereThroughCollision(Vector3 *velocity, float radius, Vector3 *posit
                                  Vector3 *motion,
                                  SonicteamUSA::System::Collision::CollisionFilter filter,
                                  std::intptr_t context);
-}
 
 #endif

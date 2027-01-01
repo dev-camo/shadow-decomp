@@ -12,8 +12,6 @@
 
 const char *const g_setFileMagic = "sky2";
 
-extern "C" {
-
 void SwapSetFileHeader(SetFileHeader *header) {
     static const char *s_format = "ccccii";
     SwapRecords(header, s_format, 1);
@@ -27,5 +25,3 @@ void SwapSetIdEntry(SetIdEntry *entry) {
     SwapWords(&entry->kind, sizeof(entry->kind));
     SwapWords(entry->stageMask, sizeof(entry->stageMask));
 }
-
-} // extern "C"

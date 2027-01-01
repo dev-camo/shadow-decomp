@@ -4,20 +4,13 @@
 #include "layout_check.h"
 #include "rw/rwcore.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /* Returns non-zero when the PAL (GUPP8P) selection screen, PalSel, ended with 50 Hz (behaviour
  * from its body and the screen's; name inferred). That is also the result without a choice: when
  * the screen cannot be allocated, or when its textures cannot be loaded and the initial selection
  * (50 Hz unless EURGB60 mode was set) stands. USA (GUPE8P) and Japan (GUPJ8P) have no such screen,
  * so it returns 0 there. The int type is provisional: its callers only test whether the result is
  * 0. */
-int IsPal50Hz(void);
-
-#ifdef __cplusplus
-}
+int IsPal50Hz();
 
 /* Parameters passed to PalSel::Execute (name inferred; the PAL caller in RsFramework.cpp fills it
  * in on a PAL TV after opening the engine). */
@@ -99,6 +92,5 @@ class PalSel {
     PalSel &operator=(const PalSel &);
 };
 CHECK_SIZEOF(PalSel, 0x54);
-#endif
 
 #endif

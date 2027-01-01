@@ -4,7 +4,7 @@
  * result, or 50 Hz when the screen cannot be allocated. Only PAL writes it. */
 static int s_is50Hz;
 
-int IsPal50Hz(void) {
+int IsPal50Hz() {
     return s_is50Hz;
 }
 

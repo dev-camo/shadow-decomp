@@ -4,7 +4,6 @@
 #include "Game/Math/AngleConversion.h"
 #include "Game/Common/CharCommand.h"
 #include "Game/Common/CharInfo.h"
-#include "Game/Gadget/Gadget.h"
 #include "Game/Gadget/GadgetTypeInfo.h"
 #include "Game/Math/MetersToUnits.h"
 #include "Game/Set/SetAdapterState.h"
@@ -21,7 +20,7 @@
 /* Added to 100 times the record's range to give the distance that IsOutOfRange tests (name
  * inferred). */
 static const float s_rangeMargin = MetersToUnits(5.0f);
-/* The flags described with SuspendSetAdapters in Gadget.h and their only bit (names
+/* The flags described with SuspendSetAdapters in SetAdapter.h and their only bit (names
  * inferred). */
 enum { FLAG_SUSPENDED };
 static BitSet32 s_flags;
@@ -228,8 +227,6 @@ void SetAdapter::SendCommand(CharCommand *command) {
     }
 }
 
-extern "C" {
-
 void InitializeSetAdapterFlags() {
     s_flags.Clear();
 }
@@ -245,8 +242,6 @@ void SuspendSetAdapters() {
 void ResumeSetAdapters() {
     s_flags.Reset(FLAG_SUSPENDED);
 }
-
-} // extern "C"
 
 void SetAdapter::MarkError() {
     m_record->flags |= FLAG_ERROR;

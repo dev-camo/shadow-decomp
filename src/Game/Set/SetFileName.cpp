@@ -8,8 +8,6 @@
 #include "Game/Set/SetFileName.h"
 #include <cstdio>
 
-extern "C" {
-
 void GetCommonSetFileName(char *path, int size, int stageNumber) {
     sprintf(path, "stg%04d/stg%04d_cmn.dat", stageNumber, stageNumber);
 }
@@ -25,5 +23,3 @@ void GetHardSetFileName(char *path, int size, int stageNumber) {
 void GetDs1SetFileName(char *path, int size, int stageNumber) {
     sprintf(path, "stg%04d/stg%04d_ds1.dat", stageNumber, stageNumber);
 }
-
-} // extern "C"

@@ -10,22 +10,20 @@
  * six directions (0x8058436C in USA (GUPE8P)): +y, -y, +x, -x, +z and -z. */
 class StageGravityState;
 
-extern "C" {
 extern StageGravityState *g_stageGravityState;
 /* Creates the state object with index 0 unless it exists (called from the initialize hooks of
  * GravityChangeCollision, GravityChangeSwitch, GravityChangeZone and GravitySignBoard). */
-void CreateStageGravityState(void);
+void CreateStageGravityState();
 /* Deletes the state object (called from the same gadgets' finalize hook). */
-void DestroyStageGravityState(void);
+void DestroyStageGravityState();
 /* The current index, or 0 when the state object does not exist. */
-int GetStageGravityDirection(void);
+int GetStageGravityDirection();
 /* Stores index, then sends a Player::SetGravityCommand carrying the new direction vector to the
  * character info that PlayerManager::GetPlayer returns for g_player1Id, when it still exists, and
  * to those NpcManager::GetNpc returns for 1 to 13 that have not expired (which characters these are
  * is not understood). A command whose allocation fails is passed on as null. Does nothing when the
  * state object does not exist. */
 void SetStageGravityDirection(int index);
-}
 
 namespace Gravity {
 namespace Utility {
@@ -39,12 +37,10 @@ const Vector3 *GetVector(int direction);
 } // namespace Utility
 } // namespace Gravity
 
-extern "C" {
 /* The default gravity direction (0, 1, 0), built by the same start-up code (USA (GUPE8P)
  * 0x80293B74) that fills the table of directions, whose first entry is a copy of it;
  * GravitySignBoard takes it as the reference direction its model faces when unturned (name and
  * purpose inferred). */
 extern const Vector3 g_defaultGravityDirection;
-}
 
 #endif
