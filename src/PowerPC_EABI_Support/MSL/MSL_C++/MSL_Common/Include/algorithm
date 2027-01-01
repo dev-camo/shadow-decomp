@@ -178,11 +178,11 @@ OutputIt remove_copy_if(InputIt first, InputIt last, OutputIt result, Predicate 
 }
 
 // The game's remove_if passes the predicate to find_if by reference and to remove_copy_if by
-// value.
+// value. next is a copy of what the assignment to first returns, as the PS2 release (SLUS-21261)
+// shows where the iterator is a class (0x2D4BC4).
 template <class ForwardIt, class Predicate>
 ForwardIt remove_if(ForwardIt first, ForwardIt last, Predicate pred) {
-    first = find_if<ForwardIt, Predicate &>(first, last, pred);
-    ForwardIt next = first;
+    ForwardIt next = first = find_if<ForwardIt, Predicate &>(first, last, pred);
     return first == last ? first : remove_copy_if(++next, last, first, pred);
 }
 
