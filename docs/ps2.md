@@ -104,6 +104,9 @@ earns no code credit. The vector unit microcode in `.vutext` is compared as data
   need a compiled counterpart. In a file still linked from the split, a function of a
   different size can earn a partial score.
 - A unit with no compiled object contributes to the totals and earns no match or link credit.
+- The progress categories are those of the GameCube builds. `configure.py` gives a file the
+  same category on both consoles. Code that `splits.txt` does not assign to a file counts
+  only in the totals, and a library's category appears with its first file.
 
 The build pairs compiler-generated locals in `objdiff.json`. It ignores spaces at the end of
 initializer names and the number in names such as `__arraydtor$992` if each object has a
