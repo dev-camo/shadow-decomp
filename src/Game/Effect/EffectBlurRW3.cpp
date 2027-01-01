@@ -44,7 +44,8 @@ struct Blur {
     Blur(const Blur &);
     Blur &operator=(const Blur &);
 };
-CHECK_SIZEOF(Blur, 0x13C);
+CHECK_SIZEOF_GC(Blur, 0x13C);
+CHECK_SIZEOF_PS2(Blur, 0x330);
 
 void EffectManagerRW3::CreateBlur(const BlurParam *parameters) {
     m_blur = new Blur(this, parameters);

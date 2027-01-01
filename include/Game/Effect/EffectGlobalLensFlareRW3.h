@@ -55,7 +55,8 @@ struct GlobalLensFlare {
     /* 0x8C */ bool m_sunCulled;
     /* 0x8D */ bool m_flareCulled;
 };
-CHECK_SIZEOF(GlobalLensFlare, 0x90);
+CHECK_SIZEOF_GC(GlobalLensFlare, 0x90);
+CHECK_SIZEOF_PS2(GlobalLensFlare, 0x140);
 
 } // namespace RW3
 } // namespace Effect

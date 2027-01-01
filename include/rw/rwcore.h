@@ -56,7 +56,7 @@ CHECK_SIZEOF(RwSplitBits, 0x4);
 typedef char RwChar;
 
 /* The PS2 loads the rows of a matrix as quadwords (RwMatrixMultiply, 0x2269E8 in the PS2 release
- * (SLUS-21261)), so its matrices are aligned to 16 bytes. */
+ * (SLUS-21261)), so its matrices and 2D vertices are aligned to 16 bytes. */
 #ifdef PLATFORM_PS2
 #define RW_QUADWORD_ALIGN ATTRIBUTE_ALIGN(16)
 #else
@@ -629,11 +629,15 @@ extern RwGlobals *RwEngineInstance;
     (RwEngineInstance->dOpenDevice.fpRenderStateGet((state), (value)))
 #define RwIm2DGetNearScreenZ() (RwEngineInstance->dOpenDevice.zBufferNear)
 #define RwIm2DGetFarScreenZ() (RwEngineInstance->dOpenDevice.zBufferFar)
-/* This platform's 2D vertex has no member for the reciprocal of the camera space depth, so the
- * value is dropped. Inferred from CharsetProcessString, whose PlayStation 2 version computes it
+/* The GameCube's 2D vertex has no member for the reciprocal of the camera space depth, so the value
+ * is dropped. Inferred from CharsetProcessString, whose PlayStation 2 version computes it
  * (0x0021D30C) and stores it in each vertex (0x0021D53C), and from the constructor of
  * Effect::RW3::ScreenColor, which does the same in the North American Xbox release (0x3218B0). */
+#ifdef PLATFORM_PS2
+#define RwIm2DVertexSetRecipCameraZ(vert, recipz) ((vert)->recipZ = (recipz))
+#else
 #define RwIm2DVertexSetRecipCameraZ(vert, recipz)
+#endif
 /* Sets the color of a 2D vertex. Inferred from Effect::RW3::VolumeShadow::EndPass, which stores the
  * four values as one packed color in the North American Xbox release (0x321340): each platform
  * defines the macro for its own vertex. */
@@ -646,8 +650,17 @@ extern RwGlobals *RwEngineInstance;
     } while (0)
 /* Sets the color of a 2D vertex from real values. Inferred from Weapon::LockonMarkImpl::BuildQuad:
  * the PS2 release (SLUS-21261), whose vertex has real-valued colors, stores the values as they are
- * (0x3DE810). This platform converts even the constant 255.0f at run time (USA (GUPE8P)
- * 0x800623D4), which needs the temporaries. */
+ * (0x3DE810). The GameCube converts even the constant 255.0f at run time (USA (GUPE8P) 0x800623D4),
+ * which needs the temporaries. */
+#ifdef PLATFORM_PS2
+#define RwIm2DVertexSetRealRGBA(vert, red, green, blue, alpha)                                     \
+    do {                                                                                           \
+        (vert)->r = (red);                                                                         \
+        (vert)->g = (green);                                                                       \
+        (vert)->b = (blue);                                                                        \
+        (vert)->a = (alpha);                                                                       \
+    } while (0)
+#else
 #define RwIm2DVertexSetRealRGBA(vert, red, green, blue, alpha)                                     \
     do {                                                                                           \
         RwReal _rwIm2DVertexRed = (red);                                                           \
@@ -659,6 +672,7 @@ extern RwGlobals *RwEngineInstance;
         (vert)->b = (RwInt32)_rwIm2DVertexBlue;                                                    \
         (vert)->a = (RwInt32)_rwIm2DVertexAlpha;                                                   \
     } while (0)
+#endif
 #define RwIm2DRenderPrimitive(primType, vertices, numVertices)                                     \
     (RwEngineInstance->dOpenDevice.fpIm2DRenderPrimitive((primType), (vertices), (numVertices)))
 #define RwIm2DRenderIndexedPrimitive(primType, vertices, numVertices, indices, numIndices)         \
@@ -2144,6 +2158,49 @@ void *_rwSListGetBegin(RwSList *sList); /* the first entry */
 void *_rwSListGetEnd(RwSList *sList);
 RwSList *_rwSListDestroyEndEntries(RwSList *sList, RwInt32 count); /* drops entries from the end */
 
+#ifdef PLATFORM_PS2
+/* An immediate mode 3D vertex (0x24 bytes) of the PS2 (names of the members inferred). The color
+ * stands in front of the normal: where EffectLocusRW3::BuildVertices copies a whole vertex in the
+ * PS2 release (SLUS-21261), it copies four bytes at 0xC and three floats at 0x10 (0x5D1A68). */
+typedef struct RxObjSpace3DVertex {
+    /* 0x00 */ RwV3d position;
+    /* 0x0C */ RwRGBA color;
+    /* 0x10 */ RwV3d normal;
+    /* 0x1C */ RwReal u;
+    /* 0x20 */ RwReal v;
+} RxObjSpace3DVertex;
+CHECK_SIZEOF(RxObjSpace3DVertex, 0x24);
+
+/* A vertex for immediate mode 3D drawing */
+typedef RxObjSpace3DVertex RwIm3DVertex;
+
+/* Set the position, the normal and the color of an immediate mode 3D vertex. The PS2 release takes
+ * the address of the color and writes its bytes through that pointer (DrawLine, 0x2C3884). */
+#define RwIm3DVertexSetPos(vert, px, py, pz)                                                       \
+    do {                                                                                           \
+        RwV3d _rwIm3DVertexPos;                                                                    \
+        _rwIm3DVertexPos.x = (px);                                                                 \
+        _rwIm3DVertexPos.y = (py);                                                                 \
+        _rwIm3DVertexPos.z = (pz);                                                                 \
+        (vert)->position = _rwIm3DVertexPos;                                                       \
+    } while (0)
+#define RwIm3DVertexSetNormal(vert, pnx, pny, pnz)                                                 \
+    do {                                                                                           \
+        RwV3d _rwIm3DVertexNormal;                                                                 \
+        _rwIm3DVertexNormal.x = (pnx);                                                             \
+        _rwIm3DVertexNormal.y = (pny);                                                             \
+        _rwIm3DVertexNormal.z = (pnz);                                                             \
+        (vert)->normal = _rwIm3DVertexNormal;                                                      \
+    } while (0)
+#define RwIm3DVertexSetRGBA(vert, pr, pg, pb, pa)                                                  \
+    do {                                                                                           \
+        RwRGBA *_rwIm3DVertexColor = &(vert)->color;                                               \
+        _rwIm3DVertexColor->red = (pr);                                                            \
+        _rwIm3DVertexColor->green = (pg);                                                          \
+        _rwIm3DVertexColor->blue = (pb);                                                           \
+        _rwIm3DVertexColor->alpha = (pa);                                                          \
+    } while (0)
+#else
 /* An immediate mode 3D vertex (0x24 bytes). The scalar members are flat rather than nested
  * RwV3d/RwRGBA structs: struct assignment in EffectLocusRW3::BuildVertices (USA (GUPE8P)
  * 0x80439B18) copies vertices with six float loads/stores, four byte loads/stores, and two float
@@ -2206,9 +2263,30 @@ typedef RxObjSpace3DVertex RwIm3DVertex;
         (vert)->b = _rwIm3DVertexColor.blue;                                                       \
         (vert)->a = _rwIm3DVertexColor.alpha;                                                      \
     } while (0)
+#endif
 
 typedef RwUInt16 RwImVertexIndex;
 
+#ifdef PLATFORM_PS2
+/* An immediate mode 2D vertex (0x40 bytes) of the PS2 (names of the members inferred). In the PS2
+ * release (SLUS-21261) LockonMarkImpl::BuildQuad (0x3DE780) writes every member but the padding. */
+struct RwIm2DVertex {
+    /* 0x00 */ RwReal x;
+    /* 0x04 */ RwReal y;
+    /* 0x08 */ RwReal z;
+    /* 0x0C */ RwUInt32 pad0;
+    /* 0x10 */ RwReal u;
+    /* 0x14 */ RwReal v;
+    /* 0x18 */ RwReal recipZ; /* the reciprocal of the camera space depth */
+    /* 0x1C */ RwUInt32 pad1;
+    /* 0x20 */ RwReal r; /* 0.0f to 255.0f, as the other three */
+    /* 0x24 */ RwReal g;
+    /* 0x28 */ RwReal b;
+    /* 0x2C */ RwReal a;
+    /* 0x30 */ RwUInt32 pad2[4];
+} RW_QUADWORD_ALIGN;
+CHECK_SIZEOF(struct RwIm2DVertex, 0x40);
+#else
 /* An immediate mode 2D vertex (0x18 bytes) */
 struct RwIm2DVertex {
     /* 0x00 */ RwReal x;
@@ -2222,6 +2300,7 @@ struct RwIm2DVertex {
     /* 0x14 */ RwReal v;
 };
 CHECK_SIZEOF(struct RwIm2DVertex, 0x18);
+#endif
 
 /* GameCube device driver state (inferred) */
 struct _GXRenderModeObj;

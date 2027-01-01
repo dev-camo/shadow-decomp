@@ -66,7 +66,8 @@ struct Glare {
     Glare(const Glare &);
     Glare &operator=(const Glare &);
 };
-CHECK_SIZEOF(Glare, 0x104);
+CHECK_SIZEOF_GC(Glare, 0x104);
+CHECK_SIZEOF_PS2(Glare, 0x1B0);
 
 void EffectManagerRW3::CreateGlare(const GlareParam *parameters) {
     m_glare = new Glare(this, parameters);
