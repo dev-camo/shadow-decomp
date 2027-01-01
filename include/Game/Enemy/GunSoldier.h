@@ -35,6 +35,10 @@ class GunSoldierBase : public SoldierCommonBase {
         APPEAR_OFFSET = 4,
         APPEAR_HINSHI = 5
     };
+    /* Which of two motions an attack has, for example GRAPPLE_A or GRAPPLE_B below. The enumeration
+     * is inferred: GetAttackMotion reads one byte in the PS2 release (SLUS-21261, 0x37DC9C) and a
+     * word in USA (GUPE8P, 0x801976C4). */
+    enum AttackVariant { ATTACK_VARIANT_A, ATTACK_VARIANT_B };
     enum WaitType { WAIT_RADIO_CONTACT = 0, WAIT_ATTACK = 1, WAIT_HIDE = 2, WAIT_KAMAE = 3 };
 
     /* The motions of the enemy, for SetMotion: the indices of the sequences in its table (names
@@ -121,9 +125,8 @@ class GunSoldierBase : public SoldierCommonBase {
     void SetHinshiCollisionFlags();
 
     /* 0x2E8 */ SoldierSetData m_parameters;
-    // Selects one of the two variants of an attack motion, 0 or 1. The states NearAttack and
-    // Attack choose it by the parity of the frame (name inferred).
-    /* 0x344 */ int m_attackVariant;
+    // The states NearAttack and Attack choose it by the parity of the frame (name inferred).
+    /* 0x344 */ AttackVariant m_attackVariant;
     /* 0x348 */ boost::weak_ptr<EnemyShield> m_shield;
     /* 0x350 */ EnemyWeapon *m_weapon;
     /* 0x354 */ bool m_targetInBoundary;
