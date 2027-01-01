@@ -89,7 +89,7 @@ inline TMovieManager::TMovieManager(Task *parent, TMovieManagerCallback callback
     m_callback = callback;
     m_callbackArg = callbackArg;
     memset(&m_frame, 0, sizeof(m_frame));
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
     m_savedNoFrameWait = g_gameState.frameTime.noFrameWait;
     g_gameState.frameTime.noFrameWait = true;
 #endif
@@ -205,7 +205,7 @@ TMovieManager::~TMovieManager() {
         FreeMemory(s_work.dolbyDigitalWork);
         s_work.dolbyDigitalWork = NULL;
     }
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
     g_gameState.frameTime.noFrameWait = m_savedNoFrameWait;
 #endif
     g_movieManager = NULL;
