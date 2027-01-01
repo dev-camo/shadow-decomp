@@ -347,9 +347,12 @@ void EnemyAIState_GunSoldierAI_ToHinshi::Update() {
     if (m_ai->m_enemy->m_movement->IsOnDeadlyGround()) {
         m_ai->m_enemy->m_set->DeactivateUntilOutOfRange();
         m_ai->m_enemy->m_set->RequestFinish();
-    } else if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
+        return;
+    }
+    if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
         m_ai->m_stateMachine.Unlock();
         m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_Hinshi::Instance());
+        return;
     }
 }
 
@@ -422,6 +425,7 @@ void EnemyAIState_GunSoldierAI_Thanks::Update() {
     if (m_ai->m_enemy->m_status->IsDamaged()) {
         m_ai->m_stateMachine.Unlock();
         m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_ChaseTarget::Instance());
+        return;
     }
 }
 
@@ -440,8 +444,11 @@ void EnemyAIState_GunSoldierAI_Caution::Update() {
     if (m_ai->m_gunSoldier->GetWeaponType() == GunSoldierBase::WEAPON_NONE ||
         m_ai->m_gunSoldier->GetWeaponType() == GunSoldierBase::WEAPON_KNIFE) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_ChaseTarget::Instance());
-    } else if (m_ai->m_enemy->m_status->IsMotionEnd()) {
+        return;
+    }
+    if (m_ai->m_enemy->m_status->IsMotionEnd()) {
         m_ai->SelectAttackState();
+        return;
     }
 }
 
@@ -455,8 +462,11 @@ void EnemyAIState_GunSoldierAI_ChaseTarget::Update() {
     m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection());
     if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_GoHome::Instance());
-    } else if (m_ai->m_targetInfo.GetDistanceXZ() < 15.0f) {
+        return;
+    }
+    if (m_ai->m_targetInfo.GetDistanceXZ() < 15.0f) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_NearAttack::Instance());
+        return;
     }
 }
 
@@ -477,11 +487,11 @@ void EnemyAIState_GunSoldierAI_NearAttack::Update() {
     if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
         if (m_ai->m_targetInfo.GetDistanceXZ() > 20.0f) {
             m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_ChaseTarget::Instance());
-        } else {
-            m_ai->m_gunSoldier->m_attackVariant =
-                static_cast<GunSoldierBase::AttackVariant>(g_gameState.clock.frameCount & 1);
-            m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
+            return;
         }
+        m_ai->m_gunSoldier->m_attackVariant =
+            static_cast<GunSoldierBase::AttackVariant>(g_gameState.clock.frameCount & 1);
+        m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
     }
 }
 
@@ -527,6 +537,7 @@ void EnemyAIState_GunSoldierAI_Attack::Update() {
     }
     if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_GoHome::Instance());
+        return;
     }
 }
 
@@ -545,11 +556,12 @@ void EnemyAIState_GunSoldierAI_GoHome::Update() {
     m_ai->m_turnControl.TurnYawToDirection(direction);
     if (m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_Caution::Instance());
-    } else {
-        direction.y = 0.0f;
-        if (direction.Length() < 10.0f) {
-            m_ai->OnWait();
-        }
+        return;
+    }
+    direction.y = 0.0f;
+    if (direction.Length() < 10.0f) {
+        m_ai->OnWait();
+        return;
     }
 }
 
@@ -566,6 +578,7 @@ void EnemyAIState_GunSoldierAI_AppearHome::Update() {
     direction.y = 0.0f;
     if (direction.Length() < 10.0f) {
         m_ai->SelectAttackState();
+        return;
     }
 }
 
