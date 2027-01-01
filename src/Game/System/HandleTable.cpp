@@ -7,6 +7,10 @@
  * two ends with its singleton's static pointer, which the compiler emits after the rest of a file's
  * data. The node pool's .bss also starts 8-aligned after the table's (0x80573200). */
 #include "Game/System/HandleTable.h"
+
+/* The PS2 link keeps just eight functions from this file (USA, SLUS_212.61, 0x467250..0x4674E0).
+ * The GameCube link also keeps the point, size and static initializer below. */
+#ifndef PLATFORM_PS2
 #include "Game/Math/Rect.h"
 
 /* A point and a size that only the static constructor touches in the game (placeholder names).
@@ -23,6 +27,7 @@ static Size<int> lbl_805EE160 = Size<int>(640, 120);
 static void HandleTable_StrippedRect(void) {
     Rect<int> rect(lbl_805EE158, lbl_805EE160);
 }
+#endif
 
 void HandleSlot::Assign(HandleUser *user) {
     m_handle.m_serial++;

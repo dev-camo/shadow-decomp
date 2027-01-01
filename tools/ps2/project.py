@@ -102,6 +102,7 @@ def configure_ps2(
                 Object(Matching, "Game/Camera/StageUtilityCamera.cpp"),
                 Object(Matching, "Game/Path/JointPathList.cpp"),
                 Object(Matching, "Game/System/BitTable.cpp"),
+                Object(Matching, "Game/System/HandleTable.cpp"),
                 Object(Matching, "Game/System/HandleUser.cpp"),
                 Object(Matching, "Game/System/SharedListPool.cpp"),
                 Object(Matching, "Game/System/WeakListPool.cpp"),
