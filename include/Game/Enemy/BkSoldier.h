@@ -136,8 +136,6 @@ class BkSoldierBase : public SoldierCommonBase {
     // Attack and AttackVacuum enable arm aiming during the attack. Attack also clears the
     // flag on entry and exit. The member name is inferred.
     /* 0x359 */ unsigned char m_aimArm;
-    // Unclassified storage; no accesses are identified here.
-    /* 0x35A */ unsigned char field_0x35A[0x2];
     // Counts down while the target is in bounds. The two voices alternate across BK soldiers.
     /* 0x35C */ float m_voiceTimer;
     // WARP starts at one second. The delay counts down while the target is inside
@@ -148,7 +146,6 @@ class BkSoldierBase : public SoldierCommonBase {
      * argument is zero. Each display update consumes the request. The first update without a new
      * request ends an active stick attack. */
     /* 0x365 */ bool m_stickAttackRequested;
-    /* 0x366 */ unsigned char field_0x366[0x2];
     /* 0x368 */ boost::weak_ptr<Vehicle::TVehicleBase> m_vehicle;
     // Right arm pitch (x) and yaw (y) in AimSoldierArm. The member name is inferred.
     /* 0x370 */ Angle3 m_armAngles;

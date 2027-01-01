@@ -306,7 +306,6 @@ typedef struct MotionPlayer {
     /* 0x120 */ MotionBlend *blend;
     /* 0x124 */ MotionTrackNode *tracks;
     /* 0x128 */ unsigned short motionId;
-    /* 0x12A */ unsigned char field_0x12A[2];
     /* 0x12C */ float previousFrame; /* the current frame of the range before the step */
 } MotionPlayer;
 CHECK_SIZEOF(MotionPlayer, 0x130);

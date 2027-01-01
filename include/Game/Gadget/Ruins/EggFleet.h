@@ -97,7 +97,6 @@ class EggCannonBullet : public Task {
     /* 0x58 */ Vector3 m_direction;
     /* 0x64 */ float m_distance; /* distance flown; the shell explodes past s_bulletMaxDistance */
     /* 0x68 */ float m_spin;     /* roll angle, turning 720 degrees a second */
-    /* 0x6C */ u32 field_0x6C;
 };
 CHECK_SIZEOF(EggCannonBullet, 0x70);
 

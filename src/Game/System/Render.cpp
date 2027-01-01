@@ -14,7 +14,6 @@ class RenderUnit : public Task {
     virtual void Update(float dt);
 
     /* 0x28 */ Render *m_render;
-    /* 0x2C */ u32 field_0x2C;
 };
 CHECK_SIZEOF(RenderUnit, 0x30);
 

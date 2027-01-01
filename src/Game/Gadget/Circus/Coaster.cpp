@@ -174,7 +174,6 @@ class Coaster : public Gadget {
     /* 0x124 */ bool m_fading; /* set by an owner flag; fades the model in over 0.6 s (inferred) */
     /* 0x128 */ float m_fadeTime;
     /* 0x12C */ boost::shared_ptr<CameraModeUser> m_camera;
-    /* 0x134 */ u32 field_0x134; /* not accessed here; the object is 0x138 bytes */
 };
 CHECK_SIZEOF(Coaster, 0x138);
 

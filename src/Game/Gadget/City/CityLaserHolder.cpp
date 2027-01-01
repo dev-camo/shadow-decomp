@@ -146,7 +146,6 @@ class CityLaserHolder : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<CityLaser> m_laser;
     /* 0x38 */ CityLaserParams m_params;
-    /* 0x44 */ u32 field_0x44; /* not accessed here; the object is 0x48 bytes */
 };
 CHECK_SIZEOF(CityLaserHolder, 0x48);
 

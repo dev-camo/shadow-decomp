@@ -32,8 +32,6 @@ class SetEnemyBase : public Task {
      * loaded. The destructor frees the list (names inferred). */
     /* 0x2C */ s32 m_blockCount;
     /* 0x30 */ s16 *m_blocks;
-    /* Not set by the constructor (unclassified). */
-    /* 0x34 */ u32 field_0x34;
 };
 CHECK_SIZEOF(SetEnemyBase, 0x38);
 

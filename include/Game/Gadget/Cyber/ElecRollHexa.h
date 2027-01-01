@@ -43,8 +43,6 @@ class ElecRollHexa : public Gadget {
     /* 0x40 */ float m_timer;
     /* 0x44 */ float m_heightOffset;
     /* 0x48 */ State m_state; /* STATE_IDLE rotating/bobbing, STATE_BREAKING breaking (inferred) */
-    /* Unclassified storage in the original 0x50-byte allocation; no accesses are identified. */
-    /* 0x4C */ unsigned char field_0x4C[4];
 };
 CHECK_SIZEOF(ElecRollHexa, 0x50);
 

@@ -57,8 +57,6 @@ class ElecFan : public Gadget {
     /* 0x40 */ ElecFanParams m_params;
     /* 0x4C */ u8 m_comId;
     /* 0x50 */ BitSet32 m_flags; /* Flag bits (hides Task::m_flags) */
-    /* Unclassified storage in the original 0x58-byte allocation; no accesses are identified. */
-    /* 0x54 */ unsigned char field_0x54[4];
 };
 CHECK_SIZEOF(ElecFan, 0x58);
 
@@ -85,8 +83,6 @@ class ElecFanDraw : public Task {
     /* 0x40 */ float m_boundRadius;
     /* 0x44 */ Vector3 m_position;
     /* 0x50 */ float m_angle; /* radians about the y axis */
-    /* Unclassified storage in the original 0x58-byte allocation; no accesses are identified. */
-    /* 0x54 */ unsigned char field_0x54[4];
 };
 CHECK_SIZEOF(ElecFanDraw, 0x58);
 

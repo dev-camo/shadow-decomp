@@ -114,7 +114,6 @@ class CycleTask : public Task {
     bool IsCycleFinished() const;
 
     /* 0x28 */ boost::scoped_ptr<CycleController> m_cycle;
-    /* 0x2C */ u8 field_0x2C[0x30 - 0x2C]; /* not used by this file */
 };
 CHECK_SIZEOF(CycleTask, 0x30);
 

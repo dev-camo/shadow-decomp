@@ -199,7 +199,6 @@ class ChaoHolder : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<Chao> m_chao;
     /* 0x38 */ ChaoParams m_params;
-    /* 0x44 */ u32 field_0x44; /* not accessed here; the object is 0x48 bytes */
 };
 CHECK_SIZEOF(ChaoHolder, 0x48);
 

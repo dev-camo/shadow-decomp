@@ -492,7 +492,7 @@ bool TVehicleBase::IsOutOfCameraRange(float range) {
 /* vehicle must hold a vehicle: the constructor and every member except RemoveWhenOutOfRange (which
  * tests it) and SetRemovalRange (which only stores the task's own float) dereference m_vehicle
  * unchecked. The Vehicle::Effect is kept by the task tree under this task, not here; when its
- * allocation fails, no effect task is made. field_0x34 is left unset. */
+ * allocation fails, no effect task is made. */
 VehicleTask::VehicleTask(Task *parent, const boost::shared_ptr<TVehicleBase> &vehicle)
     : Task(parent), m_vehicle(vehicle), m_removalRange(-1.0f) {
     m_name = GetName(m_vehicle->GetKind());

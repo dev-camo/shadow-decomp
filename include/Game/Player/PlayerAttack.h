@@ -68,7 +68,6 @@ class Attack : public Task {
     void ClearCallback();
 
     /* 0x28 */ boost::scoped_ptr<AttackImpl> m_impl;
-    /* 0x2C */ u8 field_0x2C[0x30 - 0x2C]; /* nothing reads it */
 };
 CHECK_SIZEOF(Attack, 0x30);
 

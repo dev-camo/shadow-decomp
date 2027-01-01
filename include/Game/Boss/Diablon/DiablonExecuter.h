@@ -52,7 +52,6 @@ class Executer : public Task {
      * to, so the allocation must succeed. The destructor deletes the object through scoped_ptr's
      * destructor (0x802DA140) and checked_delete (0x802DA18C). */
     /* 0x28 */ boost::scoped_ptr<Impl> m_impl;
-    /* 0x2C */ u8 field_0x2C[0x30 - 0x2C];
 };
 CHECK_SIZEOF(Boss::Diablon::Executer, 0x30);
 

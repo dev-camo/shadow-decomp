@@ -71,8 +71,6 @@ class ElecSecurityCodeGenerator : public Gadget {
     /* 0x58 */ u8 m_comId;               /* the owner's com id (SetAdapter::GetComId) */
     /* 0x5C */ s32 m_loadedType;         /* the type the model was set up with */
     /* 0x60 */ s32 m_state;              /* State */
-    /* Unclassified storage in the original 0x68-byte allocation; no accesses are identified. */
-    /* 0x64 */ u8 field_0x64[4];
 };
 CHECK_SIZEOF(ElecSecurityCodeGenerator, 0x68);
 CHECK_SIZEOF(std::list<void *>, 0xC);

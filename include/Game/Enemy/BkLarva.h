@@ -86,7 +86,6 @@ class BkLarvaGenerator : public SetEnemyBase {
     /* 0x144 */ int m_soundCount;
     /* Starts at Num and drops when a larva runs STATE_HIT or is taken by a vacuum. */
     /* 0x148 */ int m_larvaCount;
-    /* 0x14C */ u32 field_0x14C;
 };
 CHECK_SIZEOF(BkLarvaGenerator, 0x150);
 
@@ -139,7 +138,6 @@ class BkLarva : public Task {
     /* 0x90 */ boost::shared_ptr<Target> m_target;
     /* Enabled while dropping and when a hit sends the larva spinning. */
     /* 0x98 */ bool m_useGravity;
-    /* 0x99 */ unsigned char field_0x99[0x9C - 0x99];
     /* Radians per second about X and Z. STATE_HIT sets both, STATE_SPIN applies them. */
     /* 0x9C */ float m_spinX;
     /* 0xA0 */ u32 field_0xA0;

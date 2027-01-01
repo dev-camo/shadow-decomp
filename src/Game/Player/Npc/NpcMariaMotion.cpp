@@ -53,7 +53,6 @@ class MotionImpl : public NpcMotion {
     /* 0x468 */ NpcHand *m_hand;
     /* 0x46C */ StateFunction m_preUpdateFn;
     /* 0x478 */ StateFunction m_postUpdateFn;
-    /* 0x484 */ u8 field_0x484[4]; /* nothing uses these bytes */
 };
 CHECK_SIZEOF(MotionImpl, 0x488);
 

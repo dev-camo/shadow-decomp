@@ -40,8 +40,6 @@ class DarkSpinEntrance : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x40 */ float m_radius; /* the "radius" parameter */
-    /* Unclassified storage in the original 0x48-byte allocation; no accesses are identified. */
-    /* 0x44 */ unsigned char field_0x44[4];
 };
 CHECK_SIZEOF(DarkSpinEntrance, 0x48);
 

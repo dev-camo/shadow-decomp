@@ -76,8 +76,6 @@ class DiablonSet : public Gadget {
 
     /* 0x30 */ s32 m_state;
     /* 0x34 */ boost::weak_ptr<Boss::Diablon::Diablon> m_diablon;
-    /* Never accessed by this file; the factory allocates 0x40 bytes. */
-    /* 0x3C */ u8 field_0x3C[0x40 - 0x3C];
 };
 CHECK_SIZEOF(DiablonSet, 0x40);
 

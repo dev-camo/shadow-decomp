@@ -50,7 +50,6 @@ class BDTrue : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x48 */ State m_state; /* STATE_START until first update after construction or a reset */
-    /* 0x4C */ u32 field_0x4C;
 };
 CHECK_SIZEOF(BDTrue, 0x50);
 

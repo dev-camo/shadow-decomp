@@ -180,7 +180,6 @@ class ShadowMotion : public PlayerMotion {
     /* 0x7E4 */ MotionEye *m_motionEye;
     /* 0x7E8 */ MotionSub *m_motionSub; /* null for a character without additional models */
     /* 0x7EC */ MotionResources m_resources;
-    /* 0x864 */ u8 field_0x864[4]; /* nothing uses these bytes */
 };
 CHECK_SIZEOF(ShadowMotion, 0x868);
 CHECK_OFFSETOF(ShadowMotion, m_mode, 0x458);

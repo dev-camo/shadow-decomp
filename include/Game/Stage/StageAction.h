@@ -125,7 +125,6 @@ class EventAction : public IAction {
     virtual void Update(); /* 0x80204B20 */
 
     /* 0x4 */ u8 m_savedIsShown; /* name inferred; saved g_gameState.displayFlags.isShown[0] */
-    /* 0x5 */ u8 field_0x5[0x8 - 0x5];
 
   private:
     EventAction(const EventAction &);
@@ -207,9 +206,8 @@ class GoalAction : public IAction {
     /* 0x0C */ s32 m_waitFrames; /* name inferred; frames waited in STATE_WAIT_BLOCK_LOAD */
     /* 0x10 */ Mission::Type::Id m_missionType; /* name inferred */
     /* 0x14 */ bool m_savedCanSkipEvent;        /* name inferred; saved sequence.canSkipEvent */
-    /* 0x15 */ u8 field_0x15[0x18 - 0x15];
-    /* 0x18 */ s32 m_voiceId; /* name inferred; clear voice ID or -1 */
-    /* 0x1C */ State m_state; /* name inferred */
+    /* 0x18 */ s32 m_voiceId;                   /* name inferred; clear voice ID or -1 */
+    /* 0x1C */ State m_state;                   /* name inferred */
 
   private:
     GoalAction(const GoalAction &);

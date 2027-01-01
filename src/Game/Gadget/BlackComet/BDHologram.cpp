@@ -73,7 +73,6 @@ class BDHologram : public Gadget {
     /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x48 */ State m_state; /* STATE_START until first update after construction or a reset */
     /* 0x4C */ BDHologramParams m_params;
-    /* 0x54 */ u32 field_0x54; /* in the allocation size (0x58); no code here touches it */
 };
 CHECK_SIZEOF(BDHologram, 0x58);
 

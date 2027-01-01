@@ -170,7 +170,6 @@ struct BlackBullVarParam : public BossVarParam {
     /* 0x124 */ u8 m_dizzyActive;
     /* Set by BlackBullCtrlUnit_Dizzy when its timer expires or m_comboDamage exceeds limit. */
     /* 0x125 */ u8 m_dizzyFinished;
-    /* 0x126 */ u8 field_0x126[0x128 - 0x126];
     /* Linear velocity integrated by Move::Update (y also seeded by 0412 ESCAPE). */
     /* 0x128 */ Vector3 m_velocity;
     /* Angular yaw velocity (rad/sec) integrated by Move::Update. */
@@ -190,7 +189,6 @@ struct BlackBullVarParam : public BossVarParam {
     /* Nonzero while IsPlayerGrinding / IsPlayerOnGround returned true in GetStatus::Update. */
     /* 0x168 */ u8 m_playerGrinding;
     /* 0x169 */ u8 m_playerOnGround;
-    /* 0x16A */ u8 field_0x16A[0x16C - 0x16A];
     /* Fixed pitch offset (-31.0f degrees) applied around AdjustNeck's LookAt turn. */
     /* 0x16C */ float m_neckPitchOffset;
     /* Nonzero blends AdjustEye / AdjustNeck toward full tracking weight; 0 blends back to 0. */
@@ -198,7 +196,6 @@ struct BlackBullVarParam : public BossVarParam {
     /* 0x171 */ u8 m_neckTrackEnabled;
     /* When nonzero, WAIT starts with 0 delay instead of m_params.waitTime, then clears it. */
     /* 0x172 */ u8 m_skipWaitDelay;
-    /* 0x173 */ u8 field_0x173; // not accessed by the decompiled code
     /* Eye damage accumulated since 0210 ESCAPE cleared it (compared against
      * m_params.maxComboDamage). */
     /* 0x174 */ float m_comboDamage;
