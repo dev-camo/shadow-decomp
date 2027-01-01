@@ -122,24 +122,23 @@ void ActStageController::Update(float) {
     if (s_flags.Test(FLAG_DISABLED)) {
         return;
     }
-    if (s_songStarted) {
-        return;
-    }
-    if (strcmp(s_songFile, "") == 0) {
-        return;
-    }
-    if (!IsStageInitialized()) {
-        return;
-    }
+    if (!s_songStarted) {
+        if (strcmp(s_songFile, "") == 0) {
+            return;
+        }
+        if (!IsStageInitialized()) {
+            return;
+        }
 
-    /* Original behaviour: both branches make the same call. */
-    if (s_flags.Test(FLAG_RESTART)) {
-        AudioManager::Instance()->PlayBGM(s_songFile);
-    } else {
-        AudioManager::Instance()->PlayBGM(s_songFile);
+        /* The original tests the restart flag but calls PlayBGM either way. */
+        if (s_flags.Test(FLAG_RESTART)) {
+            AudioManager::Instance()->PlayBGM(s_songFile);
+        } else {
+            AudioManager::Instance()->PlayBGM(s_songFile);
+        }
+        s_songStarted = true;
+        s_flags.Reset(FLAG_RESTART);
     }
-    s_songStarted = true;
-    s_flags.Reset(FLAG_RESTART);
 }
 
 void CreateActStageController(Task *parent, int stageNumber) {

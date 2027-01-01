@@ -189,6 +189,7 @@ def configure_ps2(
                 Object(Matching, "Game/Camera/PJSCameraFactory.cpp"),
                 Object(Matching, "Game/Camera/PJSCameraMode.cpp"),
                 Object(Matching, "Game/Camera/PJSCameraSystem.cpp"),
+                Object(Matching, "Game/Sound/ActStageController.cpp"),
                 Object(Matching, "Game/Weapon/Weapon.cpp"),
                 Object(Matching, "Game/Weapon/WeaponAutoRifle.cpp"),
                 Object(Matching, "Game/Weapon/WeaponData.cpp"),
