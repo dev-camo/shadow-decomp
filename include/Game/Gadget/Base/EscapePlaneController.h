@@ -52,8 +52,8 @@ class Controller : public Task {
 
     /* The command handler of m_charInfo, by command id: 0x301 (MoveStartCommand) clears the wait
      * time and FLAG_STOPPED; 0x302 (MoveEndCommand) takes the command's wait time and sets
-     * FLAG_STOPPED when it is <= 0; 9 (SwitchCommand) toggles switched of the route it names
-     * (0 to 10) while the path control exists; 6 (AccelerateCommand) makes x of its vector the
+     * FLAG_STOPPED when it is <= 0; 9 (SwitchCommand) switches the route it names (0 to 10) to its
+     * other path while the path control exists; 6 (AccelerateCommand) makes x of its vector the
      * path control's target speed and clears FLAG_STOPPED; 2 (SetPositionCommand) passes x
      * (converted to an integer) and y of its position to the path control's SetRoute and clears
      * FLAG_STOPPED. Each case converts the command with dynamic_cast and does nothing when that

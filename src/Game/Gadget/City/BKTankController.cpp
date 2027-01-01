@@ -30,8 +30,8 @@
 
 static const char *s_name = "BKTank::Controller";
 
-/* The routes that the BK_TANK object follows in turn: two path numbers each, switchedPath used
- * while switched is 1. A SwitchCommand toggles switched of the route it names. */
+/* The routes that the BK_TANK object follows in turn: two path numbers each. A SwitchCommand
+ * switches the route it names to its other path. */
 static const int ROUTE_COUNT = 4;
 static RailRoute s_routes[ROUTE_COUNT] = {
     {100, 100, 0, 1, false},
@@ -69,8 +69,8 @@ class PathControl {
      * whose result it returns. */
     bool Update(float dt, boost::weak_ptr<CharInfo> charInfo);
     /* Sets the speed and the target speed to 150 and the acceleration to 0, then sets up the path
-     * of the current route (switchedPath when switched is 1, otherwise defaultPath). When that path
-     * exists, clears the distance and returns true. */
+     * of the current route (switchedPath when PATH_SWITCHED is selected, otherwise defaultPath).
+     * When that path exists, clears the distance and returns true. */
     bool SetupPath();
     /* 0x00 */ SonicteamUSA::System::PathCtrl m_path;
     /* 0x58 */ s32 m_route;      /* index into the route table */
@@ -94,7 +94,12 @@ bool PathControl::SetupPath() {
     m_acceleration = 0.0f;
 
     const RailRoute &route = s_routes[m_route];
-    s32 pathNo = route.switched == 1 ? route.switchedPath : route.defaultPath;
+    s32 pathNo;
+    if (route.selectedPath == RailRoute::PATH_SWITCHED) {
+        pathNo = route.switchedPath;
+    } else {
+        pathNo = route.defaultPath;
+    }
 
     if (PathManager::Instance()->SelectPathByNumber(&m_path, pathNo)) {
         m_distance = 0.0f;
@@ -293,7 +298,10 @@ void Controller::OnCommand(CharCommand &command) {
             s32 route = switchCommand->m_userData;
 
             if (0 <= route && route < ROUTE_COUNT) {
-                s_routes[route].switched = s_routes[route].switched == 1 ? 0 : 1;
+                s_routes[route].selectedPath =
+                    s_routes[route].selectedPath == RailRoute::PATH_SWITCHED
+                        ? RailRoute::PATH_DEFAULT
+                        : RailRoute::PATH_SWITCHED;
             }
         }
         break;

@@ -51,8 +51,8 @@ class Controller : public Task {
      * - GadgetCommand::MoveStartCommand: clears the wait time, FLAG_WAITING and FLAG_STOPPED;
      * - GadgetCommand::MoveEndCommand: takes the command's wait time and sets FLAG_WAITING when it
      *   is above 0 and FLAG_STOPPED otherwise;
-     * - SwitchCommand: when the path control exists, toggles switched of the route that the command
-     *   names (0 to 4);
+     * - SwitchCommand: when the path control exists, switches the route that the command names (0
+     *   to 4) to its other path;
      * - AccelerateCommand: when the path control exists, makes x of the command's vector its target
      *   speed; clears FLAG_WAITING;
      * - SetPositionCommand: when the path control exists, selects the route x of the command's
