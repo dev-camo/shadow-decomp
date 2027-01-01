@@ -147,7 +147,7 @@ class FallingStone {
 
     /* Creates a hard stone when kind is STEP_HARD and a soft one otherwise (name inferred). */
     static boost::shared_ptr<FallingStone> Create(SetAdapter *owner, StonePole *pole, u32 index,
-                                                  int kind);
+                                                  PoleHolderParams::Step kind);
 
     /* Places the model at the character info's position, rotated about z, x and y in that order
      * (name inferred). */
