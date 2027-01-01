@@ -24,6 +24,7 @@ COMPILER = "3.0.1b151-050317"
 BINUTILS = "v0.10"
 SCRIPTS = Path("tools/ps2")
 Matching = True  # Use the compiled object in the link, as in configure.py.
+NonMatching = False  # Compile for objdiff and keep the split object in the link.
 
 
 def configure_ps2(
@@ -164,6 +165,135 @@ def configure_ps2(
                     "Game/Peripheral/MouseManager.cpp",
                     cflags=flags("auto,bottomup,deferred", opt="-O4,s"),
                 ),
+                # Files that still link from the split and need library flags.
+                Object(NonMatching, "Game/CSD/fn_8035BA0C.cpp", cflags=csd_flags),
+                Object(NonMatching, "Game/CSD/csdAccess.cpp", cflags=csd_flags),
+                Object(NonMatching, "Game/CSD/csdAnimation.cpp", cflags=csd_flags),
+                Object(NonMatching, "Game/CSD/csdByteOrder.cpp", cflags=csd_flags),
+                Object(NonMatching, "Game/CSD/csdDraw.cpp", cflags=csd_flags),
+                Object(NonMatching, "Game/CSD/csdLoader.cpp", cflags=csd_flags),
+                Object(NonMatching, "Game/CSD/csdMatrix.cpp", cflags=csd_flags),
+                Object(NonMatching, "Game/CSD/csdMotionPalette.cpp", cflags=csd_flags),
+                Object(NonMatching, "Game/CSD/csdFileSystem.cpp", cflags=csd_flags),
+                Object(NonMatching, "Game/CSD/csdTexList.cpp", cflags=csd_flags),
+                Object(NonMatching, "Game/CSD/csdmMotionPalette.cpp", cflags=csd_flags),
+                Object(NonMatching, "Game/CSD/csdmMotionPattern.cpp", cflags=csd_flags),
+                Object(NonMatching, "Game/CSD/csdmNode.cpp", cflags=csd_flags),
+                Object(NonMatching, "Game/CSD/csdmProject.cpp", cflags=csd_flags),
+                Object(NonMatching, "Game/CSD/csdmScene.cpp", cflags=csd_flags),
+                Object(NonMatching, "Game/CSD/csdmSceneList.cpp", cflags=csd_flags),
+                Object(
+                    NonMatching, "Game/CSD/csdmSceneMotionRepeat.cpp", cflags=csd_flags
+                ),
+                Object(NonMatching, "Game/CSD/csdmSceneObserver.cpp", cflags=csd_flags),
+                Object(NonMatching, "Game/Motion/MotionPack.cpp", cflags=motion_flags),
+                Object(NonMatching, "Game/Motion/MotionBone.cpp", cflags=motion_flags),
+                Object(
+                    NonMatching, "Game/Motion/MotionMatrix.cpp", cflags=flags("auto")
+                ),
+                Object(
+                    NonMatching, "Game/Motion/MotionControl.cpp", cflags=motion_flags
+                ),
+                Object(NonMatching, "Game/Motion/MotionQuat.cpp", cflags=motion_flags),
+                Object(NonMatching, "Game/Motion/MotionLib.cpp", cflags=motion_flags),
+                Object(NonMatching, "Game/Motion/MotionCurve.cpp", cflags=motion_flags),
+                Object(
+                    NonMatching, "Game/Motion/MotionByteOrder.cpp", cflags=motion_flags
+                ),
+                Object(
+                    NonMatching,
+                    "Game/Math/Random.cpp",
+                    cflags=flags("auto,bottomup,deferred"),
+                ),
+                Object(
+                    NonMatching, "Game/Math/Angle.cpp", cflags=flags("auto,deferred")
+                ),
+                Object(
+                    NonMatching, "Game/Effect/EffectManagerRW3.cpp", cflags=effect_flags
+                ),
+                Object(
+                    NonMatching,
+                    "Game/Effect/EffectArrangerRW3.cpp",
+                    cflags=effect_flags,
+                ),
+                Object(
+                    NonMatching, "Game/Effect/EffectBlurRW3.cpp", cflags=effect_flags
+                ),
+                Object(
+                    NonMatching, "Game/Effect/EffectGlareRW3.cpp", cflags=effect_flags
+                ),
+                Object(
+                    NonMatching, "Game/Effect/EffectObjectRW3.cpp", cflags=effect_flags
+                ),
+                Object(
+                    NonMatching,
+                    "Game/Effect/EffectParticleRW3.cpp",
+                    cflags=effect_flags,
+                ),
+                Object(
+                    NonMatching,
+                    "Game/Effect/EffectVolumeShadowRW3.cpp",
+                    cflags=effect_flags,
+                ),
+                Object(
+                    NonMatching, "Game/Effect/EffectRayRW3.cpp", cflags=effect_flags
+                ),
+                Object(
+                    NonMatching,
+                    "Game/Effect/EffectGlobalLensFlareRW3.cpp",
+                    cflags=effect_flags,
+                ),
+                Object(
+                    NonMatching,
+                    "Game/Effect/EffectFullScreenShimmerRW3.cpp",
+                    cflags=effect_flags,
+                ),
+                Object(
+                    NonMatching,
+                    "Game/Effect/EffectScreenColorRW3.cpp",
+                    cflags=effect_flags,
+                ),
+                Object(
+                    NonMatching,
+                    "Game/Effect/EffectGlobalParamRW3.cpp",
+                    cflags=effect_flags,
+                ),
+                Object(
+                    NonMatching, "Game/Effect/EffectLocusRW3.cpp", cflags=effect_flags
+                ),
+                Object(
+                    NonMatching, "Game/Effect/EffectManager.cpp", cflags=effect_flags
+                ),
+                Object(
+                    NonMatching,
+                    "Game/Effect/EffectCommandExec.cpp",
+                    cflags=effect_flags,
+                ),
+                Object(
+                    NonMatching, "Game/Effect/EffectArranger.cpp", cflags=effect_flags
+                ),
+                Object(
+                    NonMatching, "Game/Effect/EffectObject.cpp", cflags=effect_flags
+                ),
+                Object(
+                    NonMatching, "Game/Effect/EffectParticle.cpp", cflags=effect_flags
+                ),
+                Object(NonMatching, "Game/Effect/EffectRay.cpp", cflags=effect_flags),
+                Object(
+                    NonMatching,
+                    "Game/Effect/EffectGlobalParam.cpp",
+                    cflags=effect_flags,
+                ),
+                Object(
+                    NonMatching, "Game/Effect/EffectLensFlare.cpp", cflags=effect_flags
+                ),
+                Object(
+                    NonMatching, "Game/Effect/EffectShimmer.cpp", cflags=effect_flags
+                ),
+                Object(NonMatching, "Game/Effect/EffectLocus.cpp", cflags=effect_flags),
+                Object(
+                    NonMatching, "Game/System/RelocatableFile.cpp", cflags=heap_flags
+                ),
             ],
         }
     ]
@@ -248,6 +378,17 @@ def configure_ps2(
     )
 
     if split:
+        # The split names the files available for comparison in this release.
+        # Only the explicit Matching entries replace a linker input.
+        game_objects = config.libs[0]["objects"]
+        explicit = {obj.name for obj in game_objects}
+        for unit in split["units"]:
+            name = unit["name"]
+            if unit["autogenerated"] or not name.startswith("Game/"):
+                continue
+            if name not in explicit:
+                game_objects.append(Object(NonMatching, name))
+
         objects = config.objects()
         missing = objects.keys() - {unit["name"] for unit in split["units"]}
         if missing:
