@@ -215,7 +215,8 @@ class SetEggBalloon : public PathObject {
     /* 0x21C */ Angle3 m_angles[6];
     /* 0x264 */ boost::shared_ptr<Target> m_targets[6];
 };
-CHECK_SIZEOF(SetEggBalloon, 0x294);
+CHECK_SIZEOF_GC(SetEggBalloon, 0x294);
+CHECK_SIZEOF_PS2(SetEggBalloon, 0x2A0);
 
 /* Stage controller helpers called by EggBalloonColi.cpp (names and namespace placement
  * inferred from bodies and callers). */

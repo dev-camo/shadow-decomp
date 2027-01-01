@@ -166,7 +166,8 @@ typedef struct RpPTankAtomicExtPrv {
     /* 0x44 */ RwUInt32 platFlags;
     /* 0x48 */ RpPTankData publicData;
 } RpPTankAtomicExtPrv;
-CHECK_SIZEOF(RpPTankAtomicExtPrv, 0x138);
+CHECK_SIZEOF_GC(RpPTankAtomicExtPrv, 0x138);
+CHECK_SIZEOF_PS2(RpPTankAtomicExtPrv, 0x140);
 
 extern RwInt32 _rpPTankAtomicDataOffset; /* atomic plugin offset of the tank */
 extern RxPipeline *_rxPTankGameCubeRenderPipeline;

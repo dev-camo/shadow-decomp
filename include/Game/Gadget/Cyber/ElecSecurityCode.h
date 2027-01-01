@@ -104,5 +104,6 @@ class ElecSecurityCode {
     /* 0x118 */ SplitSide m_splitSide;
 };
 CHECK_SIZEOF_GC(ElecSecurityCode, 0x11C);
+CHECK_SIZEOF_PS2(ElecSecurityCode, 0x130);
 
 #endif

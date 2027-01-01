@@ -103,6 +103,7 @@ class ElecFireWall : public Gadget {
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment (0xC0 bytes in the PS2
  * release (SLUS-21261), allocation at 0x4B0E48). */
-CHECK_SIZEOF(ElecFireWall, 0xB8);
+CHECK_SIZEOF_GC(ElecFireWall, 0xB8);
+CHECK_SIZEOF_PS2(ElecFireWall, 0xC0);
 
 #endif

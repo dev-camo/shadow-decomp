@@ -76,9 +76,11 @@ typedef struct RpUVAnimCustomData {
 } RpUVAnimCustomData;
 CHECK_SIZEOF(RpUVAnimCustomData, 0x44);
 
-/* The plugin data of a material (0x28 bytes) */
+/* The plugin data of a material (0x28 bytes, also in the PS2 release (SLUS-21261), 0x1E4728).
+ * CodeWarrior for PlayStation 2 would align an array of RwMatrix * at the start of the structure
+ * like the matrix itself. */
 typedef struct RpUVAnimMaterialExtension {
-    /* 0x00 */ RwMatrix *uv[rpUVANIMNUMCHANNELS]; /* only for the channels some node drives */
+    /* 0x00 */ struct RwMatrixTag *uv[rpUVANIMNUMCHANNELS]; /* only for channels a node drives */
     /* 0x08 */ RtAnimInterpolator *interp[rpUVANIMMAXSLOTS];
 } RpUVAnimMaterialExtension;
 CHECK_SIZEOF(RpUVAnimMaterialExtension, 0x28);

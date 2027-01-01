@@ -29,7 +29,7 @@ class CharaColliBase;
 struct _stMtnPlayWork;
 struct RpClump;
 struct RwFrame;
-typedef struct RwMatrixTag RwMatrix;
+struct RwMatrixTag;
 struct MaterialState;
 
 /* A part of a model as GadgetModelInfo::ForAllParts passes it on (all names inferred). */
@@ -254,7 +254,7 @@ class GadgetModelInfo {
         /* 0x08 */ const char *uvAnimFile;     /* the file of its UV animation, or null */
         /* 0x0C */ Handle textureChangeHandle; /* the task of its texture animation */
         /* 0x10 */ const GadgetBuilder::ModelPartInfo *partInfo;
-        /* 0x14 */ RwMatrix *baseMatrix; /* the place of the part in the model */
+        /* 0x14 */ RwMatrixTag *baseMatrix; /* the place of the part in the model */
         /* 0x18 */ u32 flags;
         /* 0x1C */ MaterialState *materialState;
         /* 0x20 */ UnkModelOwnedAllocation *field_0x20;
