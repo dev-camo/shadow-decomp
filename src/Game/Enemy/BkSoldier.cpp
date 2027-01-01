@@ -480,9 +480,9 @@ void BkSoldierBase::UpdateDisplay(float dt) {
         if (timer < 0.0f) {
             m_voiceTimer = RandomRange(8.0f, 12.0f);
             static bool alternate = false;
-            alternate ^= true;
-            PlayVoice(alternate ? static_cast<u16>(SE_EN019_BKVOICE1)
-                                : static_cast<u16>(SE_EN020_BKVOICE2));
+            const u16 voice = (alternate ^= true) ? static_cast<u16>(SE_EN019_BKVOICE1)
+                                                  : static_cast<u16>(SE_EN020_BKVOICE2);
+            PlayVoice(voice);
         }
     }
 }
@@ -746,6 +746,18 @@ void BkSoldierBase::UpdateMovement(float dt) {
     EnemyMoveCommon::UpdateMovement(dt);
 }
 
+//! @bug The original passes an integer to %f. Portable builds use the float field of these
+//! PARAM_SINGLE entries.
+#ifdef SHADOW_MATCHING
+static inline s32 GetMoveSpeedRatio(const GadgetParamCursor *cursor) {
+    return cursor->m_value;
+}
+#else
+static inline float GetMoveSpeedRatio(const GadgetParamCursor *cursor) {
+    return cursor->m_floatValue;
+}
+#endif
+
 /* Label callback for WeaponType through Pos2_MoveSpeedRatio (name inferred). AppearType sets
  * the mode for later entries. STAND uses Stnd_ for the wait type. LINEAR_MOVE labels positions
  * 0 and 1, TRIANGLE_MOVE all three. RANDOM_MOVE uses Rand_ for position 0 and Pos1_WaitSec for
@@ -753,14 +765,6 @@ void BkSoldierBase::UpdateMovement(float dt) {
  * Entries the mode does not use get an empty label. */
 const char *GetBkSoldierParamLabel(GadgetParamCursor *cursor) {
     static int s_appearType = BkSoldierBase::APPEAR_STAND;
-
-    //! @bug The original passes an integer to %f. Portable builds use the float field for these
-    //! PARAM_SINGLE entries. Bind a reference so other entries never read the speed ratio.
-#ifdef SHADOW_MATCHING
-    const s32 &moveSpeedRatio = cursor->m_value;
-#else
-    const float &moveSpeedRatio = cursor->m_floatValue;
-#endif
 
     switch (cursor->m_index) {
     case 8:
@@ -787,12 +791,12 @@ const char *GetBkSoldierParamLabel(GadgetParamCursor *cursor) {
         break;
     case 12:
         if (s_appearType == BkSoldierBase::APPEAR_RANDOM_MOVE) {
-            sprintf(s_label, "Rand_MoveSpeedRatio %f", moveSpeedRatio);
+            sprintf(s_label, "Rand_MoveSpeedRatio %f", GetMoveSpeedRatio(cursor));
             return s_label;
         }
         if (s_appearType == BkSoldierBase::APPEAR_LINEAR_MOVE ||
             s_appearType == BkSoldierBase::APPEAR_TRIANGLE_MOVE) {
-            sprintf(s_label, "Pos0_MoveSpeedRatio %f", moveSpeedRatio);
+            sprintf(s_label, "Pos0_MoveSpeedRatio %f", GetMoveSpeedRatio(cursor));
             return s_label;
         }
         break;
@@ -828,7 +832,7 @@ const char *GetBkSoldierParamLabel(GadgetParamCursor *cursor) {
     case 17:
         if (s_appearType == BkSoldierBase::APPEAR_LINEAR_MOVE ||
             s_appearType == BkSoldierBase::APPEAR_TRIANGLE_MOVE) {
-            sprintf(s_label, "Pos1_MoveSpeedRatio %f", moveSpeedRatio);
+            sprintf(s_label, "Pos1_MoveSpeedRatio %f", GetMoveSpeedRatio(cursor));
             return s_label;
         }
         break;
@@ -841,7 +845,7 @@ const char *GetBkSoldierParamLabel(GadgetParamCursor *cursor) {
         break;
     case 22:
         if (s_appearType == BkSoldierBase::APPEAR_TRIANGLE_MOVE) {
-            sprintf(s_label, "Pos2_MoveSpeedRatio %f", moveSpeedRatio);
+            sprintf(s_label, "Pos2_MoveSpeedRatio %f", GetMoveSpeedRatio(cursor));
             return s_label;
         }
         break;
