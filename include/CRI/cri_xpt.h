@@ -30,8 +30,14 @@ typedef unsigned char Uint8;
 typedef signed char Sint8;
 typedef unsigned short Uint16;
 typedef signed short Sint16;
+#ifdef PLATFORM_PS2
+/* long has 64 bits on the PS2. */
+typedef unsigned int Uint32;
+typedef signed int Sint32;
+#else
 typedef unsigned long Uint32;
 typedef signed long Sint32;
+#endif
 typedef unsigned long long Uint64;
 typedef signed long long Sint64;
 typedef float Float32;
