@@ -47,6 +47,19 @@ double tan(double);
 float tanf(float);
 double log10(double);
 
+#ifdef PLATFORM_PS2
+/* Functions of the C library on the PS2. In the PS2 release (SLUS-21261) the game's code calls fabs
+ * (0x11DA18), atan2f (0x11E468), fabsf (0x11E068), floorf (0x11E090), fmodf (0x11E480) and modff
+ * (0x11E168). The overloads in std need ceilf and sqrtf, too. */
+double fabs(double);
+float atan2f(float, float);
+float ceilf(float);
+float fabsf(float);
+float floorf(float);
+float fmodf(float, float);
+float modff(float, float*);
+float sqrtf(float);
+#else
 inline double fabs(double f) {
     return __fabs(f);
 }
@@ -156,6 +169,7 @@ MSL_INLINE float sqrtf(float mag) {
 MSL_INLINE float tanf(float x) {
     return tan(x);
 }
+#endif
 
 #ifdef __cplusplus
 }
@@ -194,6 +208,8 @@ inline long abs(long x) {
     return ::labs(x);
 }
 
+using ::abs;
+
 inline float fmod(float x, float y) {
     return ::fmod(x, y);
 }
@@ -231,7 +247,11 @@ inline float atan2(float y, float x) {
 }
 
 inline float pow(float x, float y) {
+#ifdef PLATFORM_PS2
+    return ::pow(x, y);
+#else
     return ::powf(x, y);
+#endif
 }
 
 inline float pow(float x, int y) {
