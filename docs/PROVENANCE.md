@@ -34,6 +34,7 @@ Every reconstructed file is still verified against this game's own executable.
 | [Pikmin 2](https://github.com/projectPiki/pikmin2) | Function names and sizes of the MSL allocator (`alloc.c`), the body of `__strtold` in `strtold.c`, the functions of `ansi_fp.c`, `printf.c`, `scanf.c` and `mbstring.c`, the sources and headers of MetroTRK, the data of `float.c` and `locale.c`, and the original sizes of the MSL `string.c` functions that the linker removed |
 | [Super Mario Strikers](https://github.com/yannicksuter/smstrikers-decomp) | Reference for the shared node operations and the lookup with a key template in the MSL tree, the base of `<map>` |
 | [Metroid Prime](https://github.com/PrimeDecomp/prime) and [Mario Kart: Double Dash!!](https://github.com/doldecomp/mkdd) | Comparison references for the MSL allocator |
+| [newlib](https://github.com/mirror/newlib-cygwin/blob/master/newlib/libc/include/sys/reent.h) | The names of the PS2's C library state and its streams in `<cstdio>`: `_reent`, `_impure_ptr`, `_errno`, `_stdin`, `_stdout` and `_stderr` |
 | [Sun fdlibm](https://www.netlib.org/fdlibm/k_tan.c) | The double-precision tangent kernel in MSL C (`k_tan.c`), adapted for the original's reciprocal of tiny arguments and its constant layout |
 
 ## CRI middleware
