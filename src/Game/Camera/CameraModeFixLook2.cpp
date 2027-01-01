@@ -69,7 +69,7 @@ void CameraModeFixLook2::OnUpdate(float, CameraRequest *) {
         m_impl->m_headOffset1 + (m_impl->m_headOffset2 - m_impl->m_headOffset1) * rate;
     float behindOffset =
         m_impl->m_behindOffset1 + (m_impl->m_behindOffset2 - m_impl->m_behindOffset1) * rate;
-    Vector3 headPoint(target->m_cameraTargetPos + target->m_worldUp * headOffset);
+    Vector3 headPoint(target->m_cameraTargetPos + headOffset * target->m_worldUp);
     Vector3 behind(headPoint - look);
 
     behind.Normalize();

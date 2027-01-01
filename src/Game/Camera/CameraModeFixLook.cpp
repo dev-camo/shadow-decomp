@@ -32,7 +32,7 @@ void CameraModeFixLook::OnUpdate(float, CameraRequest *) {
 
     const SonicteamUSA::System::Camera::CameraTargetInfo *target =
         CameraManager::Instance()->GetTargetInfo(m_unitIndex);
-    Vector3 headPoint(target->m_cameraTargetPos + target->m_worldUp * m_headOffset);
+    Vector3 headPoint(target->m_cameraTargetPos + m_headOffset * target->m_worldUp);
     Vector3 behind(headPoint - m_view.m_look);
 
     behind.Normalize();
