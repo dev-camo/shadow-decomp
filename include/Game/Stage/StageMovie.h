@@ -47,12 +47,10 @@ class StageMovie : public StageBase::Base {
      * it becomes null; STATE_FAILED, STATE_FINISHED and any other value return EndMode::Movie):
      * - STATE_START: counts down m_startDelay to 0, then calls StartMovie() (which scans m_eventId
      *   from m_filename without checking sscanf; on PlayMovie success requires live save data
-     *   SaveData::Instance(), a live render layer from
-     *   CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteBack)), and on the
-     *   tracked-movie path EventMovieManager::GetMovieBit(m_eventId) != -1 requires 0 <= movieBit <
-     *   256 for unchecked 256-bit bitset indexing); on success enters STATE_PLAYING (fading in,
-     *   FadeIn) or STATE_WAIT_FADE_IN (m_fadeDelay = 0.5f) for event 1001 (0x3E9); on failure
-     *   increments m_retryCount and enters STATE_FAILED once > 100.
+     *   SaveData::Instance() and a live render layer from
+     *   CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteBack))); on success
+     *   enters STATE_PLAYING (fading in, FadeIn) or STATE_WAIT_FADE_IN (m_fadeDelay = 0.5f) for
+     *   event 1001 (0x3E9); on failure increments m_retryCount and enters STATE_FAILED once > 100.
      * - STATE_PLAYING: while g_movieManager is live, finishes it if m_forceStop is set or if the
      *   first user presses START and m_unskippable is not set; once g_movieManager is null, enters
      *   STATE_FINISHED and returns EndMode::Movie.

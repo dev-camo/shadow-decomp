@@ -26,6 +26,16 @@ struct EventMovieEntry {
 };
 CHECK_SIZEOF(EventMovieEntry, 0xC);
 
+/* The number of an event movie in EventMovieManager.cpp's table, which is also its bit in the save
+ * data's set of watched movies (names inferred). It is an enumeration because the PS2 release
+ * (SLUS-21261) narrows the result of GetMovieBit to a signed byte (0x5264A0 and 0x5264BC), and its
+ * callers sign-extend it at each use (0x64E624 and 0x64E64C). */
+enum EventMovieBit {
+    /* The movie is not in the table. */
+    EVENT_MOVIE_BIT_NONE = -1,
+    EVENT_MOVIE_BIT_COUNT = 86
+};
+
 /* 0xC-byte singleton container holding a std::vector<EventMovieEntry> reserved to 16 entries
  * (class, entry, and method names inferred from EventMovie, the North American Xbox release message
  * "event playback table [%04 - %04d] is missing" in Japanese at 0x46DCF8, and the callers; original
@@ -57,11 +67,10 @@ class EventMovieManager : public Sonicteam::System::Singleton<EventMovieManager>
      * there is no such event. The stages for two players and the last boss have events of their
      * own. Returns 0 when the stage has no record. (USA (GUPE8P) 0x8025D2C4.) */
     int GetGoalEventId(int character);
-    /* Returns the bit that records event movie eventId in the save data's set of watched movies,
-     * or -1 when the movie has none (USA (GUPE8P) 0x8025D280; meaning inferred from its callers in
-     * StageMovie.cpp and StaffRollMovies.cpp; in PS2 SLUS-21261 the return value is
-     * narrowed to a signed byte at 0x5264A0 and 0x5264BC, indicating an enumeration there). */
-    static int GetMovieBit(s32 eventId);
+    /* Returns the bit that records event movie eventId in the save data's set of watched movies, or
+     * EVENT_MOVIE_BIT_NONE when the movie has none (USA (GUPE8P) 0x8025D280; meaning inferred from
+     * its callers in StageMovie.cpp and StaffRollMovies.cpp). */
+    static EventMovieBit GetMovieBit(s32 eventId);
 
     /* 0x00 */ std::vector<EventMovieEntry> m_entries;
 };

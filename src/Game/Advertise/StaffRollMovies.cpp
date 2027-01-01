@@ -234,36 +234,37 @@ void StaffRollMovies::BuildRouteList(const StaffRollState *roll) {
         }
         m_head = NULL;
     }
-    movie = new StaffRollMovie;
-    movie->movie = 0;
-    movie->firstPage = 0;
-    movie->lastPage = 1000;
-    movie->next = NULL;
+    StaffRollMovie *tail = new StaffRollMovie;
+    tail->movie = 0;
     float total = 0.0f;
     total += s_movieLengths[0];
-    m_current = movie;
-    m_head = movie;
+    tail->firstPage = 0;
+    tail->lastPage = 1000;
+    tail->next = NULL;
+    m_current = tail;
+    m_head = tail;
 
     /* Movies 1 to 4 play only when the player has watched their event. */
     for (u32 i = 1; i < 5; i++) {
-        int bit = EventMovieManager::GetMovieBit(s_movieEvents[i]);
-        if (bit != -1 && SaveData::Instance()->m_current.game.watchedEvents.Test(bit)) {
+        EventMovieBit bit = EventMovieManager::GetMovieBit(s_movieEvents[i]);
+        if (bit != EVENT_MOVIE_BIT_NONE &&
+            SaveData::Instance()->m_current.game.watchedEvents.Test(bit)) {
             StaffRollMovie *watched = new StaffRollMovie;
             watched->movie = i;
             watched->firstPage = 0;
             watched->lastPage = 0;
             watched->next = NULL;
             total += s_movieLengths[i];
-            movie->next = watched;
-            movie = watched;
+            tail->next = watched;
+            tail = watched;
         }
     }
 
-    movie->next = new StaffRollMovie;
-    movie = movie->next;
-    movie->movie = 7;
-    movie->lastPage = roll->data->pageCount;
-    movie->next = NULL;
+    tail->next = new StaffRollMovie;
+    tail = tail->next;
+    tail->movie = 7;
+    tail->lastPage = roll->data->pageCount;
+    tail->next = NULL;
     total += s_movieLengths[7];
 
     /* Each movie but the last gets at least one page; the last one keeps the remaining pages,
