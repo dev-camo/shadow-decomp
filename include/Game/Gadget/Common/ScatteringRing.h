@@ -36,7 +36,7 @@ struct ScatteringRingParams {
     /* 0x0C */ s32 ringCount; /* g_defaultRingCount rings when it is not positive */
 };
 /* The size of the mapped view only; the full record may be larger. */
-CHECK_SIZEOF(ScatteringRingParams, 0x10);
+CHECK_SIZEOF_GC(ScatteringRingParams, 0x10);
 
 /* The state of one scattered ring, which Create fills in and the constructor copies (name inferred;
  * the copies of its implicit constructor and assignment are at 0x8011B170 and 0x8011B0F0, USA
@@ -60,7 +60,7 @@ struct ScatteringRingState {
      * rings that a player lost. */
     /* 0x34 */ bool givesScore;
 };
-CHECK_SIZEOF(ScatteringRingState, 0x38);
+CHECK_SIZEOF_GC(ScatteringRingState, 0x38);
 
 /* ScatteringRing::ScatteringRing (class name from RTTI): a ring that Create throws out with others
  * in a circle, which falls, bounces on the ground under it, can be collected and finishes after a
@@ -159,7 +159,7 @@ class ScatteringRing : public Task {
     /* 0x80 */ float m_time;     /* the time left before the ring finishes in any case */
     /* 0x84 */ BitSet32 m_flags; /* Flag bits (hides Task::m_flags) */
 };
-CHECK_SIZEOF(ScatteringRing, 0x88);
+CHECK_SIZEOF_GC(ScatteringRing, 0x88);
 
 } // namespace ScatteringRing
 

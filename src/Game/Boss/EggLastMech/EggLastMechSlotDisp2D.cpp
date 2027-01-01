@@ -90,7 +90,7 @@ class EggLastMechSlotDisp2D::Impl {
     /* 0x28 */ State m_state;
     /* 0x2C */ bool m_hidden; /* set by Hide: stops drawing for good */
 };
-CHECK_SIZEOF(EggLastMechSlotDisp2D::Impl, 0x30);
+CHECK_SIZEOF_GC(EggLastMechSlotDisp2D::Impl, 0x30);
 
 EggLastMechSlotDisp2D::Impl::Impl()
     : m_project(0), m_displayLg(0), m_displaySml(0), m_openRequested(false), field_0x24(0.0f),

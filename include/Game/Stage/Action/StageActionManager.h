@@ -84,6 +84,6 @@ class StageActionManager : public Sonicteam::System::Singleton<StageActionManage
     StageActionManager(const StageActionManager &);
     StageActionManager &operator=(const StageActionManager &);
 };
-CHECK_SIZEOF(StageActionManager, 0x28);
+CHECK_SIZEOF_GC(StageActionManager, 0x28);
 
 #endif

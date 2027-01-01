@@ -159,7 +159,7 @@ class BatteryArmy : public TVehicleBase {
 
     static const char *s_name;
 };
-CHECK_SIZEOF(Vehicle::BatteryArmy, 0x1F4);
+CHECK_SIZEOF_GC(Vehicle::BatteryArmy, 0x1F4);
 
 } // namespace Vehicle
 

@@ -60,6 +60,6 @@ class folderPause {
     /* The TPauseManager's status that the folder last acted on. */
     /* 0xC0 */ PauseStatus m_status;
 };
-CHECK_SIZEOF(folderPause, 0xCC);
+CHECK_SIZEOF_GC(folderPause, 0xCC);
 
 #endif

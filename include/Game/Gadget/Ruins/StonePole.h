@@ -123,7 +123,7 @@ class StonePole {
     /* Set while the motion of the holder's type is paused. */
     /* 0x55 */ bool m_motionPaused;
 };
-CHECK_SIZEOF(StonePole, 0x58);
+CHECK_SIZEOF_GC(StonePole, 0x58);
 
 /* FallingStone (class name from RTTI, with no bases): one of the five stones of a stone pole
  * (behaviour inferred). It follows a node of the pole's motion until the pole has fallen; then,
@@ -219,7 +219,7 @@ class FallingStoneHard : public FallingStone {
     /* 0x34 */ float m_health;
     /* 0x38 */ AudioLoopHandle m_sound;
 };
-CHECK_SIZEOF(FallingStoneHard, 0x54);
+CHECK_SIZEOF_GC(FallingStoneHard, 0x54);
 
 /* StonePoleFlat (class name from RTTI, derived from StonePole): a pole whose stones stay where the
  * fall leaves them (FallingStone::UpdatePosition does not roll the stones of TYPE_FLAT, and its
@@ -246,7 +246,7 @@ class StonePoleFlat : public StonePole {
     static const u32 s_stoneNodes[5];
     static const Vector3 s_rollVelocity;
 };
-CHECK_SIZEOF(StonePoleFlat, 0x58);
+CHECK_SIZEOF_GC(StonePoleFlat, 0x58);
 
 /* StonePoleSlope (class name from RTTI, derived from StonePole): a pole on a slope whose stones
  * roll down after the fall (behaviour inferred). */
@@ -269,7 +269,7 @@ class StonePoleSlope : public StonePole {
     static const u32 s_stoneNodes[5];
     static const Vector3 s_rollVelocity;
 };
-CHECK_SIZEOF(StonePoleSlope, 0x58);
+CHECK_SIZEOF_GC(StonePoleSlope, 0x58);
 
 /* StonePoleAir (class name from RTTI, derived from StonePole): a pole in the air whose stones drop
  * after the fall (behaviour inferred). */
@@ -289,7 +289,7 @@ class StonePoleAir : public StonePole {
     static const u32 s_stoneNodes[5];
     static const Vector3 s_rollVelocity;
 };
-CHECK_SIZEOF(StonePoleAir, 0x58);
+CHECK_SIZEOF_GC(StonePoleAir, 0x58);
 
 /* PoleHolder (class name from RTTI): the gadget of the "STONE_POLE" descriptor, which holds the
  * stone pole of the class its type parameter selects (behaviour inferred). Method names marked

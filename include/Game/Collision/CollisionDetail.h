@@ -121,9 +121,9 @@ class CollisionHitInfo {
     /* 0x30 */ int m_index;
     /* 0x34 */ CollisionContact m_contact;
 };
-CHECK_OFFSETOF(CollisionHitInfo, m_separation, 0x10);
-CHECK_OFFSETOF(CollisionHitInfo, m_kind, 0x2C);
-CHECK_SIZEOF(CollisionHitInfo, 0x38);
+CHECK_OFFSETOF_GC(CollisionHitInfo, m_separation, 0x10);
+CHECK_OFFSETOF_GC(CollisionHitInfo, m_kind, 0x2C);
+CHECK_SIZEOF_GC(CollisionHitInfo, 0x38);
 
 } // namespace Collision
 } // namespace System
@@ -216,9 +216,9 @@ class CollisionDetail {
     CollisionDetail(const CollisionDetail &);
     CollisionDetail &operator=(const CollisionDetail &);
 };
-CHECK_OFFSETOF(CollisionDetail, m_info, 0xC);
-CHECK_OFFSETOF(CollisionDetail, m_sortKey, 0x44);
-CHECK_SIZEOF(CollisionDetail, 0x48);
+CHECK_OFFSETOF_GC(CollisionDetail, m_info, 0xC);
+CHECK_OFFSETOF_GC(CollisionDetail, m_sortKey, 0x44);
+CHECK_SIZEOF_GC(CollisionDetail, 0x48);
 
 } // namespace Collision
 } // namespace System

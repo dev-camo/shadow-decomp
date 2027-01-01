@@ -626,7 +626,7 @@ typedef struct RpGameCubeTexGen {
     /* 0x14 */ RwUInt16 scaleS;
     /* 0x16 */ RwUInt16 scaleT;
 } RpGameCubeTexGen;
-CHECK_SIZEOF(RpGameCubeTexGen, 0x18);
+CHECK_SIZEOF_GC(RpGameCubeTexGen, 0x18);
 
 /* How a TEV stage of a GameCube effect combines colours and alphas: the four inputs of each, the
  * operation, the register that takes the result and the constant colour and alpha */
@@ -652,7 +652,7 @@ typedef struct RpGameCubeTevOp {
     /* 0x48 */ RpGXTevKColorSel colorSel;
     /* 0x4C */ RpGXTevKAlphaSel alphaSel;
 } RpGameCubeTevOp;
-CHECK_SIZEOF(RpGameCubeTevOp, 0x50);
+CHECK_SIZEOF_GC(RpGameCubeTevOp, 0x50);
 
 /* A TEV stage of a GameCube effect */
 typedef struct RpGameCubeTevStage {
@@ -663,7 +663,7 @@ typedef struct RpGameCubeTevStage {
     /* 0x5C */ RwUInt32 flags;    /* rpMTGCNDISABLED */
     /* 0x60 */ RwUInt32 indirect; /* the packed indirect stage setup, or 0 for a direct stage */
 } RpGameCubeTevStage;
-CHECK_SIZEOF(RpGameCubeTevStage, 0x64);
+CHECK_SIZEOF_GC(RpGameCubeTevStage, 0x64);
 
 /* A texture matrix of a GameCube effect, applied after the matrix of its source */
 typedef struct RpGameCubeTexMtx {
@@ -692,7 +692,7 @@ typedef struct RpGameCubeIndStage {
     /* 0x0C */ RpGXIndTexScale scaleS;
     /* 0x10 */ RpGXIndTexScale scaleT;
 } RpGameCubeIndStage;
-CHECK_SIZEOF(RpGameCubeIndStage, 0x14);
+CHECK_SIZEOF_GC(RpGameCubeIndStage, 0x14);
 
 /* GameCube: the colour of a TEV register, which may lie outside a byte's range (GXColorS10) */
 typedef struct RpGXColorS10 {
@@ -748,7 +748,7 @@ typedef struct RpGameCubeTevInd {
     /* 0x19 */ RwUInt8 utcLod;
     /* 0x1C */ RpGXIndTexAlphaSel alphaSel;
 } RpGameCubeTevInd;
-CHECK_SIZEOF(RpGameCubeTevInd, 0x20);
+CHECK_SIZEOF_GC(RpGameCubeTevInd, 0x20);
 
 /* Called before or after a material is rendered with its GameCube effect (name inferred) */
 typedef void (*MTGameCubeRenderCallBack)(RpMaterial *material, RpAtomic *atomic,

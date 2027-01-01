@@ -170,7 +170,7 @@ class DevilDoomCtrlUnit_FixLookCharCamera : public DevilDoomCtrlUnit,
     }
     virtual bool UpdateCondition();
 };
-CHECK_SIZEOF(DevilDoomCtrlUnit_FixLookCharCamera, 0x4C);
+CHECK_SIZEOF_GC(DevilDoomCtrlUnit_FixLookCharCamera, 0x4C);
 
 /* Constructor at 0x8030A370. */
 class DevilDoomCtrlUnit_AdjustEye : public DevilDoomCtrlUnit, public MotionCallbackContainer {
@@ -192,7 +192,7 @@ class DevilDoomCtrlUnit_AdjustEye : public DevilDoomCtrlUnit, public MotionCallb
     /* The open eye's matrix, the effect's matrix source. */
     /* 0x2C */ Matrix34 m_effectMatrix;
 };
-CHECK_SIZEOF(DevilDoomCtrlUnit_AdjustEye, 0x6C);
+CHECK_SIZEOF_GC(DevilDoomCtrlUnit_AdjustEye, 0x6C);
 
 /* Constructor at 0x80309D64. */
 class DevilDoomCtrlUnit_AdjustNeck : public DevilDoomCtrlUnit, public MotionCallbackContainer {
@@ -269,7 +269,7 @@ class DevilDoomCtrlUnit_WingControl : public DevilDoomCtrlUnit,
     /* 0x5C */ Matrix34 m_matrices[2];
     /* 0xBC */ boost::weak_ptr<Effect::System::EffectElement> m_effects[2];
 };
-CHECK_SIZEOF(DevilDoomCtrlUnit_WingControl, 0xDC);
+CHECK_SIZEOF_GC(DevilDoomCtrlUnit_WingControl, 0xDC);
 
 /* Constructor at 0x80306B10. */
 class DevilDoomCtrlUnit_Cloud : public DevilDoomCtrlUnit {
@@ -351,7 +351,7 @@ class DevilDoomCtrlUnit_FireBreath : public DevilDoomCtrlUnit, public AttackCall
     /* 0x3B8 */ boost::weak_ptr<Effect::System::EffectElement> m_segmentEffects[16];
     /* 0x438 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
 };
-CHECK_SIZEOF(DevilDoomCtrlUnit_FireBreath, 0x450);
+CHECK_SIZEOF_GC(DevilDoomCtrlUnit_FireBreath, 0x450);
 
 /* Constructor at 0x80324920. */
 class DevilDoomCtrlUnit_PsychoObjectControl : public DevilDoomCtrlUnit {
@@ -414,7 +414,7 @@ class DevilDoomCtrlUnit_PsychoObject : public DevilDoomCtrlUnit, public AttackCa
     /* 0xAC */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0xB4 */ boost::shared_ptr<Target> m_target;
 };
-CHECK_SIZEOF(DevilDoomCtrlUnit_PsychoObject, 0xCC);
+CHECK_SIZEOF_GC(DevilDoomCtrlUnit_PsychoObject, 0xCC);
 
 /* A laser of the DEVIL_DOOM boss's bits (class name from RTTI): a beam that grows from a start
  * point along a direction, with an attacking collision object along it. It either keeps its own
@@ -457,7 +457,7 @@ class DevilDoomCtrlUnit_BitLaser : public DevilDoomCtrlUnit, public AttackCallba
     /* 0xBC */ boost::weak_ptr<Effect::System::EffectElement> m_startEffect;
     /* 0xC4 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
 };
-CHECK_SIZEOF(DevilDoomCtrlUnit_BitLaser, 0xDC);
+CHECK_SIZEOF_GC(DevilDoomCtrlUnit_BitLaser, 0xDC);
 
 /* One of the DEVIL_DOOM boss's bits (class name from RTTI): it appears at the nearest of three
  * points of the boss's model, moves to its place in its group (m_group, m_slot) and fires lasers at
@@ -523,7 +523,7 @@ class DevilDoomCtrlUnit_Bit : public DevilDoomCtrlUnit, public AttackCallbackCon
     /* The stop flag of the bit's following laser. */
     /* 0xE4 */ u8 m_laserStopped;
 };
-CHECK_SIZEOF(DevilDoomCtrlUnit_Bit, 0xF8);
+CHECK_SIZEOF_GC(DevilDoomCtrlUnit_Bit, 0xF8);
 
 /* The control of one group of bits (class name from RTTI): it creates the group's eight bits, turns
  * the group's frame and holds or releases its bits by the attack pattern. The member names are
@@ -545,7 +545,7 @@ class DevilDoomCtrlUnit_BitGroupControl : public DevilDoomCtrlUnit {
     /* 0x9C */ Vector3 m_previousScale;
     /* 0xA8 */ Vector3 m_worldPosition;
 };
-CHECK_SIZEOF(DevilDoomCtrlUnit_BitGroupControl, 0xC4);
+CHECK_SIZEOF_GC(DevilDoomCtrlUnit_BitGroupControl, 0xC4);
 
 /* The control of a bit attack (class name from RTTI): it holds all bits, arranges the groups for
  * the attack pattern and releases the groups over time. */

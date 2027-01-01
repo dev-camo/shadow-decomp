@@ -28,6 +28,6 @@ class GunRobotAI : public EnemyWalkerAI {
     // The constructor stores a dynamic_cast of the enemy's display component to GunRobot here.
     /* 0x7C */ GunRobot *m_robot;
 };
-CHECK_SIZEOF(GunRobotAI, 0x84);
+CHECK_SIZEOF_GC(GunRobotAI, 0x84);
 
 #endif

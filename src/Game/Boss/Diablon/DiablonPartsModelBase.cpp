@@ -135,7 +135,7 @@ class Boss::Diablon::Parts::Model {
     void initialize_frame(const ModelDesc *desc);
     void fn_802DABEC();
 };
-CHECK_SIZEOF(Boss::Diablon::Parts::Model::Frame, 0x34);
+CHECK_SIZEOF_GC(Boss::Diablon::Parts::Model::Frame, 0x34);
 CHECK_SIZEOF(Boss::Diablon::Parts::Model, 0x38);
 
 namespace Boss {

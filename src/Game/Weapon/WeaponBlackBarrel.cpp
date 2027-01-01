@@ -36,7 +36,7 @@ class BlackBarrel : public WeaponCannonBase {
 
     static const char *s_name;
 };
-CHECK_SIZEOF(Weapon::BlackBarrel, 0x3C);
+CHECK_SIZEOF_GC(Weapon::BlackBarrel, 0x3C);
 
 const char *BlackBarrel::s_name = "BlackBarrel";
 

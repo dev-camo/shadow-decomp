@@ -38,6 +38,6 @@ struct BuildSettings {
      * other ones. Only the memory card's game code is different for all three. */
     /* 0x8 */ SalesArea area;
 };
-CHECK_SIZEOF(BuildSettings, 0xC);
+CHECK_SIZEOF_GC(BuildSettings, 0xC);
 
 #endif

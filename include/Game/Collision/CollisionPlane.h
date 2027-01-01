@@ -16,7 +16,7 @@ struct CollisionPlane {
     /* 0x0 */ Vector3 point;
     /* 0xC */ Vector3 normal;
 };
-CHECK_SIZEOF(CollisionPlane, 0x18);
+CHECK_SIZEOF_GC(CollisionPlane, 0x18);
 
 /* The list of planes that the two triangle tests walk. The game never passes one: the only caller
  * of CollisionManager's SweepSphereInWorld, FindHitsAlongMotionInWorld, passes 0. The out-of-line

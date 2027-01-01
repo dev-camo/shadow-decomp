@@ -28,7 +28,7 @@ class HPGauge : public PartsBase {
     HPGauge(const HPGauge &);
     HPGauge &operator=(const HPGauge &);
 };
-CHECK_SIZEOF(HPGauge, 0x28);
+CHECK_SIZEOF_GC(HPGauge, 0x28);
 
 /* Requires a live diablon: diablon is dereferenced unchecked. The gauge task is created beneath
  * diablon->m_executer (set by the executer before CreateParts creates this part); a null m_executer

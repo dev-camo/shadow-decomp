@@ -22,6 +22,6 @@ class MonsterCharInfo : public GadgetCharInfo {
 
     /* 0x6C */ Monster *m_monster;
 };
-CHECK_SIZEOF(MonsterCharInfo, 0x70);
+CHECK_SIZEOF_GC(MonsterCharInfo, 0x70);
 
 #endif

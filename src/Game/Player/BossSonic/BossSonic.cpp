@@ -68,8 +68,8 @@ class BossSonic : public Npc {
 
     /* 0x294 */ boost::shared_ptr<BossSonicWork> m_work;
 };
-CHECK_OFFSETOF(BossSonic, m_work, 0x294);
-CHECK_SIZEOF(BossSonic, 0x29C);
+CHECK_OFFSETOF_GC(BossSonic, m_work, 0x294);
+CHECK_SIZEOF_GC(BossSonic, 0x29C);
 
 boost::shared_ptr<Npc> BossSonic::Create(const boost::shared_ptr<CharInfo> &partner) {
     boost::shared_ptr<BossSonic> boss = boost::shared_ptr<BossSonic>(new BossSonic);

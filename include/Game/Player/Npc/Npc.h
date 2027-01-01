@@ -110,7 +110,7 @@ class Npc : public PlayerBase {
 
     /* 0x290 */ boost::scoped_ptr<NpcImpl> m_impl;
 };
-CHECK_SIZEOF(Npc, 0x294);
+CHECK_SIZEOF_GC(Npc, 0x294);
 
 } // namespace Npc
 } // namespace Player

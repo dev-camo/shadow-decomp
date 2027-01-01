@@ -74,7 +74,7 @@ struct LanguageSettings {
      * archive only when this differs from IsndADX::local_speach. */
     /* 0x4 */ Language voiceLanguage;
 };
-CHECK_SIZEOF(LanguageSettings, 0x8);
+CHECK_SIZEOF_GC(LanguageSettings, 0x8);
 
 /* Suffixes of localized files, in Language order (name inferred). The table and index belong to
  * MessageDisp.cpp by their position in all three releases. */

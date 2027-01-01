@@ -34,6 +34,6 @@ struct SoundModeOption {
 
     /* 0x0 */ SoundMode mode;
 };
-CHECK_SIZEOF(SoundModeOption, 0x4);
+CHECK_SIZEOF_GC(SoundModeOption, 0x4);
 
 #endif

@@ -66,7 +66,7 @@ class SetCloseWall : public Gadget {
     /* 0x68 */ Angle3 m_rotation;
     /* 0x74 */ float m_offset; /* the distance of each wall from m_position */
 };
-CHECK_SIZEOF(SetCloseWall, 0x78);
+CHECK_SIZEOF_GC(SetCloseWall, 0x78);
 
 } // namespace CloseWall
 

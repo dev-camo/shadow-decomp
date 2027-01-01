@@ -64,7 +64,7 @@ class GoalRing : public Gadget {
     /* 0x58 */ AudioLoopHandle m_sound; /* SE_SY13_GOALRING */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
-CHECK_SIZEOF(GoalRing, 0x78);
+CHECK_SIZEOF_GC(GoalRing, 0x78);
 
 } // namespace GoalRing
 

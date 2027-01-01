@@ -88,7 +88,7 @@ struct CameraMotionSample {
     /* 0x1C */ s32 m_viewAngle;
     /* 0x20 */ u32 m_flags;
 };
-CHECK_SIZEOF(CameraMotionSample, 0x24);
+CHECK_SIZEOF_GC(CameraMotionSample, 0x24);
 
 /* Reverses the byte order of a camera's words. Its pointer must have been converted before. */
 void SwapKeyFrameCamera(KeyFrameCamera *camera);

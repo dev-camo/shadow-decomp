@@ -61,7 +61,7 @@ class EnemyShield::Impl {
     /* 0x24 */ Vector3 m_velocity;
     /* 0x30 */ Angle3 m_rotation;
 };
-CHECK_SIZEOF(EnemyShield::Impl, 0x3C);
+CHECK_SIZEOF_GC(EnemyShield::Impl, 0x3C);
 
 class EnemyShieldTask : public Task {
   public:

@@ -77,9 +77,9 @@ class AttackCallbackParam {
     /* 0x58 */ void *m_payload;
 };
 /* Checks only the recovered view; the complete native extent remains unknown. */
-CHECK_SIZEOF(SonicteamUSA::System::CharaColli::AttackCallbackParam, 0x5C);
-CHECK_OFFSETOF(SonicteamUSA::System::CharaColli::AttackCallbackParam, m_damage, 0x50);
-CHECK_OFFSETOF(SonicteamUSA::System::CharaColli::AttackCallbackParam, m_result, 0x54);
+CHECK_SIZEOF_GC(SonicteamUSA::System::CharaColli::AttackCallbackParam, 0x5C);
+CHECK_OFFSETOF_GC(SonicteamUSA::System::CharaColli::AttackCallbackParam, m_damage, 0x50);
+CHECK_OFFSETOF_GC(SonicteamUSA::System::CharaColli::AttackCallbackParam, m_result, 0x54);
 
 } // namespace CharaColli
 } // namespace System
@@ -173,7 +173,7 @@ class CharaColliAttack {
     /* 0x54 */ bool m_attackEnabled;
     /* 0x55 */ bool m_damageEnabled;
 };
-CHECK_SIZEOF(CharaColliAttack, 0x58);
+CHECK_SIZEOF_GC(CharaColliAttack, 0x58);
 
 } // namespace CharaColli
 } // namespace System

@@ -324,6 +324,6 @@ struct EggMecaVarParam : public BossVarParam {
     /* Set during BELOW_HALF and DEATH to cancel active lasers and bombs. */
     /* 0x24B */ u8 m_attacksCanceled;
 };
-CHECK_SIZEOF(EggMecaVarParam, 0x24C);
+CHECK_SIZEOF_GC(EggMecaVarParam, 0x24C);
 
 #endif

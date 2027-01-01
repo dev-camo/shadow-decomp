@@ -54,8 +54,8 @@ struct Sphere {
 } // namespace Geometry
 } // namespace System
 } // namespace Sonicteam
-CHECK_SIZEOF(Sonicteam::System::Geometry::Line, 0x18);
-CHECK_SIZEOF(Sonicteam::System::Geometry::Sphere, 0x10);
+CHECK_SIZEOF_GC(Sonicteam::System::Geometry::Line, 0x18);
+CHECK_SIZEOF_GC(Sonicteam::System::Geometry::Sphere, 0x10);
 
 /* Rotations by the three angles of an Angle3, in radians. A RotateOrder says about which axis they
  * turn a vector first, second and last; a matrix is multiplied by the three rotations in the

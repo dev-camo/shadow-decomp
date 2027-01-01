@@ -23,7 +23,7 @@ class InitializeArgsHomingJump : public InitializeArgs {
     /* 0x08 */ Vector3 m_direction;
     /* 0x14 */ bool m_isHighJump;
 };
-CHECK_SIZEOF(InitializeArgsHomingJump, 0x18);
+CHECK_SIZEOF_GC(InitializeArgsHomingJump, 0x18);
 
 /* Player::Behavior::HomingJump (class name from RTTI): the player rebounds from what it hit with
  * the homing attack, 0x30 bytes. The names of its members and enumerators are inferred. */
@@ -57,7 +57,7 @@ class HomingJump : public Behavior {
     /* 0x20 */ float m_timer;   /* seconds until the acceleration ends */
     /* 0x24 */ Vector3 m_accel; /* the acceleration by the rebound */
 };
-CHECK_SIZEOF(HomingJump, 0x30);
+CHECK_SIZEOF_GC(HomingJump, 0x30);
 
 extern const BehaviorDesc g_homingJumpBehaviorDesc;
 

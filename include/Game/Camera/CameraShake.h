@@ -64,7 +64,7 @@ class CameraShake {
 };
 CHECK_OFFSETOF(CameraShake, m_frequency, 0x8);
 CHECK_OFFSETOF(CameraShake, m_stepMode, 0x10);
-CHECK_SIZEOF(CameraShake, 0x18);
+CHECK_SIZEOF_GC(CameraShake, 0x18);
 
 } // namespace Camera
 } // namespace System

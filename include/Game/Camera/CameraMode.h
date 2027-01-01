@@ -97,7 +97,7 @@ class CameraMode {
         return m_unitIndex;
     }
 };
-CHECK_SIZEOF(CameraMode, 0xAC);
+CHECK_SIZEOF_GC(CameraMode, 0xAC);
 
 /* Creates the camera mode that the camera manager's factory has under id, from params, for the unit
  * with the index unitIndex. The unit keeps a weak pointer to it. params may be null: the mode keeps

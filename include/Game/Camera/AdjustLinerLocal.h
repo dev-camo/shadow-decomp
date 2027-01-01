@@ -29,7 +29,7 @@ class AdjustLinerLocal : public SonicteamUSA::System::Camera::CameraAdjust {
     /* 0xBC */ Vector3 m_direction;
     /* 0xC8 */ float m_distance;
 };
-CHECK_SIZEOF(AdjustLinerLocal, 0xCC);
+CHECK_SIZEOF_GC(AdjustLinerLocal, 0xCC);
 
 } // namespace PJSCamera
 

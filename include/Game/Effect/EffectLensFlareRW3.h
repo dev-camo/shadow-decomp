@@ -19,7 +19,7 @@ class EffectLensFlareRW3 : public System::EffectLensFlare {
     /* 0x108 */ GlobalLensFlareParam m_initial;
     /* 0x118 */ GlobalLensFlareParam m_target;
 };
-CHECK_SIZEOF(EffectLensFlareRW3, 0x128);
+CHECK_SIZEOF_GC(EffectLensFlareRW3, 0x128);
 
 } // namespace RW3
 } // namespace Effect

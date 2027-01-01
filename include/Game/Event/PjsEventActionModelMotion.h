@@ -257,11 +257,11 @@ class TPjsEventActionModelMotion {
 };
 CHECK_SIZEOF(TPjsEventActionModelMotion::Model, 0x8);
 CHECK_SIZEOF(TPjsEventActionModelMotion::DMorph, 0x14);
-CHECK_SIZEOF(TPjsEventActionModelMotion::Motion, 0x84);
+CHECK_SIZEOF_GC(TPjsEventActionModelMotion::Motion, 0x84);
 CHECK_SIZEOF(TPjsEventActionModelMotion::Attachment, 0x10);
-CHECK_SIZEOF(TPjsEventActionModelMotion::Clone, 0xAC);
+CHECK_SIZEOF_GC(TPjsEventActionModelMotion::Clone, 0xAC);
 CHECK_SIZEOF(TPjsEventActionModelMotion::MotionRequest, 0x8);
 CHECK_SIZEOF(TPjsEventActionModelMotion::DelayedCallback, 0xC);
-CHECK_SIZEOF(TPjsEventActionModelMotion, 0xFBC);
+CHECK_SIZEOF_GC(TPjsEventActionModelMotion, 0xFBC);
 
 #endif

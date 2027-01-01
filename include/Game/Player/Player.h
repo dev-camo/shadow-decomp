@@ -46,9 +46,9 @@ class Player : public PlayerBase {
     Player(const Player &);
     Player &operator=(const Player &);
 };
-CHECK_SIZEOF(Player, 0x29C);
-CHECK_OFFSETOF(Player, m_heldObject, 0x290);
-CHECK_OFFSETOF(Player, m_playerId, 0x298);
+CHECK_SIZEOF_GC(Player, 0x29C);
+CHECK_OFFSETOF_GC(Player, m_heldObject, 0x290);
+CHECK_OFFSETOF_GC(Player, m_playerId, 0x298);
 
 } // namespace Player
 

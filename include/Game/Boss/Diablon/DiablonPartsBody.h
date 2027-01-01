@@ -110,7 +110,7 @@ class Body : public ModelBase {
     /* The blend ratio that Update passes to SetBlendRatio while FLAG_TURN_BLEND is set. */
     /* 0xF0 */ float m_blendRatio;
 };
-CHECK_SIZEOF(Boss::Diablon::Parts::Body, 0xF4);
+CHECK_SIZEOF_GC(Boss::Diablon::Parts::Body, 0xF4);
 
 /* Creates the Body part beneath parent following rootMatrix and returns it (null when the
  * allocation fails). The name, return type and pointer spellings are inferred. */

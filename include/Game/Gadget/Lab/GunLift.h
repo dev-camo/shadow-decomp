@@ -169,7 +169,7 @@ class GunLift : public TVehicleBase {
     /* Started at each shot, after the previous one has been stopped. */
     /* 0x1D8 */ boost::weak_ptr<Vibration::RequestHandle> m_shotVibration;
 };
-CHECK_SIZEOF(Vehicle::GunLift, 0x1E0);
+CHECK_SIZEOF_GC(Vehicle::GunLift, 0x1E0);
 
 } // namespace Vehicle
 

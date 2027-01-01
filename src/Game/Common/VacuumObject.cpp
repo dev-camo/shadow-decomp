@@ -56,7 +56,7 @@ class VacuumObjectImpl {
     /* 0x78 */ BitSet32 m_flags;
     /* 0x7C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
 };
-CHECK_SIZEOF(VacuumObjectImpl, 0x84);
+CHECK_SIZEOF_GC(VacuumObjectImpl, 0x84);
 
 /* Target shrunk size (3.5) and spin rate (-1080 deg/s in radians) for vacuumed models (see
  * VacuumObject.h; names inferred). */

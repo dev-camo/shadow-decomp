@@ -72,6 +72,6 @@ class ProgressiveSel {
     ProgressiveSel(const ProgressiveSel &);
     ProgressiveSel &operator=(const ProgressiveSel &);
 };
-CHECK_SIZEOF(ProgressiveSel, 0x24);
+CHECK_SIZEOF_GC(ProgressiveSel, 0x24);
 
 #endif

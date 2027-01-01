@@ -196,7 +196,7 @@ class EggShadowAndroid : public EnemyWalkerCommon {
     /* 0x324 */ bool m_noGravity;
     /* 0x328 */ boost::shared_ptr<Weapon::LockonTarget> m_lockonTarget;
 };
-CHECK_SIZEOF(EggShadowAndroid, 0x334);
+CHECK_SIZEOF_GC(EggShadowAndroid, 0x334);
 
 /* EggShadowAndroid::Belt (class name from RTTI; its task name is "Android Belt"): a task that keeps
  * a Test::EffBelt following the enemy's sh_root node and the enemy's flight effect running. */
@@ -227,7 +227,7 @@ class EggShadowAndroidTask : public EnemyTemplate<EggShadowAndroid, EggShadowAnd
     static void Create(SetAdapter *owner);
     static const char *s_name;
 };
-CHECK_SIZEOF(EggShadowAndroidTask, 0x3E8);
+CHECK_SIZEOF_GC(EggShadowAndroidTask, 0x3E8);
 
 } // namespace EggShadowAndroid
 

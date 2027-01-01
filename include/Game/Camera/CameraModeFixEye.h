@@ -27,7 +27,7 @@ class CameraModeFixEye : public PJSCameraMode {
     /* 0x801C0BE4. */
     virtual ~CameraModeFixEye();
 };
-CHECK_SIZEOF(CameraModeFixEye, 0xAC);
+CHECK_SIZEOF_GC(CameraModeFixEye, 0xAC);
 
 } // namespace PJSCamera
 

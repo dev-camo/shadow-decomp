@@ -156,7 +156,7 @@ class EggPawnBase : public EnemyWalker {
     /* UpdateDisplay clears this request after each frame of the slide. */
     /* 0x2F1 */ bool m_dashEffectRequested;
 };
-CHECK_SIZEOF(EggPawnBase, 0x2F8);
+CHECK_SIZEOF_GC(EggPawnBase, 0x2F8);
 
 /* Original RTTI name: the EGG_PAWN gadget. */
 class EggPawn : public EnemyTemplate<EggPawnBase, EggPawnAI> {
@@ -170,6 +170,6 @@ class EggPawn : public EnemyTemplate<EggPawnBase, EggPawnAI> {
     static void Create(SetAdapter *owner);
     static const char *s_name;
 };
-CHECK_SIZEOF(EggPawn, 0x3B0);
+CHECK_SIZEOF_GC(EggPawn, 0x3B0);
 
 #endif

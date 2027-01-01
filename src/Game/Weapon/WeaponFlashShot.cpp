@@ -42,7 +42,7 @@ class FlashShot : public WeaponGunBase {
 
     static const char *s_name;
 };
-CHECK_SIZEOF(Weapon::FlashShot, 0x3C);
+CHECK_SIZEOF_GC(Weapon::FlashShot, 0x3C);
 
 const char *FlashShot::s_name = "FlashShot";
 

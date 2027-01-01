@@ -38,7 +38,7 @@ struct KageEntry {
 
     /* 0x00 */ Matrix34 matrix;
 };
-CHECK_SIZEOF(KageEntry, 0x30);
+CHECK_SIZEOF_GC(KageEntry, 0x30);
 
 /* The shadow task (class name from RTTI). s_task points to the active instance between
  * CreateShadowTask and FinishShadowTask (or ~KageTask); FinishShadowTask marks the task finished

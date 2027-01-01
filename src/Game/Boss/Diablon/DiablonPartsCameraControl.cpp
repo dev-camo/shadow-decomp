@@ -64,7 +64,7 @@ class CameraControl : public PartsBase {
     CameraControl(const CameraControl &);
     CameraControl &operator=(const CameraControl &);
 };
-CHECK_SIZEOF(CameraControl, 0x30);
+CHECK_SIZEOF_GC(CameraControl, 0x30);
 
 } // namespace Parts
 } // namespace Diablon

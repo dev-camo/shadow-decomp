@@ -56,7 +56,7 @@ class EffectParticleExecUnit {
     /* 0x74 */ EffectCommandExec *m_commandTail;
     /* 0x78 */ EffectPool *m_commandPool;
 };
-CHECK_SIZEOF(EffectParticleExecUnit, 0x7C);
+CHECK_SIZEOF_GC(EffectParticleExecUnit, 0x7C);
 
 /* Class/base names come from RTTI. Method roles, member names/types and parameter qualifiers
  * are inferred from their users. */
@@ -93,7 +93,7 @@ class EffectParticle : public EffectElement {
     /* Member function in the North American Xbox release (0x391770); name inferred. */
     void UpdateCommands(float deltaTime);
 };
-CHECK_SIZEOF(EffectParticle, 0x13C);
+CHECK_SIZEOF_GC(EffectParticle, 0x13C);
 
 } // namespace System
 } // namespace Effect

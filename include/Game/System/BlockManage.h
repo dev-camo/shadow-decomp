@@ -169,10 +169,10 @@ class TBlockManage : public Task, public HandleUser {
 CHECK_OFFSETOF(TBlockManage, m_slot, 0x30);
 CHECK_OFFSETOF(TBlockManage, m_waitFrames, 0x40);
 CHECK_OFFSETOF(TBlockManage, m_requests, 0x2E8);
-CHECK_OFFSETOF(TBlockManage, m_loadedBlocks, 0x828);
-CHECK_OFFSETOF(TBlockManage, m_loading, 0x978);
-CHECK_OFFSETOF(TBlockManage, m_loaded, 0x979);
-CHECK_SIZEOF(TBlockManage, 0x980);
+CHECK_OFFSETOF_GC(TBlockManage, m_loadedBlocks, 0x828);
+CHECK_OFFSETOF_GC(TBlockManage, m_loading, 0x978);
+CHECK_OFFSETOF_GC(TBlockManage, m_loaded, 0x979);
+CHECK_SIZEOF_GC(TBlockManage, 0x980);
 CHECK_SIZEOF(TBlockManage::forBlockCheck, 0x34);
 
 #endif

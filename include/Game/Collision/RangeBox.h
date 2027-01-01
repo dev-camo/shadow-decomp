@@ -144,10 +144,10 @@ class RangeBox : public RangeBase {
     /* 0x54 */ Matrix34 m_world;
     /* 0x84 */ Matrix34 m_inverseWorld;
 };
-CHECK_OFFSETOF(RangeBox, m_box, 0x2C);
-CHECK_OFFSETOF(RangeBox, m_world, 0x54);
-CHECK_OFFSETOF(RangeBox, m_inverseWorld, 0x84);
-CHECK_SIZEOF(RangeBox, 0xB4);
+CHECK_OFFSETOF_GC(RangeBox, m_box, 0x2C);
+CHECK_OFFSETOF_GC(RangeBox, m_world, 0x54);
+CHECK_OFFSETOF_GC(RangeBox, m_inverseWorld, 0x84);
+CHECK_SIZEOF_GC(RangeBox, 0xB4);
 
 } // namespace Range
 } // namespace System

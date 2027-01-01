@@ -138,7 +138,7 @@ class LamborghiniImpl {
     LamborghiniImpl(const LamborghiniImpl &);
     LamborghiniImpl &operator=(const LamborghiniImpl &);
 };
-CHECK_SIZEOF(LamborghiniImpl, 0x98);
+CHECK_SIZEOF_GC(LamborghiniImpl, 0x98);
 
 LamborghiniImpl::LamborghiniImpl(const boost::weak_ptr<CharInfo> &first,
                                  const boost::weak_ptr<CharInfo> &second)

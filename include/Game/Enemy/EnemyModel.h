@@ -122,7 +122,7 @@ class EnemyModelPart {
     /* 0x14 */ WorldIndex m_worldIndex;
     /* 0x18 */ MaterialParam m_materialParam;
 };
-CHECK_SIZEOF(EnemyModelPart, 0x44);
+CHECK_SIZEOF_GC(EnemyModelPart, 0x44);
 
 /* Resource index and parent frame ID for one part (names inferred). For parts after the
  * first, a nonnegative ID selects a descendant of the first part's frame. A negative ID

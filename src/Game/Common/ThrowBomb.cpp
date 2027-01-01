@@ -248,9 +248,9 @@ class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<Th
 };
 CHECK_OFFSETOF(ThrowBombImpl, m_task, 0xC);
 CHECK_OFFSETOF(ThrowBombImpl, m_model, 0x1C);
-CHECK_OFFSETOF(ThrowBombImpl, m_grabMatrix, 0x7C);
-CHECK_OFFSETOF(ThrowBombImpl, m_effect, 0xC0);
-CHECK_SIZEOF(ThrowBombImpl, 0xD4);
+CHECK_OFFSETOF_GC(ThrowBombImpl, m_grabMatrix, 0x7C);
+CHECK_OFFSETOF_GC(ThrowBombImpl, m_effect, 0xC0);
+CHECK_SIZEOF_GC(ThrowBombImpl, 0xD4);
 
 /* ThrowBombTask (class name from RTTI, with Task as its only base): updates the bomb and ends with
  * it. */

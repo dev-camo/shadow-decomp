@@ -354,6 +354,6 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     // TakeDamage adds one second per positive hit. BeginStatusUpdate counts down to zero.
     /* 0x94 */ float m_damageTimer;
 };
-CHECK_SIZEOF(EnemyStatusCommon, 0x9C);
+CHECK_SIZEOF_GC(EnemyStatusCommon, 0x9C);
 
 #endif

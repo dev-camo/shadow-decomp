@@ -46,7 +46,7 @@ struct EventInfo {
      * puts it back. */
     /* 0x10 */ bool keepPosition;
 };
-CHECK_SIZEOF(EventInfo, 0x14);
+CHECK_SIZEOF_GC(EventInfo, 0x14);
 
 /* The events by EventId, which BeginEvent stores in the boss's m_currentEvent. It must be 0 to 7:
  * BeginEvent and the Event state index the table without a check. */

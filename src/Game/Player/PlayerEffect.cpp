@@ -204,7 +204,7 @@ struct AwakeParams {
     /* 0x18 */ HeroDarkGauges::Kind lockedGauge;
     /* 0x1C */ const char *modelName;
 };
-CHECK_SIZEOF(AwakeParams, 0x20);
+CHECK_SIZEOF_GC(AwakeParams, 0x20);
 
 /* The awakening of a full gauge: the player is invincible, has unlimited bullets and has a second
  * model over its own (EFFSHADOWEVIL.DFF or EFFSHADOWHERO.DFF), which the player's motion moves. It
@@ -271,7 +271,7 @@ class Grind : public Task {
     /* 0x34 */ bool m_playing;
     /* 0x38 */ AudioLoopHandle m_sound;
 };
-CHECK_SIZEOF(Grind, 0x58);
+CHECK_SIZEOF_GC(Grind, 0x58);
 
 /* The jets at the player's feet: copies of the model SHADOW_FOOTEFF_R.DFF at the nodes s_jetNodes,
  * which turn and fade in and out. */
@@ -350,7 +350,7 @@ class Jet : public Task {
     /* 0x6C */ RwFrame *m_frames[4];
     /* 0x7C */ float m_angles[4];
 };
-CHECK_SIZEOF(Jet, 0x90);
+CHECK_SIZEOF_GC(Jet, 0x90);
 
 /* The belt that follows the player, and the effect in the slot EFFECT_SLOT_BELT. */
 class Belt : public Task {

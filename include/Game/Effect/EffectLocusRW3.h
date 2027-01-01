@@ -23,7 +23,7 @@ class EffectLocusRW3 : public System::EffectLocus {
     /* Original size accounting includes these bytes; their type and use are unknown. */
     /* 0x174 */ unsigned char field_0x174[8];
 };
-CHECK_SIZEOF(EffectLocusRW3, 0x17C);
+CHECK_SIZEOF_GC(EffectLocusRW3, 0x17C);
 
 } // namespace RW3
 } // namespace Effect

@@ -254,7 +254,7 @@ class Phase::phaseImpl {
     /* 0x31 */ bool m_applied;
     /* 0x34 */ int m_repeatDelay;
 };
-CHECK_SIZEOF(Phase::phaseImpl, 0x38);
+CHECK_SIZEOF_GC(Phase::phaseImpl, 0x38);
 
 Phase::phaseImpl::phaseImpl()
     : m_state(STATE_LOAD), m_ready(false), m_noSubtitle(false), m_languageOffset(false),

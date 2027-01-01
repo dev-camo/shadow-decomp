@@ -171,11 +171,11 @@ class RangeBase {
     RangeBase(const RangeBase &);
     RangeBase &operator=(const RangeBase &);
 };
-CHECK_OFFSETOF(RangeBase, m_position, 0x4);
-CHECK_OFFSETOF(RangeBase, m_type, 0x14);
-CHECK_OFFSETOF(RangeBase, m_flags, 0x1C);
-CHECK_OFFSETOF(RangeBase, m_owner, 0x24);
-CHECK_SIZEOF(RangeBase, 0x2C);
+CHECK_OFFSETOF_GC(RangeBase, m_position, 0x4);
+CHECK_OFFSETOF_GC(RangeBase, m_type, 0x14);
+CHECK_OFFSETOF_GC(RangeBase, m_flags, 0x1C);
+CHECK_OFFSETOF_GC(RangeBase, m_owner, 0x24);
+CHECK_SIZEOF_GC(RangeBase, 0x2C);
 
 /* The angles of the matrix's rotation for the given order (GetRotXYZ, GetRotYXZ or GetRotZXY; name
  * inferred). For any other value the first form leaves angles alone and the second returns zero

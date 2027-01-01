@@ -42,7 +42,7 @@ class GunBigfootAI : public EnemyBaseAI {
     GunBigfootAI(const GunBigfootAI &);
     GunBigfootAI &operator=(const GunBigfootAI &);
 };
-CHECK_SIZEOF(GunBigfootAI, 0x84);
+CHECK_SIZEOF_GC(GunBigfootAI, 0x84);
 
 } // namespace GunBigfoot
 

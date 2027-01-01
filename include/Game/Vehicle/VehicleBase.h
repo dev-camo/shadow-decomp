@@ -231,7 +231,7 @@ class TVehicleBase : public CharInfo {
     /* 0x90 */ boost::weak_ptr<TVehicleBase> m_self;
     /* 0x98 */ boost::scoped_ptr<VehicleBaseImpl> m_impl;
 };
-CHECK_SIZEOF(Vehicle::TVehicleBase, 0x9C);
+CHECK_SIZEOF_GC(Vehicle::TVehicleBase, 0x9C);
 
 } // namespace Vehicle
 

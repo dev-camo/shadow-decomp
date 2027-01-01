@@ -28,6 +28,6 @@ struct GroundRecord {
     /* 0x20 */ float distance;
     /* 0x24 */ bool isFound;
 };
-CHECK_SIZEOF(GroundRecord, 0x28);
+CHECK_SIZEOF_GC(GroundRecord, 0x28);
 
 #endif

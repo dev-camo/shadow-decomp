@@ -26,6 +26,6 @@ class HeavyDog0410 : public BossRootTask {
 
     /* 0x38 */ HeavyDog0410VarParam m_varParam;
 };
-CHECK_SIZEOF(HeavyDog0410, 0x238);
+CHECK_SIZEOF_GC(HeavyDog0410, 0x238);
 
 #endif

@@ -33,6 +33,6 @@ class LineTarget : public Target {
     /* The TurnOver gadget sets the segment between two frames of its model. */
     /* 0x38 */ Sonicteam::System::Geometry::Line m_segment;
 };
-CHECK_SIZEOF(LineTarget, 0x50);
+CHECK_SIZEOF_GC(LineTarget, 0x50);
 
 #endif

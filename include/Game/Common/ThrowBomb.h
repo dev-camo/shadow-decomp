@@ -24,7 +24,7 @@ struct ThrowBombParam {
     /* 0x1C */ float damage;   /* of the explosion */
     /* 0x20 */ bool explodeOnTouch;
 };
-CHECK_SIZEOF(ThrowBombParam, 0x24);
+CHECK_SIZEOF_GC(ThrowBombParam, 0x24);
 
 /* ThrowBomb (class name from RTTI): the interface of the 0xD4-byte ThrowBombImpl objects that
  * CreateThrowBomb and SpawnThrowBomb create (ThrowBomb.cpp). ThrowBombImpl's RTTI lists

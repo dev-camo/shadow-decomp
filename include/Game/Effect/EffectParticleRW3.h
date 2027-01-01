@@ -26,7 +26,7 @@ class EffectParticleRW3 : public System::EffectParticle {
      * as EffectParticle3DRW3 does with its clumps. Nothing sets it after the constructor. */
     /* 0x144 */ RpWorld *m_world;
 };
-CHECK_SIZEOF(EffectParticleRW3, 0x148);
+CHECK_SIZEOF_GC(EffectParticleRW3, 0x148);
 
 } // namespace RW3
 } // namespace Effect

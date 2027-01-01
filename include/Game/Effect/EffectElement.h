@@ -187,7 +187,7 @@ class EffectElement {
     /* 0xE4 */ Vector3 m_scale;
     /* 0xF0 */ Vector3 m_velocity;
 };
-CHECK_SIZEOF(EffectElement, 0xFC);
+CHECK_SIZEOF_GC(EffectElement, 0xFC);
 
 } // namespace System
 } // namespace Effect

@@ -29,6 +29,6 @@ class EnemyFlyerCommon : public TEnemyCommonBase,
      * calls it out of line (0x80191AB4) instead of expanding it. */
     virtual ~EnemyFlyerCommon() {}
 };
-CHECK_SIZEOF(EnemyFlyerCommon, 0x26C);
+CHECK_SIZEOF_GC(EnemyFlyerCommon, 0x26C);
 
 #endif

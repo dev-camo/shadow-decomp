@@ -111,7 +111,7 @@ class PjsEventScript {
     /* 0x10 */ char m_path[0x24];
 };
 /* The next object starts 0x34 bytes later in USA (GUPE8P) (0x805801D4 to 0x80580208). */
-CHECK_SIZEOF(PjsEventScript, 0x34);
+CHECK_SIZEOF_GC(PjsEventScript, 0x34);
 
 typedef Sonicteam::System::Singleton<PjsEventScript,
                                      Sonicteam::System::CreateStatic<PjsEventScript> >

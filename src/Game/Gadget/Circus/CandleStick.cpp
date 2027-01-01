@@ -128,7 +128,7 @@ class CandleStick : public Gadget {
     /* 0x54 */ CandleStickParams m_params;
     /* 0x58 */ AudioLoopHandle m_sound;
 };
-CHECK_SIZEOF(CandleStick, 0x78);
+CHECK_SIZEOF_GC(CandleStick, 0x78);
 
 const char *CandleStick::s_name = "CandleStick";
 

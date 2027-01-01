@@ -115,7 +115,7 @@ struct BalloonParam {
     /* The character info of the generator, which receives a DeadCommand when the balloon bursts. */
     /* 0x1C */ boost::weak_ptr<GadgetCharInfo> m_generator;
 };
-CHECK_SIZEOF(BalloonParam, 0x24);
+CHECK_SIZEOF_GC(BalloonParam, 0x24);
 
 /* ShootingGame::Balloon (class name from RTTI): one balloon of the PARK_BALLOON gadget. It rises
  * from its start position until it has risen m_param.m_height, or bursts when an attack hits it:
@@ -152,7 +152,7 @@ class Balloon : public Task {
     /* 0x40 */ State m_state;
     /* 0x44 */ BalloonParam m_param;
 };
-CHECK_SIZEOF(ShootingGame::Balloon, 0x68);
+CHECK_SIZEOF_GC(ShootingGame::Balloon, 0x68);
 
 /* The gadget parameters in the order of the descriptor's table. The constructor clears them. */
 struct BalloonGeneratorParams {

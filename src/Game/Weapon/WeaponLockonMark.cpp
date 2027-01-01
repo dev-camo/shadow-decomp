@@ -61,7 +61,7 @@ class LockonMarkImpl {
     /* 0x30 */ State m_state;
     /* 0x34 */ boost::shared_ptr<Render> m_layer;
 };
-CHECK_SIZEOF(Weapon::LockonMarkImpl, 0x3C);
+CHECK_SIZEOF_GC(Weapon::LockonMarkImpl, 0x3C);
 
 LockonMarkImpl::LockonMarkImpl(const boost::weak_ptr<Target> &target)
     : m_target(target), m_texture0(NULL), m_texture1(NULL) {

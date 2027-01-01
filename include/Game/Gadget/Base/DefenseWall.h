@@ -92,7 +92,7 @@ class SetDefenseWall : public Gadget {
     /* 0x74 */ Vector3 m_colliPosition;
     /* 0x80 */ Angle3 m_colliRotation;
 };
-CHECK_SIZEOF(SetDefenseWall, 0x90);
+CHECK_SIZEOF_GC(SetDefenseWall, 0x90);
 
 } // namespace DefenseWall
 

@@ -62,6 +62,6 @@ class GunBuilding : public Gadget {
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment (0x58 bytes in the PS2
  * release (SLUS-21261), allocation at 0x636C48). */
-CHECK_SIZEOF(GunBuilding, 0x60);
+CHECK_SIZEOF_GC(GunBuilding, 0x60);
 
 #endif

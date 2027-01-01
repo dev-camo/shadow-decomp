@@ -72,7 +72,7 @@ class RocketLauncher : public WeaponLockonBase {
     static const char *s_name8;
     static int s_ammo8;
 };
-CHECK_SIZEOF(Weapon::RocketLauncher, 0x3C);
+CHECK_SIZEOF_GC(Weapon::RocketLauncher, 0x3C);
 
 const char *RocketLauncher::s_name4 = "RocketLauncher4";
 int RocketLauncher::s_ammo4 = 12;

@@ -36,7 +36,7 @@ class CharaColliGeneralCharInfo : public CharaColliGeneral {
     virtual void SetRotation(const Angle3 &rotation) {}
     virtual void FollowOwner();
 };
-CHECK_SIZEOF(CharaColliGeneralCharInfo, 0x6C);
+CHECK_SIZEOF_GC(CharaColliGeneralCharInfo, 0x6C);
 
 } // namespace CharaColli
 } // namespace System

@@ -188,7 +188,7 @@ class BkNinja : public EnemyWalkerCommon {
      * 10 degrees about x and y respectively. */
     /* 0x31C */ Angle2 m_armAngles;
 };
-CHECK_SIZEOF(BkNinja, 0x328);
+CHECK_SIZEOF_GC(BkNinja, 0x328);
 
 /* BkNinja::BkNinjaTask (class name from RTTI): the BK_NINJA gadget. */
 class BkNinjaTask : public EnemyTemplate<BkNinja, BkNinjaAI> {
@@ -202,7 +202,7 @@ class BkNinjaTask : public EnemyTemplate<BkNinja, BkNinjaAI> {
     static void Create(SetAdapter *owner);
     static const char *s_name;
 };
-CHECK_SIZEOF(BkNinjaTask, 0x3D8);
+CHECK_SIZEOF_GC(BkNinjaTask, 0x3D8);
 
 } // namespace BkNinja
 

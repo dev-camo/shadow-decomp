@@ -27,7 +27,7 @@ class EffectParticlePJS : public SonicteamUSA::System::Effect::EffectParticleUSA
         : EffectParticleUSA(definition, info, manager) {}
     virtual ~EffectParticlePJS() {}
 };
-CHECK_SIZEOF(EffectParticlePJS, 0x14C);
+CHECK_SIZEOF_GC(EffectParticlePJS, 0x14C);
 
 class EffectArrangerPJS : public SonicteamUSA::System::Effect::EffectArrangerUSA {
   public:
@@ -36,7 +36,7 @@ class EffectArrangerPJS : public SonicteamUSA::System::Effect::EffectArrangerUSA
         : EffectArrangerUSA(definition, info, manager) {}
     virtual ~EffectArrangerPJS() {}
 };
-CHECK_SIZEOF(EffectArrangerPJS, 0x11C);
+CHECK_SIZEOF_GC(EffectArrangerPJS, 0x11C);
 
 class EffectRayPJS : public SonicteamUSA::System::Effect::EffectRayUSA {
   public:
@@ -45,7 +45,7 @@ class EffectRayPJS : public SonicteamUSA::System::Effect::EffectRayUSA {
         : EffectRayUSA(definition, info, manager) {}
     virtual ~EffectRayPJS() {}
 };
-CHECK_SIZEOF(EffectRayPJS, 0x13C);
+CHECK_SIZEOF_GC(EffectRayPJS, 0x13C);
 
 class EffectLocusPJS : public SonicteamUSA::System::Effect::EffectLocusUSA {
   public:
@@ -54,7 +54,7 @@ class EffectLocusPJS : public SonicteamUSA::System::Effect::EffectLocusUSA {
         : EffectLocusUSA(definition, info, manager) {}
     virtual ~EffectLocusPJS() {}
 };
-CHECK_SIZEOF(EffectLocusPJS, 0x180);
+CHECK_SIZEOF_GC(EffectLocusPJS, 0x180);
 
 class EffectGlobalParamPJS : public SonicteamUSA::System::Effect::EffectGlobalParamUSA {
   public:
@@ -63,7 +63,7 @@ class EffectGlobalParamPJS : public SonicteamUSA::System::Effect::EffectGlobalPa
         : EffectGlobalParamUSA(definition, info, manager) {}
     virtual ~EffectGlobalParamPJS() {}
 };
-CHECK_SIZEOF(EffectGlobalParamPJS, 0x20C);
+CHECK_SIZEOF_GC(EffectGlobalParamPJS, 0x20C);
 
 class EffectLensFlarePJS : public RW3::EffectLensFlareRW3 {
   public:
@@ -72,7 +72,7 @@ class EffectLensFlarePJS : public RW3::EffectLensFlareRW3 {
         : EffectLensFlareRW3(definition, info, manager) {}
     virtual ~EffectLensFlarePJS() {}
 };
-CHECK_SIZEOF(EffectLensFlarePJS, 0x128);
+CHECK_SIZEOF_GC(EffectLensFlarePJS, 0x128);
 
 class EffectShimmerPJS : public SonicteamUSA::System::Effect::EffectShimmerUSA {
   public:
@@ -81,7 +81,7 @@ class EffectShimmerPJS : public SonicteamUSA::System::Effect::EffectShimmerUSA {
         : EffectShimmerUSA(definition, info, manager) {}
     virtual ~EffectShimmerPJS() {}
 };
-CHECK_SIZEOF(EffectShimmerPJS, 0x1D8);
+CHECK_SIZEOF_GC(EffectShimmerPJS, 0x1D8);
 
 /* Original preconditions: when info casts to EffectLaunchInfoUSA *, definition must be non-null
  * and its dynamic type must match its type tag (EffectParticleDefinition through

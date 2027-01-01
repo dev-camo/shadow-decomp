@@ -13,7 +13,7 @@ class EffectArrangerRW3 : public System::EffectArranger {
                       System::EffectManager *manager);
     virtual ~EffectArrangerRW3();
 };
-CHECK_SIZEOF(EffectArrangerRW3, 0x11C);
+CHECK_SIZEOF_GC(EffectArrangerRW3, 0x11C);
 
 } // namespace RW3
 } // namespace Effect

@@ -123,7 +123,7 @@ class Result2PAction : public IAction {
     Result2PAction(const Result2PAction &);
     Result2PAction &operator=(const Result2PAction &);
 };
-CHECK_SIZEOF(Result2PAction, 0x3C);
+CHECK_SIZEOF_GC(Result2PAction, 0x3C);
 
 } // namespace StageAction
 

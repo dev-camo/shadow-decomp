@@ -42,7 +42,7 @@ class WeaponCannonBase : public WeaponBase {
 
     /* 0x38 */ int m_firedCount;
 };
-CHECK_SIZEOF(Weapon::WeaponCannonBase, 0x3C);
+CHECK_SIZEOF_GC(Weapon::WeaponCannonBase, 0x3C);
 
 } // namespace Weapon
 

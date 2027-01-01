@@ -34,7 +34,7 @@ struct MeteorsParams {
     /* 0x14 */ Angle3 m_rotateSpeed; /* radians per second about x, y and z */
     /* 0x20 */ float m_lifetime;     /* seconds of movement before it breaks up */
 };
-CHECK_SIZEOF(MeteorsParams, 0x24);
+CHECK_SIZEOF_GC(MeteorsParams, 0x24);
 
 /* Meteors (class name from the bound callbacks' RTTI strings; the gadget's descriptor is
  * "METEOR_S"): a meteor that waits until a character comes within its range, then flies along its
@@ -91,7 +91,7 @@ class Meteors {
     /* 0x50 */ float m_timer;  /* counts the lifetime down while moving (inferred) */
     /* 0x54 */ float m_health; /* 1 at start; attacks subtract their damage (inferred) */
 };
-CHECK_SIZEOF(Meteors, 0x58);
+CHECK_SIZEOF_GC(Meteors, 0x58);
 
 /* MeteorsTask (class name from RTTI): a task that owns a Meteors through a shared pointer. Its
  * constructor (0x8021E334) creates the Meteors from its arguments; state is the Meteors' initial

@@ -137,7 +137,7 @@ class UpDownReel : public Gadget {
     /* 0x98 */ BitSet32 m_rideFlags;
     /* 0x9C */ AudioLoopHandle m_sound;
 };
-CHECK_SIZEOF(UpDownReel, 0xB8);
+CHECK_SIZEOF_GC(UpDownReel, 0xB8);
 
 } // namespace UpDownReel
 

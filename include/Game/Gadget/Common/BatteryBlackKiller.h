@@ -162,7 +162,7 @@ class BatteryBlackKiller : public TVehicleBase {
 
     static const char *s_name;
 };
-CHECK_SIZEOF(Vehicle::BatteryBlackKiller, 0x1EC);
+CHECK_SIZEOF_GC(Vehicle::BatteryBlackKiller, 0x1EC);
 
 } // namespace Vehicle
 

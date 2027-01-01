@@ -35,7 +35,7 @@ class CameraTargetInfo {
     virtual void Copy(const CameraTargetInfo *other) = 0;
     virtual ~CameraTargetInfo();
 };
-CHECK_SIZEOF(CameraTargetInfo, 0x40);
+CHECK_SIZEOF_GC(CameraTargetInfo, 0x40);
 
 } // namespace Camera
 } // namespace System

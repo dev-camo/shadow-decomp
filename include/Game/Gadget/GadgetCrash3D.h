@@ -71,7 +71,7 @@ struct EffectCrash3DParams {
     /* 0x36 */ s16 lightNum; /* the entry of the light table (CLIGHT) for the pieces */
     /* 0x38 */ RotateOrder rotateOrder;
 };
-CHECK_SIZEOF(EffectCrash3DParams, 0x3C);
+CHECK_SIZEOF_GC(EffectCrash3DParams, 0x3C);
 
 /* What a TObjEffCrash3DR is made from. The members are the ones that the implicit copy assignment
  * (USA (GUPE8P) 0x8015F140) copies: it skips the bytes at 0x4B and 0x55-0x57, which are padding.
@@ -112,7 +112,7 @@ struct EffectCrash3DRParams {
     /* 0x54 */ u8 playsEffects;               /* the particle effects of the clump play */
     /* 0x58 */ RotateOrder rotateOrder;
 };
-CHECK_SIZEOF(EffectCrash3DRParams, 0x5C);
+CHECK_SIZEOF_GC(EffectCrash3DRParams, 0x5C);
 
 namespace GadgetCrash3D {
 
@@ -156,7 +156,7 @@ class TObjEffCrash3DRChildObj : public Task {
      * starts with a different orientation from the object's. */
     /* 0x80 */ RotateOrder m_rotateOrder;
 };
-CHECK_SIZEOF(TObjEffCrash3DRChildObj, 0x88);
+CHECK_SIZEOF_GC(TObjEffCrash3DRChildObj, 0x88);
 
 /* Clones the clump of an EffectCrash3DRParams and creates a TObjEffCrash3DRChildObj for frames of
  * the clone's animation hierarchy (see the constructor); finishes once all of them have. */
@@ -183,7 +183,7 @@ class TObjEffCrash3DR : public Task {
     /* 0x48 */ RwBlendFunction m_blendFunction;
     /* 0x4C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
 };
-CHECK_SIZEOF(TObjEffCrash3DR, 0x58);
+CHECK_SIZEOF_GC(TObjEffCrash3DR, 0x58);
 
 /* One piece of a TObjEffCrash3D: a clone of one of its clumps, thrown from a random point around
  * the origin, or from the origin itself when the type is neither of the two. */
@@ -215,7 +215,7 @@ class TObjEffCrash3DChildObj : public Task {
     /* 0x68 */ s16 m_time;
     /* 0x6C */ RotateOrder m_rotateOrder; /* as TObjEffCrash3DRChildObj's in SetPosition */
 };
-CHECK_SIZEOF(TObjEffCrash3DChildObj, 0x70);
+CHECK_SIZEOF_GC(TObjEffCrash3DChildObj, 0x70);
 
 /* Creates the TObjEffCrash3DChildObj pieces of an EffectCrash3DParams; finishes once all of them
  * have. */
@@ -230,7 +230,7 @@ class TObjEffCrash3D : public Task {
     /* 0x28 */ Vector3 m_position;
     /* 0x34 */ Vector3 m_rotation;
 };
-CHECK_SIZEOF(TObjEffCrash3D, 0x40);
+CHECK_SIZEOF_GC(TObjEffCrash3D, 0x40);
 
 /* Creates the random number generator and the two tables of parameters that the crash effects use,
  * and sets the times of the pieces. The first callback of the GadgetCommonDataStart set-object

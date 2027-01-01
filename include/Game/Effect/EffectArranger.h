@@ -38,7 +38,7 @@ class EffectArranger : public EffectElement {
     void UpdateLaunchCommands(float deltaTime);
     bool HasLaunchCommand();
 };
-CHECK_SIZEOF(EffectArranger, 0x11C);
+CHECK_SIZEOF_GC(EffectArranger, 0x11C);
 
 } // namespace System
 } // namespace Effect

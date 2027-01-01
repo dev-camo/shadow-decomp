@@ -83,6 +83,6 @@ class EnemyWeapon {
         return m_lastShotAttemptFrame + 1 < frame;
     }
 };
-CHECK_SIZEOF(EnemyWeapon, 0x68);
+CHECK_SIZEOF_GC(EnemyWeapon, 0x68);
 
 #endif

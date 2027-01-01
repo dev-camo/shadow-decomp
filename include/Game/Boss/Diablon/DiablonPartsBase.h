@@ -133,7 +133,7 @@ class PartsBase {
     PartsBase(const PartsBase &);
     PartsBase &operator=(const PartsBase &);
 };
-CHECK_SIZEOF(Boss::Diablon::Parts::PartsBase, 0x24);
+CHECK_SIZEOF_GC(Boss::Diablon::Parts::PartsBase, 0x24);
 
 } // namespace Parts
 } // namespace Diablon

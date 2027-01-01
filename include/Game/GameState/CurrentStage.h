@@ -122,6 +122,6 @@ struct CurrentStage {
     /* The Slow task of Player::Effect runs. */
     /* 0x23 */ bool isSlowMotionActive;
 };
-CHECK_SIZEOF(CurrentStage, 0x24);
+CHECK_SIZEOF_GC(CurrentStage, 0x24);
 
 #endif

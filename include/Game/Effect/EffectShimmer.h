@@ -52,7 +52,7 @@ class EffectShimmer : public EffectElement {
     /* Member function in the North American Xbox release (0x38ED10); name inferred. */
     void UpdateCommands(float deltaTime);
 };
-CHECK_SIZEOF(EffectShimmer, 0x158);
+CHECK_SIZEOF_GC(EffectShimmer, 0x158);
 
 } // namespace System
 } // namespace Effect

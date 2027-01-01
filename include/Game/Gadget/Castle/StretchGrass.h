@@ -61,7 +61,7 @@ struct StretchGrassState {
      * nobody. */
     /* 0x28 */ bool m_released;
 };
-CHECK_SIZEOF(StretchGrassState, 0x2C);
+CHECK_SIZEOF_GC(StretchGrassState, 0x2C);
 
 /* StretchGrass::SetStretchGrass (class name from RTTI; the gadget's descriptor is "NOBI_KUSA"): a
  * stretching grass. A character in its collision sphere is taken out of control and carried while
@@ -116,7 +116,7 @@ class SetStretchGrass : public Gadget {
     /* 0xB0 */ Angle3 m_launchAngles;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
-CHECK_SIZEOF(SetStretchGrass, 0xC0);
+CHECK_SIZEOF_GC(SetStretchGrass, 0xC0);
 
 } // namespace StretchGrass
 

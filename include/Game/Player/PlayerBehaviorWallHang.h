@@ -32,9 +32,9 @@ class InitializeArgsWallHang : public InitializeArgs {
     /* 0x08 */ Vector3 m_wallNormal;
     /* 0x14 */ boost::weak_ptr<CharInfo> m_charInfo; /* to which the wall belongs; may be empty */
 };
-CHECK_SIZEOF(InitializeArgsWallHang, 0x1C);
-CHECK_OFFSETOF(InitializeArgsWallHang, m_wallNormal, 0x8);
-CHECK_OFFSETOF(InitializeArgsWallHang, m_charInfo, 0x14);
+CHECK_SIZEOF_GC(InitializeArgsWallHang, 0x1C);
+CHECK_OFFSETOF_GC(InitializeArgsWallHang, m_wallNormal, 0x8);
+CHECK_OFFSETOF_GC(InitializeArgsWallHang, m_charInfo, 0x14);
 
 /* Player::Behavior::WallHang (class name from RTTI): the player holds on to a wall at its side,
  * runs along it or jumps off, 0x50 bytes. m_mode, m_restTime and m_hangSide have their names from
@@ -102,7 +102,7 @@ class WallHang : public Behavior {
     /* 0x44 */ Side m_hangSide;
     /* 0x48 */ boost::weak_ptr<CharInfo> m_wallInfo; /* to which the wall belongs */
 };
-CHECK_SIZEOF(WallHang, 0x50);
+CHECK_SIZEOF_GC(WallHang, 0x50);
 
 extern const BehaviorDesc g_wallHangBehaviorDesc;
 

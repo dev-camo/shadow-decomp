@@ -94,7 +94,7 @@ class ManagerTask : public Task {
     /* 0x48 */ BitSet32 m_warpFlags; /* WarpFlag bits */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
-CHECK_SIZEOF(WarpHole::ManagerTask, 0x50);
+CHECK_SIZEOF_GC(WarpHole::ManagerTask, 0x50);
 
 /* The search that the warp hole's command handler passes to FindPartner (name inferred). The
  * handler fills m_self and m_owner; FindPartner fills the rest when it finds the partner. Nothing
@@ -108,7 +108,7 @@ struct PartnerSearch {
     /* 0x18 */ boost::weak_ptr<CharInfo> m_user;       /* the character that used the hole */
     /* 0x20 */ bool m_found;
 };
-CHECK_SIZEOF(WarpHole::PartnerSearch, 0x24);
+CHECK_SIZEOF_GC(WarpHole::PartnerSearch, 0x24);
 
 /* WarpHole::SetWarpHole (class name from RTTI; the gadget's descriptor is "WARP_HOLE"): a warp hole
  * with COMMON_EFFECT_WARP and a collision sphere of radius 20 (in a GadgetCharCollision) at the
@@ -161,7 +161,7 @@ class SetWarpHole : public Gadget {
     /* 0x60 */ s32 m_comId;                          /* the owner's com id (SetAdapter::GetComId) */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
-CHECK_SIZEOF(WarpHole::SetWarpHole, 0x68);
+CHECK_SIZEOF_GC(WarpHole::SetWarpHole, 0x68);
 
 } // namespace WarpHole
 

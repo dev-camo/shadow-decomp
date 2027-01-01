@@ -146,6 +146,6 @@ class ArkLaser : public Gadget {
      * the destructor. */
     /* 0x64 */ AudioLoopHandle m_sound;
 };
-CHECK_SIZEOF(ArkLaser, 0x80);
+CHECK_SIZEOF_GC(ArkLaser, 0x80);
 
 #endif

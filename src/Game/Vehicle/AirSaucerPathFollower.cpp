@@ -28,7 +28,7 @@ class AirSaucerPathFollower::Impl {
      * backward one turns the forward vector from -Z to +Z. */
     /* 0x7C */ PathDirection m_direction;
 };
-CHECK_SIZEOF(AirSaucerPathFollower::Impl, 0x80);
+CHECK_SIZEOF_GC(AirSaucerPathFollower::Impl, 0x80);
 
 /* The path filter of the Air Saucer: it slides along rails (name inferred). */
 static bool IsAirSaucerPath(const PathFilterRecord *record) {

@@ -18,7 +18,7 @@ class EffectObjectPJS : public SonicteamUSA::System::Effect::EffectObjectUSA {
 
     /* 0x160 */ std::string m_key; /* name inferred */
 };
-CHECK_SIZEOF(EffectObjectPJS, 0x16C);
+CHECK_SIZEOF_GC(EffectObjectPJS, 0x16C);
 
 } // namespace PJS
 } // namespace Effect

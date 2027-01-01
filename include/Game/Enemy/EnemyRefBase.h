@@ -15,6 +15,6 @@ class EnemyRefBase : public Enemy, public virtual EnemyReferer {
     }
     virtual ~EnemyRefBase() {}
 };
-CHECK_SIZEOF(EnemyRefBase, 0x108);
+CHECK_SIZEOF_GC(EnemyRefBase, 0x108);
 
 #endif

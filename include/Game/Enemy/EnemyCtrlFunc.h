@@ -38,7 +38,7 @@ class EnemyCtrlFunc {
     }
     virtual void ResetCtrl() {} // 0x20
 };
-CHECK_OFFSETOF(EnemyCtrlFunc, m_targetRotation, 0xC);
-CHECK_SIZEOF(EnemyCtrlFunc, 0x1C);
+CHECK_OFFSETOF_GC(EnemyCtrlFunc, m_targetRotation, 0xC);
+CHECK_SIZEOF_GC(EnemyCtrlFunc, 0x1C);
 
 #endif

@@ -39,7 +39,7 @@ class WeaponStickBase : public WeaponBase {
   private:
     /* 0x38 */ boost::scoped_ptr<WeaponStickBaseImpl> m_impl; /* name inferred */
 };
-CHECK_SIZEOF(Weapon::WeaponStickBase, 0x3C);
+CHECK_SIZEOF_GC(Weapon::WeaponStickBase, 0x3C);
 
 } // namespace Weapon
 

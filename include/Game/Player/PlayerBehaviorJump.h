@@ -79,7 +79,7 @@ class Jump : public Behavior {
     /* 0x34 */ Vector3 m_facing;   /* see FLAG_KEEP_FACING */
     /* 0x40 */ int m_noLandFrames; /* frames until the ground counts */
 };
-CHECK_SIZEOF(Jump, 0x44);
+CHECK_SIZEOF_GC(Jump, 0x44);
 
 extern const BehaviorDesc g_jumpBehaviorDesc;
 

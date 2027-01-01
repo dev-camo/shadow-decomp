@@ -36,7 +36,7 @@ class EggBazooka : public WeaponCannonBase {
 
     static const char *s_name;
 };
-CHECK_SIZEOF(Weapon::EggBazooka, 0x3C);
+CHECK_SIZEOF_GC(Weapon::EggBazooka, 0x3C);
 
 const char *EggBazooka::s_name = "EggBazooka";
 

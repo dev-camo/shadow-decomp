@@ -154,7 +154,7 @@ class BkWormBase : public EnemyWalkerCommon {
     /* For each shot, from LockOn to Shoot. */
     /* 0x2B4 */ boost::shared_ptr<Weapon::LockonTarget> m_lockonTargets[6];
 };
-CHECK_SIZEOF(BkWormBase, 0x2E8);
+CHECK_SIZEOF_GC(BkWormBase, 0x2E8);
 
 /* Original RTTI name: the BK_WORM gadget. */
 class BkWorm : public EnemyTemplate<BkWormBase, BkWormAI> {
@@ -171,6 +171,6 @@ class BkWorm : public EnemyTemplate<BkWormBase, BkWormAI> {
     static void Create(SetAdapter *owner);
     static const char *s_name;
 };
-CHECK_SIZEOF(BkWorm, 0x3A0);
+CHECK_SIZEOF_GC(BkWorm, 0x3A0);
 
 #endif

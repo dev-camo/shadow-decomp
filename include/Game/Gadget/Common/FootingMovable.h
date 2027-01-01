@@ -236,7 +236,7 @@ class FootingMovable : public Gadget {
     /* 0x160 */ float m_syncTime;
     /* 0x164 */ BitSet32 m_flags; /* Flag bits */
 };
-CHECK_SIZEOF(FootingMovable, 0x168);
+CHECK_SIZEOF_GC(FootingMovable, 0x168);
 
 } // namespace FootingMovable
 

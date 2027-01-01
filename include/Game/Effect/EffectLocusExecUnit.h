@@ -27,7 +27,7 @@ class EffectLocusExecUnit {
     /* 0x38 */ EffectLocusExecUnit *m_prev;
     /* 0x3C */ EffectLocusExecUnit *m_next;
 };
-CHECK_SIZEOF(EffectLocusExecUnit, 0x40);
+CHECK_SIZEOF_GC(EffectLocusExecUnit, 0x40);
 
 } // namespace System
 } // namespace Effect

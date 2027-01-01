@@ -27,7 +27,7 @@ class EffectShimmerRW3 : public System::EffectShimmer {
     /* 0x1D0 */ float m_phaseX;
     /* 0x1D4 */ float m_phaseY;
 };
-CHECK_SIZEOF(EffectShimmerRW3, 0x1D8);
+CHECK_SIZEOF_GC(EffectShimmerRW3, 0x1D8);
 
 } // namespace RW3
 } // namespace Effect

@@ -28,7 +28,7 @@ class DebugDispLine : public DebugDispBase {
     /* 0x08 */ Sonicteam::System::Geometry::Line m_segment;
     /* 0x20 */ float m_width;
 };
-CHECK_SIZEOF(DebugDispLine, 0x24);
+CHECK_SIZEOF_GC(DebugDispLine, 0x24);
 
 } // namespace System
 } // namespace SonicteamUSA

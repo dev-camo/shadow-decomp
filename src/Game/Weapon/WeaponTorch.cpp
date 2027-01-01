@@ -80,9 +80,9 @@ class Torch : public Weapon::WeaponStickBase {
     /* 0x7C */ Vector3 m_lastTip;
     /* 0x88 */ boost::shared_ptr<CharaColliBase> m_colli;
 };
-CHECK_OFFSETOF(Torch, m_points, 0x3C);
-CHECK_OFFSETOF(Torch, m_colli, 0x88);
-CHECK_SIZEOF(Torch, 0x90);
+CHECK_OFFSETOF_GC(Torch, m_points, 0x3C);
+CHECK_OFFSETOF_GC(Torch, m_colli, 0x88);
+CHECK_SIZEOF_GC(Torch, 0x90);
 
 /* TorchItem (class name from RTTI): the torch's pickup, with the flame on its model frame 2. */
 class TorchItem : public Weapon::Item {
@@ -99,7 +99,7 @@ class TorchItem : public Weapon::Item {
     /* 0x1C */ boost::weak_ptr<EffectElement> m_flame;
 };
 CHECK_OFFSETOF(TorchItem, m_flamePosition, 0x10);
-CHECK_SIZEOF(TorchItem, 0x24);
+CHECK_SIZEOF_GC(TorchItem, 0x24);
 
 Torch::Torch(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, float damage,
              int resourceKey, const WeaponModelDesc *desc)

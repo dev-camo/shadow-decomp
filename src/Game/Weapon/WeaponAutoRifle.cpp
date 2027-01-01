@@ -42,7 +42,7 @@ class AutoRifle : public WeaponGunBase {
 
     static const char *s_name;
 };
-CHECK_SIZEOF(Weapon::AutoRifle, 0x3C);
+CHECK_SIZEOF_GC(Weapon::AutoRifle, 0x3C);
 
 const char *AutoRifle::s_name = "AutoRifle";
 

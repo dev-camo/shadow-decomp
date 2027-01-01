@@ -38,6 +38,6 @@ class BkWingLargeAI : public FlyerCommonAI {
     BkWingLargeAI(const BkWingLargeAI &);
     BkWingLargeAI &operator=(const BkWingLargeAI &);
 };
-CHECK_SIZEOF(BkWingLargeAI, 0x94);
+CHECK_SIZEOF_GC(BkWingLargeAI, 0x94);
 
 #endif

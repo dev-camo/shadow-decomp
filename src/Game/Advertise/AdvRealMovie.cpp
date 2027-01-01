@@ -31,7 +31,7 @@ class Phase::phaseImpl {
 
     /* 0x00 */ State m_state; /* name inferred */
 };
-CHECK_SIZEOF(Phase::phaseImpl, 0x4);
+CHECK_SIZEOF_GC(Phase::phaseImpl, 0x4);
 
 Phase::phaseImpl::~phaseImpl() {}
 

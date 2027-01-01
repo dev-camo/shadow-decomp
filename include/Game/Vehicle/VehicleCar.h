@@ -186,7 +186,7 @@ class TVehicleCar : public TVehicleBase {
     /* SetupModels stores a random number below 5 in it (RandomInt); nothing reads it. */
     /* 0x170 */ u32 field_0x170;
 };
-CHECK_SIZEOF(Vehicle::TVehicleCar, 0x174);
+CHECK_SIZEOF_GC(Vehicle::TVehicleCar, 0x174);
 
 /* The entries for the four car types (CarType), that is, for Kind::NormalCar through Kind::Bike
  * (name inferred). */

@@ -172,7 +172,7 @@ class BossCtrlUnit_FixLookCharCamera : public virtual BossCtrlUnit {
     /* The active external camera request (see GetCameraRequest). */
     /* 0x28 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_request;
 };
-CHECK_SIZEOF(BossCtrlUnit_FixLookCharCamera, 0x40);
+CHECK_SIZEOF_GC(BossCtrlUnit_FixLookCharCamera, 0x40);
 
 /* BossCtrlUnit_StageObject: a stage object of a boss arena (behaviour inferred). The constructor
  * sets m_phase to PHASE_AFTER_CTRL, keeps radius in m_radius and a copy of *position in
@@ -197,7 +197,7 @@ class BossCtrlUnit_StageObject : public BossCtrlUnit {
     /* The draw parameters of both clumps (alpha). */
     /* 0x24 */ MaterialParam *m_materialParam;
 };
-CHECK_SIZEOF(BossCtrlUnit_StageObject, 0x28);
+CHECK_SIZEOF_GC(BossCtrlUnit_StageObject, 0x28);
 
 /* BossCtrlUnit_Shadow: drops a shadow below the boss (behaviour inferred from Update). The
  * constructor sets m_phase to PHASE_AFTER_CTRL and keeps size in m_size. */
@@ -214,7 +214,7 @@ class BossCtrlUnit_Shadow : public BossCtrlUnit {
     /* 0x0C */ float m_size;
     /* 0x10 */ GroundRecord m_groundRecord;
 };
-CHECK_SIZEOF(BossCtrlUnit_Shadow, 0x38);
+CHECK_SIZEOF_GC(BossCtrlUnit_Shadow, 0x38);
 
 /* BossCtrlUnit_PlayCameraMotion: plays a camera motion of the boss resources (behaviour inferred).
  * The constructor at 0x802922E0 builds the motion's matrix from position and the three angles at
@@ -264,7 +264,7 @@ class BossCtrlUnit_PlayCameraMotion : public BossCtrlUnit {
     BossCtrlUnit_PlayCameraMotion(const BossCtrlUnit_PlayCameraMotion &);
     BossCtrlUnit_PlayCameraMotion &operator=(const BossCtrlUnit_PlayCameraMotion &);
 };
-CHECK_SIZEOF(BossCtrlUnit_PlayCameraMotion, 0x54);
+CHECK_SIZEOF_GC(BossCtrlUnit_PlayCameraMotion, 0x54);
 
 /* BossCtrlUnit_DamageEff: constructor at 0x80292528. It sets m_phase to PHASE_POST_MODE and passes
  * the variables' m_render and m_materialParam with four float constants to CreateMaterialBlink.

@@ -691,7 +691,7 @@ class BlackBull0412ModeCtrlUnit_ATK_CHARGE : public BlackBull0412CtrlUnit,
     /* 0x38 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_collis[2];
     /* 0x48 */ CallbackSlot<void, _stMtnCallbackParam &> m_callback;
 };
-CHECK_SIZEOF(BlackBull0412ModeCtrlUnit_ATK_CHARGE, 0x64);
+CHECK_SIZEOF_GC(BlackBull0412ModeCtrlUnit_ATK_CHARGE, 0x64);
 
 class BlackBull0412ModeCtrlUnit_ATK_CLOSERANGE : public BlackBull0412CtrlUnit {
   public:

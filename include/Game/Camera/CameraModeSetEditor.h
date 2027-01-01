@@ -39,10 +39,10 @@ class CameraModeSetEditor : public PJSCameraMode {
      * become 0 or negative. */
     /* 0xBC */ float m_distance;
 };
-CHECK_OFFSETOF(CameraModeSetEditor, m_angles, 0xAC);
-CHECK_OFFSETOF(CameraModeSetEditor, m_moveSpeed, 0xB8);
-CHECK_OFFSETOF(CameraModeSetEditor, m_distance, 0xBC);
-CHECK_SIZEOF(CameraModeSetEditor, 0xC0);
+CHECK_OFFSETOF_GC(CameraModeSetEditor, m_angles, 0xAC);
+CHECK_OFFSETOF_GC(CameraModeSetEditor, m_moveSpeed, 0xB8);
+CHECK_OFFSETOF_GC(CameraModeSetEditor, m_distance, 0xBC);
+CHECK_SIZEOF_GC(CameraModeSetEditor, 0xC0);
 
 } // namespace PJSCamera
 

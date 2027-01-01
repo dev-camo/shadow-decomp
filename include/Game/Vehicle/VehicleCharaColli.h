@@ -61,6 +61,6 @@ class VehicleCharaColli {
     VehicleCharaColli(const VehicleCharaColli &);
     VehicleCharaColli &operator=(const VehicleCharaColli &);
 };
-CHECK_SIZEOF(VehicleCharaColli, 0x28);
+CHECK_SIZEOF_GC(VehicleCharaColli, 0x28);
 
 #endif

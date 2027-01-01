@@ -76,7 +76,7 @@ class SuctionPillar : public Gadget {
     /* 0x74 */ boost::weak_ptr<Vibration::RequestHandle> m_vibration; /* while it rises */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
-CHECK_SIZEOF(SuctionPillar, 0x80);
+CHECK_SIZEOF_GC(SuctionPillar, 0x80);
 
 } // namespace SuctionPillar
 

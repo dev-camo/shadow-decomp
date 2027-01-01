@@ -110,7 +110,7 @@ class LineHang : public Behavior {
     /* 0x54 */ BitSet32 m_flags;   /* Flag */
     /* 0x58 */ float m_blendTimer; /* seconds until the player is at its place */
 };
-CHECK_SIZEOF(LineHang, 0x5C);
+CHECK_SIZEOF_GC(LineHang, 0x5C);
 
 extern const BehaviorDesc g_lineHangBehaviorDesc;
 

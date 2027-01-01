@@ -67,7 +67,7 @@ class BkWingSmallBase : public FlyerCommonBase {
      * the enemy's boundary (name inferred). */
     /* 0x348 */ float m_voiceTimer;
 };
-CHECK_SIZEOF(BkWingSmallBase, 0x350);
+CHECK_SIZEOF_GC(BkWingSmallBase, 0x350);
 
 /* Original RTTI name: the BK_WINGSMALL gadget. */
 class BkWingSmall : public EnemyTemplate<BkWingSmallBase, BkWingSmallAI> {
@@ -81,6 +81,6 @@ class BkWingSmall : public EnemyTemplate<BkWingSmallBase, BkWingSmallAI> {
     static void Create(SetAdapter *owner);
     static const char *s_name;
 };
-CHECK_SIZEOF(BkWingSmall, 0x420);
+CHECK_SIZEOF_GC(BkWingSmall, 0x420);
 
 #endif

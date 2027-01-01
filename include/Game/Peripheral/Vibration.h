@@ -129,7 +129,7 @@ class RequestWithPos : public Request {
 
     /* 0x4C */ Vector3 m_position;
 };
-CHECK_SIZEOF(RequestWithPos, 0x58);
+CHECK_SIZEOF_GC(RequestWithPos, 0x58);
 
 /* Drives the motor of one pad (ServerGC on the GameCube; vtable slots from the calls in
  * ManagerUnit::Impl::Update; names inferred). */

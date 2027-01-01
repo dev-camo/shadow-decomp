@@ -107,7 +107,7 @@ class ChaoData : public SetAdapterState {
     /* 0x04 */ BitSet32 m_flags; /* Flag bits */
     /* 0x08 */ Vector3 m_position;
 };
-CHECK_SIZEOF(ChaoData, 0x14);
+CHECK_SIZEOF_GC(ChaoData, 0x14);
 
 class Chao {
   public:
@@ -161,7 +161,7 @@ class Chao {
     /* 0x55 */ u8 m_comId;                 /* the owner's com id (SetAdapter::GetComId) */
     /* 0x58 */ const ChaoMotion *m_motion; /* the motion being shown */
 };
-CHECK_SIZEOF(Chao, 0x5C);
+CHECK_SIZEOF_GC(Chao, 0x5C);
 
 class ChaoHolder : public Gadget {
   public:

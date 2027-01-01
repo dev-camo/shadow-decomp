@@ -102,12 +102,12 @@ class RangeCylinder : public RangeBase {
     /* 0xB0 */ Sonicteam::System::Geometry::Line m_axis;
     /* 0xC8 */ Vector3 m_direction;
 };
-CHECK_OFFSETOF(RangeCylinder, m_cylinder, 0x2C);
-CHECK_OFFSETOF(RangeCylinder, m_world, 0x50);
-CHECK_OFFSETOF(RangeCylinder, m_inverseWorld, 0x80);
-CHECK_OFFSETOF(RangeCylinder, m_axis, 0xB0);
-CHECK_OFFSETOF(RangeCylinder, m_direction, 0xC8);
-CHECK_SIZEOF(RangeCylinder, 0xD4);
+CHECK_OFFSETOF_GC(RangeCylinder, m_cylinder, 0x2C);
+CHECK_OFFSETOF_GC(RangeCylinder, m_world, 0x50);
+CHECK_OFFSETOF_GC(RangeCylinder, m_inverseWorld, 0x80);
+CHECK_OFFSETOF_GC(RangeCylinder, m_axis, 0xB0);
+CHECK_OFFSETOF_GC(RangeCylinder, m_direction, 0xC8);
+CHECK_SIZEOF_GC(RangeCylinder, 0xD4);
 
 } // namespace Range
 } // namespace System

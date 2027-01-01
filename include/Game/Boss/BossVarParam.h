@@ -40,7 +40,7 @@ struct BossCollisionDesc {
     /* 0x1C */ AttackLevel defense;
     /* 0x20 */ bool canBeHit;
 };
-CHECK_SIZEOF(BossCollisionDesc, 0x24);
+CHECK_SIZEOF_GC(BossCollisionDesc, 0x24);
 
 /* An entry of the list at BossParamTable::targets (type and member names inferred). The
  * constructor of the BossTarget task's object (0x8017B218) walks the list in steps of 0xC bytes
@@ -169,6 +169,6 @@ struct BossVarParam {
     /* 0x6C */ boost::shared_ptr<SonicteamUSA::System::Effect::EffectLaunchInfoUSA>
         m_effectLaunchInfo;
 };
-CHECK_SIZEOF(BossVarParam, 0x74);
+CHECK_SIZEOF_GC(BossVarParam, 0x74);
 
 #endif

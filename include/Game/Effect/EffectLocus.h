@@ -58,7 +58,7 @@ class EffectLocus : public EffectElement {
     void DrainUnits(float deltaTime);
     void ExpireUnits(float deltaTime);
 };
-CHECK_SIZEOF(EffectLocus, 0x170);
+CHECK_SIZEOF_GC(EffectLocus, 0x170);
 
 } // namespace System
 } // namespace Effect

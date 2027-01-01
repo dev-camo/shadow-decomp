@@ -25,6 +25,6 @@ class EggMeca310 : public BossRootTask {
 
     /* 0x38 */ EggMecaVarParam m_varParam;
 };
-CHECK_SIZEOF(EggMeca310, 0x288);
+CHECK_SIZEOF_GC(EggMeca310, 0x288);
 
 #endif

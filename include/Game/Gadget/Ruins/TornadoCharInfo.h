@@ -22,6 +22,6 @@ class TornadoCharInfo : public GadgetCharInfo {
 
     /* 0x6C */ Tornado *m_tornado;
 };
-CHECK_SIZEOF(TornadoCharInfo, 0x70);
+CHECK_SIZEOF_GC(TornadoCharInfo, 0x70);
 
 #endif

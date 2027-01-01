@@ -78,6 +78,6 @@ class EnemyDispFunc {
     // EnemyDispCommon stores a byte in its overrides of slots 0x3C and 0x58 (bool inferred).
     virtual void SetMissionTargetVisible(bool visible) {} // 0x58
 };
-CHECK_SIZEOF(EnemyDispFunc, 0x10);
+CHECK_SIZEOF_GC(EnemyDispFunc, 0x10);
 
 #endif

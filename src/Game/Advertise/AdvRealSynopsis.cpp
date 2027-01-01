@@ -497,7 +497,7 @@ class Phase::phaseImpl {
     /* 0x30 */ float m_speed;     /* scroll speed in units per second */
     /* 0x34 */ float m_voiceTimer;
 };
-CHECK_SIZEOF(Phase::phaseImpl, 0x38);
+CHECK_SIZEOF_GC(Phase::phaseImpl, 0x38);
 
 Phase::phaseImpl::phaseImpl()
     : m_state(STATE_LOAD), m_head(NULL), m_pattern(-1), m_nextPattern(-1), m_scene(SCENE_NONE) {

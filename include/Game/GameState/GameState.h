@@ -131,7 +131,7 @@ struct GameState {
      * 0x14C bytes after g_gameState (0x54DE7C and 0x54DD30), so nothing follows this member. */
     /* 0x148 */ DisplayFlags displayFlags;
 };
-CHECK_SIZEOF(GameState, 0x14C);
+CHECK_SIZEOF_GC(GameState, 0x14C);
 
 extern GameState g_gameState;
 

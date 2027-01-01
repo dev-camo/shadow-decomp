@@ -63,6 +63,6 @@ class ActionButtons {
      * (Vehicle::TVehicleBase::GetKind), or Vehicle::Kind::None. It picks the vehicle icon. */
     /* 0x18 */ Vehicle::Kind::Id m_vehicleKind;
 };
-CHECK_SIZEOF(ActionButtons, 0x1C);
+CHECK_SIZEOF_GC(ActionButtons, 0x1C);
 
 #endif

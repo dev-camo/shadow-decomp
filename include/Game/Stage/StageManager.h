@@ -96,12 +96,12 @@ class StageManager : public StageBase::Base {
      * not start, and the player is put far away. */
     /* 0x29 */ bool m_isEventOnly;
 };
-CHECK_OFFSETOF(StageManager, m_exitRequested, 0x0C);
-CHECK_OFFSETOF(StageManager, m_isInitialized, 0x14);
-CHECK_OFFSETOF(StageManager, m_fogSet, 0x18);
-CHECK_OFFSETOF(StageManager, m_messageDisp, 0x20);
-CHECK_OFFSETOF(StageManager, m_loadsPathData, 0x28);
-CHECK_SIZEOF(StageManager, 0x2C);
+CHECK_OFFSETOF_GC(StageManager, m_exitRequested, 0x0C);
+CHECK_OFFSETOF_GC(StageManager, m_isInitialized, 0x14);
+CHECK_OFFSETOF_GC(StageManager, m_fogSet, 0x18);
+CHECK_OFFSETOF_GC(StageManager, m_messageDisp, 0x20);
+CHECK_OFFSETOF_GC(StageManager, m_loadsPathData, 0x28);
+CHECK_SIZEOF_GC(StageManager, 0x2C);
 
 /* The functions through which the rest of the game asks for the running stage (names inferred). */
 

@@ -118,7 +118,7 @@ class BAMine : public Gadget {
     /* 0x70 */ BitSet32 m_moveFlags;    /* MoveFlag bits */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
-CHECK_SIZEOF(BAMine, 0x78);
+CHECK_SIZEOF_GC(BAMine, 0x78);
 
 } // namespace BAMine
 

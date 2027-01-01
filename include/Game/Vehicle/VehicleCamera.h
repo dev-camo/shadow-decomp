@@ -75,8 +75,8 @@ class TVehicleCamera {
     /* 0x30 */ bool m_first;
     /* 0x34 */ Vector3 m_cameraPosition;
 };
-CHECK_SIZEOF(Vehicle::TVehicleCamera::Target, 0x14);
-CHECK_SIZEOF(Vehicle::TVehicleCamera, 0x40);
+CHECK_SIZEOF_GC(Vehicle::TVehicleCamera::Target, 0x14);
+CHECK_SIZEOF_GC(Vehicle::TVehicleCamera, 0x40);
 
 } // namespace Vehicle
 

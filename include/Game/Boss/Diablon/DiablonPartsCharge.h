@@ -60,7 +60,7 @@ class Charge : public PartsBase {
      * update sends m_params->chargeStartMessageId. */
     /* 0x5C */ BitSet32 m_flags;
 };
-CHECK_SIZEOF(Boss::Diablon::Parts::Charge, 0x60);
+CHECK_SIZEOF_GC(Boss::Diablon::Parts::Charge, 0x60);
 
 /* Creates the Charge part beneath parent following matrix and returns it (null when the
  * allocation fails). The name, return type and pointer spellings are inferred. */

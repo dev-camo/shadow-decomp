@@ -56,6 +56,6 @@ class EnemyMoveCommon : public virtual EnemyReferer, public EnemyMoveFunc {
     /* 0x5F */ bool m_onDeadlyGround;
     /* 0x60 */ bool m_overDeadlyGround;
 };
-CHECK_SIZEOF(EnemyMoveCommon, 0x68);
+CHECK_SIZEOF_GC(EnemyMoveCommon, 0x68);
 
 #endif

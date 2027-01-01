@@ -35,7 +35,7 @@ class BkGiantAI : public EnemyBaseAI {
     BkGiantAI(const BkGiantAI &);
     BkGiantAI &operator=(const BkGiantAI &);
 };
-CHECK_SIZEOF(BkGiantAI, 0x7C);
+CHECK_SIZEOF_GC(BkGiantAI, 0x7C);
 
 } // namespace BkGiant
 

@@ -87,7 +87,7 @@ class BkLarvaGenerator : public SetEnemyBase {
     /* Starts at Num and drops when a larva runs STATE_HIT or is taken by a vacuum. */
     /* 0x148 */ int m_larvaCount;
 };
-CHECK_SIZEOF(BkLarvaGenerator, 0x150);
+CHECK_SIZEOF_GC(BkLarvaGenerator, 0x150);
 
 /* BkLarva (class name from the name its constructor stores; USA 0x8018BB68): one larva, spawned by
  * a BkLarvaGenerator. */
@@ -146,6 +146,6 @@ class BkLarva : public Task {
     /* 0xC4 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
     /* 0xCC */ State m_state;
 };
-CHECK_SIZEOF(BkLarva, 0xD0);
+CHECK_SIZEOF_GC(BkLarva, 0xD0);
 
 #endif

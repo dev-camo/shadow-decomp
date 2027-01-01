@@ -36,7 +36,7 @@ class EffectObject : public EffectElement {
     /* Member function in the North American Xbox release (0x38FB40); name inferred. */
     void UpdateCommands(float deltaTime);
 };
-CHECK_SIZEOF(EffectObject, 0x124);
+CHECK_SIZEOF_GC(EffectObject, 0x124);
 
 } // namespace System
 } // namespace Effect

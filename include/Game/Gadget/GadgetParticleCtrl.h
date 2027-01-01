@@ -55,7 +55,7 @@ struct ParticleEmitter {
     /* 0x14 */ Matrix34 matrix; /* the frame's matrix, transposed to rows */
     /* 0x44 */ boost::weak_ptr<Effect::System::EffectElement> element;
 };
-CHECK_SIZEOF(ParticleEmitter, 0x4C);
+CHECK_SIZEOF_GC(ParticleEmitter, 0x4C);
 
 /* The particle effects of a gadget model. A gadget creates the object with
  * CreateGadgetParticleCtrl, has every part of its model add its clump

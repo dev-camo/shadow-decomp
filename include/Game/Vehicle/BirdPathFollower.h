@@ -50,7 +50,7 @@ class BirdPathFollower {
 
     /* 0x0 */ boost::scoped_ptr<Impl> m_impl;
 };
-CHECK_SIZEOF(BirdPathFollower::Impl, 0x7C);
+CHECK_SIZEOF_GC(BirdPathFollower::Impl, 0x7C);
 CHECK_SIZEOF(BirdPathFollower, 0x4);
 
 #endif

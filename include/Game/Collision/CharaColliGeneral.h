@@ -89,9 +89,9 @@ class CharaColliGeneral : public CharaColliBaseCharInfo {
     CharaColliGeneral &operator=(const CharaColliGeneral &);
 };
 CHECK_OFFSETOF(CharaColliGeneral, m_position, 0x40);
-CHECK_OFFSETOF(CharaColliGeneral, m_rangeCount, 0x5C);
+CHECK_OFFSETOF_GC(CharaColliGeneral, m_rangeCount, 0x5C);
 CHECK_OFFSETOF(CharaColliGeneral, m_ranges, 0x60);
-CHECK_SIZEOF(CharaColliGeneral, 0x6C);
+CHECK_SIZEOF_GC(CharaColliGeneral, 0x6C);
 
 } // namespace CharaColli
 } // namespace System

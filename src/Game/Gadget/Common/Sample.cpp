@@ -34,7 +34,7 @@ class Sample : public Task {
     /* 0x28 */ Vector3 m_position;
     /* 0x34 */ SetAdapter *m_owner;
 };
-CHECK_SIZEOF(Sample, 0x38);
+CHECK_SIZEOF_GC(Sample, 0x38);
 
 const char *Sample::s_name = "Sample";
 

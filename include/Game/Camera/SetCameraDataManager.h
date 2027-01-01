@@ -44,7 +44,7 @@ class SetCameraDataManager {
     /* 0x28 */ std::vector<SetCameraData *> m_data;
 };
 CHECK_SIZEOF(SetCameraDataManager, 0x34);
-CHECK_OFFSETOF(SetCameraDataManager, m_path, 0x08);
+CHECK_OFFSETOF_GC(SetCameraDataManager, m_path, 0x08);
 CHECK_OFFSETOF(SetCameraDataManager, m_data, 0x28);
 
 } // namespace PJSCamera

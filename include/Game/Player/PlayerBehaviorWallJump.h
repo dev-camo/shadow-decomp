@@ -54,7 +54,7 @@ class WallJump : public Behavior {
     /* 0x34 */ int field_0x34;    /* set to 0 and never read */
     /* 0x38 */ float m_timer;     /* seconds until the player falls */
 };
-CHECK_SIZEOF(WallJump, 0x3C);
+CHECK_SIZEOF_GC(WallJump, 0x3C);
 
 extern const BehaviorDesc g_wallJumpBehaviorDesc;
 

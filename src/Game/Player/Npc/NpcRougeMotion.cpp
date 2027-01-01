@@ -51,7 +51,7 @@ class MotionImpl : public NpcMotion {
     /* 0x468 */ StateFunction m_preUpdateFn;
     /* 0x474 */ StateFunction m_postUpdateFn;
 };
-CHECK_SIZEOF(MotionImpl, 0x480);
+CHECK_SIZEOF_GC(MotionImpl, 0x480);
 
 struct StateFunctions {
     /* 0x00 */ MotionImpl::StateFunction preUpdate;

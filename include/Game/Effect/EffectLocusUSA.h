@@ -24,7 +24,7 @@ class EffectLocusUSA : public ::Effect::RW3::EffectLocusRW3 {
 
     /* 0x17C */ int m_savedRenderGroup;
 };
-CHECK_SIZEOF(EffectLocusUSA, 0x180);
+CHECK_SIZEOF_GC(EffectLocusUSA, 0x180);
 
 } // namespace Effect
 } // namespace System

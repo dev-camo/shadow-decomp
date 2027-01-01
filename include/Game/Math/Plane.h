@@ -20,6 +20,6 @@ struct Plane {
     /* 0x00 */ Vector3 point;
     /* 0x0C */ Vector3 normal;
 };
-CHECK_SIZEOF(Plane, 0x18);
+CHECK_SIZEOF_GC(Plane, 0x18);
 
 #endif

@@ -195,7 +195,7 @@ struct FireBallParam {
     /* 0x0C */ Vector3 m_velocity;
     /* 0x18 */ float m_lifetime;
 };
-CHECK_SIZEOF(FireBallParam, 0x1C);
+CHECK_SIZEOF_GC(FireBallParam, 0x1C);
 
 /* Vine::FireBall (class name from RTTI): the fire ball that the vine shoots. A clone of the clump
  * JG0000FVINEBALL.DFF with the collision of JG0000FVINEBALL.CCL. Its first update enters
@@ -236,7 +236,7 @@ class FireBall : public Task {
     /* 0x60 */ State m_state;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
-CHECK_SIZEOF(FireBall, 0x68);
+CHECK_SIZEOF_GC(FireBall, 0x68);
 
 /* Vine::FireBallBlast (class name from RTTI): the blast of a fire ball, a collision sphere at a
  * fixed position. It plays SE_Z5068_FIRE2 and starts STAGE_EFFECT_FIREBALL_EXP. After 0.13 seconds,
@@ -273,7 +273,7 @@ class FireBallBlast : public Task {
     /* 0x40 */ float m_timer;
     /* 0x44 */ State m_state;
 };
-CHECK_SIZEOF(FireBallBlast, 0x48);
+CHECK_SIZEOF_GC(FireBallBlast, 0x48);
 
 } // namespace Vine
 

@@ -50,7 +50,7 @@ class SavePoints {
     /* 0x008 */ float m_savedTime;
     /* 0x00C */ Table m_table;
 };
-CHECK_SIZEOF(SavePoints::Point, 0x1C);
-CHECK_SIZEOF(SavePoints, 0x70C);
+CHECK_SIZEOF_GC(SavePoints::Point, 0x1C);
+CHECK_SIZEOF_GC(SavePoints, 0x70C);
 
 #endif

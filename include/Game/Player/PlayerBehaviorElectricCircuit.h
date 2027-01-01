@@ -70,7 +70,7 @@ class ElectricCircuit : public Behavior {
     /* 0x3C */ float m_speed; /* units a second */
     /* 0x40 */ Mode m_mode;
 };
-CHECK_SIZEOF(ElectricCircuit, 0x44);
+CHECK_SIZEOF_GC(ElectricCircuit, 0x44);
 
 extern const BehaviorDesc g_electricCircuitBehaviorDesc;
 

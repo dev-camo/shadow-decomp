@@ -100,7 +100,7 @@ class phaseImpl {
     /* 0x0C */ CycleController *m_cycle; /* the nested cycle (MODE_CHECK_MODULE), or null */
     /* 0x10 */ u32 m_expectedResult;
 };
-CHECK_SIZEOF(phaseImpl, 0x14);
+CHECK_SIZEOF_GC(phaseImpl, 0x14);
 
 } // namespace Save
 } // namespace SaveCycle

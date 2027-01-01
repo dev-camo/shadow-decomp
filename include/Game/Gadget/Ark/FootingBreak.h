@@ -103,6 +103,6 @@ class FootingBreak : public Gadget {
     /* 0xC0 */ u8 m_comId;
     /* 0xC4 */ AudioLoopHandle m_sound;
 };
-CHECK_SIZEOF(FootingBreak, 0xE0);
+CHECK_SIZEOF_GC(FootingBreak, 0xE0);
 
 #endif

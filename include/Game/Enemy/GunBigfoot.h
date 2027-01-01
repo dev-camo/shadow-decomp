@@ -171,7 +171,7 @@ class GunBigfoot : public EnemyWalkerCommon {
     /* UpdateDisplay starts and stops this loop (name inferred). */
     /* 0x2BC */ AudioLoopHandle m_hoverSound;
 };
-CHECK_SIZEOF(GunBigfoot, 0x2DC);
+CHECK_SIZEOF_GC(GunBigfoot, 0x2DC);
 
 /* GunBigfoot::GunBigfootTask (class name from RTTI): the GUN_BIGFOOT gadget. */
 class GunBigfootTask : public EnemyTemplate<GunBigfoot, GunBigfootAI> {
@@ -185,7 +185,7 @@ class GunBigfootTask : public EnemyTemplate<GunBigfoot, GunBigfootAI> {
     static void Create(SetAdapter *owner);
     static const char *s_name;
 };
-CHECK_SIZEOF(GunBigfootTask, 0x390);
+CHECK_SIZEOF_GC(GunBigfootTask, 0x390);
 
 } // namespace GunBigfoot
 

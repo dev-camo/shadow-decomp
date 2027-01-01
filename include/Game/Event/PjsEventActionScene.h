@@ -157,6 +157,6 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
      * to their main clumps (OnClumpLoaded); null without such a file. */
     /* 0x1C58 */ TextureChangeNode *m_textureChange;
 };
-CHECK_SIZEOF(TPjsEventActionScene, 0x1C60);
+CHECK_SIZEOF_GC(TPjsEventActionScene, 0x1C60);
 
 #endif

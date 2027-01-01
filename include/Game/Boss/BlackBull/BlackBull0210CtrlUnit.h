@@ -19,7 +19,7 @@ struct BlackBull0210VarParam : public BlackBullVarParam {
      * inferred). */
     /* 0x18C */ s32 m_waypointIndex;
 };
-CHECK_SIZEOF(BlackBull0210VarParam, 0x190);
+CHECK_SIZEOF_GC(BlackBull0210VarParam, 0x190);
 
 /* Original RTTI names (BlackBull0210CtrlUnit, BlackBull0210CtrlUnit_MoveMotion,
  * BlackBull0210CtrlUnit_FixLookCharCamera). Parameter pointers are borrowed from the caller and
@@ -59,7 +59,7 @@ class BlackBull0210CtrlUnit_FixLookCharCamera : public BlackBull0210CtrlUnit,
     virtual bool Update(float arg);
     virtual bool UpdateCondition();
 };
-CHECK_SIZEOF(BlackBull0210CtrlUnit_FixLookCharCamera, 0x50);
+CHECK_SIZEOF_GC(BlackBull0210CtrlUnit_FixLookCharCamera, 0x50);
 
 /* BlackBull0210ModeCtrlUnit (class name from RTTI): the BlackBull0210 boss's mode unit. Its
  * Update and CreateUnit are out of line elsewhere. */

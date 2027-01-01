@@ -210,6 +210,6 @@ class Helicopter : public Gadget {
     /* 0xD0 */ Angle3 m_hangAngles;
     /* 0xDC */ Vector3 m_hangOffset; /* the hang position in the model's space */
 };
-CHECK_SIZEOF(Helicopter, 0xE8);
+CHECK_SIZEOF_GC(Helicopter, 0xE8);
 
 #endif

@@ -43,9 +43,9 @@ struct FixLook2Impl {
     FixLook2Impl &operator=(const FixLook2Impl &);
 };
 CHECK_OFFSETOF(FixLook2Impl, m_eye2, 0x10);
-CHECK_OFFSETOF(FixLook2Impl, m_look2, 0x1C);
-CHECK_OFFSETOF(FixLook2Impl, m_currentRate, 0x28);
-CHECK_SIZEOF(FixLook2Impl, 0x2C);
+CHECK_OFFSETOF_GC(FixLook2Impl, m_look2, 0x1C);
+CHECK_OFFSETOF_GC(FixLook2Impl, m_currentRate, 0x28);
+CHECK_SIZEOF_GC(FixLook2Impl, 0x2C);
 
 /* PJSCamera::CameraModeFixLook2 (class name from RTTI): a camera that stands behind the target of
  * its camera unit, as CameraModeFixLook does, but blends the look point and both offsets while the
@@ -82,9 +82,9 @@ class CameraModeFixLook2 : public PJSCameraMode {
     CameraModeFixLook2(const CameraModeFixLook2 &);
     CameraModeFixLook2 &operator=(const CameraModeFixLook2 &);
 };
-CHECK_OFFSETOF(CameraModeFixLook2, m_process, 0xAC);
-CHECK_OFFSETOF(CameraModeFixLook2, m_impl, 0xB4);
-CHECK_SIZEOF(CameraModeFixLook2, 0xB8);
+CHECK_OFFSETOF_GC(CameraModeFixLook2, m_process, 0xAC);
+CHECK_OFFSETOF_GC(CameraModeFixLook2, m_impl, 0xB4);
+CHECK_SIZEOF_GC(CameraModeFixLook2, 0xB8);
 
 } // namespace PJSCamera
 

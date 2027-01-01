@@ -256,7 +256,7 @@ class MotionHandImpl {
     /* 0x0FC */ RpClump *m_clumps[HAND_MODEL_MAX];
     /* 0x110 */ _stMtnPlayWork *m_playWorks[HAND_MODEL_MAX];
 };
-CHECK_SIZEOF(MotionHandImpl, 0x124);
+CHECK_SIZEOF_GC(MotionHandImpl, 0x124);
 
 MotionHandImpl::MotionHandImpl(const boost::shared_ptr<PlayerBase> &owner,
                                const MotionResources &resources)

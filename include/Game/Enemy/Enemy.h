@@ -367,9 +367,9 @@ class Enemy : public EnemyParamObjBase,
     /* Frames since creation at the last request through PlayVoice. */
     /* 0xFC */ unsigned int m_lastVoiceFrame;
 };
-CHECK_OFFSETOF(Enemy, field_0x90, 0x90);
-CHECK_OFFSETOF(Enemy, field_0x9C, 0x9C);
-CHECK_SIZEOF(Enemy, 0x100);
+CHECK_OFFSETOF_GC(Enemy, field_0x90, 0x90);
+CHECK_OFFSETOF_GC(Enemy, field_0x9C, 0x9C);
+CHECK_SIZEOF_GC(Enemy, 0x100);
 
 /* GunSoldier and EggPierrot's ball use the first word as collision flags. The second is zero
  * in all three GameCube releases and has no known reader. The name and array size are inferred. */

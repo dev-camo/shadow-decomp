@@ -129,6 +129,6 @@ class HeavyDog0410CtrlUnit_Mine : public HeavyDog0410CtrlUnit, public AttackCall
     HeavyDog0410CtrlUnit_Mine(const HeavyDog0410CtrlUnit_Mine &);
     HeavyDog0410CtrlUnit_Mine &operator=(const HeavyDog0410CtrlUnit_Mine &);
 };
-CHECK_SIZEOF(HeavyDog0410CtrlUnit_Mine, 0x78);
+CHECK_SIZEOF_GC(HeavyDog0410CtrlUnit_Mine, 0x78);
 
 #endif

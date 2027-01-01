@@ -24,7 +24,7 @@ struct SoldierWaitPoint {
     /* 0x10 */ float moveSpeedRatio;
     /* 0x14 */ int waitType;
 };
-CHECK_SIZEOF(SoldierWaitPoint, 0x18);
+CHECK_SIZEOF_GC(SoldierWaitPoint, 0x18);
 
 /* Original RTTI name; BkSoldierBase and GunSoldier::GunSoldierBase derive from it. Its members
  * follow EnemyWalkerCommon's and its constructor (0x8018ED74) initialises them. Its vtable
@@ -96,6 +96,6 @@ class SoldierCommonBase : public EnemyWalkerCommon {
     /* 0x284 */ float m_randomMoveRange;
     /* 0x288 */ SoldierWaitPoint m_waitPoints[4];
 };
-CHECK_SIZEOF(SoldierCommonBase, 0x2EC);
+CHECK_SIZEOF_GC(SoldierCommonBase, 0x2EC);
 
 #endif

@@ -51,7 +51,7 @@ class OmochaoGun : public Weapon::WeaponLaserBase {
     /* 0x48 */ bool m_hidden;
     /* 0x4C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
 };
-CHECK_SIZEOF(OmochaoGun, 0x54);
+CHECK_SIZEOF_GC(OmochaoGun, 0x54);
 
 const WeaponModelPartDesc s_weaponParts[1] = {
     {-1, 0x2328, WeaponFile::SPCLOMOCHAOGUN_DFF, -1, 0, 0},

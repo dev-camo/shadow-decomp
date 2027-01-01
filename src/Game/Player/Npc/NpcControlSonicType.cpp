@@ -348,7 +348,7 @@ class NpcSonicType : public ControlBase {
     /* 0x40 */ Vector3 m_point; /* where the NPC wants to go */
     /* 0x4C */ Vector3 m_startPosition;
 };
-CHECK_SIZEOF(NpcSonicType, 0x58);
+CHECK_SIZEOF_GC(NpcSonicType, 0x58);
 
 const char *NpcSonicType::s_name = "NpcSonicType";
 

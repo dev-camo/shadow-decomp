@@ -101,7 +101,7 @@ class CharCommandManager {
     CharCommandManager(const CharCommandManager &);
     CharCommandManager &operator=(const CharCommandManager &);
 };
-CHECK_SIZEOF(CharCommandManager, 0xB8);
+CHECK_SIZEOF_GC(CharCommandManager, 0xB8);
 
 typedef Sonicteam::System::Singleton<CharCommandManager,
                                      Sonicteam::System::CreateStatic<CharCommandManager> >

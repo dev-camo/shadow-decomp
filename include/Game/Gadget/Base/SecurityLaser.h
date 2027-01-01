@@ -112,7 +112,7 @@ class SetSecurityLaser : public Gadget {
     /* 0xC0 */ BitSet32 m_flags; /* Flag bits (hides Task::m_flags) */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
-CHECK_SIZEOF(SetSecurityLaser, 0xC8);
+CHECK_SIZEOF_GC(SetSecurityLaser, 0xC8);
 
 } // namespace SecurityLaser
 

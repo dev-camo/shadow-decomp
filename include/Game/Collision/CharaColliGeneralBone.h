@@ -45,8 +45,8 @@ class CharaColliGeneralBone : public CharaColliGeneralCharInfo {
      * children. */
     /* 0x6C */ MotionTransform **m_transforms;
 };
-CHECK_OFFSETOF(CharaColliGeneralBone, m_transforms, 0x6C);
-CHECK_SIZEOF(CharaColliGeneralBone, 0x70);
+CHECK_OFFSETOF_GC(CharaColliGeneralBone, m_transforms, 0x6C);
+CHECK_SIZEOF_GC(CharaColliGeneralBone, 0x70);
 
 } // namespace CharaColli
 } // namespace System

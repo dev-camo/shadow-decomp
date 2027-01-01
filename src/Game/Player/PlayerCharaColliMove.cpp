@@ -65,7 +65,7 @@ class CharaColliMove::Impl {
     /* 0x8C */ Vector3 m_deltaPos;
     /* 0x98 */ Vector3 m_velocity;
 };
-CHECK_SIZEOF(CharaColliMove::Impl, 0xA4);
+CHECK_SIZEOF_GC(CharaColliMove::Impl, 0xA4);
 
 CharaColliMove::Impl::Impl(const boost::shared_ptr<PlayerBase> &owner) : m_player(owner) {
     m_args.m_owner = m_player;

@@ -61,7 +61,7 @@ struct CarTransform {
     /* 0x0 */ Vector3 m_position;
     /* 0xC */ Angle3 m_rotation;
 };
-CHECK_SIZEOF(Vehicle::CarTransform, 0x18);
+CHECK_SIZEOF_GC(Vehicle::CarTransform, 0x18);
 
 /* One of the two spheres on which a car moves: the front one stands for both front wheels, the
  * other for both rear ones. The out-of-line copy of its constructor is at USA (GUPE8P)
@@ -85,7 +85,7 @@ struct CarWheel {
     /* How long it has not touched ground. */
     /* 0x30 */ float m_airTime;
 };
-CHECK_SIZEOF(Vehicle::CarWheel, 0x34);
+CHECK_SIZEOF_GC(Vehicle::CarWheel, 0x34);
 
 /* The state of a drift (UpdateDrift). Its empty constructor has an out-of-line copy at USA (GUPE8P)
  * 0x801BF7BC. */
@@ -101,7 +101,7 @@ struct CarDrift {
     /* The body's velocity along its own axes; x is sideways. */
     /* 0x14 */ Vector3 m_localVelocity;
 };
-CHECK_SIZEOF(Vehicle::CarDrift, 0x20);
+CHECK_SIZEOF_GC(Vehicle::CarDrift, 0x20);
 
 /* Where UpdateModels draws the models. The constructor, which zeroes the rotation, has an
  * out-of-line copy at USA (GUPE8P) 0x801BF7A8. */
@@ -112,7 +112,7 @@ struct CarModelPose {
     /* The body's rotation, which the x and z angles follow with a delay. */
     /* 0x1C */ Angle3 m_rotation;
 };
-CHECK_SIZEOF(Vehicle::CarModelPose, 0x28);
+CHECK_SIZEOF_GC(Vehicle::CarModelPose, 0x28);
 
 /* What the driver does (UpdateInput); all zero without a driver. The three amounts approach 1 while
  * their input is given and 0 while it is not. */
@@ -157,7 +157,7 @@ struct CarBody {
     /* 0x08C */ CarModelPose m_model;
     /* 0x0B4 */ CarWheel m_wheels[2]; /* the front one and the rear one */
 };
-CHECK_SIZEOF(Vehicle::CarBody, 0x11C);
+CHECK_SIZEOF_GC(Vehicle::CarBody, 0x11C);
 
 /* What one step of an update leaves for the later ones. Its empty constructor has an out-of-line
  * copy at USA (GUPE8P) 0x801BF708. */
@@ -176,7 +176,7 @@ struct CarDriveInfo {
      * contact. Retail keeps the writes. No reader is known there. The name is inferred. */
     /* 0x1C */ bool m_skipContactRecord;
 };
-CHECK_SIZEOF(Vehicle::CarDriveInfo, 0x20);
+CHECK_SIZEOF_GC(Vehicle::CarDriveInfo, 0x20);
 
 /* The rest of what the car keeps from one update to the next. Its empty constructor has an
  * out-of-line copy at USA (GUPE8P) 0x801BF6F0. */
@@ -192,7 +192,7 @@ struct CarUpdateInfo {
     /* 0x0E */ bool m_cornerHit;
     /* 0x10 */ Vector3 m_cornerPoint;
 };
-CHECK_SIZEOF(Vehicle::CarUpdateInfo, 0x1C);
+CHECK_SIZEOF_GC(Vehicle::CarUpdateInfo, 0x1C);
 
 /* Vehicle::TVehicleCarMove (class name from the type names of the shared pointer that
  * Vehicle::TVehicleCar keeps it in, USA (GUPE8P) 0x804CE1A4 and 0x804CE238): moves a car for as
@@ -376,8 +376,8 @@ class TVehicleCarMove {
     TVehicleCarMove(const TVehicleCarMove &);
     TVehicleCarMove &operator=(const TVehicleCarMove &);
 };
-CHECK_OFFSETOF(Vehicle::TVehicleCarMove, m_hitList, 0x2E4);
-CHECK_SIZEOF(Vehicle::TVehicleCarMove, 0x2F0);
+CHECK_OFFSETOF_GC(Vehicle::TVehicleCarMove, m_hitList, 0x2E4);
+CHECK_SIZEOF_GC(Vehicle::TVehicleCarMove, 0x2F0);
 
 } // namespace Vehicle
 

@@ -25,7 +25,7 @@ class EffectParticleUSA : public ::Effect::RW3::EffectParticleRW3 {
 
     /* 0x148 */ int m_savedRenderGroup;
 };
-CHECK_SIZEOF(EffectParticleUSA, 0x14C);
+CHECK_SIZEOF_GC(EffectParticleUSA, 0x14C);
 
 /* SonicteamUSA::System::Effect::EffectParticle3DUSA (class name and base from RTTI). Its
  * constructor (USA (GUPE8P) 0x80028034) subtracts the base contribution of 0x17C from m_size and
@@ -50,7 +50,7 @@ class EffectParticle3DUSA : public ::Effect::RW3::EffectParticle3DRW3 {
      * (0x80027EF0-0x80027EF4). */
     /* 0x184 */ s8 *m_materialParamSet;
 };
-CHECK_SIZEOF(EffectParticle3DUSA, 0x188);
+CHECK_SIZEOF_GC(EffectParticle3DUSA, 0x188);
 
 } // namespace Effect
 } // namespace System

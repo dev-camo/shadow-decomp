@@ -18,7 +18,7 @@ struct EnemyMoveArea {
     /* 0x18 */ float radius;
     /* 0x1C */ float radiusSquared;
 };
-CHECK_SIZEOF(EnemyMoveArea, 0x20);
+CHECK_SIZEOF_GC(EnemyMoveArea, 0x20);
 
 struct EnemySearchArea {
     EnemySearchArea() {}
@@ -31,7 +31,7 @@ struct EnemySearchArea {
     /* SearchHeight limits the distance above and below the center. */
     /* 0x20 */ float halfHeight;
 };
-CHECK_SIZEOF(EnemySearchArea, 0x24);
+CHECK_SIZEOF_GC(EnemySearchArea, 0x24);
 
 struct EnemyBoundary {
     EnemyBoundary() {
@@ -59,6 +59,6 @@ struct EnemyBoundary {
     /* 0x00 */ EnemyMoveArea m_moveArea;
     /* 0x20 */ EnemySearchArea m_searchArea;
 };
-CHECK_SIZEOF(EnemyBoundary, 0x44);
+CHECK_SIZEOF_GC(EnemyBoundary, 0x44);
 
 #endif

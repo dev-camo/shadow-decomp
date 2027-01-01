@@ -52,6 +52,6 @@ struct HeavyDog0510VarParam : public HeavyDogVarParam {
     /* The boss task, stored by HeavyDog0510::Init and passed as parent to CreateThrowBomb. */
     /* 0x200 */ HeavyDog0510 *m_bossTask;
 };
-CHECK_SIZEOF(HeavyDog0510VarParam, 0x204);
+CHECK_SIZEOF_GC(HeavyDog0510VarParam, 0x204);
 
 #endif

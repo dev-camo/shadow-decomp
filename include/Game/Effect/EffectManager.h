@@ -80,7 +80,7 @@ class EffectManager {
     /* Last error from Create / RelocateEffectFile. */
     /* 0x28 */ ErrorCode m_lastError;
 };
-CHECK_SIZEOF(EffectManager, 0x2C);
+CHECK_SIZEOF_GC(EffectManager, 0x2C);
 
 } // namespace System
 } // namespace Effect

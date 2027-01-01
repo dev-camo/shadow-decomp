@@ -17,6 +17,6 @@ class EnemyMoveWalker : public EnemyMoveCommon, public virtual EnemyReferer {
         return false;
     }
 };
-CHECK_SIZEOF(EnemyMoveWalker, 0x6C);
+CHECK_SIZEOF_GC(EnemyMoveWalker, 0x6C);
 
 #endif

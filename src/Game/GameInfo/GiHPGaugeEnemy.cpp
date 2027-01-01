@@ -112,7 +112,7 @@ class GiHPGaugeEnemyImpl {
     /* 0x48 */ float m_outlineLeftX;
     /* 0x4C */ float m_outlineRightX;
 };
-CHECK_SIZEOF(GiHPGaugeEnemyImpl, 0x50);
+CHECK_SIZEOF_GC(GiHPGaugeEnemyImpl, 0x50);
 
 GiHPGaugeEnemyImpl::GiHPGaugeEnemyImpl() {
     m_enabled = false;

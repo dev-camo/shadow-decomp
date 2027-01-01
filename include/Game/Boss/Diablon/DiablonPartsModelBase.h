@@ -106,7 +106,7 @@ class ModelBase : public PartsBase {
 
     /* 0x24 */ boost::scoped_ptr<Model> m_model;
 };
-CHECK_SIZEOF(Boss::Diablon::Parts::ModelBase, 0x28);
+CHECK_SIZEOF_GC(Boss::Diablon::Parts::ModelBase, 0x28);
 
 } // namespace Parts
 } // namespace Diablon

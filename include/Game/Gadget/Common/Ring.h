@@ -98,7 +98,7 @@ struct RingElement {
     /* 0x48 */ float m_suspendTime; /* the time left of the suspension */
     /* 0x4C */ BitSet32 m_flags;    /* Flag bits */
 };
-CHECK_SIZEOF(RingElement, 0x50);
+CHECK_SIZEOF_GC(RingElement, 0x50);
 
 /* RegularRing::RingState (class name from RTTI, derived from SetAdapterState): the state that the
  * owner remembers between the creations of a Ring. Bit i of the 128-bit set is set for each ring i

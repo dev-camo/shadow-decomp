@@ -49,6 +49,6 @@ class EnemyPath {
     /* 0x5C */ PathDirection m_direction;
     /* 0x60 */ Vector3 field_0x60; /* cleared by Load; nothing reads it */
 };
-CHECK_SIZEOF(EnemyPath, 0x6C);
+CHECK_SIZEOF_GC(EnemyPath, 0x6C);
 
 #endif

@@ -75,7 +75,7 @@ class BkWingLargeBase : public FlyerCommonBase {
     /* 0x310 */ BkWingLargeSetData m_setData;
     /* 0x34C */ AudioLoopHandle m_wingSound; /* plays while m_movingOnPath is set */
 };
-CHECK_SIZEOF(BkWingLargeBase, 0x36C);
+CHECK_SIZEOF_GC(BkWingLargeBase, 0x36C);
 
 class BkWingLarge : public EnemyTemplate<BkWingLargeBase, BkWingLargeAI> {
   public:
@@ -88,6 +88,6 @@ class BkWingLarge : public EnemyTemplate<BkWingLargeBase, BkWingLargeAI> {
     static void Create(SetAdapter *owner);
     static const char *s_name;
 };
-CHECK_SIZEOF(BkWingLarge, 0x430);
+CHECK_SIZEOF_GC(BkWingLarge, 0x430);
 
 #endif

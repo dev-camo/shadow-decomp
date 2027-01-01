@@ -65,7 +65,7 @@ class GiMissionTargetImpl {
     /* 0x24 */ Vector3 m_position;
     /* 0x30 */ MaterialParam *m_materialParam;
 };
-CHECK_SIZEOF(GiMissionTargetImpl, 0x34);
+CHECK_SIZEOF_GC(GiMissionTargetImpl, 0x34);
 
 GiMissionTargetImpl::GiMissionTargetImpl(Mission::Type::Id missionType,
                                          GiMissionTarget::Orientation orientation) {

@@ -101,6 +101,6 @@ class ElecCristalWall : public Gadget {
     /* Counts down after a flash; the health colour is applied while it is 0. */
     /* 0x8C */ float m_flashTime;
 };
-CHECK_SIZEOF(ElecCristalWall, 0x90);
+CHECK_SIZEOF_GC(ElecCristalWall, 0x90);
 
 #endif

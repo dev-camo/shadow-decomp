@@ -171,7 +171,7 @@ class ContainerHard : public GadgetPickup::PickupBase {
     ContainerHard(const ContainerHard &);
     ContainerHard &operator=(const ContainerHard &);
 };
-CHECK_SIZEOF(ContainerHard, 0x108);
+CHECK_SIZEOF_GC(ContainerHard, 0x108);
 
 } // namespace Container
 

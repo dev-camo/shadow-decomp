@@ -85,7 +85,7 @@ class RainEffect : public Gadget {
     /* 0x68 */ float m_timer; /* seconds until the next sound (inferred) */
     /* 0x6C */ AudioLoopHandle m_sound;
 };
-CHECK_SIZEOF(RainEffect, 0x88);
+CHECK_SIZEOF_GC(RainEffect, 0x88);
 
 const char *RainEffect::s_name = "RainEffect";
 

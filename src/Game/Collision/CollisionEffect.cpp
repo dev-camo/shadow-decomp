@@ -126,7 +126,7 @@ class CollisionEffectImpl {
     CollisionEffectImpl(const CollisionEffectImpl &);
     CollisionEffectImpl &operator=(const CollisionEffectImpl &);
 };
-CHECK_SIZEOF(CollisionEffectImpl, 0x28);
+CHECK_SIZEOF_GC(CollisionEffectImpl, 0x28);
 
 CollisionEffectImpl::CollisionEffectImpl() {
     m_active = false;

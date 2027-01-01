@@ -62,7 +62,7 @@ class EffectManagerUSA : public ::Effect::RW3::EffectManagerRW3 {
     EffectManagerUSA(const EffectManagerUSA &);
     EffectManagerUSA &operator=(const EffectManagerUSA &);
 };
-CHECK_SIZEOF(EffectManagerUSA, 0x58);
+CHECK_SIZEOF_GC(EffectManagerUSA, 0x58);
 
 } // namespace Effect
 } // namespace System

@@ -61,12 +61,12 @@ class CameraModeSetCamEdit : public PJSCameraMode {
     /* Whether OnUpdate calls MoveCamera, not MoveEyeOrLook. */
     /* 0xD0 */ int m_moveTogether;
 };
-CHECK_OFFSETOF(CameraModeSetCamEdit, m_angles, 0xAC);
-CHECK_OFFSETOF(CameraModeSetCamEdit, m_moveSpeed, 0xB8);
-CHECK_OFFSETOF(CameraModeSetCamEdit, m_distance, 0xBC);
-CHECK_OFFSETOF(CameraModeSetCamEdit, m_canMoveLook, 0xC0);
-CHECK_OFFSETOF(CameraModeSetCamEdit, m_moveTogether, 0xD0);
-CHECK_SIZEOF(CameraModeSetCamEdit, 0xD4);
+CHECK_OFFSETOF_GC(CameraModeSetCamEdit, m_angles, 0xAC);
+CHECK_OFFSETOF_GC(CameraModeSetCamEdit, m_moveSpeed, 0xB8);
+CHECK_OFFSETOF_GC(CameraModeSetCamEdit, m_distance, 0xBC);
+CHECK_OFFSETOF_GC(CameraModeSetCamEdit, m_canMoveLook, 0xC0);
+CHECK_OFFSETOF_GC(CameraModeSetCamEdit, m_moveTogether, 0xD0);
+CHECK_SIZEOF_GC(CameraModeSetCamEdit, 0xD4);
 
 } // namespace PJSCamera
 

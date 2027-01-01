@@ -35,7 +35,7 @@ class BkNinjaAI : public EnemyBaseAI {
     BkNinjaAI(const BkNinjaAI &);
     BkNinjaAI &operator=(const BkNinjaAI &);
 };
-CHECK_SIZEOF(BkNinjaAI, 0x80);
+CHECK_SIZEOF_GC(BkNinjaAI, 0x80);
 
 } // namespace BkNinja
 

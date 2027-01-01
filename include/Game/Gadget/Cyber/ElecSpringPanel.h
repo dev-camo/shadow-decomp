@@ -78,6 +78,6 @@ class SpringPanel : public Gadget {
     /* 0x48 */ SpringPanelParams m_params;
     /* 0x50 */ boost::shared_ptr<Target> m_target;
 };
-CHECK_SIZEOF(SpringPanel, 0x58);
+CHECK_SIZEOF_GC(SpringPanel, 0x58);
 
 #endif

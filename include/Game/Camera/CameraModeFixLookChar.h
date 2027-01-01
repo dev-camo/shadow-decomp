@@ -65,11 +65,11 @@ class CameraModeFixLookChar : public PJSCameraMode {
     CameraModeFixLookChar(const CameraModeFixLookChar &);
     CameraModeFixLookChar &operator=(const CameraModeFixLookChar &);
 };
-CHECK_OFFSETOF(CameraModeFixLookChar, m_behindOffset, 0xAC);
-CHECK_OFFSETOF(CameraModeFixLookChar, m_target, 0xB4);
-CHECK_OFFSETOF(CameraModeFixLookChar, m_offset, 0xBC);
-CHECK_OFFSETOF(CameraModeFixLookChar, m_process, 0xC8);
-CHECK_SIZEOF(CameraModeFixLookChar, 0xD0);
+CHECK_OFFSETOF_GC(CameraModeFixLookChar, m_behindOffset, 0xAC);
+CHECK_OFFSETOF_GC(CameraModeFixLookChar, m_target, 0xB4);
+CHECK_OFFSETOF_GC(CameraModeFixLookChar, m_offset, 0xBC);
+CHECK_OFFSETOF_GC(CameraModeFixLookChar, m_process, 0xC8);
+CHECK_SIZEOF_GC(CameraModeFixLookChar, 0xD0);
 
 } // namespace PJSCamera
 

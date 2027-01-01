@@ -98,7 +98,7 @@ class phaseImpl {
     /* Cleared with every state change; not read in this file (meaning unknown). */
     /* 0x14 */ float field_0x14;
 };
-CHECK_SIZEOF(phaseImpl, 0x18);
+CHECK_SIZEOF_GC(phaseImpl, 0x18);
 
 } // namespace Load
 } // namespace SaveCycle
