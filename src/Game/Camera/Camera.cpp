@@ -78,18 +78,18 @@ Matrix34 CameraView::GetMatrix() const {
     Vector3 forward;
     GetAxes(&side, &up, &forward);
     Matrix34 matrix;
-    matrix.values[0][0] = side.x;
-    matrix.values[0][1] = up.x;
-    matrix.values[0][2] = forward.x;
-    matrix.values[0][3] = m_eye.x;
-    matrix.values[1][0] = side.y;
-    matrix.values[1][1] = up.y;
-    matrix.values[1][2] = forward.y;
-    matrix.values[1][3] = m_eye.y;
-    matrix.values[2][0] = side.z;
-    matrix.values[2][1] = up.z;
-    matrix.values[2][2] = forward.z;
-    matrix.values[2][3] = m_eye.z;
+    matrix.m00 = side.x;
+    matrix.m01 = up.x;
+    matrix.m02 = forward.x;
+    matrix.m03 = m_eye.x;
+    matrix.m10 = side.y;
+    matrix.m11 = up.y;
+    matrix.m12 = forward.y;
+    matrix.m13 = m_eye.y;
+    matrix.m20 = side.z;
+    matrix.m21 = up.z;
+    matrix.m22 = forward.z;
+    matrix.m23 = m_eye.z;
     return matrix;
 }
 

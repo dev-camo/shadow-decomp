@@ -13,18 +13,18 @@ static float GetTriangleAngle(float a, float b, float c, int flip);
 static float AimMatrixAt(Matrix34 *out, const Vector3 *target, const Matrix34 *frame, bool flip);
 
 void RwMatrixToMotionMatrix(Matrix34 *motionMatrix, const RwMatrix *rwMatrix) {
-    motionMatrix->values[0][0] = rwMatrix->right.x;
-    motionMatrix->values[1][0] = rwMatrix->right.y;
-    motionMatrix->values[2][0] = rwMatrix->right.z;
-    motionMatrix->values[0][1] = rwMatrix->up.x;
-    motionMatrix->values[1][1] = rwMatrix->up.y;
-    motionMatrix->values[2][1] = rwMatrix->up.z;
-    motionMatrix->values[0][2] = rwMatrix->at.x;
-    motionMatrix->values[1][2] = rwMatrix->at.y;
-    motionMatrix->values[2][2] = rwMatrix->at.z;
-    motionMatrix->values[0][3] = rwMatrix->pos.x;
-    motionMatrix->values[1][3] = rwMatrix->pos.y;
-    motionMatrix->values[2][3] = rwMatrix->pos.z;
+    motionMatrix->m00 = rwMatrix->right.x;
+    motionMatrix->m10 = rwMatrix->right.y;
+    motionMatrix->m20 = rwMatrix->right.z;
+    motionMatrix->m01 = rwMatrix->up.x;
+    motionMatrix->m11 = rwMatrix->up.y;
+    motionMatrix->m21 = rwMatrix->up.z;
+    motionMatrix->m02 = rwMatrix->at.x;
+    motionMatrix->m12 = rwMatrix->at.y;
+    motionMatrix->m22 = rwMatrix->at.z;
+    motionMatrix->m03 = rwMatrix->pos.x;
+    motionMatrix->m13 = rwMatrix->pos.y;
+    motionMatrix->m23 = rwMatrix->pos.z;
 }
 
 void Matrix34ToMotionMatrix(Matrix34 *motionMatrix, const Matrix34 *matrix) {
@@ -32,18 +32,18 @@ void Matrix34ToMotionMatrix(Matrix34 *motionMatrix, const Matrix34 *matrix) {
 }
 
 void MotionMatrixToRwMatrix(RwMatrix *rwMatrix, const Matrix34 *motionMatrix) {
-    rwMatrix->right.x = motionMatrix->values[0][0];
-    rwMatrix->right.y = motionMatrix->values[1][0];
-    rwMatrix->right.z = motionMatrix->values[2][0];
-    rwMatrix->up.x = motionMatrix->values[0][1];
-    rwMatrix->up.y = motionMatrix->values[1][1];
-    rwMatrix->up.z = motionMatrix->values[2][1];
-    rwMatrix->at.x = motionMatrix->values[0][2];
-    rwMatrix->at.y = motionMatrix->values[1][2];
-    rwMatrix->at.z = motionMatrix->values[2][2];
-    rwMatrix->pos.x = motionMatrix->values[0][3];
-    rwMatrix->pos.y = motionMatrix->values[1][3];
-    rwMatrix->pos.z = motionMatrix->values[2][3];
+    rwMatrix->right.x = motionMatrix->m00;
+    rwMatrix->right.y = motionMatrix->m10;
+    rwMatrix->right.z = motionMatrix->m20;
+    rwMatrix->up.x = motionMatrix->m01;
+    rwMatrix->up.y = motionMatrix->m11;
+    rwMatrix->up.z = motionMatrix->m21;
+    rwMatrix->at.x = motionMatrix->m02;
+    rwMatrix->at.y = motionMatrix->m12;
+    rwMatrix->at.z = motionMatrix->m22;
+    rwMatrix->pos.x = motionMatrix->m03;
+    rwMatrix->pos.y = motionMatrix->m13;
+    rwMatrix->pos.z = motionMatrix->m23;
 }
 
 void MotionMatrixToMatrix34(Matrix34 *matrix, const Matrix34 *motionMatrix) {
@@ -80,9 +80,9 @@ static float GetTriangleAngle(float a, float b, float c, int flip) {
  * and does not write *out. */
 static float AimMatrixAt(Matrix34 *out, const Vector3 *target, const Matrix34 *frame, bool flip) {
     Vector3 origin;
-    origin.x = frame->values[0][3];
-    origin.y = frame->values[1][3];
-    origin.z = frame->values[2][3];
+    origin.x = frame->m03;
+    origin.y = frame->m13;
+    origin.z = frame->m23;
 
     Vector3 diff;
     diff = *target - origin;

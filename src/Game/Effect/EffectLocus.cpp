@@ -267,15 +267,12 @@ void EffectLocus::EmitUnits(float deltaTime) {
         current = m_transform;
     }
     currentRotation = Quat::FromMatrix(current);
-    currentScale.x = std::sqrt(current.values[0][0] * current.values[0][0] +
-                               current.values[1][0] * current.values[1][0] +
-                               current.values[2][0] * current.values[2][0]);
-    currentScale.y = std::sqrt(current.values[0][1] * current.values[0][1] +
-                               current.values[1][1] * current.values[1][1] +
-                               current.values[2][1] * current.values[2][1]);
-    currentScale.z = std::sqrt(current.values[0][2] * current.values[0][2] +
-                               current.values[1][2] * current.values[1][2] +
-                               current.values[2][2] * current.values[2][2]);
+    currentScale.x = std::sqrt(current.m00 * current.m00 + current.m10 * current.m10 +
+                               current.m20 * current.m20);
+    currentScale.y = std::sqrt(current.m01 * current.m01 + current.m11 * current.m11 +
+                               current.m21 * current.m21);
+    currentScale.z = std::sqrt(current.m02 * current.m02 + current.m12 * current.m12 +
+                               current.m22 * current.m22);
     EffectSystem::GetInstance()->SetPool(m_nodePool);
     EffectLocusExecUnit *unit;
     if (!m_previousUnit) {
@@ -333,23 +330,17 @@ void EffectLocus::EmitUnits(float deltaTime) {
             }
             float t = m_interval / m_accumulatedTime;
             previousRotation = Quat::FromMatrix(*previous);
-            scale.x = std::sqrt(previous->values[0][0] * previous->values[0][0] +
-                                previous->values[1][0] * previous->values[1][0] +
-                                previous->values[2][0] * previous->values[2][0]);
-            scale.y = std::sqrt(previous->values[0][1] * previous->values[0][1] +
-                                previous->values[1][1] * previous->values[1][1] +
-                                previous->values[2][1] * previous->values[2][1]);
-            scale.z = std::sqrt(previous->values[0][2] * previous->values[0][2] +
-                                previous->values[1][2] * previous->values[1][2] +
-                                previous->values[2][2] * previous->values[2][2]);
+            scale.x = std::sqrt(previous->m00 * previous->m00 + previous->m10 * previous->m10 +
+                                previous->m20 * previous->m20);
+            scale.y = std::sqrt(previous->m01 * previous->m01 + previous->m11 * previous->m11 +
+                                previous->m21 * previous->m21);
+            scale.z = std::sqrt(previous->m02 * previous->m02 + previous->m12 * previous->m12 +
+                                previous->m22 * previous->m22);
             unit->m_transform =
                 Matrix34::Rotation(Quat::Slerp(previousRotation, currentRotation, t));
-            unit->m_transform.values[0][3] =
-                (1.0f - t) * previous->values[0][3] + t * current.values[0][3];
-            unit->m_transform.values[1][3] =
-                (1.0f - t) * previous->values[1][3] + t * current.values[1][3];
-            unit->m_transform.values[2][3] =
-                (1.0f - t) * previous->values[2][3] + t * current.values[2][3];
+            unit->m_transform.m03 = (1.0f - t) * previous->m03 + t * current.m03;
+            unit->m_transform.m13 = (1.0f - t) * previous->m13 + t * current.m13;
+            unit->m_transform.m23 = (1.0f - t) * previous->m23 + t * current.m23;
             scale.x = (1.0f - t) * scale.x + t * currentScale.x;
             scale.y = (1.0f - t) * scale.y + t * currentScale.y;
             scale.z = (1.0f - t) * scale.z + t * currentScale.z;

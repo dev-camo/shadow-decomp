@@ -723,9 +723,9 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
     m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_blend = 0.0f;
     for (int i = 0; i < 3; i++) {
         transform = stMtnGetNodeTransform(m_devilDoomParam->m_motion, i + 0x42F);
-        point.x = transform->matrix.values[0][3];
-        point.y = transform->matrix.values[1][3];
-        point.z = transform->matrix.values[2][3];
+        point.x = transform->matrix.m03;
+        point.y = transform->matrix.m13;
+        point.z = transform->matrix.m23;
         float distance = (point - GetTranslation(&m_matrix)).Length();
         if (nearest < 0 || distance < nearestDistance) {
             nearestDistance = distance;
@@ -963,15 +963,15 @@ bool DevilDoomCtrlUnit_BitLaser::Update(float arg) {
     up = Cross(forward, right);
     m_matrix = g_identityMatrix;
     m_matrix.Translate(m_start);
-    m_matrix.values[0][0] = right.x;
-    m_matrix.values[1][0] = right.y;
-    m_matrix.values[2][0] = right.z;
-    m_matrix.values[0][1] = up.x;
-    m_matrix.values[1][1] = up.y;
-    m_matrix.values[2][1] = up.z;
-    m_matrix.values[0][2] = forward.x;
-    m_matrix.values[1][2] = forward.y;
-    m_matrix.values[2][2] = forward.z;
+    m_matrix.m00 = right.x;
+    m_matrix.m10 = right.y;
+    m_matrix.m20 = right.z;
+    m_matrix.m01 = up.x;
+    m_matrix.m11 = up.y;
+    m_matrix.m21 = up.z;
+    m_matrix.m02 = forward.x;
+    m_matrix.m12 = forward.y;
+    m_matrix.m22 = forward.z;
     m_beamMatrix = m_matrix;
 
     float length;

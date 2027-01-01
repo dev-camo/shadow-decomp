@@ -370,9 +370,9 @@ static void CopyNodePosition(_stMtnCallbackParam *data) {
         static_cast<_stMtnPlayWork *>(data->argument), BkChaosNode::HEAD_POSITION);
     Vector3 translation;
     MotionMatrixGetTranslation(&translation, &transform->matrix);
-    data->matrix->values[0][3] = translation.x;
-    data->matrix->values[1][3] = translation.y;
-    data->matrix->values[2][3] = translation.z;
+    data->matrix->m03 = translation.x;
+    data->matrix->m13 = translation.y;
+    data->matrix->m23 = translation.z;
 }
 
 /* Motion callback for both arms (name inferred). During CHAOS_ATTACK,

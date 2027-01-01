@@ -406,8 +406,7 @@ void DevilDoomCtrlUnit_AdjustEye::OnMotionCallback(_stMtnCallbackParam &param) {
     target = m_devilDoomParam->m_bossTarget->m_targets.Begin();
     for (int i = 0; target != m_devilDoomParam->m_bossTarget->m_targets.End(); target++, i++) {
         if (i == index) {
-            (*target)->SetDirection(
-                Vector3(matrix.values[0][2], matrix.values[1][2], matrix.values[2][2]));
+            (*target)->SetDirection(Vector3(matrix.m02, matrix.m12, matrix.m22));
             (*target)->SetFacingLimit(0.0f);
         }
     }
@@ -518,15 +517,15 @@ DevilDoomCtrlUnit_FireBreath::DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *pa
     up = Cross(forward, right);
     m_matrix = g_identityMatrix;
     m_matrix.Translate(m_position);
-    m_matrix.values[0][0] = right.x;
-    m_matrix.values[1][0] = right.y;
-    m_matrix.values[2][0] = right.z;
-    m_matrix.values[0][1] = up.x;
-    m_matrix.values[1][1] = up.y;
-    m_matrix.values[2][1] = up.z;
-    m_matrix.values[0][2] = forward.x;
-    m_matrix.values[1][2] = forward.y;
-    m_matrix.values[2][2] = forward.z;
+    m_matrix.m00 = right.x;
+    m_matrix.m10 = right.y;
+    m_matrix.m20 = right.z;
+    m_matrix.m01 = up.x;
+    m_matrix.m11 = up.y;
+    m_matrix.m21 = up.z;
+    m_matrix.m02 = forward.x;
+    m_matrix.m12 = forward.y;
+    m_matrix.m22 = forward.z;
     m_effectMatrix = m_matrix;
     m_effectMatrix.Translate(0.0f, 0.0f, 50.0f);
 
@@ -661,9 +660,9 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
             m_segmentMatrices[i].Translate(0.0f, 0.0f, -25.0f);
         }
         Vector3 point;
-        point.x = m_segmentMatrices[i].values[0][3];
-        point.y = m_segmentMatrices[i].values[1][3];
-        point.z = m_segmentMatrices[i].values[2][3];
+        point.x = m_segmentMatrices[i].m03;
+        point.y = m_segmentMatrices[i].m13;
+        point.z = m_segmentMatrices[i].m23;
         float distance = (m_devilDoomParam->m_playerPosition - point).Length();
         if (nearest < 0.0f || nearest > distance) {
             nearest = distance;
@@ -896,8 +895,7 @@ void DevilDoomCtrlUnit_WingControl::OnMotionCallback(_stMtnCallbackParam &param)
     case 0x407:
         MotionMatrixMultiply(param.matrix, &m_anchor->matrix,
                              &stMtnGetNodeTransform(m_motions[0], param.nodeId)->matrix);
-        m_gauges[0]->SetPosition(Vector3(param.matrix->values[0][3], param.matrix->values[1][3],
-                                         param.matrix->values[2][3]));
+        m_gauges[0]->SetPosition(Vector3(param.matrix->m03, param.matrix->m13, param.matrix->m23));
         MotionMatrixToMatrix34(&m_matrices[0], param.matrix);
         break;
     case 0x406:
@@ -909,8 +907,7 @@ void DevilDoomCtrlUnit_WingControl::OnMotionCallback(_stMtnCallbackParam &param)
     case 0x411:
         MotionMatrixMultiply(param.matrix, &m_anchor->matrix,
                              &stMtnGetNodeTransform(m_motions[1], param.nodeId)->matrix);
-        m_gauges[1]->SetPosition(Vector3(param.matrix->values[0][3], param.matrix->values[1][3],
-                                         param.matrix->values[2][3]));
+        m_gauges[1]->SetPosition(Vector3(param.matrix->m03, param.matrix->m13, param.matrix->m23));
         MotionMatrixToMatrix34(&m_matrices[1], param.matrix);
         break;
     case 0x410:
@@ -962,15 +959,15 @@ void DevilDoomCtrlUnit_WingControl::OnDamage(AttackCallbackParam &param) {
         up = Cross(forward, right);
         matrix = g_identityMatrix;
         matrix.Translate(param.m_point);
-        matrix.values[0][0] = right.x;
-        matrix.values[1][0] = right.y;
-        matrix.values[2][0] = right.z;
-        matrix.values[0][1] = up.x;
-        matrix.values[1][1] = up.y;
-        matrix.values[2][1] = up.z;
-        matrix.values[0][2] = forward.x;
-        matrix.values[1][2] = forward.y;
-        matrix.values[2][2] = forward.z;
+        matrix.m00 = right.x;
+        matrix.m10 = right.y;
+        matrix.m20 = right.z;
+        matrix.m01 = up.x;
+        matrix.m11 = up.y;
+        matrix.m21 = up.z;
+        matrix.m02 = forward.x;
+        matrix.m12 = forward.y;
+        matrix.m22 = forward.z;
 
         boost::weak_ptr<EffectElement> effectWeak =
             Effect::PJS::EffectManagerPJS::Instance()->Create(

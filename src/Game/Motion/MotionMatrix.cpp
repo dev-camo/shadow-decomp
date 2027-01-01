@@ -53,12 +53,9 @@ void MotionMatrixTransformDirection(Vector3 *destination, const Matrix34 *matrix
         matrix = &top;
     }
 
-    output.x = vector->x * matrix->values[0][0] + vector->y * matrix->values[0][1] +
-               vector->z * matrix->values[0][2];
-    output.y = vector->x * matrix->values[1][0] + vector->y * matrix->values[1][1] +
-               vector->z * matrix->values[1][2];
-    output.z = vector->x * matrix->values[2][0] + vector->y * matrix->values[2][1] +
-               vector->z * matrix->values[2][2];
+    output.x = vector->x * matrix->m00 + vector->y * matrix->m01 + vector->z * matrix->m02;
+    output.y = vector->x * matrix->m10 + vector->y * matrix->m11 + vector->z * matrix->m12;
+    output.z = vector->x * matrix->m20 + vector->y * matrix->m21 + vector->z * matrix->m22;
 
     *destination = output;
 }
@@ -71,15 +68,15 @@ void MotionVectorAdd(Vector3 *destination, const Vector3 *left, const Vector3 *r
 
 void MotionMatrixGetTranslation(Vector3 *translation, const Matrix34 *matrix) {
     if (matrix) {
-        translation->x = matrix->values[0][3];
-        translation->y = matrix->values[1][3];
-        translation->z = matrix->values[2][3];
+        translation->x = matrix->m03;
+        translation->y = matrix->m13;
+        translation->z = matrix->m23;
     } else {
         Matrix34 top;
         top = *g_motionMatrixStack->GetTop();
-        translation->x = top.values[0][3];
-        translation->y = top.values[1][3];
-        translation->z = top.values[2][3];
+        translation->x = top.m03;
+        translation->y = top.m13;
+        translation->z = top.m23;
     }
 }
 
@@ -87,26 +84,26 @@ void MotionMatrixCopyUpper3x3(Matrix34 *destination, const Matrix34 *source) {
     Matrix34 top;
 
     if (destination) {
-        destination->values[0][0] = source->values[0][0];
-        destination->values[1][0] = source->values[1][0];
-        destination->values[2][0] = source->values[2][0];
-        destination->values[0][1] = source->values[0][1];
-        destination->values[1][1] = source->values[1][1];
-        destination->values[2][1] = source->values[2][1];
-        destination->values[0][2] = source->values[0][2];
-        destination->values[1][2] = source->values[1][2];
-        destination->values[2][2] = source->values[2][2];
+        destination->m00 = source->m00;
+        destination->m10 = source->m10;
+        destination->m20 = source->m20;
+        destination->m01 = source->m01;
+        destination->m11 = source->m11;
+        destination->m21 = source->m21;
+        destination->m02 = source->m02;
+        destination->m12 = source->m12;
+        destination->m22 = source->m22;
     } else {
         top = *g_motionMatrixStack->GetTop();
-        top.values[0][0] = source->values[0][0];
-        top.values[1][0] = source->values[1][0];
-        top.values[2][0] = source->values[2][0];
-        top.values[0][1] = source->values[0][1];
-        top.values[1][1] = source->values[1][1];
-        top.values[2][1] = source->values[2][1];
-        top.values[0][2] = source->values[0][2];
-        top.values[1][2] = source->values[1][2];
-        top.values[2][2] = source->values[2][2];
+        top.m00 = source->m00;
+        top.m10 = source->m10;
+        top.m20 = source->m20;
+        top.m01 = source->m01;
+        top.m11 = source->m11;
+        top.m21 = source->m21;
+        top.m02 = source->m02;
+        top.m12 = source->m12;
+        top.m22 = source->m22;
         *g_motionMatrixStack->GetTop() = top;
     }
 }
@@ -119,15 +116,12 @@ void MotionMatrixGetScale(Vector3 *scale, const Matrix34 *matrix) {
         matrix = &top;
     }
 
-    scale->x = std::sqrt(matrix->values[0][0] * matrix->values[0][0] +
-                         matrix->values[1][0] * matrix->values[1][0] +
-                         matrix->values[2][0] * matrix->values[2][0]);
-    scale->y = std::sqrt(matrix->values[0][1] * matrix->values[0][1] +
-                         matrix->values[1][1] * matrix->values[1][1] +
-                         matrix->values[2][1] * matrix->values[2][1]);
-    scale->z = std::sqrt(matrix->values[0][2] * matrix->values[0][2] +
-                         matrix->values[1][2] * matrix->values[1][2] +
-                         matrix->values[2][2] * matrix->values[2][2]);
+    scale->x = std::sqrt(matrix->m00 * matrix->m00 + matrix->m10 * matrix->m10 +
+                         matrix->m20 * matrix->m20);
+    scale->y = std::sqrt(matrix->m01 * matrix->m01 + matrix->m11 * matrix->m11 +
+                         matrix->m21 * matrix->m21);
+    scale->z = std::sqrt(matrix->m02 * matrix->m02 + matrix->m12 * matrix->m12 +
+                         matrix->m22 * matrix->m22);
 }
 
 void MotionMatrixNormalizeAxes(Matrix34 *destination, const Matrix34 *source) {
@@ -150,37 +144,34 @@ void MotionMatrixNormalizeAxes(Matrix34 *destination, const Matrix34 *source) {
         *result = *source;
     }
 
-    length = std::sqrt(result->values[0][0] * result->values[0][0] +
-                       result->values[1][0] * result->values[1][0] +
-                       result->values[2][0] * result->values[2][0]);
+    length = std::sqrt(result->m00 * result->m00 + result->m10 * result->m10 +
+                       result->m20 * result->m20);
     if (length > FLT_EPSILON) {
         float inverseLength = 1.0f / length;
 
-        result->values[0][0] *= inverseLength;
-        result->values[1][0] *= inverseLength;
-        result->values[2][0] *= inverseLength;
+        result->m00 *= inverseLength;
+        result->m10 *= inverseLength;
+        result->m20 *= inverseLength;
     }
 
-    length = std::sqrt(result->values[0][1] * result->values[0][1] +
-                       result->values[1][1] * result->values[1][1] +
-                       result->values[2][1] * result->values[2][1]);
+    length = std::sqrt(result->m01 * result->m01 + result->m11 * result->m11 +
+                       result->m21 * result->m21);
     if (length > FLT_EPSILON) {
         float inverseLength = 1.0f / length;
 
-        result->values[0][1] *= inverseLength;
-        result->values[1][1] *= inverseLength;
-        result->values[2][1] *= inverseLength;
+        result->m01 *= inverseLength;
+        result->m11 *= inverseLength;
+        result->m21 *= inverseLength;
     }
 
-    length = std::sqrt(result->values[0][2] * result->values[0][2] +
-                       result->values[1][2] * result->values[1][2] +
-                       result->values[2][2] * result->values[2][2]);
+    length = std::sqrt(result->m02 * result->m02 + result->m12 * result->m12 +
+                       result->m22 * result->m22);
     if (length > FLT_EPSILON) {
         float inverseLength = 1.0f / length;
 
-        result->values[0][2] *= inverseLength;
-        result->values[1][2] *= inverseLength;
-        result->values[2][2] *= inverseLength;
+        result->m02 *= inverseLength;
+        result->m12 *= inverseLength;
+        result->m22 *= inverseLength;
     }
 
     if (!destination) {

@@ -1099,8 +1099,8 @@ HeavyDogCtrlUnit_DestroyEffect::~HeavyDogCtrlUnit_DestroyEffect() {
 /* Keeps the effect at the translation of model node 4010. */
 bool HeavyDogCtrlUnit_DestroyEffect::Update(float arg) {
     MotionTransform *transform = stMtnGetNodeTransform(m_heavyDogParam->m_motion, 4010);
-    m_position.x = transform->matrix.values[0][3];
-    m_position.y = transform->matrix.values[1][3];
-    m_position.z = transform->matrix.values[2][3];
+    m_position.x = transform->matrix.m03;
+    m_position.y = transform->matrix.m13;
+    m_position.z = transform->matrix.m23;
     return false;
 }

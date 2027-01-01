@@ -122,18 +122,18 @@ void EffectParticleRW3::Update(float deltaTime) {
     }
     if (m_frame) {
         RwMatrix *matrix = &m_frame->modelling;
-        matrix->right.x = m_baseTransform.values[0][0];
-        matrix->right.y = m_baseTransform.values[1][0];
-        matrix->right.z = m_baseTransform.values[2][0];
-        matrix->up.x = m_baseTransform.values[0][1];
-        matrix->up.y = m_baseTransform.values[1][1];
-        matrix->up.z = m_baseTransform.values[2][1];
-        matrix->at.x = m_baseTransform.values[0][2];
-        matrix->at.y = m_baseTransform.values[1][2];
-        matrix->at.z = m_baseTransform.values[2][2];
-        matrix->pos.x = m_baseTransform.values[0][3];
-        matrix->pos.y = m_baseTransform.values[1][3];
-        matrix->pos.z = m_baseTransform.values[2][3];
+        matrix->right.x = m_baseTransform.m00;
+        matrix->right.y = m_baseTransform.m10;
+        matrix->right.z = m_baseTransform.m20;
+        matrix->up.x = m_baseTransform.m01;
+        matrix->up.y = m_baseTransform.m11;
+        matrix->up.z = m_baseTransform.m21;
+        matrix->at.x = m_baseTransform.m02;
+        matrix->at.y = m_baseTransform.m12;
+        matrix->at.z = m_baseTransform.m22;
+        matrix->pos.x = m_baseTransform.m03;
+        matrix->pos.y = m_baseTransform.m13;
+        matrix->pos.z = m_baseTransform.m23;
         RwFrameUpdateObjects(m_frame);
     }
 }
@@ -303,18 +303,18 @@ void EffectParticle3DRW3::Update(float deltaTime) {
             }
             RwFrame *frame = static_cast<RwFrame *>(m_particles[i].clump->object.parent);
             RwMatrix *matrix = &frame->modelling;
-            matrix->right.x = transform.values[0][0];
-            matrix->right.y = transform.values[1][0];
-            matrix->right.z = transform.values[2][0];
-            matrix->up.x = transform.values[0][1];
-            matrix->up.y = transform.values[1][1];
-            matrix->up.z = transform.values[2][1];
-            matrix->at.x = transform.values[0][2];
-            matrix->at.y = transform.values[1][2];
-            matrix->at.z = transform.values[2][2];
-            matrix->pos.x = transform.values[0][3];
-            matrix->pos.y = transform.values[1][3];
-            matrix->pos.z = transform.values[2][3];
+            matrix->right.x = transform.m00;
+            matrix->right.y = transform.m10;
+            matrix->right.z = transform.m20;
+            matrix->up.x = transform.m01;
+            matrix->up.y = transform.m11;
+            matrix->up.z = transform.m21;
+            matrix->at.x = transform.m02;
+            matrix->at.y = transform.m12;
+            matrix->at.z = transform.m22;
+            matrix->pos.x = transform.m03;
+            matrix->pos.y = transform.m13;
+            matrix->pos.z = transform.m23;
             matrix->flags &= ~(rwMATRIXTYPEORTHONORMAL | rwMATRIXINTERNALIDENTITY);
             RwFrameUpdateObjects(frame);
             particle = particle->m_next;

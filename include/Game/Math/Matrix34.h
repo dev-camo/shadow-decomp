@@ -20,23 +20,10 @@ struct Matrix34 {
     Matrix34(const Matrix34 &other) {
         Copy(other);
     }
-    /* Stores the elements itself: delegating to Set changes the startup code of the identity and
-     * zero matrices (37 instead of 29 instructions). */
-    Matrix34(float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13,
-             float m20, float m21, float m22, float m23) {
-        values[0][0] = m00;
-        values[0][1] = m01;
-        values[0][2] = m02;
-        values[0][3] = m03;
-        values[1][0] = m10;
-        values[1][1] = m11;
-        values[1][2] = m12;
-        values[1][3] = m13;
-        values[2][0] = m20;
-        values[2][1] = m21;
-        values[2][2] = m22;
-        values[2][3] = m23;
-    }
+    Matrix34(float m00_, float m01_, float m02_, float m03_, float m10_, float m11_, float m12_,
+             float m13_, float m20_, float m21_, float m22_, float m23_)
+        : m00(m00_), m01(m01_), m02(m02_), m03(m03_), m10(m10_), m11(m11_), m12(m12_), m13(m13_),
+          m20(m20_), m21(m21_), m22(m22_), m23(m23_) {}
 
     Matrix34 &operator=(const Matrix34 &other) {
         Copy(other);
@@ -49,21 +36,6 @@ struct Matrix34 {
         return *this;
     }
 
-    void Set(float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13,
-             float m20, float m21, float m22, float m23) {
-        values[0][0] = m00;
-        values[0][1] = m01;
-        values[0][2] = m02;
-        values[0][3] = m03;
-        values[1][0] = m10;
-        values[1][1] = m11;
-        values[1][2] = m12;
-        values[1][3] = m13;
-        values[2][0] = m20;
-        values[2][1] = m21;
-        values[2][2] = m22;
-        values[2][3] = m23;
-    }
     void SetIdentity();
     void Copy(const Matrix34 &other);
 
@@ -102,7 +74,18 @@ struct Matrix34 {
     /* The view from eye towards target. */
     static Matrix34 LookAt(const Vector3 &eye, const Vector3 &up, const Vector3 &target);
 
-    /* 0x00 */ float values[3][4];
+    /* 0x00 */ float m00;
+    /* 0x04 */ float m01;
+    /* 0x08 */ float m02;
+    /* 0x0C */ float m03;
+    /* 0x10 */ float m10;
+    /* 0x14 */ float m11;
+    /* 0x18 */ float m12;
+    /* 0x1C */ float m13;
+    /* 0x20 */ float m20;
+    /* 0x24 */ float m21;
+    /* 0x28 */ float m22;
+    /* 0x2C */ float m23;
 };
 CHECK_SIZEOF(Matrix34, 0x30);
 

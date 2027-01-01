@@ -385,11 +385,9 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
                 if (info) {
                     info->SetPoint(m_world.TransformPoint(hitPoint));
                     if (x == SIDE_NEGATIVE) {
-                        info->SetNormal(Vector3(-m_world.values[0][0], -m_world.values[1][0],
-                                                -m_world.values[2][0]));
+                        info->SetNormal(Vector3(-m_world.m00, -m_world.m10, -m_world.m20));
                     } else {
-                        info->SetNormal(Vector3(m_world.values[0][0], m_world.values[1][0],
-                                                m_world.values[2][0]));
+                        info->SetNormal(Vector3(m_world.m00, m_world.m10, m_world.m20));
                     }
                     info->SetDistance(sphere->radius);
                     info->SetSeparation(0.0f);
@@ -468,11 +466,9 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
                 if (info) {
                     info->SetPoint(m_world.TransformPoint(hitPoint));
                     if (y == SIDE_NEGATIVE) {
-                        info->SetNormal(Vector3(-m_world.values[0][1], -m_world.values[1][1],
-                                                -m_world.values[2][1]));
+                        info->SetNormal(Vector3(-m_world.m01, -m_world.m11, -m_world.m21));
                     } else {
-                        info->SetNormal(Vector3(m_world.values[0][1], m_world.values[1][1],
-                                                m_world.values[2][1]));
+                        info->SetNormal(Vector3(m_world.m01, m_world.m11, m_world.m21));
                     }
                     info->SetDistance(sphere->radius);
                     info->SetSeparation(0.0f);
@@ -549,11 +545,9 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
                 if (info) {
                     info->SetPoint(m_world.TransformPoint(hitPoint));
                     if (z == SIDE_NEGATIVE) {
-                        info->SetNormal(Vector3(-m_world.values[0][2], -m_world.values[1][2],
-                                                -m_world.values[2][2]));
+                        info->SetNormal(Vector3(-m_world.m02, -m_world.m12, -m_world.m22));
                     } else {
-                        info->SetNormal(Vector3(m_world.values[0][2], m_world.values[1][2],
-                                                m_world.values[2][2]));
+                        info->SetNormal(Vector3(m_world.m02, m_world.m12, m_world.m22));
                     }
                     info->SetDistance(sphere->radius);
                     info->SetSeparation(0.0f);
@@ -897,9 +891,9 @@ bool RangeBox::TestRangeBox(RangeBase *range, RangeBase *other) {
          * this box's three axes, the other box's three axes and the nine cross products of
          * one axis of each. */
         Matrix34 rotation = box->m_inverseWorld * *otherBox->GetWorldMatrix();
-        Vector3 axisX(rotation.values[0][0], rotation.values[1][0], rotation.values[2][0]);
-        Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
-        Vector3 axisZ(rotation.values[0][2], rotation.values[1][2], rotation.values[2][2]);
+        Vector3 axisX(rotation.m00, rotation.m10, rotation.m20);
+        Vector3 axisY(rotation.m01, rotation.m11, rotation.m21);
+        Vector3 axisZ(rotation.m02, rotation.m12, rotation.m22);
         Vector3 offset =
             box->m_inverseWorld.TransformDirection(otherBox->m_position - box->m_position);
         /* Matching workaround: each half-size vector is copied once more through an explicit
@@ -1035,53 +1029,42 @@ void RangeBox::ClassifyPoint(const Vector3 *point, const Vector3 &halfSize, Side
 
 Line RangeBox::GetEdge(int index) {
     Line edge;
-    Vector3 center(m_world.values[0][3], m_world.values[1][3], m_world.values[2][3]);
+    Vector3 center(m_world.m03, m_world.m13, m_world.m23);
     if (0 <= index && index <= 3) {
         float x = (index & 1) ? GetHalfSize().x : -GetHalfSize().x;
-        center += Vector3(m_world.values[0][0], m_world.values[1][0], m_world.values[2][0]) * x;
+        center += Vector3(m_world.m00, m_world.m10, m_world.m20) * x;
         float y = (index & 2) ? GetHalfSize().y : -GetHalfSize().y;
-        center += Vector3(m_world.values[0][1], m_world.values[1][1], m_world.values[2][1]) * y;
-        edge.start =
-            center + Vector3(m_world.values[0][2], m_world.values[1][2], m_world.values[2][2]) *
-                         -GetHalfSize().z;
-        edge.end =
-            center + Vector3(m_world.values[0][2], m_world.values[1][2], m_world.values[2][2]) *
-                         GetHalfSize().z;
+        center += Vector3(m_world.m01, m_world.m11, m_world.m21) * y;
+        edge.start = center + Vector3(m_world.m02, m_world.m12, m_world.m22) * -GetHalfSize().z;
+        edge.end = center + Vector3(m_world.m02, m_world.m12, m_world.m22) * GetHalfSize().z;
         return edge;
     }
     if (index >= 4 && index <= 7) {
         float x = ((index - 4) & 1) ? GetHalfSize().x : -GetHalfSize().x;
-        center += Vector3(m_world.values[0][0], m_world.values[1][0], m_world.values[2][0]) * x;
+        center += Vector3(m_world.m00, m_world.m10, m_world.m20) * x;
         float z = ((index - 4) & 2) ? GetHalfSize().z : -GetHalfSize().z;
-        center += Vector3(m_world.values[0][2], m_world.values[1][2], m_world.values[2][2]) * z;
-        edge.start =
-            center + Vector3(m_world.values[0][1], m_world.values[1][1], m_world.values[2][1]) *
-                         -GetHalfSize().y;
-        edge.end =
-            center + Vector3(m_world.values[0][1], m_world.values[1][1], m_world.values[2][1]) *
-                         GetHalfSize().y;
+        center += Vector3(m_world.m02, m_world.m12, m_world.m22) * z;
+        edge.start = center + Vector3(m_world.m01, m_world.m11, m_world.m21) * -GetHalfSize().y;
+        edge.end = center + Vector3(m_world.m01, m_world.m11, m_world.m21) * GetHalfSize().y;
         return edge;
     }
     float y = ((index - 8) & 1) ? GetHalfSize().y : -GetHalfSize().y;
-    center += Vector3(m_world.values[0][1], m_world.values[1][1], m_world.values[2][1]) * y;
+    center += Vector3(m_world.m01, m_world.m11, m_world.m21) * y;
     float z = ((index - 8) & 2) ? GetHalfSize().z : -GetHalfSize().z;
-    center += Vector3(m_world.values[0][2], m_world.values[1][2], m_world.values[2][2]) * z;
-    edge.start =
-        center + Vector3(m_world.values[0][0], m_world.values[1][0], m_world.values[2][0]) *
-                     -GetHalfSize().x;
-    edge.end = center + Vector3(m_world.values[0][0], m_world.values[1][0], m_world.values[2][0]) *
-                            GetHalfSize().x;
+    center += Vector3(m_world.m02, m_world.m12, m_world.m22) * z;
+    edge.start = center + Vector3(m_world.m00, m_world.m10, m_world.m20) * -GetHalfSize().x;
+    edge.end = center + Vector3(m_world.m00, m_world.m10, m_world.m20) * GetHalfSize().x;
     return edge;
 }
 
 Vector3 RangeBox::GetCorner(int index) {
     float x = (index & 1) ? GetHalfSize().x : -GetHalfSize().x;
-    Vector3 point = Vector3(m_world.values[0][3], m_world.values[1][3], m_world.values[2][3]) +
-                    Vector3(m_world.values[0][0], m_world.values[1][0], m_world.values[2][0]) * x;
+    Vector3 point = Vector3(m_world.m03, m_world.m13, m_world.m23) +
+                    Vector3(m_world.m00, m_world.m10, m_world.m20) * x;
     float y = (index & 2) ? GetHalfSize().y : -GetHalfSize().y;
-    point += Vector3(m_world.values[0][1], m_world.values[1][1], m_world.values[2][1]) * y;
+    point += Vector3(m_world.m01, m_world.m11, m_world.m21) * y;
     float z = (index & 4) ? GetHalfSize().z : -GetHalfSize().z;
-    point += Vector3(m_world.values[0][2], m_world.values[1][2], m_world.values[2][2]) * z;
+    point += Vector3(m_world.m02, m_world.m12, m_world.m22) * z;
     return point;
 }
 
