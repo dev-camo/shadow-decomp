@@ -199,8 +199,7 @@ GunBeetleBase::~GunBeetleBase() {
  * no effect and gets no result. */
 void GunBeetleBase::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam *param) {
     if (m_sparkState == SPARK_STATE_DISCHARGE && !param->m_attacker.expired()) {
-        u32 chaosBlast = param->m_attacker.lock()->m_kindFlags & ATTACK_KIND_CHAOS_BLAST;
-        if (chaosBlast == 0) {
+        if (!(param->m_attacker.lock()->m_kindFlags & ATTACK_KIND_CHAOS_BLAST)) {
             return;
         }
     }
@@ -208,7 +207,7 @@ void GunBeetleBase::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackPar
 }
 
 ScoreId GunBeetleBase::GetScoreId() {
-    return m_setData.bodyType == 0 ? SCORE_GUN_BEETLE : SCORE_GUN_BEETLE_G;
+    return m_setData.bodyType == BODY_NORMAL ? SCORE_GUN_BEETLE : SCORE_GUN_BEETLE_G;
 }
 
 /* Drops the weapon (with a push forward when the type has a weapon object) when the enemy is
@@ -216,7 +215,7 @@ ScoreId GunBeetleBase::GetScoreId() {
 void GunBeetleBase::OnDeath() {
     EnemyStatusCommon::OnDeath();
     if (m_weapon) {
-        if (s_weaponKinds[m_setData.weaponType] != Weapon::Kind::None) {
+        if (s_weaponKinds[GetWeaponType()] != Weapon::Kind::None) {
             Vector3 velocity = RotateY(Vector3(0.0f, 0.0f, 5.0f), GetRotation().y);
             if (m_weapon->m_weapon) {
                 m_weapon->m_weapon->Drop(velocity);
@@ -241,11 +240,10 @@ void GunBeetleBase::CreateRender() {
  * (an allocation failure would crash in both places). */
 void GunBeetleBase::SetupDisplay() {
     EnemyDispCommon::SetupDisplay();
-    if (m_setData.weaponType != GunBeetleWeapon::TYPE_NONE) {
+    if (GetWeaponType() != GunBeetleWeapon::TYPE_NONE) {
         m_weapon =
-            GunBeetleWeapon::Create(boost::weak_ptr<CharInfo>(GetCharInfo()),
-                                    static_cast<GunBeetleWeapon::Type>(m_setData.weaponType));
-        if (m_setData.weaponType == GunBeetleWeapon::TYPE_BOMB) {
+            GunBeetleWeapon::Create(boost::weak_ptr<CharInfo>(GetCharInfo()), GetWeaponType());
+        if (GetWeaponType() == GunBeetleWeapon::TYPE_BOMB) {
             m_weapon->m_fuseTime = m_setData.sparkDischarge;
         }
     }
@@ -309,7 +307,7 @@ void GunBeetleBase::UpdateDisplay(float dt) {
 /* Rereads the placement, then recreates the weapon for the WeaponType and the display parts when
  * the BodyType changed. */
 void GunBeetleBase::ResetFromSetData(SetAdapter *owner) {
-    int previousBodyType = m_setData.bodyType;
+    BodyType previousBodyType = static_cast<BodyType>(m_setData.bodyType);
     LoadSetData(owner);
     SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
@@ -317,10 +315,9 @@ void GunBeetleBase::ResetFromSetData(SetAdapter *owner) {
         delete m_weapon;
         m_weapon = 0;
     }
-    if (m_setData.weaponType != GunBeetleWeapon::TYPE_NONE) {
+    if (GetWeaponType() != GunBeetleWeapon::TYPE_NONE) {
         m_weapon =
-            GunBeetleWeapon::Create(boost::weak_ptr<CharInfo>(GetCharInfo()),
-                                    static_cast<GunBeetleWeapon::Type>(m_setData.weaponType));
+            GunBeetleWeapon::Create(boost::weak_ptr<CharInfo>(GetCharInfo()), GetWeaponType());
         if (m_setData.weaponType == GunBeetleWeapon::TYPE_BOMB) {
             m_weapon->m_fuseTime = m_setData.sparkDischarge;
         }
@@ -362,7 +359,7 @@ void GunBeetleBase::StopAttack() {
 }
 
 float GunBeetleBase::GetMaxHp() const {
-    if (m_setData.bodyType == 0) {
+    if (m_setData.bodyType == BODY_NORMAL) {
         return 2.0f;
     }
     return 4.0f;
