@@ -340,13 +340,11 @@ void EnemyAIState_BkWormAI_Move::Update() {
             Vector3 position;
             m_ai->m_enemy->GetRandomPositionNearHome(&position, -1.0f);
             m_ai->m_enemy->SetDestination(position);
-            /* The destination address is taken before the position lookup. */
-            const Vector3 &target = m_ai->m_enemy->GetDestination();
-            Vector3 &current = m_ai->m_enemy->GetPosition();
-            current = target;
+            m_ai->m_enemy->GetPosition() = m_ai->m_enemy->GetDestination();
             m_ai->m_worm->StopHoleEffect(BkWormBase::HOLE_MOVE);
             m_ai->m_stateMachine.Unlock();
             m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWormAI_WaitAppear::Instance());
+            return;
         }
         break;
     }

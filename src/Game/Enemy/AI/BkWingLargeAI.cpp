@@ -162,10 +162,8 @@ void BkWingLargeAI::OnDefeat() {
 }
 
 void BkWingLargeAI::CreateVehicle() {
-    Vehicle::Kind::Id kind = Vehicle::Kind::AirWing;
-    if ((m_wing->m_setData.type >> 4) & 0xF) {
-        kind = Vehicle::Kind::AirBolt;
-    }
+    const bool useAirBolt = ((m_wing->m_setData.type >> 4) & 0xF) != 0;
+    Vehicle::Kind::Id kind = useAirBolt ? Vehicle::Kind::AirBolt : Vehicle::Kind::AirWing;
     Vehicle::VehicleTask *task = Vehicle::CreateVehicle(kind);
     if (task) {
         task->SetTransform(&m_enemy->GetPosition(), &m_enemy->GetRotation());
@@ -229,9 +227,9 @@ void EnemyAIState_BkWingLargeAI_Attack::Update() {
     if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
         if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
             m_ai->OnWait();
-        } else {
-            m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWingLargeAI_Caution::Instance());
+            return;
         }
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWingLargeAI_Caution::Instance());
     }
 }
 

@@ -149,10 +149,9 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
             }
         }
         break;
-    case 2: {
+    case 2:
         m_ai->m_enemy->m_display->SetRootMotionScale(0.2f);
-        const Vector3 &front = m_ai->GetHomeDirection();
-        if (m_ai->m_turnControl.TurnYawToDirection(front)) {
+        if (m_ai->m_turnControl.TurnYawToDirection(m_ai->GetHomeDirection())) {
             m_ai->m_step = 3;
             m_ai->m_enemy->m_status->SetMotion(
                 m_ai->m_soldier->GetWaitActMotion(m_ai->m_soldier->m_waitPointIndex), true);
@@ -161,26 +160,29 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
             m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
         }
         break;
-    }
     case 3:
         if (m_ai->m_timer.IsExpired()) {
             switch (m_ai->m_soldier->GetWaitActMoveType()) {
-            case WAIT_ACT_MOVE_LINEAR:
-                if (m_ai->m_soldier->m_waitPointIndex == WAIT_ACT_POS1) {
-                    m_ai->m_soldier->m_waitPointIndex = WAIT_ACT_POS0;
+            case WAIT_ACT_MOVE_LINEAR: {
+                SoldierCommonBase *soldier = m_ai->m_soldier;
+                if (soldier->m_waitPointIndex == WAIT_ACT_POS1) {
+                    soldier->m_waitPointIndex = WAIT_ACT_POS0;
                 } else {
-                    m_ai->m_soldier->m_waitPointIndex = WAIT_ACT_POS1;
+                    soldier->m_waitPointIndex = WAIT_ACT_POS1;
                 }
                 break;
-            case WAIT_ACT_MOVE_TRIANGLE:
-                if (m_ai->m_soldier->m_waitPointIndex == WAIT_ACT_POS1) {
-                    m_ai->m_soldier->m_waitPointIndex = WAIT_ACT_POS2;
-                } else if (m_ai->m_soldier->m_waitPointIndex == WAIT_ACT_POS2) {
-                    m_ai->m_soldier->m_waitPointIndex = WAIT_ACT_POS0;
+            }
+            case WAIT_ACT_MOVE_TRIANGLE: {
+                SoldierCommonBase *soldier = m_ai->m_soldier;
+                if (soldier->m_waitPointIndex == WAIT_ACT_POS1) {
+                    soldier->m_waitPointIndex = WAIT_ACT_POS2;
+                } else if (soldier->m_waitPointIndex == WAIT_ACT_POS2) {
+                    soldier->m_waitPointIndex = WAIT_ACT_POS0;
                 } else {
-                    m_ai->m_soldier->m_waitPointIndex = WAIT_ACT_POS1;
+                    soldier->m_waitPointIndex = WAIT_ACT_POS1;
                 }
                 break;
+            }
             }
             m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetMoveMotion(), true);
             m_ai->m_enemy->SetDestination(

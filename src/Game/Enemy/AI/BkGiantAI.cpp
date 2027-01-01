@@ -248,6 +248,7 @@ void EnemyAIState_BkGiantAI_GunAttack::Update() {
     }
     if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_GoHome::Instance());
+        return;
     }
 }
 

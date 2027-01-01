@@ -98,13 +98,14 @@ void EnemyAIState_GunBeetleAI_Attack::Enter() {
 void EnemyAIState_GunBeetleAI_Attack::Update() {
     if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_FlyerCommonAI_WaitFloating::Instance());
-    } else {
-        Vector3 direction(m_ai->m_targetInfo.GetDirection());
-        direction.y += 10.0f;
-        m_ai->m_turnControl.TurnToDirection(direction);
-        if (m_ai->m_timer.IsExpired()) {
-            m_ai->m_stateMachine.ChangeState(EnemyAIState_GunBeetleAI_Caution::Instance());
-        }
+        return;
+    }
+    Vector3 direction(m_ai->m_targetInfo.GetDirection());
+    direction.y += 10.0f;
+    m_ai->m_turnControl.TurnToDirection(direction);
+    if (m_ai->m_timer.IsExpired()) {
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_GunBeetleAI_Caution::Instance());
+        return;
     }
 }
 
