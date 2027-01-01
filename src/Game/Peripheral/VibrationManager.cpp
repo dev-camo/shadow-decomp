@@ -92,7 +92,7 @@ bool Manager::IsValidPad(int pad) {
         if (pad == PAD_ALL) {
             return true;
         }
-        if (pad >= 0 && pad < m_activeCount) {
+        if (0 <= pad && pad < m_activeCount) {
             return true;
         }
     }

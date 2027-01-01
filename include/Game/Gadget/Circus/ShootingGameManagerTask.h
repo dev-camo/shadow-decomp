@@ -72,7 +72,7 @@ class GameTable {
 
     /* True when the entry of id is in state (name inferred). */
     bool IsState(int id, GameEntry::State state) const {
-        if (id >= 0 && id < kGameEntryCount) {
+        if (0 <= id && id < kGameEntryCount) {
             return m_entries[id].m_state == state;
         }
 
