@@ -74,8 +74,9 @@ struct GeneralImpl {
     /* 0x801C2DC8: when something hides the target, begins to turn the eye around the target, away
      * from it. After that the turn slows down until it ends. */
     void TurnAwayFromOccluder(float dt);
-    /* The GameCube releases have no copy; the North American Xbox release keeps one (0x15BBA0,
-     * called at 0x15DA69 in TurnAwayFromOccluder). */
+    /* All five calls expand on GameCube. The North American Xbox release places StopAvoiding
+     * (0x15BBA0, called at 0x15DA69) between UpdateCenter (0x15BB10) and UpdateDistanceAndHeight
+     * (0x15BBD0), which suggests a definition in CameraModeGeneral.cpp. */
     void StopAvoiding();
     /* 0x801C3314: turns away from what hides the target, but not through an obstacle. */
     void AvoidObstacles(float dt);

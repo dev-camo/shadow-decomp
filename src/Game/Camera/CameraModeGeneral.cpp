@@ -149,7 +149,7 @@ static void LimitDistanceAndHeight(Vector3 *point, const Vector3 &center, const 
 /* The axis around which the eye turns away from an occluder with the given normal. eyeOffset is the
  * way from the target to the eye. */
 static void GetAvoidAxis(Vector3 *axis, const Vector3 &eyeOffset, const Vector3 &normal) {
-    *axis = Cross(normal, eyeOffset);
+    *axis = normal.Cross(eyeOffset);
     axis->Normalize();
 }
 
@@ -157,9 +157,9 @@ static void GetAvoidAxis(Vector3 *axis, const Vector3 &eyeOffset, const Vector3 
  * negative, otherwise to high. When there is no change or no way left, it returns 0. */
 static float GetShareOfRemainingWay(float change, float value, float low, float high,
                                     float direction) {
-    float share;
-
     if (!IsZero(change)) {
+        float share;
+
         if (direction < 0.0f) {
             float remaining = value - low;
 
@@ -177,10 +177,9 @@ static float GetShareOfRemainingWay(float change, float value, float low, float 
                 share = 0.0f;
             }
         }
-    } else {
-        share = 0.0f;
+        return share;
     }
-    return share;
+    return 0.0f;
 }
 
 /* Whether view shows position, and within range of the middle of the screen. */
@@ -237,30 +236,32 @@ void GeneralImpl::OnSwitchOn(CameraRequest *request) {
     m_updateFlags.Clear();
     UpdateCenter();
     m_updateFlags.Set(UPDATE_FLAG_RESET);
-    if (!(request->m_flags & CameraRequest::FLAG_RESET_START) || !PlaceEyeBehind()) {
-        const CameraView &view = CameraManager::Instance()->GetView(m_unitIndex);
+    if ((request->m_flags & CameraRequest::FLAG_RESET_START) && PlaceEyeBehind()) {
+        return;
+    }
 
-        m_view.SetPoints(view.m_eye, view.m_look);
-        GetDistanceAndHeight(&m_distance, &m_height, m_view.m_eye, m_center, m_target->m_worldUp);
-        if (m_distance < *m_minDistance) {
-            float ratio =
-                (m_distance - s_minFollowDistance) / (*m_minDistance - s_minFollowDistance);
+    const CameraView &view = CameraManager::Instance()->GetView(m_unitIndex);
 
-            m_currentMinHeight = ratio * *m_minHeight;
-        } else {
-            m_currentMinHeight = *m_minHeight;
-        }
-        if (m_distance > s_maxStickDistance || m_distance < s_minStickDistance) {
-            Vector3 direction(m_view.m_eye - m_center);
+    m_view.SetPoints(view.m_eye, view.m_look);
+    GetDistanceAndHeight(&m_distance, &m_height, m_view.m_eye, m_center, m_target->m_worldUp);
+    if (m_distance < *m_minDistance) {
+        float ratio = (m_distance - s_minFollowDistance) / (*m_minDistance - s_minFollowDistance);
 
-            PlaceEye(direction, m_center, s_minFollowDistance);
-        } else if (m_height > m_currentMinHeight && m_height < s_maxFollowHeight &&
-                   m_target->m_velocity.Length() < s_maxTakeOverSpeed &&
-                   IsNearEqual(m_view.m_roll, view.m_roll) && IsNearEqual(m_view.m_up, view.m_up) &&
-                   IsOnScreen(m_view, m_center, m_screenRange,
-                              CameraScreenManager::Instance()->GetUserScreenType(m_unitIndex))) {
-            request->ChangeAdjust(PJSCamera::Adjust::None, 0);
-        }
+        m_currentMinHeight = ratio * *m_minHeight;
+    } else {
+        m_currentMinHeight = *m_minHeight;
+    }
+    if (m_distance > s_maxStickDistance || m_distance < s_minStickDistance) {
+        Vector3 direction(m_view.GetEye() - m_center);
+
+        PlaceEye(direction, m_center, s_minFollowDistance);
+    } else if (m_height > m_currentMinHeight && m_height < s_maxFollowHeight &&
+               m_target->m_velocity.Length() < s_maxTakeOverSpeed &&
+               IsNearEqual(m_view.GetRoll(), view.GetRoll()) &&
+               IsNearEqual(m_view.GetUp(), view.GetUp()) &&
+               IsOnScreen(m_view, m_center, m_screenRange,
+                          CameraScreenManager::Instance()->GetUserScreenType(m_unitIndex))) {
+        request->ChangeAdjust(PJSCamera::Adjust::None, 0);
     }
 }
 
@@ -322,7 +323,7 @@ void GeneralImpl::FollowTarget(float dt) {
         }
     }
 
-    Vector3 offset(eye - m_mode->m_view.m_eye);
+    Vector3 offset(eye - m_mode->m_view.GetEye());
     Vector3 toCenter(m_center - eye);
 
     m_view.Move(offset);
@@ -460,7 +461,7 @@ void GeneralImpl::GetFollowEye(Vector3 *result, const CameraView &view, const Ve
 /* An eye that would stand exactly on one of the limits counts as beyond it. */
 void GeneralImpl::MoveByStick(float dt) {
     if (m_updateFlags.Test(UPDATE_FLAG_SUB_STICK)) {
-        Vector3 eye(m_view.m_eye);
+        Vector3 eye(m_view.GetEye());
 
         MoveEyeByStick(dt, &eye);
 
@@ -616,11 +617,11 @@ void GeneralImpl::StopAvoiding() {
 /* When the turn would take the eye through an obstacle, the eye goes to a free place in the same
  * direction from m_center instead, however near that is. */
 void GeneralImpl::AvoidObstacles(float dt) {
-    Vector3 eye(m_view.m_eye);
+    Vector3 eye(m_view.GetEye());
 
     TurnAwayFromOccluder(dt);
     if (Collision::IsPathBlocked(eye, m_view.m_eye, s_eyeRadius)) {
-        Vector3 direction(m_view.m_eye - m_center);
+        Vector3 direction(m_view.GetEye() - m_center);
 
         PlaceEye(direction, m_center, 0.0f);
         StopAvoiding();
@@ -637,10 +638,11 @@ void GeneralImpl::AvoidObstacles(float dt) {
  *
  * The turn does not take the eye higher as long as it is below *m_maxHeight. */
 void GeneralImpl::TurnAwayFromOccluder(float dt) {
-    CameraView *view = &m_view;
-    PJSCamera::PJSCameraTargetInfo *target = m_target;
-    Vector3 eyeOffset(view->m_eye - target->m_cameraTargetPos);
-    Line line(view->m_eye, target->m_cameraTargetPos);
+    const Vector3 &currentEye = m_view.GetEye();
+    const Vector3 &targetPos = m_target->m_cameraTargetPos;
+
+    Vector3 eyeOffset(currentEye - targetPos);
+    Line line(currentEye, targetPos);
     boost::shared_ptr<CollisionResultList> list(CollisionManagerSingleton::Instance()->FindHits(
         &line, COLLISION_QUERY_LAND, CULLING_GROUP_CAMERA, Collision::IsOccluder, 0));
 
@@ -658,12 +660,12 @@ void GeneralImpl::TurnAwayFromOccluder(float dt) {
         const Vector3 &normal = detail->GetNormal();
 
         if (m_updateFlags.Test(UPDATE_FLAG_SUB_STICK)) {
-            Vector3 direction(m_view.m_eye - m_center);
+            Vector3 direction(m_view.GetEye() - m_center);
 
             /* Both branches end in the same way; the original has this twice (USA (GUPE8P)
              * 0x801C2EF4 and 0x801C2F14). */
             if (!PlaceEye(direction, m_center, s_minStickDistance)) {
-                *view = m_viewBeforeStick;
+                m_view = m_viewBeforeStick;
                 StopAvoiding();
             } else {
                 StopAvoiding();
@@ -678,7 +680,7 @@ void GeneralImpl::TurnAwayFromOccluder(float dt) {
                 if (angle > DegreesToRadians(105.0f)) {
                     StopAvoiding();
 
-                    Vector3 direction(m_view.m_eye - m_center);
+                    Vector3 direction(m_view.GetEye() - m_center);
 
                     if (!PlaceEye(direction, m_center, s_minFollowDistance)) {
                         direction = m_target->m_forward;
@@ -705,14 +707,14 @@ void GeneralImpl::TurnAwayFromOccluder(float dt) {
     }
     if (m_flags.Test(FLAG_AVOIDING)) {
         Matrix34 rotation = GetAxisAngleMatrix(m_avoidAxis, -ToRadians(m_avoidSpeed * dt));
-        Vector3 eye(rotation * eyeOffset + target->m_cameraTargetPos);
+        Vector3 eye(rotation * eyeOffset + targetPos);
 
         LimitDistanceAndHeight(&eye, m_center, m_target->m_worldUp);
 
         float height;
         float distance;
 
-        GetDistanceAndHeight(&distance, &height, view->m_eye, m_center, m_target->m_worldUp);
+        GetDistanceAndHeight(&distance, &height, currentEye, m_center, m_target->m_worldUp);
         if (height < *m_maxHeight) {
             float newHeight;
             float newDistance;
@@ -733,7 +735,7 @@ void GeneralImpl::CheckStuck(float dt) {
 
         GetDistanceAndHeight(&distance, &height, m_view.m_eye, m_center, m_target->m_worldUp);
         if (distance > s_maxFollowDistance || height > s_maxFollowHeight) {
-            Vector3 direction(m_view.m_eye - m_center);
+            Vector3 direction(m_view.GetEye() - m_center);
 
             if (PlaceEye(direction, m_center, s_minFollowDistance)) {
                 m_blockedTime = 0.0f;
@@ -745,7 +747,7 @@ void GeneralImpl::CheckStuck(float dt) {
     if (m_flags.Test(FLAG_HIDDEN)) {
         m_hiddenTime = m_hiddenTime + dt;
         if (m_hiddenTime > 1.0f) {
-            Vector3 direction(m_view.m_eye - m_center);
+            Vector3 direction(m_view.GetEye() - m_center);
 
             if (PlaceEye(direction, m_center, s_minFollowDistance)) {
                 m_hiddenTime = 0.0f;
@@ -769,7 +771,7 @@ void GeneralImpl::UpdateDistanceAndHeight() {
 void GeneralImpl::MoveParallel(float dt) {
     m_view = m_mode->m_view;
     if (m_updateFlags.Test(UPDATE_FLAG_PARALLEL_MOVE_BEGAN)) {
-        Vector3 eye(m_view.m_eye);
+        Vector3 eye(m_view.GetEye());
 
         eye += m_target->m_velocity * dt;
         m_parallelDirection = eye - m_center;
@@ -778,17 +780,17 @@ void GeneralImpl::MoveParallel(float dt) {
     }
 
     Vector3 eye(m_center + m_parallelDirection * m_parallelDistance);
-    Vector3 offset(eye - m_view.m_eye);
+    Vector3 offset(eye - m_view.GetEye());
 
     m_view.Move(offset);
 
-    Vector3 direction(m_view.m_eye - m_center);
+    Vector3 direction(m_view.GetEye() - m_center);
 
     direction.Normalize();
 
     {
         boost::shared_ptr<CollisionResult> hit(
-            Collision::FindObstacle(m_center, m_view.m_eye + direction * s_eyeRadius));
+            Collision::FindObstacle(m_center, m_view.GetEye() + direction * s_eyeRadius));
 
         /* Only the result is tested: a non-null result must have a detail. */
         if (hit) {
@@ -796,13 +798,13 @@ void GeneralImpl::MoveParallel(float dt) {
 
             hitPosition += direction * -s_eyeRadius;
 
-            Vector3 hitOffset(hitPosition - m_view.m_eye);
+            Vector3 hitOffset(hitPosition - m_view.GetEye());
 
             m_view.Move(hitOffset);
             m_updateFlags.Set(UPDATE_FLAG_BLOCKED);
         }
     }
-    m_parallelDirection = m_view.m_eye - m_center;
+    m_parallelDirection = m_view.GetEye() - m_center;
     m_parallelDirection.Normalize();
     m_viewBeforeStick = m_view;
 }
