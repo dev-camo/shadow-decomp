@@ -18,10 +18,10 @@ namespace std {
 struct __tree_node_base {
     __tree_node_base *left_;
     __tree_node_base *right_;
-    unsigned long parent_;
+    size_t parent_;
 
     void set_parent(__tree_node_base *p) {
-        parent_ = reinterpret_cast<unsigned long>(p) | (parent_ & 1);
+        parent_ = reinterpret_cast<size_t>(p) | (parent_ & 1);
     }
 };
 CHECK_SIZEOF(std::__tree_node_base, 0xC);
@@ -41,8 +41,8 @@ inline __tree_node_base *&__tree_left_link(__tree_node_base *p) {
 CHECK_OFFSETOF(std::__tree_node_base, left_, 0);
 CHECK_OFFSETOF(std::__tree_end_node, left_, 0);
 
-/* The low bit of parent_ is set for red. The original tests and sets the colour as
- * a byte. The node address must fit in unsigned long and have its low bit clear. */
+/* The low bit of parent_ is set for red. The original tests and sets the colour as a byte. The node
+ * address must fit in size_t and have its low bit clear. */
 typedef unsigned char __tree_color;
 const __tree_color __tree_black = 0;
 const __tree_color __tree_red = 1;
@@ -53,7 +53,7 @@ const __tree_color __tree_red = 1;
  * at the end of the file. Revisit with the original MSL node declarations. */
 template <class Node> struct __tree_ops {
     static Node *get_parent(const Node *n) {
-        return reinterpret_cast<Node *>(n->parent_ & ~1UL);
+        return reinterpret_cast<Node *>(n->parent_ & ~static_cast<size_t>(1));
     }
 
     static void advance(Node *&x);
@@ -266,7 +266,7 @@ template <class Node> void __tree_ops<Node>::set_color(Node *n, __tree_color col
     if (color != 0) {
         n->parent_ |= 1;
     } else {
-        n->parent_ &= ~1UL;
+        n->parent_ &= ~static_cast<size_t>(1);
     }
 }
 
