@@ -1377,25 +1377,28 @@ void EffectImpl::StopSlow() {
 }
 
 void EffectImpl::PlayStepEffect(int attribute) {
-    if (m_player->m_status.Test(PlayerStatus::OnGround) && !m_player->IsHidden()) {
-        GroundRecord *record = m_player->m_ground;
-        int sound = -1;
-        switch (attribute) {
-        case MOTION_ATTRIBUTE_STEP:
-        case MOTION_ATTRIBUTE_LANDING:
-            sound = s_effects[record->kind].stepSound;
-            break;
-        case MOTION_ATTRIBUTE_SKATING_STEP:
-            sound = SE_SD01_SKATING;
-            break;
-        }
-        if (sound >= 0) {
-            AudioManager::Instance()->Play(sound, 0, 0);
-        }
-        if (s_effects[record->kind].stepEffect < 0) {
-            return;
-        }
+    if (!m_player->m_status.Test(PlayerStatus::OnGround)) {
+        return;
+    }
+    if (m_player->IsHidden()) {
+        return;
+    }
 
+    GroundRecord *record = m_player->m_ground;
+    int sound = -1;
+    switch (attribute) {
+    case MOTION_ATTRIBUTE_STEP:
+    case MOTION_ATTRIBUTE_LANDING:
+        sound = s_effects[record->kind].stepSound;
+        break;
+    case MOTION_ATTRIBUTE_SKATING_STEP:
+        sound = SE_SD01_SKATING;
+        break;
+    }
+    if (sound >= 0) {
+        AudioManager::Instance()->Play(sound, 0, 0);
+    }
+    if (s_effects[record->kind].stepEffect >= 0) {
         m_player->m_effect->LaunchEffectAtDirection(&record->position, &record->normal,
                                                     s_effects[record->kind].stepEffect);
     }

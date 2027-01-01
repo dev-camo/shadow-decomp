@@ -259,7 +259,11 @@ void ShadowWeapon::SetAmmo(int ammo) {
 
 void ShadowWeapon::AddAmmo(int amount) {
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_owner->GetUserID());
-    if (playerStatus && (amount > 0 || !m_owner->m_status.Test(PlayerStatus::UnlimitedBullet))) {
+    if (!playerStatus) {
+        return;
+    }
+
+    if (amount > 0 || !m_owner->m_status.Test(PlayerStatus::UnlimitedBullet)) {
         playerStatus->m_bullets.Add(amount);
     }
 }

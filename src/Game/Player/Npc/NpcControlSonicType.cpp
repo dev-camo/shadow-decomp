@@ -696,28 +696,27 @@ void NpcSonicType::UpdateAttack(float dt) {
 }
 
 void NpcSonicType::MoveToPoint() {
-    if (!m_npc) {
-        return;
-    }
-    Vector3 direction(m_point - m_npc->m_position);
-    SplitVector(NULL, &direction, direction, m_npc->GetUp());
-    float distance = direction.Length();
-    direction.Normalize();
-    if (distance < 40.0f) {
-        direction *= distance / 40.0f;
-    }
-    float minLength = 0.152344f;
-    if (m_npc->m_status.Test(Player::PlayerStatus::OnGround)) {
-        if (m_flags.Test(FLAG_ENEMY_NEAR)) {
-            minLength = 1.0f;
-        } else if (Target::IsEnabled(m_target)) {
-            minLength = 0.85f;
+    if (m_npc) {
+        Vector3 direction(m_point - m_npc->m_position);
+        SplitVector(NULL, &direction, direction, m_npc->GetUp());
+        float distance = direction.Length();
+        direction.Normalize();
+        if (distance < 40.0f) {
+            direction *= distance / 40.0f;
         }
+        float minLength = 0.152344f;
+        if (m_npc->m_status.Test(Player::PlayerStatus::OnGround)) {
+            if (m_flags.Test(FLAG_ENEMY_NEAR)) {
+                minLength = 1.0f;
+            } else if (Target::IsEnabled(m_target)) {
+                minLength = 0.85f;
+            }
+        }
+        if (direction.LengthSquared() < minLength * minLength) {
+            direction = direction.Normalized() * minLength;
+        }
+        m_npc->ReceiveCommand(new AccelerateInputCommand(direction, 4));
     }
-    if (direction.LengthSquared() < minLength * minLength) {
-        direction = direction.Normalized() * minLength;
-    }
-    m_npc->ReceiveCommand(new AccelerateInputCommand(direction, 4));
 }
 
 void NpcSonicType::RunWithPlayer(float dt) {

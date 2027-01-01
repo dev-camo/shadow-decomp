@@ -128,23 +128,22 @@ void FirstMeet::StartCamera() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_npc->GetResourceKey();
     int motion = s_firstMeetMotions[m_npc->GetCharacter()];
-    if (motion < 0) {
-        return;
+    if (motion >= 0) {
+        m_motion = resources->GetCameraMotion(key, motion);
+        m_cameraMode = SonicteamUSA::System::Camera::CreateCameraModeUser(0, 0);
+        if (m_cameraMode) {
+            m_cameraMode->m_switchOnCallback =
+                CameraSwitchCallback(boost::bind(&FirstMeet::OnSwitchOn, this, _1));
+            m_cameraMode->m_updateCallback =
+                CameraUpdateCallback(boost::bind(&FirstMeet::OnUpdate, this, _1));
+        }
+        if (m_motion) {
+            m_frame = m_motion->startFrame;
+        }
+        m_request = CreateExternalCameraRequest(m_cameraMode, 0, PJSCamera::Adjust::None, 0,
+                                                PJSCamera::Adjust::None, 0,
+                                                CameraRequest::FLAG_RESET_START);
     }
-    m_motion = resources->GetCameraMotion(key, motion);
-    m_cameraMode = SonicteamUSA::System::Camera::CreateCameraModeUser(0, 0);
-    if (m_cameraMode) {
-        m_cameraMode->m_switchOnCallback =
-            CameraSwitchCallback(boost::bind(&FirstMeet::OnSwitchOn, this, _1));
-        m_cameraMode->m_updateCallback =
-            CameraUpdateCallback(boost::bind(&FirstMeet::OnUpdate, this, _1));
-    }
-    if (m_motion) {
-        m_frame = m_motion->startFrame;
-    }
-    m_request =
-        CreateExternalCameraRequest(m_cameraMode, 0, PJSCamera::Adjust::None, 0,
-                                    PJSCamera::Adjust::None, 0, CameraRequest::FLAG_RESET_START);
 }
 
 void FirstMeet::OnSwitchOn(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &) {

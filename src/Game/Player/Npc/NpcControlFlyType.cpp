@@ -85,10 +85,12 @@ void NpcFlyType::Initialize(Player::Control::Type::Id, const InitializeArgs &) {
 void NpcFlyType::Finalize(Player::Control::Type::Id) {}
 
 void NpcFlyType::Update(float) {
-    if (!HideDistantNpc(m_player->m_self, m_player->m_position)) {
-        UpdateTargetPoint();
-        SendMoveCommands();
+    if (HideDistantNpc(m_player->m_self, m_player->m_position)) {
+        return;
     }
+
+    UpdateTargetPoint();
+    SendMoveCommands();
 }
 
 /* Moves the point (name inferred). With the followed player's vectors from PlayerBase::GetUp (its

@@ -177,6 +177,7 @@ void ManagerUnit::Update(float dt) {
             }
             if (m_timer < 0.0f) {
                 Clear();
+                return;
             }
         }
     }
