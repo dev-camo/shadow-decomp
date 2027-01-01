@@ -28,7 +28,7 @@
 #include "Game/System/Task.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Player/PlayerResourceManager.h"
-#include "Game/Vehicle/VehicleArrow.h"
+#include "Game/GameInfo/VehicleArrow.h"
 #include "Game/Weapon/WeaponCannonBase.h"
 #include "Game/Weapon/WeaponGunBase.h"
 #include "Game/Player/PlayerKind.h"

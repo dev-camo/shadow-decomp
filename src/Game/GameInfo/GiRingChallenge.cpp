@@ -10,7 +10,7 @@
 #include "Game/GameInfo/GiNumberDisplay.h"
 #include "Game/GameState/GameState.h"
 #include "Game/System/Render.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/System/CsdSystem.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"

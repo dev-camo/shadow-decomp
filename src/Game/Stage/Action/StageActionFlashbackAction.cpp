@@ -1,7 +1,7 @@
 /* StageAction::FlashbackAction (file name inferred from the namespace/class name). Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/Weapon/Bullet/BulletManagerTask.h"
-#include "Game/Event/StageAction.h"
+#include "Game/Stage/StageAction.h"
 #include "Game/Stage/StageManager.h"
 #include "Game/Common/PauseManager.h"
 #include "Game/Event/EventControl.h"

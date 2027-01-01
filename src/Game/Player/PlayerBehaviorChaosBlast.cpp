@@ -15,7 +15,7 @@
 #include "Game/Player/PlayerMotion.h"
 #include "Game/Player/SoundBase.h"
 #include "Game/Camera/CameraManager.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/Peripheral/VibrationRequest.h"
 #include "boost/bind.hpp"
 #include <cmath>

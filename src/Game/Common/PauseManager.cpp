@@ -10,7 +10,7 @@
 #include "Game/System/Fade.h"
 #include "Game/Stage/Action/StageActionManager.h"
 #include "Game/SaveCycle/SaveMessageManager.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/Peripheral/GamePeripheral.h"
 #include "Game/Stage/StageInfoTable.h"
 #include "Game/Common/SaveData.h"

@@ -1,5 +1,5 @@
-#ifndef GAME_MOTION_LIGHTMOTIONPLAYER_H
-#define GAME_MOTION_LIGHTMOTIONPLAYER_H
+#ifndef GAME_SYSTEM_LIGHTMOTIONPLAYER_H
+#define GAME_SYSTEM_LIGHTMOTIONPLAYER_H
 
 #include "Game/System/Light.h"
 #include "Game/Motion/KeyFrameLight.h"

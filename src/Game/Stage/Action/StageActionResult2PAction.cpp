@@ -15,7 +15,7 @@
 #include "Game/System/Render.h"
 #include "Game/System/Fade.h"
 #include "Game/Stage/Action/StageActionManager.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/System/BlockManage.h"
 #include "Game/System/CsdSystem.h"
 #include "Game/Sound/AudioManager.h"

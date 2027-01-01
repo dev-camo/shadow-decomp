@@ -17,7 +17,7 @@
 #include "Game/Resource/ResourceManager.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Collision/CharaColliManager.h"
-#include "Game/Weapon/ScatteringWeapon.h"
+#include "Game/Gadget/Common/ScatteringWeapon.h"
 #include "Game/Motion/MotionControl.h"
 #include "Game/Resource/ResourceRequest.h"
 #include "Game/Math/Geometry.h"

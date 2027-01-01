@@ -1,5 +1,5 @@
-#ifndef GAME_GADGET_COMMON_SECRETDISK_H
-#define GAME_GADGET_COMMON_SECRETDISK_H
+#ifndef GAME_GADGET_CASTLE_SECRETDISK_H
+#define GAME_GADGET_CASTLE_SECRETDISK_H
 
 #include "Game/Gadget/Gadget.h"
 #include "Game/Gadget/GadgetCharInfo.h"

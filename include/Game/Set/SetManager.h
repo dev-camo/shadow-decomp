@@ -3,7 +3,7 @@
 
 #include "Game/Gadget/Gadget.h"
 #include "Game/System/Singleton.h"
-#include "Game/Gadget/Common/SetControl.h"
+#include "Game/Set/SetControl.h"
 #include "Game/Stage/StageId.h"
 #include <dolphin/types.h>
 #include "layout_check.h"

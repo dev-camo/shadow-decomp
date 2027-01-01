@@ -1,5 +1,5 @@
-#ifndef GAME_EVENT_STAGEACTION_H
-#define GAME_EVENT_STAGEACTION_H
+#ifndef GAME_STAGE_STAGEACTION_H
+#define GAME_STAGE_STAGEACTION_H
 
 #include <dolphin/types.h>
 #include "Game/Stage/StageManager.h"

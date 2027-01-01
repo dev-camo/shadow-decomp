@@ -22,7 +22,7 @@
 #include "Game/Common/Target.h"
 #include "Game/Math/ToRwMatrix.h"
 #include "Game/GameState/GameState.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/Resource/ResourceManager.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Sound/SoundId.h"

@@ -1,4 +1,4 @@
-#include "Game/Boss/MaterialBlink.h"
+#include "Game/Common/MaterialBlink.h"
 #include "Game/System/Task.h"
 #include "Game/GameState/GameState.h"
 #include "Game/System/MaterialParam.h"

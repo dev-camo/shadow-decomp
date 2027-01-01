@@ -18,7 +18,7 @@
 #include "Game/Player/PlayerUtility.h"
 #include "Game/Boss/BossCharaColliImpl.h"
 #include "Game/GameState/GameState.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/System/SharedList.h"
 #include "Game/Math/SafeAcos.h"
 #include "Game/Motion/MotionControl.h"

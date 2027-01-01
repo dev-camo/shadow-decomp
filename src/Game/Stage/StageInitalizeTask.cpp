@@ -11,10 +11,10 @@
 #include "Game/Player/PlayerUtility.h"
 #include "Game/Common/NowLoading.h"
 #include "Game/GameState/GameState.h"
-#include "Game/Event/StageAction.h"
+#include "Game/Stage/StageAction.h"
 #include "Game/Stage/Action/StageActionManager.h"
 #include "Game/Stage/StageManager.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 /* Matching workaround: nothing in this file uses the next two headers. The first copies of the
  * instance pointers of StageTriggerEvent and StageTitleManager (USA (GUPE8P) 0x805EF310 and
  * 0x805EF314) stand between the .sbss of StageAction.cpp and that of StageManager.cpp.

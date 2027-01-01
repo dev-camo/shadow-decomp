@@ -16,7 +16,7 @@
 #include "Game/Math/SharedConstants.h"
 #include "Game/Common/Target.h"
 #include "Game/GameState/GameState.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Sound/SoundId.h"
 #include "Game/Collision/CharaColliManager.h"

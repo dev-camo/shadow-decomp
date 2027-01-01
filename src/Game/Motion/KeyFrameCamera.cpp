@@ -4,7 +4,7 @@
  * KeyFrameFile.cpp). Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/Camera/CameraMode.h"
-#include "Game/Camera/KeyFrameCamera.h"
+#include "Game/Motion/KeyFrameCamera.h"
 #include "Game/Motion/KeyFrameMotion.h"
 #include "Game/Motion/KeyFrameSwap.h"
 #include "Game/Math/SharedConstants.h"

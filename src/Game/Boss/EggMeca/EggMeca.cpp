@@ -39,7 +39,7 @@
 #include "Game/GameState/GameState.h"
 #include "Game/Camera/CameraManager.h"
 #include "Game/Player/PlayerManager.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/System/SharedList.h"
 #include "Game/Common/TextureUVAnimManager.h"
 #include "Game/Resource/ResourceManager.h"

@@ -31,7 +31,7 @@
 #include "Game/Gadget/Common/ItemBox.h"
 #include "Game/Gadget/Common/ScatteringRing.h"
 #include "Game/Common/SaveData.h"
-#include "Game/Weapon/ScatteringWeapon.h"
+#include "Game/Gadget/Common/ScatteringWeapon.h"
 #include "Game/Math/AngleConversion.h"
 #include "Game/Math/MetersToUnits.h"
 #include "Game/Math/Geometry.h"

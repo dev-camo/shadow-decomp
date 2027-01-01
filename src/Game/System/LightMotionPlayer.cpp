@@ -2,7 +2,7 @@
  * (GUPE8P) 0x8004883C-0x80048E90, Japan (GUPJ8P) and PAL (GUPP8P) 0x80048864-0x80048EB8. File name
  * inferred from the class; the file stands between Light.cpp and main.cpp. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/Motion/LightMotionPlayer.h"
+#include "Game/System/LightMotionPlayer.h"
 #include "Game/Motion/KeyFrameMotion.h"
 
 void KeyFrameLight::SetFromEntry(const REGLIGHT_STRUCT *entry) {

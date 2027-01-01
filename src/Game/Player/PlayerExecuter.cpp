@@ -15,7 +15,7 @@
 #include "Game/Player/PlayerOption.h"
 #include "Game/Mission/MissionManager.h"
 #include "Game/Math/NearZero.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/Player/Npc/NpcTalk.h"
 #include "Game/Math/Random.h"
 #include "Game/Math/Geometry.h"

@@ -5,7 +5,7 @@
  * files of a folder in alphabetical order. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
 #include "Game/Motion/KeyFrameFile.h"
-#include "Game/Camera/KeyFrameCamera.h"
+#include "Game/Motion/KeyFrameCamera.h"
 #include "Game/Motion/KeyFrameLight.h"
 #include "Game/Motion/KeyFrameMotion.h"
 #include "Game/Motion/KeyFrameSwap.h"

@@ -20,7 +20,7 @@
 #include "Game/Gadget/GadgetCharCollision.h"
 #include "Game/Mission/MissionManager.h"
 #include "Game/Stage/Action/StageActionManager.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/Gadget/GadgetSwitchManager.h"
 #include "Game/SaveCycle/SaveMessageManager.h"
 #include "Game/GameInfo/ResultManager.h"

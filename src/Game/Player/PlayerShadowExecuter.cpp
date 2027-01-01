@@ -14,7 +14,7 @@
 #include "Game/Player/PlayerCommand.h"
 #include "Game/Player/PlayerEffect.h"
 #include "Game/Player/PlayerWeaponBase.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 

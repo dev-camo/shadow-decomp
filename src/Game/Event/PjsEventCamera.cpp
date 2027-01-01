@@ -4,7 +4,7 @@
 #include "Game/Event/PjsEventCamera.h"
 #include "Game/Camera/CameraRequest.h"
 #include "Game/Camera/PJSCameraIds.h"
-#include "Game/Camera/KeyFrameCamera.h"
+#include "Game/Motion/KeyFrameCamera.h"
 #include "Game/Motion/KeyFrameFile.h"
 #include "Game/Motion/KeyFrameMotion.h"
 #include "Game/Event/PjsEventActionScene.h"
@@ -18,7 +18,7 @@
 #include "Game/Math/AngleConversion.h"
 #include "Game/Effect/EffectElement.h"
 #include "Game/System/Memory.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/Camera/StageCameraSystem.h"
 #include <cstring>
 

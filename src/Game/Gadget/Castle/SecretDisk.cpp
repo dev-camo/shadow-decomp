@@ -4,7 +4,7 @@
  * The model's collision callback is a boost::function object built with
  * boost::bind(&SecretDisk::OnCollision, this, _1); its manager, invoker and copy functions come
  * from the boost headers. */
-#include "Game/Gadget/Common/SecretDisk.h"
+#include "Game/Gadget/Castle/SecretDisk.h"
 #include "Game/Common/CharInfo.h"
 #include "Game/Gadget/GadgetCallback.h"
 #include "Game/Gadget/GadgetStageData.h"

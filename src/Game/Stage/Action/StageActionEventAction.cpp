@@ -1,12 +1,12 @@
 /* StageAction::EventAction (file name inferred from the namespace/class name). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/Weapon/Bullet/BulletManagerTask.h"
-#include "Game/Event/StageAction.h"
+#include "Game/Stage/StageAction.h"
 #include "Game/Common/PauseManager.h"
 #include "Game/Event/EventControl.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Player/PlayerManager.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "Game/Common/MessageManager.h"
 #include "Game/Sound/AudioManager.h"
 

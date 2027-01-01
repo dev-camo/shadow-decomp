@@ -32,7 +32,7 @@
 #include "Game/Effect/EffectElement.h"
 #include "Game/System/RpAtomicMCC.h"
 #include "Game/System/Memory.h"
-#include "Game/Stage/Status/StageStatus.h"
+#include "Game/Stage/StageStatus.h"
 #include "rw/rpdmorph.h"
 #include <cstring>
 
