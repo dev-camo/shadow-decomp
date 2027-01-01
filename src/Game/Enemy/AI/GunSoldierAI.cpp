@@ -463,7 +463,8 @@ void EnemyAIState_GunSoldierAI_ChaseTarget::Update() {
 void EnemyAIState_GunSoldierAI_ChaseTarget::Exit() {}
 
 void EnemyAIState_GunSoldierAI_NearAttack::Enter() {
-    m_ai->m_gunSoldier->m_attackVariant = g_gameState.clock.frameCount & 1;
+    m_ai->m_gunSoldier->m_attackVariant =
+        static_cast<GunSoldierBase::AttackVariant>(g_gameState.clock.frameCount & 1);
     m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
 }
 
@@ -477,7 +478,8 @@ void EnemyAIState_GunSoldierAI_NearAttack::Update() {
         if (m_ai->m_targetInfo.GetDistanceXZ() > 20.0f) {
             m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_ChaseTarget::Instance());
         } else {
-            m_ai->m_gunSoldier->m_attackVariant = g_gameState.clock.frameCount & 1;
+            m_ai->m_gunSoldier->m_attackVariant =
+                static_cast<GunSoldierBase::AttackVariant>(g_gameState.clock.frameCount & 1);
             m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
         }
     }
@@ -499,7 +501,8 @@ void EnemyAIState_GunSoldierAI_Attack::Update() {
         m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
         if (m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection()) ||
             m_ai->m_timer.IsExpired()) {
-            m_ai->m_gunSoldier->m_attackVariant = g_gameState.clock.frameCount & 1;
+            m_ai->m_gunSoldier->m_attackVariant =
+                static_cast<GunSoldierBase::AttackVariant>(g_gameState.clock.frameCount & 1);
             m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
             m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
             m_ai->m_timer.Set(3.0f);

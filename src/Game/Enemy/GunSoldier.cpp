@@ -278,7 +278,7 @@ GunSoldierBase::GunSoldierBase()
       m_waitVoiceRequested(false), m_recovered(false), m_hitFromFront(false), m_aimAtPlayer(false) {
     SetEnemy(this);
     SetMotionTable(&s_motionTable);
-    m_attackVariant = 0;
+    m_attackVariant = ATTACK_VARIANT_A;
 }
 
 /* Release the shield model before deleting the weapon. */
@@ -627,7 +627,7 @@ int GunSoldierBase::GetAttackMotion() {
     int result = -1;
     switch (GetWeaponType()) {
     case WEAPON_NONE:
-        if (m_attackVariant == 0) {
+        if (m_attackVariant == ATTACK_VARIANT_A) {
             result = MOTION_GRAPPLE_A;
         } else {
             result = MOTION_GRAPPLE_B;
@@ -639,7 +639,7 @@ int GunSoldierBase::GetAttackMotion() {
     case WEAPON_GUN:
         if (m_hasShield) {
             result = MOTION_HAND_GUN_ATTACK_SHIELD;
-        } else if (m_attackVariant == 0) {
+        } else if (m_attackVariant == ATTACK_VARIANT_A) {
             result = MOTION_HAND_GUN_ATTACK_A;
         } else {
             result = MOTION_HAND_GUN_ATTACK_B;
@@ -648,7 +648,7 @@ int GunSoldierBase::GetAttackMotion() {
     case WEAPON_MACHINEGUN:
         if (m_hasShield) {
             result = MOTION_MACHINE_GUN_ATTACK_SHIELD;
-        } else if (m_attackVariant == 0) {
+        } else if (m_attackVariant == ATTACK_VARIANT_A) {
             result = MOTION_MACHINE_GUN_ATTACK_A;
         } else {
             result = MOTION_MACHINE_GUN_ATTACK_B;
@@ -657,7 +657,7 @@ int GunSoldierBase::GetAttackMotion() {
     case WEAPON_RIFLE:
         if (m_hasShield) {
             result = MOTION_RIFLE_ATTACK_SHIELD;
-        } else if (m_attackVariant == 0) {
+        } else if (m_attackVariant == ATTACK_VARIANT_A) {
             result = MOTION_RIFLE_ATTACK_A;
         } else {
             result = MOTION_RIFLE_ATTACK_B;
