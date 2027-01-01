@@ -88,7 +88,10 @@ template <class T, class Allocator> class __list_imp {
         typedef T &reference;
 
         iterator() {}
+        /* end() passes the sentinel, begin() and insert pass a node. The PS2 release (SLUS-21261)
+         * has both constructors, for the list of joint paths at 0x2A4D70 and 0x2A4E10. */
         iterator(__list_node_base *n) : node_(static_cast<iterator_node *>(n)) {}
+        explicit iterator(node *n) : node_(n) {}
         /* User-declared: the game passes the iterators that begin and end return straight on as
          * by-value arguments. With the implicit copy constructor each one is first copied to a
          * second stack slot (clear and the destructor then take 0x30-byte frames instead of the
@@ -120,6 +123,13 @@ template <class T, class Allocator> class __list_imp {
         bool operator!=(const iterator &other) const {
             return node_ != other.node_;
         }
+#ifdef PLATFORM_PS2
+        /* Placeholder name. The PS2 release (SLUS-21261) has a copy for each list whose nodes it
+         * links or unlinks outside the Chao::CSD code, for the targets at 0x2D62F0. */
+        iterator_node *__node() const {
+            return node_;
+        }
+#endif
 
       private:
         friend class __list_imp;
@@ -134,6 +144,7 @@ template <class T, class Allocator> class __list_imp {
       public:
         const_iterator() {}
         const_iterator(const __list_node_base *n) : node_(static_cast<const iterator_node *>(n)) {}
+        explicit const_iterator(const node *n) : node_(n) {}
 
         const T &operator*() const {
             return static_cast<const node &>(*node_).data_;
@@ -165,13 +176,13 @@ template <class T, class Allocator> class __list_imp {
     }
 
     iterator begin() {
-        return iterator(__tail()->next_);
+        return iterator(static_cast<iterator_node *>(__tail()->next_));
     }
     iterator end() {
         return iterator(__tail());
     }
     const_iterator begin() const {
-        return const_iterator(__tail()->next_);
+        return const_iterator(static_cast<const iterator_node *>(__tail()->next_));
     }
     const_iterator end() const {
         return const_iterator(__tail());
@@ -249,6 +260,27 @@ template <class T, class Allocator> class __list_imp {
     node_allocator &__node_alloc() {
         return tail_.second();
     }
+#ifdef PLATFORM_PS2
+    /* The PS2's library changes the links in functions of their own (placeholder names). They are
+     * expanded, so only the calls in their arguments show them: __node once in the insert of the
+     * targets' list (0x2D6470) and twice in its range erase (0x2D61F8 and 0x2D6204). insert also
+     * makes its result in a function, which leaves a call of the iterator's constructor (0x2D64A8).
+     * The GameCube code has no such calls. */
+    static void __link_nodes(__list_node_base *position, __list_node_base *first,
+                             __list_node_base *last) {
+        position->prev_->next_ = first;
+        first->prev_ = position->prev_;
+        position->prev_ = last;
+        last->next_ = position;
+    }
+    static iterator __make_iterator(node *n) {
+        return iterator(n);
+    }
+    static void __unlink_nodes(__list_node_base *first, __list_node_base *last) {
+        first->prev_->next_ = last->next_;
+        last->next_->prev_ = first->prev_;
+    }
+#endif
 
     __compressed_pair<size_type, Allocator> size_;
     __compressed_pair<__list_node_base, node_allocator> tail_;
@@ -283,6 +315,11 @@ typename __list_imp<T, Allocator>::iterator __list_imp<T, Allocator>::insert(ite
     __alloc().construct(&hold->data_, x);
 
     node *n = hold.release();
+#ifdef PLATFORM_PS2
+    __link_nodes(position.__node(), n, n);
+    ++__size();
+    return __make_iterator(n);
+#else
     __list_node_base *p = position.node_;
     p->prev_->next_ = n;
     n->prev_ = p->prev_;
@@ -290,6 +327,7 @@ typename __list_imp<T, Allocator>::iterator __list_imp<T, Allocator>::insert(ite
     n->next_ = p;
     ++__size();
     return iterator(n);
+#endif
 }
 
 template <class T, class Allocator>
@@ -310,10 +348,14 @@ typename __list_imp<T, Allocator>::iterator __list_imp<T, Allocator>::erase(iter
     if (first == last) {
         return last;
     }
+#ifdef PLATFORM_PS2
+    __unlink_nodes(first.__node(), last.__node()->prev_);
+#else
     __list_node_base *f = first.node_;
     __list_node_base *l = last.node_->prev_;
     f->prev_->next_ = l->next_;
     l->next_->prev_ = f->prev_;
+#endif
     while (first != last) {
         __alloc().destroy(&*first);
         __list_node_base *n = first.node_;
@@ -398,14 +440,20 @@ void __list_imp<T, Allocator>::splice(iterator position, __list_imp &x) {
     if (x.__size() > 0) {
         if (__alloc() == x.__alloc()) {
             __list_node_base *s = x.__tail();
+#ifndef PLATFORM_PS2
             __list_node_base *p = position.node_;
+#endif
             __list_node_base *f = s->next_;
             __list_node_base *l = s->prev_;
             s->prev_ = s->next_ = s;
+#ifdef PLATFORM_PS2
+            __link_nodes(position.__node(), f, l);
+#else
             p->prev_->next_ = f;
             f->prev_ = p->prev_;
             p->prev_ = l;
             l->next_ = p;
+#endif
             __size() += x.__size();
             x.__size() = 0;
         }
