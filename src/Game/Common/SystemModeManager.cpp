@@ -129,7 +129,7 @@ class UnkObject_801E5C8C {
 };
 CHECK_SIZEOF(UnkObject_801E5C8C, 0x8);
 
-extern "C" void CreateSingletons(void) {
+void CreateSingletons() {
     PlayerManager::Instance();
     NpcManager::Instance();
     BulletManagerSingleton::Instance();

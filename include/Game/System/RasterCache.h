@@ -8,10 +8,9 @@
 struct RwTexDictionary;
 struct RwTexture;
 
-extern "C" {
 /* Returns the number of entries of the cache, creating the cache on first use (behaviour from
  * its body). */
-s32 RasterCacheGetCount(void);
+s32 RasterCacheGetCount();
 /* Passes texture to the cache's Remove, which releases it (behaviour from its body). texture
  * must not be null. */
 void RasterCacheRemoveTexture(RwTexture *texture);
@@ -24,6 +23,5 @@ void RasterCacheDestroyTexDictionary(RwTexDictionary *txd);
 /* Adds each texture of txd to the cache, so that textures of the same name share a raster, and
  * counts one dictionary more (behaviour from its body). txd must not be null. */
 void RasterCacheAddTexDictionary(RwTexDictionary *txd);
-}
 
 #endif

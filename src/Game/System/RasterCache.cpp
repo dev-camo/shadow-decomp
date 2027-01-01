@@ -208,7 +208,7 @@ void RasterCacheRemoveTexture(RwTexture *texture) {
     RasterCacheSingleton::Instance()->Remove(texture);
 }
 
-s32 RasterCacheGetCount(void) {
+s32 RasterCacheGetCount() {
     return RasterCacheSingleton::Instance()->m_count;
 }
 

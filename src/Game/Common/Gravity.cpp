@@ -44,20 +44,20 @@ const Vector3 *GetVector(int direction) {
 } // namespace Utility
 } // namespace Gravity
 
-void CreateStageGravityState(void) {
+void CreateStageGravityState() {
     if (!g_stageGravityState) {
         g_stageGravityState = new StageGravityState;
     }
 }
 
-void DestroyStageGravityState(void) {
+void DestroyStageGravityState() {
     if (g_stageGravityState) {
         delete g_stageGravityState;
         g_stageGravityState = 0;
     }
 }
 
-int GetStageGravityDirection(void) {
+int GetStageGravityDirection() {
     if (g_stageGravityState) {
         return g_stageGravityState->index;
     }

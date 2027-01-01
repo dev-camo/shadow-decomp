@@ -11,17 +11,6 @@
 #include "Game/Math/Geometry.h"
 #include "layout_check.h"
 
-extern "C" {
-/* The suspension that SetAdapter::MustFinish tests, bit 0 of a flag word that all adapters share:
- * an event sets it when it starts and clears it when it ends. The last two clear the whole word
- * when a stage's set data is unloaded and before it is loaded (names inferred; Suspend, Resume,
- * Unload and Load of SetManager call them). */
-void SuspendSetAdapters();
-void ResumeSetAdapters();
-void FinalizeSetAdapterFlags();
-void InitializeSetAdapterFlags();
-}
-
 /* Gadget (class name from RTTI): a stage object task registered with a SetAdapter, its owner. */
 class Gadget : public Task {
   public:

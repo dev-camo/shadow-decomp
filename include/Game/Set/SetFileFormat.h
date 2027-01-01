@@ -41,12 +41,10 @@ CHECK_SIZEOF(SetIdHeader, 0x8);
 /* The tag at the start of a set file, "sky2" (name inferred). */
 extern const char *const g_setFileMagic;
 
-extern "C" {
 /* Swap the byte order of a setid.bin entry, of the count in setid.bin's header and of a set
  * file's header (names inferred). */
 void SwapSetIdEntry(SetIdEntry *entry);
 void SwapSetIdHeader(SetIdHeader *header);
 void SwapSetFileHeader(SetFileHeader *header);
-}
 
 #endif

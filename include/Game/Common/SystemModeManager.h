@@ -68,6 +68,6 @@ CHECK_SIZEOF(SystemModeManager, 0x8);
  * in all (InitializeGame calls it at start-up). Nineteen are called twice, among them the
  * LightColli manager's accessor and GadgetMultiTrigerManagerSingleton::Instance. Each accessor
  * creates its object on first use, so a repeated call returns the object the first call created. */
-extern "C" void CreateSingletons(void);
+void CreateSingletons();
 
 #endif
