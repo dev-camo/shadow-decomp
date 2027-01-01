@@ -155,9 +155,9 @@ class EffectElement {
     void SetBaseMatrix(const Matrix34 &matrix);
     void SetBaseRotation(const Vector3 &rotation);
 
-    /* Nesting depth of active COMMAND_LOOP_START blocks. A plain char: unsigned in the GameCube
-     * releases and signed in the PS2 release (lb at 0x5D9A04). */
-    /* 0x04 */ char m_loopDepth;
+    /* Nesting depth of active COMMAND_LOOP_START blocks. The PS2 release loads it as a signed byte
+     * (lb at 0x5D9A04). */
+    /* 0x04 */ signed char m_loopDepth;
     /* Nested loops entered after ELEMENT_STOP_REQUESTED; while nonzero, loop ends skip restart. */
     /* 0x05 */ signed char m_stoppedLoopDepth;
     /* 0x08 */ unsigned int m_size;
