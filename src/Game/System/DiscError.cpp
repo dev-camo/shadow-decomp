@@ -10,8 +10,8 @@
 
 #include "Game/System/DiscError.h"
 #include "Game/Advertise/AdvRealStaffRoll.h"
-#include "Game/System/TMovieManager.h"
-#include "Game/Common/TPauseManager.h"
+#include "Game/System/MovieManager.h"
+#include "Game/Common/PauseManager.h"
 #include "Game/Event/EventControl.h"
 #include "Game/System/Task.h"
 #include "Game/System/Thread.h"

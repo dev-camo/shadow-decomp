@@ -15,7 +15,7 @@
 #include "Game/Player/PlayerTargetBase.h"
 #include "Game/Player/PlayerWeaponBase.h"
 #include "Game/Player/SoundBase.h"
-#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Vehicle/VehicleBase.h"
 #include "Game/Common/Target.h"
 #include "Game/System/BitSet.h"
 #include "Game/GameState/GameState.h"

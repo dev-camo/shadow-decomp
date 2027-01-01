@@ -8,7 +8,7 @@
 #include "Game/Sound/SoundId.h"
 #include "Game/Enemy/FlyerCommonBase.h"
 #include "Game/Math/MinMax.h"
-#include "Game/Enemy/AI/TEnemyAIState.h"
+#include "Game/Enemy/AI/EnemyAIState.h"
 #include "Game/Math/Geometry.h"
 #include "layout_check.h"
 

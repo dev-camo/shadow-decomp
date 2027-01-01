@@ -1,7 +1,7 @@
 /* Vehicle::BirdBase::BirdModelBase (file name inferred from the class name). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/Vehicle/BirdBase.h"
-#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Vehicle/VehicleBase.h"
 #include "Game/System/BitSet.h"
 #include "Game/Vehicle/VehicleModel.h"
 #include "Game/Resource/ResourceKey.h"

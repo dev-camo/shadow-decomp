@@ -5,8 +5,8 @@
 
 #include "Game/Vehicle/Vehicle.h"
 #include "Game/Vehicle/VehicleTask.h"
-#include "Game/Vehicle/TVehicleBase.h"
-#include "Game/Vehicle/TVehicleCar.h"
+#include "Game/Vehicle/VehicleBase.h"
+#include "Game/Vehicle/VehicleCar.h"
 #include "Game/Common/TaskManager.h"
 #include "Game/Vehicle/VehicleCharaColliMove.h"
 #include "Game/Vehicle/VehicleUtility.h"

@@ -1,7 +1,7 @@
 #ifndef GAME_VEHICLE_WALKERCANNONMODEL_H
 #define GAME_VEHICLE_WALKERCANNONMODEL_H
 
-#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Vehicle/VehicleBase.h"
 #include "Game/Math/Geometry.h"
 #include "boost/scoped_ptr.hpp"
 #include "layout_check.h"

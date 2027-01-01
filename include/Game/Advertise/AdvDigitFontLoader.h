@@ -1,7 +1,7 @@
 #ifndef GAME_ADVERTISE_ADVDIGITFONTLOADER_H
 #define GAME_ADVERTISE_ADVDIGITFONTLOADER_H
 
-#include "Game/GameInfo/TGiNumberDisplay.h"
+#include "Game/GameInfo/GiNumberDisplay.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 

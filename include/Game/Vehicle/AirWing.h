@@ -2,7 +2,7 @@
 #define GAME_VEHICLE_AIRWING_H
 
 #include "Game/Vehicle/BirdBase.h"
-#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Vehicle/VehicleBase.h"
 #include "Game/Math/Geometry.h"
 #include "layout_check.h"
 

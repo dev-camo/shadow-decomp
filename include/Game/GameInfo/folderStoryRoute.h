@@ -3,9 +3,9 @@
 
 #include <dolphin/types.h>
 #include "Game/CSD/csdmProject.h"
-#include "Game/Common/TPauseManager.h"
+#include "Game/Common/PauseManager.h"
 #include "Game/Common/StoryCheck.h"
-#include "Game/Event/TPjsSceneTour.h"
+#include "Game/Event/PjsSceneTour.h"
 #include "layout_check.h"
 
 /* folderStoryRoute (class name from RTTI: the type records of

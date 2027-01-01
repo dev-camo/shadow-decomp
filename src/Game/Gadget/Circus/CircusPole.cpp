@@ -6,7 +6,7 @@
  * are not original. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 /* ToRwV3d.h and FrameRotationAxes.h come first: in the unit's .rodata the zero templates of the one
- * and the axes of the other stand before the type names of TNumEdit.h and CharaColliBase.h.
+ * and the axes of the other stand before the type names of NumEdit.h and CharaColliBase.h.
  * Matching workaround: ToRwV3d.h is included only for its zero templates (USA (GUPE8P) 0x804BEA90).
  * Revisit when the header from which the original has them is found. */
 #include "Game/Math/ToRwV3d.h"

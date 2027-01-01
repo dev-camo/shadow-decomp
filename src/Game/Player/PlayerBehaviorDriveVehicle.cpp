@@ -14,7 +14,7 @@
 #include "Game/Player/PlayerMotion.h"
 #include "Game/Player/PlayerOption.h"
 #include "Game/Player/PlayerWeaponBase.h"
-#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Vehicle/VehicleBase.h"
 #include "Game/Stage/Status/StageStatus.h"
 #include "Game/Weapon/WeaponBase.h"
 #include "Game/Peripheral/VibrationRequest.h"

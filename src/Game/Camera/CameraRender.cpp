@@ -3,8 +3,8 @@
  * (deferred inlining emits functions last-defined first). */
 #include "Game/Camera/CameraRender.h"
 #include "CRI/crimwsfd.h"
-#include "Game/System/TMovieManager.h"
-#include "Game/System/TPerfomance.h"
+#include "Game/System/MovieManager.h"
+#include "Game/System/Perfomance.h"
 #include "Game/GameState/GameState.h"
 #include "Game/System/CLIGHT.h"
 #include "Game/Camera/CameraScreenManager.h"

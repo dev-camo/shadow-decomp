@@ -38,7 +38,7 @@ VehicleTask *CreateVehicle(Kind::Id kind);
 } // namespace Vehicle
 
 /* Descriptions in table order (names inferred). The four car kinds keep their descriptions with
- * their gadget descriptors in TVehicleCar.cpp. */
+ * their gadget descriptors in VehicleCar.cpp. */
 extern const Vehicle::Description g_walkerDescription;
 extern const Vehicle::Description g_walkerCannonDescription;
 extern const Vehicle::Description g_airSaucerDescription;

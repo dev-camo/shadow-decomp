@@ -308,7 +308,7 @@ Game/Collision/RangeTriangle.cpp:
 	.data       start:0x8051DE80 end:0x8051DEF0
 	.sdata      start:0x805E47C8 end:0x805E47D8
 
-Game/System/TMovieManager.cpp:
+Game/System/MovieManager.cpp:
 	.text       start:0x800361D8 end:0x80037380
 	.rodata     start:0x804AC158 end:0x804AC248
 	.data       start:0x8051DEF0 end:0x8051DF10
@@ -361,7 +361,7 @@ Game/System/BitTable.cpp:
 	.data       start:0x8051DF98 end:0x8051DFA8
 	.sdata      start:0x805E4800 end:0x805E4808
 
-Game/System/TBlockManage.cpp:
+Game/System/BlockManage.cpp:
 	.text       start:0x80039EFC end:0x8003B064
 	.ctors      start:0x804AAC78 end:0x804AAC7C
 	.rodata     start:0x804AC2B0 end:0x804AC3A8
@@ -384,7 +384,7 @@ Game/System/TPjsCsd.cpp:
 	.sbss       start:0x805EF1A0 end:0x805EF1B0
 	.sdata2     start:0x805F2BC0 end:0x805F2BD0
 
-Game/System/TCsdSystem.cpp:
+Game/System/CsdSystem.cpp:
 	.text       start:0x8004218C end:0x80043724
 	.ctors      start:0x804AAC7C end:0x804AAC80
 	.rodata     start:0x804AC698 end:0x804AC7A8
@@ -394,7 +394,7 @@ Game/System/TCsdSystem.cpp:
 	.sbss       start:0x805EF1B0 end:0x805EF1C0
 	.sdata2     start:0x805F2BD0 end:0x805F2BE8
 
-Game/System/TDestroyManager.cpp:
+Game/System/DestroyManager.cpp:
 	.text       start:0x80043724 end:0x80043C80
 	.rodata     start:0x804AC7A8 end:0x804AC7C8
 	.data       start:0x8051E138 end:0x8051E158
@@ -406,7 +406,7 @@ Game/System/ByteOrder.cpp:
 	.text       start:0x80043C80 end:0x80043D5C
 	.data       start:0x8051E158 end:0x8051E230
 
-Game/System/TExpandBG.cpp:
+Game/System/ExpandBG.cpp:
 	.text       start:0x80043D5C end:0x80044170
 	.rodata     start:0x804AC7C8 end:0x804AC810
 	.data       start:0x8051E230 end:0x8051E270
@@ -428,7 +428,7 @@ Game/System/FileManager.cpp:
 	.sbss       start:0x805EF1D0 end:0x805EF1D8
 	.sdata2     start:0x805F2C38 end:0x805F2C40
 
-Game/System/TBGReadManager.cpp:
+Game/System/BGReadManager.cpp:
 	.text       start:0x800452C8 end:0x800459F4
 	.rodata     start:0x804AC8D0 end:0x804AC940
 	.data       start:0x8051E2A8 end:0x8051E300
@@ -501,7 +501,7 @@ Game/Math/MatrixUtility.cpp:
 Game/System/AllocateMemory.cpp:
 	.text       start:0x80049B1C end:0x80049BE8
 
-Game/System/TMessageDisp.cpp:
+Game/System/MessageDisp.cpp:
 	.text       start:0x80049BE8 end:0x8004AC78
 	.rodata     start:0x804ACBE8 end:0x804ACC48
 	.data       start:0x8051E648 end:0x8051E660
@@ -511,7 +511,7 @@ Game/System/TMessageDisp.cpp:
 	.sdata2     start:0x805F2D28 end:0x805F2D78
 	.sbss2      start:0x805FC560 end:0x805FC570
 
-Game/System/TOneFile.cpp:
+Game/System/OneFile.cpp:
 	.text       start:0x8004AC78 end:0x8004D424
 	.rodata     start:0x804ACC48 end:0x804ACD70
 	.data       start:0x8051E660 end:0x8051E728
@@ -520,12 +520,12 @@ Game/System/TOneFile.cpp:
 	.sbss       start:0x805EF230 end:0x805EF240
 	.sdata2     start:0x805F2D78 end:0x805F2D90
 
-Game/System/TOneFileAsyncManager.cpp:
+Game/System/OneFileAsyncManager.cpp:
 	.text       start:0x8004D424 end:0x8004DF20
 	.rodata     start:0x804ACD70 end:0x804ACDE8
 	.sbss       start:0x805EF240 end:0x805EF248
 
-Game/System/TPerfomance.cpp:
+Game/System/Perfomance.cpp:
 	.text       start:0x8004DF20 end:0x8004DFF4
 	.ctors      start:0x804AAC88 end:0x804AAC8C
 	.bss        start:0x80574C38 end:0x80574C78
@@ -539,7 +539,7 @@ Game/System/Render.cpp:
 	.sbss       start:0x805EF268 end:0x805EF270
 	.sdata2     start:0x805F2D90 end:0x805F2D98
 
-Game/System/TRofsVolume.cpp:
+Game/System/RofsVolume.cpp:
 	.text       start:0x8004E8A0 end:0x8004E8B4
 
 Game/System/SharedListPool.cpp:
@@ -552,14 +552,14 @@ Game/System/Task.cpp:
 	.sbss       start:0x805EF270 end:0x805EF288
 	.sdata2     start:0x805F2D98 end:0x805F2DA0
 
-Game/System/TTextureChange.cpp:
+Game/System/TextureChange.cpp:
 	.text       start:0x8004F0FC end:0x8004F988
 	.rodata     start:0x804ACE88 end:0x804ACF08
 	.data       start:0x8051E778 end:0x8051E7B0
 	.sdata      start:0x805E4A48 end:0x805E4A60
 	.sdata2     start:0x805F2DA0 end:0x805F2DC8
 
-Game/System/TTextureChangeManager.cpp:
+Game/System/TextureChangeManager.cpp:
 	.text       start:0x8004F988 end:0x800509D4
 	.rodata     start:0x804ACF08 end:0x804ACF80
 	.data       start:0x8051E7B0 end:0x8051E7C8
@@ -1303,7 +1303,7 @@ Game/Player/PlayerWeaponBase.cpp:
 	.sdata      start:0x805E5C48 end:0x805E5C58
 	.sdata2     start:0x805F3E58 end:0x805F3E60
 
-Game/GameInfo/TGiPause.cpp:
+Game/GameInfo/GiPause.cpp:
 	.text       start:0x800B8ACC end:0x800B9F14
 	.rodata     start:0x804B4EE8 end:0x804B5428
 	.data       start:0x80523550 end:0x805235E8
@@ -1333,12 +1333,12 @@ Game/GameInfo/folderTargetWindow.cpp:
 	.sdata      start:0x805E5CA8 end:0x805E5CB8
 	.sdata2     start:0x805F4080 end:0x805F4098
 
-Game/GameInfo/TGiNumberDisplay.cpp:
+Game/GameInfo/GiNumberDisplay.cpp:
 	.text       start:0x800BCBA4 end:0x800BD38C
 	.sbss       start:0x805EF6D8 end:0x805EF6E0
 	.sdata2     start:0x805F4098 end:0x805F40B0
 
-Game/GameInfo/TGiHdGage.cpp:
+Game/GameInfo/GiHdGage.cpp:
 	.text       start:0x800BD38C end:0x800BDD38
 	.rodata     start:0x804B6210 end:0x804B6320
 	.data       start:0x805236E0 end:0x80523708
@@ -1346,7 +1346,7 @@ Game/GameInfo/TGiHdGage.cpp:
 	.sbss       start:0x805EF6E0 end:0x805EF6F0
 	.sdata2     start:0x805F40B0 end:0x805F40C0
 
-Game/GameInfo/TGiHissatu.cpp:
+Game/GameInfo/GiHissatu.cpp:
 	.text       start:0x800BDD38 end:0x800BE6C4
 	.rodata     start:0x804B6320 end:0x804B64A0
 	.data       start:0x80523708 end:0x80523730
@@ -1354,7 +1354,7 @@ Game/GameInfo/TGiHissatu.cpp:
 	.sbss       start:0x805EF6F0 end:0x805EF700
 	.sdata2     start:0x805F40C0 end:0x805F40C8
 
-Game/GameInfo/TGiHPGaugeBoss.cpp:
+Game/GameInfo/GiHPGaugeBoss.cpp:
 	.text       start:0x800BE6C4 end:0x800BF098
 	.rodata     start:0x804B64A0 end:0x804B65A0
 	.data       start:0x80523730 end:0x80523758
@@ -1370,7 +1370,7 @@ Game/GameInfo/GiHPGaugeEnemy.cpp:
 	.sbss       start:0x805EF718 end:0x805EF730
 	.sdata2     start:0x805F40D8 end:0x805F4118
 
-Game/GameInfo/TGameInfomation.cpp:
+Game/GameInfo/GameInfomation.cpp:
 	.text       start:0x800C06B4 end:0x800C0A88
 	.rodata     start:0x804B6AD0 end:0x804B6AF8
 	.data       start:0x80523788 end:0x805237A8
@@ -2480,7 +2480,7 @@ Game/Stage/FogData.cpp:
 	.sbss       start:0x805F02F8 end:0x805F0300
 	.sdata2     start:0x805F5C30 end:0x805F5C38
 
-Game/Stage/TFogSet.cpp:
+Game/Stage/FogSet.cpp:
 	.text       start:0x8016A740 end:0x8016ADC4
 	.data       start:0x8052C840 end:0x8052C860
 	.bss        start:0x80581230 end:0x80581260
@@ -2557,13 +2557,13 @@ Game/Stage/Status/ScoreCounters.cpp:
 Game/Stage/Status/VehicleHealth.cpp:
 	.text       start:0x8016FA50 end:0x8016FA60
 
-Game/Event/TPjsEventActionModelMotion.cpp:
+Game/Event/PjsEventActionModelMotion.cpp:
 	.text       start:0x8016FA60 end:0x8017103C
 	.sbss       start:0x805F0328 end:0x805F0340
 	.sdata2     start:0x805F5CB8 end:0x805F5CD0
 	.bss        start:0x80581260 end:0x80581288
 
-Game/Event/TPjsEventActionScene.cpp:
+Game/Event/PjsEventActionScene.cpp:
 	.text       start:0x8017103C end:0x80171F1C
 	.rodata     start:0x804C4738 end:0x804C48B0
 	.data       start:0x8052CB30 end:0x8052CB78
@@ -2589,7 +2589,7 @@ Game/Event/PjsEventPlayerList.cpp:
 	.sdata      start:0x805E78F0 end:0x805E78F8
 	.sdata2     start:0x805F5D40 end:0x805F5E40
 
-Game/Event/TPjsEventActionData.cpp:
+Game/Event/PjsEventActionData.cpp:
 	.text       start:0x801732CC end:0x8017332C
 	.ctors      start:0x804AADF0 end:0x804AADF4
 	.sdata      start:0x805E78F8 end:0x805E7900
@@ -2597,7 +2597,7 @@ Game/Event/TPjsEventActionData.cpp:
 	.sdata2     start:0x805F5E40 end:0x805F5E48
 	.bss        start:0x805812D8 end:0x80581300
 
-Game/Event/TPjsEventActionManager.cpp:
+Game/Event/PjsEventActionManager.cpp:
 	.text       start:0x8017332C end:0x80174054
 	.rodata     start:0x804C4D60 end:0x804C4E80
 	.data       start:0x8052CB88 end:0x8052CC48
@@ -2976,7 +2976,7 @@ Game/Enemy/EnemyBoundary.cpp:
 	.text       start:0x801A6C38 end:0x801A6EB8
 	.sdata2     start:0x805F68C8 end:0x805F68D0
 
-Game/Enemy/TEnemySetTask.cpp:
+Game/Enemy/EnemySetTask.cpp:
 	.text       start:0x801A6EB8 end:0x801A7834
 	.rodata     start:0x804CD8E8 end:0x804CD928
 	.data       start:0x8053BC10 end:0x8053BC80
@@ -3237,7 +3237,7 @@ Game/Vehicle/VehicleAttack.cpp:
 	.sbss       start:0x805F0898 end:0x805F08A8
 	.sdata2     start:0x805F6AE0 end:0x805F6AE8
 
-Game/Vehicle/TVehicleBase.cpp:
+Game/Vehicle/VehicleBase.cpp:
 	.text       start:0x801B5E44 end:0x801B7B30
 	.rodata     start:0x804CE898 end:0x804CE9A0
 	.data       start:0x8053C950 end:0x8053CA08
@@ -3245,7 +3245,7 @@ Game/Vehicle/TVehicleBase.cpp:
 	.sbss       start:0x805F08A8 end:0x805F08C0
 	.sdata2     start:0x805F6AE8 end:0x805F6AF8
 
-Game/Vehicle/TVehicleCamera.cpp:
+Game/Vehicle/VehicleCamera.cpp:
 	.text       start:0x801B7B30 end:0x801B8B24
 	.rodata     start:0x804CE9A0 end:0x804CEBA8
 	.data       start:0x8053CA08 end:0x8053CA50
@@ -3253,7 +3253,7 @@ Game/Vehicle/TVehicleCamera.cpp:
 	.sbss       start:0x805F08C0 end:0x805F08E0
 	.sdata2     start:0x805F6AF8 end:0x805F6B00
 
-Game/Vehicle/TVehicleCar.cpp:
+Game/Vehicle/VehicleCar.cpp:
 	.text       start:0x801B8B24 end:0x801B9BCC
 	.rodata     start:0x804CEBA8 end:0x804CF320
 	.data       start:0x8053CA50 end:0x8053CBC8
@@ -3266,7 +3266,7 @@ Game/Vehicle/CarDriverMotions.cpp:
 	.rodata     start:0x804CF320 end:0x804CF440
 	.bss        start:0x80582118 end:0x80582128
 
-Game/Vehicle/TVehicleCarMove.cpp:
+Game/Vehicle/VehicleCarMove.cpp:
 	.text       start:0x801B9CFC end:0x801BFF10
 	.ctors      start:0x804AAE18 end:0x804AAE1C
 	.rodata     start:0x804CF440 end:0x804CF8F0
@@ -3637,7 +3637,7 @@ Game/Common/CommonBomb.cpp:
 	.sbss       start:0x805F0A30 end:0x805F0A40
 	.sdata2     start:0x805F6FC0 end:0x805F6FE0
 
-Game/Common/TGameDefaultParam.cpp:
+Game/Common/GameDefaultParam.cpp:
 	.text       start:0x801DF0D4 end:0x801E1F2C
 	.rodata     start:0x804D1EE8 end:0x804D2148
 	.data       start:0x8053E700 end:0x8053E898
@@ -4167,7 +4167,7 @@ Game/Player/Npc/EggMonitorMotion.cpp:
 	.sdata      start:0x805EA210 end:0x805EA238
 	.sdata2     start:0x805F77C0 end:0x805F77D8
 
-Game/GameInfo/TGiCommandWindow.cpp:
+Game/GameInfo/GiCommandWindow.cpp:
 	.text       start:0x801FE24C end:0x801FFF9C
 	.rodata     start:0x804ED2B0 end:0x804ED8B0
 	.data       start:0x805439B0 end:0x80543A30
@@ -4175,7 +4175,7 @@ Game/GameInfo/TGiCommandWindow.cpp:
 	.sbss       start:0x805F0C58 end:0x805F0C70
 	.sdata2     start:0x805F77D8 end:0x805F7840
 
-Game/GameInfo/TGiRingChallenge.cpp:
+Game/GameInfo/GiRingChallenge.cpp:
 	.text       start:0x801FFF9C end:0x802012C0
 	.rodata     start:0x804ED8B0 end:0x804EDE58
 	.data       start:0x80543A30 end:0x80543A58
@@ -5171,11 +5171,11 @@ Game/Player/PlayerPostManager.cpp:
 	.sdata      start:0x805EC610 end:0x805EC620
 	.sdata2     start:0x805F9658 end:0x805F9660
 
-Game/System/TDes.cpp:
+Game/System/Des.cpp:
 	.text       start:0x80297EA4 end:0x802983E8
 	.rodata     start:0x804FBC68 end:0x804FC988
 
-Game/System/TMD5.cpp:
+Game/System/MD5.cpp:
 	.text       start:0x802983E8 end:0x8029917C
 
 Game/SaveCycle/TMemoryCardCtrl.cpp:
@@ -6425,7 +6425,7 @@ Game/Event/PjsEventActionEffect.cpp:
 	.bss        start:0x80586018 end:0x80586828
 	.sbss       start:0x805F1BF8 end:0x805F1C00
 
-Game/Event/TPjsEventActionFade.cpp:
+Game/Event/PjsEventActionFade.cpp:
 	.text       start:0x80329C44 end:0x8032A588
 	.rodata     start:0x8050EAF8 end:0x8050EBD0
 	.data       start:0x8055DF88 end:0x8055DFB0
@@ -9689,7 +9689,7 @@ rw/plugin/matfx/multiTexEffect.c:
 	.bss        start:0x805E4438 end:0x805E4500
 	.sbss       start:0x805F2778 end:0x805F277C
 
-Game/Common/TPauseManager.cpp:
+Game/Common/PauseManager.cpp:
 	.text       start:0x801E3140 end:0x801E444C
 	.rodata     start:0x804D2290 end:0x804D22B0
 	.data       start:0x8053E9A8 end:0x8053EA08
@@ -9846,7 +9846,7 @@ Game/Stage/Action/StageActionSaveAction.cpp:
 	.sdata      start:0x805ED7C0 end:0x805ED7D0
 	.sdata2     start:0x805FA228 end:0x805FA238
 
-Game/GameInfo/TGiScoreDisplay.cpp:
+Game/GameInfo/GiScoreDisplay.cpp:
 	.text       start:0x802012C0 end:0x8020292C
 	.rodata     start:0x804EDE58 end:0x804EE468
 	.data       start:0x80543A58 end:0x80543A80

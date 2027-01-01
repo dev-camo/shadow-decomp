@@ -1,8 +1,8 @@
 #include "Game/Stage/StageTriggerEventTask.h"
 
-#include "Game/System/TBlockManage.h"
+#include "Game/System/BlockManage.h"
 #include "Game/Event/EventControl.h"
-#include "Game/Event/TPjsEventActionManager.h"
+#include "Game/Event/PjsEventActionManager.h"
 #include "Game/System/FileManager.h"
 #include "Game/GameState/GameState.h"
 #include "Game/System/Fade.h"

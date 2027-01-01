@@ -149,7 +149,7 @@ class Enemy : public EnemyParamObjBase,
         return m_homeRotation;
     }
 
-    /* These copies follow their caller in TEnemySetTask.cpp in reverse call order (USA (GUPE8P)
+    /* These copies follow their caller in EnemySetTask.cpp in reverse call order (USA (GUPE8P)
      * 0x801A7340 and 0x801A735C). */
     void SetHomePosition(const Vector3 &position) {
         m_homePosition = position;

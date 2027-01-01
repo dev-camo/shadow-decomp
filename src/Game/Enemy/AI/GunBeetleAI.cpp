@@ -3,7 +3,7 @@
 #include "Game/Enemy/AI/GunBeetleAI.h"
 #include "Game/Enemy/GunBeetle.h"
 #include "Game/Enemy/Enemy.h"
-#include "Game/Enemy/AI/TEnemyAIState.h"
+#include "Game/Enemy/AI/EnemyAIState.h"
 #include "layout_check.h"
 
 class EnemyAIState_GunBeetleAI_Caution : public TEnemyAIState {

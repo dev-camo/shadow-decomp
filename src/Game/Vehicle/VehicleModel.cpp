@@ -8,7 +8,7 @@
 #include "Game/Common/CharInfo.h"
 #include "Game/Player/PlayerCommand.h"
 #include "Game/System/SetClumpWorld.h"
-#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Vehicle/VehicleBase.h"
 #include "Game/Math/ToRwMatrix.h"
 #include "Game/System/BitSet.h"
 #include "Game/GameState/GameState.h"

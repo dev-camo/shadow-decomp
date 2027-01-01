@@ -8,7 +8,7 @@
 #include "Game/Gadget/GadgetCharInfo.h"
 #include "Game/Gadget/GadgetModelInfo.h"
 #include "Game/Path/PathCtrl.h"
-#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Vehicle/VehicleBase.h"
 #include "Game/System/BitSet.h"
 #include "Game/Peripheral/VibrationRequest.h"
 #include "Game/Sound/AudioLoopHandle.h"

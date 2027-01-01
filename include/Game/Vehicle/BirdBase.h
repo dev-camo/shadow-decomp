@@ -1,7 +1,7 @@
 #ifndef GAME_VEHICLE_BIRDBASE_H
 #define GAME_VEHICLE_BIRDBASE_H
 
-#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Vehicle/VehicleBase.h"
 #include "Game/Vehicle/BirdPathFollower.h"
 #include "Game/Vehicle/VehicleAttack.h"
 #include "Game/System/BitSet.h"

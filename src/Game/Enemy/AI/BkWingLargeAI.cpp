@@ -9,7 +9,7 @@
 #include "Game/Enemy/EnemySetFunc.h"
 #include "Game/Enemy/EnemyStatFunc.h"
 #include "Game/Gadget/Gadget.h"
-#include "Game/Enemy/AI/TEnemyAIState.h"
+#include "Game/Enemy/AI/EnemyAIState.h"
 #include "Game/Enemy/EnemyRender.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Sound/SoundId.h"

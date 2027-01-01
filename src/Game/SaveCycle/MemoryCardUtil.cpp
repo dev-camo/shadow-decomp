@@ -5,8 +5,8 @@
  * follows all constants of TMemoryCardCtrl.cpp. */
 #include "Game/SaveCycle/TMemoryCardCtrl.h"
 
-#include "Game/System/TDes.h"
-#include "Game/System/TMD5.h"
+#include "Game/System/Des.h"
+#include "Game/System/MD5.h"
 #include "Game/Common/SaveData.h"
 #include <cstring>
 

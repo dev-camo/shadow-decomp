@@ -1,7 +1,7 @@
 #ifndef GAME_ENEMY_ENEMYTEMPLATE_H
 #define GAME_ENEMY_ENEMYTEMPLATE_H
 
-#include "Game/Enemy/TEnemySetTask.h"
+#include "Game/Enemy/EnemySetTask.h"
 
 class SetAdapter;
 

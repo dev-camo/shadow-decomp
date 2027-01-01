@@ -16,7 +16,7 @@
 #include "Game/Common/CountdownTimer.h"
 #include "Game/Enemy/EnemyCtrlFunc.h"
 #include "Game/Enemy/EnemyReferer.h"
-#include "Game/Enemy/AI/TEnemyAIState.h"
+#include "Game/Enemy/AI/EnemyAIState.h"
 #include "layout_check.h"
 
 class CharCommand;

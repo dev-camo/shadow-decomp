@@ -2,7 +2,7 @@
 #define GAME_VEHICLE_AIRBOLT_H
 
 #include "Game/Vehicle/BirdBase.h"
-#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Vehicle/VehicleBase.h"
 #include "Game/System/BitSet.h"
 #include "Game/Weapon/WeaponLockonBase.h"
 #include "Game/Math/Geometry.h"

@@ -1,7 +1,7 @@
 #ifndef GAME_GADGET_COMMON_CONTAINERBEHAVIOR_H
 #define GAME_GADGET_COMMON_CONTAINERBEHAVIOR_H
 
-#include "Game/System/TBlockManage.h"
+#include "Game/System/BlockManage.h"
 #include "Game/Math/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"

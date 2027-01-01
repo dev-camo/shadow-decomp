@@ -2,7 +2,7 @@
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/Weapon/Bullet/BulletManagerTask.h"
 #include "Game/Event/StageAction.h"
-#include "Game/Common/TPauseManager.h"
+#include "Game/Common/PauseManager.h"
 #include "Game/Event/EventControl.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Player/PlayerManager.h"

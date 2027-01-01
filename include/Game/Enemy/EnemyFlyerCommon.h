@@ -1,10 +1,10 @@
 #ifndef GAME_ENEMY_ENEMYFLYERCOMMON_H
 #define GAME_ENEMY_ENEMYFLYERCOMMON_H
 
-#include "Game/Enemy/TEnemyCommonBase.h"
+#include "Game/Enemy/EnemyCommonBase.h"
 #include "Game/Enemy/EnemyDispCommon.h"
 #include "Game/Enemy/EnemyMoveFlyer.h"
-#include "Game/Enemy/TEnemySetBase.h"
+#include "Game/Enemy/EnemySetBase.h"
 #include "layout_check.h"
 
 /* Original RTTI name. Adds the display (0x1A8), flying movement (0x1E8) and set (0x250) components;

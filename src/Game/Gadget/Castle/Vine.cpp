@@ -7,7 +7,7 @@
  * before a hit are boost::function objects built with boost::bind(&Class::Method, this, _1); their
  * managers, invokers and copy functions come from the boost headers. */
 /* The unit's .rodata starts with the data of these headers, in this order: the type names of
- * TNumEdit.h (USA (GUPE8P) 0x804C1588), which GadgetTypeInfo.h includes, the axes of
+ * NumEdit.h (USA (GUPE8P) 0x804C1588), which GadgetTypeInfo.h includes, the axes of
  * FrameRotationAxes.h (0x804C15BC), and the zero templates of ToRwV3d.h (0x804C15E0) and the type
  * names of CharaColliBase.h (0x804C15FC), which come with Vine.h.
  * Matching workaround: FrameRotationAxes.h is included only for its axes; nothing here calls its

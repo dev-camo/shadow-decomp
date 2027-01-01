@@ -35,7 +35,7 @@
 #include "Game/Player/PlayerWeaponBase.h"
 #include "Game/System/Singleton.h"
 #include "Game/Player/SoundBase.h"
-#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Vehicle/VehicleBase.h"
 #include "Game/Common/Target.h"
 #include "Game/Common/CharCommandManager.h"
 #include "Game/Camera/StageCameraSystem.h"

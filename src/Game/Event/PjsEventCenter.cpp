@@ -5,12 +5,12 @@
 #include <cstring>
 #include "Game/Gadget/Common/DebugMissionClearCollision.h"
 #include "Game/System/FileName.h"
-#include "Game/System/TOneFile.h"
+#include "Game/System/OneFile.h"
 #include "Game/System/AllocateMemory.h"
 #include "Game/GameState/GameState.h"
 #include "Game/Stage/Action/StageActionManager.h"
-#include "Game/Common/TGameDefaultParam.h"
-#include "Game/Event/TPjsEventActionData.h"
+#include "Game/Common/GameDefaultParam.h"
+#include "Game/Event/PjsEventActionData.h"
 #include "Game/Event/PjsEventScript.h"
 
 const char g_cenExtension[] = ".CEN";

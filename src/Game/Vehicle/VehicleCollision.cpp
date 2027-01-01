@@ -5,7 +5,7 @@
 #include "Game/Player/PlayerCharaColli.h"
 #include "Game/Vehicle/VehicleCollision.h"
 #include "Game/Common/CharInfo.h"
-#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Vehicle/VehicleBase.h"
 #include "Game/Collision/CollisionManager.h"
 #include "Game/Collision/CharaColliManager.h"
 #include "boost/shared_ptr.hpp"

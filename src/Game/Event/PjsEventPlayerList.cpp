@@ -4,14 +4,14 @@
  * order of these words (0x22BA00-0x22CFF2). Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
 #include "Game/Event/PjsEventPlayerList.h"
-#include "Game/Event/TPjsEventActionScene.h"
+#include "Game/Event/PjsEventActionScene.h"
 #include "Game/System/SetClumpWorld.h"
 #include "Game/Event/EventPackList.h"
 #include "Game/Peripheral/GamePeripheral.h"
-#include "Game/System/TTextureChange.h"
+#include "Game/System/TextureChange.h"
 #include "Game/System/FileName.h"
-#include "Game/System/TOneFile.h"
-#include "Game/Common/TGameDefaultParam.h"
+#include "Game/System/OneFile.h"
+#include "Game/Common/GameDefaultParam.h"
 #include "Game/Event/PjsEventUtility.h"
 #include "Game/Effect/EffectElement.h"
 #include "Game/System/AllocateMemory.h"

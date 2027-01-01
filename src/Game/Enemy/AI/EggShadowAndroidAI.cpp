@@ -12,7 +12,7 @@
 #include "Game/Enemy/EnemyParaFunc.h"
 #include "Game/Enemy/EnemyStatFunc.h"
 #include "Game/Common/CharCommonCommand.h"
-#include "Game/Enemy/AI/TEnemyAIState.h"
+#include "Game/Enemy/AI/EnemyAIState.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Player/PlayerUtility.h"
 #include "Game/Math/Random.h"

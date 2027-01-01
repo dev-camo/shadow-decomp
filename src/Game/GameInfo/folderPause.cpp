@@ -3,12 +3,12 @@
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/GameInfo/folderPause.h"
 #include "Game/GameState/GameState.h"
-#include "Game/System/TMessageDisp.h"
-#include "Game/System/TCsdSystem.h"
+#include "Game/System/MessageDisp.h"
+#include "Game/System/CsdSystem.h"
 #include "Game/Stage/StageInfoTable.h"
 #include "Game/Stage/StageManager.h"
 #include "Game/Stage/StageSequenceManager.h"
-#include "Game/Common/TPauseManager.h"
+#include "Game/Common/PauseManager.h"
 #include "Game/Advertise/PalSel.h"
 
 using Chao::CSD::CNode;

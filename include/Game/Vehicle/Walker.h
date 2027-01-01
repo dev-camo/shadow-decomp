@@ -5,7 +5,7 @@
 #include "Game/Collision/CharaColliMoveArgs.h"
 #include "Game/Player/GroundRecord.h"
 #include "Game/Player/PlayerBase.h"
-#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Vehicle/VehicleBase.h"
 #include "Game/System/BitSet.h"
 #include "Game/Common/AttackHitList.h"
 #include "Game/Vehicle/WalkerModel.h"

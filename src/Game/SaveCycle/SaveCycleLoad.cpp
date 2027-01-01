@@ -3,7 +3,7 @@
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/SaveCycle/SaveCycle.h"
 #include "Game/System/Singleton.h"
-#include "Game/Common/TGameDefaultParam.h"
+#include "Game/Common/GameDefaultParam.h"
 #include "Game/SaveCycle/TMemoryCardCtrl.h"
 #include "Game/GameState/GameState.h"
 #include "Game/SaveCycle/SaveMessageManager.h"

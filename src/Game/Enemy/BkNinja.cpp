@@ -15,7 +15,7 @@
 #include "Game/Motion/MotionUtility.h"
 #include "Game/Resource/ResourceOneFile.h"
 #include "Game/Math/SharedConstants.h"
-#include "Game/Vehicle/TVehicleBase.h"
+#include "Game/Vehicle/VehicleBase.h"
 #include "Game/Enemy/EnemyRender.h"
 #include "Game/Resource/ResourceManager.h"
 #include "Game/Sound/SoundId.h"

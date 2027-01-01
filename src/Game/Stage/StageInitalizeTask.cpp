@@ -24,8 +24,8 @@
  * classes' declarations, so StageTitleTask.h, which declares StageTitleManager, comes first. */
 #include "Game/GameInfo/StageTitleTask.h"
 #include "Game/Stage/StageTriggerEvent.h"
-#include "Game/System/TBGReadManager.h"
-#include "Game/System/TBlockManage.h"
+#include "Game/System/BGReadManager.h"
+#include "Game/System/BlockManage.h"
 #include "Game/Peripheral/GamePeripheral.h"
 #include "Game/Stage/StageInfoTable.h"
 #include "Game/Math/Geometry.h"

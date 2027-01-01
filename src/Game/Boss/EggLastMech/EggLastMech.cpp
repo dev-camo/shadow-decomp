@@ -22,7 +22,7 @@
 #include "Game/Common/LockonTarget.h"
 #include "Game/Player/PlayerBase.h"
 #include "Game/Player/PlayerUtility.h"
-#include "Game/GameInfo/TGiHPGaugeBoss.h"
+#include "Game/GameInfo/GiHPGaugeBoss.h"
 #include "Game/Common/Target.h"
 #include "Game/Enemy/EnemyRender.h"
 #include "Game/GameState/GameState.h"

@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 #include "Game/CSD/csdmProject.h"
-#include "Game/Common/TPauseManager.h"
-#include "Game/Event/TPjsSceneTour.h"
+#include "Game/Common/PauseManager.h"
+#include "Game/Event/PjsSceneTour.h"
 #include "layout_check.h"
 
 /* folderPause (class name from RTTI: the type records of boost::checked_deleter<folderPause> and of

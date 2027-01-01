@@ -43,7 +43,7 @@ namespace System {
  * - Every file in which the class is complete has a copy of the static pointer, also without a
  *   call, so the class derives from the template, as the effect manager does. The pointer of the
  *   land manager, for example, is in CameraManager.cpp's .sbss (0x805EDFBC), and its first call in
- *   TBlockManage.cpp.
+ *   BlockManage.cpp.
  *
  * The calls of an accessor also show inline member functions that left no copy of their own. The
  * compiler of the PS2 release (SLUS-21261) expands Instance() where a caller uses a member of the

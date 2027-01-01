@@ -2,9 +2,9 @@
 #define GAME_GAMEINFO_RESULTTASK_H
 
 #include "Game/CSD/csdmProject.h"
-#include "Game/GameInfo/TGiNumberDisplay.h"
+#include "Game/GameInfo/GiNumberDisplay.h"
 #include "Game/System/Task.h"
-#include "Game/Event/TPjsSceneTour.h"
+#include "Game/Event/PjsSceneTour.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"

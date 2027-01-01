@@ -2,7 +2,7 @@
 #define GAME_ENEMY_AI_SOLDIERCOMMONAI_H
 
 #include "Game/Enemy/EnemyBaseAI.h"
-#include "Game/Enemy/AI/TEnemyAIState.h"
+#include "Game/Enemy/AI/EnemyAIState.h"
 #include "Game/Math/Geometry.h"
 #include "layout_check.h"
 

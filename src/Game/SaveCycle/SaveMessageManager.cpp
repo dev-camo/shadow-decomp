@@ -13,7 +13,7 @@
 #include "Game/System/Singleton.h"
 #include "Game/System/Task.h"
 #include "Game/GameState/GameState.h"
-#include "Game/System/TMessageDisp.h"
+#include "Game/System/MessageDisp.h"
 #include "Game/Peripheral/GamePeripheral.h"
 #include "Game/Sound/AudioManager.h"
 #include "Game/Sound/SoundId.h"

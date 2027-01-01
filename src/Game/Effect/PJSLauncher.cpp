@@ -7,7 +7,7 @@
 #include "Game/Resource/ResourceOneFile.h"
 #include "Game/Resource/ResourceManager.h"
 #include "Game/Common/TaskManager.h"
-#include "Game/System/TOneFile.h"
+#include "Game/System/OneFile.h"
 
 using Effect::PJS::Launcher;
 using Effect::PJS::Loader;

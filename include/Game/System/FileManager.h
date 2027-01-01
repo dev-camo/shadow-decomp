@@ -50,8 +50,8 @@ class FileManager : public Sonicteam::System::Singleton<FileManager> {
     void SetExistenceCheck(bool (*exists)(const char *path)) {
         m_exists = exists;
     }
-    /* Queues request for the background reader (TBGReadManager.h) when m_exists accepts its
-     * path. Returns whether it was queued; the queue keeps its own copy of the request and of the
+    /* Queues request for the background reader (BGReadManager.h) when m_exists accepts its path.
+     * Returns whether it was queued; the queue keeps its own copy of the request and of the
      * path. */
     bool LoadAsync(FileRequest *request, ReadPriority queue);
     /* Reads the whole file at path into a buffer from AllocateMemory and returns it, or null when

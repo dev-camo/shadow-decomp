@@ -12,7 +12,7 @@
  * with boost::bind(&ElecCoreWall::method, this, _1); their manager, invoker and copy functions come
  * from the boost headers. */
 /* ToRwV3d.h and FrameRotationAxes.h come first: in the unit's .rodata the zero templates of the one
- * and the axes of the other stand before the type names of TNumEdit.h and CharaColliBase.h.
+ * and the axes of the other stand before the type names of NumEdit.h and CharaColliBase.h.
  * Matching workaround: ToRwV3d.h and EffectLauncher.h are included only for their zero templates
  * (USA (GUPE8P) 0x804F59E0 and 0x804F5AC4). Revisit when the headers from which the original has
  * them are found. */

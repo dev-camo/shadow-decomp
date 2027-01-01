@@ -6,7 +6,7 @@
 #include "Game/Math/Random.h"
 #include "Game/System/Render.h"
 #include "Game/Common/MessageManager.h"
-#include "Game/System/TMessageDisp.h"
+#include "Game/System/MessageDisp.h"
 #include "Game/Sound/AudioManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
