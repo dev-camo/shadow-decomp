@@ -28,7 +28,11 @@ RwV3d TPjsEventActionData::s_cutCenter;
 Vector3 TPjsEventActionData::s_totalCenter;
 int TPjsEventActionData::s_cut;
 bool TPjsEventActionData::s_holdsLastFrame;
+#ifdef PLATFORM_PS2
+float TPjsEventActionData::s_viewAngles[2] = {55.0f, 47.0f};
+#else
 float TPjsEventActionData::s_viewAngles[2] = {58.0f, 44.0f};
+#endif
 
 void TPjsEventActionData::Reset() {
     s_eventId = -1;
