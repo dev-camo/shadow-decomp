@@ -113,7 +113,11 @@ class CSceneMotionRepeat : public CSceneObserver {
     /* 0x10 */ MotionRepeatType m_endRepeatType;
     /* 0x14 */ MotionRepeatType m_startRepeatType;
 };
-CHECK_SIZEOF(Chao::CSD::CSceneMotionRepeat, 0x18);
+/* On the PS2 the library has enumerations of a word and the game's files have enumerations of one
+ * byte (see RCPtr::ReleaseMode). This class and CScene are 4 bytes shorter for the game's files,
+ * which does no harm because none of them reads a member behind the two types. csdmScene.cpp
+ * checks the library's layout. */
+CHECK_SIZEOF_GC(Chao::CSD::CSceneMotionRepeat, 0x18);
 
 /* The callback interface held by the scene's reference-counted lists
  * (class and method names inferred).
@@ -346,17 +350,17 @@ class CScene : public CResourceBase<Scene>,
 };
 CHECK_OFFSETOF(Chao::CSD::CScene, m_motion, 0x64);
 CHECK_OFFSETOF(Chao::CSD::CScene, m_endCallbacks, 0x1C);
-CHECK_OFFSETOF(Chao::CSD::CScene, m_nodes, 0xB0);
+CHECK_OFFSETOF_GC(Chao::CSD::CScene, m_nodes, 0xB0);
 CHECK_OFFSETOF(Chao::CSD::CScene, m_endFrame, 0x80);
 CHECK_OFFSETOF(Chao::CSD::CScene, m_parent, 0x84);
 CHECK_OFFSETOF(Chao::CSD::CScene, m_rootPattern, 0x88);
 CHECK_OFFSETOF(Chao::CSD::CScene, m_paused, 0x8C);
 CHECK_OFFSETOF(Chao::CSD::CScene, m_motionRepeat, 0x90);
-CHECK_OFFSETOF(Chao::CSD::CScene, m_motionIndex, 0xA8);
-CHECK_OFFSETOF(Chao::CSD::CScene, m_name, 0xC0);
-CHECK_OFFSETOF(Chao::CSD::CScene, field_0xC4, 0xC4);
-CHECK_OFFSETOF(Chao::CSD::CScene, m_project, 0xC8);
-CHECK_SIZEOF(Chao::CSD::CScene, 0xD0);
+CHECK_OFFSETOF_GC(Chao::CSD::CScene, m_motionIndex, 0xA8);
+CHECK_OFFSETOF_GC(Chao::CSD::CScene, m_name, 0xC0);
+CHECK_OFFSETOF_GC(Chao::CSD::CScene, field_0xC4, 0xC4);
+CHECK_OFFSETOF_GC(Chao::CSD::CScene, m_project, 0xC8);
+CHECK_SIZEOF_GC(Chao::CSD::CScene, 0xD0);
 CHECK_SIZEOF(Chao::CSD::CScene::CallbackList, 0xC);
 CHECK_SIZEOF(Chao::CSD::CScene::NodeMap, 0x10);
 

@@ -25,6 +25,10 @@
 namespace Chao {
 namespace CSD {
 
+/* The library's layout of a scene on the PS2 (see csdmScene.h). */
+CHECK_OFFSETOF_PS2(CScene, m_nodes, 0xB0);
+CHECK_SIZEOF_PS2(CScene, 0xD0);
+
 /* The step of an update that is not given one: 1/60 of a second at first (name inferred). */
 static f32 s_defaultStep = 0.016666f;
 
