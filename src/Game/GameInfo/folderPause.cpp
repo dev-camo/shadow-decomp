@@ -25,6 +25,14 @@ struct MessageLayout {
 
 static MessageLayout s_messageLayout = {0.63f, 0.25f, 0.036f};
 
+/* The factor for the text's y coordinate in the 50 Hz mode (name inferred). The PS2 releases ask
+ * for the mode, too, but draw the text at the same place (SLUS-21261, 0x458F54). */
+#ifdef PLATFORM_PS2
+static const float s_scale50Hz = 1.0f;
+#else
+static const float s_scale50Hz = 1.24f;
+#endif
+
 /* Copies the pause manager's status, takes the scenes from the project, puts each of the nine
  * scenes at the end of its motion and starts closed. */
 folderPause::folderPause(CProject *project) {
@@ -282,7 +290,7 @@ bool folderPause::Update() {
  * reads the id of the selected mission, without checking that the lookup found a record or that the
  * selection is 0, 1 or 2. When the stage has that mission it looks the record up again, also
  * unchecked, and draws the mission's text: the message objectiveMessage, when it is positive, with
- * the selected mission as the branch. In PAL 50 Hz mode the y coordinate scales by 1.24. */
+ * the selected mission as the branch. In the 50 Hz mode s_scale50Hz moves it. */
 void folderPause::Draw() {
     switch (m_state) {
     case STATE_OPEN:
@@ -296,13 +304,13 @@ void folderPause::Draw() {
                 if (number > 0) {
                     boost::shared_ptr<TMessageDisp> data = GetStageMessageDisp();
 
-                    if (data) {
+                    if (data.get()) {
                         data->m_fontHeight = s_messageLayout.fontHeight;
 
                         if (IsPal50Hz()) {
                             data->DrawMessage(
                                 number, TPauseManager::Instance()->m_status.selections.mission, 0,
-                                s_messageLayout.x, 1.24f * s_messageLayout.y, 0, 0);
+                                s_messageLayout.x, s_scale50Hz * s_messageLayout.y, 0, 0);
                         } else {
                             data->DrawMessage(
                                 number, TPauseManager::Instance()->m_status.selections.mission, 0,

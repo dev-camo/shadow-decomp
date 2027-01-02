@@ -336,8 +336,11 @@ void Phase::phaseImpl::UpdateLibrary() {
         m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])
             ->AddMotion("Open", TPjsSceneTour::REPEAT_ONCE);
         m_tours.SetVisible(s_sceneNames[SCENE_PAGE_NUMBER], true);
+#ifndef PLATFORM_PS2
+        /* The GameCube's buttons; the PS2 keeps the first pattern. */
         m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->GetScene()->GetNode("R2")->SetPattern(1);
         m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->GetScene()->GetNode("L1")->SetPattern(1);
+#endif
         m_tours.GetTour(s_sceneNames[SCENE_STORY_ROUTE])
             ->AddMotion("LibraryOpen", TPjsSceneTour::REPEAT_ONCE);
         m_tours.SetVisible(s_sceneNames[SCENE_STORY_ROUTE], true);
