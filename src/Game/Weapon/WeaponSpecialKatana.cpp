@@ -54,16 +54,11 @@ const WeaponModelDesc s_itemModel = {s_itemParts, 2, s_itemNodeIds, 2};
 
 class Katana : public Weapon::WeaponStickBase {
   public:
-    /* kind and damage are passed on to WeaponStickBase. The original has no out-of-line
-     * constructor; the two Create functions expand it. */
-    /* The parameters are those of the North American Xbox release (0x26BF20). */
+    /* kind and damage are passed on to WeaponStickBase. Only the two Create functions call the
+     * constructor. The GameCube expands it there, and its linker removes the copy. The PS2 release
+     * (SLUS-21261) and the North American Xbox release call it (0x541260 and 0x26BF20). */
     Katana(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, float damage,
-           const WeaponModelDesc *modelDesc)
-        : Weapon::WeaponStickBase(owner, kind, damage) {
-        m_hidden = false;
-        m_model = new WeaponModel(owner, modelDesc);
-        m_trail = 0;
-    }
+           const WeaponModelDesc *modelDesc);
     virtual ~Katana();
     /* Also places the model. */
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
@@ -109,6 +104,14 @@ class Katana : public Weapon::WeaponStickBase {
     /* 0x58 */ Test::EffLocusMultiVtx *m_trail;
 };
 CHECK_SIZEOF_GC(Katana, 0x5C);
+
+Katana::Katana(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, float damage,
+               const WeaponModelDesc *modelDesc)
+    : Weapon::WeaponStickBase(owner, kind, damage) {
+    m_hidden = false;
+    m_model = new WeaponModel(owner, modelDesc);
+    m_trail = 0;
+}
 
 Katana::~Katana() {
     delete m_model;
