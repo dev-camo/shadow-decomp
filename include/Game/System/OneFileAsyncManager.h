@@ -13,8 +13,6 @@ class TOneFile;
  * calls both the backward copy and fill helpers. A vector of Task * or void * calls only the
  * backward copy helper and gives a shorter reserve (0x8004DDD0). Revisit if the type is found. */
 struct ActiveLoad {
-    ActiveLoad(Task *task) : m_task(task) {}
-
     /* 0x0 */ Task *m_task;
 };
 CHECK_SIZEOF(ActiveLoad, 0x4);

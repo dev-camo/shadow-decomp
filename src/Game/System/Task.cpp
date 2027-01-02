@@ -1,7 +1,10 @@
 /* Task is the class name from RTTI; the original source filename is unknown. */
 #include "Game/System/Task.h"
 #include "Game/System/TickCounter.h"
-#ifndef VERSION_GUPE8P
+#if defined(PLATFORM_PS2)
+#include "ps2/kernel.h"
+#include <cstdio>
+#elif !defined(VERSION_GUPE8P)
 #include "Game/System/MemoryFunctions.h"
 #endif
 
@@ -15,11 +18,23 @@ bool g_tasksPaused;
 /* Nothing sets this pointer, so what it pointed to is unknown. */
 static void *lbl_805EE1E0;
 static TickCounter *s_tickCounter;
+#ifdef PLATFORM_PS2
+/* Set while a thread adds or removes a task: the other threads wait until it is false (name
+ * inferred). */
+static bool s_isLinking;
+#endif
 static const char *s_name = "Task";
 
 Task::Task(Task *parent) {
     m_flags = 0;
-#if !defined(VERSION_GUPE8P)
+#if defined(PLATFORM_PS2)
+    while (s_isLinking) {
+        /* "Task has a thread collision... waiting to avoid it" */
+        std::printf("Taskがスレッド衝突...回避待ち\n");
+        DelayThread(1);
+    }
+    s_isLinking = true;
+#elif !defined(VERSION_GUPE8P)
     BeginCriticalRegion();
 #endif
     m_updateTicks = 0;
@@ -43,13 +58,22 @@ Task::Task(Task *parent) {
         }
     }
     ++s_taskCount;
-#if !defined(VERSION_GUPE8P)
+#if defined(PLATFORM_PS2)
+    s_isLinking = false;
+#elif !defined(VERSION_GUPE8P)
     EndCriticalRegion();
 #endif
 }
 
 Task::~Task() {
-#if !defined(VERSION_GUPE8P)
+#if defined(PLATFORM_PS2)
+    while (s_isLinking) {
+        /* "Task has a thread collision... waiting to avoid it" */
+        std::printf("Taskがスレッド衝突...回避待ち\n");
+        DelayThread(1);
+    }
+    s_isLinking = true;
+#elif !defined(VERSION_GUPE8P)
     BeginCriticalRegion();
 #endif
     m_flags |= FLAG_DELETING;
@@ -72,7 +96,9 @@ Task::~Task() {
         }
     }
     --s_taskCount;
-#if !defined(VERSION_GUPE8P)
+#if defined(PLATFORM_PS2)
+    s_isLinking = false;
+#elif !defined(VERSION_GUPE8P)
     EndCriticalRegion();
 #endif
 }
