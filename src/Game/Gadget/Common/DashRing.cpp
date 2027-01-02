@@ -84,7 +84,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     matrix.RotateZ(ringInfo->m_rotation.z);
 
     Vector3 velocity(0.0f, 0.0f, -1.0f);
-    velocity = matrix * velocity;
+    velocity = matrix.TransformPoint(velocity);
     velocity *= speed;
 
     Vector3 up(0.0f, 1.0f, 0.0f);
