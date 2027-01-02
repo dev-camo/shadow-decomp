@@ -45,7 +45,7 @@ void DarkSpin::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_status.Set(PlayerStatus::NoChaosPower);
     m_player->m_status.Set(PlayerStatus::KeepRotation);
     m_player->m_status.Reset(PlayerStatus::OnGround);
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
     m_player->m_status.Reset(PlayerStatus::IgnoreSearchPathUntilLeft);
 #endif
     m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 0.0f);

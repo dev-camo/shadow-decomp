@@ -253,8 +253,8 @@ ManagerTask::~ManagerTask() {
     }
 
     if (StageActionManager::Instance()->m_actionId != StageAction::Goal) {
-        /* USA asks the save messages here (SaveMessageManager), Japan and PAL those of the pads. */
-#if defined(VERSION_GUPE8P)
+        /* The USA versions ask the save messages here, the others those of the pads. */
+#if defined(VERSION_GUPE8P) || defined(VERSION_SLUS_212_61)
         if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
                 ->IsHidden()) {
 #else

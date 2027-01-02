@@ -32,8 +32,8 @@ bool IsButtonSetPressed(ButtonSet set, int pad) {
         if (s_currentButtonSets[set][i] != 0 &&
             GamePeripheralSingleton::Instance()->IsPressed(pad, s_currentButtonSets[set][i])) {
             if (set == BUTTON_SET_DECIDE) {
-#if defined(VERSION_GUPE8P)
-                /* USA: records the last of pads 0 and 1 on which the button went down. */
+#if defined(VERSION_GUPE8P) || defined(VERSION_SLUS_212_61)
+                /* USA versions: records the last of pads 0 and 1 on which the button went down. */
                 for (unsigned int j = 0; j < 2; j++) {
                     if (GamePeripheralSingleton::Instance()->IsPressed(
                             j, s_currentButtonSets[set][i])) {
@@ -41,15 +41,15 @@ bool IsButtonSetPressed(ButtonSet set, int pad) {
                     }
                 }
 #else
-                /* Japan and PAL: pads 4 and 5 are first mapped to the user pads they copy (as
+                /* The others: pads 4 and 5 are first mapped to the user pads they copy (as
                  * GamePeripheral::IsPressedOrRepeated maps them, but without its range check on
                  * m_userPads[0]). A mapped or plain pad below 3 is recorded directly; otherwise the
                  * first of pads 0 and 1 that is not one of the two mapped pads and on which the
                  * button went down is recorded.
                  *
                  * Matching workaround: the two mapped pads are held in an array, like the member
-                 * that they come from. In two variables they get other registers (13 words
-                 * differ). Revisit when the original's variables are known. */
+                 * that they come from. In two variables they get other registers (13 words differ).
+                 * Revisit when the original's variables are known. */
                 unsigned int index = pad;
                 unsigned int userPads[2];
                 userPads[0] = GamePeripheralSingleton::Instance()->m_userPads[0];

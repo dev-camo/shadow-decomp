@@ -48,9 +48,9 @@ EnemyTarget::EnemyTarget(Enemy *enemy, const EnemyTargetDesc *descs)
         }
     }
 
-    /* Japan (GUPJ8P) and PAL (GUPP8P) end the constructor with this call; USA (GUPE8P) has no
-     * call here. */
-#if !defined(VERSION_GUPE8P)
+    /* The USA versions (GUPE8P and SLUS-21261) have no call here, the others end the constructor
+     * with this one. */
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
     UpdatePositions();
 #endif
 }

@@ -28,7 +28,7 @@ static const char *s_name = "LightDash";
 /* The distance within which the next target has to be, and the movement in one update below which
  * the player counts as stuck (names inferred). */
 static const float s_searchRange = MetersToUnits(8.0f);
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
 static const float s_stuckDist = MetersToUnits(0.1f);
 #endif
 
@@ -74,7 +74,7 @@ void LightDash::Initialize(Type::Id, const InitializeArgs &) {
     m_targetPos = m_target.lock()->GetClosestPoint(&m_player->m_position);
     m_dir = (m_targetPos - m_player->m_position).Normalized();
     m_lastDistance = 0.0f;
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
     m_stuckTimer = 0.0f;
 #endif
     m_sound = m_player->m_sound->PlayLoopSound(0xE, this);
@@ -149,7 +149,7 @@ void LightDash::Update(float dt) {
     MoveWithCollision(m_player, 0);
     m_player->m_status.Reset(PlayerStatus::OnGround);
 
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
     if (DistanceSquared(m_player->m_position, m_player->m_previousPosition) <
         s_stuckDist * s_stuckDist) {
         m_stuckTimer += dt;

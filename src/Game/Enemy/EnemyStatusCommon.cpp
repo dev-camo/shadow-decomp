@@ -255,15 +255,15 @@ void EnemyStatusCommon::SetupStatus() {
 #endif
     m_motionSequence.Initialize();
     m_fullHp = m_hp = m_enemy->m_parameter->GetMaxHp();
-    /* USA (GUPE8P) creates the target list here; Japan (GUPJ8P) and PAL (GUPP8P) create it in
+    /* The USA versions (GUPE8P and SLUS-21261) create the target list here, the others create it in
      * OnAppear. */
-#if defined(VERSION_GUPE8P)
+#if defined(VERSION_GUPE8P) || defined(VERSION_SLUS_212_61)
     m_targets = EnemyTarget::Create(m_enemy, m_enemy->m_parameter->GetTargetDescs());
 #endif
 }
 
 void EnemyStatusCommon::OnAppear() {
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
     m_targets = EnemyTarget::Create(m_enemy, m_enemy->m_parameter->GetTargetDescs());
 #endif
     m_charaColli.Create();
@@ -312,8 +312,8 @@ void EnemyStatusCommon::BeginStatusUpdate(float dt) {
             m_enemy->m_set->DeactivateAndKeepState();
             SetLifeStateAttackFlags(false, false);
         }
-/* Japan (GUPJ8P) and PAL (GUPP8P) create the target list in OnAppear and check it here. */
-#if defined(VERSION_GUPE8P)
+/* Outside the USA the target list is created in OnAppear, so it is checked here. */
+#if defined(VERSION_GUPE8P) || defined(VERSION_SLUS_212_61)
         m_targets->Disable();
 #else
         if (m_targets) {
@@ -326,7 +326,7 @@ void EnemyStatusCommon::BeginStatusUpdate(float dt) {
         m_statusFlags.Reset(BIT_COUNT_BY_PLAYER);
         OnRevive();
         SetLifeStateAttackFlags(true, true);
-#if defined(VERSION_GUPE8P)
+#if defined(VERSION_GUPE8P) || defined(VERSION_SLUS_212_61)
         m_targets->Enable();
 #else
         if (m_targets) {
@@ -478,9 +478,9 @@ void EnemyStatusCommon::OnDamage(AttackCallbackParam *param) {
 }
 
 void EnemyStatusCommon::CheckAppearance() {
-    /* USA (GUPE8P) only does this while the enemy is inside its boundary; Japan (GUPJ8P) and PAL
-     * (GUPP8P) always do. */
-#if defined(VERSION_GUPE8P)
+    /* The USA versions only do this while the enemy is inside its boundary, the others do it in any
+     * case. */
+#if defined(VERSION_GUPE8P) || defined(VERSION_SLUS_212_61)
     if (m_enemy->IsInBoundary(m_enemy->GetPosition())) {
         SetAppeared(true);
         SetHidden(false);

@@ -21,7 +21,7 @@ PlayAction::PlayAction() {
         g_gameState.splitScreen.screenMode = ScreenMode::LeftRight;
         g_gameState.splitScreen.cameraUnitIndices[0] = 0;
         g_gameState.splitScreen.cameraUnitIndices[1] = 1;
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
         StageStatus::Instance()->m_gauges.Lock(HeroDarkGauges::HERO);
         StageStatus::Instance()->m_gauges.Lock(HeroDarkGauges::DARK);
 #endif
@@ -36,7 +36,7 @@ PlayAction::PlayAction() {
 }
 
 PlayAction::~PlayAction() {
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
     if ((StageInfoTable::Instance()->GetRecord(g_gameState.currentStage.stage)->flags &
          StageInfo::FLAG_SPLIT_SCREEN) != 0) {
         StageStatus::Instance()->m_gauges.Unlock(HeroDarkGauges::HERO);

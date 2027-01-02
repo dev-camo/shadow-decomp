@@ -150,9 +150,9 @@ void UserInput::Update(float dt) {
             targetB->ReceiveCommand(cmdB.press);
             if (targetB != m_player) {
                 consumed = true;
-#if !defined(VERSION_GUPE8P)
-                /* Japan (GUPJ8P) and PAL (GUPP8P) only: when the B command sent to another
-                 * character is a UseCommand, call PlayerBase::IgnoreInputForTime with 0.25f. */
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
+                /* Not in the USA versions: when the B command sent to another character is a
+                 * UseCommand, call PlayerBase::IgnoreInputForTime with 0.25f. */
                 if (cmdB.press->m_type == CharCommand::TYPE_USE) {
                     m_player->IgnoreInputForTime(0.25f);
                 }

@@ -325,8 +325,8 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
 
     /* 0x08 */ EnemyCharaColliModule m_charaColli;
     /* 0x20 */ EnemyMotionSequenceModule m_motionSequence; /* name from its type */
-    // Created in SetupStatus in USA (GUPE8P) and OnAppear in Japan (GUPJ8P)
-    // and PAL (GUPP8P).
+    // Created in SetupStatus in the USA versions (GUPE8P and SLUS-21261), in OnAppear in the
+    // others.
     /* 0x64 */ boost::shared_ptr<EnemyTarget> m_targets;
     /* 0x6C */ bool m_hasAppeared;
     /* 0x6D */ bool m_isHidden;
