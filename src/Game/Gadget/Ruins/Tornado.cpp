@@ -26,6 +26,9 @@ const char *TornadoTowing::s_name = "TornadoTowing";
 
 const char *Tornado::s_name = "Tornado";
 
+TornadoCharInfo::TornadoCharInfo(Id id, Tornado *tornado)
+    : GadgetCharInfo(id), m_tornado(tornado) {}
+
 /* The original has this destructor, as a global function, right after AttachTarget, with the
  * class's vtable in this file. */
 TornadoCharInfo::~TornadoCharInfo() {}
@@ -258,7 +261,8 @@ Tornado::Tornado(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_towings.clear();
     m_towings.reserve(2);
 
-    m_charInfo = boost::shared_ptr<TornadoCharInfo>(new TornadoCharInfo(this));
+    m_charInfo =
+        boost::shared_ptr<TornadoCharInfo>(new TornadoCharInfo(CharInfo::ID_TORNADO, this));
     m_charInfo->SetCategory(CharInfo::CATEGORY_GADGET);
     CharInfoTableSingleton::Instance()->Add(m_charInfo);
 

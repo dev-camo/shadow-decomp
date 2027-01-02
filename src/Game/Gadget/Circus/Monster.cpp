@@ -50,6 +50,9 @@ static const u16 s_actionSound = SE_Z4079_SCREAM;
 
 const char *Monster::s_name = "Monster";
 
+MonsterCharInfo::MonsterCharInfo(Id id, Monster *monster)
+    : GadgetCharInfo(id), m_monster(monster) {}
+
 MonsterCharInfo::~MonsterCharInfo() {}
 
 void MonsterCharInfo::OnControl(MonsterControlParams::Kind kind, MonsterControl *control) {
@@ -66,7 +69,8 @@ Monster::Monster(Task *parent, SetAdapter *owner)
     PathManager::Instance()->SelectPathByNumber(m_path.get(), 0x22);
     m_path->MoveToStart();
 
-    m_charInfo = boost::shared_ptr<MonsterCharInfo>(new MonsterCharInfo(this));
+    m_charInfo =
+        boost::shared_ptr<MonsterCharInfo>(new MonsterCharInfo(CharInfo::ID_MONSTER, this));
     m_charInfo->SetCategory(CharInfo::CATEGORY_GADGET);
     m_charInfo->m_rotateOrder = ROTATE_ORDER_YXZ;
 

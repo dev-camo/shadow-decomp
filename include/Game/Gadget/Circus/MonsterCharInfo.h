@@ -13,7 +13,9 @@ class Monster;
  * gadget at 0x6C. Only that pointer is mapped. Its methods are defined in Monster.cpp. */
 class MonsterCharInfo : public GadgetCharInfo {
   public:
-    MonsterCharInfo(Monster *monster) : GadgetCharInfo(ID_MONSTER), m_monster(monster) {}
+    /* Only Monster's constructor calls this one. The GameCube expands it there, and its linker
+     * removes the copy. The PS2 release (SLUS-21261) calls it with both arguments (0x42DC00). */
+    MonsterCharInfo(Id id, Monster *monster);
     virtual ~MonsterCharInfo();
 
     /* Passes kind to the monster's OnControl, then calls control's DisableCollision (name

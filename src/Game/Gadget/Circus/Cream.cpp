@@ -56,15 +56,18 @@ class CreamSetState : public SetAdapterState {
     /* Flag bits (names inferred). */
     enum Flag { FLAG_TOUCHED = 0, FLAG_ATTACKED = 1 };
 
-    CreamSetState() {
-        m_flags.Clear();
-    }
-
+    CreamSetState();
     virtual ~CreamSetState() {}
 
     /* 0x04 */ BitSet32 m_flags; /* Flag bits */
 };
 CHECK_SIZEOF(CreamSetState, 0x8);
+
+/* The PS2 release (SLUS-21261) expands SetAdapterState's constructor here (0x4015D0), as it does in
+ * an ordinary function. */
+CreamSetState::CreamSetState() {
+    m_flags.Clear();
+}
 
 class Cream : public Gadget {
   public:

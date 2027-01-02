@@ -13,7 +13,9 @@ class Tornado;
  * (CharInfoTable). Only the pointer to the gadget at 0x6C is mapped. */
 class TornadoCharInfo : public GadgetCharInfo {
   public:
-    TornadoCharInfo(Tornado *tornado) : GadgetCharInfo(ID_TORNADO), m_tornado(tornado) {}
+    /* Only Tornado's constructor calls this one. The GameCube expands it there, and its linker
+     * removes the copy. The PS2 release (SLUS-21261) calls it with both arguments (0x2F4C48). */
+    TornadoCharInfo(Id id, Tornado *tornado);
     virtual ~TornadoCharInfo();
 
     /* Hands victim to the tornado when comId is the tornado's com id, and reports whether it did
