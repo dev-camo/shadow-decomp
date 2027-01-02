@@ -28,21 +28,11 @@ namespace Weapon {
  * Member names and non-virtual method names are inferred from the code. */
 class Stick : public WeaponStickBase {
   public:
-    Stick(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind, const WeaponModelDesc *desc)
-        : WeaponStickBase(owner, kind, 2.0f) {
-        m_model = new WeaponModel(owner, desc);
-        m_hidden = false;
-        m_trail = 0;
-    }
-
+    /* Only the Create functions call the constructors. The GameCube expands them there, and its
+     * linker removes the copies. The PS2 release (SLUS-21261) calls them (0x30E600, 0x30E570). */
+    Stick(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind, const WeaponModelDesc *desc);
     Stick(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind, int resourceKey,
-          const WeaponModelDesc *desc)
-        : WeaponStickBase(owner, kind, 2.0f) {
-        m_model = new WeaponModel(owner, resourceKey, desc);
-        m_hidden = false;
-        m_trail = 0;
-    }
-
+          const WeaponModelDesc *desc);
     virtual ~Stick();
     /* Also places the model. */
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
@@ -72,6 +62,21 @@ class Stick : public WeaponStickBase {
     /* 0x58 */ Test::EffLocusMultiVtx *m_trail;
 };
 CHECK_SIZEOF_GC(Weapon::Stick, 0x5C);
+
+Stick::Stick(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind, const WeaponModelDesc *desc)
+    : WeaponStickBase(owner, kind, 2.0f) {
+    m_model = new WeaponModel(owner, desc);
+    m_hidden = false;
+    m_trail = 0;
+}
+
+Stick::Stick(const boost::weak_ptr<CharInfo> &owner, Kind::Id kind, int resourceKey,
+             const WeaponModelDesc *desc)
+    : WeaponStickBase(owner, kind, 2.0f) {
+    m_model = new WeaponModel(owner, resourceKey, desc);
+    m_hidden = false;
+    m_trail = 0;
+}
 
 Stick::~Stick() {
     delete m_model;
