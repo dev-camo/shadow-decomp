@@ -17,6 +17,13 @@
 #include "boost/bind.hpp"
 #include <dolphin/os.h>
 
+#ifdef PLATFORM_PS2
+/* Sony's function for the language in the console's settings; its numbers are those of Language. It
+ * is at 0x601AE0 in the PS2 release (SLUS-21261), and an unstripped PS2 binary of Sonic Heroes has
+ * the same function under this name. */
+extern "C" int sceScfGetLanguage(void);
+#endif
+
 /* Copies the value of the current line into buffer and returns true; returns false when the line
  * has no ':' or the character right after the first ':' is a NUL or '\n' (a line end after spaces
  * still gives true with that line end as the value). The value starts after the
@@ -100,11 +107,11 @@ TGameDefaultParam::TGameDefaultParam() {
 
 TGameDefaultParam::~TGameDefaultParam() {}
 
-/* Gives key index, one of Key, the name and the handler (index is not checked). */
-void TGameDefaultParam::RegisterHandler(int index, const char *name,
+/* Gives a key its name and its handler (key is not checked). */
+void TGameDefaultParam::RegisterHandler(Key key, const char *name,
                                         const GameParamHandler &function) {
-    m_keys[index].m_name = name;
-    m_keys[index].m_handler = function;
+    m_keys[key].m_name = name;
+    m_keys[key].m_handler = function;
 }
 
 /* Clears the parameters of the game and the records of the stages, then sets every record's mipmapK
@@ -166,36 +173,54 @@ bool TGameDefaultParam::LoadFile(const char *path) {
     return true;
 }
 
+/* Copies text into buffer up to its NUL or its first '\n' or '\r', ends the copy with a NUL and
+ * returns the address after that. ParseLine passes its line as both arguments: it stores each
+ * character back where it comes from (USA (GUPE8P) 0x801DFFD8, PS2 release (SLUS-21261) 0x2CA898).
+ * Matching workaround: an inferred inline function (name inferred), of which no copy is known. In
+ * ParseLine itself this loop with two pointers to the line gives only the PS2's code, one that
+ * keeps the character in a local only the GameCube's, and one with an index or a single pointer
+ * neither. Revisit this when a release with a copy turns up. */
+inline char *CopyLine(char *buffer, const char *text) {
+    int length = 0;
+
+    while (text[length] != '\0' && text[length] != '\n' && text[length] != '\r') {
+        buffer[length] = text[length];
+        length++;
+    }
+
+    buffer[length] = '\0';
+    return &buffer[length + 1];
+}
+
+/* Ends text at the first end in it, if there is one.
+ * Matching workaround: an inferred inline function (name inferred), of which no copy is known. In
+ * ParseLine itself this loop gives only the PS2's code, one that keeps the character in a local
+ * only the GameCube's, and one with an index or strchr neither. Revisit this when a release with a
+ * copy turns up. */
+inline void CutText(char *text, char end) {
+    while (*text != '\0') {
+        if (*text == end) {
+            *text = '\0';
+            break;
+        }
+
+        text++;
+    }
+}
+
 /* Ends the current line at its first '\n' or '\r' (or keeps its NUL) and returns the address after
  * that character. A line that starts with '[' selects the record: none for "[ALL]", otherwise that
  * of the stage whose name (StageInfo::name) equals the text between the '[' and the first ']' (none
  * when no name matches). Any other line that does not start with '#' calls the handler of the first
  * key whose name it contains. */
 char *TGameDefaultParam::ParseLine() {
-    char *p;
-    int length = 0;
-    char *line = m_line;
-    char c;
-
-    /* Each character is stored back in place (the original's stb at USA (GUPE8P) 0x801DFFD8). */
-    for (p = line; (c = *p) != '\0' && c != '\n' && c != '\r'; p++) {
-        *p = c;
-        length++;
-    }
-
-    line[length] = '\0';
-    char *next = &line[length + 1];
+    char *next = CopyLine(m_line, m_line);
 
     if (m_line[0] == '[') {
         m_stage = -1;
 
         if (strcmp(m_line, "[ALL]") != 0) {
-            for (p = m_line; (c = *p) != '\0'; p++) {
-                if (c == ']') {
-                    *p = '\0';
-                    break;
-                }
-            }
+            CutText(m_line, ']');
 
             for (int i = 0; i < Stage::Count; i++) {
                 const StageInfo *record =
@@ -334,7 +359,11 @@ void TGameDefaultParam::HandlePlayer(TGameDefaultParam *param) {
     StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int values[7];
 
-    if (record && ReadInts(values, 7)) {
+    if (!record) {
+        return;
+    }
+
+    if (ReadInts(values, 7)) {
         int index = values[0];
 
         record->starts[index].position.x = values[1];
@@ -393,7 +422,11 @@ void TGameDefaultParam::HandleStartSpd(TGameDefaultParam *param) {
     StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int values[4];
 
-    if (record && ReadInts(values, 4)) {
+    if (!record) {
+        return;
+    }
+
+    if (ReadInts(values, 4)) {
         int index = values[0];
 
         record->starts[index].speed.x = values[1];
@@ -407,7 +440,11 @@ void TGameDefaultParam::HandleStartDemo(TGameDefaultParam *param) {
     StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int values[2];
 
-    if (record && ReadInts(values, 2)) {
+    if (!record) {
+        return;
+    }
+
+    if (ReadInts(values, 2)) {
         record->starts[values[0]].startDemo = values[1] != 0;
     }
 }
@@ -416,12 +453,35 @@ void TGameDefaultParam::HandleStartDemo(TGameDefaultParam *param) {
  * USA and Japan releases (USA (GUPE8P) 0x801DF6F8, Japan (GUPJ8P) 0x801DFA5C) take it from the
  * value: JAPANESE, ENGLISH, FRENCH, SPANISH, GERMAN or ITALIAN. The PAL release (GUPP8P,
  * 0x801DFA98) reads the value but takes the language from OSGetLanguage instead (ENGLISH for a
- * language it does not list). */
+ * language it does not list), and the PS2 releases (SLUS-21261 0x2C9EEC) take it from
+ * sceScfGetLanguage in the same way. */
 void TGameDefaultParam::HandleLanguage(TGameDefaultParam *param) {
     char text[0x20];
 
     if (ReadValue(m_line, text)) {
-#if defined(VERSION_GUPP8P)
+#if defined(PLATFORM_PS2)
+        switch (sceScfGetLanguage()) {
+        case LANGUAGE_JAPANESE:
+            g_gameState.languageSettings.SetLanguage(LANGUAGE_JAPANESE);
+            break;
+        case LANGUAGE_FRENCH:
+            g_gameState.languageSettings.SetLanguage(LANGUAGE_FRENCH);
+            break;
+        case LANGUAGE_SPANISH:
+            g_gameState.languageSettings.SetLanguage(LANGUAGE_SPANISH);
+            break;
+        case LANGUAGE_GERMAN:
+            g_gameState.languageSettings.SetLanguage(LANGUAGE_GERMAN);
+            break;
+        case LANGUAGE_ITALIAN:
+            g_gameState.languageSettings.SetLanguage(LANGUAGE_ITALIAN);
+            break;
+        case LANGUAGE_ENGLISH:
+        default:
+            g_gameState.languageSettings.SetLanguage(LANGUAGE_ENGLISH);
+            break;
+        }
+#elif defined(VERSION_GUPP8P)
         /* OSGetLanguage's numbers: 0 English, 1 German, 2 French, 3 Spanish, 4 Italian. */
         switch (OSGetLanguage()) {
         case 0:
@@ -461,26 +521,43 @@ void TGameDefaultParam::HandleLanguage(TGameDefaultParam *param) {
     }
 }
 
-/* SPEECH: the voice language, JAPANESE or ENGLISH (SetVoiceLanguage with noReload true). */
+/* SPEECH: the voice language, JAPANESE or ENGLISH (SetVoiceLanguage with noReload true). The PS2
+ * releases (SLUS-21261 0x2C9D8C) read the value, too, but take the console's language: the voices
+ * are Japanese when that is, and English otherwise. */
 void TGameDefaultParam::HandleSpeech(TGameDefaultParam *param) {
     char text[0x20];
 
     if (ReadValue(m_line, text)) {
+#ifdef PLATFORM_PS2
+        switch (sceScfGetLanguage()) {
+        case LANGUAGE_JAPANESE:
+            g_gameState.languageSettings.SetVoiceLanguage(LANGUAGE_JAPANESE, true);
+            break;
+        default:
+            g_gameState.languageSettings.SetVoiceLanguage(LANGUAGE_ENGLISH, true);
+            break;
+        }
+#else
         if (strstr(text, "JAPANESE")) {
             g_gameState.languageSettings.SetVoiceLanguage(LANGUAGE_JAPANESE, true);
         } else if (strstr(text, "ENGLISH")) {
             g_gameState.languageSettings.SetVoiceLanguage(LANGUAGE_ENGLISH, true);
         }
+#endif
     }
 }
 
-/* Reads the four scores for the ranks A to D of missionType into the selected record (the second
- * parameter is not read). */
-void TGameDefaultParam::ReadRankScores(Mission::Type::Id missionType, int unused) {
+/* Reads the four scores for the ranks A to D of missionType into the selected record. key is not
+ * read; the handlers pass keys of GOALEVENTPOS for it. */
+void TGameDefaultParam::ReadRankScores(Mission::Type::Id missionType, Key key) {
     StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int values[4];
 
-    if (record && ReadInts(values, 4)) {
+    if (!record) {
+        return;
+    }
+
+    if (ReadInts(values, 4)) {
         for (int i = 0; i < 4; i++) {
             record->missions[missionType].rankScores[i] = values[i];
         }
@@ -489,26 +566,30 @@ void TGameDefaultParam::ReadRankScores(Mission::Type::Id missionType, int unused
 
 /* RANK_H */
 void TGameDefaultParam::HandleRankH(TGameDefaultParam *param) {
-    ReadRankScores(Mission::Type::Hero, 0xF);
+    ReadRankScores(Mission::Type::Hero, KEY_GOALEVENTPOS_N);
 }
 
 /* RANK_N */
 void TGameDefaultParam::HandleRankN(TGameDefaultParam *param) {
-    ReadRankScores(Mission::Type::Normal, 0xF);
+    ReadRankScores(Mission::Type::Normal, KEY_GOALEVENTPOS_N);
 }
 
 /* RANK_D */
 void TGameDefaultParam::HandleRankD(TGameDefaultParam *param) {
-    ReadRankScores(Mission::Type::Dark, 0x10);
+    ReadRankScores(Mission::Type::Dark, KEY_GOALEVENTPOS_D);
 }
 
-/* Reads the place of the event at the goal for missionType into the selected record (the second
- * parameter is not read). */
-void TGameDefaultParam::ReadGoalEventPos(Mission::Type::Id missionType, int unused) {
+/* Reads the place of the event at the goal for missionType into the selected record. key is not
+ * read; HandleGoalEventPosH passes the key of GOALEVENTPOS_N. */
+void TGameDefaultParam::ReadGoalEventPos(Mission::Type::Id missionType, Key key) {
     StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int values[3];
 
-    if (record && ReadInts(values, 3)) {
+    if (!record) {
+        return;
+    }
+
+    if (ReadInts(values, 3)) {
         record->missions[missionType].goalEventPosition.x = values[0];
         record->missions[missionType].goalEventPosition.y = values[1];
         record->missions[missionType].goalEventPosition.z = values[2];
@@ -517,17 +598,17 @@ void TGameDefaultParam::ReadGoalEventPos(Mission::Type::Id missionType, int unus
 
 /* GOALEVENTPOS_H */
 void TGameDefaultParam::HandleGoalEventPosH(TGameDefaultParam *param) {
-    ReadGoalEventPos(Mission::Type::Hero, 0xF);
+    ReadGoalEventPos(Mission::Type::Hero, KEY_GOALEVENTPOS_N);
 }
 
 /* GOALEVENTPOS_N */
 void TGameDefaultParam::HandleGoalEventPosN(TGameDefaultParam *param) {
-    ReadGoalEventPos(Mission::Type::Normal, 0xF);
+    ReadGoalEventPos(Mission::Type::Normal, KEY_GOALEVENTPOS_N);
 }
 
 /* GOALEVENTPOS_D */
 void TGameDefaultParam::HandleGoalEventPosD(TGameDefaultParam *param) {
-    ReadGoalEventPos(Mission::Type::Dark, 0x10);
+    ReadGoalEventPos(Mission::Type::Dark, KEY_GOALEVENTPOS_D);
 }
 
 /* GOALEVENTPOS_X */
@@ -535,7 +616,11 @@ void TGameDefaultParam::HandleGoalEventPosX(TGameDefaultParam *param) {
     StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int values[3];
 
-    if (record && ReadInts(values, 3)) {
+    if (!record) {
+        return;
+    }
+
+    if (ReadInts(values, 3)) {
         record->hardGoalEventPosition.x = values[0];
         record->hardGoalEventPosition.y = values[1];
         record->hardGoalEventPosition.z = values[2];
@@ -547,7 +632,11 @@ void TGameDefaultParam::HandleStart2P(TGameDefaultParam *param) {
     StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int values[3];
 
-    if (record && ReadInts(values, 3)) {
+    if (!record) {
+        return;
+    }
+
+    if (ReadInts(values, 3)) {
         record->start2PPosition.x = values[0];
         record->start2PPosition.y = values[1];
         record->start2PPosition.z = values[2];
@@ -558,10 +647,15 @@ void TGameDefaultParam::HandleStart2P(TGameDefaultParam *param) {
  * that MissionFactory has for one of the selected stage's missions, if it has one. missionType
  * picks the mission from the stage's record, except for KEY_MISSIONCOUNT_HARD, which means the
  * record's hardMissionId. */
-void TGameDefaultParam::ReadMissionCount(Mission::Type::Id missionType, int key) {
+void TGameDefaultParam::ReadMissionCount(Mission::Type::Id missionType, Key key) {
+    StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int values[2];
 
-    if ((m_stage == -1 ? 0 : &m_stages[m_stage]) && ReadInts(values, 2)) {
+    if (!record) {
+        return;
+    }
+
+    if (ReadInts(values, 2)) {
         int mission;
         const MissionInfo *info;
 
@@ -581,7 +675,7 @@ void TGameDefaultParam::ReadMissionCount(Mission::Type::Id missionType, int key)
 
             newInfo.maxCount = values[0];
             newInfo.failureCount = values[1];
-            MissionManager::Instance()->m_factory.SetInfo(mission, newInfo);
+            MissionManager::Instance()->SetMissionInfo(mission, newInfo);
         }
     }
 }
@@ -610,7 +704,11 @@ void TGameDefaultParam::HandleMissionCountHard(TGameDefaultParam *param) {
 void TGameDefaultParam::HandleCheckSize(TGameDefaultParam *param) {
     int value;
 
-    if (m_stage == -1 && ReadInts(&value, 1)) {
+    if (m_stage != -1) {
+        return;
+    }
+
+    if (ReadInts(&value, 1)) {
         if (value == 0) {
             m_game.checkSize = false;
         } else if (value == 1) {
@@ -624,7 +722,11 @@ void TGameDefaultParam::HandleMipmapK(TGameDefaultParam *param) {
     StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int value;
 
-    if (record && ReadInts(&value, 1)) {
+    if (!record) {
+        return;
+    }
+
+    if (ReadInts(&value, 1)) {
         record->mipmapK = 0.1f * value;
     }
 }

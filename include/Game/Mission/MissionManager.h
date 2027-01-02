@@ -72,6 +72,12 @@ class MissionManager : public Sonicteam::System::Singleton<MissionManager> {
         return m_selected;
     }
 
+    /* Changes the kind and the counts of a mission in the factory (name inferred). Inline: the PS2
+     * release (SLUS-21261) calls Instance() where TGameDefaultParam uses it (0x2C9688). */
+    void SetMissionInfo(int id, const MissionInfo &info) {
+        m_factory.SetInfo(id, info);
+    }
+
     /* 0x00 */ Mission::MissionManagerTask *m_task;
     /* 0x04 */ Stage::Id m_stage;
     /* One for each Mission::Type, null when the stage does not have it. */

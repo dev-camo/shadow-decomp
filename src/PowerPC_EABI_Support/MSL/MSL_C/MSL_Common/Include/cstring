@@ -31,7 +31,10 @@ size_t strlen(const char* str);
 }
 
 /* C++98 21.4 has two overloads of each of these functions: one takes a pointer to const, the other
- * a pointer to data that can be changed. */
+ * a pointer to data that can be changed. The PS2's library has only the C functions: in the PS2
+ * release (SLUS-21261) TGameDefaultParam's handlers pass their char * to strstr itself
+ * (0x2CA414). */
+#ifndef PLATFORM_PS2
 inline void* memchr(void* ptr, int ch, size_t count) {
     return memchr(static_cast<const void*>(ptr), ch, count);
 }
@@ -47,6 +50,7 @@ inline char* strrchr(char* str, int c) {
 inline char* strchr(char* str, int c) {
     return strchr(static_cast<const char*>(str), c);
 }
+#endif
 
 namespace std {
 using ::memcpy;

@@ -131,7 +131,7 @@ class TGameDefaultParam : public Sonicteam::System::Singleton<TGameDefaultParam>
 
     bool LoadFile(const char *path);
     void Reset();
-    void RegisterHandler(int index, const char *name, const GameParamHandler &function);
+    void RegisterHandler(Key key, const char *name, const GameParamHandler &function);
     char *ParseLine();
     bool ReadInts(int *values, int count);
     const char *ParseInt(int *value, const char *text);
@@ -147,17 +147,17 @@ class TGameDefaultParam : public Sonicteam::System::Singleton<TGameDefaultParam>
     void HandleStartDemo(TGameDefaultParam *param);
     void HandleLanguage(TGameDefaultParam *param);
     void HandleSpeech(TGameDefaultParam *param);
-    void ReadRankScores(Mission::Type::Id missionType, int unused);
+    void ReadRankScores(Mission::Type::Id missionType, Key key);
     void HandleRankH(TGameDefaultParam *param);
     void HandleRankN(TGameDefaultParam *param);
     void HandleRankD(TGameDefaultParam *param);
-    void ReadGoalEventPos(Mission::Type::Id missionType, int unused);
+    void ReadGoalEventPos(Mission::Type::Id missionType, Key key);
     void HandleGoalEventPosH(TGameDefaultParam *param);
     void HandleGoalEventPosN(TGameDefaultParam *param);
     void HandleGoalEventPosD(TGameDefaultParam *param);
     void HandleGoalEventPosX(TGameDefaultParam *param);
     void HandleStart2P(TGameDefaultParam *param);
-    void ReadMissionCount(Mission::Type::Id missionType, int key);
+    void ReadMissionCount(Mission::Type::Id missionType, Key key);
     void HandleMissionCountH(TGameDefaultParam *param);
     void HandleMissionCountN(TGameDefaultParam *param);
     void HandleMissionCountD(TGameDefaultParam *param);
