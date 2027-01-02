@@ -12,6 +12,7 @@
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
@@ -77,8 +78,8 @@ void TestNakazawa::Update(float dt) {
         return;
     }
 
-    /* Probes 1000 units straight down from the character info for objects whose weak pointer
-     * is still alive. The hit point copied out of the first such object is not used. */
+    /* Probes 1000 units straight down from the character info for objects whose weak pointer is
+     * still alive. The hit point copied out of the first such object is not used. */
     Vector3 start = m_charInfo->m_position;
     Vector3 end = start;
     end.y -= 1000.0f;
@@ -97,7 +98,7 @@ void TestNakazawa::Update(float dt) {
                 boost::shared_ptr<CharaColliBase> target = result->GetTarget().lock();
 
                 if (target) {
-                    SonicteamUSA::System::Collision::CollisionDetail *detail = result->GetDetail();
+                    CollisionDetail *detail = result->GetDetail();
                     Vector3 hitPoint = detail->GetPoint();
                     break;
                 }

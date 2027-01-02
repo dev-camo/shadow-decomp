@@ -78,10 +78,10 @@ struct MaterialParam {
     void SetAlphaFactor(float alpha, int userID = ALL_USERS) {
         if (userID != ALL_USERS) {
             factor.alpha[userID] = alpha;
-        } else {
-            for (int i = 0; i < 2; ++i) {
-                factor.alpha[i] = alpha;
-            }
+            return;
+        }
+        for (int i = 0; i < 2; ++i) {
+            factor.alpha[i] = alpha;
         }
     }
 
@@ -92,10 +92,10 @@ struct MaterialParam {
 
     /* 0x00 */ RwRGBAReal color; /* a negative component keeps the material's */
     /* 0x10 */ MaterialFactor factor;
-    /* The number of the light that the render callbacks select (CLIGHT). Plain char: unsigned on
-     * GameCube (lbz and sign-extended for SetCurrentNum's s8 argument) and signed in the PS2
-     * release (SLUS-21261: lb at 0x4F8484 in VehicleModel::Impl::Update and 0x650858 in
-     * WalkerCannonModel::Impl::Update). */
+    /* The number of the light that the render callbacks select (CLIGHT). Plain char: GameCube
+     * sign-extends it for SetCurrentNum's s8 argument (s8 skips extsb), and the PS2 release
+     * (SLUS-21261) loads it as a signed byte (lb at 0x4F8484 in VehicleModel::Impl::Update and
+     * 0x650858 in WalkerCannonModel::Impl::Update). */
     /* 0x24 */ char lightNum;
     /* 0x28 */ float uvAnimTime; /* negative: the UV animations keep their own time */
 };

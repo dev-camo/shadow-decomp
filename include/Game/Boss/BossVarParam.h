@@ -145,9 +145,9 @@ struct BossVarParam {
     /* 0x38 */ float m_alpha;
     /* 0x3C */ _stMtnPlayWork *m_motion; /* stMtnCreatePlayWork's result (0x8017A704) */
     /* 0x40 */ float field_0x40;         /* initialized to 1.0f; never read or written elsewhere */
-    /* BossVarParam leaves this unset. BossMotion::Impl subtracts firstMotionNumber from the
-     * result of GetMotionId. Mode units add the motion number to this base and pass the 16-bit
-     * sum to stMtnRequestSingleMotion with m_motion. Unsigned: the PS2 release (SLUS-21261) loads
+    /* BossVarParam leaves this unset. BossMotion::Impl subtracts firstMotionNumber from the result
+     * of GetMotionId. Mode units add the motion number to this base and pass the 16-bit sum to
+     * stMtnRequestSingleMotion with m_motion. Unsigned: the PS2 release (SLUS-21261) loads
      * belowHalfMotion before m_motionIdBase (0x58819C in EggMecaModeCtrlUnit_BELOW_HALF::Update);
      * with s32 the loads swap. */
     /* 0x44 */ u32 m_motionIdBase;

@@ -535,9 +535,9 @@ void ResultTask::Update(float dt) {
         return;
     }
 
-    /* Whether either scene still plays a motion (TPjsSceneTour::Update gives 1 or 0 for each).
-     * The running sum and explicit false test below match the PS2 release (SLUS-21261, 0x4C0460)
-     * as well as the GameCube releases. */
+    /* Whether either scene still plays a motion (TPjsSceneTour::Update gives 1 or 0 for each). The
+     * running sum and explicit false test below match the PS2 release (SLUS-21261, 0x4C0460) as
+     * well as the GameCube releases. */
     int count = 0;
     count += m_main.Update(false);
     count += m_rank.Update(false);

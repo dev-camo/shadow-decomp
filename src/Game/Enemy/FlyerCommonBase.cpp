@@ -29,11 +29,11 @@ void FlyerCommonBase::ApplySetData(FlyerSetData *setData) {
         m_pathMovement.Clear();
         m_path.GetPose(0.0f, &m_enemy->GetPosition(), &m_enemy->GetRotation());
         if (CanAttack()) {
-            m_attackStart = setData->attackStart * m_path.m_length;
-            m_attackEnd = setData->attackEnd * m_path.m_length;
+            m_attackStart = setData->attackStart * m_path.GetLength();
+            m_attackEnd = setData->attackEnd * m_path.GetLength();
             if (m_pathSpeed > 0.1f) {
                 float interval = setData->attackEnd - setData->attackStart;
-                m_attackDuration = interval * m_path.m_length / m_pathSpeed;
+                m_attackDuration = interval * m_path.GetLength() / m_pathSpeed;
             } else {
                 m_attackDuration = 1.0f;
             }
@@ -81,8 +81,8 @@ void FlyerCommonBase::MoveOnPath(float dt) {
                 m_rotationBlend = 1.0f;
                 m_rotationBlendRate = 1.0f;
             }
-            if (m_pathDistance > m_path.m_length) {
-                m_pathDistance -= m_path.m_length;
+            if (m_pathDistance > m_path.GetLength()) {
+                m_pathDistance -= m_path.GetLength();
             }
             break;
         }

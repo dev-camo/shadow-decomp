@@ -33,7 +33,7 @@
 #include "Game/Collision/RangeDesc.h"
 
 static const u32 DEFAULT_COLLISION_FLAGS = 0x202;
-const u32 g_enemyCollisionFlags[2] = {DEFAULT_COLLISION_FLAGS, 0};
+const int g_enemyCollisionFlags[2] = {DEFAULT_COLLISION_FLAGS, 0};
 
 static const char *s_enemyNames[16] = {
     "GUN_SOLDIER",  "GUN_BEETLE",   "GUN_BIGFOOT",       "GUN_ROBOT", "BK_GIANT", "BK_SOLDIER",
@@ -114,10 +114,6 @@ bool Enemy::CheckNearestPlayer() {
     }
     m_nearestPlayer = nearest;
     return false;
-}
-
-float Enemy::GetDestinationDistance() {
-    return GetHorizontalDistance(GetDestination());
 }
 
 bool Enemy::MoveToDestination() {
