@@ -639,9 +639,9 @@ void BkChaos::OnMotionEvent(EnemyMotionEventArg &event) {
         }
         case 0: {
             m_rolling = true;
-            RangeCylinderShape cylinder(g_zeroVector, Angle3(DegreesToRadians(90.0f), 0.0f, 0.0f),
-                                        ROTATE_ORDER_XYZ, m_bodyScale * MetersToUnits(0.5f),
-                                        m_bodyScale * MetersToUnits(3.0f));
+            RangeCylinderShape cylinder(
+                g_zeroVector, m_bodyScale * MetersToUnits(0.5f), m_bodyScale * MetersToUnits(3.0f),
+                Angle3(DegreesToRadians(90.0f), 0.0f, 0.0f), ROTATE_ORDER_XYZ);
             m_attack.Request(EnemyAttackParams(attack->id, ATTACK_KIND_BODY,
                                                EnemyAttackShape(RANGE_CYLINDER, &cylinder),
                                                GetCharInfo()),

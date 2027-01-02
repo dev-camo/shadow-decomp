@@ -2101,7 +2101,7 @@ DetectIntersectionByMyMethods__Q412SonicteamUSA6System5Range12RangeCapsuleFPQ412
 __dt__Q412SonicteamUSA6System5Range12RangeCapsuleFv = .text:0x800308E0; // type:function size:0x58
 __ct__Q412SonicteamUSA6System5Range12RangeCapsuleFRCQ412SonicteamUSA6System5Range9RangeDescPC7Vector3PC6Angle311RotateOrderQ25boost61weak_ptr<Q412SonicteamUSA6System10CharaColli14CharaColliBase> = .text:0x80030938; // type:function size:0xD8
 __ct__Q412SonicteamUSA6System5Range17RangeCapsuleShapeFRCQ412SonicteamUSA6System5Range17RangeCapsuleShape = .text:0x80030A10; // type:function size:0x4C scope:weak
-__ct__Q412SonicteamUSA6System5Range17RangeCapsuleShapeFRC7Vector3RC6Angle311RotateOrderff = .text:0x80030A5C; // type:function size:0x80 scope:weak
+__ct__Q412SonicteamUSA6System5Range17RangeCapsuleShapeFRC7Vector3ffRC6Angle311RotateOrder = .text:0x80030A5C; // type:function size:0x80 scope:weak
 GetWorldRotation__Q412SonicteamUSA6System5Range13RangeCylinderFv = .text:0x80030ADC; // type:function size:0xA0
 __ct<Q412SonicteamUSA6System10CharaColli14CharaColliBase>__Q25boost63shared_ptr<Q412SonicteamUSA6System10CharaColli14CharaColliBase>FRCQ25boost61weak_ptr<Q412SonicteamUSA6System10CharaColli14CharaColliBase> = .text:0x80030B7C; // type:function size:0x44 scope:local
 GetCenter__Q412SonicteamUSA6System5Range13RangeCylinderFv = .text:0x80030BC0; // type:function size:0x30
@@ -2144,7 +2144,7 @@ DetectIntersectionByMyMethods__Q412SonicteamUSA6System5Range13RangeCylinderFPQ41
 __dt__Q412SonicteamUSA6System5Range13RangeCylinderFv = .text:0x800346D8; // type:function size:0x58
 __ct__Q412SonicteamUSA6System5Range13RangeCylinderFRCQ412SonicteamUSA6System5Range9RangeDescPC7Vector3PC6Angle311RotateOrderQ25boost61weak_ptr<Q412SonicteamUSA6System10CharaColli14CharaColliBase> = .text:0x80034730; // type:function size:0xD8
 __ct__Q412SonicteamUSA6System5Range18RangeCylinderShapeFRCQ412SonicteamUSA6System5Range18RangeCylinderShape = .text:0x80034808; // type:function size:0x4C scope:weak
-__ct__Q412SonicteamUSA6System5Range18RangeCylinderShapeFRC7Vector3RC6Angle311RotateOrderff = .text:0x80034854; // type:function size:0x80 scope:weak
+__ct__Q412SonicteamUSA6System5Range18RangeCylinderShapeFRC7Vector3ffRC6Angle311RotateOrder = .text:0x80034854; // type:function size:0x80 scope:weak
 TestRangePlane__Q412SonicteamUSA6System5Range24@unnamed@RangePlane_cpp@FPQ412SonicteamUSA6System5Range9RangeBasePQ412SonicteamUSA6System5Range9RangeBase = .text:0x800348D4; // type:function size:0x20 scope:local
 TestRangeCylinder__Q412SonicteamUSA6System5Range24@unnamed@RangePlane_cpp@FPQ412SonicteamUSA6System5Range9RangeBasePQ412SonicteamUSA6System5Range9RangeBase = .text:0x800348F4; // type:function size:0x2C scope:local
 TestRangeCapsule__Q412SonicteamUSA6System5Range24@unnamed@RangePlane_cpp@FPQ412SonicteamUSA6System5Range9RangeBasePQ412SonicteamUSA6System5Range9RangeBase = .text:0x80034920; // type:function size:0x2C scope:local

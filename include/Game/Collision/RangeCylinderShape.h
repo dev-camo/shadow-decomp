@@ -14,8 +14,8 @@ namespace Range {
 /* The shape of a RangeCylinder, relative to the collision object that owns the range (name
  * inferred). DebugDispCylinder keeps one, too. The cylinder lies along its z axis. */
 struct RangeCylinderShape {
-    RangeCylinderShape(const Vector3 &center, const Angle3 &rotation, RotateOrder order,
-                       float halfLength, float radius)
+    RangeCylinderShape(const Vector3 &center, float halfLength, float radius,
+                       const Angle3 &rotation, RotateOrder order)
         : m_center(ToRwV3d(center)), m_halfLength(halfLength), m_radius(radius),
           m_rotation(rotation), m_order(order) {}
 

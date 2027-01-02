@@ -16,8 +16,8 @@ namespace Range {
  * that of its straight part, so each end reaches a radius farther. RangeCylinderShape has the same
  * members. */
 struct RangeCapsuleShape {
-    RangeCapsuleShape(const Vector3 &center, const Angle3 &rotation, RotateOrder order,
-                      float halfLength, float radius)
+    RangeCapsuleShape(const Vector3 &center, float halfLength, float radius, const Angle3 &rotation,
+                      RotateOrder order)
         : m_center(ToRwV3d(center)), m_halfLength(halfLength), m_radius(radius),
           m_rotation(rotation), m_order(order) {}
 

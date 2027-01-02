@@ -31,9 +31,9 @@ namespace Range {
  * RangeCapsuleShape's constructor expanded in CharaColliManager::CreateCapsule (0x371A1C) and
  * DebugDispCapsule (0x2B1730); the GameCube's only copy (USA (GUPE8P) 0x80030A5C) stands at the end
  * of this file's code. */
-RangeCapsuleShape UnkDeadStripped_80030A5C(const Vector3 &center, const Angle3 &rotation,
-                                           RotateOrder order, float halfLength, float radius) {
-    return RangeCapsuleShape(center, rotation, order, halfLength, radius);
+RangeCapsuleShape UnkDeadStripped_80030A5C(const Vector3 &center, float halfLength, float radius,
+                                           const Angle3 &rotation, RotateOrder order) {
+    return RangeCapsuleShape(center, halfLength, radius, rotation, order);
 }
 
 RangeCapsule::RangeCapsule(const RangeDesc &desc, const Vector3 *position, const Angle3 *rotation,

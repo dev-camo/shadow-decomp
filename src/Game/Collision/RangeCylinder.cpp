@@ -31,9 +31,9 @@ namespace Range {
  * RangeCylinderShape's constructor expanded in CharaColliManager::CreateCylinder (0x371D3C) and
  * DebugDispCylinder (0x2B1C70); the GameCube's only copy (USA (GUPE8P) 0x80034854) stands at the
  * end of this file's code. */
-RangeCylinderShape UnkDeadStripped_80034854(const Vector3 &center, const Angle3 &rotation,
-                                            RotateOrder order, float halfLength, float radius) {
-    return RangeCylinderShape(center, rotation, order, halfLength, radius);
+RangeCylinderShape UnkDeadStripped_80034854(const Vector3 &center, float halfLength, float radius,
+                                            const Angle3 &rotation, RotateOrder order) {
+    return RangeCylinderShape(center, halfLength, radius, rotation, order);
 }
 
 RangeCylinder::RangeCylinder(const RangeDesc &desc, const Vector3 *position, const Angle3 *rotation,
