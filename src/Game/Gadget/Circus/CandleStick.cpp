@@ -56,10 +56,7 @@ class CandleStickSetState : public SetAdapterState {
     /* The bits of m_flags (names inferred): the candle stick has broken, and it was lit. */
     enum Flag { FLAG_BROKEN = 0, FLAG_LIT = 1 };
 
-    CandleStickSetState() {
-        Reset();
-    }
-
+    CandleStickSetState();
     virtual ~CandleStickSetState() {}
 
     /* Restores the full health and clears the flags (name inferred). */
@@ -72,6 +69,12 @@ class CandleStickSetState : public SetAdapterState {
     /* 0x08 */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(CandleStickSetState, 0xC);
+
+/* The PS2 release (SLUS-21261) expands SetAdapterState's constructor and Reset here (0x43CF10), as
+ * it does in an ordinary function. */
+CandleStickSetState::CandleStickSetState() {
+    Reset();
+}
 
 /* The gadget parameters in the order of the descriptor's table below. */
 struct CandleStickParams {
