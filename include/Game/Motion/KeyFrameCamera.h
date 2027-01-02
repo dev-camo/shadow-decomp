@@ -77,9 +77,10 @@ struct CameraMotionSample {
         FLAG_VIEW_ANGLE = 0x80
     };
 
-    /* Sets nothing: a value without its flag is not valid. Called out of line (USA (GUPE8P)
-     * 0x8001000C). */
-    CameraMotionSample();
+    /* Sets nothing: a value without its flag is not valid. The PS2 release (SLUS-21261) expands it
+     * where a sample is declared (0x3CB118), so it is defined here; the GameCube calls the copy at
+     * USA (GUPE8P) 0x8001000C. */
+    CameraMotionSample() {}
 
     /* 0x00 */ Vector3 m_eye;
     /* 0x0C */ Vector3 m_look;

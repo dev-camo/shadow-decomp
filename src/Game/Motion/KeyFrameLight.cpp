@@ -82,7 +82,7 @@ void SampleLightMotion(LightMotionSample *sample, const KeyFrameMotion *motion, 
 
     sample->m_flags = 0;
     for (s32 i = 0; i < motion->trackCount; i++, track++) {
-        switch (track->type & ~KeyFrameTrack::KEY_MASK) {
+        switch (track->type & KeyFrameTrack::TARGET_MASK) {
         case LightMotionSample::TRACK_POSITION_X:
             if (SampleFloatTrack(&sample->m_position.x, track, frame)) {
                 sample->m_flags |= LightMotionSample::FLAG_POSITION_X;

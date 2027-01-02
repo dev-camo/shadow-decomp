@@ -35,8 +35,8 @@ void ApplyCameraMotion(const KeyFrameMotion *motion, float frame, const Vector3 
 
     Vector3 eye(0.0f, 0.0f, -1.0f);
     Vector3 look(0.0f, 0.0f, 0.0f);
-    CameraMotionSample sample;
     Vector3 origin;
+    CameraMotionSample sample;
     if (offset) {
         origin = *offset;
     } else {
@@ -70,8 +70,6 @@ void ApplyCameraMotion(const KeyFrameMotion *motion, float frame, const Vector3 
         CameraManager::Instance()->SetViewAngle(sample.m_viewAngle * g_pi / 32768.0f, 0);
     }
 }
-
-CameraMotionSample::CameraMotionSample() {}
 
 void ApplyCameraMotionToMode(
     const boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> &mode,
@@ -143,7 +141,7 @@ void SampleCameraMotion(CameraMotionSample *sample, const KeyFrameMotion *motion
 
     sample->m_flags = 0;
     for (s32 i = 0; i < motion->trackCount; i++, track++) {
-        switch (track->type & ~KeyFrameTrack::KEY_MASK) {
+        switch (track->type & KeyFrameTrack::TARGET_MASK) {
         case CameraMotionSample::TRACK_EYE_X:
             if (SampleFloatTrack(&sample->m_eye.x, track, frame)) {
                 sample->m_flags |= CameraMotionSample::FLAG_EYE_X;
