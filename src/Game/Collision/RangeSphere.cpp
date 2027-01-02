@@ -1,7 +1,7 @@
 /* SonicteamUSA::System::Range::RangeSphere (USA (GUPE8P) 0x80034AD4 to 0x80035D84), followed in the
- * link by RangeTriangle's file. Besides the class's own functions it defines RangeSphereShape's
- * constructor, the tests against a sphere that RangeBox's and RangeCapsule's files call, too, and
- * g_emptyOwner.
+ * link by RangeTriangle's file. Besides the class's own functions it defines the tests against a
+ * sphere that RangeBox's and RangeCapsule's files call, too, and g_emptyOwner, and it keeps the
+ * copy of RangeSphereShape's constructor.
  *
  * Definitions are in reverse address order because MWCC with -inline deferred emits functions
  * last-defined first. */
@@ -25,8 +25,14 @@ namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-RangeSphereShape::RangeSphereShape(const Vector3 &center, float radius)
-    : m_center(ToRwV3d(center)), m_radius(radius) {}
+/* Matching workaround: stands in for a function that the linker removed, as
+ * UnkDeadStripped_8002DBC8 does in RangeBox.cpp. The PS2 release (SLUS-21261) has
+ * RangeSphereShape's constructor expanded in CharaColliManager::CreateSphere (0x37236C) and
+ * DebugDispSphere (0x2B2308); the GameCube's only copy (USA (GUPE8P) 0x80035CEC) stands at the end
+ * of this file's code. */
+RangeSphereShape UnkDeadStripped_80035CEC(const Vector3 &center, float radius) {
+    return RangeSphereShape(center, radius);
+}
 
 namespace {
 

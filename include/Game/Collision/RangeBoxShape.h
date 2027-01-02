@@ -3,6 +3,7 @@
 
 #include "Game/Math/RotateOrder.h"
 #include "Game/Math/Geometry.h"
+#include "Game/Math/ToRwV3d.h"
 #include <rw/rwcore.h>
 #include "layout_check.h"
 
@@ -11,11 +12,12 @@ namespace System {
 namespace Range {
 
 /* The shape of a RangeBox or a RangePlane, relative to the collision object that owns the range
- * (name inferred). DebugDispBox keeps one, too. The constructor is at USA (GUPE8P) 0x8002DBC8, in
- * RangeBox.cpp. */
+ * (name inferred). DebugDispBox keeps one, too. */
 struct RangeBoxShape {
     RangeBoxShape(const Vector3 &center, const Vector3 &halfSize, const Angle3 &rotation,
-                  RotateOrder order);
+                  RotateOrder order)
+        : m_center(ToRwV3d(center)), m_halfSize(ToRwV3d(halfSize)), m_rotation(rotation),
+          m_order(order) {}
 
     /* 0x00 */ RwV3d m_center;
     /* 0x0C */ RwV3d m_halfSize;

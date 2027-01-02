@@ -6,9 +6,9 @@
  * original has them is found. The unit's .rodata starts with the three axes (USA (GUPE8P)
  * 0x80505A00), and Render addresses its vector templates from the start of the section, so the
  * unreferenced axes are kept, as in the other files that include the header. The zero templates of
- * ToRwV3d.h follow them (0x80505A24). */
-#include "Game/Debug/DebugDispCapsule.h"
+ * ToRwV3d.h, which DebugDispCapsule.h includes, follow them (0x80505A24). */
 #include "Game/Math/FrameRotationAxes.h"
+#include "Game/Debug/DebugDispCapsule.h"
 #include "Game/Math/ToRwMatrix.h"
 #include "Game/Math/ToRwV3d.h"
 #include "Game/System/RpAtomicMCC.h"

@@ -1,6 +1,7 @@
 /* SonicteamUSA::System::Range::RangeCylinder (USA (GUPE8P) 0x80030ADC to 0x800348D4), followed in
- * the link by RangePlane's file. Besides the class's own functions it defines RangeCylinderShape's
- * constructor and the sine, cosine and two-component vector helpers that other files call too.
+ * the link by RangePlane's file. Besides the class's own functions it keeps the copies of
+ * RangeCylinderShape's constructor and of the sine, cosine and two-component vector helpers that
+ * other files call too.
  *
  * Definitions are in reverse address order because MWCC with -inline deferred emits functions
  * last-defined first. */
@@ -25,10 +26,15 @@ namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-RangeCylinderShape::RangeCylinderShape(const Vector3 &center, const Angle3 &rotation,
-                                       RotateOrder order, float halfLength, float radius)
-    : m_center(ToRwV3d(center)), m_halfLength(halfLength), m_radius(radius), m_rotation(rotation),
-      m_order(order) {}
+/* Matching workaround: stands in for a function that the linker removed, as
+ * UnkDeadStripped_8002DBC8 does in RangeBox.cpp. The PS2 release (SLUS-21261) has
+ * RangeCylinderShape's constructor expanded in CharaColliManager::CreateCylinder (0x371D3C) and
+ * DebugDispCylinder (0x2B1C70); the GameCube's only copy (USA (GUPE8P) 0x80034854) stands at the
+ * end of this file's code. */
+RangeCylinderShape UnkDeadStripped_80034854(const Vector3 &center, const Angle3 &rotation,
+                                            RotateOrder order, float halfLength, float radius) {
+    return RangeCylinderShape(center, rotation, order, halfLength, radius);
+}
 
 RangeCylinder::RangeCylinder(const RangeDesc &desc, const Vector3 *position, const Angle3 *rotation,
                              RotateOrder order, boost::weak_ptr<CharaColli::CharaColliBase> owner)

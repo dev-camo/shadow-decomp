@@ -3,6 +3,7 @@
 
 #include "Game/Math/RotateOrder.h"
 #include "Game/Math/Geometry.h"
+#include "Game/Math/ToRwV3d.h"
 #include <rw/rwcore.h>
 #include "layout_check.h"
 
@@ -12,11 +13,13 @@ namespace Range {
 
 /* The shape of a RangeCapsule, relative to the collision object that owns the range (name
  * inferred). DebugDispCapsule keeps one, too. The capsule lies along its z axis; the half length is
- * that of its straight part, so each end reaches a radius farther. The constructor is at USA
- * (GUPE8P) 0x80030A5C, in RangeCapsule.cpp. RangeCylinderShape has the same members. */
+ * that of its straight part, so each end reaches a radius farther. RangeCylinderShape has the same
+ * members. */
 struct RangeCapsuleShape {
     RangeCapsuleShape(const Vector3 &center, const Angle3 &rotation, RotateOrder order,
-                      float halfLength, float radius);
+                      float halfLength, float radius)
+        : m_center(ToRwV3d(center)), m_halfLength(halfLength), m_radius(radius),
+          m_rotation(rotation), m_order(order) {}
 
     /* 0x00 */ RwV3d m_center;
     /* 0x0C */ float m_halfLength;

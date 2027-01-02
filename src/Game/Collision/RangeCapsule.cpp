@@ -1,8 +1,8 @@
 /* SonicteamUSA::System::Range::RangeCapsule (USA (GUPE8P) 0x8002DC88 to 0x80030ADC), followed in
- * the link by RangeCylinder's file. Besides the class's own functions it defines
- * RangeCapsuleShape's constructor and the tests of a sphere against a capsule that is given as a
- * segment and a radius (TestSphereCapsule and SweepSphereCapsule, which RangeBox's file calls,
- * too).
+ * the link by RangeCylinder's file. Besides the class's own functions it defines the tests of a
+ * sphere against a capsule that is given as a segment and a radius (TestSphereCapsule and
+ * SweepSphereCapsule, which RangeBox's file calls, too) and keeps the copy of RangeCapsuleShape's
+ * constructor.
  *
  * Definitions are in reverse address order because MWCC with -inline deferred emits functions
  * last-defined first. */
@@ -26,10 +26,15 @@ namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-RangeCapsuleShape::RangeCapsuleShape(const Vector3 &center, const Angle3 &rotation,
-                                     RotateOrder order, float halfLength, float radius)
-    : m_center(ToRwV3d(center)), m_halfLength(halfLength), m_radius(radius), m_rotation(rotation),
-      m_order(order) {}
+/* Matching workaround: stands in for a function that the linker removed, as
+ * UnkDeadStripped_8002DBC8 does in RangeBox.cpp. The PS2 release (SLUS-21261) has
+ * RangeCapsuleShape's constructor expanded in CharaColliManager::CreateCapsule (0x371A1C) and
+ * DebugDispCapsule (0x2B1730); the GameCube's only copy (USA (GUPE8P) 0x80030A5C) stands at the end
+ * of this file's code. */
+RangeCapsuleShape UnkDeadStripped_80030A5C(const Vector3 &center, const Angle3 &rotation,
+                                           RotateOrder order, float halfLength, float radius) {
+    return RangeCapsuleShape(center, rotation, order, halfLength, radius);
+}
 
 RangeCapsule::RangeCapsule(const RangeDesc &desc, const Vector3 *position, const Angle3 *rotation,
                            RotateOrder order, boost::weak_ptr<CharaColli::CharaColliBase> owner)
