@@ -86,6 +86,13 @@ class SetDataControl {
      * null. */
     void Update(const Vector3 *position0, const Vector3 *position1);
     void Update(const Vector3 *position);
+    /* Appends adapter, which must be in no list, to the list of id.
+     * Matching workaround: an inferred inline member (name inferred, after RemoveAdapter). The PS2
+     * release (SLUS-21261) calls BuildAdapterLists (0x2D936C, for example) although it is short.
+     * Its compiler does that when such a function calls another one that it could expand, and
+     * BuildAdapterList is too long for that with this code in it; five other ways to write the code
+     * there did not change this. Revisit when a release with a copy turns up. */
+    void AddAdapter(int id, SetAdapter *adapter);
     /* Takes adapter out of the list of id; does nothing when adapter is null or in no list.
      * Unchecked: id must be the com id of its record. */
     void RemoveAdapter(int id, SetAdapter *adapter);

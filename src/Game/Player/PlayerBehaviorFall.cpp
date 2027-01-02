@@ -80,7 +80,9 @@ void Fall::OnCommand(CharCommand *) {}
 
 void Fall::Update(float dt) {
     m_player->m_acceleration += m_player->m_inputVector * 220.0f;
-    if (!m_blockCheck || !TBlockManage::IsCheckLoading(m_blockCheck)) {
+    if (m_blockCheck && TBlockManage::IsCheckLoading(m_blockCheck)) {
+        /* The player stays in place while the stage's blocks around it load. */
+    } else {
         m_blockCheck.reset();
         m_player->UpdatePosition();
         if (m_player->m_status.Test(PlayerStatus::HasInput) &&

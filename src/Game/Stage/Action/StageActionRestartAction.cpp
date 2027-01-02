@@ -77,7 +77,7 @@ void RestartAction::Update() {
             for (int i = 0; i < 2; ++i) {
                 boost::weak_ptr<CharInfo> wp = PlayerManager::Instance()->GetPlayer(i);
                 boost::shared_ptr<CharInfo> sp = wp.lock();
-                if (sp) {
+                if (sp.get()) {
                     ResetPlayer(boost::weak_ptr<CharInfo>(sp));
                 }
             }
