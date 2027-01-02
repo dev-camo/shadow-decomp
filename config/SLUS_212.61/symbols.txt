@@ -20167,7 +20167,7 @@ Assign__Q34Chao3CSD25RCPtr<Q34Chao3CSD6CScene>FRCQ34Chao3CSD25RCPtr<Q34Chao3CSD6
 CreateScenes__11folderPauseFPQ34Chao3CSD8CProject = .text:0x00459D70; // type:function size:0x66C scope:global
 __dt__Q34Chao3CSD10CSceneListFv = .text:0x0045A3E0; // type:function size:0x70 scope:weak
 Assign__Q34Chao3CSD24RCPtr<Q34Chao3CSD5CNode>FRCQ34Chao3CSD24RCPtr<Q34Chao3CSD5CNode> = .text:0x0045A450; // type:function size:0x194 scope:weak
-func_0045A5F0 = .text:0x0045A5F0; // type:function size:0x8 scope:global
+SetScene__13TPjsSceneTourFQ34Chao3CSD25RCPtr<Q34Chao3CSD6CScene> = .text:0x0045A5F0; // type:function size:0x8 scope:weak
 Assign<Q44Chao3CSD30RCPtr<Q34Chao3CSD10CSceneList>13DeleteRelease>__Q34Chao3CSD30RCPtr<Q34Chao3CSD10CSceneList>FPQ34Chao3CSD10CSceneListRCQ44Chao3CSD30RCPtr<Q34Chao3CSD10CSceneList>13DeleteRelease_v = .text:0x0045A600; // type:function size:0x1EC scope:local
 SetRelease__Q44Chao3CSD30RCPtr<Q34Chao3CSD10CSceneList>33RCObject<Q34Chao3CSD10CSceneList>FQ44Chao3CSD30RCPtr<Q34Chao3CSD10CSceneList>13DeleteRelease = .text:0x0045A7F0; // type:function size:0x10 scope:weak
 __dt__11folderPauseFv = .text:0x0045A800; // type:function size:0x1DC scope:global

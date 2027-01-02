@@ -45,8 +45,10 @@ class TPjsSceneTour {
         return m_scene;
     }
     /* Sets the scene (inferred: the original has an out-of-line copy of this function in the first
-     * file whose code calls it, at 0x800BAC10 in the USA release, as an inline member has). */
-    void SetScene(const Chao::CSD::RCPtr<Chao::CSD::CScene> &scene) {
+     * file whose code calls it, at 0x800BAC10 in the USA release, as an inline member has). scene
+     * is passed by value: the North American Xbox release releases it here (0x28285A), and the PS2
+     * release (SLUS-21261) calls the function (0x45A5F0) instead of expanding it. */
+    void SetScene(Chao::CSD::RCPtr<Chao::CSD::CScene> scene) {
         m_scene = scene;
     }
     /* Appends the motion of that name to the queue. */
