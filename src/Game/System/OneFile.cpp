@@ -55,6 +55,60 @@ class TOneFileNotice : public Task {
 };
 CHECK_SIZEOF(TOneFileNotice, 0x38);
 
+/* Rounds a size up to a multiple of alignment, which is a power of two (name inferred). The PS2
+ * release (SLUS-21261) has a copy at 0x46E200, which adds alignment before it takes 1 away. AlignUp
+ * (see AlignUp.h) does it the other way round there. */
+static inline u32 RoundUp(u32 size, u32 alignment) {
+    return (size + alignment - 1) & ~(alignment - 1);
+}
+
+/* Make the object from a file's contents: stream reads buffer, and textures is the dictionary for
+ * the object's materials. TOneFileAsync calls the one for its type (names inferred). The PS2
+ * release (SLUS-21261) has the six functions behind TOneFile's constructor, from the last one at
+ * 0x46FF80 to the first one at 0x470130. */
+static void ReadObject(RwStream *&stream, RwTexDictionary *&dictionary, RwTexDictionary *textures,
+                       void *buffer) {
+    if (RwStreamFindChunk(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
+        dictionary = RwTexDictionaryStreamRead(stream);
+        RasterCacheAddTexDictionary(dictionary);
+    }
+}
+
+static void ReadObject(RwStream *&stream, RpClump *&clump, RwTexDictionary *textures,
+                       void *buffer) {
+    if (RwStreamFindChunk(stream, rwID_CLUMP, NULL, NULL)) {
+        RwTexDictionarySetCurrent(textures);
+        clump = RpClumpStreamRead(stream);
+    }
+}
+
+static void ReadObject(RwStream *&stream, RpWorld *&world, RwTexDictionary *textures,
+                       void *buffer) {
+    if (RwStreamFindChunk(stream, rwID_WORLD, NULL, NULL)) {
+        RwTexDictionarySetCurrent(textures);
+        world = RpWorldStreamRead(stream);
+    }
+}
+
+static void ReadObject(RwStream *&stream, RtDict *&animations, RwTexDictionary *textures,
+                       void *buffer) {
+    if (RwStreamFindChunk(stream, 0x2B /* a UV animation dictionary */, NULL, NULL)) {
+        animations = RtDictSchemaStreamReadDict(&lbl_8056D748, stream);
+    }
+}
+
+static void ReadObject(RwStream *&stream, RpDMorphAnimation *&animation, RwTexDictionary *textures,
+                       void *buffer) {
+    if (RwStreamFindChunk(stream, rwID_DMORPHANIMATION, NULL, NULL)) {
+        animation = RpDMorphAnimationStreamRead(stream);
+    }
+}
+
+static void ReadObject(RwStream *&stream, void *&contents, RwTexDictionary *textures,
+                       void *buffer) {
+    contents = buffer;
+}
+
 /* The task that loads a file of an archive and makes the object T from it, or leaves its contents
  * as they are when T is void (class name from RTTI; all other names are inferred). With a callback
  * the task manager updates it; otherwise the function that created it calls Step until the file is
@@ -79,8 +133,6 @@ template <class T> class TOneFileAsync : public Task {
 
     /* OpenData's callback. */
     static void OnReadDone(int size, void *user);
-    /* Makes the object from m_stream; textures is the dictionary for its materials. */
-    void ReadStream(RwTexDictionary *textures);
     /* Does the work of the current state. Returns true after the last one; result, when it is not
      * null, then receives the object. */
     bool Step(T **result) {
@@ -91,15 +143,15 @@ template <class T> class TOneFileAsync : public Task {
             }
             /* The buffer comes from the third heap only when 0x4000 more bytes fit there. */
             OneFileEntry *entry = m_archive->GetEntry(m_index);
-            m_buffer = AllocateMemory((entry->size + 0x401F) & ~0x1F, HEAP_ETC);
+            m_buffer = AllocateMemory(RoundUp(entry->size + 0x4000, 0x20), HEAP_ETC);
             if (m_buffer) {
                 FreeMemory(m_buffer);
                 entry = m_archive->GetEntry(m_index);
-                m_buffer = AllocateMemory((entry->size + 0x1F) & ~0x1F, HEAP_ETC);
+                m_buffer = AllocateMemory(RoundUp(entry->size, 0x20), HEAP_ETC);
             }
             if (!m_buffer) {
                 entry = m_archive->GetEntry(m_index);
-                m_buffer = AllocateMemory((entry->size + 0x1F) & ~0x1F, HEAP_EVENT);
+                m_buffer = AllocateMemory(RoundUp(entry->size, 0x20), HEAP_EVENT);
             }
             TOneFileAsyncManagerSingleton::Instance()->Add(this, m_archive, m_index);
             if (m_callback) {
@@ -134,7 +186,7 @@ template <class T> class TOneFileAsync : public Task {
         case STATE_CREATE:
             m_memory.start = static_cast<RwUInt8 *>(m_buffer);
             m_stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &m_memory);
-            ReadStream(m_textures);
+            ReadObject(m_stream, m_result, m_textures, m_buffer);
             m_state = STATE_FINISH;
             break;
         case STATE_WAIT:
@@ -157,8 +209,7 @@ template <class T> class TOneFileAsync : public Task {
             }
             if (m_callback) {
                 m_callback(m_result, m_user);
-                m_archive->m_loadCount--;
-                g_oneFileLoadCount--;
+                m_archive->EndLoad();
             }
             Finish();
             return true;
@@ -189,43 +240,6 @@ CHECK_SIZEOF(TOneFileAsync<void>, 0x60);
  * are inferred. Revisit when the original owner is identified. */
 template <class T> const char *TOneFileAsync<T>::s_name = "TOneFileAsync";
 
-template <> inline void TOneFileAsync<void>::ReadStream(RwTexDictionary *) {
-    m_result = m_buffer;
-}
-
-template <> inline void TOneFileAsync<RwTexDictionary>::ReadStream(RwTexDictionary *) {
-    if (RwStreamFindChunk(m_stream, rwID_TEXDICTIONARY, NULL, NULL)) {
-        m_result = RwTexDictionaryStreamRead(m_stream);
-        RasterCacheAddTexDictionary(m_result);
-    }
-}
-
-template <> inline void TOneFileAsync<RpClump>::ReadStream(RwTexDictionary *textures) {
-    if (RwStreamFindChunk(m_stream, rwID_CLUMP, NULL, NULL)) {
-        RwTexDictionarySetCurrent(textures);
-        m_result = RpClumpStreamRead(m_stream);
-    }
-}
-
-template <> inline void TOneFileAsync<RtDict>::ReadStream(RwTexDictionary *) {
-    if (RwStreamFindChunk(m_stream, 0x2B /* a UV animation dictionary */, NULL, NULL)) {
-        m_result = RtDictSchemaStreamReadDict(&lbl_8056D748, m_stream);
-    }
-}
-
-template <> inline void TOneFileAsync<RpWorld>::ReadStream(RwTexDictionary *textures) {
-    if (RwStreamFindChunk(m_stream, rwID_WORLD, NULL, NULL)) {
-        RwTexDictionarySetCurrent(textures);
-        m_result = RpWorldStreamRead(m_stream);
-    }
-}
-
-template <> inline void TOneFileAsync<RpDMorphAnimation>::ReadStream(RwTexDictionary *) {
-    if (RwStreamFindChunk(m_stream, rwID_DMORPHANIMATION, NULL, NULL)) {
-        m_result = RpDMorphAnimationStreamRead(m_stream);
-    }
-}
-
 template <class T>
 inline TOneFileAsync<T>::TOneFileAsync(Task *parent, TOneFile *archive, int index,
                                        OneFileCallback callback, void *user)
@@ -246,8 +260,7 @@ inline TOneFileAsync<T>::TOneFileAsync(Task *parent, TOneFile *archive, int inde
     m_textures = RwTexDictionaryGetCurrent();
     SetUpdateWhilePaused();
     if (m_callback) {
-        m_archive->m_loadCount++;
-        g_oneFileLoadCount++;
+        m_archive->BeginLoad();
     }
 }
 
@@ -538,10 +551,9 @@ static inline u8 *GetContents(const TOneFile *archive, const OneFileEntry *entry
 #endif
 }
 
-u32 TOneFile::OpenData(unsigned int index, void *buffer, ExpandCallback callback,
-                       void *user) const {
+u32 TOneFile::OpenData(int index, void *buffer, ExpandCallback callback, void *user) const {
     u32 result = 0;
-    if (!Exist()) {
+    if (Exist() == false) {
         return 0;
     }
     OneFileEntry *entry = GetEntry(index);
@@ -573,7 +585,7 @@ void *TOneFile::OneFileLoadData(unsigned int index, OneFileCallback callback, vo
         return NULL;
     }
     void *result;
-    while (!task->Step(&result)) {
+    while (task->Step(&result) == false) {
     }
     return result;
 }
@@ -586,7 +598,7 @@ RwTexDictionary *TOneFile::OneFileLoadTextureDictionay(unsigned int index, OneFi
         return NULL;
     }
     RwTexDictionary *result;
-    while (!task->Step(&result)) {
+    while (task->Step(&result) == false) {
     }
     return result;
 }
@@ -598,7 +610,7 @@ RpClump *TOneFile::OneFileLoadClump(unsigned int index, OneFileCallback callback
         return NULL;
     }
     RpClump *result;
-    while (!task->Step(&result)) {
+    while (task->Step(&result) == false) {
     }
     return result;
 }
@@ -610,7 +622,7 @@ RtDict *TOneFile::OneFileLoadUVAnim(unsigned int index, OneFileCallback callback
         return NULL;
     }
     RtDict *result;
-    while (!task->Step(&result)) {
+    while (task->Step(&result) == false) {
     }
     return result;
 }
@@ -622,7 +634,7 @@ RpWorld *TOneFile::OneFileLoadWorld(unsigned int index, OneFileCallback callback
         return NULL;
     }
     RpWorld *result;
-    while (!task->Step(&result)) {
+    while (task->Step(&result) == false) {
     }
     return result;
 }
@@ -635,7 +647,7 @@ RpDMorphAnimation *TOneFile::OneFileLoadDeltaMorph(unsigned int index, OneFileCa
         return NULL;
     }
     RpDMorphAnimation *result;
-    while (!task->Step(&result)) {
+    while (task->Step(&result) == false) {
     }
     return result;
 }

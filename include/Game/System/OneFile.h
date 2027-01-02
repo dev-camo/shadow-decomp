@@ -24,8 +24,11 @@ class IHeap;
 
 /* The entry of a file. */
 struct OneFileEntry {
-    /* 0x00 */ char name[0x2C];    /* in capital letters */
-    /* 0x2C */ std::uint32_t size; /* of the contents before they were compressed */
+    /* 0x00 */ char name[0x2C]; /* in capital letters */
+    /* The size of the contents before they were compressed. Signed: for OpenData's memcpy the PS2
+     * release (SLUS-21261) loads it before the address (0x46F6A8 and 0x46F70C), and it would load
+     * an unsigned one after it. */
+    /* 0x2C */ int size;
     /* Where the contents start, counted from the OneFileHeader. The game replaces the offset with
      * the address. Portable builds keep it, because an address can be wider than this word. */
     /* 0x30 */ std::uint32_t offset;
@@ -46,6 +49,10 @@ CHECK_OFFSETOF(OneFileHeader, entries, 0x34);
 /* Receives what one of TOneFile's OneFileLoad functions has loaded, or null when the file could not
  * be read, and the user pointer that was passed to it (type name inferred). */
 typedef void (*OneFileCallback)(void *data, void *user);
+
+/* The number of tasks that are loading files with a callback, from all archives. The end of a stage
+ * waits until there are none (USA (GUPE8P) 0x805EE194; defined in OneFile.cpp). */
+extern int g_oneFileLoadCount;
 
 /* An archive in memory. The North American Xbox release names the class in a message of
  * ResourceOneFile::Read (0x4F100); it has no RTTI. An unstripped PS2 binary of Sonic Heroes has a
@@ -95,8 +102,10 @@ class TOneFile {
 
     /* Writes the contents of a file to buffer and returns their size, or 0 when there is no such
      * file. When callback is not null, it is called with the size and user during a later update,
-     * and compressed contents are expanded by a thread; the function returns 0 for them. */
-    u32 OpenData(unsigned int index, void *buffer, ExpandCallback callback, void *user) const;
+     * and compressed contents are expanded by a thread; the function returns 0 for them. index has
+     * the type of GetEntry's: TOneFileAsync passes its index to both without a conversion, which
+     * the order of the loads shows in the PS2 release (SLUS-21261, 0x47026C and 0x470308). */
+    u32 OpenData(int index, void *buffer, ExpandCallback callback, void *user) const;
 
     /* Load a file and return its contents, or what RenderWare reads from them. When callback is not
      * null, a task loads the file and passes the result to callback; the functions return null
@@ -126,6 +135,17 @@ class TOneFile {
      * read gives r27. */
     OneFileHeader *GetHeader() const {
         return m_header;
+    }
+
+    /* Count a task that loads a file of this archive, and count it out again (names inferred). The
+     * PS2 release (SLUS-21261) has copies at 0x46E390 and 0x46E190. */
+    void BeginLoad() {
+        m_loadCount++;
+        g_oneFileLoadCount++;
+    }
+    void EndLoad() {
+        m_loadCount--;
+        g_oneFileLoadCount--;
     }
 
     /* Returns size bytes for an archive from the heap, or null when there is no memory for them.
@@ -163,8 +183,5 @@ extern Task *g_oneFileTaskParent;
 inline void SetOneFileTaskParent(Task *parent) {
     g_oneFileTaskParent = parent;
 }
-/* The number of tasks that are loading files with a callback, from all archives. The end of a stage
- * waits until there are none (USA (GUPE8P) 0x805EE194; defined in OneFile.cpp). */
-extern int g_oneFileLoadCount;
 
 #endif
