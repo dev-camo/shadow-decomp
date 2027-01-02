@@ -15309,7 +15309,7 @@ CreateBehaviorFactory__Q26Player6ShadowFRCQ25boost33shared_ptr<Q26Player10Player
 __ct<PQ36Player6Shadow14ShadowBehavior,Q25boost49checked_deleter<Q36Player6Shadow14ShadowBehavior>>__Q35boost6detail12shared_countFPQ36Player6Shadow14ShadowBehaviorQ25boost49checked_deleter<Q36Player6Shadow14ShadowBehavior>_Pv = .text:0x003AFE10; // type:function size:0xD0 scope:local
 checked_delete<Q36Player6Shadow14ShadowBehavior>__5boostFPQ36Player6Shadow14ShadowBehavior_v = .text:0x003AFEE0; // type:function size:0x28 scope:weak
 Create__Q36Player6Shadow14ShadowBehaviorFQ46Player8Behavior4Type2Id = .text:0x003AFF10; // type:function size:0x164 scope:global
-func_003B0080 = .text:0x003B0080; // type:function size:0x14 scope:global
+SetSelf__Q36Player8Behavior8BehaviorFQ25boost37weak_ptr<Q36Player8Behavior8Behavior> = .text:0x003B0080; // type:function size:0x14 scope:weak
 __ct<PQ36Player8Behavior8Behavior,Q25boost44checked_deleter<Q36Player8Behavior8Behavior>>__Q35boost6detail12shared_countFPQ36Player8Behavior8BehaviorQ25boost44checked_deleter<Q36Player8Behavior8Behavior>_Pv = .text:0x003B00A0; // type:function size:0xD0 scope:local
 checked_delete<Q36Player8Behavior8Behavior>__5boostFPQ36Player8Behavior8Behavior_v = .text:0x003B0170; // type:function size:0x28 scope:weak
 __dt__Q36Player6Shadow14ShadowBehaviorFv = .text:0x003B01A0; // type:function size:0xD8 scope:global
@@ -27158,7 +27158,7 @@ Update__29BossCtrlUnit_CheckFirstDamageFf = .text:0x0056CF10; // type:function s
 __dt__29BossCtrlUnit_CheckFirstDamageFv = .text:0x0056CF90; // type:function size:0x60 scope:global
 __ct__29BossCtrlUnit_CheckFirstDamageFP12BossVarParamii = .text:0x0056CFF0; // type:function size:0x30 scope:global
 Update__30BossCtrlUnit_FixLookCharCameraFf = .text:0x0056D020; // type:function size:0x34C scope:global
-func_0056D370 = .text:0x0056D370; // type:function size:0x14 scope:global
+SetTarget__Q29PJSCamera21CameraModeFixLookCharFQ25boost19weak_ptr<8CharInfo> = .text:0x0056D370; // type:function size:0x14 scope:weak
 UpdateCondition__30BossCtrlUnit_FixLookCharCameraFv = .text:0x0056D390; // type:function size:0x8 scope:global
 __dt__30BossCtrlUnit_FixLookCharCameraFv = .text:0x0056D3A0; // type:function size:0xD8 scope:global
 __ct__30BossCtrlUnit_FixLookCharCameraFP12BossVarParam = .text:0x0056D480; // type:function size:0xCC scope:global

@@ -6518,7 +6518,7 @@ __ct<PQ36Player6Shadow14ShadowBehavior,Q25boost49checked_deleter<Q36Player6Shado
 __cl__Q25boost49checked_deleter<Q36Player6Shadow14ShadowBehavior>CFPQ36Player6Shadow14ShadowBehavior = .text:0x800AE478; // type:function size:0x3C scope:weak
 __ct__Q35boost6detail115sp_counted_base_impl<PQ36Player6Shadow14ShadowBehavior,Q25boost49checked_deleter<Q36Player6Shadow14ShadowBehavior>>FPQ36Player6Shadow14ShadowBehaviorQ25boost49checked_deleter<Q36Player6Shadow14ShadowBehavior> = .text:0x800AE4B4; // type:function size:0x34 scope:weak
 Create__Q36Player6Shadow14ShadowBehaviorFQ46Player8Behavior4Type2Id = .text:0x800AE4E8; // type:function size:0xF0
-SetSelf__Q36Player8Behavior8BehaviorFRCQ25boost37weak_ptr<Q36Player8Behavior8Behavior> = .text:0x800AE5D8; // type:function size:0x24 scope:weak
+SetSelf__Q36Player8Behavior8BehaviorFQ25boost37weak_ptr<Q36Player8Behavior8Behavior> = .text:0x800AE5D8; // type:function size:0x24 scope:weak
 __as__Q25boost37weak_ptr<Q36Player8Behavior8Behavior>FRCQ25boost37weak_ptr<Q36Player8Behavior8Behavior> = .text:0x800AE5FC; // type:function size:0x40 scope:weak
 __ct<Q36Player8Behavior8Behavior>__Q25boost37weak_ptr<Q36Player8Behavior8Behavior>FRCQ25boost39shared_ptr<Q36Player8Behavior8Behavior> = .text:0x800AE63C; // type:function size:0x40 scope:local
 __ct<Q36Player8Behavior8Behavior>__Q25boost39shared_ptr<Q36Player8Behavior8Behavior>FPQ36Player8Behavior8Behavior = .text:0x800AE67C; // type:function size:0x5C scope:local
@@ -23409,7 +23409,7 @@ __dt__29BossCtrlUnit_CheckFirstDamageFv = .text:0x80291180; // type:function siz
 __ct__29BossCtrlUnit_CheckFirstDamageFP12BossVarParamll = .text:0x802911DC; // type:function size:0x30
 Update__30BossCtrlUnit_FixLookCharCameraFf = .text:0x8029120C; // type:function size:0x280
 SetOffset__Q29PJSCamera21CameraModeFixLookCharFRC7Vector3 = .text:0x8029148C; // type:function size:0x24 scope:weak
-SetTarget__Q29PJSCamera21CameraModeFixLookCharFRCQ25boost19weak_ptr<8CharInfo> = .text:0x802914B0; // type:function size:0x24 scope:weak
+SetTarget__Q29PJSCamera21CameraModeFixLookCharFQ25boost19weak_ptr<8CharInfo> = .text:0x802914B0; // type:function size:0x24 scope:weak
 __ct<12BossCharInfo>__Q25boost19weak_ptr<8CharInfo>FRCQ25boost26shared_ptr<12BossCharInfo> = .text:0x802914D4; // type:function size:0x40 scope:local
 UpdateCondition__30BossCtrlUnit_FixLookCharCameraFv = .text:0x80291514; // type:function size:0x8
 __dt__30BossCtrlUnit_FixLookCharCameraFv = .text:0x8029151C; // type:function size:0xAC
