@@ -743,7 +743,7 @@ void Phase::phaseImpl::ApplySettings() {
     }
     committed = current;
     m_applied = true;
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
     Singleton<LoadingCsdProject, CreateStatic<LoadingCsdProject> >::Instance()->Unload();
     Singleton<LoadingCsdProject, CreateStatic<LoadingCsdProject> >::Instance()->Load();
 #endif

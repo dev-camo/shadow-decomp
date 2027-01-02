@@ -8,7 +8,7 @@
  * destructor clears the pointer again. */
 #include "Game/Peripheral/PadStatusChecker.h"
 
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
 
 using PjsError::PadStatusChecker;
 

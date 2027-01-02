@@ -44,8 +44,8 @@ class DarkSpin : public Behavior {
     /* Always true. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* args: InitializeArgsDarkSpin. The player keeps its speed and plays STATE_SPIN and the loop
-     * sound 0x1E. Its input is ignored until Finalize. In Japan (GUPJ8P) and PAL (GUPP8P) this also
-     * resets the status bit IgnoreSearchPathUntilLeft. */
+     * sound 0x1E. Its input is ignored until Finalize. Outside the USA this also resets the status
+     * bit IgnoreSearchPathUntilLeft. */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Also sets the status bit IgnoreSearchPathUntilLeft and turns the player upright. */
     virtual void Finalize(Type::Id nextId);

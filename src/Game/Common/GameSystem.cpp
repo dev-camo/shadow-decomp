@@ -236,9 +236,8 @@ bool InitializeGame() {
     Rt2dOpen(CameraScreenManager::Instance()->m_camera);
     CreateSingletons();
     CARDInit();
-#if !defined(VERSION_GUPE8P)
-    /* Japan (GUPJ8P) and PAL (GUPP8P) only: adds 0x100 new entries to the list of UV animation
-     * dictionaries. */
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
+    /* Not in the USA versions: adds 0x100 new entries to the list of UV animation dictionaries. */
     _rwSListGetNewEntries(lbl_8056D748.dictionaries, 0x100,
                           rwMEMHINTDUR_EVENT | lbl_8056D748.dictChunkType);
 #endif

@@ -54,7 +54,7 @@ class NpcManager : public Sonicteam::System::Singleton<NpcManager> {
     /* The SAVEPOINT gadget calls Save, and ContinueAction the other two, as it does with the
      * functions of SetManager: first FinishForContinue, which takes the NPCs off the list that are
      * not marked by Save, then Continue, which shows the NPCs of the selected mission. Save marks
-     * all NPCs; in Japan (GUPJ8P) and PAL (GUPP8P) only those that accompany the player. */
+     * all NPCs; outside the USA only those that accompany the player. */
     void Save();
     void Continue();
     void FinishForContinue();

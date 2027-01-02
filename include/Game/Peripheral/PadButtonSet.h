@@ -40,11 +40,11 @@ bool IsButtonSetHeld(ButtonSet set, u32 pad);
  * at least 13 frames (GamePeripheral::IsPressedOrRepeated). */
 bool IsButtonSetRepeated(ButtonSet set, u32 pad);
 /* Whether a button of set went down on pad in this frame (GamePeripheral::IsPressed). For
- * BUTTON_SET_DECIDE it then records a pad for GetLastDecideButtonPad. USA (GUPE8P): the last of
- * pads 0 and 1 on which the button went down. Japan (GUPJ8P) and PAL (GUPP8P): pad, or for pads 4
- * and 5 the user's pad that they copy, when that is below 3; otherwise the first of pads 0 and 1
- * that is neither user's and on which the button went down. If there is none, the recorded pad
- * stays. */
+ * BUTTON_SET_DECIDE it then records a pad for GetLastDecideButtonPad. In the USA versions (GUPE8P
+ * and SLUS-21261) the last of pads 0 and 1 on which the button went down; in the others pad, or for
+ * pads 4 and 5 the user's pad that they copy, when that is below 3; otherwise the first of pads 0
+ * and 1 that is neither user's and on which the button went down. If there is none, the recorded
+ * pad stays. */
 bool IsButtonSetPressed(ButtonSet set, int pad);
 /* Selects the table of the button sets. GameSystem calls it at start-up, before any test. */
 void InitButtonSets();

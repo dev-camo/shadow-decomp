@@ -101,11 +101,11 @@ void TStageInitalizeTask::Update(float dt) {
 }
 
 /* The function does not check what it uses: with spawnPlayers the stage must have a record in the
- * table of the stages, and slot 0 must have a live block manager once the blocks are loaded. In USA
- * (GUPE8P) it looks the manager up by its handle first, which gives null when the manager is
+ * table of the stages, and slot 0 must have a live block manager once the blocks are loaded. The
+ * USA versions look the manager up by its handle first, which gives null when the manager is
  * gone. */
 bool TStageInitalizeTask::SetupPlayers(bool spawnPlayers) {
-#if defined(VERSION_GUPE8P)
+#if defined(VERSION_GUPE8P) || defined(VERSION_SLUS_212_61)
     Handle handle = TBlockManage::GetSlotHandle(0);
     TBlockManage *blockManager = dynamic_cast<TBlockManage *>(FindHandleUser(handle));
 #else

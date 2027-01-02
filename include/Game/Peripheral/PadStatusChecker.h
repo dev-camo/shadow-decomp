@@ -18,12 +18,13 @@ class PadStatusChecker : public Task {
     virtual ~PadStatusChecker();
     virtual void Update(float dt);
 
-#if !defined(VERSION_GUPE8P)
-    /* Returns the bitwise OR of m_state across the active checkers (1 while one of the two
-     * checkers shows its message, else 0; name and static-member placement inferred). Only Japan
-     * (GUPJ8P) (0x80342284) and PAL (GUPP8P) (0x80342AB0) have this function; the North American
-     * Xbox release (0x54A30, taking no arguments and using no incoming this pointer) and Japanese
-     * PS2 release (SLPM-66166, 0x6500B0) share the same body. */
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
+    /* Returns the bitwise OR of m_state across the active checkers (1 while one of the two checkers
+     * shows its message, else 0; name and static-member placement inferred). Not in the USA
+     * versions: on the GameCube only Japan (GUPJ8P) (0x80342284) and PAL (GUPP8P) (0x80342AB0) have
+     * this function; the North American Xbox release (0x54A30, taking no arguments and using no
+     * incoming this pointer) and Japanese PS2 release (SLPM-66166, 0x6500B0) share the same
+     * body. */
     static int GetState();
 #endif
 

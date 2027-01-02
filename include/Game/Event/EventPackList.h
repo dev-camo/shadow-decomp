@@ -26,7 +26,7 @@ CHECK_SIZEOF(EventPackListEntry, 0x8);
  * word, and the instance's destructor (0x80170350) destroys only the vector. */
 class EventPackList {
   public:
-    /* Reserves room for 64 entries (USA) or 128 (Japan and PAL). */
+    /* Reserves room for 64 entries in the USA versions, for 128 in the others. */
     EventPackList();
     /* Destroys the list; defined in PjsEventActionModelMotion.cpp (USA 0x80170350). */
     ~EventPackList();

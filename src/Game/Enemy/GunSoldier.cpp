@@ -409,9 +409,9 @@ void GunSoldierBase::SetupStatus() {
     if (m_appearType == APPEAR_HINSHI) {
         m_hp = 0.0f;
         m_deadFlag.Reset(true);
-        /* In USA (GUPE8P) the base call above creates the targets. Japan (GUPJ8P)
-         * and PAL (GUPP8P) defer both creation and disabling to OnAppear. */
-#if defined(VERSION_GUPE8P)
+        /* In the USA versions (GUPE8P and SLUS-21261) the base call above creates the targets. The
+         * others defer both creation and disabling to OnAppear. */
+#if defined(VERSION_GUPE8P) || defined(VERSION_SLUS_212_61)
         m_targets->Disable();
 #endif
         SetMissionTargetVisible(false);
@@ -464,7 +464,7 @@ void GunSoldierBase::OnRevive() {
 void GunSoldierBase::OnAppear() {
     EnemyStatusCommon::OnAppear();
     if (m_appearType == APPEAR_HINSHI) {
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
         if (m_targets) {
             m_targets->Disable();
         }

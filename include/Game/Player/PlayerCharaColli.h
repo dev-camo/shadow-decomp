@@ -116,8 +116,8 @@ bool FindHangEdge(Vector3 *outPos, Vector3 *outNormal, boost::weak_ptr<CharInfo>
 bool FindCliffEdge(Vector3 *outPos, const boost::shared_ptr<Player::PlayerBase> &player);
 /* Returns whether nothing is in the way up to height above the player's position, along GetUp. */
 bool HasHeadroom(const boost::shared_ptr<Player::PlayerBase> &player, float height);
-#ifndef VERSION_GUPE8P
-/* The same along m_worldUp. Only Japan (GUPJ8P) and PAL (GUPP8P) have this function. */
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
+/* The same along m_worldUp. Not in the USA versions. */
 bool HasVerticalHeadroom(const boost::shared_ptr<Player::PlayerBase> &player, float height);
 #endif
 /* Returns whether Chaos Control can start at position: not within 1.5 m of an area that stops it

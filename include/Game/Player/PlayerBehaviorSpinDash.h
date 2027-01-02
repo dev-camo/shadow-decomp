@@ -47,8 +47,8 @@ class SpinDash : public Behavior {
      * the ground.
      *
      * In MODE_DASH requests Fall when the player moves more along the ground's normal than along
-     * the ground and can stand up; it then keeps at most s_maxAirSpeed along the normal. In Japan
-     * and PAL it also requests Ground when the player has hardly moved for a tenth of a second in
+     * the ground and can stand up; it then keeps at most s_maxAirSpeed along the normal. Outside
+     * the USA it also requests Ground when the player has hardly moved for a tenth of a second in
      * spite of input and can stand upright. */
     virtual void Update(float dt);
     virtual void PrintDebug();
@@ -78,16 +78,16 @@ class SpinDash : public Behavior {
     bool StepRadius(bool lower);
     /* Returns whether the player has room above it for its full height. */
     bool CanStandUp();
-#if !defined(VERSION_GUPE8P)
-    /* The same against the direction of the gravity. Only Japan and PAL have this function. */
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
+    /* The same against the direction of the gravity. Not in the USA versions. */
     bool CanStandUpright();
 #endif
 
-    /* 0x1C */ int m_mode;          /* Mode */
+    /* 0x1C */ Mode m_mode;
     /* 0x20 */ float m_savedRadius; /* the radius of the collision sphere before the spin */
     /* 0x24 */ float m_chargeTime;
     /* 0x28 */ float m_rollingRest; /* seconds for which the player still rolls */
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
     /* 0x2C */ float m_stuckTimer; /* seconds for which the player has hardly moved */
     /* 0x30 */ bool m_released;    /* the button has been released */
     /* 0x34 */ AudioLoopHandle m_sound;
@@ -98,10 +98,12 @@ class SpinDash : public Behavior {
     /* 0x4C */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect;
 #endif
 };
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
 CHECK_SIZEOF_GC(SpinDash, 0x58);
+CHECK_SIZEOF_PS2(SpinDash, 0x80);
 #else
-CHECK_SIZEOF(SpinDash, 0x54);
+CHECK_SIZEOF_GC(SpinDash, 0x54);
+CHECK_SIZEOF_PS2(SpinDash, 0x70);
 #endif
 
 extern const BehaviorDesc g_spinDashBehaviorDesc;

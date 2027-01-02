@@ -1,11 +1,11 @@
 /* AdvReal::MemoryCheck::Phase (file name inferred from the namespace/class name, as for
- * AdvRealMovie.cpp). Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first).
+ * AdvRealMovie.cpp). Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first).
  *
- * The regions differ in phaseImpl's destructor only. In Japan (GUPJ8P) and PAL (GUPP8P) it also
- * calls Unload and Load on LoadingCsdProject's instance, and their
- * checked_delete<phaseImpl> calls an out-of-line copy of it (0x68 bytes, after
- * phaseImpl::Update). In USA (GUPE8P) checked_delete contains the destructor's body. */
+ * The regions differ in phaseImpl's destructor only. Outside the USA it also calls Unload and Load
+ * on LoadingCsdProject's instance, and checked_delete<phaseImpl> calls an out-of-line copy of it
+ * (0x68 bytes on the GameCube, after phaseImpl::Update). In the USA versions checked_delete
+ * contains the destructor's body. */
 #include "Game/Advertise/AdvRealMemoryCheck.h"
 #include "Game/System/Singleton.h"
 #include "Game/GameState/GameState.h"
@@ -61,7 +61,7 @@ Phase::phaseImpl::~phaseImpl() {
     if (m_check) {
         delete m_check;
     }
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
     Singleton<LoadingCsdProject, CreateStatic<LoadingCsdProject> >::Instance()->Unload();
     Singleton<LoadingCsdProject, CreateStatic<LoadingCsdProject> >::Instance()->Load();
 #endif

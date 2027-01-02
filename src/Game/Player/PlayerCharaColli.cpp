@@ -714,7 +714,7 @@ bool HasHeadroom(const boost::shared_ptr<Player::PlayerBase> &player, float heig
     return false;
 }
 
-#ifndef VERSION_GUPE8P
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
 bool HasVerticalHeadroom(const boost::shared_ptr<Player::PlayerBase> &player, float height) {
     Line seg;
     seg.start = player->m_position;

@@ -68,7 +68,7 @@ void NpcManager::Continue() {
 
 void NpcManager::Save() {
     for (NpcManager::UnitList::iterator it = m_units.begin(); it != m_units.end(); it++) {
-#if defined(VERSION_GUPE8P)
+#if defined(VERSION_GUPE8P) || defined(VERSION_SLUS_212_61)
         boost::shared_ptr<Player::Npc::NpcManageUnit> unit(*it);
         unit->m_npc->Save();
 #else

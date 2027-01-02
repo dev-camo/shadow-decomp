@@ -34,7 +34,7 @@ class LightDash : public Behavior {
     virtual void OnCommand(CharCommand *command);
     /* Accelerates the player towards the target. Once it is there, the target's character gets a
      * UseCommand and the dash goes on to the next target (FindNextTarget). Requests Fall when there
-     * is none and when something is in the way (IsPathClear). In Japan and PAL it also does so when
+     * is none and when something is in the way (IsPathClear). Outside the USA it also does so when
      * the player has hardly moved for more than a second. */
     virtual void Update(float dt);
     virtual void PrintDebug();
@@ -56,19 +56,19 @@ class LightDash : public Behavior {
     /* 0x24 */ Vector3 m_dir; /* from the target before, or from the start, to m_target */
     /* 0x30 */ Vector3 m_targetPos;
     /* 0x3C */ float m_lastDistance; /* the length of that way; 0 for the first target */
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
     /* 0x40 */ float m_stuckTimer; /* seconds for which the player has hardly moved */
     /* 0x44 */ AudioLoopHandle m_sound;
 #else
     /* 0x40 */ AudioLoopHandle m_sound;
 #endif
 };
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
 CHECK_SIZEOF_GC(LightDash, 0x60);
-CHECK_SIZEOF_PS2(LightDash, 0x90);
 #else
-CHECK_SIZEOF(LightDash, 0x5C);
+CHECK_SIZEOF_GC(LightDash, 0x5C);
 #endif
+CHECK_SIZEOF_PS2(LightDash, 0x90);
 
 extern const BehaviorDesc g_lightDashBehaviorDesc;
 

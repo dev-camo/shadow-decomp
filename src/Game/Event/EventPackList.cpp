@@ -10,8 +10,8 @@
 static const char *s_ebn = "EBN";
 
 EventPackList::EventPackList() {
-    /* USA (GUPE8P) reserves room for 64 entries, Japan (GUPJ8P) and PAL (GUPP8P) for 128. */
-#if defined(VERSION_GUPE8P)
+    /* The USA versions (GUPE8P and SLUS-21261) reserve room for 64 entries, the others for 128. */
+#if defined(VERSION_GUPE8P) || defined(VERSION_SLUS_212_61)
     m_entries.reserve(64);
 #else
     m_entries.reserve(128);

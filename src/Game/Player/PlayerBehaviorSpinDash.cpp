@@ -28,7 +28,7 @@ static const char *s_name = "SpinDash";
  * the movement per update below which the player counts as stuck (names inferred). */
 static const float s_minRadius = MetersToUnits(0.2f);
 static const float s_radiusStep = MetersToUnits(0.025f);
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
 static const float s_stuckDist = MetersToUnits(0.05f);
 #endif
 
@@ -53,7 +53,7 @@ void SpinDash::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_velocity.Clear();
     m_savedRadius = m_player->m_radius;
     m_chargeTime = 0.0f;
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
     m_stuckTimer = 0.0f;
 #endif
     m_mode = MODE_CROUCH;
@@ -136,7 +136,7 @@ void SpinDash::Update(float dt) {
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
             return;
         }
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
         if (m_player->m_status.Test(PlayerStatus::HasInput) &&
             DistanceSquared(m_player->m_position, m_player->m_previousPosition) <
                 s_stuckDist * s_stuckDist) {
@@ -168,7 +168,7 @@ void SpinDash::UpdateCharge(float dt) {
     m_chargeTime += dt;
     if (m_chargeTime > 10.0f) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
         return;
 #endif
     }
@@ -263,7 +263,7 @@ bool SpinDash::CanStandUp() {
     return HasHeadroom(m_player, 2.0f * m_savedRadius - m_player->m_radius);
 }
 
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
 bool SpinDash::CanStandUpright() {
     return HasVerticalHeadroom(m_player, 2.0f * m_savedRadius - m_player->m_radius);
 }
