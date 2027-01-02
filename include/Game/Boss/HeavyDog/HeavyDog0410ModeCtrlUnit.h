@@ -278,9 +278,9 @@ class HeavyDog0410ModeCtrlUnit_START : public HeavyDog0410CtrlUnit {
   public:
     HeavyDog0410ModeCtrlUnit_START(HeavyDog0410VarParam *param)
         : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
-        stMtnRequestSingleMotion(m_heavyDog0410Param->m_motion,
-                                 m_heavyDog0410Param->m_motionIdBase +
-                                     HeavyDog0410Motion::BOSSHEAVYDOG0410_START);
+        stMtnRequestSingleMotion(
+            m_heavyDog0410Param->m_motion,
+            m_heavyDog0410Param->GetMotionId(HeavyDog0410Motion::BOSSHEAVYDOG0410_START));
         m_heavyDog0410Param->m_charInfo->m_position = g_zeroVector;
         m_heavyDog0410Param->m_charInfo->m_rotation = g_zeroRotation;
         m_heavyDog0410Param->m_damageDisabled = 1;
@@ -295,9 +295,9 @@ class HeavyDog0410ModeCtrlUnit_START : public HeavyDog0410CtrlUnit {
     }
 
     virtual ~HeavyDog0410ModeCtrlUnit_START() {
-        stMtnRequestSingleMotion(m_heavyDog0410Param->m_motion,
-                                 m_heavyDog0410Param->m_motionIdBase +
-                                     HeavyDog0410Motion::BOSSHEAVYDOG0410);
+        stMtnRequestSingleMotion(
+            m_heavyDog0410Param->m_motion,
+            m_heavyDog0410Param->GetMotionId(HeavyDog0410Motion::BOSSHEAVYDOG0410));
         m_heavyDog0410Param->m_damageDisabled = 0;
         m_heavyDog0410Param->m_battleActive = 1;
     }
@@ -315,9 +315,9 @@ class HeavyDog0410ModeCtrlUnit_BELOW_HALF : public HeavyDog0410CtrlUnit {
   public:
     HeavyDog0410ModeCtrlUnit_BELOW_HALF(HeavyDog0410VarParam *param)
         : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
-        stMtnRequestSingleMotion(m_heavyDog0410Param->m_motion,
-                                 m_heavyDog0410Param->m_motionIdBase +
-                                     HeavyDog0410Motion::BOSSHEAVYDOG0410_DAMAGE);
+        stMtnRequestSingleMotion(
+            m_heavyDog0410Param->m_motion,
+            m_heavyDog0410Param->GetMotionId(HeavyDog0410Motion::BOSSHEAVYDOG0410_DAMAGE));
         m_heavyDog0410Param->m_damageDisabled = 1;
         m_heavyDog0410Param->m_moveStopped = 1;
         m_heavyDog0410Param->m_turnStopped = 1;
@@ -330,9 +330,9 @@ class HeavyDog0410ModeCtrlUnit_BELOW_HALF : public HeavyDog0410CtrlUnit {
     }
 
     virtual ~HeavyDog0410ModeCtrlUnit_BELOW_HALF() {
-        stMtnRequestSingleMotion(m_heavyDog0410Param->m_motion,
-                                 m_heavyDog0410Param->m_motionIdBase +
-                                     HeavyDog0410Motion::BOSSHEAVYDOG0410);
+        stMtnRequestSingleMotion(
+            m_heavyDog0410Param->m_motion,
+            m_heavyDog0410Param->GetMotionId(HeavyDog0410Motion::BOSSHEAVYDOG0410));
         m_heavyDog0410Param->m_damageDisabled = 0;
         m_heavyDog0410Param->m_battleActive = 1;
         m_heavyDog0410Param->m_maxEnergy *= 0.5f;
@@ -353,9 +353,9 @@ class HeavyDog0410ModeCtrlUnit_DESTROY : public HeavyDog0410CtrlUnit {
     HeavyDog0410ModeCtrlUnit_DESTROY(HeavyDog0410VarParam *param)
         : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
         m_goalRequested = 0;
-        stMtnRequestSingleMotion(m_heavyDog0410Param->m_motion,
-                                 m_heavyDog0410Param->m_motionIdBase +
-                                     HeavyDog0410Motion::BOSSHEAVYDOG0410_END);
+        stMtnRequestSingleMotion(
+            m_heavyDog0410Param->m_motion,
+            m_heavyDog0410Param->GetMotionId(HeavyDog0410Motion::BOSSHEAVYDOG0410_END));
         m_heavyDog0410Param->m_charInfo->m_position = g_zeroVector;
         m_heavyDog0410Param->m_charInfo->m_rotation = g_zeroRotation;
         m_heavyDog0410Param->m_damageDisabled = 1;
@@ -486,8 +486,8 @@ class HeavyDog0410ModeCtrlUnit_ATK_MINE : public HeavyDog0410CtrlUnit {
          * m_mineVerticalSpeed as its y, plus m_velocity. Vector3::Normalized gives the zero vector
          * for a difference shorter than 1e-6, so minePoint is then node 4010's translation and
          * mineVector has no horizontal part before m_velocity is added. */
-        Matrix34 matrix;
         MotionTransform *transform = stMtnGetNodeTransform(m_heavyDog0410Param->m_motion, 4500);
+        Matrix34 matrix;
         MotionMatrixToMatrix34(&matrix, &transform->matrix);
         Vector3 nodePosition4500 = GetTranslation(&matrix);
         transform = stMtnGetNodeTransform(m_heavyDog0410Param->m_motion, 4010);

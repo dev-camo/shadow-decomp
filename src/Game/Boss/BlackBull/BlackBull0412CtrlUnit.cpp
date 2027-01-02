@@ -33,14 +33,14 @@ bool BlackBull0412CtrlUnit_MoveMotion::Update(float arg) {
         } else if (m_blackBull0412Param->m_remainingTurn >
                    m_blackBull0412Param->m_params.turnHardAngle * (g_pi / 180.0f)) {
             targetMotion = BlackBull0412Motion::BKBOSS2C_TURN;
-        } else if (current != static_cast<u16>(m_blackBull0412Param->m_motionIdBase +
-                                               BlackBull0412Motion::BKBOSS2C_HOVERA) &&
-                   current != static_cast<u16>(m_blackBull0412Param->m_motionIdBase +
-                                               BlackBull0412Motion::BKBOSS2C_HOVERB) &&
-                   current != static_cast<u16>(m_blackBull0412Param->m_motionIdBase +
-                                               BlackBull0412Motion::BKBOSS2C_HOVERC) &&
-                   current != static_cast<u16>(m_blackBull0412Param->m_motionIdBase +
-                                               BlackBull0412Motion::BKBOSS2C_FLY)) {
+        } else if (current !=
+                       m_blackBull0412Param->GetMotionId(BlackBull0412Motion::BKBOSS2C_HOVERA) &&
+                   current !=
+                       m_blackBull0412Param->GetMotionId(BlackBull0412Motion::BKBOSS2C_HOVERB) &&
+                   current !=
+                       m_blackBull0412Param->GetMotionId(BlackBull0412Motion::BKBOSS2C_HOVERC) &&
+                   current !=
+                       m_blackBull0412Param->GetMotionId(BlackBull0412Motion::BKBOSS2C_FLY)) {
             targetMotion = BlackBull0412Motion::BKBOSS2C_FLY;
         }
     } else if (stMtnControlWorkFlag(m_blackBull0412Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
@@ -62,16 +62,14 @@ bool BlackBull0412CtrlUnit_MoveMotion::Update(float arg) {
         }
     }
 
-    if (targetMotion != 0 &&
-        current != static_cast<u16>(m_blackBull0412Param->m_motionIdBase + targetMotion)) {
+    if (targetMotion != 0 && current != m_blackBull0412Param->GetMotionId(targetMotion)) {
         stMtnPrepareBlendWithTarget(m_blackBull0412Param->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1,
                                     -1);
         stMtnRequestSingleMotion(m_blackBull0412Param->m_motion,
-                                 m_blackBull0412Param->m_motionIdBase + targetMotion);
+                                 m_blackBull0412Param->GetMotionId(targetMotion));
         if (targetMotion == BlackBull0412Motion::BKBOSS2C_HOVERA ||
-            IsMotionPlaying(m_blackBull0412Param->m_motion,
-                            m_blackBull0412Param->m_motionIdBase +
-                                BlackBull0412Motion::BKBOSS2C_HOVERA)) {
+            m_blackBull0412Param->GetMotionId(BlackBull0412Motion::BKBOSS2C_HOVERA) ==
+                stMtnGetMotionId(m_blackBull0412Param->m_motion, 0)) {
             stMtnRequestBlendFrame(m_blackBull0412Param->m_motion, 0, 10.0f);
         } else {
             stMtnRequestBlendFrame(m_blackBull0412Param->m_motion, 0, 40.0f);

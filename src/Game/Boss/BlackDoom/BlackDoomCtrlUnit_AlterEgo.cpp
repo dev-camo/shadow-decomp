@@ -152,8 +152,8 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             RpWorld *world = LandManager::Instance()->GetWorld(WORLD_GL);
             SetClumpWorld(world, m_clump);
         }
-        stMtnRequestSingleMotion(m_playWork, m_blackDoomParam->m_motionIdBase +
-                                                 BlackDoomMotion::BLACKDOOM_STAND);
+        stMtnRequestSingleMotion(m_playWork,
+                                 m_blackDoomParam->GetMotionId(BlackDoomMotion::BLACKDOOM_STAND));
         m_fade = 0.0f;
     }
     case BlackDoomAlterEgoSlot::STATE_FADE_IN:
@@ -186,11 +186,11 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         break;
     }
     case BlackDoomAlterEgoSlot::STATE_ATK_DISK: {
-        if (!IsMotionPlaying(m_playWork, m_blackDoomParam->m_motionIdBase +
-                                             BlackDoomMotion::BLACKDOOM_ATTACKA)) {
+        if (m_blackDoomParam->GetMotionId(BlackDoomMotion::BLACKDOOM_ATTACKA) !=
+            stMtnGetMotionId(m_playWork, 0)) {
             stMtnPrepareBlendWithTarget(m_playWork, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-            stMtnRequestSingleMotion(m_playWork, m_blackDoomParam->m_motionIdBase +
-                                                     BlackDoomMotion::BLACKDOOM_ATTACKA);
+            stMtnRequestSingleMotion(
+                m_playWork, m_blackDoomParam->GetMotionId(BlackDoomMotion::BLACKDOOM_ATTACKA));
             stMtnRequestBlendFrame(m_playWork, 0, 10.0f);
             boost::shared_ptr<EffectElement> effect;
             for (int i = 0; i < 2; i++) {
@@ -238,8 +238,8 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                 float start = range.currentFrame - m_blackDoomParam->m_params.diskThrowRewindFrames;
                 stMtnPrepareBlendWithTarget(m_playWork, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
                 stMtnRequestBlendFrame(m_playWork, 0, blend);
-                stMtnRequestSingleMotion(m_playWork, m_blackDoomParam->m_motionIdBase +
-                                                         BlackDoomMotion::BLACKDOOM_ATTACKA);
+                stMtnRequestSingleMotion(
+                    m_playWork, m_blackDoomParam->GetMotionId(BlackDoomMotion::BLACKDOOM_ATTACKA));
                 if (start > 0.0f) {
                     stMtnRequestCurrentFrame(m_playWork, 0, start);
                 }
@@ -261,11 +261,11 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         break;
     }
     case BlackDoomAlterEgoSlot::STATE_ATK_METEOR: {
-        if (!IsMotionPlaying(m_playWork, m_blackDoomParam->m_motionIdBase +
-                                             BlackDoomMotion::BLACKDOOM_ATTACKC)) {
+        if (m_blackDoomParam->GetMotionId(BlackDoomMotion::BLACKDOOM_ATTACKC) !=
+            stMtnGetMotionId(m_playWork, 0)) {
             stMtnPrepareBlendWithTarget(m_playWork, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-            stMtnRequestSingleMotion(m_playWork, m_blackDoomParam->m_motionIdBase +
-                                                     BlackDoomMotion::BLACKDOOM_ATTACKC);
+            stMtnRequestSingleMotion(
+                m_playWork, m_blackDoomParam->GetMotionId(BlackDoomMotion::BLACKDOOM_ATTACKC));
             stMtnRequestBlendFrame(m_playWork, 0, 10.0f);
             m_motionAttribute = 0;
             m_remaining = 5;
@@ -344,11 +344,11 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         break;
     }
     case BlackDoomAlterEgoSlot::STATE_ATK_BOOMERANG: {
-        if (!IsMotionPlaying(m_playWork, m_blackDoomParam->m_motionIdBase +
-                                             BlackDoomMotion::BLACKDOOM_ATTACKB)) {
+        if (m_blackDoomParam->GetMotionId(BlackDoomMotion::BLACKDOOM_ATTACKB) !=
+            stMtnGetMotionId(m_playWork, 0)) {
             stMtnPrepareBlendWithTarget(m_playWork, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-            stMtnRequestSingleMotion(m_playWork, m_blackDoomParam->m_motionIdBase +
-                                                     BlackDoomMotion::BLACKDOOM_ATTACKB);
+            stMtnRequestSingleMotion(
+                m_playWork, m_blackDoomParam->GetMotionId(BlackDoomMotion::BLACKDOOM_ATTACKB));
             stMtnRequestBlendFrame(m_playWork, 0, 10.0f);
             m_effects[0] = Effect::PJS::EffectManagerPJS::Instance()->Create(
                 boost::shared_ptr<Effect::System::EffectLaunchInfo>(

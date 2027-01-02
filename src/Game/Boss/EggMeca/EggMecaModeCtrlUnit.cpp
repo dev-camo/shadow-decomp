@@ -10,6 +10,7 @@
 #include "Game/Boss/EggMeca/EggMecaVarParam.h"
 
 BossCtrlUnit *EggMecaModeCtrlUnit::CreateUnit(int mode) {
+    BossCtrlUnit *unit = 0;
     switch (mode) {
     /* MODE_WAIT and 7 have no unit of their own beyond default: like MODE_NONE and any mode
      * outside 0-16 they create WAIT through default. */
@@ -17,36 +18,52 @@ BossCtrlUnit *EggMecaModeCtrlUnit::CreateUnit(int mode) {
     case MODE_WAIT:
     case 7:
     default:
-        return new EggMecaModeCtrlUnit_WAIT(m_eggMecaParam);
+        unit = new EggMecaModeCtrlUnit_WAIT(m_eggMecaParam);
+        break;
     case MODE_EDIT:
-        return new EggMecaModeCtrlUnit_EDIT(m_eggMecaParam);
+        unit = new EggMecaModeCtrlUnit_EDIT(m_eggMecaParam);
+        break;
     case MODE_GET_COMBO:
-        return new EggMecaModeCtrlUnit_GET_COMBO(m_eggMecaParam);
+        unit = new EggMecaModeCtrlUnit_GET_COMBO(m_eggMecaParam);
+        break;
     case MODE_GET_ATK:
-        return new EggMecaModeCtrlUnit_GET_ATK(m_eggMecaParam);
+        unit = new EggMecaModeCtrlUnit_GET_ATK(m_eggMecaParam);
+        break;
     case MODE_MOVE:
-        return new EggMecaModeCtrlUnit_MOVE(m_eggMecaParam);
+        unit = new EggMecaModeCtrlUnit_MOVE(m_eggMecaParam);
+        break;
     case MODE_DASH:
-        return new EggMecaModeCtrlUnit_DASH(m_eggMecaParam);
+        unit = new EggMecaModeCtrlUnit_DASH(m_eggMecaParam);
+        break;
     case MODE_ATK_HAMMER:
-        return new EggMecaModeCtrlUnit_ATK_HAMMER(m_eggMecaParam);
+        unit = new EggMecaModeCtrlUnit_ATK_HAMMER(m_eggMecaParam);
+        break;
     case MODE_ATK_SHOOT:
-        return new EggMecaModeCtrlUnit_ATK_SHOOT(m_eggMecaParam);
+        unit = new EggMecaModeCtrlUnit_ATK_SHOOT(m_eggMecaParam);
+        break;
     case MODE_ATK_MOVE:
-        return new EggMecaModeCtrlUnit_ATK_MOVE(m_eggMecaParam);
+        unit = new EggMecaModeCtrlUnit_ATK_MOVE(m_eggMecaParam);
+        break;
     case MODE_ATK_BOMB:
-        return new EggMecaModeCtrlUnit_ATK_BOMB(m_eggMecaParam);
+        unit = new EggMecaModeCtrlUnit_ATK_BOMB(m_eggMecaParam);
+        break;
     case MODE_ATK_LASER:
-        return new EggMecaModeCtrlUnit_ATK_LASER(m_eggMecaParam);
+        unit = new EggMecaModeCtrlUnit_ATK_LASER(m_eggMecaParam);
+        break;
     case MODE_ATK_JUMP:
-        return new EggMecaModeCtrlUnit_ATK_JUMP(m_eggMecaParam);
+        unit = new EggMecaModeCtrlUnit_ATK_JUMP(m_eggMecaParam);
+        break;
     case MODE_START:
-        return new EggMecaModeCtrlUnit_START(m_eggMecaParam);
+        unit = new EggMecaModeCtrlUnit_START(m_eggMecaParam);
+        break;
     case MODE_BELOW_HALF:
-        return new EggMecaModeCtrlUnit_BELOW_HALF(m_eggMecaParam);
+        unit = new EggMecaModeCtrlUnit_BELOW_HALF(m_eggMecaParam);
+        break;
     case MODE_DEATH:
-        return new EggMecaModeCtrlUnit_DEATH(m_eggMecaParam);
+        unit = new EggMecaModeCtrlUnit_DEATH(m_eggMecaParam);
+        break;
     }
+    return unit;
 }
 
 EggMecaModeCtrlUnit::~EggMecaModeCtrlUnit() {}

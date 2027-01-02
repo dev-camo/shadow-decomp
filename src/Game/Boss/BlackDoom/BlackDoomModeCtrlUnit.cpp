@@ -8,35 +8,49 @@
 #include "Game/Boss/BossCtrlUnit.h"
 
 BossCtrlUnit *BlackDoomModeCtrlUnit::CreateUnit(int mode) {
+    BossCtrlUnit *unit = 0;
     switch (mode) {
     /* MODE_NONE, MODE_WAIT and any number outside the enumeration give WAIT. */
     case MODE_NONE:
     case MODE_WAIT:
     default:
-        return new BlackDoomModeCtrlUnit_WAIT(m_blackDoomParam);
+        unit = new BlackDoomModeCtrlUnit_WAIT(m_blackDoomParam);
+        break;
     case MODE_EDIT:
-        return new BlackDoomModeCtrlUnit_EDIT(m_blackDoomParam);
+        unit = new BlackDoomModeCtrlUnit_EDIT(m_blackDoomParam);
+        break;
     case MODE_GET_COMBO:
-        return new BlackDoomModeCtrlUnit_GET_COMBO(m_blackDoomParam);
+        unit = new BlackDoomModeCtrlUnit_GET_COMBO(m_blackDoomParam);
+        break;
     case MODE_GET_ATK:
-        return new BlackDoomModeCtrlUnit_GET_ATK(m_blackDoomParam);
+        unit = new BlackDoomModeCtrlUnit_GET_ATK(m_blackDoomParam);
+        break;
     case MODE_ATK_READY:
-        return new BlackDoomModeCtrlUnit_ATK_READY(m_blackDoomParam);
+        unit = new BlackDoomModeCtrlUnit_ATK_READY(m_blackDoomParam);
+        break;
     case MODE_ATK_DISK:
-        return new BlackDoomModeCtrlUnit_ATK_DISK(m_blackDoomParam);
+        unit = new BlackDoomModeCtrlUnit_ATK_DISK(m_blackDoomParam);
+        break;
     case MODE_ATK_METEOR:
-        return new BlackDoomModeCtrlUnit_ATK_METEOR(m_blackDoomParam);
+        unit = new BlackDoomModeCtrlUnit_ATK_METEOR(m_blackDoomParam);
+        break;
     case MODE_ATK_BOOMERANG:
-        return new BlackDoomModeCtrlUnit_ATK_BOOMERANG(m_blackDoomParam);
+        unit = new BlackDoomModeCtrlUnit_ATK_BOOMERANG(m_blackDoomParam);
+        break;
     case MODE_START:
-        return new BlackDoomModeCtrlUnit_START(m_blackDoomParam);
+        unit = new BlackDoomModeCtrlUnit_START(m_blackDoomParam);
+        break;
     case MODE_BELOW_HALF:
-        return new BlackDoomModeCtrlUnit_BELOW_HALF(m_blackDoomParam);
+        unit = new BlackDoomModeCtrlUnit_BELOW_HALF(m_blackDoomParam);
+        break;
     case MODE_DEATH:
-        return new BlackDoomModeCtrlUnit_DEATH(m_blackDoomParam);
+        unit = new BlackDoomModeCtrlUnit_DEATH(m_blackDoomParam);
+        break;
     case MODE_MOVETEST:
-        return new BlackDoomModeCtrlUnit_MOVETEST(m_blackDoomParam);
+        unit = new BlackDoomModeCtrlUnit_MOVETEST(m_blackDoomParam);
+        break;
     }
+    return unit;
 }
 
 BlackDoomModeCtrlUnit::~BlackDoomModeCtrlUnit() {}

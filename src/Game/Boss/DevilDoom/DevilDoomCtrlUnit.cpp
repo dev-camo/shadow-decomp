@@ -712,18 +712,18 @@ DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *
     for (int i = 0; i < 2; i++) {
         stMtnSetPositionAndRotation(m_motions[i], &position, &rotation, 0);
     }
-    stMtnRequestSingleMotion(m_motions[0], m_devilDoomParam->m_motionIdBase +
-                                               DevilDoomMotion::DEVILDOOMWINGR_WINGGUARD);
+    stMtnRequestSingleMotion(
+        m_motions[0], m_devilDoomParam->GetMotionId(DevilDoomMotion::DEVILDOOMWINGR_WINGGUARD));
     stMtnRequestFrameSpeed(m_motions[0], 0, 0.0f);
     stMtnPrepareBlendWithTarget(m_motions[0], ST_MTN_BLEND_TYPE_PARA, -1, -1);
-    stMtnRequestSingleMotion(m_motions[0], m_devilDoomParam->m_motionIdBase +
-                                               DevilDoomMotion::DEVILDOOMWINGR_WINGFLY);
-    stMtnRequestSingleMotion(m_motions[1], m_devilDoomParam->m_motionIdBase +
-                                               DevilDoomMotion::DEVILDOOMWINGL_WINGGUARD);
+    stMtnRequestSingleMotion(
+        m_motions[0], m_devilDoomParam->GetMotionId(DevilDoomMotion::DEVILDOOMWINGR_WINGFLY));
+    stMtnRequestSingleMotion(
+        m_motions[1], m_devilDoomParam->GetMotionId(DevilDoomMotion::DEVILDOOMWINGL_WINGGUARD));
     stMtnRequestFrameSpeed(m_motions[1], 0, 0.0f);
     stMtnPrepareBlendWithTarget(m_motions[1], ST_MTN_BLEND_TYPE_PARA, -1, -1);
-    stMtnRequestSingleMotion(m_motions[1], m_devilDoomParam->m_motionIdBase +
-                                               DevilDoomMotion::DEVILDOOMWINGL_WINGFLY);
+    stMtnRequestSingleMotion(
+        m_motions[1], m_devilDoomParam->GetMotionId(DevilDoomMotion::DEVILDOOMWINGL_WINGFLY));
 
     m_callback = GetMotionCallback();
     stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x406, DispatchMotionCallback, &m_callback);
@@ -985,14 +985,14 @@ void DevilDoomCtrlUnit_WingControl::OnDamage(AttackCallbackParam &param) {
             stMtnPrepareBlendWithTarget(m_motions[side], ST_MTN_BLEND_TYPE_TRANS, -1, -1);
             stMtnRequestBlendFrame(m_motions[side], 0, 70.0f);
             if (side == 0) {
-                stMtnRequestSingleMotion(m_motions[0],
-                                         m_devilDoomParam->m_motionIdBase +
-                                             DevilDoomMotion::DEVILDOOMWINGR_WINGDAMAGE);
+                stMtnRequestSingleMotion(
+                    m_motions[0],
+                    m_devilDoomParam->GetMotionId(DevilDoomMotion::DEVILDOOMWINGR_WINGDAMAGE));
                 MessageManager::Instance()->EntryMessage(0x1A6, 0, 0, 0);
             } else {
-                stMtnRequestSingleMotion(m_motions[1],
-                                         m_devilDoomParam->m_motionIdBase +
-                                             DevilDoomMotion::DEVILDOOMWINGL_WINGDAMAGE);
+                stMtnRequestSingleMotion(
+                    m_motions[1],
+                    m_devilDoomParam->GetMotionId(DevilDoomMotion::DEVILDOOMWINGL_WINGDAMAGE));
                 MessageManager::Instance()->EntryMessage(0x1A7, 0, 0, 0);
             }
             MotionRange range;
@@ -1080,8 +1080,8 @@ DevilDoomCtrlUnit_BallControl::DevilDoomCtrlUnit_BallControl(DevilDoomVarParam *
     Vector3 rotation;
     rotation.x = rotation.y = rotation.z = position.x = position.y = position.z = 0.0f;
     stMtnSetPositionAndRotation(m_motion, &position, &rotation, 0);
-    stMtnRequestSingleMotion(m_motion, m_devilDoomParam->m_motionIdBase +
-                                           DevilDoomMotion::DEVILDOOMBALL_BALLFLY);
+    stMtnRequestSingleMotion(m_motion,
+                             m_devilDoomParam->GetMotionId(DevilDoomMotion::DEVILDOOMBALL_BALLFLY));
 
     m_callback = GetMotionCallback();
     stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x42E, DispatchMotionCallback, &m_callback);
@@ -1135,8 +1135,8 @@ DevilDoomCtrlUnit_Cloud::DevilDoomCtrlUnit_Cloud(DevilDoomVarParam *param)
         m_motions[i] = stMtnCreatePlayWork(boneId, 1);
         if (m_motions[i]) {
             m_motionBindings[i] = new MotionBinding(m_clumps[i], m_motions[i]);
-            stMtnRequestSingleMotion(m_motions[i], m_devilDoomParam->m_motionIdBase +
-                                                       (DevilDoomMotion::CT0710CLOUDHIGH_ANM + i));
+            stMtnRequestSingleMotion(m_motions[i], m_devilDoomParam->GetMotionId(
+                                                       DevilDoomMotion::CT0710CLOUDHIGH_ANM + i));
         }
     }
 }
