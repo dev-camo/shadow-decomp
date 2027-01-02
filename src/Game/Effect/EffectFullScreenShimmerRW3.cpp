@@ -92,6 +92,7 @@ FullScreenShimmer::FullScreenShimmer(EffectManagerRW3 *manager,
     float recipZ = 1.0f / nearPlane;
     for (int i = 0; i < 4; i++) {
         m_quad[i].z = nearZ;
+        RwIm2DVertexSetCameraZ(&m_quad[i], nearPlane);
         RwIm2DVertexSetRecipCameraZ(&m_quad[i], recipZ);
         RwIm2DVertexSetIntRGBA(&m_quad[i], 0xFF, 0xFF, 0xFF, 0xFF);
     }
@@ -188,16 +189,25 @@ void FullScreenShimmer::AllocateGrid() {
         ReleaseGrid();
     }
     // The original continues after allocation failure and checks neither the cast nor the camera.
-    // Only the reciprocal needs the camera, and this platform's macro drops it unevaluated.
+    // On GameCube the camera-Z macros drop their arguments unevaluated; keep the reads PS2-only.
     RwIm2DVertex *vertex = m_dynamicVertices;
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     RwCamera *camera = system->GetCamera();
     float nearZ = RwIm2DGetNearScreenZ();
+#ifdef PLATFORM_PS2
+    float nearPlane = camera->nearPlane;
+    float recipZ = 1.0f / nearPlane;
+#endif
     for (int row = 0; row < m_parameters.m_height.m_divisions; row++) {
         for (int column = 0; column < m_parameters.m_width.m_divisions + 1; column++) {
             for (int side = 0; side < 2; side++) {
                 vertex->z = nearZ;
+#ifdef PLATFORM_PS2
+                RwIm2DVertexSetCameraZ(vertex, nearPlane);
+                RwIm2DVertexSetRecipCameraZ(vertex, recipZ);
+#else
                 RwIm2DVertexSetRecipCameraZ(vertex, 1.0f / camera->nearPlane);
+#endif
                 RwIm2DVertexSetIntRGBA(vertex, 0xFF, 0xFF, 0xFF, 0xFF);
                 vertex++;
             }
@@ -446,12 +456,16 @@ EffectShimmerRW3::EffectShimmerRW3(System::EffectElementDefinition *definition,
     float nearPlane = camera->nearPlane;
     float recipZ = 1.0f / nearPlane;
     m_quad[0].z = nearZ;
+    RwIm2DVertexSetCameraZ(&m_quad[0], nearPlane);
     RwIm2DVertexSetRecipCameraZ(&m_quad[0], recipZ);
     m_quad[1].z = nearZ;
+    RwIm2DVertexSetCameraZ(&m_quad[1], nearPlane);
     RwIm2DVertexSetRecipCameraZ(&m_quad[1], recipZ);
     m_quad[2].z = nearZ;
+    RwIm2DVertexSetCameraZ(&m_quad[2], nearPlane);
     RwIm2DVertexSetRecipCameraZ(&m_quad[2], recipZ);
     m_quad[3].z = nearZ;
+    RwIm2DVertexSetCameraZ(&m_quad[3], nearPlane);
     RwIm2DVertexSetRecipCameraZ(&m_quad[3], recipZ);
     RwIm2DVertexSetIntRGBA(&m_quad[0], 0xFF, 0xFF, 0xFF, 0xFF);
     RwIm2DVertexSetIntRGBA(&m_quad[1], 0xFF, 0xFF, 0xFF, 0xFF);
@@ -489,6 +503,7 @@ EffectShimmerRW3::EffectShimmerRW3(System::EffectElementDefinition *definition,
     m_size += sizeof(RwIm2DVertex) * m_vertexCount;
     for (i = 0; i < m_vertexCount; i++) {
         m_vertices[i].z = nearZ;
+        RwIm2DVertexSetCameraZ(&m_vertices[i], nearPlane);
         RwIm2DVertexSetRecipCameraZ(&m_vertices[i], recipZ);
         RwIm2DVertexSetIntRGBA(&m_vertices[i], 0xFF, 0xFF, 0xFF, 0xFF);
     }
@@ -572,16 +587,18 @@ void EffectShimmerRW3::Update(float deltaTime) {
                 m_phaseY -= m_cycle.y;
             }
         }
-        float stepX = twoPi * m_dimensions[0] / (m_divisions[0] * m_waveLength.x);
-        float phaseX = twoPi * m_phaseX / m_cycle.x;
-        float stepY = twoPi * m_dimensions[1] / (m_divisions[1] * m_waveLength.y);
-        float phaseY = twoPi * m_phaseY / m_cycle.y;
+        RwV2d step;
+        RwV2d phase;
+        step.x = twoPi * m_dimensions[0] / (m_divisions[0] * m_waveLength.x);
+        phase.x = twoPi * m_phaseX / m_cycle.x;
+        step.y = twoPi * m_dimensions[1] / (m_divisions[1] * m_waveLength.y);
+        phase.y = twoPi * m_phaseY / m_cycle.y;
         int i;
         for (i = 0; i < m_divisions[0] + 1; i++) {
-            m_offsetsX[i] = m_amplitude.x * std::sin(i * stepX + phaseX);
+            m_offsetsX[i] = m_amplitude.x * std::sin(i * step.x + phase.x);
         }
         for (i = 0; i < m_divisions[1] + 1; i++) {
-            m_offsetsY[i] = m_amplitude.y * std::sin(i * stepY + phaseY);
+            m_offsetsY[i] = m_amplitude.y * std::sin(i * step.y + phase.y);
         }
         break;
     }

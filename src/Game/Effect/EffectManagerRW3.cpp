@@ -67,10 +67,12 @@ void EffectManagerRW3::CreateScreenRasters() {
     RwRasterSubRaster(
         m_screenRaster,
         RwRasterCreate(width, height, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888), &rect);
+#ifndef PLATFORM_PS2
     m_auxRaster = RwRasterCreate(0, 0, 0, rwRASTERTYPECAMERATEXTURE);
     RwRasterSubRaster(
         m_auxRaster,
         RwRasterCreate(width, height, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888), &rect);
+#endif
 }
 
 void EffectManagerRW3::DestroyScreenRasters() {
@@ -79,11 +81,13 @@ void EffectManagerRW3::DestroyScreenRasters() {
         RwRasterDestroy(m_screenRaster);
         m_screenRaster = 0;
     }
+#ifndef PLATFORM_PS2
     if (m_auxRaster) {
         RwRasterDestroy(m_auxRaster->parent);
         RwRasterDestroy(m_auxRaster);
         m_auxRaster = 0;
     }
+#endif
 }
 
 RpAtomic *EffectManagerRW3::AcquirePTank(int count) {
@@ -111,7 +115,21 @@ RpAtomic *EffectManagerRW3::AcquirePTank(int count) {
 }
 
 void EffectManagerRW3::ReleasePTank(RpAtomic *atomic, int count) {
+#ifdef PLATFORM_PS2
+    PTankCacheNode *node = new PTankCacheNode(atomic, count);
+    ++m_ptankCacheCount;
+    PTankCacheNode *tail = m_ptankCache;
+    if (tail) {
+        while (tail->next) {
+            tail = tail->next;
+        }
+        tail->next = node;
+    } else {
+        m_ptankCache = node;
+    }
+#else
     RpPTankAtomicDestroy(atomic);
+#endif
 }
 
 void EffectManagerRW3::UpdatePTankCache() {

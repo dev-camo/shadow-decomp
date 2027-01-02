@@ -109,15 +109,19 @@ Blur::Blur(EffectManagerRW3 *manager, const BlurParam *parameters) : m_manager(m
     }
     float recipZ = 1.0f / camera->nearPlane;
     m_quad[0].z = RwIm2DGetNearScreenZ();
+    RwIm2DVertexSetCameraZ(&m_quad[0], camera->nearPlane);
     RwIm2DVertexSetRecipCameraZ(&m_quad[0], recipZ);
     RwIm2DVertexSetIntRGBA(&m_quad[0], 0xFF, 0xFF, 0xFF, 0xFF);
     m_quad[1].z = RwIm2DGetNearScreenZ();
+    RwIm2DVertexSetCameraZ(&m_quad[1], camera->nearPlane);
     RwIm2DVertexSetRecipCameraZ(&m_quad[1], recipZ);
     RwIm2DVertexSetIntRGBA(&m_quad[1], 0xFF, 0xFF, 0xFF, 0xFF);
     m_quad[2].z = RwIm2DGetNearScreenZ();
+    RwIm2DVertexSetCameraZ(&m_quad[2], camera->nearPlane);
     RwIm2DVertexSetRecipCameraZ(&m_quad[2], recipZ);
     RwIm2DVertexSetIntRGBA(&m_quad[2], 0xFF, 0xFF, 0xFF, 0xFF);
     m_quad[3].z = RwIm2DGetNearScreenZ();
+    RwIm2DVertexSetCameraZ(&m_quad[3], camera->nearPlane);
     RwIm2DVertexSetRecipCameraZ(&m_quad[3], recipZ);
     RwIm2DVertexSetIntRGBA(&m_quad[3], 0xFF, 0xFF, 0xFF, 0xFF);
 #ifdef SHADOW_MATCHING
@@ -125,6 +129,7 @@ Blur::Blur(EffectManagerRW3 *manager, const BlurParam *parameters) : m_manager(m
     m_hasSavedScreen = false;
 #endif
 
+#ifndef PLATFORM_PS2
     RwRaster *cameraRaster = camera->frameBuffer;
     RwRaster *parent = cameraRaster->parent;
     unsigned int width = parent->width;
@@ -184,6 +189,7 @@ Blur::Blur(EffectManagerRW3 *manager, const BlurParam *parameters) : m_manager(m
     RwRasterSubRaster(
         m_raster, RwRasterCreate(rect.w, rect.h, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888),
         &rect);
+#endif
     if (parameters) {
         SetParam(parameters);
     } else {
@@ -223,6 +229,7 @@ void Blur::SaveScreen() {
     if (!camera) {
         return;
     }
+#ifndef PLATFORM_PS2
     RwRaster *raster = m_manager->GetRaster()->parent;
     RwGameCubeCameraTextureFlush(raster, FALSE);
     if (RwCameraBeginUpdate(camera)) {
@@ -239,7 +246,8 @@ void Blur::SaveScreen() {
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_fullQuad, 4);
         RwCameraEndUpdate(camera);
     }
-    // The original flag is set even when either camera update fails.
+#endif
+    // On GameCube the original flag is set even when either camera update fails.
     m_hasSavedScreen = true;
 }
 
@@ -258,9 +266,11 @@ void Blur::Draw() {
     if (!camera) {
         return;
     }
+#ifndef PLATFORM_PS2
     if (!m_hasSavedScreen) {
         return;
     }
+#endif
     RwInt32 srcBlend;
     RwInt32 dstBlend;
     RwBool vertexAlpha;
@@ -285,7 +295,11 @@ void Blur::Draw() {
     rect.y = yOffset;
     rect.w = cameraRaster->width;
     rect.h = cameraRaster->height;
+#ifdef PLATFORM_PS2
+    RwRaster *parent = GetSkyDisplayRaster();
+#else
     RwRaster *parent = cameraRaster->parent;
+#endif
     unsigned int parentWidth = parent->width;
     unsigned int parentHeight = parent->height;
     float u[2] = {(0.5f + xOffset) / parentWidth, (0.5f + (xOffset + rect.w)) / parentWidth};
@@ -313,7 +327,11 @@ void Blur::Draw() {
     m_quad[3].x = rect.w + xExpansion;
     m_quad[3].y = rect.h + yExpansion;
 
+#ifdef PLATFORM_PS2
+    RwRaster *savedScreen = parent;
+#else
     RwRaster *savedScreen = m_raster->parent;
+#endif
     if (RwCameraBeginUpdate(camera)) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, savedScreen);
         RwRenderStateSet(rwRENDERSTATESRCBLEND,

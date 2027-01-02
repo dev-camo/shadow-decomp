@@ -3,6 +3,7 @@
 
 #include "Game/Effect/EffectManager.h"
 #include "layout_check.h"
+#include <cstddef>
 
 struct RpClump;
 struct RpAtomic;
@@ -20,11 +21,19 @@ struct FullScreenShimmerParam;
 struct GlobalLensFlareParam;
 struct GlobalLensFlareItem;
 /* PTank cache list node (inferred name; original type name unknown). The North American Xbox
- * release calls an operator delete of the class (0x3125B0) for its nodes. */
+ * release calls an operator delete of the class (0x3125B0) for its nodes, and the PS2 release
+ * (SLUS_212.61) fetches EffectSystem at 0x5C38EC and calls Allocate(0x10) at 0x5C3900 (size in
+ * delay slot 0x5C3904) in ReleasePTank. */
 struct PTankCacheNode {
+    static void *operator new(size_t size) {
+        return System::EffectSystem::GetInstance()->Allocate(size);
+    }
     static void operator delete(void *block) {
         System::EffectSystem::GetInstance()->Free(block);
     }
+
+    PTankCacheNode(RpAtomic *ptank, int particleCount)
+        : next(0), ttl(2), atomic(ptank), count(particleCount) {}
 
     /* 0x00 */ PTankCacheNode *next;
     /* 0x04 */ int ttl;
@@ -94,11 +103,14 @@ class EffectManagerRW3 : public System::EffectManager {
         return m_screenRaster;
     }
 
+#ifndef PLATFORM_PS2
     /* Inferred name. RC1 has this function at 0x8042CFD8 and calls it in the constructors of Glare
-     * and VolumeShadow. */
+     * and VolumeShadow. The PS2 release has only m_screenRaster (SLUS_212.61 0x5C3A50, 0x5C3A90,
+     * 0x5C3EB0). */
     RwRaster *GetAuxRaster() const {
         return m_auxRaster;
     }
+#endif
 
     void SetGlobalLensFlareItems(RwTexDictionary *dictionary, GlobalLensFlareItem *items,
                                  int count);
@@ -119,7 +131,9 @@ class EffectManagerRW3 : public System::EffectManager {
     /* 0x2C */ PTankCacheNode *m_ptankCache;
     /* 0x30 */ int m_ptankCacheCount;
     /* 0x34 */ RwRaster *m_screenRaster;
+#ifndef PLATFORM_PS2
     /* 0x38 */ RwRaster *m_auxRaster;
+#endif
     /* 0x3C */ Glare *m_glare;
     /* 0x40 */ Blur *m_blur;
     /* 0x44 */ ScreenColor *m_screenColor;
@@ -133,8 +147,14 @@ class EffectManagerRW3 : public System::EffectManager {
     EffectManagerRW3(const EffectManagerRW3 &);
     EffectManagerRW3 &operator=(const EffectManagerRW3 &);
 };
-/* Extent inferred from the final pointer at 0x50 and the derived manager's field at 0x54. */
+/* Extent inferred from the final pointer at 0x50 and the derived manager's field at 0x54. In the
+ * PS2 release (SLUS_212.61), m_glare is at 0x34 (0x5C678C), m_blur at 0x38 (0x5C4B1C),
+ * m_screenColor at 0x3C (0x5CFBFC), m_fullScreenShimmer at 0x40 (0x5CEB0C), m_volumeShadow at
+ * 0x44 (0x5C8E78), m_globalLensFlare at 0x48 (0x5CB98C), and EffectManagerUSA::m_volumeShadows
+ * follows at 0x4C (0x4839D8). */
 CHECK_SIZEOF_GC(EffectManagerRW3, 0x54);
+CHECK_OFFSETOF_PS2(EffectManagerRW3, m_blur, 0x38);
+CHECK_SIZEOF_PS2(EffectManagerRW3, 0x4C);
 
 } // namespace RW3
 } // namespace Effect

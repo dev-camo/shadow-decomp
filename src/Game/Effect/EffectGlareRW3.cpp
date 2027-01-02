@@ -17,23 +17,7 @@ namespace RW3 {
  * and member names inferred from use and EffectPreGlareTask / EffectPostGlareTask). */
 struct Glare {
     Glare(EffectManagerRW3 *manager, const GlareParam *parameters);
-    ~Glare() {
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 2; j++) {
-                if (m_ownedRasters[i][j]) {
-                    if (m_ownedRasters[i][j]->parent != m_ownedRasters[i][j]) {
-                        RwRasterDestroy(m_ownedRasters[i][j]->parent);
-                    }
-                    RwRasterDestroy(m_ownedRasters[i][j]);
-                    m_ownedRasters[i][j] = 0;
-                }
-            }
-        }
-        if (field_0x44) {
-            RwRasterDestroy(field_0x44);
-            field_0x44 = 0;
-        }
-    }
+    ~Glare();
     void Render();
     void BlurRaster(RwRaster **rasters, int *index, int xCount, int yCount, float distance);
     /* These two are expanded in Render. The RC1 prototype (disc ID GUPP8P) has the same code as
@@ -154,6 +138,12 @@ Glare::Glare(EffectManagerRW3 *manager, const GlareParam *parameters) : m_manage
         RwRasterCreate(128, 128, 0, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
     m_rasters[2][0] = m_ownedRasters[2][0] =
         RwRasterCreate(64, 64, 0, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
+#ifdef PLATFORM_PS2
+    m_rasters[1][1] = m_ownedRasters[1][1] =
+        RwRasterCreate(128, 128, 0, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
+    m_rasters[2][1] = m_ownedRasters[2][1] =
+        RwRasterCreate(64, 64, 0, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
+#else
     RwRaster *secondRaster = manager->GetAuxRaster();
     if (secondRaster) {
         m_rasters[0][1] = secondRaster;
@@ -163,12 +153,14 @@ Glare::Glare(EffectManagerRW3 *manager, const GlareParam *parameters) : m_manage
                           RwRasterCreate(rectangle.w, rectangle.h, 0, rwRASTERTYPECAMERATEXTURE),
                           &rectangle);
     }
+#endif
     if (!m_rasters[0][0]) {
         return;
     }
     m_recipNearPlane = 1.0f / m_camera->nearPlane;
     for (i = 0; i < 4; i++) {
         m_quad[i].z = RwIm2DGetNearScreenZ();
+        RwIm2DVertexSetCameraZ(&m_quad[i], m_camera->nearPlane);
         RwIm2DVertexSetRecipCameraZ(&m_quad[i], m_recipNearPlane);
         RwIm2DVertexSetIntRGBA(&m_quad[i], 0xFF, 0xFF, 0xFF, 0xFF);
     }
@@ -188,6 +180,26 @@ Glare::Glare(EffectManagerRW3 *manager, const GlareParam *parameters) : m_manage
         m_parameters.m_shift4 = 1.0f;
         m_parameters.m_xRepeat4 = 4;
         m_parameters.m_yRepeat4 = 4;
+    }
+}
+
+/* Out-of-line in the PS2 release (SLUS_212.61, 0x5C6130, called by DestroyGlare at 0x5C672C);
+ * expanded into DestroyGlare on GameCube. */
+Glare::~Glare() {
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 2; j++) {
+            if (m_ownedRasters[i][j]) {
+                if (m_ownedRasters[i][j]->parent != m_ownedRasters[i][j]) {
+                    RwRasterDestroy(m_ownedRasters[i][j]->parent);
+                }
+                RwRasterDestroy(m_ownedRasters[i][j]);
+                m_ownedRasters[i][j] = 0;
+            }
+        }
+    }
+    if (field_0x44) {
+        RwRasterDestroy(field_0x44);
+        field_0x44 = 0;
     }
 }
 
@@ -219,7 +231,7 @@ void Glare::PreGlare() {
     if (!system) {
         return;
     }
-    if ((m_camera = system->GetCamera()) == 0) {
+    if (!(m_camera = system->GetCamera())) {
         return;
     }
     m_frameBuffer = m_camera->frameBuffer;
@@ -232,8 +244,12 @@ void Glare::PreGlare() {
     rectangle.w = m_frameBuffer->width;
     rectangle.h = m_frameBuffer->height;
     RwRasterSubRaster(m_rasters[0][0], m_rasters[0][0]->parent, &rectangle);
+#ifdef PLATFORM_PS2
+    RwRaster *parent = GetSkyDisplayRaster();
+#else
     RwRasterSubRaster(m_rasters[0][1], m_rasters[0][1]->parent, &rectangle);
     RwRaster *parent = m_frameBuffer->parent;
+#endif
     unsigned int width = parent->width;
     unsigned int height = parent->height;
     m_u[0][0] = (xOffset + 0.5f) / width;
@@ -244,6 +260,10 @@ void Glare::PreGlare() {
     m_u[1][1] = m_v[1][1] = 1.0f;
     m_u[2][0] = m_v[2][0] = 0.0f;
     m_u[2][1] = m_v[2][1] = 1.0f;
+#ifdef PLATFORM_PS2
+    m_camera->frameBuffer = m_rasters[0][0];
+    RpSkyTexCacheRasterLock(m_rasters[0][0]->parent, TRUE);
+#else
     RwGameCubeCameraTextureFlush(m_rasters[0][1], FALSE);
     if (xOffset != 0 || yOffset != 0) {
         rectangle.x = xOffset;
@@ -310,6 +330,7 @@ void Glare::PreGlare() {
         m_indices[1] = 0;
         m_indices[2] = 0;
     }
+#endif
     RwRGBA clear = {0, 0, 0, 0};
     RwCameraClear(m_camera, &clear, rwCAMERACLEARIMAGE);
     RpWorld *world = RwCameraGetWorld(m_camera);
@@ -332,7 +353,7 @@ void Glare::PostGlare() {
     if (!system) {
         return;
     }
-    if ((m_camera = system->GetCamera()) == 0) {
+    if (!(m_camera = system->GetCamera())) {
         return;
     }
     RwInt32 srcBlend, destBlend;
@@ -348,7 +369,8 @@ void Glare::PostGlare() {
     RwRenderStateGet(rwRENDERSTATEVERTEXALPHAENABLE, &alpha);
     RwRenderStateGet(rwRENDERSTATESHADEMODE, &shade);
     RwRenderStateGet(rwRENDERSTATETEXTUREFILTER, &filter);
-    // The original detaches the depth raster (stores null), restoring neither it nor ZWRITEENABLE.
+    // The GameCube original detaches the depth raster (stores null), restoring neither it nor
+    // ZWRITEENABLE; the PS2 version restores frameBuffer and zBuffer after Render().
     m_camera->zBuffer = 0;
     if (RwCameraBeginUpdate(m_camera)) {
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
@@ -362,8 +384,21 @@ void Glare::PostGlare() {
                          reinterpret_cast<void *>(std::uintptr_t(rwFILTERLINEAR)));
         RwCameraEndUpdate(m_camera);
     }
+#ifdef PLATFORM_PS2
+    int i, j;
+    for (i = 1; i < 3; i++) {
+        for (j = 0; j < 2; j++) {
+            RpSkyTexCacheRasterLock(m_rasters[i][j]->parent, TRUE);
+        }
+    }
+#else
     RwGameCubeCameraTextureFlush(m_rasters[0][0], FALSE);
+#endif
     Render();
+#ifdef PLATFORM_PS2
+    m_camera->frameBuffer = m_frameBuffer;
+    m_camera->zBuffer = m_zBuffer;
+#endif
     if (RwCameraBeginUpdate(m_camera)) {
         SetQuad(0.0f, 0.0f, m_frameBuffer->width, m_frameBuffer->height, m_u[0][0], m_v[0][0],
                 m_u[0][1], m_v[0][1]);
@@ -371,7 +406,11 @@ void Glare::PostGlare() {
                          reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
         RwRenderStateSet(rwRENDERSTATEDESTBLEND,
                          reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
+#ifdef PLATFORM_PS2
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_rasters[0][0]->parent);
+#else
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_rasters[0][1]->parent);
+#endif
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
         RwRenderStateSet(rwRENDERSTATESRCBLEND, reinterpret_cast<void *>(std::uintptr_t(srcBlend)));
         RwRenderStateSet(rwRENDERSTATEDESTBLEND,
@@ -386,14 +425,20 @@ void Glare::PostGlare() {
                          reinterpret_cast<void *>(std::uintptr_t(filter)));
         RwCameraEndUpdate(m_camera);
     }
+#ifdef PLATFORM_PS2
+    for (i = 1; i < 3; i++) {
+        for (j = 0; j < 2; j++) {
+            RpSkyTexCacheRasterLock(m_rasters[i][j]->parent, FALSE);
+        }
+    }
+    RpSkyTexCacheRasterLock(m_rasters[0][0]->parent, FALSE);
+#endif
 }
 
 void Glare::SetQuad(float x, float y, float width, float height, float u0, float v0, float u1,
                     float v1) {
-    float left;
-    float right;
-    float leftU;
-    float rightU;
+    float left, top, right, bottom;
+    float leftU, topV, rightU, bottomV;
     if (x >= 0.0f) {
         left = x;
         right = width;
@@ -405,10 +450,6 @@ void Glare::SetQuad(float x, float y, float width, float height, float u0, float
         leftU = u0 - (u1 - u0) * (x / width);
         rightU = u1;
     }
-    float top;
-    float bottom;
-    float topV;
-    float bottomV;
     if (y >= 0.0f) {
         top = y;
         bottom = height;

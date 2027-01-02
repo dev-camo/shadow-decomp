@@ -71,12 +71,16 @@ ScreenColor::ScreenColor(EffectManagerRW3 *manager, const ScreenColorParam *para
     }
     RwReal recipZ = 1.0f / camera->nearPlane;
     m_vertices[0].z = RwIm2DGetNearScreenZ();
+    RwIm2DVertexSetCameraZ(&m_vertices[0], camera->nearPlane);
     RwIm2DVertexSetRecipCameraZ(&m_vertices[0], recipZ);
     m_vertices[1].z = RwIm2DGetNearScreenZ();
+    RwIm2DVertexSetCameraZ(&m_vertices[1], camera->nearPlane);
     RwIm2DVertexSetRecipCameraZ(&m_vertices[1], recipZ);
     m_vertices[2].z = RwIm2DGetNearScreenZ();
+    RwIm2DVertexSetCameraZ(&m_vertices[2], camera->nearPlane);
     RwIm2DVertexSetRecipCameraZ(&m_vertices[2], recipZ);
     m_vertices[3].z = RwIm2DGetNearScreenZ();
+    RwIm2DVertexSetCameraZ(&m_vertices[3], camera->nearPlane);
     RwIm2DVertexSetRecipCameraZ(&m_vertices[3], recipZ);
     RwIm2DVertexSetIntRGBA(&m_vertices[0], 0xFF, 0xFF, 0xFF, 0xFF);
     RwIm2DVertexSetIntRGBA(&m_vertices[1], 0xFF, 0xFF, 0xFF, 0xFF);

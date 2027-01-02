@@ -81,6 +81,9 @@ class EffectManager {
     /* 0x28 */ ErrorCode m_lastError;
 };
 CHECK_SIZEOF_GC(EffectManager, 0x2C);
+/* In the PS2 release (SLUS_212.61), ErrorCode takes one byte at 0x26 and EffectManagerRW3::__ct
+ * (0x5C3ED4) stores m_ptankCache at offset 0x28. */
+CHECK_SIZEOF_PS2(EffectManager, 0x28);
 
 } // namespace System
 } // namespace Effect
