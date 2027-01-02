@@ -181,17 +181,20 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
      * sequence as it is and returns true without looking at the table. */
     virtual bool SetMotion(int motion, bool restart) {
         m_requestedMotion = motion;
+        bool selected;
         if (motion < 0) {
-            return m_motionSequence.SelectDefaultSequence();
+            selected = m_motionSequence.SelectDefaultSequence();
+        } else {
+            m_motionSequence.field_0x40 = false;
+            if (restart) {
+                selected = m_motionSequence.SelectSequence(motion);
+            } else if (motion != m_motionSequence.m_sequenceIndex) {
+                selected = m_motionSequence.SelectSequence(motion);
+            } else {
+                selected = true;
+            }
         }
-        m_motionSequence.field_0x40 = false;
-        if (restart) {
-            return m_motionSequence.SelectSequence(motion);
-        }
-        if (motion != m_motionSequence.m_sequenceIndex) {
-            return m_motionSequence.SelectSequence(motion);
-        }
-        return true;
+        return selected;
     }
     virtual int GetCurrentMotion() const {
         return m_motionSequence.m_sequenceIndex;

@@ -13,7 +13,7 @@ namespace System {
 DebugDispCylinder::DebugDispCylinder(const Vector3 &center, float halfLength, float radius,
                                      const Angle3 &rotation, const ColorARGB &color,
                                      RotateOrder order)
-    : DebugDispBase(color), m_cylinder(center, rotation, ROTATE_ORDER_XYZ, halfLength, radius),
+    : DebugDispBase(color), m_cylinder(center, halfLength, radius, rotation, ROTATE_ORDER_XYZ),
       m_order(order) {}
 
 void DebugDispCylinder::Draw() {

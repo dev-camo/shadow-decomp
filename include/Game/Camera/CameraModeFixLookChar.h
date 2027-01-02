@@ -52,8 +52,9 @@ class CameraModeFixLookChar : public PJSCameraMode {
     /* 0xC8 */ boost::shared_ptr<Collision::ProcessBase> m_process;
 
     /* Set m_target and m_offset (names inferred). BossCtrlUnit_FixLookCharCamera::Update calls
-     * their out-of-line copies (USA (GUPE8P) 0x802914B0 and 0x8029148C). */
-    void SetTarget(const boost::weak_ptr<CharInfo> &target) {
+     * their out-of-line copies (USA (GUPE8P) 0x802914B0 and 0x8029148C). The PS2 release calls only
+     * SetTarget (0x56CD60), which its compiler does because the pointer is taken by value. */
+    void SetTarget(boost::weak_ptr<CharInfo> target) {
         m_target = target;
     }
     void SetOffset(const Vector3 &offset) {

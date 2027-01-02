@@ -170,8 +170,10 @@ class Behavior {
 
     /* Sets the weak pointer to the behaviour itself (name inferred). The factories call it for each
      * new behaviour. Its only copy (0x800AE5D8 in USA (GUPE8P)) follows the first of them,
-     * Player::Shadow::ShadowBehavior::Create. */
-    void SetSelf(const boost::weak_ptr<Behavior> &self) {
+     * Player::Shadow::ShadowBehavior::Create. The pointer is taken by value: the PS2's compiler
+     * expands the function when it takes a const reference, and the PS2 release calls it
+     * (0x3AFDD0). */
+    void SetSelf(boost::weak_ptr<Behavior> self) {
         m_self = self;
     }
 

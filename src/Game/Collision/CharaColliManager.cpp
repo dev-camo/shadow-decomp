@@ -170,7 +170,7 @@ CharaColliManager::CreateCylinder(const Vector3 &position, float halfLength, flo
                                   const Angle3 &rotation, RotateOrder order, int flags, int group,
                                   u16 id, boost::weak_ptr<CharInfo> owner, const Vector3 &center,
                                   const Angle3 &shapeRotation, RotateOrder shapeOrder) {
-    RangeCylinderShape cylinder(center, shapeRotation, shapeOrder, halfLength, radius);
+    RangeCylinderShape cylinder(center, halfLength, radius, shapeRotation, shapeOrder);
     RangeDesc descs[2] = {{{RANGE_CYLINDER, 0}, 0, 0}};
     descs[0].shape.data = &cylinder;
     descs[0].flags = flags;
@@ -183,7 +183,7 @@ boost::shared_ptr<CharaColliBase>
 CharaColliManager::CreateCylinder(boost::weak_ptr<CharInfo> owner, float halfLength, float radius,
                                   int flags, int group, u16 id, const Vector3 &center,
                                   const Angle3 &shapeRotation, RotateOrder shapeOrder) {
-    RangeCylinderShape cylinder(center, shapeRotation, shapeOrder, halfLength, radius);
+    RangeCylinderShape cylinder(center, halfLength, radius, shapeRotation, shapeOrder);
     RangeDesc descs[2] = {{{RANGE_CYLINDER, 0}, 0, 0}};
     descs[0].shape.data = &cylinder;
     descs[0].flags = flags;
@@ -196,7 +196,7 @@ CharaColliManager::CreateCapsule(const Vector3 &position, float halfLength, floa
                                  const Angle3 &rotation, RotateOrder order, int flags, int group,
                                  u16 id, boost::weak_ptr<CharInfo> owner, const Vector3 &center,
                                  const Angle3 &shapeRotation, RotateOrder shapeOrder) {
-    RangeCapsuleShape capsule(center, shapeRotation, shapeOrder, halfLength, radius);
+    RangeCapsuleShape capsule(center, halfLength, radius, shapeRotation, shapeOrder);
     RangeDesc descs[2] = {{{RANGE_CAPSULE, 0}, 0, 0}};
     descs[0].shape.data = &capsule;
     descs[0].flags = flags;
@@ -209,7 +209,7 @@ boost::shared_ptr<CharaColliBase>
 CharaColliManager::CreateCapsule(boost::weak_ptr<CharInfo> owner, float halfLength, float radius,
                                  int flags, int group, u16 id, const Vector3 &center,
                                  const Angle3 &shapeRotation, RotateOrder shapeOrder) {
-    RangeCapsuleShape capsule(center, shapeRotation, shapeOrder, halfLength, radius);
+    RangeCapsuleShape capsule(center, halfLength, radius, shapeRotation, shapeOrder);
     /* One capsule shape and the end of the list. */
     RangeDesc descs[2] = {{{RANGE_CAPSULE, 0}, 0, 0}};
     descs[0].shape.data = &capsule;

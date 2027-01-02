@@ -146,19 +146,30 @@ class BkChaos : public EnemyFlyerCommon {
         m_moveHeightMin = offset + (y - height);
     }
 
-    /* Two entries of the set data (names inferred). The PS2 release (SLUS-21261) keeps a copy of
-     * the second one at 0x590470, called for a chibi that flies to the enemy (0x58FF58).
+    /* Three entries of the set data (names inferred). The PS2 release (SLUS-21261) keeps a copy of
+     * GetCombineTime at 0x590470, called for a chibi that flies to the enemy (0x58FF58).
+     * BkChibiChaos's constructor tests the shape there as a single byte (0x591198), the size of a
+     * ShapeType on the PS2, although the entry is an int: LoadSetData reads a word (0x58E9C4).
      * Matching workaround: GetChibiNum is an inferred inline member (name inferred), of which no
-     * copy is known. GetDamagePerChibi, which reads ChibiNum, m_killedChibiCount and MaxLife,
-     * stays a call in OnChibiLost (USA (GUPE8P) 0x802AFD98), which the compiler does only to a
-     * function that contains a call that could be expanded as well. That this is the accessor of
-     * ChibiNum is a guess: an accessor of one of the other two values would explain the call as
-     * well. Revisit when a release with a copy turns up. */
+     * copy is known. GetDamagePerChibi, which reads ChibiNum, m_killedChibiCount and MaxLife, stays
+     * a call in OnChibiLost (USA (GUPE8P) 0x802AFD98), which the compiler does only to a function
+     * that contains a call that could be expanded as well. That this is the accessor of ChibiNum is
+     * a guess: an accessor of one of the other two values would explain the call as well. Revisit
+     * when a release with a copy turns up. */
     int GetChibiNum() const {
         return m_setData.chibiNum;
     }
     float GetCombineTime() const {
         return m_setData.combineTime;
+    }
+    ShapeType GetShapeType() const {
+        return static_cast<ShapeType>(m_setData.shapeType);
+    }
+
+    /* Returns m_bodyScale (name inferred). The PS2 release loads it for IsTargetInRollingRange's
+     * product before it calls GetHorizontalDistance (0x58DD50), USA (GUPE8P) after that call. */
+    float GetBodyScale() const {
+        return m_bodyScale;
     }
 
     /* Returns m_armStretchCount.

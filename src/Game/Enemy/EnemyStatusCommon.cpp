@@ -46,11 +46,7 @@ void EnemyCharaColliModule::Release() {
 
 void EnemyCharaColliModule::Create() {
     boost::shared_ptr<CharaColliBase> collision;
-    bool isFlyer = m_enemy->m_movement->IsFlyer();
-    CullingGroup group = CULLING_GROUP_ENEMY;
-    if (isFlyer) {
-        group = CULLING_GROUP_BOSS;
-    }
+    int group = m_enemy->m_movement->IsFlyer() ? CULLING_GROUP_BOSS : CULLING_GROUP_ENEMY;
 
     int index = m_enemy->m_parameter->GetCollisionDataIndex();
     if (index >= 0) {

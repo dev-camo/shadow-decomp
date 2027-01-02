@@ -1,8 +1,7 @@
 /* SonicteamUSA::System::Range::RangeBox (USA (GUPE8P) 0x80029378 to 0x8002DC88), followed in the
- * link by RangeCapsule's file. Besides the class's own functions it defines RangeBoxShape's
- * constructor and keeps the out-of-line copies of inline functions that the other range files call
- * too (CollisionHitInfo's accessors, the world matrix and half-size accessors and the angle
- * helper).
+ * link by RangeCapsule's file. Besides the class's own functions it keeps the out-of-line copies of
+ * RangeBoxShape's constructor and of inline functions that the other range files call too
+ * (CollisionHitInfo's accessors, the world matrix and half-size accessors and the angle helper).
  *
  * Definitions are in reverse address order because MWCC with -inline deferred emits functions
  * last-defined first. */
@@ -25,10 +24,17 @@ namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-RangeBoxShape::RangeBoxShape(const Vector3 &center, const Vector3 &halfSize, const Angle3 &rotation,
-                             RotateOrder order)
-    : m_center(ToRwV3d(center)), m_halfSize(ToRwV3d(halfSize)), m_rotation(rotation),
-      m_order(order) {}
+/* Matching workaround: stands in for a function that the linker removed (its name and body are
+ * unknown). RangeBoxShape's constructor is inline in its header: the PS2 release (SLUS-21261) has
+ * it expanded where CharaColliManager::CreateBox and DebugDispBox build a shape (0x37204C and
+ * 0x2B1098), and CharaColliManager in the E3 2005 prototype calls no constructor of a shape either.
+ * The GameCube's only copy (USA (GUPE8P) 0x8002DBC8) stands at the end of this file's code. The
+ * compiler writes such a copy behind the first function that uses it and none of the kept ones
+ * does, so another one stood here. Revisit if a build that keeps the function turns up. */
+RangeBoxShape UnkDeadStripped_8002DBC8(const Vector3 &center, const Vector3 &halfSize,
+                                       const Angle3 &rotation, RotateOrder order) {
+    return RangeBoxShape(center, halfSize, rotation, order);
+}
 
 namespace {
 

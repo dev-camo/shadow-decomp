@@ -127,7 +127,7 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
                               Target::Status::Vacuum | Target::Status::Homing |
                                   Target::Status::Weapon | Target::Status::GroupBk);
     m_owner->m_chibis.push_back(this);
-    if (m_owner->m_setData.shapeType == BkChaos::SHAPE_CHIBI) {
+    if (m_owner->GetShapeType() == BkChaos::SHAPE_CHIBI) {
         m_state = STATE_FLOAT;
         PlaceAtRandomPosition();
         m_destination = Vector3(RandomRange(10.0f, m_owner->GetMoveRange()), 0.0f, 0.0f);
@@ -183,7 +183,8 @@ void BkChibiChaos::Update(float dt) {
     }
     switch (m_state) {
     case STATE_FLOAT: {
-        float turn = dt * DegreesToRadians(0.5f);
+        const float turnSpeed = 0.5f; /* degrees per second */
+        float turn = dt * DegreesToRadians(turnSpeed);
         m_destination = RotateY(m_destination, RandomRange(-turn, turn));
         m_destination.y = 0.8f * m_destination.y +
                           0.2f * RandomRange(m_owner->m_moveHeightMin, m_owner->m_moveHeightMax);
@@ -639,9 +640,9 @@ void BkChaos::OnMotionEvent(EnemyMotionEventArg &event) {
         }
         case 0: {
             m_rolling = true;
-            RangeCylinderShape cylinder(g_zeroVector, Angle3(DegreesToRadians(90.0f), 0.0f, 0.0f),
-                                        ROTATE_ORDER_XYZ, m_bodyScale * MetersToUnits(0.5f),
-                                        m_bodyScale * MetersToUnits(3.0f));
+            RangeCylinderShape cylinder(
+                g_zeroVector, m_bodyScale * MetersToUnits(0.5f), m_bodyScale * MetersToUnits(3.0f),
+                Angle3(DegreesToRadians(90.0f), 0.0f, 0.0f), ROTATE_ORDER_XYZ);
             m_attack.Request(EnemyAttackParams(attack->id, ATTACK_KIND_BODY,
                                                EnemyAttackShape(RANGE_CYLINDER, &cylinder),
                                                GetCharInfo()),
@@ -723,7 +724,7 @@ bool BkChaos::IsTargetInRollingRange() {
     Vector3 target(m_enemy->m_control->GetTargetPosition());
     if (std::fabs(target.y) < 20.0f) {
         target.y = 0.0f;
-        if (GetHorizontalDistance(target) < s_rollingRange * m_bodyScale) {
+        if (GetHorizontalDistance(target) < s_rollingRange * GetBodyScale()) {
             return true;
         }
     }

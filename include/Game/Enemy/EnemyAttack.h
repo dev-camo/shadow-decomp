@@ -11,13 +11,11 @@
 #include "layout_check.h"
 
 /* The range of a requested attack (name inferred): the range's type and the shape data of that
- * type, the two values that start a RangeDesc.
- * Matching workaround: the constructor is an inferred inline member, of which no copy is known. The
- * range lists, which are copied from static templates, have none. BkChaos::OnMotionEvent builds a
- * range inside each request, after the owner's pointer (USA (GUPE8P) 0x802B0060 to 0x802B0078), and
- * passes it by value. The plain form, a local variable whose two members are set before the
- * request, stores them before the owner's pointer is made. Revisit when a release with a copy turns
- * up. */
+ * type, the two values that start a RangeDesc. BkChaos::OnMotionEvent builds one inside each
+ * request, after the owner's pointer (USA (GUPE8P) 0x802B0060 to 0x802B0078), and passes it by
+ * value. Its constructor shows in the PS2 release (SLUS-21261): EnemyAttackParams copies the range
+ * there member by member, in general registers (0x58E394 to 0x58E3A0). The same compiler copies a
+ * record without a constructor as one block, in floating-point registers. */
 struct EnemyAttackShape {
     EnemyAttackShape(s32 type, const void *data) : type(type), data(data) {}
 
@@ -30,11 +28,12 @@ CHECK_SIZEOF(EnemyAttackShape, 0x8);
  * apart, the kinds of the attack, the range of the collision object and the character info that the
  * collision object belongs to. */
 struct EnemyAttackParams {
-    /* Defined in the struct: BkChaos's file keeps a copy of this constructor (USA (GUPE8P)
-     * 0x802B0200) after its first caller there. The shape is taken by value: the caller builds
-     * it and passes a copy. */
+    /* Defined in the struct: BkChaos's file keeps a copy of this constructor behind its only caller
+     * (USA (GUPE8P) 0x802B0200, PS2 release 0x58E370). The shape and the owner are taken by value:
+     * the caller builds them and passes copies. With a const reference to the owner the PS2's
+     * compiler expands the constructor, which the release calls. */
     EnemyAttackParams(s32 id, int kindFlags, EnemyAttackShape shape,
-                      const boost::weak_ptr<CharInfo> &owner)
+                      boost::weak_ptr<CharInfo> owner)
         : id(id), kindFlags(kindFlags), shape(shape), owner(owner) {}
 
     /* Compared with EnemyAttack::m_id: a new id makes EnemyAttack create a new collision object. */
