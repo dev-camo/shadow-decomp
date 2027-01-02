@@ -20,6 +20,28 @@ static const char *const s_attrId = "ATTR_ID.ATTR_ID";
 
 namespace GadgetParticle {
 
+/* GadgetParticleCtrl's functions are the only callers of these two. The PS2 release (SLUS-21261)
+ * expands them there and has no copies. */
+inline void ParticleEmitter::Deactivate() {
+    if (!element.expired()) {
+        boost::shared_ptr<Effect::System::EffectElement> effect = element.lock();
+        if (effect) {
+            effect->Deactivate();
+            element.reset();
+        }
+    }
+}
+
+inline void ParticleEmitter::Stop() {
+    if (!element.expired()) {
+        boost::shared_ptr<Effect::System::EffectElement> effect = element.lock();
+        if (effect) {
+            effect->RequestStop();
+            element.reset();
+        }
+    }
+}
+
 /* Adds an emitter for atomic when its geometry has the category, id and flag user data, and hides
  * the atomic without EMITTER_VISIBLE (an RpAtomicCallBack; data is the vector of the emitters; name
  * inferred). */
@@ -229,16 +251,6 @@ void GadgetParticleCtrl::Stop() {
     }
 }
 
-void ParticleEmitter::Stop() {
-    if (!element.expired()) {
-        boost::shared_ptr<Effect::System::EffectElement> effect = element.lock();
-        if (effect) {
-            effect->RequestStop();
-            element.reset();
-        }
-    }
-}
-
 void GadgetParticleCtrl::Stop(int num) {
     for (std::vector<ParticleEmitter>::iterator it = m_emitters.begin(); it != m_emitters.end();
          ++it) {
@@ -253,16 +265,6 @@ void GadgetParticleCtrl::Deactivate(int num) {
          ++it) {
         if (it->num == num) {
             it->Deactivate();
-        }
-    }
-}
-
-void ParticleEmitter::Deactivate() {
-    if (!element.expired()) {
-        boost::shared_ptr<Effect::System::EffectElement> effect = element.lock();
-        if (effect) {
-            effect->Deactivate();
-            element.reset();
         }
     }
 }
