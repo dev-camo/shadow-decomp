@@ -142,6 +142,17 @@ class CityLaserHolder : public Gadget {
     /* Builds the laser (name inferred). */
     void CreateLaser(SetAdapter *owner);
 
+    /* The parameters (name inferred; so are the pointer return and the definition in the class).
+     * Matching workaround: an inferred inline accessor of the same form as ChaoHolder's (see
+     * ChaoHolder.cpp), used wherever the laser reads the parameters. In CityLaser::Update the PS2
+     * release (SLUS-21261) forms the address of m_params behind the distance (0x47A914) and reads
+     * rangeLength from there. Reading the member directly differs on the PS2, a local pointer or
+     * reference to m_params on the GameCube, and a local copy of rangeLength on both. Revisit when
+     * the original accessor is found. */
+    const CityLaserParams *GetParams() const {
+        return &m_params;
+    }
+
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<CityLaser> m_laser;
@@ -157,7 +168,7 @@ static bool IsExpired(boost::weak_ptr<CharaColliBase> target) {
 }
 
 CityLaser::CityLaser(CityLaserHolder *holder, SetAdapter *owner)
-    : m_holder(holder), m_config(&s_configs[m_holder->m_params.mode]), m_state(STATE_WAITING) {
+    : m_holder(holder), m_config(&s_configs[m_holder->GetParams()->mode]), m_state(STATE_WAITING) {
     m_timer = 0.0f;
     m_colli.reset();
     m_hits.clear();
@@ -181,7 +192,7 @@ void CityLaser::Update(float dt) {
 
         if (character) {
             Vector3 distance = character->m_position - m_charInfo->m_position;
-            if (distance.Length() < m_holder->m_params.rangeLength) {
+            if (distance.Length() < m_holder->GetParams()->rangeLength) {
                 SetState(STATE_COUNTDOWN);
             }
         }
@@ -190,7 +201,7 @@ void CityLaser::Update(float dt) {
     case STATE_COUNTDOWN:
         m_timer -= dt;
         if (m_timer < 0.0f) {
-            if (m_holder->m_params.mode == CityLaserParams::MODE_NORMAL) {
+            if (m_holder->GetParams()->mode == CityLaserParams::MODE_NORMAL) {
                 SetState(STATE_PREDICTING);
             } else {
                 SetState(STATE_FIRING);
@@ -250,7 +261,8 @@ void CityLaser::Update(float dt) {
                                  * MODE_RENDITION checks it. */
                                 bool skip = false;
 
-                                if (m_holder->m_params.mode == CityLaserParams::MODE_RENDITION) {
+                                if (m_holder->GetParams()->mode ==
+                                    CityLaserParams::MODE_RENDITION) {
                                     boost::shared_ptr<CharInfo> owner =
                                         CharaColliManagerSingleton::Instance()
                                             ->GetOwner(target)
@@ -319,7 +331,7 @@ void CityLaser::SetState(State state) {
 
     switch (state) {
     case STATE_COUNTDOWN:
-        m_timer = m_holder->m_params.timer;
+        m_timer = m_holder->GetParams()->timer;
         break;
     case STATE_PREDICTING:
         m_model->CreateModel(0, 0);
@@ -383,7 +395,8 @@ void CityLaser::UpdateModelMatrix() {
 }
 
 void CityLaser::DrawRange() {
-    DrawDebugSphere(m_charInfo->m_position, m_holder->m_params.rangeLength, g_defaultDebugColor);
+    DrawDebugSphere(m_charInfo->m_position, m_holder->GetParams()->rangeLength,
+                    g_defaultDebugColor);
     DrawDebugSphere(m_charInfo->m_position, 50.0f, ColorARGB(0xC0, 0xFF, 0xFF, 0));
 
     float halfLength = 0.5f * s_beamLength;

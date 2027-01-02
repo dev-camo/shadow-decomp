@@ -343,12 +343,13 @@ float BatteryArmy::Shoot() {
 void BatteryArmy::UpdateAimEffect() {
     if (m_frames[2]) {
         RwMatrix *ltm = RwFrameGetLTM(m_frames[2]);
+        const RwV3d *position = &ltm->pos;
         RwV3d forward = {0.0f, 0.0f, 1.0f};
 
         RwV3dTransformVector(&forward, &forward, ltm);
 
         Weapon::Bullet::BulletParam params(GetShotOwner(), Weapon::Bullet::Side::Player,
-                                           Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z),
+                                           Vector3(position->x, position->y, position->z),
                                            Vector3(forward.x, forward.y, forward.z),
                                            Vector3(0.0f, 0.0f, 0.0f));
         Weapon::Bullet::BulletHit result =
