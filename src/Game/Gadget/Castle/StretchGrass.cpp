@@ -151,7 +151,7 @@ static void CatchOrLaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
             matrix.RotateY(grassInfo->m_rotation.y);
             matrix.RotateX(grassInfo->m_rotation.x);
             matrix.RotateZ(grassInfo->m_rotation.z);
-            matrix.RotateX(DegreesToRadians(context->m_params->angle));
+            matrix.RotateX(context->m_params->angle * (g_pi / 180.0f));
 
             Vector3 direction(0.0f, 0.0f, 1.0f);
 
@@ -170,9 +170,7 @@ static void CatchOrLaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 
 namespace StretchGrass {
 
-SetStretchGrass::SetStretchGrass(Task *parent, SetAdapter *owner)
-    : Gadget(parent, owner), m_clump(0), m_clumpOne(0), m_animation(0), m_drawStretch(0.0f),
-      m_drawState(0) {
+SetStretchGrass::SetStretchGrass(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
 
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_STRETCH_GRASS, CharInfo::CATEGORY_GADGET);
@@ -187,17 +185,17 @@ SetStretchGrass::SetStretchGrass(Task *parent, SetAdapter *owner)
         CreateNamedRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq), s_layerName);
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&SetStretchGrass::OnDraw, this, _1));
 
-    m_clump = static_cast<RpClump *>(
+    m_model.m_clump = static_cast<RpClump *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "JG0404STRETCH.DFF"));
-    m_clumpOne = static_cast<RpClump *>(
+    m_model.m_clumpOne = static_cast<RpClump *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "JG0404STRETCHONE.DFF"));
-    m_animation = static_cast<RpDMorphAnimation *>(
+    m_model.m_animation = static_cast<RpDMorphAnimation *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "JG0404STRETCH.DMA"));
-    m_drawState = &m_state;
-    m_drawStretch = 0.0f;
-    objRpClumpForAllGeometrysToIgnoreLights(m_clump);
-    objRpClumpForAllGeometrysToIgnoreLights(m_clumpOne);
-    SetClumpDMorphAnimation(m_clump, m_animation);
+    m_model.m_state = &m_state;
+    m_model.m_stretch = 0.0f;
+    objRpClumpForAllGeometrysToIgnoreLights(m_model.m_clump);
+    objRpClumpForAllGeometrysToIgnoreLights(m_model.m_clumpOne);
+    SetClumpDMorphAnimation(m_model.m_clump, m_model.m_animation);
 
     m_target = Target::Create(Target::Status::Homing);
 
@@ -219,6 +217,8 @@ void SetStretchGrass::UpdateBody(float dt) {
     case StretchGrassState::MODE_NEW:
         m_state.m_mode = StretchGrassState::MODE_WAITING;
         break;
+    case StretchGrassState::MODE_WAITING:
+        break;
     case StretchGrassState::MODE_STRETCHING:
         m_state.m_speed += 0.005f;
         m_state.m_stretch += m_state.m_speed;
@@ -231,14 +231,17 @@ void SetStretchGrass::UpdateBody(float dt) {
         }
         moved = true;
         break;
-    case StretchGrassState::MODE_SPRINGING_BACK:
+    case StretchGrassState::MODE_SPRINGING_BACK: {
+        const float minStretch = -0.36f;
+
         m_state.m_stretch -= 0.42f;
-        if (m_state.m_stretch < -0.36f) {
-            m_state.m_stretch = -0.36f;
+        if (m_state.m_stretch < minStretch) {
+            m_state.m_stretch = minStretch;
             m_state.m_mode = StretchGrassState::MODE_SWINGING;
         }
         moved = true;
         break;
+    }
     case StretchGrassState::MODE_SWINGING:
         m_state.m_stretch *= 0.93f;
         m_state.m_stretch *= -1.0f;
@@ -263,7 +266,7 @@ void SetStretchGrass::UpdateBody(float dt) {
     }
 
     if (moved && m_layer) {
-        m_drawStretch = m_state.m_stretch;
+        m_model.m_stretch = m_state.m_stretch;
     }
 
     if (m_charInfo) {
@@ -355,34 +358,36 @@ void SetStretchGrass::UpdateTarget() {
 }
 
 void SetStretchGrass::OnDraw(RednerDrawArgs &args) {
+    StretchGrassModel *model = &m_model;
+
     RwSphere sphere;
 
     sphere.radius = 1000.0f;
-    sphere.center.x = m_drawState->m_position.x;
-    sphere.center.y = m_drawState->m_position.y;
-    sphere.center.z = m_drawState->m_position.z;
+    sphere.center.x = model->m_state->m_position.x;
+    sphere.center.y = model->m_state->m_position.y;
+    sphere.center.z = model->m_state->m_position.z;
 
     if (RwCameraFrustumTestSphere(RwEngineInstance->curCamera, &sphere)) {
-        if (m_drawState == s_activeState && m_drawStretch != 0.0f) {
-            float weight = m_drawStretch;
+        if (model->m_state == s_activeState && model->m_stretch != 0.0f) {
+            float weight = model->m_stretch;
 
-            RpClumpForAllAtomics(m_clump, SetAtomicMorphWeight, &weight);
+            RpClumpForAllAtomics(model->m_clump, SetAtomicMorphWeight, &weight);
 
-            RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
+            RwFrame *frame = static_cast<RwFrame *>(model->m_clump->object.parent);
 
-            RotateZ(frame, rwCOMBINEREPLACE, m_drawState->m_rotation.z);
-            RotateX(frame, rwCOMBINEPOSTCONCAT, m_drawState->m_rotation.x);
-            RotateY(frame, rwCOMBINEPOSTCONCAT, m_drawState->m_rotation.y);
+            RotateZ(frame, rwCOMBINEREPLACE, model->m_state->m_rotation.z);
+            RotateX(frame, rwCOMBINEPOSTCONCAT, model->m_state->m_rotation.x);
+            RotateY(frame, rwCOMBINEPOSTCONCAT, model->m_state->m_rotation.y);
             RwFrameTranslate(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
-            RpClumpRender(m_clump);
+            RpClumpRender(model->m_clump);
         } else {
-            RwFrame *frame = static_cast<RwFrame *>(m_clumpOne->object.parent);
+            RwFrame *frame = static_cast<RwFrame *>(model->m_clumpOne->object.parent);
 
-            RotateZ(frame, rwCOMBINEREPLACE, m_drawState->m_rotation.z);
-            RotateX(frame, rwCOMBINEPOSTCONCAT, m_drawState->m_rotation.x);
-            RotateY(frame, rwCOMBINEPOSTCONCAT, m_drawState->m_rotation.y);
+            RotateZ(frame, rwCOMBINEREPLACE, model->m_state->m_rotation.z);
+            RotateX(frame, rwCOMBINEPOSTCONCAT, model->m_state->m_rotation.x);
+            RotateY(frame, rwCOMBINEPOSTCONCAT, model->m_state->m_rotation.y);
             RwFrameTranslate(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
-            RpClumpRender(m_clumpOne);
+            RpClumpRender(model->m_clumpOne);
         }
     }
 }
