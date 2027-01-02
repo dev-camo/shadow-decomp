@@ -109,7 +109,7 @@ void HomingAttack::OnAttackHit(SonicteamUSA::System::CharaColli::AttackCallbackP
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
             param.m_defender.lock();
         if (target && attack) {
-            boost::shared_ptr<CharInfo> targetInfo = target->m_info.lock();
+            boost::shared_ptr<CharInfo> targetInfo = target->GetInfo().lock();
             boost::shared_ptr<CharInfo> defenderInfo = attack->m_owner.lock();
             if (targetInfo == defenderInfo) {
                 m_mode = MODE_HIGH_REBOUND;
@@ -135,7 +135,7 @@ static float StepAngle(float current, float target, float maxStep) {
 
 void HomingAttack::AnnounceAttack() {
     if (!m_target.expired()) {
-        boost::shared_ptr<CharInfo> targetInfo = m_target.lock()->m_info.lock();
+        boost::shared_ptr<CharInfo> targetInfo = m_target.lock()->GetInfo().lock();
         if (targetInfo) {
             targetInfo->ReceiveCommand(new AnnounceAttackCommand(
                 boost::weak_ptr<CharInfo>(m_player), AnnounceAttackCommand::KIND_HOMING_ATTACK, 4));

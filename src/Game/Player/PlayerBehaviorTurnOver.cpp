@@ -28,7 +28,7 @@ bool TurnOver::CanInitialize(Type::Id, const InitializeArgs &args) {
         return false;
     }
     boost::shared_ptr<Target> target = turnArgs.m_target.lock();
-    if (target->m_info.expired()) {
+    if (target->GetInfo().expired()) {
         return false;
     }
     return true;
@@ -40,7 +40,7 @@ void TurnOver::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_motion->SetMotion(PlayerMotion::STATE_TURN_OVER, 5.0f);
     m_player->m_motionEventHandler = boost::bind(&TurnOver::OnMotionEvent, this, _1);
     boost::shared_ptr<Target> target = turnArgs.m_target.lock();
-    m_targetInfo = target->m_info.lock();
+    m_targetInfo = target->GetInfo().lock();
     SendReadyCommand();
     m_flags.Clear();
     m_mode = MODE_START;

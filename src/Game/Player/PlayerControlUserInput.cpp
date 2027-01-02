@@ -255,7 +255,7 @@ bool UserInput::IsPathClear(const boost::weak_ptr<Target> &weakTarget) {
     if (!hitColli.expired()) {
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo> colli =
             hitColli.lock();
-        if (colli->GetOwner().lock() == target->m_info.lock()) {
+        if (colli->GetOwner().lock() == target->GetInfo().lock()) {
             return true;
         }
     }

@@ -119,7 +119,7 @@ void LightDash::Update(float dt) {
     if (Dot(dir, m_player->GetForward()) < 0.0f) {
         do {
             if (target) {
-                boost::shared_ptr<CharInfo> owner = target->m_info.lock();
+                boost::shared_ptr<CharInfo> owner = target->GetInfo().lock();
                 if (owner) {
                     owner->ReceiveCommand(new UseCommand(m_player, target));
                 }

@@ -52,7 +52,7 @@ static bool HasNoFlags(TargetEntry entry, u32 mask) {
 /* True when the target's character info has expired or is of another category. */
 static bool IsOtherCategory(TargetEntry entry, CharInfo::Category category) {
     boost::shared_ptr<Target> target = entry->lock();
-    boost::shared_ptr<CharInfo> info = target->m_info.lock();
+    boost::shared_ptr<CharInfo> info = target->GetInfo().lock();
     if (info) {
         return info->GetCategory() != category;
     }
@@ -76,7 +76,7 @@ static bool IsSameTarget(TargetEntry entry, const boost::weak_ptr<Target> &targe
 
 static bool IsCharacter(TargetEntry entry, const boost::shared_ptr<CharInfo> &info) {
     boost::shared_ptr<Target> target = entry->lock();
-    boost::shared_ptr<CharInfo> owner = target->m_info.lock();
+    boost::shared_ptr<CharInfo> owner = target->GetInfo().lock();
     if (owner && owner == info) {
         return true;
     }

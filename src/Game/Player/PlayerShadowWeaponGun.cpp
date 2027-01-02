@@ -166,7 +166,7 @@ void ControlGun::AnnounceAttack() {
     if (targeting) {
         boost::weak_ptr<Target> target = targeting->GetWeaponTarget();
         if (!target.expired()) {
-            boost::weak_ptr<CharInfo> info = target.lock()->m_info;
+            boost::weak_ptr<CharInfo> info = target.lock()->GetInfo();
             if (!info.expired()) {
                 info.lock()->ReceiveCommand(new AnnounceAttackCommand(
                     m_owner->m_owner, AnnounceAttackCommand::KIND_GUN, 4));

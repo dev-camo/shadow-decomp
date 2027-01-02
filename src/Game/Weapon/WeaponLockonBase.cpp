@@ -169,7 +169,7 @@ void LockonTarget::DestroyMark() {
 
 void LockonTarget::AnnounceAttack(const boost::weak_ptr<CharInfo> &attacker) {
     if (!m_target.expired()) {
-        boost::shared_ptr<CharInfo> info = m_target.lock()->m_info.lock();
+        boost::shared_ptr<CharInfo> info = m_target.lock()->GetInfo().lock();
         if (info) {
             info->ReceiveCommand(
                 new AnnounceAttackCommand(attacker, AnnounceAttackCommand::KIND_HOMING_BULLET, 4));
