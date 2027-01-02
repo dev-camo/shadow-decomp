@@ -33,7 +33,9 @@ class ContainerBehavior {
      * it calls the constructors of m_position and m_rotation: eight plain floats, or these members
      * declared in ContainerBehavior itself, are cleared in place. */
     struct FallState {
-        FallState() : m_position(0.0f, 0.0f, 0.0f), m_fallSpeed(0.0f), m_groundY(0.0f) {}
+        FallState()
+            : m_position(0.0f, 0.0f, 0.0f), m_rotation(0.0f, 0.0f, 0.0f), m_fallSpeed(0.0f),
+              m_groundY(0.0f) {}
 
         /* 0x00 */ Vector3 m_position;
         /* 0x0C */ Angle3 m_rotation;
