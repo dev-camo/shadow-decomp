@@ -35,7 +35,7 @@ CHECK_SIZEOF(StretchGrassParams, 0x14);
 struct StretchGrassState {
     StretchGrassState()
         : m_mode(MODE_NEW), m_stretch(0.0f), m_speed(0.0f), m_position(0.0f, 0.0f, 0.0f),
-          m_timer(0.0f), m_released(false) {}
+          m_rotation(0.0f, 0.0f, 0.0f), m_timer(0.0f), m_released(false) {}
 
     /* The values of m_mode (names inferred from the code that sets each value): MODE_NEW after
      * construction, MODE_WAITING for a character, MODE_STRETCHING with a character on it,
@@ -63,12 +63,25 @@ struct StretchGrassState {
 };
 CHECK_SIZEOF_GC(StretchGrassState, 0x2C);
 
+/* What OnDraw draws (names inferred). It is a record of its own because OnDraw forms its address in
+ * the PS2 release (SLUS-21261, 0x323D5C) and reaches the members from there. */
+struct StretchGrassModel {
+    StretchGrassModel() : m_clump(0), m_clumpOne(0), m_animation(0), m_stretch(0.0f), m_state(0) {}
+
+    /* 0x00 */ RpClump *m_clump;               /* JG0404STRETCH.DFF */
+    /* 0x04 */ RpClump *m_clumpOne;            /* JG0404STRETCHONE.DFF */
+    /* 0x08 */ RpDMorphAnimation *m_animation; /* JG0404STRETCH.DMA, handed to m_clump's atomics */
+    /* 0x0C */ float m_stretch;                /* the stretch that OnDraw uses as morph weight */
+    /* 0x10 */ StretchGrassState *m_state;     /* the gadget's own state */
+};
+CHECK_SIZEOF(StretchGrassModel, 0x14);
+
 /* StretchGrass::SetStretchGrass (class name from RTTI; the gadget's descriptor is "NOBI_KUSA"): a
  * stretching grass. A character in its collision sphere is taken out of control and carried while
  * the grass stretches up to its "length"; the grass then holds for its "charge" time and springs
  * back, launching the character at a speed that the parameter "level" selects. The grass is drawn
  * through a draw layer: with the delta morph clump of JG0404STRETCH.DFF when it is the grass
- * selected globally (the one that last began carrying a character) and its draw stretch is nonzero,
+ * selected globally (the one that last began carrying a character) and its model is stretched,
  * otherwise with the clump of JG0404STRETCHONE.DFF (behaviour inferred). Method names marked "(name
  * inferred)" and the member names are inferred. */
 class SetStretchGrass : public Gadget {
@@ -103,11 +116,7 @@ class SetStretchGrass : public Gadget {
     /* 0x30 */ StretchGrassParams m_params;
     /* 0x44 */ StretchGrassState m_state;
     /* 0x70 */ boost::shared_ptr<GadgetCharInfo> m_charInfo; /* follows the tip of the grass */
-    /* 0x78 */ RpClump *m_clump;                             /* JG0404STRETCH.DFF */
-    /* 0x7C */ RpClump *m_clumpOne;                          /* JG0404STRETCHONE.DFF */
-    /* 0x80 */ RpDMorphAnimation *m_animation; /* JG0404STRETCH.DMA, handed to m_clump's atomics */
-    /* 0x84 */ float m_drawStretch; /* the stretch the draw callback uses as morph weight */
-    /* 0x88 */ StretchGrassState *m_drawState; /* &m_state */
+    /* 0x78 */ StretchGrassModel m_model;
     /* 0x8C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colli;
     /* 0x94 */ boost::shared_ptr<Target> m_target;
     /* 0x9C */ boost::shared_ptr<Render> m_layer;
