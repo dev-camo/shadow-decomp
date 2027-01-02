@@ -46,7 +46,9 @@ template <class T> struct __list_default_allocator<allocator<T>, T> {
     typedef int type;
 };
 
-/* Tag for std::list::insert(iterator, InputIterator, InputIterator) dispatch. */
+/* Tag for the dispatch of std::list::insert(iterator, InputIterator, InputIterator) and of the
+ * constructor behind it. The PS2 release (SLUS-21261) shows the second one: choose_insert passes
+ * the tag's byte on to init (0x39EFC0 to 0x39EFE0). */
 template <bool B> struct __list_int2type {};
 
 /* The implementation of every list: the size, paired with the value allocator, then the sentinel
@@ -213,7 +215,11 @@ template <class T, class Allocator> class __list_imp {
         insert(end(), x);
     }
     void remove(const value_type &x) {
+#ifdef PLATFORM_PS2
+        remove_if(__binder2nd_ref<equal_to<value_type> >(equal_to<value_type>(), x));
+#else
         remove_if(bind2nd(equal_to<value_type>(), x));
+#endif
     }
     template <class Predicate> void remove_if(Predicate pred);
     iterator insert(iterator position, const value_type &x);
@@ -402,12 +408,20 @@ template <class T, class Allocator> class __list_base : public __list_imp<T, All
     __list_base() {}
     template <class InputIterator>
     __list_base(InputIterator first, InputIterator last, const Allocator &a) : base(a) {
-        init(first, last);
+        init(first, last, __list_int2type<false>());
     }
     template <class InputIterator>
-    void init(InputIterator first, InputIterator last) {
+    void init(InputIterator first, InputIterator last, __list_int2type<false>) {
         base::do_insert(first, last);
     }
+#ifdef PLATFORM_PS2
+    /* The PS2 release (SLUS-21261) has copies for the camera requests (0x54B5A0) and for the
+     * vibration requests (0x659290). Their callers expand only the list's own insert. The
+     * GameCube's callers go straight to __list_imp's. */
+    typename base::iterator insert(typename base::iterator position, const T &x) {
+        return base::insert(position, x);
+    }
+#endif
     void splice(typename base::iterator position, __list_base &x) {
         base::splice(position, x);
     }
@@ -502,7 +516,21 @@ void __list_imp<T, Allocator>::merge(__list_imp &x, Compare comp) {
 }
 
 /* A list of objects. */
-template <class T, class Allocator> class list : public __list_base<T, Allocator> {};
+template <class T, class Allocator> class list : public __list_base<T, Allocator> {
+#ifdef PLATFORM_PS2
+    /* Both forms of insert stand here because the first one would hide an inherited second one. */
+    typedef __list_base<T, Allocator> base;
+
+  public:
+    typename base::iterator insert(typename base::iterator position, const T &x) {
+        return base::insert(position, x);
+    }
+    template <class InputIterator>
+    void insert(typename base::iterator position, InputIterator first, InputIterator last) {
+        base::choose_insert(position, first, last, __list_int2type<false>());
+    }
+#endif
+};
 
 /* A list of T pointers stored as void pointers. */
 template <class T, class Allocator>
