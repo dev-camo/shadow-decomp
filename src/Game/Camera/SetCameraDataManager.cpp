@@ -17,16 +17,23 @@ namespace {
 enum { CURRENT_VERSION = 3, CURRENT_RELEASE = 20041107 };
 
 /* The start of a stgXXXX_cam.dat file (names inferred). No function reads the stage number, which
- * is the one in the file's name, or the words at 0xC and 0x10, which are 1 and 0 in all files. */
+ * is the one in the file's name, or the word at 0xC, which is 1 in all files. */
 struct SetCameraFileHeader {
-    /* 0x00 */ u32 version;
-    /* 0x04 */ u32 release;
-    /* 0x08 */ u32 stageNumber;
-    /* 0x0C */ u32 field_0xC;
-    /* 0x10 */ u32 field_0x10;
-    /* 0x14 */ u32 count;
+    /* 0x0 */ u32 version;
+    /* 0x4 */ u32 release;
+    /* 0x8 */ u32 stageNumber;
+    /* 0xC */ u32 field_0xC;
 };
-CHECK_SIZEOF(SetCameraFileHeader, 0x18);
+CHECK_SIZEOF(SetCameraFileHeader, 0x10);
+
+/* What follows it, in front of the entries (names inferred). A record of its own: the PS2 release
+ * (SLUS-21261) takes its address (0x436C88) and finds the entries behind it (0x436C9C). The first
+ * word is 0 in all files, and no function reads it. */
+struct SetCameraListHeader {
+    /* 0x0 */ u32 field_0x0;
+    /* 0x4 */ u32 count;
+};
+CHECK_SIZEOF(SetCameraListHeader, 0x8);
 
 } // namespace
 
@@ -80,9 +87,10 @@ bool SetCameraDataManager::ParseData(const void *data) {
                 "WORNING: SetDataVersion is invalid. DataVersion:%d-Release:%d, CurrentVersion:%d-Release:%d\n",
                 header->version, header->release, CURRENT_VERSION, CURRENT_RELEASE);
         }
-        u32 count = header->count;
+        const SetCameraListHeader *list = reinterpret_cast<const SetCameraListHeader *>(header + 1);
+        u32 count = list->count;
         m_data.reserve(count);
-        const SetCameraData *entry = reinterpret_cast<const SetCameraData *>(header + 1);
+        const SetCameraData *entry = reinterpret_cast<const SetCameraData *>(list + 1);
         for (u32 i = 0; i < count; ++i) {
             m_data.push_back(new SetCameraData(*entry));
             ++entry;
