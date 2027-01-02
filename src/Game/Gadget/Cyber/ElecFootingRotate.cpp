@@ -178,7 +178,6 @@ void ElecFootingRotate::UpdateBody(float dt) {
 /* ReadOwner restarts the circle angle from the owner's y rotation, also when the footings are
  * kept. */
 void ElecFootingRotate::ResetFromOwner(SetAdapter *owner) {
-    ObjList::iterator it;
     u32 objNum = m_params.objNum;
 
     ReadOwner(owner);
@@ -187,7 +186,7 @@ void ElecFootingRotate::ResetFromOwner(SetAdapter *owner) {
         CreateObjs();
     }
 
-    for (it = m_objs.begin(); it != m_objs.end(); it++) {
+    for (ObjList::iterator it = m_objs.begin(); it != m_objs.end(); it++) {
         (*it)->Reset();
     }
 }

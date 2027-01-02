@@ -93,6 +93,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
     int group = CULLING_GROUP_1;
     u32 groundAttr = 0;
     u32 groundKind = 0;
+    Vector3 groundPoint;
     CollisionFilterParam filterParam;
     filterParam.mask = 0x3A93;
     if (vehicle) {
@@ -115,7 +116,6 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
     }
 
     float normalCount = 0.0f;
-    Vector3 groundPoint;
     bool onGround = false;
     bool keepGoing;
     do {

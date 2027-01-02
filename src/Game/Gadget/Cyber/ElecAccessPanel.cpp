@@ -48,8 +48,10 @@ static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     ElecAccessPanel **panel = static_cast<ElecAccessPanel **>(arg);
 
     if (panel) {
-        if (SwitchManager::Instance()->GetState((*panel)->m_comId) != 1) {
-            SwitchManager::Instance()->SetState((*panel)->m_comId, 1);
+        const u8 comId = (*panel)->m_comId;
+        if (SwitchManager::Instance()->GetState(comId) != 1) {
+            const u8 panelComId = (*panel)->m_comId;
+            SwitchManager::Instance()->SetState(panelComId, 1);
             (*panel)->Activate();
         }
     }
