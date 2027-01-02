@@ -611,12 +611,13 @@ void CameraDemo::StartLookFront() {
      * are explained at LookFrontImpl. */
     CameraModeParam params;
     params.SetViewAngles(DiagonalToViewAngles(DegreesToRadians(140.0f)));
-    params.m_float[0] = 200.0f;
-    params.m_float[1] = 15.0f;
-    params.m_float[2] = 10.0f;
-    params.m_float[3] = 360.0f;
-    params.m_float[4] = 60.0f;
-    params.m_float[5] = 180.0f;
+    float *values = params.m_float;
+    values[0] = 200.0f;
+    values[1] = 15.0f;
+    values[2] = 10.0f;
+    values[3] = 360.0f;
+    values[4] = 60.0f;
+    values[5] = 180.0f;
     CameraAdjustParam adjustParams(1.0f, 2.0f);
     CameraAdjustParam returnAdjustParams(0.0f, 0.5f);
     boost::shared_ptr<CameraMode> mode =

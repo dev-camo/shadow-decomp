@@ -234,8 +234,9 @@ bool BossCtrlUnit_FixLookCharCamera::Update(float arg) {
             if (!playerStatus ||
                 playerStatus->m_buttons.GetCommandB() != ActionButtons::COMMAND_B_CONTROL_VEHICLE) {
                 CameraModeParam params;
-                params.m_float[0] = m_behindOffset;
-                params.m_float[1] = m_headOffset;
+                float *values = params.m_float;
+                values[0] = m_behindOffset;
+                values[1] = m_headOffset;
                 CameraAdjustParam start(m_startAdjustSec);
                 CameraAdjustParam end(m_endAdjustSec);
                 boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode =
