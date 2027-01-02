@@ -85,34 +85,30 @@ void EffectGlobalParamUSA::Update(float dt) {
     switch (m_paramData->type) {
     case ::Effect::System::EFFECT_GLOBAL_PARAM_VOLUME_SHADOW: {
         VolumeShadowParam result = m_targetVolumeShadow;
+        const VolumeShadowParam &initial = m_initialVolumeShadow;
         if (m_progress < 0.9999f) {
-            if (result.m_enable || m_initialVolumeShadow.m_enable) {
+            if (result.m_enable || initial.m_enable) {
                 result.m_enable = true;
             } else {
                 result.m_enable = false;
             }
-            if (result.m_overlapMax != m_initialVolumeShadow.m_overlapMax) {
-                /* The original converts the interpolated value to a signed 32-bit integer and keeps
-                 * only its low 8 bits in this int field. The value must be finite with a truncated
-                 * result that fits in s32 (native conversion without a range check). */
+            if (result.m_overlapMax != initial.m_overlapMax) {
+                /* The original keeps only the low 8 bits of the interpolated count. Both counts
+                 * have to lie between 0 and 255: the conversion is undefined for other values. */
                 result.m_overlapMax = static_cast<unsigned char>(
-                    static_cast<s32>(result.m_overlapMax * m_progress +
-                                     m_initialVolumeShadow.m_overlapMax * (1.0f - m_progress)));
+                    result.m_overlapMax * m_progress + initial.m_overlapMax * (1.0f - m_progress));
             }
-            if (result.m_color.red != m_initialVolumeShadow.m_color.red) {
+            if (result.m_color.red != initial.m_color.red) {
                 result.m_color.red =
-                    static_cast<int>(result.m_color.red * m_progress +
-                                     m_initialVolumeShadow.m_color.red * (1.0f - m_progress));
+                    result.m_color.red * m_progress + initial.m_color.red * (1.0f - m_progress);
             }
-            if (result.m_color.blue != m_initialVolumeShadow.m_color.blue) {
+            if (result.m_color.blue != initial.m_color.blue) {
                 result.m_color.blue =
-                    static_cast<int>(result.m_color.blue * m_progress +
-                                     m_initialVolumeShadow.m_color.blue * (1.0f - m_progress));
+                    result.m_color.blue * m_progress + initial.m_color.blue * (1.0f - m_progress);
             }
-            if (result.m_color.green != m_initialVolumeShadow.m_color.green) {
+            if (result.m_color.green != initial.m_color.green) {
                 result.m_color.green =
-                    static_cast<int>(result.m_color.green * m_progress +
-                                     m_initialVolumeShadow.m_color.green * (1.0f - m_progress));
+                    result.m_color.green * m_progress + initial.m_color.green * (1.0f - m_progress);
             }
         }
         manager->SetVolumeShadowParam(result);

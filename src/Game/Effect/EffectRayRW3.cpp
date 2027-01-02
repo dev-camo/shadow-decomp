@@ -82,6 +82,7 @@ void EffectRayRW3::Render() {
     Vector3 endpoint;
     Vector3 direction;
     Vector3 cameraDirection;
+    RwRGBAReal scale;
     System::EffectRayExecUnit *ray = m_head;
     /* Both degenerate paths leave the slice unwritten; the later draw loop still submits it
      * (zeroed on allocation in portable builds; earlier vertices stay on later skips in both). */
@@ -117,7 +118,6 @@ void EffectRayRW3::Render() {
         side.Normalize();
         side *= 0.5f * ray->m_width;
 
-        RwRGBAReal scale;
         scale.red = ((ray->m_color[0] >> System::MATERIAL_FRACTION_BITS) & 0xFF) / 255.0f;
         scale.green = ((ray->m_color[1] >> System::MATERIAL_FRACTION_BITS) & 0xFF) / 255.0f;
         scale.blue = ((ray->m_color[2] >> System::MATERIAL_FRACTION_BITS) & 0xFF) / 255.0f;

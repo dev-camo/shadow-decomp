@@ -105,8 +105,9 @@ void KageTask::Add(const KageEntry &shadow) {
 
 void KageTask::Draw(RednerDrawArgs &) {
     RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
+    RwMatrix *matrix = &frame->modelling;
     for (std::list<KageEntry>::iterator it = m_shadows.begin(); it != m_shadows.end(); it++) {
-        frame->modelling = ToRwMatrix(it->matrix);
+        *matrix = ToRwMatrix(it->matrix);
         RwFrameUpdateObjects(frame);
         RpClumpRender(m_clump);
     }
