@@ -127,9 +127,9 @@ void CameraScreenManager::Reset2D() {
     RwFrameSetIdentity(frame);
     RwFrameTransform(frame, &transform, rwCOMBINEPOSTCONCAT);
 
-    RwCamera *camera = m_camera;
-    if (!IsNearEqual(m_savedViewWindow.x, camera->viewWindow.x) ||
-        !IsNearEqual(m_savedViewWindow.y, camera->viewWindow.y)) {
+    const RwV2d *current = &m_camera->viewWindow;
+    if (!IsNearEqual(m_savedViewWindow.x, current->x) ||
+        !IsNearEqual(m_savedViewWindow.y, current->y)) {
         RwV2d viewWindow;
         viewWindow.x = m_savedViewWindow.x;
         viewWindow.y = m_savedViewWindow.y;
