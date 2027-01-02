@@ -427,6 +427,8 @@ def configure_ps2(
                 Object(Matching, "Game/Boss/Diablon/DiablonDesireBomb.cpp"),
                 Object(Matching, "Game/Gadget/Common/HintController.cpp"),
                 Object(Matching, "Game/Effect/EffectLauncherPJS.cpp"),
+                Object(Matching, "Game/Effect/EffectManagerPJS.cpp"),
+                Object(Matching, "Game/Effect/EffectVolumeShadowUSA.cpp"),
                 Object(Matching, "Game/Gadget/BlackComet/BAShield.cpp"),
                 Object(Matching, "Game/Gadget/BlackComet/BDTrue.cpp"),
                 Object(Matching, "Game/Mission/Message.cpp"),
@@ -503,11 +505,9 @@ def configure_ps2(
                     NonMatching, "Game/Math/Angle.cpp", cflags=flags("auto,deferred")
                 ),
                 Object(
-                    NonMatching, "Game/Effect/EffectManagerRW3.cpp", cflags=effect_flags
+                    Matching, "Game/Effect/EffectManagerRW3.cpp", cflags=effect_flags
                 ),
-                Object(
-                    NonMatching, "Game/Effect/EffectBlurRW3.cpp", cflags=effect_flags
-                ),
+                Object(Matching, "Game/Effect/EffectBlurRW3.cpp", cflags=effect_flags),
                 Object(
                     NonMatching, "Game/Effect/EffectGlareRW3.cpp", cflags=effect_flags
                 ),

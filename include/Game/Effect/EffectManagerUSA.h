@@ -63,6 +63,10 @@ class EffectManagerUSA : public ::Effect::RW3::EffectManagerRW3 {
     EffectManagerUSA &operator=(const EffectManagerUSA &);
 };
 CHECK_SIZEOF_GC(EffectManagerUSA, 0x58);
+/* PS2 release (SLUS_212.61): SetVolumeShadowParam (0x4839D8) loads m_volumeShadows from 0x4C, and
+ * EffectManagerPJS's RTTI base list (offset word at 0x8073B4) places Singleton at offset 0x50. */
+CHECK_OFFSETOF_PS2(EffectManagerUSA, m_volumeShadows, 0x4C);
+CHECK_SIZEOF_PS2(EffectManagerUSA, 0x50);
 
 } // namespace Effect
 } // namespace System

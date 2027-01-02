@@ -638,6 +638,15 @@ extern RwGlobals *RwEngineInstance;
     (RwEngineInstance->dOpenDevice.fpRenderStateGet((state), (value)))
 #define RwIm2DGetNearScreenZ() (RwEngineInstance->dOpenDevice.zBufferNear)
 #define RwIm2DGetFarScreenZ() (RwEngineInstance->dOpenDevice.zBufferFar)
+/* The GameCube's 2D vertex has no member for the camera space depth, so the value is dropped.
+ * Inferred from the PlayStation 2 RW3 screen-effect constructors and AllocateGrid (SLUS_212.61
+ * 0x5C47B8, 0x5C641C, 0x5CB74C, 0x5CCF50, 0x5CE3B0, 0x5CE744 and 0x5CF800), which store
+ * camera->nearPlane at offset 0x0C between z and recipZ. */
+#ifdef PLATFORM_PS2
+#define RwIm2DVertexSetCameraZ(vert, camz) ((vert)->cameraZ = (camz))
+#else
+#define RwIm2DVertexSetCameraZ(vert, camz)
+#endif
 /* The GameCube's 2D vertex has no member for the reciprocal of the camera space depth, so the value
  * is dropped. Inferred from CharsetProcessString, whose PlayStation 2 version computes it
  * (0x0021D30C) and stores it in each vertex (0x0021D53C), and from the constructor of
@@ -2146,6 +2155,14 @@ RwBool RwTextureRasterGenerateMipmaps(RwRaster *raster, RwImage *image);
 /* rasters */
 /* copy the frame buffer into a camera texture */
 void RwGameCubeCameraTextureFlush(RwRaster *raster, RwBool boxFilter);
+#ifdef PLATFORM_PS2
+/* Inferred name. Returns the last finished PlayStation 2 display raster stored at SLUS_212.61
+ * 0x8820A8 (SLPM_661.66 0x882BA8, SLES_535.42 0x884228, SLKA_253.35 0x882C28; getter at 0x24C6D8,
+ * paired with the draw raster at +4, created at 0x24BA08 and updated at 0x24B508). */
+RwRaster *GetSkyDisplayRaster(void);
+/* Gives the raster a place of its own in the texture cache, or takes it away again. */
+RwBool RpSkyTexCacheRasterLock(RwRaster *raster, RwBool lock);
+#endif
 RwRaster *RwRasterCreate(RwInt32 width, RwInt32 height, RwInt32 depth, RwInt32 flags);
 RwBool RwRasterDestroy(RwRaster *raster);
 RwRaster *RwRasterGetOffset(RwRaster *raster, RwInt16 *xOffset, RwInt16 *yOffset);
@@ -2310,7 +2327,7 @@ struct RwIm2DVertex {
     /* 0x00 */ RwReal x;
     /* 0x04 */ RwReal y;
     /* 0x08 */ RwReal z;
-    /* 0x0C */ RwUInt32 pad0;
+    /* 0x0C */ RwReal cameraZ; /* camera space depth */
     /* 0x10 */ RwReal u;
     /* 0x14 */ RwReal v;
     /* 0x18 */ RwReal recipZ; /* the reciprocal of the camera space depth */
