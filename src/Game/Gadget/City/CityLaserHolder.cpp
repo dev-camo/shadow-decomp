@@ -232,9 +232,10 @@ void CityLaser::Update(float dt) {
                         boost::shared_ptr<CharaColliBase> target = (*iterator)->GetTarget().lock();
 
                         if (target) {
-                            std::vector<boost::weak_ptr<CharaColliBase> >::iterator known;
+                            std::vector<boost::weak_ptr<CharaColliBase> >::iterator known =
+                                m_hits.begin();
 
-                            for (known = m_hits.begin(); known != m_hits.end(); known++) {
+                            for (; known != m_hits.end(); known++) {
                                 boost::shared_ptr<CharaColliBase> listed = known->lock();
 
                                 if (listed && listed == target) {
