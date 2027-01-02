@@ -47,8 +47,8 @@ bool NpcMotion::TrySetup() {
         Setup();
         m_npcOwner->m_status.Set(PlayerStatus::Loaded2);
         m_npcOwner->m_status.Set(PlayerStatus::Loaded1);
-        State state = m_motionState;
-        if (state != STATE_MAX) {
+        if (m_motionState != STATE_MAX) {
+            State state = m_motionState;
             /* SetMotion does nothing for the state that is set already. */
             m_motionState = STATE_MAX;
             SetMotion(state, 0.0f);

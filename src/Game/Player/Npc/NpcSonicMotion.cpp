@@ -279,39 +279,38 @@ void MotionImpl::PostUpdateDefault() {
  * was. */
 void MotionImpl::PreUpdateSpeedBlend() {
     float value = m_motionParameter;
-    int first;
-    int second;
+    int motions[2];
     int phase;
 
     if (value < 1.0f) {
         m_blendRatio = value;
-        first = s_speedBlendMotions[0][0];
-        second = s_speedBlendMotions[0][1];
+        motions[0] = s_speedBlendMotions[0][0];
+        motions[1] = s_speedBlendMotions[0][1];
         phase = 1;
         m_speedFactor = 1.0f;
     } else if (value < 2.0f) {
         m_blendRatio = value - 1.0f;
-        first = s_speedBlendMotions[1][0];
-        second = s_speedBlendMotions[1][1];
+        motions[0] = s_speedBlendMotions[1][0];
+        motions[1] = s_speedBlendMotions[1][1];
         phase = 2;
         m_speedFactor = 1.0f;
     } else if (value < 3.0f) {
         m_blendRatio = value - 2.0f;
-        first = s_speedBlendMotions[2][0];
-        second = s_speedBlendMotions[2][1];
+        motions[0] = s_speedBlendMotions[2][0];
+        motions[1] = s_speedBlendMotions[2][1];
         phase = 3;
         m_speedFactor = 1.0f;
     } else {
         m_blendRatio = value - 3.0f;
-        first = s_speedBlendMotions[3][0];
-        second = s_speedBlendMotions[3][1];
+        motions[0] = s_speedBlendMotions[3][0];
+        motions[1] = s_speedBlendMotions[3][1];
         m_blendRatio = m_blendRatio < 1.0f ? m_blendRatio : 1.0f;
         m_speedFactor = 1.0f;
         phase = 4;
     }
 
-    m_requestedMotions[0] = first + (m_firstMotionId - 1);
-    m_requestedMotions[1] = second + (m_firstMotionId - 1);
+    m_requestedMotions[0] = motions[0] + (m_firstMotionId - 1);
+    m_requestedMotions[1] = motions[1] + (m_firstMotionId - 1);
     if (m_phase != phase) {
         if (m_phase > 0) {
             m_blendFrames = 0.0f;
