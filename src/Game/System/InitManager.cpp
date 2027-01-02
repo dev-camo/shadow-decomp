@@ -5,7 +5,12 @@
  * EventMovieManager.cpp. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/System/InitManager.h"
+#if defined(PLATFORM_PS2)
+#include "ps2/kernel.h"
+#include <cstdio>
+#elif !defined(VERSION_GUPE8P)
 #include "Game/System/MemoryFunctions.h"
+#endif
 #include <cstring>
 
 /* Set while Register or Unregister searches the records (name inferred; nothing in the GameCube
@@ -19,7 +24,13 @@ InitManager::InitManager() {
 }
 
 bool InitManager::Register(void *owner, Kind kind, const char *name) {
-#if !defined(VERSION_GUPE8P)
+#if defined(PLATFORM_PS2)
+    while (s_searching) {
+        /* "InitManager has a thread collision... waiting to avoid it" */
+        std::printf("InitManagerがスレッド衝突...回避待ち\n");
+        DelayThread(1);
+    }
+#elif !defined(VERSION_GUPE8P)
     BeginCriticalRegion();
 #endif
     s_searching = true;
@@ -30,7 +41,7 @@ bool InitManager::Register(void *owner, Kind kind, const char *name) {
             Record *record = &m_records[m_next];
             record->m_owner = owner;
             record->m_kind = kind;
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(PLATFORM_PS2)
             EndCriticalRegion();
 #endif
             s_searching = false;
@@ -41,14 +52,20 @@ bool InitManager::Register(void *owner, Kind kind, const char *name) {
             m_next = 0;
         }
     } while (m_next != start);
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(PLATFORM_PS2)
     EndCriticalRegion();
 #endif
     return false;
 }
 
 bool InitManager::Unregister(void *owner) {
-#if !defined(VERSION_GUPE8P)
+#if defined(PLATFORM_PS2)
+    while (s_searching) {
+        /* "InitManager has a thread collision... waiting to avoid it" */
+        std::printf("InitManagerがスレッド衝突...回避待ち\n");
+        DelayThread(1);
+    }
+#elif !defined(VERSION_GUPE8P)
     BeginCriticalRegion();
 #endif
     s_searching = true;
@@ -57,7 +74,7 @@ bool InitManager::Unregister(void *owner) {
         Record *record = &m_records[m_next];
         if (record->m_used && record->m_owner == owner) {
             record->m_used = 0;
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(PLATFORM_PS2)
             EndCriticalRegion();
 #endif
             s_searching = false;
@@ -75,7 +92,7 @@ bool InitManager::Unregister(void *owner) {
             m_next = 0;
         }
     } while (m_next != start);
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(PLATFORM_PS2)
     EndCriticalRegion();
 #endif
     s_searching = false;
