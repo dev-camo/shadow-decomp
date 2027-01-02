@@ -59,12 +59,12 @@ int AdvMessageManager::Draw(int id, int branch, float x, float y, bool center) {
         } else {
             m_message->m_alignment = TMessageDisp::ALIGN_LEFT;
         }
-#if defined(VERSION_GUPE8P)
+#if defined(VERSION_GUPE8P) || defined(PLATFORM_PS2)
         m_message->DrawMessage(id, branch, 0, x / 512.0f, 1.0f - y / g_gameState.screenHeight, NULL,
                                0);
 #else
-        /* When IsPal50Hz returns nonzero (only PAL ever sets its flag), the height is a fixed
-         * 528 lines. */
+        /* When IsPal50Hz returns nonzero (only PAL ever sets its flag), the height is a fixed 528
+         * lines. The PS2 releases do not ask for it. */
         if (IsPal50Hz() == 0) {
             m_message->DrawMessage(id, branch, 0, x / 512.0f, 1.0f - y / g_gameState.screenHeight,
                                    NULL, 0);
@@ -90,12 +90,12 @@ int AdvMessageManager::DrawAtNode(int id, int branch, Chao::CSD::RCPtr<Chao::CSD
         } else {
             m_message->m_alignment = TMessageDisp::ALIGN_LEFT;
         }
-#if defined(VERSION_GUPE8P)
+#if defined(VERSION_GUPE8P) || defined(PLATFORM_PS2)
         m_message->DrawMessage(id, branch, 0, position.x / 512.0f,
                                1.0f - position.y / g_gameState.screenHeight, NULL, 0);
 #else
-        /* When IsPal50Hz returns nonzero (only PAL ever sets its flag), the height is a fixed
-         * 528 lines. */
+        /* When IsPal50Hz returns nonzero (only PAL ever sets its flag), the height is a fixed 528
+         * lines. The PS2 releases do not ask for it. */
         if (IsPal50Hz() == 0) {
             m_message->DrawMessage(id, branch, 0, position.x / 512.0f,
                                    1.0f - position.y / g_gameState.screenHeight, NULL, 0);

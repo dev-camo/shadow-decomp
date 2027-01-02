@@ -73,23 +73,23 @@ void ContinueAction::Update() {
             if (StageStatus::Instance()->GetPlayer(0)->m_lives.m_count == 0) {
                 SetManager::Instance()->Continue();
                 StageActionManager::Instance()->ChangeEntry(StageAction::TryAgain, true);
-            } else {
-                StageStatus::Instance()->Continue();
-#if defined(VERSION_GUPE8P)
-                MissionManager::Instance()->Continue();
-#endif
-                NpcManager::Instance()->Continue();
-                PlacePlayers(true);
-                for (int i = 0; i < 2; ++i) {
-                    boost::weak_ptr<CharInfo> wp = PlayerManager::Instance()->GetPlayer(i);
-                    boost::shared_ptr<CharInfo> sp = wp.lock();
-                    if (sp) {
-                        ResetPlayer(boost::weak_ptr<CharInfo>(sp));
-                    }
-                }
-                m_timer = 2;
-                m_state = STATE_REINIT;
+                return;
             }
+            StageStatus::Instance()->Continue();
+#if defined(VERSION_GUPE8P) || defined(VERSION_SLUS_212_61)
+            MissionManager::Instance()->Continue();
+#endif
+            NpcManager::Instance()->Continue();
+            PlacePlayers(true);
+            for (int i = 0; i < 2; ++i) {
+                boost::weak_ptr<CharInfo> wp = PlayerManager::Instance()->GetPlayer(i);
+                boost::shared_ptr<CharInfo> sp = wp.lock();
+                if (sp.get()) {
+                    ResetPlayer(boost::weak_ptr<CharInfo>(sp));
+                }
+            }
+            m_timer = 2;
+            m_state = STATE_REINIT;
         }
         break;
     case STATE_REINIT:
@@ -99,7 +99,7 @@ void ContinueAction::Update() {
                                     TStageInitalizeTask::STEP_KEEP_PLAYERS);
             StageActionManager::Instance()->ChangeEntry(StageAction::Init, true);
             EnemyManager::Instance()->Continue();
-#if !defined(VERSION_GUPE8P)
+#if !defined(VERSION_GUPE8P) && !defined(VERSION_SLUS_212_61)
             MissionManager::Instance()->Continue();
 #endif
             CLIGHT::Instance()->ClearNumPlayer();
