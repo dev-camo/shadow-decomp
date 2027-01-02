@@ -3,7 +3,9 @@
 #include <cmath>
 #include "Game/Effect/EffectVolumeShadowRW3.h"
 #include "Game/Effect/EffectSystemRW3.h"
+#ifndef PLATFORM_PS2
 #include <dolphin/gx/GXPixel.h>
+#endif
 #include <cstdint>
 
 namespace Effect {
@@ -20,9 +22,11 @@ void VolumeShadow::BeginFrontFacePass() {
     if (!m_shadowRaster) {
         return;
     }
+#ifndef PLATFORM_PS2
     if (!m_sceneRaster) {
         return;
     }
+#endif
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
     if (!system) {
         return;
@@ -51,9 +55,12 @@ void VolumeShadow::BeginFrontFacePass() {
     rect.w = m_cameraRaster->width;
     rect.h = m_cameraRaster->height;
     RwRasterSubRaster(m_shadowRaster, m_shadowRaster->parent, &rect);
+#ifdef PLATFORM_PS2
+    RwRaster *parent = GetSkyDisplayRaster();
+#else
     RwRasterSubRaster(m_sceneRaster, m_sceneRaster->parent, &rect);
-
     RwRaster *parent = m_cameraRaster->parent;
+#endif
     unsigned int parentWidth = parent->width;
     unsigned int parentHeight = parent->height;
     float u[2] = {(0.5f + xOffset) / parentWidth, (0.5f + (xOffset + rect.w)) / parentWidth};
@@ -76,7 +83,12 @@ void VolumeShadow::BeginFrontFacePass() {
     m_vertices[3].u = u[1];
     m_vertices[3].v = v[1];
 
+#ifdef PLATFORM_PS2
+    m_camera->frameBuffer = m_shadowRaster;
+    RpSkyTexCacheRasterLock(m_shadowRaster->parent, TRUE);
+#else
     RwGameCubeCameraTextureFlush(m_sceneRaster, FALSE);
+#endif
     RwRGBA clearColor = {0, 0, 0, 0};
     RwCameraClear(m_camera, &clearColor, rwCAMERACLEARIMAGE);
     if (RwCameraBeginUpdate(m_camera)) {
@@ -106,9 +118,13 @@ void VolumeShadow::BeginBackFacePass() {
     if (!m_shadowRaster) {
         return;
     }
+#ifdef PLATFORM_PS2
+    m_camera->frameBuffer = m_shadowRaster;
+#else
     if (!m_sceneRaster) {
         return;
     }
+#endif
     if (RwCameraBeginUpdate(m_camera)) {
         RwRenderStateSet(rwRENDERSTATECULLMODE,
                          reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLFRONT)));
@@ -118,7 +134,13 @@ void VolumeShadow::BeginBackFacePass() {
             RwRenderStateSet(rwRENDERSTATEDESTBLEND,
                              reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
         } else {
+#ifdef PLATFORM_PS2
+            /* PS2 GS ALPHA_1 value 0x800000A1 subtracts the back-face pass from the shadow
+             * raster: (Cd - Cs) * 1.0 + 0 (SLUS_212.61 0x5C8264..0x5C8270). */
+            RpSkyRenderStateSet(2, reinterpret_cast<void *>(std::uintptr_t(0x800000A1)));
+#else
             GXSetBlendMode(GX_BM_SUBTRACT, GX_BL_ONE, GX_BL_ONE, GX_LO_SET);
+#endif
         }
         RwCameraEndUpdate(m_camera);
     }
@@ -131,14 +153,18 @@ void VolumeShadow::EndPass(bool add, int overlapMax, const RwRGBA &color) {
     if (!m_shadowRaster) {
         return;
     }
+#ifndef PLATFORM_PS2
     if (!m_sceneRaster) {
         return;
     }
+#endif
     int i;
     for (i = 0; i < 4; i++) {
         RwIm2DVertexSetIntRGBA(&m_vertices[i], 255, 255, 255, 255);
     }
+#ifndef PLATFORM_PS2
     RwGameCubeCameraTextureFlush(m_shadowRaster, FALSE);
+#endif
     if (RwCameraBeginUpdate(m_camera)) {
         RwRenderStateSet(rwRENDERSTATECULLMODE,
                          reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLNONE)));
@@ -154,6 +180,9 @@ void VolumeShadow::EndPass(bool add, int overlapMax, const RwRGBA &color) {
         }
         RwCameraEndUpdate(m_camera);
     }
+#ifdef PLATFORM_PS2
+    m_camera->frameBuffer = m_cameraRaster;
+#else
     RwGameCubeCameraTextureFlush(m_shadowRaster, FALSE);
     if (RwCameraBeginUpdate(m_camera)) {
         RwRenderStateSet(rwRENDERSTATESRCBLEND,
@@ -164,7 +193,8 @@ void VolumeShadow::EndPass(bool add, int overlapMax, const RwRGBA &color) {
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, 4);
         RwCameraEndUpdate(m_camera);
     }
-    int alpha = color.alpha;
+#endif
+    unsigned int alpha = color.alpha;
     for (i = 0; i < 4; i++) {
         RwIm2DVertexSetIntRGBA(&m_vertices[i], color.red, color.green, color.blue, alpha);
     }
@@ -176,7 +206,13 @@ void VolumeShadow::EndPass(bool add, int overlapMax, const RwRGBA &color) {
             RwRenderStateSet(rwRENDERSTATEDESTBLEND,
                              reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
         } else {
+#ifdef PLATFORM_PS2
+            /* PS2 GS ALPHA_1 value 0x800000A1 subtracts the shadow raster from the framebuffer:
+             * (Cd - Cs) * 1.0 + 0 (SLUS_212.61 0x5C8864..0x5C8870). */
+            RpSkyRenderStateSet(2, reinterpret_cast<void *>(std::uintptr_t(0x800000A1)));
+#else
             GXSetBlendMode(GX_BM_SUBTRACT, GX_BL_ONE, GX_BL_ONE, GX_LO_SET);
+#endif
         }
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, 4);
         // A failed begin-update leaves the earlier state changes unrestored in the original.
@@ -199,6 +235,9 @@ void VolumeShadow::EndPass(bool add, int overlapMax, const RwRGBA &color) {
                          reinterpret_cast<void *>(std::uintptr_t(m_cullMode)));
         RwCameraEndUpdate(m_camera);
     }
+#ifdef PLATFORM_PS2
+    RpSkyTexCacheRasterLock(m_shadowRaster->parent, FALSE);
+#endif
 }
 
 void VolumeShadow::Draw(RpClump *clump, bool add, int overlapMax, const RwRGBA &color) {
