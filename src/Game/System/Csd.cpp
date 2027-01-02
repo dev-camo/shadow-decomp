@@ -431,8 +431,8 @@ bool TPjsSceneTourList::SetVisible(const char *name, bool isVisible) {
 }
 
 std::vector<TPjsSceneTourList::Entry>::iterator TPjsSceneTourList::Find(const char *name) {
-    std::vector<Entry>::iterator entry;
-    for (entry = m_entries.begin(); entry != m_entries.end(); entry++) {
+    std::vector<Entry>::iterator entry = m_entries.begin();
+    for (; entry != m_entries.end(); entry++) {
         if (entry->name == name) {
             return entry;
         }

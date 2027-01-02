@@ -324,9 +324,9 @@ void RollCircle::BreakQueued() {
 }
 
 void RollCircle::BreakObj(u32 index) {
-    ObjList::iterator it;
+    ObjList::iterator it = m_objs.begin();
 
-    for (it = m_objs.begin(); it != m_objs.end(); it++) {
+    for (; it != m_objs.end(); it++) {
         if ((*it)->m_index == index) {
             (*it)->Break();
             break;

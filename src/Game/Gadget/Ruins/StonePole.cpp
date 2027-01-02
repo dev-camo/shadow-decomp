@@ -356,7 +356,7 @@ FallingStone *StonePole::FindStone(u32 index) {
     for (std::list<boost::shared_ptr<FallingStone> >::iterator it = m_stones.begin();
          it != m_stones.end(); it++) {
         if ((*it)->m_index == index) {
-            return it->get();
+            return (*it).get();
         }
     }
     return 0;

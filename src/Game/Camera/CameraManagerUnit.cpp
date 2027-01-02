@@ -110,7 +110,7 @@ void CameraManagerUnit::AddMode(boost::shared_ptr<CameraMode> mode) {
 void CameraManagerUnit::RemoveExpiredMode() {
     for (std::list<boost::weak_ptr<CameraMode> >::iterator it = m_modes.begin();
          it != m_modes.end(); it++) {
-        if (it->expired()) {
+        if ((*it).expired()) {
             m_modes.erase(it);
             break;
         }
@@ -123,8 +123,8 @@ void CameraManagerUnit::RemoveExpiredMode() {
  * keeps running. request must be live and hold a live mode, and every listed request must still be
  * live. */
 void CameraManagerUnit::AddRequest(boost::shared_ptr<CameraRequest> request) {
-    std::list<boost::weak_ptr<CameraRequest> >::iterator it;
-    for (it = m_requests.begin(); it != m_requests.end(); it++) {
+    std::list<boost::weak_ptr<CameraRequest> >::iterator it = m_requests.begin();
+    for (; it != m_requests.end(); it++) {
         if (HasPriorityOver(request.get(), it->lock().get())) {
             break;
         }
@@ -151,8 +151,8 @@ void CameraManagerUnit::AddRequest(boost::shared_ptr<CameraRequest> request) {
  * request becomes the current one: its mode is switched on (unless it kept running), and its
  * adjuster starts from the unit's view. request must be live and hold a live mode. */
 void CameraManagerUnit::RemoveRequest(CameraRequest *request) {
-    std::list<boost::weak_ptr<CameraRequest> >::iterator it;
-    for (it = m_requests.begin(); it != m_requests.end(); it++) {
+    std::list<boost::weak_ptr<CameraRequest> >::iterator it = m_requests.begin();
+    for (; it != m_requests.end(); it++) {
         if (it->expired()) {
             break;
         }
