@@ -335,8 +335,8 @@ bool Phase::phaseImpl::UpdateCharacterSelect() {
             AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
             g_gameState.sequence.characters[0] =
                 static_cast<CharacterId>(m_settings.Get().cursor[0] + CHARACTER_SHADOW);
-#if defined(VERSION_GUPE8P)
-            GamePeripheralSingleton::Instance()->m_userPads[0] = GetLastDecidePad();
+#if defined(VERSION_GUPE8P) || defined(VERSION_SLUS_212_61)
+            GamePeripheralSingleton::Instance()->SetUserPad(0, GetLastDecidePad());
 #endif
             scene = m_project->GetScene("Cursor1P");
             scene->SetMotion("On");
@@ -399,8 +399,8 @@ bool Phase::phaseImpl::UpdateCharacterSelect() {
             AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
             g_gameState.sequence.characters[1] =
                 static_cast<CharacterId>(m_settings.Get().cursor[1] + CHARACTER_SHADOW);
-#if defined(VERSION_GUPE8P)
-            GamePeripheralSingleton::Instance()->m_userPads[1] = GetLastDecidePad();
+#if defined(VERSION_GUPE8P) || defined(VERSION_SLUS_212_61)
+            GamePeripheralSingleton::Instance()->SetUserPad(1, GetLastDecidePad());
 #endif
             scene = m_project->GetScene("Cursor2P");
             scene->SetMotion("On");

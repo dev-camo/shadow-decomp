@@ -366,7 +366,7 @@ void Phase::phaseImpl::UpdateSelect() {
                 AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
                 StartSelectedStage();
                 ChangeState(STATE_START_STAGE, true);
-                GamePeripheralSingleton::Instance()->SetUserPad(GetLastDecidePad());
+                GamePeripheralSingleton::Instance()->SetUserPad(0, GetLastDecidePad());
             } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
                 m_step = STEP_3;
                 m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])

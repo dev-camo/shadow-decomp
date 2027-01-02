@@ -267,13 +267,13 @@ void Phase::phaseImpl::UpdateMenu() {
                 m_state = STATE_START;
                 m_step = STEP_0;
                 AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
-                GamePeripheralSingleton::Instance()->SetUserPad(GetLastDecidePad());
+                GamePeripheralSingleton::Instance()->SetUserPad(0, GetLastDecidePad());
                 break;
             case ITEM_CONTINUE:
                 m_state = STATE_CONTINUE;
                 m_step = STEP_0;
                 AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
-                GamePeripheralSingleton::Instance()->SetUserPad(GetLastDecidePad());
+                GamePeripheralSingleton::Instance()->SetUserPad(0, GetLastDecidePad());
                 break;
             case ITEM_LIBRARY:
                 SetupLibraryStory();
@@ -286,7 +286,7 @@ void Phase::phaseImpl::UpdateMenu() {
                 m_state = STATE_START;
                 m_step = STEP_0;
                 AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
-                GamePeripheralSingleton::Instance()->SetUserPad(GetLastDecidePad());
+                GamePeripheralSingleton::Instance()->SetUserPad(0, GetLastDecidePad());
                 break;
             }
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
@@ -361,7 +361,7 @@ void Phase::phaseImpl::UpdateLibrary() {
             m_state = STATE_START;
             m_step = STEP_0;
             AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
-            GamePeripheralSingleton::Instance()->SetUserPad(GetLastDecidePad());
+            GamePeripheralSingleton::Instance()->SetUserPad(0, GetLastDecidePad());
         } else if (IsMenuButtonRepeated(MENU_BUTTON_UP, 4)) {
             if (m_entry > 1) {
                 m_entry--;

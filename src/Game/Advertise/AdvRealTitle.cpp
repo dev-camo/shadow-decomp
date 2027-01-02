@@ -479,7 +479,7 @@ void Phase::phaseImpl::UpdateHardMode() {
             m_nextState = STATE_START_HARD;
             m_restart = false;
             m_step = STEP_2;
-            GamePeripheralSingleton::Instance()->SetUserPad(GetLastDecidePad());
+            GamePeripheralSingleton::Instance()->SetUserPad(0, GetLastDecidePad());
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
             m_tours.GetTour(s_sceneNames[SCENE_MENU])
                 ->AddMotion("HardClose", TPjsSceneTour::REPEAT_ONCE);
