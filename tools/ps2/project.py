@@ -9,6 +9,8 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
+import yaml
+
 from tools.ninja_syntax import Writer, escape, escape_path
 from tools.project import (
     EXE,
@@ -624,7 +626,14 @@ def configure_ps2(
         ],
     )
 
-    if split:
+    # Keep the previous outputs above so Ninja updates their timestamps in its log.
+    # After a rename, wait for the new split before checking the source list.
+    settings = yaml.safe_load(config.config_path.read_text(encoding="utf-8"))
+    splits_path = Path(settings["splits"])
+    latest_input = max(
+        config.config_path.stat().st_mtime_ns, splits_path.stat().st_mtime_ns
+    )
+    if split and manifest.stat().st_mtime_ns >= latest_input:
         # The split names the files available for comparison in this release.
         # Only the explicit Matching entries replace a linker input.
         game_objects = config.libs[0]["objects"]
