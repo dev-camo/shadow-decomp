@@ -98,6 +98,13 @@ struct BossVarParam {
      * and name inferred). */
     void AddCtrlUnit(BossCtrlUnit *unit);
 
+    /* Returns the 16-bit motion id for a boss motion number (name inferred). The PS2 releases keep
+     * an out-of-line copy (SLUS_212.61 0x004FD570, SLPM_661.66 0x004FD990, SLES_535.42 0x004FDA10,
+     * SLKA_253.35 0x004FD9C0) called from the boss mode unit constructors. */
+    u16 GetMotionId(int id) const {
+        return m_motionIdBase + id;
+    }
+
     /* 0x04 */ BossParamTable *m_paramTable; /* not set by the constructor */
     /* 0x08 */ float m_fullHp;
     /* The next three words are used by BossModeCtrlUnit::Update (0x802925A0) as the current,
@@ -146,10 +153,10 @@ struct BossVarParam {
     /* 0x3C */ _stMtnPlayWork *m_motion; /* stMtnCreatePlayWork's result (0x8017A704) */
     /* 0x40 */ float field_0x40;         /* initialized to 1.0f; never read or written elsewhere */
     /* BossVarParam leaves this unset. BossMotion::Impl subtracts firstMotionNumber from the result
-     * of GetMotionId. Mode units add the motion number to this base and pass the 16-bit sum to
-     * stMtnRequestSingleMotion with m_motion. Unsigned: the PS2 release (SLUS-21261) loads
-     * belowHalfMotion before m_motionIdBase (0x58819C in EggMecaModeCtrlUnit_BELOW_HALF::Update);
-     * with s32 the loads swap. */
+     * of ResourceManager::GetMotionId. Mode and control units add the boss-relative motion number
+     * through GetMotionId and pass the 16-bit result to stMtnRequestSingleMotion. Unsigned: the
+     * PS2 release (SLUS_212.61) loads belowHalfMotion before m_motionIdBase (0x58819C in
+     * EggMecaModeCtrlUnit_BELOW_HALF::Update); with s32 the loads swap. */
     /* 0x44 */ u32 m_motionIdBase;
     /* 0x48 */ Vector3 m_modelOffset;
     /* BossCharaColli::Impl sets this pointer (0x801797E4) and clears it on destruction. */

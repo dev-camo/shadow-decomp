@@ -648,18 +648,4 @@ void MotionBlendMatrix(Matrix34 *result, Matrix34 *a, Matrix34 *b, float t);
 void MotionBlendMatrixRotation(Matrix34 *result, const Matrix34 *a, const Matrix34 *b, float t);
 }
 
-/* Returns whether player 0 of control is currently playing motionId (name inferred).
- * Matching workaround: no out-of-line copy is retained in any region. Converting the motion id
- * argument to unsigned short orders the id computation before the stMtnGetMotionId call and gives
- * it an inlined-parameter register order across five sites in USA (GUPE8P):
- * BlackDoomCtrlUnit_AlterEgo::Update (0x802BFD84, 0x802C018C, 0x802C0568),
- * BlackBull0210CtrlUnit_MoveMotion::Update (0x80232120), and
- * BlackBull0412CtrlUnit_MoveMotion::Update (0x8026D9D4). A plain (u16) cast lets MWCC call
- * stMtnGetMotionId first or emit extra instructions (AlterEgo::Update 1009 vs 1006 words,
- * BlackBull0210 12 differing words, BlackBull0412 141 vs 142 words). Revisit if the original
- * motion-control or boss motion-check helper is recovered. */
-inline bool IsMotionPlaying(_stMtnPlayWork *control, unsigned short motionId) {
-    return stMtnGetMotionId(control, 0) == motionId;
-}
-
 #endif

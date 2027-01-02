@@ -108,9 +108,9 @@ class HeavyDog0510ModeCtrlUnit_CHASE : public HeavyDog0510CtrlUnit {
         if (m_heavyDog0510Param->m_targetPosition.y < -52.0f) {
             if (m_timer > m_heavyDog0510Param->m_bombInterval) {
                 /* The same bomb as in HeavyDog0510ModeCtrlUnit_ATK_MINE's constructor. */
-                Matrix34 matrix;
                 MotionTransform *transform =
                     stMtnGetNodeTransform(m_heavyDog0510Param->m_motion, 0x1194);
+                Matrix34 matrix;
 
                 MotionMatrixToMatrix34(&matrix, &transform->matrix);
                 Vector3 position(GetTranslation(&matrix));
@@ -186,9 +186,9 @@ class HeavyDog0510ModeCtrlUnit_ESCAPE : public HeavyDog0510CtrlUnit {
         if (m_heavyDog0510Param->m_targetPosition.y < -52.0f) {
             if (m_timer > m_heavyDog0510Param->m_bombInterval) {
                 /* The same bomb as in HeavyDog0510ModeCtrlUnit_ATK_MINE's constructor. */
-                Matrix34 matrix;
                 MotionTransform *transform =
                     stMtnGetNodeTransform(m_heavyDog0510Param->m_motion, 0x1194);
+                Matrix34 matrix;
 
                 MotionMatrixToMatrix34(&matrix, &transform->matrix);
                 Vector3 position(GetTranslation(&matrix));
@@ -258,9 +258,9 @@ class HeavyDog0510ModeCtrlUnit_START : public HeavyDog0510CtrlUnit {
   public:
     HeavyDog0510ModeCtrlUnit_START(HeavyDog0510VarParam *param)
         : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
-        stMtnRequestSingleMotion(m_heavyDog0510Param->m_motion,
-                                 m_heavyDog0510Param->m_motionIdBase +
-                                     HeavyDog0510Motion::BOSSHEAVYDOG0510_START);
+        stMtnRequestSingleMotion(
+            m_heavyDog0510Param->m_motion,
+            m_heavyDog0510Param->GetMotionId(HeavyDog0510Motion::BOSSHEAVYDOG0510_START));
         m_heavyDog0510Param->m_charInfo->m_position = g_zeroVector;
         m_heavyDog0510Param->m_charInfo->m_rotation = g_zeroRotation;
         m_heavyDog0510Param->m_damageDisabled = 1;
@@ -277,9 +277,9 @@ class HeavyDog0510ModeCtrlUnit_START : public HeavyDog0510CtrlUnit {
     virtual ~HeavyDog0510ModeCtrlUnit_START() {
         stMtnPrepareBlendWithTarget(m_heavyDog0510Param->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestBlendFrame(m_heavyDog0510Param->m_motion, 0, 20.0f);
-        stMtnRequestSingleMotion(m_heavyDog0510Param->m_motion,
-                                 m_heavyDog0510Param->m_motionIdBase +
-                                     HeavyDog0510Motion::BOSSHEAVYDOG0510);
+        stMtnRequestSingleMotion(
+            m_heavyDog0510Param->m_motion,
+            m_heavyDog0510Param->GetMotionId(HeavyDog0510Motion::BOSSHEAVYDOG0510));
         m_heavyDog0510Param->m_damageDisabled = 0;
         m_heavyDog0510Param->m_battleActive = 1;
     }
@@ -297,9 +297,9 @@ class HeavyDog0510ModeCtrlUnit_BELOW_HALF : public HeavyDog0510CtrlUnit {
   public:
     HeavyDog0510ModeCtrlUnit_BELOW_HALF(HeavyDog0510VarParam *param)
         : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
-        stMtnRequestSingleMotion(m_heavyDog0510Param->m_motion,
-                                 m_heavyDog0510Param->m_motionIdBase +
-                                     HeavyDog0510Motion::BOSSHEAVYDOG0510_DAMAGE);
+        stMtnRequestSingleMotion(
+            m_heavyDog0510Param->m_motion,
+            m_heavyDog0510Param->GetMotionId(HeavyDog0510Motion::BOSSHEAVYDOG0510_DAMAGE));
         m_heavyDog0510Param->m_damageDisabled = 1;
         m_heavyDog0510Param->m_moveStopped = 1;
         m_heavyDog0510Param->m_turnStopped = 1;
@@ -314,9 +314,9 @@ class HeavyDog0510ModeCtrlUnit_BELOW_HALF : public HeavyDog0510CtrlUnit {
     virtual ~HeavyDog0510ModeCtrlUnit_BELOW_HALF() {
         stMtnPrepareBlendWithTarget(m_heavyDog0510Param->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestBlendFrame(m_heavyDog0510Param->m_motion, 0, 40.0f);
-        stMtnRequestSingleMotion(m_heavyDog0510Param->m_motion,
-                                 m_heavyDog0510Param->m_motionIdBase +
-                                     HeavyDog0510Motion::BOSSHEAVYDOG0510);
+        stMtnRequestSingleMotion(
+            m_heavyDog0510Param->m_motion,
+            m_heavyDog0510Param->GetMotionId(HeavyDog0510Motion::BOSSHEAVYDOG0510));
         m_heavyDog0510Param->m_damageDisabled = 0;
         m_heavyDog0510Param->m_battleActive = 1;
     }
@@ -335,9 +335,9 @@ class HeavyDog0510ModeCtrlUnit_DESTROY : public HeavyDog0510CtrlUnit {
     HeavyDog0510ModeCtrlUnit_DESTROY(HeavyDog0510VarParam *param)
         : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
         m_goalRequested = false;
-        stMtnRequestSingleMotion(m_heavyDog0510Param->m_motion,
-                                 m_heavyDog0510Param->m_motionIdBase +
-                                     HeavyDog0510Motion::BOSSHEAVYDOG0510_END);
+        stMtnRequestSingleMotion(
+            m_heavyDog0510Param->m_motion,
+            m_heavyDog0510Param->GetMotionId(HeavyDog0510Motion::BOSSHEAVYDOG0510_END));
         m_heavyDog0510Param->m_charInfo->m_position = g_zeroVector;
         m_heavyDog0510Param->m_charInfo->m_rotation = g_zeroRotation;
         m_heavyDog0510Param->m_damageDisabled = 1;
@@ -455,8 +455,8 @@ class HeavyDog0510ModeCtrlUnit_ATK_MINE : public HeavyDog0510CtrlUnit {
          * HeavyDog0510ModeCtrlUnit_ESCAPE repeat these statements: an inline function holding them
          * is not expanded, as it calls other inline functions, whereas the original has the code in
          * place in all three functions. */
-        Matrix34 matrix;
         MotionTransform *transform = stMtnGetNodeTransform(m_heavyDog0510Param->m_motion, 0x1194);
+        Matrix34 matrix;
 
         MotionMatrixToMatrix34(&matrix, &transform->matrix);
         Vector3 position(GetTranslation(&matrix));

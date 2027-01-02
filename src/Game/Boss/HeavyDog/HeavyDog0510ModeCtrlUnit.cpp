@@ -10,34 +10,48 @@
 #include "Game/Boss/HeavyDog/HeavyDog0510ModeCtrlUnit.h"
 
 BossCtrlUnit *HeavyDog0510ModeCtrlUnit::CreateUnit(int mode) {
+    BossCtrlUnit *unit = 0;
     switch (mode) {
     /* MODE_NONE, MODE_WAIT and any number outside the enumeration give WAIT. */
     case MODE_NONE:
     default:
-        return new HeavyDog0510ModeCtrlUnit_WAIT(m_heavyDog0510Param);
+        unit = new HeavyDog0510ModeCtrlUnit_WAIT(m_heavyDog0510Param);
+        break;
     case MODE_EDIT:
-        return new HeavyDog0510ModeCtrlUnit_EDIT(m_heavyDog0510Param);
+        unit = new HeavyDog0510ModeCtrlUnit_EDIT(m_heavyDog0510Param);
+        break;
     case MODE_CHASE:
-        return new HeavyDog0510ModeCtrlUnit_CHASE(m_heavyDog0510Param);
+        unit = new HeavyDog0510ModeCtrlUnit_CHASE(m_heavyDog0510Param);
+        break;
     case MODE_ESCAPE:
-        return new HeavyDog0510ModeCtrlUnit_ESCAPE(m_heavyDog0510Param);
+        unit = new HeavyDog0510ModeCtrlUnit_ESCAPE(m_heavyDog0510Param);
+        break;
     case MODE_GET_ATK:
-        return new HeavyDog0510ModeCtrlUnit_GET_ATK(m_heavyDog0510Param);
+        unit = new HeavyDog0510ModeCtrlUnit_GET_ATK(m_heavyDog0510Param);
+        break;
     case MODE_START:
-        return new HeavyDog0510ModeCtrlUnit_START(m_heavyDog0510Param);
+        unit = new HeavyDog0510ModeCtrlUnit_START(m_heavyDog0510Param);
+        break;
     case MODE_BELOW_HALF:
-        return new HeavyDog0510ModeCtrlUnit_BELOW_HALF(m_heavyDog0510Param);
+        unit = new HeavyDog0510ModeCtrlUnit_BELOW_HALF(m_heavyDog0510Param);
+        break;
     case MODE_DESTROY:
-        return new HeavyDog0510ModeCtrlUnit_DESTROY(m_heavyDog0510Param);
+        unit = new HeavyDog0510ModeCtrlUnit_DESTROY(m_heavyDog0510Param);
+        break;
     case MODE_ATK_ROCKET:
-        return new HeavyDog0510ModeCtrlUnit_ATK_ROCKET(m_heavyDog0510Param);
+        unit = new HeavyDog0510ModeCtrlUnit_ATK_ROCKET(m_heavyDog0510Param);
+        break;
     case MODE_ATK_BARRIER:
-        return new HeavyDog0510ModeCtrlUnit_ATK_BARRIER(m_heavyDog0510Param);
+        unit = new HeavyDog0510ModeCtrlUnit_ATK_BARRIER(m_heavyDog0510Param);
+        break;
     case MODE_ATK_MINE:
-        return new HeavyDog0510ModeCtrlUnit_ATK_MINE(m_heavyDog0510Param);
+        unit = new HeavyDog0510ModeCtrlUnit_ATK_MINE(m_heavyDog0510Param);
+        break;
     case MODE_MOVETEST:
-        return new HeavyDog0510ModeCtrlUnit_MOVETEST(m_heavyDog0510Param);
+        unit = new HeavyDog0510ModeCtrlUnit_MOVETEST(m_heavyDog0510Param);
+        break;
     }
+    return unit;
 }
 
 HeavyDog0510ModeCtrlUnit::~HeavyDog0510ModeCtrlUnit() {}

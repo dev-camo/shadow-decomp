@@ -10,36 +10,52 @@
 /* Modes 1 and 3 to 14 select a unit; any other value, including MODE_NONE and MODE_WAIT, gives
  * WAIT. */
 BossCtrlUnit *DevilDoomModeCtrlUnit::CreateUnit(int mode) {
+    BossCtrlUnit *unit = 0;
     switch (mode) {
     default:
-        return new DevilDoomModeCtrlUnit_WAIT(m_devilDoomParam);
+        unit = new DevilDoomModeCtrlUnit_WAIT(m_devilDoomParam);
+        break;
     case MODE_EDIT:
-        return new DevilDoomModeCtrlUnit_EDIT(m_devilDoomParam);
+        unit = new DevilDoomModeCtrlUnit_EDIT(m_devilDoomParam);
+        break;
     case MODE_GET_ATK:
-        return new DevilDoomModeCtrlUnit_GET_ATK(m_devilDoomParam);
+        unit = new DevilDoomModeCtrlUnit_GET_ATK(m_devilDoomParam);
+        break;
     case MODE_INVERSE:
-        return new DevilDoomModeCtrlUnit_INVERSE(m_devilDoomParam);
+        unit = new DevilDoomModeCtrlUnit_INVERSE(m_devilDoomParam);
+        break;
     case MODE_CHAOS_CONTROL:
-        return new DevilDoomModeCtrlUnit_CHAOS_CONTROL(m_devilDoomParam);
+        unit = new DevilDoomModeCtrlUnit_CHAOS_CONTROL(m_devilDoomParam);
+        break;
     case MODE_ATK_FIRE:
-        return new DevilDoomModeCtrlUnit_ATK_FIRE(m_devilDoomParam);
+        unit = new DevilDoomModeCtrlUnit_ATK_FIRE(m_devilDoomParam);
+        break;
     case MODE_ATK_PSYCHO_PREPARE:
-        return new DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE(m_devilDoomParam);
+        unit = new DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE(m_devilDoomParam);
+        break;
     case MODE_ATK_PSYCHO_THROW:
-        return new DevilDoomModeCtrlUnit_ATK_PSYCHO_THROW(m_devilDoomParam);
+        unit = new DevilDoomModeCtrlUnit_ATK_PSYCHO_THROW(m_devilDoomParam);
+        break;
     case MODE_ATK_BIT1:
-        return new DevilDoomModeCtrlUnit_ATK_BIT1(m_devilDoomParam);
+        unit = new DevilDoomModeCtrlUnit_ATK_BIT1(m_devilDoomParam);
+        break;
     case MODE_ATK_BIT2:
-        return new DevilDoomModeCtrlUnit_ATK_BIT2(m_devilDoomParam);
+        unit = new DevilDoomModeCtrlUnit_ATK_BIT2(m_devilDoomParam);
+        break;
     case MODE_ATK_BIT3:
-        return new DevilDoomModeCtrlUnit_ATK_BIT3(m_devilDoomParam);
+        unit = new DevilDoomModeCtrlUnit_ATK_BIT3(m_devilDoomParam);
+        break;
     case MODE_START:
-        return new DevilDoomModeCtrlUnit_START(m_devilDoomParam);
+        unit = new DevilDoomModeCtrlUnit_START(m_devilDoomParam);
+        break;
     case MODE_BELOW_HALF:
-        return new DevilDoomModeCtrlUnit_BELOW_HALF(m_devilDoomParam);
+        unit = new DevilDoomModeCtrlUnit_BELOW_HALF(m_devilDoomParam);
+        break;
     case MODE_DEATH:
-        return new DevilDoomModeCtrlUnit_DEATH(m_devilDoomParam);
+        unit = new DevilDoomModeCtrlUnit_DEATH(m_devilDoomParam);
+        break;
     }
+    return unit;
 }
 
 DevilDoomModeCtrlUnit::~DevilDoomModeCtrlUnit() {}

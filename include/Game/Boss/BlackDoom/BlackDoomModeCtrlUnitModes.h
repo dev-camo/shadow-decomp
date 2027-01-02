@@ -78,8 +78,8 @@ class BlackDoomModeCtrlUnit_EDIT : public BlackDoomCtrlUnit {
   public:
     BlackDoomModeCtrlUnit_EDIT(BlackDoomVarParam *param)
         : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
-        stMtnRequestSingleMotion(m_blackDoomParam->m_motion, m_blackDoomParam->m_motionIdBase +
-                                                                 BlackDoomMotion::BLACKDOOM_STAND);
+        stMtnRequestSingleMotion(m_blackDoomParam->m_motion,
+                                 m_blackDoomParam->GetMotionId(BlackDoomMotion::BLACKDOOM_STAND));
         m_blackDoomParam->m_moveStopped = 1;
         m_blackDoomParam->m_turnStopped = 1;
     }
@@ -99,8 +99,8 @@ class BlackDoomModeCtrlUnit_GET_COMBO : public BlackDoomCtrlUnit {
         m_blackDoomParam->m_moveStopped = 0;
         m_blackDoomParam->m_moveAcceleration = 0.0f;
         stMtnPrepareBlendWithTarget(m_blackDoomParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-        stMtnRequestSingleMotion(m_blackDoomParam->m_motion, m_blackDoomParam->m_motionIdBase +
-                                                                 BlackDoomMotion::BLACKDOOM_STAND);
+        stMtnRequestSingleMotion(m_blackDoomParam->m_motion,
+                                 m_blackDoomParam->GetMotionId(BlackDoomMotion::BLACKDOOM_STAND));
         stMtnRequestBlendFrame(m_blackDoomParam->m_motion, 0, 30.0f);
     }
 
@@ -152,13 +152,11 @@ class BlackDoomModeCtrlUnit_GET_ATK : public BlackDoomCtrlUnit {
     /* Starts BLACKDOOM_HIT from its first frame, blending into it unless it is already playing. */
     BlackDoomModeCtrlUnit_GET_ATK(BlackDoomVarParam *param)
         : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
-        u16 motionId = m_blackDoomParam->m_motionIdBase + BlackDoomMotion::BLACKDOOM_HIT;
-        u16 current = stMtnGetMotionId(m_blackDoomParam->m_motion, 0);
-        if (motionId != current) {
+        if (m_blackDoomParam->GetMotionId(BlackDoomMotion::BLACKDOOM_HIT) !=
+            stMtnGetMotionId(m_blackDoomParam->m_motion, 0)) {
             stMtnPrepareBlendWithTarget(m_blackDoomParam->m_motion, ST_MTN_BLEND_TYPE_PARA, -1, -1);
             stMtnRequestSingleMotion(m_blackDoomParam->m_motion,
-                                     m_blackDoomParam->m_motionIdBase +
-                                         BlackDoomMotion::BLACKDOOM_HIT);
+                                     m_blackDoomParam->GetMotionId(BlackDoomMotion::BLACKDOOM_HIT));
             stMtnRequestBlendRatio(m_blackDoomParam->m_motion, 0, 0.0f);
             stMtnRequestNodeBlendRatio(m_blackDoomParam->m_motion, 0, 30, 0.0f, 1.0f);
         } else {
@@ -236,8 +234,8 @@ class BlackDoomModeCtrlUnit_ATK_READY : public BlackDoomCtrlUnit {
     BlackDoomModeCtrlUnit_ATK_READY(BlackDoomVarParam *param)
         : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
         stMtnPrepareBlendWithTarget(m_blackDoomParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-        stMtnRequestSingleMotion(m_blackDoomParam->m_motion, m_blackDoomParam->m_motionIdBase +
-                                                                 BlackDoomMotion::BLACKDOOM_STAND);
+        stMtnRequestSingleMotion(m_blackDoomParam->m_motion,
+                                 m_blackDoomParam->GetMotionId(BlackDoomMotion::BLACKDOOM_STAND));
         stMtnRequestBlendFrame(m_blackDoomParam->m_motion, 0, 10.0f);
         if (m_blackDoomParam->m_fadeOut) {
             AudioManager::Instance()->Play(
@@ -423,8 +421,7 @@ class BlackDoomModeCtrlUnit_ATK_DISK : public BlackDoomCtrlUnit {
         m_blackDoomParam->m_turnStopped = 0;
         stMtnPrepareBlendWithTarget(m_blackDoomParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestSingleMotion(m_blackDoomParam->m_motion,
-                                 m_blackDoomParam->m_motionIdBase +
-                                     BlackDoomMotion::BLACKDOOM_ATTACKA);
+                                 m_blackDoomParam->GetMotionId(BlackDoomMotion::BLACKDOOM_ATTACKA));
         stMtnRequestBlendFrame(m_blackDoomParam->m_motion, 0, 10.0f);
         UpdateHands();
         boost::shared_ptr<Effect::System::EffectElement> effect;
@@ -502,9 +499,9 @@ class BlackDoomModeCtrlUnit_ATK_DISK : public BlackDoomCtrlUnit {
                 stMtnPrepareBlendWithTarget(m_blackDoomParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1,
                                             -1);
                 stMtnRequestBlendFrame(m_blackDoomParam->m_motion, 0, blend);
-                stMtnRequestSingleMotion(m_blackDoomParam->m_motion,
-                                         m_blackDoomParam->m_motionIdBase +
-                                             BlackDoomMotion::BLACKDOOM_ATTACKA);
+                stMtnRequestSingleMotion(
+                    m_blackDoomParam->m_motion,
+                    m_blackDoomParam->GetMotionId(BlackDoomMotion::BLACKDOOM_ATTACKA));
                 if (start > 0.0f) {
                     stMtnRequestCurrentFrame(m_blackDoomParam->m_motion, 0, start);
                 }
@@ -552,8 +549,7 @@ class BlackDoomModeCtrlUnit_ATK_METEOR : public BlackDoomCtrlUnit {
         m_blackDoomParam->m_turnStopped = 0;
         stMtnPrepareBlendWithTarget(m_blackDoomParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestSingleMotion(m_blackDoomParam->m_motion,
-                                 m_blackDoomParam->m_motionIdBase +
-                                     BlackDoomMotion::BLACKDOOM_ATTACKC);
+                                 m_blackDoomParam->GetMotionId(BlackDoomMotion::BLACKDOOM_ATTACKC));
         stMtnRequestBlendFrame(m_blackDoomParam->m_motion, 0, 10.0f);
         UpdatePoints();
         m_blackDoomParam->m_motionAttribute = 0;
@@ -695,8 +691,7 @@ class BlackDoomModeCtrlUnit_ATK_BOOMERANG : public BlackDoomCtrlUnit {
         m_blackDoomParam->m_turnStopped = 0;
         stMtnPrepareBlendWithTarget(m_blackDoomParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestSingleMotion(m_blackDoomParam->m_motion,
-                                 m_blackDoomParam->m_motionIdBase +
-                                     BlackDoomMotion::BLACKDOOM_ATTACKB);
+                                 m_blackDoomParam->GetMotionId(BlackDoomMotion::BLACKDOOM_ATTACKB));
         stMtnRequestBlendFrame(m_blackDoomParam->m_motion, 0, 10.0f);
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
             boost::shared_ptr<Effect::System::EffectLaunchInfo>(
@@ -773,8 +768,8 @@ class BlackDoomModeCtrlUnit_START : public BlackDoomCtrlUnit {
   public:
     BlackDoomModeCtrlUnit_START(BlackDoomVarParam *param)
         : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
-        stMtnRequestSingleMotion(m_blackDoomParam->m_motion, m_blackDoomParam->m_motionIdBase +
-                                                                 BlackDoomMotion::BLACKDOOM_START);
+        stMtnRequestSingleMotion(m_blackDoomParam->m_motion,
+                                 m_blackDoomParam->GetMotionId(BlackDoomMotion::BLACKDOOM_START));
         m_blackDoomParam->m_damageDisabled = 1;
         m_blackDoomParam->m_moveStopped = 1;
         m_blackDoomParam->m_turnStopped = 1;
@@ -815,8 +810,8 @@ class BlackDoomModeCtrlUnit_BELOW_HALF : public BlackDoomCtrlUnit {
         : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
         stMtnPrepareBlendWithTarget(m_blackDoomParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestBlendFrame(m_blackDoomParam->m_motion, 0, 20.0f);
-        stMtnRequestSingleMotion(m_blackDoomParam->m_motion, m_blackDoomParam->m_motionIdBase +
-                                                                 BlackDoomMotion::BLACKDOOM_DAMAGE);
+        stMtnRequestSingleMotion(m_blackDoomParam->m_motion,
+                                 m_blackDoomParam->GetMotionId(BlackDoomMotion::BLACKDOOM_DAMAGE));
         m_blackDoomParam->m_damageDisabled = 1;
         m_blackDoomParam->m_moveStopped = 1;
         m_blackDoomParam->m_turnStopped = 1;
@@ -845,19 +840,19 @@ class BlackDoomModeCtrlUnit_BELOW_HALF : public BlackDoomCtrlUnit {
     /* Blends from BLACKDOOM_DAMAGE to BLACKDOOM_STAND when the first ends, and requests MODE_WAIT
      * when the second ends. */
     virtual bool Update(float arg) {
-        u16 motionId = m_blackDoomParam->m_motionIdBase + BlackDoomMotion::BLACKDOOM_DAMAGE;
+        u16 motionId = m_blackDoomParam->GetMotionId(BlackDoomMotion::BLACKDOOM_DAMAGE);
         if (motionId == stMtnGetMotionId(m_blackDoomParam->m_motion, 0)) {
             if (stMtnControlWorkFlag(m_blackDoomParam->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
                 0) {
                 stMtnPrepareBlendWithTarget(m_blackDoomParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1,
                                             -1);
                 stMtnRequestBlendFrame(m_blackDoomParam->m_motion, 0, 20.0f);
-                stMtnRequestSingleMotion(m_blackDoomParam->m_motion,
-                                         m_blackDoomParam->m_motionIdBase +
-                                             BlackDoomMotion::BLACKDOOM_STAND);
+                stMtnRequestSingleMotion(
+                    m_blackDoomParam->m_motion,
+                    m_blackDoomParam->GetMotionId(BlackDoomMotion::BLACKDOOM_STAND));
             }
         } else {
-            motionId = m_blackDoomParam->m_motionIdBase + BlackDoomMotion::BLACKDOOM_STAND;
+            motionId = m_blackDoomParam->GetMotionId(BlackDoomMotion::BLACKDOOM_STAND);
             if (motionId == stMtnGetMotionId(m_blackDoomParam->m_motion, 0) &&
                 stMtnControlWorkFlag(m_blackDoomParam->m_motion, 0, 6, ST_MTN_FLAG_CTRL_READ) !=
                     0) {
@@ -874,7 +869,7 @@ class BlackDoomModeCtrlUnit_DEATH : public BlackDoomCtrlUnit {
     BlackDoomModeCtrlUnit_DEATH(BlackDoomVarParam *param)
         : BossCtrlUnit(param), BlackDoomCtrlUnit(param), m_goalRequested(0) {
         stMtnRequestSingleMotion(m_blackDoomParam->m_motion,
-                                 m_blackDoomParam->m_motionIdBase + BlackDoomMotion::BLACKDOOM_END);
+                                 m_blackDoomParam->GetMotionId(BlackDoomMotion::BLACKDOOM_END));
         m_blackDoomParam->m_charInfo->m_position.y = 0.0f;
         m_blackDoomParam->m_damageDisabled = 1;
         m_blackDoomParam->m_moveStopped = 1;
