@@ -111,7 +111,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     launchMatrix.RotateZ(springInfo->m_rotation.z);
 
     Vector3 direction(0.0f, 1.0f, 0.0f);
-    direction = launchMatrix * direction;
+    direction = launchMatrix.TransformPoint(direction);
     direction *= speed;
 
     hit->ReceiveCommand(new SetVelocityCommand(direction, 4));

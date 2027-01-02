@@ -110,7 +110,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     Vector3 direction(0.0f, 1.0f, 0.0f);
 
-    direction = matrix * direction;
+    direction = matrix.TransformPoint(direction);
     direction *= speed;
 
     hit->ReceiveCommand(new SetVelocityCommand(direction, 4));
