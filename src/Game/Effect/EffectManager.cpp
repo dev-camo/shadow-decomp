@@ -139,102 +139,128 @@ bool EffectManager::RelocateEffectFile(void *data) {
     return true;
 }
 
-/* The functions below add to each pointer in place, while RelocateEffectFile assigns first and
- * next. This is inferred from the PS2 release (SLUS-21261): it stores through the address of the
- * pointer here (0x005D3F28, 0x005D3F30), but directly for those two (0x005D3EE0, 0x005D4158). */
+/* The functions below assign each pointer through a uintptr_t reference after adding base, while
+ * RelocateEffectFile assigns first and next directly. This is inferred from the PS2 release
+ * (SLUS_212.61): with += the compiler still expands all nine helpers but moves most of the
+ * additions to the end of RelocateEffectFile (231 words), whereas this form keeps each addition
+ * right after its null test (0x5D3F20..0x5D3F30, 203 words) while first and next stay direct
+ * (0x5D3EE0, 0x5D4158). */
 void EffectManager::RelocateParticle(EffectParticleDefinition *data, std::uintptr_t base) {
     if (data->particle.command) {
-        reinterpret_cast<std::uintptr_t &>(data->particle.command) += base;
+        reinterpret_cast<std::uintptr_t &>(data->particle.command) =
+            reinterpret_cast<std::uintptr_t>(data->particle.command) + base;
     }
     if (data->texture) {
-        reinterpret_cast<std::uintptr_t &>(data->texture) += base;
+        reinterpret_cast<std::uintptr_t &>(data->texture) =
+            reinterpret_cast<std::uintptr_t>(data->texture) + base;
     }
     if (data->emitter.shape) {
-        reinterpret_cast<std::uintptr_t &>(data->emitter.shape) += base;
+        reinterpret_cast<std::uintptr_t &>(data->emitter.shape) =
+            reinterpret_cast<std::uintptr_t>(data->emitter.shape) + base;
     }
     if (data->emitter.command) {
-        reinterpret_cast<std::uintptr_t &>(data->emitter.command) += base;
+        reinterpret_cast<std::uintptr_t &>(data->emitter.command) =
+            reinterpret_cast<std::uintptr_t>(data->emitter.command) + base;
     }
 }
 
 void EffectManager::RelocateArranger(EffectArrangerDefinition *data, std::uintptr_t base) {
     if (data->command) {
-        reinterpret_cast<std::uintptr_t &>(data->command) += base;
+        reinterpret_cast<std::uintptr_t &>(data->command) =
+            reinterpret_cast<std::uintptr_t>(data->command) + base;
     }
 }
 
 void EffectManager::RelocateObject(EffectObjectDefinition *data, std::uintptr_t base) {
     if (data->model) {
-        reinterpret_cast<std::uintptr_t &>(data->model) += base;
+        reinterpret_cast<std::uintptr_t &>(data->model) =
+            reinterpret_cast<std::uintptr_t>(data->model) + base;
     }
     if (data->command) {
-        reinterpret_cast<std::uintptr_t &>(data->command) += base;
+        reinterpret_cast<std::uintptr_t &>(data->command) =
+            reinterpret_cast<std::uintptr_t>(data->command) + base;
     }
 }
 
 void EffectManager::RelocateParticle3D(EffectParticle3DDefinition *data, std::uintptr_t base) {
     if (data->particle.command) {
-        reinterpret_cast<std::uintptr_t &>(data->particle.command) += base;
+        reinterpret_cast<std::uintptr_t &>(data->particle.command) =
+            reinterpret_cast<std::uintptr_t>(data->particle.command) + base;
     }
     if (data->texture) {
-        reinterpret_cast<std::uintptr_t &>(data->texture) += base;
+        reinterpret_cast<std::uintptr_t &>(data->texture) =
+            reinterpret_cast<std::uintptr_t>(data->texture) + base;
     }
     if (data->modelName) {
-        reinterpret_cast<std::uintptr_t &>(data->modelName) += base;
+        reinterpret_cast<std::uintptr_t &>(data->modelName) =
+            reinterpret_cast<std::uintptr_t>(data->modelName) + base;
     }
     if (data->emitter.shape) {
-        reinterpret_cast<std::uintptr_t &>(data->emitter.shape) += base;
+        reinterpret_cast<std::uintptr_t &>(data->emitter.shape) =
+            reinterpret_cast<std::uintptr_t>(data->emitter.shape) + base;
     }
     if (data->emitter.command) {
-        reinterpret_cast<std::uintptr_t &>(data->emitter.command) += base;
+        reinterpret_cast<std::uintptr_t &>(data->emitter.command) =
+            reinterpret_cast<std::uintptr_t>(data->emitter.command) + base;
     }
 }
 
 void EffectManager::RelocateRay(EffectRayDefinition *data, std::uintptr_t base) {
     if (data->command) {
-        reinterpret_cast<std::uintptr_t &>(data->command) += base;
+        reinterpret_cast<std::uintptr_t &>(data->command) =
+            reinterpret_cast<std::uintptr_t>(data->command) + base;
     }
     if (data->emitter.shape) {
-        reinterpret_cast<std::uintptr_t &>(data->emitter.shape) += base;
+        reinterpret_cast<std::uintptr_t &>(data->emitter.shape) =
+            reinterpret_cast<std::uintptr_t>(data->emitter.shape) + base;
     }
     if (data->emitter.command) {
-        reinterpret_cast<std::uintptr_t &>(data->emitter.command) += base;
+        reinterpret_cast<std::uintptr_t &>(data->emitter.command) =
+            reinterpret_cast<std::uintptr_t>(data->emitter.command) + base;
     }
 }
 
 void EffectManager::RelocateLocus(EffectLocusDefinition *data, std::uintptr_t base) {
     if (data->command) {
-        reinterpret_cast<std::uintptr_t &>(data->command) += base;
+        reinterpret_cast<std::uintptr_t &>(data->command) =
+            reinterpret_cast<std::uintptr_t>(data->command) + base;
     }
     if (data->points) {
-        reinterpret_cast<std::uintptr_t &>(data->points) += base;
+        reinterpret_cast<std::uintptr_t &>(data->points) =
+            reinterpret_cast<std::uintptr_t>(data->points) + base;
     }
 }
 
 void EffectManager::RelocateGlobalParam(EffectGlobalParamDefinition *data, std::uintptr_t base) {
     if (data->paramData) {
-        reinterpret_cast<std::uintptr_t &>(data->paramData) += base;
+        reinterpret_cast<std::uintptr_t &>(data->paramData) =
+            reinterpret_cast<std::uintptr_t>(data->paramData) + base;
     }
 }
 
 void EffectManager::RelocateLensFlare(EffectLensFlareDefinition *data, std::uintptr_t base) {
     if (data->field_0x44) {
-        reinterpret_cast<std::uintptr_t &>(data->field_0x44) += base;
+        reinterpret_cast<std::uintptr_t &>(data->field_0x44) =
+            reinterpret_cast<std::uintptr_t>(data->field_0x44) + base;
     }
     if (data->field_0x48) {
-        reinterpret_cast<std::uintptr_t &>(data->field_0x48) += base;
+        reinterpret_cast<std::uintptr_t &>(data->field_0x48) =
+            reinterpret_cast<std::uintptr_t>(data->field_0x48) + base;
     }
     if (data->field_0x4C) {
-        reinterpret_cast<std::uintptr_t &>(data->field_0x4C) += base;
+        reinterpret_cast<std::uintptr_t &>(data->field_0x4C) =
+            reinterpret_cast<std::uintptr_t>(data->field_0x4C) + base;
     }
 }
 
 void EffectManager::RelocateShimmer(EffectShimmerDefinition *data, std::uintptr_t base) {
     if (data->parameters) {
-        reinterpret_cast<std::uintptr_t &>(data->parameters) += base;
+        reinterpret_cast<std::uintptr_t &>(data->parameters) =
+            reinterpret_cast<std::uintptr_t>(data->parameters) + base;
     }
     if (data->command) {
-        reinterpret_cast<std::uintptr_t &>(data->command) += base;
+        reinterpret_cast<std::uintptr_t &>(data->command) =
+            reinterpret_cast<std::uintptr_t>(data->command) + base;
     }
 }
 

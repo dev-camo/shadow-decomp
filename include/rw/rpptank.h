@@ -205,6 +205,21 @@ void RpPTankAtomicDestroy(RpAtomic *ptank);
 RwBool RpPTankAtomicLock(RpAtomic *atomic, RpPTankLockStruct *dst, RwUInt32 dataFlags,
                          RpPTankLockFlags lockFlag);
 RpAtomic *RpPTankAtomicUnlock(RpAtomic *atomic);
+#ifdef PLATFORM_PS2
+/* Advances a double-buffered PlayStation 2 PTank atomic to its next frame buffer and returns
+ * whether that buffer is free (SLUS_212.61 0x2706E8; name verified against an unstripped PS2
+ * binary of Sonic Heroes at 0x19C820). */
+RwBool RpPTankAtomicSkySwapFrames(RpAtomic *atomic);
+/* Inferred name. Returns whether the active PlayStation 2 PTank frame buffer is no longer in
+ * flight (SLUS_212.61 0x2707B8). */
+RwBool RpPTankAtomicSkyIsFrameAvailable(RpAtomic *atomic);
+/* Sets a PlayStation 2 PTank Sky render state (SLUS_212.61 0x2707F0, states 1..2; name verified
+ * against an unstripped PS2 binary of Sonic Heroes at 0x197030). State 1 stores the GS ALPHA_2
+ * value in the tank's platform data (offset 0xB8, sent with register 0x43 when building packets,
+ * e.g. SLUS_212.61 0x270E5C) and clears rpPTANKIFLAGBLENDSTATE in instFlags so rendering does not
+ * recompute it from the two blend modes. */
+RwBool RpPTankAtomicSkyRenderStateSet(RpAtomic *atomic, RwInt32 state, void *value);
+#endif
 
 /* the default callbacks (GameCube) */
 RwBool _rpPTankGameCubeCreateCallBack(RpAtomic *atomic, RpPTankData *pTankData, RwInt32 maxPCount,
