@@ -26,7 +26,13 @@ EffectParticleRW3::EffectParticleRW3(System::EffectElementDefinition *definition
     }
     RwUInt32 dataFlags = rpPTANKDFLAGPOSITION | rpPTANKDFLAGCOLOR | rpPTANKDFLAGSIZE |
                          rpPTANKDFLAG2DROTATE | rpPTANKDFLAGVTX2TEXCOORDS;
+#ifdef PLATFORM_PS2
+    /* Platform flag 2 enables double-buffered PTank frames on PlayStation 2
+     * (SLUS_212.61 0x5C7D44). */
+    RwUInt32 platformFlags = 2;
+#else
     RwUInt32 platformFlags = 0;
+#endif
     m_atomic = static_cast<EffectManagerRW3 *>(m_manager)->AcquirePTank(m_maxCount);
     if (!m_atomic) {
         m_atomic = RpPTankAtomicCreate(m_maxCount, dataFlags, platformFlags);
@@ -60,11 +66,17 @@ EffectParticleRW3::EffectParticleRW3(System::EffectElementDefinition *definition
             RpPTankAtomicSetBlendModes(m_atomic, rwBLENDONE, rwBLENDONE);
         }
         break;
+    case System::EFFECT_BLEND_SUB:
+#ifdef PLATFORM_PS2
+        /* Store GS ALPHA_2 value 0x81 in the tank's platform data for alpha-weighted subtract
+         * blending: (Cd - Cs) * As + 0 (SLUS_212.61 0x5C7F80..0x5C7F84). */
+        RpPTankAtomicSkyRenderStateSet(m_atomic, 1, reinterpret_cast<void *>(std::uintptr_t(0x81)));
+#else
+        /* The tank keeps its blend modes (EffectParticleUSA picks RENDER_GROUP_SUB for it). */
+#endif
+        break;
     case System::EFFECT_BLEND_MULTIPLY:
         RpPTankAtomicSetBlendModes(m_atomic, rwBLENDDESTCOLOR, rwBLENDZERO);
-        break;
-    case System::EFFECT_BLEND_SUB:
-        /* The tank keeps its blend modes (EffectParticleUSA picks RENDER_GROUP_SUB for it). */
         break;
     }
     if ((m_definitionFlags & System::EFFECT_DEF_USE_TEXTURE) != 0 && data->texture) {
@@ -148,6 +160,12 @@ void EffectParticleRW3::Render() {
     if (m_count == 0) {
         return;
     }
+#ifdef PLATFORM_PS2
+    /* Swap to the next double-buffered PTank frame and wait for it (SLUS_212.61 0x5C7710). */
+    RpPTankAtomicSkySwapFrames(m_atomic);
+    while (!RpPTankAtomicSkyIsFrameAvailable(m_atomic)) {
+    }
+#endif
     RpPTankLockStruct position;
     RpPTankLockStruct color;
     RpPTankLockStruct size;
@@ -186,14 +204,10 @@ void EffectParticleRW3::Render() {
     while (particle) {
         RwRGBA *outputColor = reinterpret_cast<RwRGBA *>(color.data);
         color.data += color.stride;
-        outputColor->red =
-            static_cast<unsigned int>(particle->m_color[0]) >> System::MATERIAL_FRACTION_BITS;
-        outputColor->green =
-            static_cast<unsigned int>(particle->m_color[1]) >> System::MATERIAL_FRACTION_BITS;
-        outputColor->blue =
-            static_cast<unsigned int>(particle->m_color[2]) >> System::MATERIAL_FRACTION_BITS;
-        outputColor->alpha =
-            static_cast<unsigned int>(particle->m_color[3]) >> System::MATERIAL_FRACTION_BITS;
+        outputColor->red = (particle->m_color[0] >> System::MATERIAL_FRACTION_BITS) & 0xFF;
+        outputColor->green = (particle->m_color[1] >> System::MATERIAL_FRACTION_BITS) & 0xFF;
+        outputColor->blue = (particle->m_color[2] >> System::MATERIAL_FRACTION_BITS) & 0xFF;
+        outputColor->alpha = (particle->m_color[3] >> System::MATERIAL_FRACTION_BITS) & 0xFF;
         RwV2d *outputSize = reinterpret_cast<RwV2d *>(size.data);
         size.data += size.stride;
         outputSize->x = particle->m_scale.x;
