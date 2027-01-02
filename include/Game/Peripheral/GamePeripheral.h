@@ -93,13 +93,13 @@ class GamePeripheral {
         return m_states[pad].substick.y;
     }
 
-    /* Selects the pad copied to state 4 (m_userPads[0]; name inferred). Only the USA release
-     * (GUPE8P) stores it: Japan (GUPJ8P) and PAL (GUPP8P) still evaluate the object and the
-     * argument at each call (AdvRealStoryLibrary.cpp, USA 0x802BC048) but store nothing, so the
-     * body is empty there. */
-    void SetUserPad(unsigned int index) {
-#if defined(VERSION_GUPE8P)
-        m_userPads[0] = index;
+    /* Gives a pad to one of the two users (m_userPads; name inferred). Only USA (GUPE8P) and the US
+     * PS2 release (SLUS-21261) store it: Japan (GUPJ8P) and PAL (GUPP8P) still evaluate the object
+     * and the pad at each call in the menus for one player (AdvRealStoryLibrary.cpp, USA
+     * 0x802BC048) but store nothing, so the body is empty there. */
+    void SetUserPad(int user, unsigned int pad) {
+#if defined(VERSION_GUPE8P) || defined(VERSION_SLUS_212_61)
+        m_userPads[user] = pad;
 #endif
     }
 
