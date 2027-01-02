@@ -55,8 +55,7 @@ TextureChangeNode *TTextureChangeManager::EntryAdsFile(void *data) {
             m_first->next = NULL;
             node = m_first;
         } else {
-            while (cur->next) {
-                cur = cur->next;
+            for (cur = m_first; cur->next; cur = cur->next) {
             }
             node = static_cast<TextureChangeNode *>(
                 AllocateClearedMemory(sizeof(TextureChangeNode), 1, HEAP_EVENT));

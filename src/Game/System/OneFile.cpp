@@ -377,7 +377,9 @@ static void ConvertHeader(TOneFile *file) {
             SwapWords(&entry->size, 4);
             SwapWords(&entry->offset, 4);
             SwapWords(&entry->flags, 4);
-            entry->offset = reinterpret_cast<std::uintptr_t>(file->m_header) + entry->offset;
+            /* From here on, the offset is an address. */
+            u8 *archive = reinterpret_cast<u8 *>(file->m_header);
+            entry->offset = reinterpret_cast<std::uintptr_t>(archive + entry->offset);
 #else
             entry->size = ReadArchiveWord(&entry->size);
             entry->offset = ReadArchiveWord(&entry->offset);

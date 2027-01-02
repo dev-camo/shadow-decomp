@@ -13,6 +13,7 @@
 #include "Game/System/Endian.h"
 #include "Game/Math/Geometry.h"
 #include "Game/Common/TaskManager.h"
+#include <cstdint>
 #include <cstring>
 
 inline void SetDataControl::ResetAdapters() {
@@ -101,9 +102,13 @@ bool SetDataControl::Load(const char *path) {
         }
         if (file->parameterSize != 0) {
             parameterWord /= 4;
-            /* The parameter words follow the last record. */
-            SetAdapterRecord *records = reinterpret_cast<SetAdapterRecord *>(file + 1);
-            memcpy(&m_parameters[parameterWord], records + file->recordCount, file->parameterSize);
+            /* The parameter words follow the last record. Their address is a sum of integers: the
+             * PS2 release (SLUS-21261) adds the size of the header first (0x2DA2C4), and its
+             * compiler adds it last when the sum is one of pointers. */
+            std::uintptr_t words = reinterpret_cast<std::uintptr_t>(file + 1) +
+                                   file->recordCount * sizeof(SetAdapterRecord);
+            memcpy(&m_parameters[parameterWord], reinterpret_cast<u32 *>(words),
+                   file->parameterSize);
             SwapWords(&m_parameters[parameterWord], file->parameterSize);
             int count = file->recordCount;
             for (int i = 0; i < count; i++) {
@@ -182,22 +187,26 @@ void SetDataControl::BuildAdapterLists() {
     }
 }
 
+inline void SetDataControl::AddAdapter(int id, SetAdapter *adapter) {
+    if (!m_lists[id]) {
+        m_lists[id] = adapter;
+        adapter->m_prev = adapter;
+        adapter->m_next = 0;
+    } else {
+        SetAdapter *last = m_lists[id]->m_prev;
+        last->m_next = adapter;
+        adapter->m_prev = last;
+        adapter->m_next = 0;
+        m_lists[id]->m_prev = adapter;
+    }
+}
+
 void SetDataControl::BuildAdapterList(int id) {
     m_lists[id] = 0;
     for (int i = 0; i < ADAPTER_COUNT; i++) {
         SetAdapter *adapter = &m_adapters[i];
         if (adapter->m_record->IsActive() && id == adapter->m_record->comId) {
-            if (!m_lists[id]) {
-                m_lists[id] = adapter;
-                adapter->m_prev = adapter;
-                adapter->m_next = 0;
-            } else {
-                SetAdapter *last = m_lists[id]->m_prev;
-                last->m_next = adapter;
-                adapter->m_prev = last;
-                adapter->m_next = 0;
-                m_lists[id]->m_prev = adapter;
-            }
+            AddAdapter(id, adapter);
         }
     }
 }
