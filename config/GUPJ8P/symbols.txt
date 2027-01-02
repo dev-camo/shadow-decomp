@@ -12779,10 +12779,10 @@ begin__Q23std108__vector_obj_imp<Q214GadgetParticle15ParticleEmitter,Q23std46all
 Hide__Q214GadgetParticle18GadgetParticleCtrlFv = .text:0x80167018; // type:function size:0xA4
 Clear__Q214GadgetParticle18GadgetParticleCtrlFv = .text:0x801670BC; // type:function size:0x5C
 clear__Q23std98vector<Q214GadgetParticle15ParticleEmitter,Q23std46allocator<Q214GadgetParticle15ParticleEmitter>>Fv = .text:0x80167118; // type:function size:0x20 scope:weak
-Deactivate__Q214GadgetParticle15ParticleEmitterFv = .text:0x80167138; // type:function size:0x90
+Deactivate__Q214GadgetParticle15ParticleEmitterFv = .text:0x80167138; // type:function size:0x90 scope:weak
 Deactivate__Q214GadgetParticle18GadgetParticleCtrlFi = .text:0x801671C8; // type:function size:0x64
 Stop__Q214GadgetParticle18GadgetParticleCtrlFi = .text:0x8016722C; // type:function size:0x64
-Stop__Q214GadgetParticle15ParticleEmitterFv = .text:0x80167290; // type:function size:0xA0
+Stop__Q214GadgetParticle15ParticleEmitterFv = .text:0x80167290; // type:function size:0xA0 scope:weak
 Stop__Q214GadgetParticle18GadgetParticleCtrlFv = .text:0x80167330; // type:function size:0x54
 AddClump__Q214GadgetParticle18GadgetParticleCtrlFP7RpClump = .text:0x80167384; // type:function size:0x34
 PlayRefExternal__Q214GadgetParticle18GadgetParticleCtrlFi = .text:0x801673B8; // type:function size:0x170
