@@ -20,7 +20,7 @@ class WeaponLaserBase : public WeaponGunBase {
 
     /* Sets the function that gives a bullet its new motion after a hit (name inferred; the
      * out-of-line copy is at 0x8023CDE8). */
-    void SetReflectCallback(const LaserReflectCallback &callback) {
+    void SetReflectCallback(LaserReflectCallback callback) {
         m_reflectCallback = callback;
     }
 

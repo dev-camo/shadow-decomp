@@ -209,8 +209,7 @@ void SpinDash::UpdateDash(float dt) {
     }
 
     if (Dot(m_player->m_velocity, m_player->m_normal) >= 0.0f) {
-        PlayerBase *player = m_player.get();
-        Vector3 proj(player->m_normal * Dot(player->m_velocity, player->m_normal));
+        Vector3 proj = Dot(m_player->m_velocity, m_player->m_normal) * m_player->m_normal;
         m_player->m_velocity -= proj;
     }
 
