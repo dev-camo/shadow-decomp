@@ -281,7 +281,11 @@ class Enemy : public EnemyParamObjBase,
         return m_destination;
     }
 
-    float GetDestinationDistance(); // XZ plane
+    // XZ plane; defined in the class so the PS2 release (SLUS-21261, 0x3B9790) expands it in
+    // MoveToDestination while GameCube retains a weak copy in Enemy.cpp.
+    float GetDestinationDistance() {
+        return GetHorizontalDistance(m_destination);
+    }
     float GetHorizontalDistance(const Vector3 &target);
     float GetDistance(const Vector3 &point);
     float GetDistanceSquared(const Vector3 &point);
@@ -373,7 +377,7 @@ CHECK_SIZEOF_GC(Enemy, 0x100);
 
 /* GunSoldier and EggPierrot's ball use the first word as collision flags. The second is zero
  * in all three GameCube releases and has no known reader. The name and array size are inferred. */
-extern const u32 g_enemyCollisionFlags[2];
+extern const int g_enemyCollisionFlags[2];
 
 /* The name that Enemy gives its CharInfo for this kind (function name inferred). */
 const char *GetEnemyKindName(EnemyKind kind);

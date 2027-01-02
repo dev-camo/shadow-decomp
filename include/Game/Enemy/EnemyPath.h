@@ -9,20 +9,20 @@
 class EnemyPath {
   public:
     /* The nine paths in enemy/EnemyPath.one (type and enumerator names inferred). An enum with
-     * values 0 to 8: the PS2 release (SLUS-21261) passes it as an unsigned byte in
-     * FlyerCommonBase::ApplySetData (lbu at 0x422724) and masks it to 8 bits in GetPointList
-     * (andi 0xff at 0x4245FC), while GameCube passes and indexes it as a 32-bit word without
-     * masking. */
+     * values 0 to 8 (matching enepath01..enepath09): the PS2 release (SLUS-21261) passes it as an
+     * unsigned byte in FlyerCommonBase::ApplySetData (lbu at 0x422724) and masks it to 8 bits in
+     * GetPointList (andi 0xff at 0x4245FC), while GameCube passes and indexes it as a 32-bit word
+     * without masking. */
     enum PathId {
-        PATH_0 = 0,
-        PATH_1 = 1,
-        PATH_2 = 2,
-        PATH_3 = 3,
-        PATH_4 = 4,
-        PATH_5 = 5,
-        PATH_6 = 6,
-        PATH_7 = 7,
-        PATH_8 = 8
+        PATH_01 = 0,
+        PATH_02 = 1,
+        PATH_03 = 2,
+        PATH_04 = 3,
+        PATH_05 = 4,
+        PATH_06 = 5,
+        PATH_07 = 6,
+        PATH_08 = 7,
+        PATH_09 = 8
     };
 
     /* Leaves m_direction as it is: only Load sets it. */
@@ -43,6 +43,16 @@ class EnemyPath {
      * null, in rotation. Returns whether the path ends before that. Without a path it returns false
      * and stores nothing. */
     bool GetPose(float distance, Vector3 *position, Angle3 *rotation);
+
+    /* Returns the total length of the loaded path (name inferred). Matching workaround: an
+     * inferred inline getter with no known out-of-line copy. In FlyerCommonBase::ApplySetData (PS2
+     * release (SLUS-21261) 0x4226D0), reading m_length directly leaves six register differences
+     * (or two with operands exchanged); using GetLength across FlyerCommonBase matches the PS2
+     * registers while keeping all three GameCube regions byte-identical. Revisit if a release with
+     * an out-of-line copy is found. */
+    float GetLength() const {
+        return m_length;
+    }
 
     /* 0x00 */ SonicteamUSA::System::PathCtrl m_path;
     /* 0x58 */ float m_length;

@@ -106,12 +106,12 @@ template <class T> class RCPtr : public CBase {
         Assign(object, release);
     }
 
-    /* How a holder releases its object when the last pointer to it goes away. The switch over
-     * the holder's m_eDealloctor in RCPtr<CTexList>'s code has the five modes 0 to 4, and the
-     * constructor initializes m_eDealloctor to -1 (names inferred from what each does and the
-     * "Not inititalized m_eDealloctor" text). The PS2 release (SLUS-21261) loads m_eDealloctor as
-     * a signed byte (lb) in game units (0x31780C, 0x459A7C, 0x459C2C, 0x45A4AC and 0x46114C) and
-     * as a word (lw) in the CSD library (0x16369C). */
+    /* How a holder releases its object when the last pointer to it goes away. The switch over the
+     * holder's m_eDealloctor in RCPtr<CTexList>'s code has the five modes 0 to 4, and the
+     * constructor initializes m_eDealloctor to -1 (names inferred from what each does and the "Not
+     * inititalized m_eDealloctor" text). The PS2 release (SLUS-21261) loads m_eDealloctor as a
+     * signed byte (lb) in game units (0x31780C, 0x459A7C, 0x459C2C, 0x45A4AC and 0x46114C) and as
+     * a word (lw) in the CSD library (0x16369C). */
     enum ReleaseMode {
         RELEASE_UNINITIALIZED = -1, /* initial value before SetRelease */
         RELEASE_FREE = 0,           /* Free the object's memory */
@@ -301,10 +301,8 @@ template <class T> class RCPtr : public CBase {
 };
 
 template <class T> inline RCPtr<T>::~RCPtr() {
-    RCObject<T> *holder = m_holder;
-
-    if (holder) {
-        holder->ReleaseRef();
+    if (m_holder) {
+        m_holder->ReleaseRef();
         m_holder = NULL;
     }
 }

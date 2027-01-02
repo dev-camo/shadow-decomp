@@ -12,10 +12,7 @@ namespace System {
 static void *ThreadMain(void *arg);
 
 Thread::Thread(u32 stackSize) {
-    u32 size = 0x1000;
-    if (stackSize != 0) {
-        size = stackSize;
-    }
+    u32 size = stackSize != 0 ? stackSize : 0x1000;
 
     m_id = -1;
     m_running = true;

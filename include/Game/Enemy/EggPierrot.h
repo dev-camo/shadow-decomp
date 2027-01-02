@@ -255,6 +255,11 @@ class EggPierrot : public EnemyWalkerCommon {
     /* Set m_bakudan's state to STATE_START and STATE_FADE_OUT (names inferred). */
     void StartBakudan();
     void StopBakudan();
+    /* Returns the bomb fuse time from m_setData (name inferred; PS2 release (SLUS-21261) keeps an
+     * out-of-line copy at 0x55CD10 called at 0x55CC14 in BakudanManager::Update). */
+    float GetBakudanTime() const {
+        return m_setData.bakudanTime;
+    }
 
     /* 0x270 */ EggPierrotSetData m_setData;
     /* Set each update from m_boundary.IsInMoveRange (whether the target is within the

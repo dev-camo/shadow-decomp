@@ -1135,7 +1135,8 @@ DevilDoomCtrlUnit_Cloud::DevilDoomCtrlUnit_Cloud(DevilDoomVarParam *param)
         m_motions[i] = stMtnCreatePlayWork(boneId, 1);
         if (m_motions[i]) {
             m_motionBindings[i] = new MotionBinding(m_clumps[i], m_motions[i]);
-            stMtnRequestSingleMotion(m_motions[i], m_devilDoomParam->m_motionIdBase + (30 + i));
+            stMtnRequestSingleMotion(m_motions[i], m_devilDoomParam->m_motionIdBase +
+                                                       (DevilDoomMotion::CT0710CLOUDHIGH_ANM + i));
         }
     }
 }
