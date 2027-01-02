@@ -9,6 +9,7 @@
 #include "Game/Motion/KeyFrameLight.h"
 #include "Game/Motion/KeyFrameMotion.h"
 #include "Game/Motion/KeyFrameSwap.h"
+#include <cstdint>
 #include <cstring>
 
 int PrepareKeyFrameFile(KeyFrameFile *file) {
@@ -47,7 +48,7 @@ KeyFrameFileChunk *FindKeyFrameFileChunk(KeyFrameFileChunk *chunk, const char *t
         }
         /* The size counts from behind itself. */
         current = reinterpret_cast<KeyFrameFileChunk *>(
-            reinterpret_cast<u8 *>(&current->dataOffset) + current->size);
+            reinterpret_cast<std::uintptr_t>(&current->dataOffset) + current->size);
         currentName = &current->tag[1];
     }
     return NULL;
@@ -78,7 +79,7 @@ int ConvertKeyFrameFile(KeyFrameFile *file) {
     u32 *offset = relocations->offsets;
     for (u32 i = 0; i < relocations->count; i++) {
         SwapWord(offset);
-        u32 *pointer = reinterpret_cast<u32 *>(data + (*offset++ & ~3));
+        u32 *pointer = reinterpret_cast<u32 *>(data) + (*offset++ >> 2);
         SwapWord(pointer);
         /* The file holds 32-bit pointers: they are offsets until the base is added. */
         *pointer += reinterpret_cast<u32>(data);
@@ -105,8 +106,8 @@ int ConvertKeyFrameFile(KeyFrameFile *file) {
             }
         }
         /* The size counts from behind itself. */
-        chunk = reinterpret_cast<KeyFrameFileChunk *>(reinterpret_cast<u8 *>(&chunk->dataOffset) +
-                                                      chunk->size);
+        chunk = reinterpret_cast<KeyFrameFileChunk *>(
+            reinterpret_cast<std::uintptr_t>(&chunk->dataOffset) + chunk->size);
         name = &chunk->tag[1];
     }
     //! @bug strcpy writes "RSIF" and its terminator, five bytes, into the four-byte magic, so the

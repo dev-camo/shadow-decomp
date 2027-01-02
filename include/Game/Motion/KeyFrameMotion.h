@@ -28,21 +28,27 @@ enum Id {
 
 /* A track: one value of a motion at its key frames. */
 struct KeyFrameTrack {
+    /* The bits of type are constants of type unsigned long, not enumerators: the PS2 release
+     * (SLUS-21261) tests type as a 64-bit number, which that type is there (lwu at 0x3CB7C8 and
+     * 0x4019D0, and the mask at 0x401768). */
+
     /* The low byte of type: how the keys hold their frames, one of two bits, and their values when
      * these are angles; without such a bit the values are floats. The game tests the whole byte
      * when it reverses the keys' byte order, and KEY_ANGLE16 when it reads an angle. */
-    enum KeyType {
-        /* The frame is a float (1,332 tracks, all with float values). */
-        KEY_FRAME_FLOAT = 0x1,
-        /* The frame is a 16-bit integer. */
-        KEY_FRAME16 = 0x2,
-        /* The value is a 32-bit angle (no track). SwapKeyFrameMotion expects this bit alone,
-         * although the frame needs one as well. */
-        KEY_ANGLE32 = 0x8,
-        /* The value is a 16-bit angle (59 tracks, all of them with KEY_FRAME16). */
-        KEY_ANGLE16 = 0x10,
-        KEY_MASK = 0xFF
-    };
+    /* The frame is a float (1,332 tracks, all with float values). */
+    static const unsigned long KEY_FRAME_FLOAT = 0x1;
+    /* The frame is a 16-bit integer. */
+    static const unsigned long KEY_FRAME16 = 0x2;
+    /* The value is a 32-bit angle (no track). SwapKeyFrameMotion expects this bit alone, although
+     * the frame needs one as well. */
+    static const unsigned long KEY_ANGLE32 = 0x8;
+    /* The value is a 16-bit angle (59 tracks, all of them with KEY_FRAME16). */
+    static const unsigned long KEY_ANGLE16 = 0x10;
+    static const unsigned long KEY_MASK = 0xFF;
+    /* The rest of type: what the track drives, a CameraMotionSample::Track or a
+     * LightMotionSample::Track. */
+    static const unsigned long TARGET_MASK = 0xFFFFFF00;
+
     /* The low half of interpolation: how the values between two keys are found. */
     enum Interpolation {
         INTERPOLATION_LINEAR = 0x2,
@@ -53,9 +59,8 @@ struct KeyFrameTrack {
         INTERPOLATION_MASK = 0xFFFF
     };
 
-    /* A KeyType and, above it, what the track drives: a CameraMotionSample::Track or a
-     * LightMotionSample::Track. */
-    /* 0x00 */ s32 type;
+    /* KEY_ bits and, above them, what the track drives. */
+    /* 0x00 */ u32 type;
     /* An Interpolation and a KeyFrameRepeat. */
     /* 0x04 */ u32 interpolation;
     /* What the track belongs to when a motion has several nodes or materials: 0 in every file. The
@@ -70,7 +75,7 @@ struct KeyFrameTrack {
     /* 0x1C */ s32 keyCount;
     /* The size of a key in bytes, which the game does not read. */
     /* 0x20 */ u32 keySize;
-    /* Their type depends on KeyType and Interpolation (KeyFrameMotion.cpp). */
+    /* Their type depends on the KEY_ bits and on Interpolation (KeyFrameMotion.cpp). */
     /* 0x24 */ void *keys;
 };
 CHECK_SIZEOF(KeyFrameTrack, 0x28);
