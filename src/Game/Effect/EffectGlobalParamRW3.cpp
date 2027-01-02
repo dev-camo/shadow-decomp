@@ -182,12 +182,12 @@ void EffectGlobalParamRW3::Update(float deltaTime) {
                 result.m_enable4 = false;
             }
             if (result.m_alpha2 != initial.m_alpha2) {
-                result.m_alpha2 = static_cast<int>(result.m_alpha2 * m_progress +
-                                                   initial.m_alpha2 * (1.0f - m_progress));
+                result.m_alpha2 =
+                    result.m_alpha2 * m_progress + initial.m_alpha2 * (1.0f - m_progress);
             }
             if (result.m_alpha4 != initial.m_alpha4) {
-                result.m_alpha4 = static_cast<int>(result.m_alpha4 * m_progress +
-                                                   initial.m_alpha4 * (1.0f - m_progress));
+                result.m_alpha4 =
+                    result.m_alpha4 * m_progress + initial.m_alpha4 * (1.0f - m_progress);
             }
             result.m_shift2 = result.m_shift2 * m_progress + initial.m_shift2 * (1.0f - m_progress);
             result.m_shift4 = result.m_shift4 * m_progress + initial.m_shift4 * (1.0f - m_progress);
@@ -221,8 +221,8 @@ void EffectGlobalParamRW3::Update(float deltaTime) {
                 result.m_enable = false;
             }
             if (result.m_alpha != initial.m_alpha) {
-                result.m_alpha = static_cast<int>(result.m_alpha * m_progress +
-                                                  initial.m_alpha * (1.0f - m_progress));
+                result.m_alpha =
+                    result.m_alpha * m_progress + initial.m_alpha * (1.0f - m_progress);
             }
             result.m_scale = result.m_scale * m_progress + initial.m_scale * (1.0f - m_progress);
             result.field_0x8[0] =
@@ -243,44 +243,36 @@ void EffectGlobalParamRW3::Update(float deltaTime) {
                 result.m_enable = false;
             }
             if (result.m_vertexColor.red != initial.m_vertexColor.red) {
-                result.m_vertexColor.red =
-                    static_cast<int>(result.m_vertexColor.red * m_progress +
-                                     initial.m_vertexColor.red * (1.0f - m_progress));
+                result.m_vertexColor.red = result.m_vertexColor.red * m_progress +
+                                           initial.m_vertexColor.red * (1.0f - m_progress);
             }
             if (result.m_vertexColor.green != initial.m_vertexColor.green) {
-                result.m_vertexColor.green =
-                    static_cast<int>(result.m_vertexColor.green * m_progress +
-                                     initial.m_vertexColor.green * (1.0f - m_progress));
+                result.m_vertexColor.green = result.m_vertexColor.green * m_progress +
+                                             initial.m_vertexColor.green * (1.0f - m_progress);
             }
             if (result.m_vertexColor.blue != initial.m_vertexColor.blue) {
-                result.m_vertexColor.blue =
-                    static_cast<int>(result.m_vertexColor.blue * m_progress +
-                                     initial.m_vertexColor.blue * (1.0f - m_progress));
+                result.m_vertexColor.blue = result.m_vertexColor.blue * m_progress +
+                                            initial.m_vertexColor.blue * (1.0f - m_progress);
             }
             if (result.m_vertexColor.alpha != initial.m_vertexColor.alpha) {
-                result.m_vertexColor.alpha =
-                    static_cast<int>(result.m_vertexColor.alpha * m_progress +
-                                     initial.m_vertexColor.alpha * (1.0f - m_progress));
+                result.m_vertexColor.alpha = result.m_vertexColor.alpha * m_progress +
+                                             initial.m_vertexColor.alpha * (1.0f - m_progress);
             }
             if (result.m_bgColor.red != initial.m_bgColor.red) {
                 result.m_bgColor.red =
-                    static_cast<int>(result.m_bgColor.red * m_progress +
-                                     initial.m_bgColor.red * (1.0f - m_progress));
+                    result.m_bgColor.red * m_progress + initial.m_bgColor.red * (1.0f - m_progress);
             }
             if (result.m_bgColor.green != initial.m_bgColor.green) {
-                result.m_bgColor.green =
-                    static_cast<int>(result.m_bgColor.green * m_progress +
-                                     initial.m_bgColor.green * (1.0f - m_progress));
+                result.m_bgColor.green = result.m_bgColor.green * m_progress +
+                                         initial.m_bgColor.green * (1.0f - m_progress);
             }
             if (result.m_bgColor.blue != initial.m_bgColor.blue) {
-                result.m_bgColor.blue =
-                    static_cast<int>(result.m_bgColor.blue * m_progress +
-                                     initial.m_bgColor.blue * (1.0f - m_progress));
+                result.m_bgColor.blue = result.m_bgColor.blue * m_progress +
+                                        initial.m_bgColor.blue * (1.0f - m_progress);
             }
             if (result.m_bgColor.alpha != initial.m_bgColor.alpha) {
-                result.m_bgColor.alpha =
-                    static_cast<int>(result.m_bgColor.alpha * m_progress +
-                                     initial.m_bgColor.alpha * (1.0f - m_progress));
+                result.m_bgColor.alpha = result.m_bgColor.alpha * m_progress +
+                                         initial.m_bgColor.alpha * (1.0f - m_progress);
             }
         }
         manager->SetScreenColorParam(result);

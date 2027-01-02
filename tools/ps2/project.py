@@ -429,6 +429,7 @@ def configure_ps2(
                 Object(Matching, "Game/Effect/EffectLauncherPJS.cpp"),
                 Object(Matching, "Game/Effect/EffectManagerPJS.cpp"),
                 Object(Matching, "Game/Effect/EffectVolumeShadowUSA.cpp"),
+                Object(Matching, "Game/Effect/EffectGlobalParamUSA.cpp"),
                 Object(Matching, "Game/Gadget/BlackComet/BAShield.cpp"),
                 Object(Matching, "Game/Gadget/BlackComet/BDTrue.cpp"),
                 Object(Matching, "Game/Mission/Message.cpp"),
@@ -550,10 +551,8 @@ def configure_ps2(
                 Object(
                     NonMatching, "Game/Effect/EffectManager.cpp", cflags=effect_flags
                 ),
-                Object(
-                    NonMatching, "Game/Effect/EffectParticle.cpp", cflags=effect_flags
-                ),
-                Object(NonMatching, "Game/Effect/EffectRay.cpp", cflags=effect_flags),
+                Object(Matching, "Game/Effect/EffectParticle.cpp", cflags=effect_flags),
+                Object(Matching, "Game/Effect/EffectRay.cpp", cflags=effect_flags),
                 Object(NonMatching, "Game/Effect/EffectLocus.cpp", cflags=effect_flags),
                 Object(
                     NonMatching, "Game/System/RelocatableFile.cpp", cflags=heap_flags

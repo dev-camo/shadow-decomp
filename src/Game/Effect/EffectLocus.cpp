@@ -58,8 +58,8 @@ EffectLocus::EffectLocus(EffectElementDefinition *definition, EffectLaunchInfo *
     m_pointCount = 0;
     while (point) {
         if (point->type == COMMAND_LOCUS_POINT) {
-            ++m_pointCount;
             stride = sizeof(EffectLocusPointData);
+            ++m_pointCount;
         } else {
             stride = 0;
         }
@@ -380,34 +380,33 @@ void EffectLocus::DrainUnits(float deltaTime) {
 void EffectLocus::ExpireUnits(float deltaTime) {
     const EffectLocusDefinition *definition =
         static_cast<const EffectLocusDefinition *>(m_definition);
-    if ((m_definitionFlags & EFFECT_DEF_INFINITE_LIFETIME) != 0) {
-        return;
-    }
-    float lifetime = definition->lifetime + 0.0001f;
-    EffectLocusExecUnit *unit = m_head;
-    while (unit) {
-        EffectLocusExecUnit *next = unit->m_next;
-        if ((m_flags & ELEMENT_UPDATED) != 0) {
-            unit->m_age += deltaTime;
+    if ((m_definitionFlags & EFFECT_DEF_INFINITE_LIFETIME) == 0) {
+        float lifetime = definition->lifetime + 0.0001f;
+        EffectLocusExecUnit *unit = m_head;
+        while (unit) {
+            EffectLocusExecUnit *next = unit->m_next;
+            if ((m_flags & ELEMENT_UPDATED) != 0) {
+                unit->m_age += deltaTime;
+            }
+            if (unit->m_age > lifetime) {
+                if (unit->m_prev) {
+                    unit->m_prev->m_next = unit->m_next;
+                }
+                if (unit->m_next) {
+                    unit->m_next->m_prev = unit->m_prev;
+                }
+                if (unit == m_head) {
+                    m_head = unit->m_next;
+                }
+                if (unit == m_tail) {
+                    m_tail = unit->m_prev;
+                }
+                delete unit;
+                --m_unitCount;
+                ++m_removedCount;
+            }
+            unit = next;
         }
-        if (unit->m_age > lifetime) {
-            if (unit->m_prev) {
-                unit->m_prev->m_next = unit->m_next;
-            }
-            if (unit->m_next) {
-                unit->m_next->m_prev = unit->m_prev;
-            }
-            if (unit == m_head) {
-                m_head = unit->m_next;
-            }
-            if (unit == m_tail) {
-                m_tail = unit->m_prev;
-            }
-            delete unit;
-            --m_unitCount;
-            ++m_removedCount;
-        }
-        unit = next;
     }
 }
 

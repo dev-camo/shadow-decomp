@@ -441,16 +441,17 @@ void EffectParticle::EmitParticles(float deltaTime) {
             case EFFECT_EMITTER_SHAPE_CYLINDER: {
                 const EffectEmitterCylinder *data =
                     static_cast<const EffectEmitterCylinder *>(m_emitterData->shape);
-                float angle = data->angle;
+                float angle;
+                float range = data->angle;
                 if ((m_definitionFlags & EFFECT_DEF_UNIFORM_ANGLE) != 0 && quantity > 1) {
-                    if (angle > 360.0f - 0.0001f) {
-                        angle *= static_cast<float>(i) / quantity;
+                    if (range > 360.0f - 0.0001f) {
+                        angle = range * (static_cast<float>(i) / quantity);
                     } else {
-                        angle *= static_cast<float>(i) / (quantity - 1);
+                        angle = range * (static_cast<float>(i) / (quantity - 1));
                     }
                     angle -= data->angle / 2.0f;
                 } else {
-                    angle = angle * EffectSystem::GetInstance()->Random() - data->angle / 2.0f;
+                    angle = range * EffectSystem::GetInstance()->Random() - data->angle / 2.0f;
                 }
                 float radius = 0.0f;
                 float spread = 0.0f;
