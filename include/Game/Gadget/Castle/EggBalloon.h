@@ -180,18 +180,10 @@ class SetEggBalloon : public PathObject {
      * one's modelling matrix to m_aimMatrices; the found frames are not tested. */
     void FindMatrixFrames(int set);
 
-    /* Clears the drop and shot frame pointers and releases the six targets (Target::Release). */
-    void ReleaseFrames() {
-        for (int i = 0; i < 2; i++) {
-            m_dropFrames[i] = 0;
-        }
-        for (int i = 0; i < 6; i++) {
-            m_shotFrames[i] = 0;
-        }
-        for (int i = 0; i < 6; i++) {
-            Target::Release(m_targets[i]);
-        }
-    }
+    /* Clears the drop and shot frame pointers and releases the six targets (Target::Release). The
+     * GameCube expands it in both callers, and its linker removes the copy; the PS2 release
+     * (SLUS-21261) calls it (0x3E3360). */
+    void ReleaseFrames();
 
     /* 0x004 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x00C */ boost::shared_ptr<GadgetModelInfo> m_model;

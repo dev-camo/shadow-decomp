@@ -34,7 +34,8 @@ class RP_Light {
     /* Sets the light's colour; false without a light. */
     bool SetColor(RwRGBAReal *color);
 
-    /* The functions below are expanded where they are called. */
+    /* The functions below are expanded where they are called; the PS2 release (SLUS-21261) calls
+     * SetPosition (0x469CE0). */
     /* Removes the light from its world, destroys its frame and the light, and sets m_type to -1.
      * m_light keeps pointing to the destroyed light. */
     void DestroyLight();
@@ -102,31 +103,6 @@ inline void RP_Light::DestroyLight() {
         RpLightDestroy(m_light);
     }
     m_type = -1;
-}
-
-inline bool RP_Light::SetPosition(RwV3d *position) {
-    if (!m_light) {
-        return false;
-    }
-    if (m_type == LIGHT_TYPE_AMBIENT || m_type == LIGHT_TYPE_DIRECTIONAL) {
-        return false;
-    }
-    /* Copied member by member: a struct assignment calls RwV3d's implicit operator=, and at
-     * this file's inline depth such a call would keep SetPosition from being expanded in its
-     * callers, where the original has it. */
-    RwV3d *pos = &m_position;
-    pos->x = position->x;
-    pos->y = position->y;
-    pos->z = position->z;
-    RwFrame *frame = RpLightGetFrame(m_light);
-    if (m_type == LIGHT_TYPE_POINT) {
-        RwFrameTranslate(frame, pos, rwCOMBINEREPLACE);
-    } else {
-        RwFrameRotate(frame, &Xaxis, m_angleX, rwCOMBINEREPLACE);
-        RwFrameRotate(frame, &Yaxis, m_angleY, rwCOMBINEPOSTCONCAT);
-        RwFrameTranslate(frame, pos, rwCOMBINEPOSTCONCAT);
-    }
-    return true;
 }
 
 inline bool RP_Light::SetAngle(f32 angleX, f32 angleY) {
@@ -506,6 +482,31 @@ bool RP_Light::SetColor(RwRGBAReal *color) {
         RpLightSetColor(m_light, lightColor);
     } else {
         return false;
+    }
+    return true;
+}
+
+bool RP_Light::SetPosition(RwV3d *position) {
+    if (!m_light) {
+        return false;
+    }
+    if (m_type == LIGHT_TYPE_AMBIENT || m_type == LIGHT_TYPE_DIRECTIONAL) {
+        return false;
+    }
+    /* Copied member by member: a struct assignment calls RwV3d's implicit operator=, and at this
+     * file's inline depth such a call would keep SetPosition from being expanded in its callers,
+     * where the GameCube releases have it. */
+    RwV3d *pos = &m_position;
+    pos->x = position->x;
+    pos->y = position->y;
+    pos->z = position->z;
+    RwFrame *frame = RpLightGetFrame(m_light);
+    if (m_type == LIGHT_TYPE_POINT) {
+        RwFrameTranslate(frame, pos, rwCOMBINEREPLACE);
+    } else {
+        RwFrameRotate(frame, &Xaxis, m_angleX, rwCOMBINEREPLACE);
+        RwFrameRotate(frame, &Yaxis, m_angleY, rwCOMBINEPOSTCONCAT);
+        RwFrameTranslate(frame, pos, rwCOMBINEPOSTCONCAT);
     }
     return true;
 }

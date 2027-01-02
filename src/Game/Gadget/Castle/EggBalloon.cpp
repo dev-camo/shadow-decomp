@@ -456,6 +456,20 @@ void SetEggBalloon::FindFrames(int set) {
     }
 }
 
+void SetEggBalloon::ReleaseFrames() {
+    for (int i = 0; i < 2; i++) {
+        m_dropFrames[i] = 0;
+    }
+
+    for (int i = 0; i < 6; i++) {
+        m_shotFrames[i] = 0;
+    }
+
+    for (int i = 0; i < 6; i++) {
+        Target::Release(m_targets[i]);
+    }
+}
+
 void SetEggBalloon::Aim() {
     if (m_flags.Test(FLAG_AIM_RIGHT_GUN)) {
         AimAt(3, 6);
