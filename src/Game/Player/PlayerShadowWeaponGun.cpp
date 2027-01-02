@@ -180,11 +180,12 @@ void ControlGun::AnnounceAttack() {
  * keeps the speed only for a unit normal; nothing normalises the hit's normal. */
 Weapon::Bullet::BulletPosition ControlGun::Reflect(Weapon::Bullet::LaserReflectEventArgs &hit) {
     Weapon::Bullet::BulletPosition motion(hit.next);
+    const Weapon::Bullet::BulletPosition &before = hit.motion;
     if (hit.hit.m_isSurface) {
-        motion.velocity = hit.motion.velocity -
-                          hit.hit.m_normal * Dot(hit.motion.velocity, hit.hit.m_normal) * 2.0f;
+        motion.velocity =
+            before.velocity - hit.hit.m_normal * Dot(before.velocity, hit.hit.m_normal) * 2.0f;
     } else {
-        motion.velocity = hit.motion.velocity;
+        motion.velocity = before.velocity;
     }
     return motion;
 }
@@ -195,12 +196,13 @@ Weapon::Bullet::BulletPosition ControlGun::Reflect(Weapon::Bullet::LaserReflectE
 Weapon::Bullet::BulletPosition
 ControlGun::ReflectToTarget(Weapon::Bullet::LaserReflectEventArgs &hit) {
     Weapon::Bullet::BulletPosition motion(hit.next);
+    const Weapon::Bullet::BulletPosition &before = hit.motion;
     Vector3 direction;
     if (hit.hit.m_isSurface) {
-        direction = hit.motion.velocity -
-                    hit.hit.m_normal * Dot(hit.motion.velocity, hit.hit.m_normal) * 2.0f;
+        direction =
+            before.velocity - hit.hit.m_normal * Dot(before.velocity, hit.hit.m_normal) * 2.0f;
     } else {
-        direction = hit.motion.velocity;
+        direction = before.velocity;
     }
     direction.Normalize();
 
@@ -222,8 +224,7 @@ ControlGun::ReflectToTarget(Weapon::Bullet::LaserReflectEventArgs &hit) {
         }
     }
 
-    float speed = hit.motion.velocity.Length();
-    motion.velocity = direction.Normalized() * speed;
+    motion.velocity = direction.Normalized() * before.velocity.Length();
     return motion;
 }
 
