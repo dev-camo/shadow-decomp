@@ -314,6 +314,7 @@ void InterpolateHermiteAngle(s32 *angle, float frame, const HermiteAngleKey *key
     }
 }
 
+#ifndef PLATFORM_PS2
 /* Reverse the byte order of a key. */
 void SwapKey(LinearAngleKey *key);
 void SwapKey(LinearKey<s32> *key);
@@ -442,3 +443,4 @@ void SwapKey(HermiteKey<float> *key) {
     SwapWord(&key->inTangent);
     SwapWord(&key->outTangent);
 }
+#endif

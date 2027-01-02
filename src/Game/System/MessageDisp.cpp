@@ -169,7 +169,9 @@ void TMessageDisp::Unload() {
 /* All three releases store little-endian words and UTF-16 code units in .fnt files.
  * The original SwapWords expects a big-endian host with 32-bit unsigned long. */
 static inline void ReadMessageWord(void *address) {
-#ifdef SHADOW_MATCHING
+#ifdef PLATFORM_PS2
+    /* The word has the PS2's byte order already. */
+#elif defined(SHADOW_MATCHING)
     SwapWords(address, 4);
 #else
     const u8 *bytes = static_cast<const u8 *>(address);
@@ -212,6 +214,7 @@ bool TMessageDisp::LoadTable(const char *path) {
         const std::uint32_t offset = entries[i].textOffset;
         entries[i].text =
             reinterpret_cast<u16 *>(offset + reinterpret_cast<std::uintptr_t>(m_table));
+#ifndef PLATFORM_PS2
         /* The original tests each swapped code unit as a signed halfword. */
         s16 *text = reinterpret_cast<s16 *>(entries[i].text);
         for (;;) {
@@ -221,6 +224,7 @@ bool TMessageDisp::LoadTable(const char *path) {
             }
             text++;
         }
+#endif
 #else
         u16 *text = MessageText(m_table, entries[i]);
         do {

@@ -12,6 +12,7 @@
 
 const char *const g_setFileMagic = "sky2";
 
+#ifndef PLATFORM_PS2
 void SwapSetFileHeader(SetFileHeader *header) {
     static const char *s_format = "ccccii";
     SwapRecords(header, s_format, 1);
@@ -25,3 +26,4 @@ void SwapSetIdEntry(SetIdEntry *entry) {
     SwapWords(&entry->kind, sizeof(entry->kind));
     SwapWords(entry->stageMask, sizeof(entry->stageMask));
 }
+#endif

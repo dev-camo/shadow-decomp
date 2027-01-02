@@ -51,7 +51,8 @@ struct PjsEventScriptData {
 /* Checks the header and one entry, not the file's size. */
 CHECK_SIZEOF(PjsEventScriptData, 0x208);
 
-/* Swaps the words of a loaded script, which the file has in little-endian order (name inferred). */
+/* Swaps the words of a loaded script, which the file has in little-endian order (name inferred).
+ * The PS2 has that order as well: in its releases the function is empty (SLUS-21261, 0x380E00). */
 void SwapEventScript(PjsEventScriptData *script);
 
 /* Loads the script of an event and runs its entries while the scenes play. Names inferred; the

@@ -18,7 +18,23 @@ int PrepareKeyFrameFile(KeyFrameFile *file) {
     if (strncmp(file->magic, "NSIF", 4) != 0) {
         return 0;
     }
+#ifdef PLATFORM_PS2
+    /* The words have the PS2's byte order already. Only the pointers, which are offsets from the
+     * first chunk until now, get its address. */
+    KeyFrameFileRelocations *relocations = reinterpret_cast<KeyFrameFileRelocations *>(
+        reinterpret_cast<u8 *>(file) + file->relocationOffset);
+    u8 *data = reinterpret_cast<u8 *>(file) + file->dataOffset;
+    u32 *offset = relocations->offsets;
+    for (u32 i = 0; i < relocations->count; i++) {
+        u32 *pointer = reinterpret_cast<u32 *>(data) + (*offset++ >> 2);
+        *pointer += reinterpret_cast<u32>(data);
+    }
+    //! @bug strcpy writes five bytes into the four-byte magic (see ConvertKeyFrameFile).
+    strcpy(file->magic, "RSIF");
+    return 1;
+#else
     return ConvertKeyFrameFile(file);
+#endif
 }
 
 KeyFrameFileChunk *FindKeyFrameFileChunk(KeyFrameFileChunk *chunk, const char *tag) {
@@ -37,6 +53,7 @@ KeyFrameFileChunk *FindKeyFrameFileChunk(KeyFrameFileChunk *chunk, const char *t
     return NULL;
 }
 
+#ifndef PLATFORM_PS2
 int ConvertKeyFrameFile(KeyFrameFile *file) {
     if (strncmp(file->magic, "RSIF", 4) == 0) {
         return 1;
@@ -102,3 +119,4 @@ int ConvertKeyFrameFile(KeyFrameFile *file) {
 #endif
     return 1;
 }
+#endif

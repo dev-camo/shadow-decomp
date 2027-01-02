@@ -41,10 +41,15 @@ CHECK_SIZEOF(SetIdHeader, 0x8);
 /* The tag at the start of a set file, "sky2" (name inferred). */
 extern const char *const g_setFileMagic;
 
-/* Swap the byte order of a setid.bin entry, of the count in setid.bin's header and of a set
- * file's header (names inferred). */
+/* Swap the byte order of a setid.bin entry, of the count in setid.bin's header and of a set file's
+ * header (names inferred). The PS2 releases swap nothing (see Endian.h). */
+#ifdef PLATFORM_PS2
+inline void SwapSetIdHeader(SetIdHeader *header) {}
+inline void SwapSetFileHeader(SetFileHeader *header) {}
+#else
 void SwapSetIdEntry(SetIdEntry *entry);
 void SwapSetIdHeader(SetIdHeader *header);
 void SwapSetFileHeader(SetFileHeader *header);
+#endif
 
 #endif

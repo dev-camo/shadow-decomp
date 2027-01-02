@@ -5,7 +5,8 @@
 
 /* The key frame files are little-endian (KeyFrameFile.h). These functions reverse the byte order of
  * one value in place. The compiler expands every call, so their names are inferred. Endian.h has
- * the functions for the tables of the game's other files. */
+ * the functions for the tables of the game's other files. The PS2 releases have neither these
+ * functions nor those that use them. */
 
 inline void SwapHalf(void *half) {
     u8 *bytes = static_cast<u8 *>(half);

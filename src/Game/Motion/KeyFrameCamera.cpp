@@ -188,6 +188,7 @@ void SampleCameraMotion(CameraMotionSample *sample, const KeyFrameMotion *motion
     }
 }
 
+#ifndef PLATFORM_PS2
 void SwapKeyFrameCamera(KeyFrameCamera *camera) {
     SwapWord(&camera->type);
     if (camera->type != KeyFrameCamera::TYPE_TARGET_ROLL) {
@@ -206,3 +207,4 @@ void SwapKeyFrameCamera(KeyFrameCamera *camera) {
     SwapWord(&record->target.x);
     SwapWord(&record->roll);
 }
+#endif

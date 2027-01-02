@@ -61,7 +61,8 @@ struct KeyFrameFileRelocations {
 CHECK_SIZEOF(KeyFrameFileRelocations, 0x14);
 
 /* Makes a loaded file usable, in place: converts it unless that has been done. Returns 1, or 0 when
- * it is not a key frame file. ResourceOneFile does not test the result. */
+ * it is not a key frame file. ResourceOneFile does not test the result. On the PS2 it only adds the
+ * address of the first chunk to the pointers (SLUS-21261, 0x3CB460). */
 int PrepareKeyFrameFile(KeyFrameFile *file);
 /* Returns the first chunk from chunk on whose last three characters are those of tag, or null when
  * the end chunk comes first. There must be one or the other: the function steps from chunk to chunk
