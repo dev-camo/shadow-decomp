@@ -144,7 +144,7 @@ boost::weak_ptr<Target> WeaponVacuumBase::FindVacuumTarget(float radius) {
                 boost::weak_ptr<Target> target = searchList->FindNearest(position);
                 if (!target.expired()) {
                     /* Skips what belongs to the owner's own user. */
-                    boost::shared_ptr<CharInfo> targetInfo = target.lock()->m_info.lock();
+                    boost::shared_ptr<CharInfo> targetInfo = target.lock()->GetInfo().lock();
                     if (targetInfo && userID == targetInfo->GetUserID()) {
                         searchList->ExcludeTarget(target);
                     } else {

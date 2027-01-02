@@ -19625,7 +19625,7 @@ Create__Q36Player7Control8ApproachFRCQ25boost33shared_ptr<Q26Player10PlayerBase>
 Update__Q36Player7Control8ApproachFf = .text:0x004472F0; // type:function size:0x3D8 scope:global
 Finalize__Q36Player7Control8ApproachFQ46Player7Control4Type2Id = .text:0x004476D0; // type:function size:0xC scope:global
 Initialize__Q36Player7Control8ApproachFQ46Player7Control4Type2IdRCQ36Player7Control14InitializeArgs = .text:0x004476E0; // type:function size:0xC8 scope:global
-func_004477B0 = .text:0x004477B0; // type:function size:0x8 scope:global
+GetInfo__6TargetCFv = .text:0x004477B0; // type:function size:0x8 scope:weak
 __dt__Q36Player7Control8ApproachFv = .text:0x004477C0; // type:function size:0xB4 scope:global
 __ct__Q36Player7Control8ApproachFRCQ25boost33shared_ptr<Q26Player10PlayerBase> = .text:0x00447880; // type:function size:0x60 scope:global
 GetRequestFlags__Q29PJSCamera15StageBaseCameraCFv = .text:0x004478E0; // type:function size:0x9C scope:global

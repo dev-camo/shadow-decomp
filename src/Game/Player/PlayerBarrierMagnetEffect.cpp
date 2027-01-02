@@ -68,7 +68,7 @@ void MagnetEffect::Update(float /*dt*/) {
         boost::weak_ptr<Target> targetWeak = FindTarget();
         if (!targetWeak.expired()) {
             boost::shared_ptr<Target> target = targetWeak.lock();
-            boost::shared_ptr<CharInfo> info = target->m_info.lock();
+            boost::shared_ptr<CharInfo> info = target->GetInfo().lock();
             if (info) {
                 boost::weak_ptr<CharInfo> playerWeak(m_player);
                 info->ReceiveCommand(new VacuumCommand(target, playerWeak));

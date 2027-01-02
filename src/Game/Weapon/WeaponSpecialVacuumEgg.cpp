@@ -171,7 +171,7 @@ void VacuumEgg::Update(float dt) {
 
         if (!targetWeak.expired()) {
             boost::shared_ptr<Target> target = targetWeak.lock();
-            boost::shared_ptr<CharInfo> charInfo = target->m_info.lock();
+            boost::shared_ptr<CharInfo> charInfo = target->GetInfo().lock();
             if (charInfo) {
                 if (charInfo->GetCategory() == CharInfo::CATEGORY_PLAYER) {
                     const Matrix34 *mat = m_model->GetFrameMatrix(0);

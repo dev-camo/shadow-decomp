@@ -35,7 +35,7 @@ bool PickupObject::CanInitialize(Type::Id, const InitializeArgs &args) {
         return false;
     }
     boost::shared_ptr<Target> target = pickupArgs.m_target.lock();
-    boost::shared_ptr<CharInfo> owner = target->m_info.lock();
+    boost::shared_ptr<CharInfo> owner = target->GetInfo().lock();
     boost::shared_ptr<PickupCharInfo> pickup = boost::dynamic_pointer_cast<PickupCharInfo>(owner);
     if (!pickup) {
         return false;
@@ -50,7 +50,7 @@ void PickupObject::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_motion->SetMotion(PlayerMotion::STATE_PICKUP_OBJECT, 5.0f);
     m_player->m_motionEventHandler = boost::bind(&PickupObject::OnMotionEvent, this, _1);
     boost::shared_ptr<Target> target = pickupArgs.m_target.lock();
-    boost::shared_ptr<CharInfo> owner = target->m_info.lock();
+    boost::shared_ptr<CharInfo> owner = target->GetInfo().lock();
     m_object = boost::dynamic_pointer_cast<PickupCharInfo>(owner);
     m_flags.Clear();
     m_mode = MODE_REACH;

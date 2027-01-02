@@ -119,6 +119,12 @@ class Target {
     bool IsEnabled() const {
         return (m_flags & Status::Enabled) ? true : false;
     }
+    /* Returns the character info (name inferred). The PS2 release (SLUS-21261) has a copy
+     * (0x4474E0), which it calls where the result is the argument of another inline function, as in
+     * the turn over's CanInitialize (0x44A17C). */
+    const boost::weak_ptr<CharInfo> &GetInfo() const {
+        return m_info;
+    }
     /* Returns the flag word (name inferred). EggPierrot calls it out of line (its weak copy is
      * USA (GUPE8P) 0x8028A380) to set 0x800 on the first target. */
     u32 GetFlags() const {

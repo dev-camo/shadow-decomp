@@ -105,7 +105,7 @@ TestTargetHit(int cullingGroup, const boost::shared_ptr<Weapon::LockonTarget> &l
     if (lockonTarget) {
         boost::shared_ptr<Target> target(lockonTarget->GetTarget().lock());
         if (target) {
-            boost::shared_ptr<CharInfo> targetOwner(target->m_info.lock());
+            boost::shared_ptr<CharInfo> targetOwner(target->GetInfo().lock());
             if (targetOwner) {
                 CharaColliManager *manager = CharaColliManagerSingleton::Instance();
                 CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
