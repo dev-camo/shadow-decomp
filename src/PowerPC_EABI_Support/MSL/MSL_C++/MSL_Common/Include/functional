@@ -73,6 +73,25 @@ class binder2nd
     }
 };
 
+#ifdef PLATFORM_PS2
+/* What the PS2's list::remove passes to remove_if instead of a binder2nd (placeholder name). It
+ * keeps a reference to the value, where binder2nd has a copy. The PS2 release (SLUS-21261) has its
+ * constructor for the external camera requests at 0x431530 and for the vibration requests at
+ * 0x6591D0. */
+template <class Operation> class __binder2nd_ref {
+    Operation op;
+    const typename Operation::second_argument_type &value;
+
+  public:
+    __binder2nd_ref(const Operation &x, const typename Operation::second_argument_type &y)
+        : op(x), value(y) {}
+    typename Operation::result_type
+    operator()(const typename Operation::first_argument_type &x) const {
+        return op(x, value);
+    }
+};
+#endif
+
 /* The game's code calls bind2nd out of line: the stage camera manager's list::remove for its external
  * camera requests calls the bind2nd<equal_to<...> > copy at USA (GUPE8P) 0x801CB770 (bl at
  * 0x801CB6F0). */
