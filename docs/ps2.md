@@ -28,8 +28,16 @@ and macOS arm64. On other hosts, pass `--binutils` with the directory containing
 
 To use a local compiler and linker, pass `--compilers` with the directory containing
 `mwccps2.exe` and `mwldps2.exe`. On Linux and macOS these run through wibo by default.
-Use `--wrapper` to select a different wrapper. The `--dtk` and `--objdiff` options accept
-either an executable or a source tree to build with Cargo.
+Use `--wrapper` to select a different wrapper.
+
+Changing the size of the environment or the length of the command line can change
+the code that CodeWarrior generates. With `wibo`, Ninja sets the compiler's search
+path to its own directory, clears the other environment variables and passes the
+flags in a response file. The compiler sees `mwccps2.exe` as its program name
+regardless of the installation path.
+
+The `--dtk` and `--objdiff` options accept either an executable or a source tree to build
+with Cargo.
 
 The build checks the input hash before splat disassembles the executable. GNU as assembles each
 unit into an object under `build/<version>/obj/`. These objects are the reference for objdiff.
@@ -61,11 +69,12 @@ After the split, Ninja can list the PS2 compilation commands for the selected re
 For example, to save the USA commands in the build directory, run
 
 ```sh
-uv run --locked --group ps2 ninja -t compdb cc > build/SLUS_212.61/compile_commands.json
+uv run --locked --group ps2 ninja -t compdb -x cc > build/SLUS_212.61/compile_commands.json
 ```
 
-These commands invoke CodeWarrior. The GameCube build writes a separate Clang compilation
-database at the repository root.
+The `-x` option expands response files so you can inspect the flags. Use Ninja to
+reproduce a build, since running an expanded command can give different code.
+The GameCube build writes a separate Clang compilation database at the repository root.
 
 ## Compare changes
 

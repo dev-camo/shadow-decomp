@@ -735,13 +735,28 @@ def tool_paths(ninja: Writer, config: ProjectConfig) -> dict[str, Path]:
 
 
 def compile_units(ninja, config, tools, split, objects):
-    command = '$wrapper "$cc" $cflags -gccdep -MMD -c $in -o $out'
+    # CodeWarrior can allocate registers differently when the environment or command line
+    # changes size. Give it the same program name and flags under wibo wherever it is
+    # installed. The driver looks for its own executable on PATH.
+    wibo = not is_windows() and tools["wrapper"].name == "wibo"
+    if wibo:
+        ninja.variable("ccdir", tools["cc"].parent)
+        command = 'env -i PATH="$ccdir" $wrapper "$cc" -- mwccps2.exe @$out.rsp'
+    else:
+        command = '$wrapper "$cc" $cflags'
+    command += " -gccdep -MMD -c $in -o $out"
     compiler_deps = [tools["cc"]]
     if not is_windows():
         command += ' && $python tools/transform_dep.py "$depfile" "$depfile"'
         compiler_deps.extend([tools["wrapper"], "tools/transform_dep.py"])
     ninja.rule(
-        "cc", command=command, depfile="$depfile", deps="gcc", description="CC $out"
+        "cc",
+        command=command,
+        depfile="$depfile",
+        deps="gcc",
+        description="CC $out",
+        rspfile="$out.rsp" if wibo else None,
+        rspfile_content="$cflags" if wibo else None,
     )
     for obj in objects.values():
         ninja.build(
