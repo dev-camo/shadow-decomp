@@ -7,6 +7,8 @@
 #include <dolphin/types.h>
 #include <cstdint>
 
+#ifndef PLATFORM_PS2
+
 /* Rounds address up to a multiple of alignment, which is a power of two.
  * Matching workaround: an inferred inline function (name inferred). Only the GameCube releases
  * swap bytes, so no other release can have a copy. SwapRecords (USA (GUPE8P) 0x80043C58) gets
@@ -67,3 +69,5 @@ void SwapRecords(void *data, const char *format, int count) {
         }
     }
 }
+
+#endif

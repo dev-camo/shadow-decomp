@@ -142,9 +142,11 @@ bool SetDataControl::LoadBitTable(const char *path) {
     m_setIdCount = file->count;
     m_setIds = static_cast<SetIdEntry *>(AllocateMemory(bytes, HEAP_ETC));
     memcpy(m_setIds, file + 1, bytes);
+#ifndef PLATFORM_PS2
     for (int i = 0; i < m_setIdCount; i++) {
         SwapSetIdEntry(&m_setIds[i]);
     }
+#endif
     FreeMemory(file);
     return true;
 }

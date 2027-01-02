@@ -75,6 +75,7 @@ void PjsEventScript::OnLoaded(FileRequest *request) {
 }
 
 void SwapEventScript(PjsEventScriptData *script) {
+#ifndef PLATFORM_PS2
     if (!script) {
         return;
     }
@@ -97,6 +98,7 @@ void SwapEventScript(PjsEventScriptData *script) {
         //! ignored, and the 50000 of event 8001 as 1354956800.
         entry++;
     }
+#endif
 }
 
 bool PjsEventScript::Update(int sceneId, float frame, float previousFrame) const {

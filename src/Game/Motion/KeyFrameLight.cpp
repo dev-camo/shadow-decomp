@@ -147,6 +147,7 @@ void SampleLightMotion(LightMotionSample *sample, const KeyFrameMotion *motion, 
     }
 }
 
+#ifndef PLATFORM_PS2
 void SwapKeyFrameLight(KeyFrameLight *light) {
     SwapWord(&light->m_type);
     SwapWord(&light->m_record->flags);
@@ -212,3 +213,4 @@ void SwapKeyFrameLight(KeyFrameLight *light) {
     }
     }
 }
+#endif
