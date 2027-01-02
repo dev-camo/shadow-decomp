@@ -7,8 +7,10 @@
 #include "rw/rpworld.h"
 #include <cstdint>
 
+#ifndef PLATFORM_PS2
 /* Factor applied to m_alpha2/m_alpha4 when sampling from the base framebuffer (name inferred). */
 float g_glareBaseAlphaScale = 0.95f;
+#endif
 
 namespace Effect {
 namespace RW3 {
@@ -479,9 +481,26 @@ void Glare::SetQuad(float x, float y, float width, float height, float u0, float
     m_quad[3].v = bottomV;
 }
 
-/* Draws source in the size of destination, multiplied by the gray level color, and copies the image
- * to destination. */
+/* Draws source in the size of destination, multiplied by the gray level color. On GameCube it
+ * copies the result to destination; on PS2 it draws directly into destination. */
 void Glare::Downsample(RwRaster *destination, RwRaster *source, unsigned char color) {
+#ifdef PLATFORM_PS2
+    RwRGBA clear = {0, 0, 0, 0};
+    clear.alpha = color;
+    m_camera->frameBuffer = destination;
+    RwCameraClear(m_camera, &clear, rwCAMERACLEARIMAGE);
+    if (source && RwCameraBeginUpdate(m_camera)) {
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, source->parent);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDDESTALPHA)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDZERO)));
+        SetQuad(-0.5f, -0.5f, destination->width, destination->height, m_u[m_indices[0]][0],
+                m_v[m_indices[0]][0], m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
+        RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
+        RwCameraEndUpdate(m_camera);
+    }
+#else
     for (int i = 0; i < 4; i++) {
         RwIm2DVertexSetIntRGBA(&m_quad[i], color, color, color, 0xFF);
     }
@@ -500,11 +519,17 @@ void Glare::Downsample(RwRaster *destination, RwRaster *source, unsigned char co
     for (int i = 0; i < 4; i++) {
         RwIm2DVertexSetIntRGBA(&m_quad[i], 0xFF, 0xFF, 0xFF, 0xFF);
     }
+#endif
 }
 
 void Glare::BlurRaster(RwRaster **rasters, int *index, int xCount, int yCount, float distance) {
     RwRGBA clear = {0, 0, 0, 255};
+    float xDistance = distance;
+    float yDistance = distance;
     if (xCount != 0) {
+#ifdef PLATFORM_PS2
+        m_camera->frameBuffer = rasters[!(*index)];
+#endif
         RwCameraClear(m_camera, &clear, rwCAMERACLEARIMAGE);
         if (RwCameraBeginUpdate(m_camera)) {
             RwRenderStateSet(rwRENDERSTATESRCBLEND,
@@ -518,7 +543,7 @@ void Glare::BlurRaster(RwRaster **rasters, int *index, int xCount, int yCount, f
             RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
             float sign = 1.0f;
             for (int i = 0; i < xCount; i++) {
-                SetQuad(sign * distance * (i / 2 + 1) - 0.5f, -0.5f, rasters[*index]->width,
+                SetQuad(sign * xDistance * (i / 2 + 1) - 0.5f, -0.5f, rasters[*index]->width,
                         rasters[*index]->height, m_u[m_indices[0]][0], m_v[m_indices[0]][0],
                         m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
                 RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
@@ -526,9 +551,16 @@ void Glare::BlurRaster(RwRaster **rasters, int *index, int xCount, int yCount, f
             }
             RwCameraEndUpdate(m_camera);
         }
+#ifdef PLATFORM_PS2
+        *index = !(*index);
+#else
         RwGameCubeCameraTextureFlush(rasters[*index], FALSE);
+#endif
     }
     if (yCount != 0) {
+#ifdef PLATFORM_PS2
+        m_camera->frameBuffer = rasters[!(*index)];
+#endif
         RwCameraClear(m_camera, &clear, rwCAMERACLEARIMAGE);
         if (RwCameraBeginUpdate(m_camera)) {
             RwRenderStateSet(rwRENDERSTATESRCBLEND,
@@ -542,7 +574,7 @@ void Glare::BlurRaster(RwRaster **rasters, int *index, int xCount, int yCount, f
             RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
             float sign = 1.0f;
             for (int i = 0; i < yCount; i++) {
-                SetQuad(-0.5f, sign * distance * (i / 2 + 1) - 0.5f, rasters[*index]->width,
+                SetQuad(-0.5f, sign * yDistance * (i / 2 + 1) - 0.5f, rasters[*index]->width,
                         rasters[*index]->height, m_u[m_indices[0]][0], m_v[m_indices[0]][0],
                         m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
                 RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
@@ -550,12 +582,20 @@ void Glare::BlurRaster(RwRaster **rasters, int *index, int xCount, int yCount, f
             }
             RwCameraEndUpdate(m_camera);
         }
+#ifdef PLATFORM_PS2
+        *index = !(*index);
+#else
         RwGameCubeCameraTextureFlush(rasters[*index], FALSE);
+#endif
     }
 }
 
-/* Adds source to the camera's image, in the size of area. */
+/* Adds source to the camera's image in the size of area on GameCube, or directly into area on
+ * PS2. */
 void Glare::AddRaster(RwRaster *area, RwRaster *source) {
+#ifdef PLATFORM_PS2
+    m_camera->frameBuffer = area;
+#endif
     if (RwCameraBeginUpdate(m_camera)) {
         SetQuad(0.0f, 0.0f, area->width, area->height, m_u[m_indices[0]][0], m_v[m_indices[0]][0],
                 m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
@@ -572,8 +612,12 @@ void Glare::AddRaster(RwRaster *area, RwRaster *source) {
 void Glare::Render() {
     if (m_parameters.m_enable2) {
         m_indices[0] = 0;
+#ifdef PLATFORM_PS2
+        Downsample(m_rasters[1][m_indices[1]], m_rasters[0][0], m_parameters.m_alpha2);
+#else
         Downsample(m_rasters[1][m_indices[1]], m_rasters[0][0],
                    m_parameters.m_alpha2 * g_glareBaseAlphaScale);
+#endif
         m_indices[0] = 1;
         BlurRaster(m_rasters[1], &m_indices[1], m_parameters.m_xRepeat2, m_parameters.m_yRepeat2,
                    m_parameters.m_shift2);
@@ -581,23 +625,33 @@ void Glare::Render() {
     if (m_parameters.m_enable4) {
         if (m_parameters.m_getRasterFromBase) {
             m_indices[0] = 0;
+#ifdef PLATFORM_PS2
+            Downsample(m_rasters[2][m_indices[2]], m_rasters[0][0], m_parameters.m_alpha4);
+#else
             Downsample(m_rasters[2][m_indices[2]], m_rasters[0][0],
                        m_parameters.m_alpha4 * g_glareBaseAlphaScale);
+#endif
         } else if (m_parameters.m_enable2) {
             m_indices[0] = 1;
             Downsample(m_rasters[2][m_indices[2]], m_rasters[1][m_indices[1]],
                        m_parameters.m_alpha4);
         } else {
             m_indices[0] = 0;
+#ifdef PLATFORM_PS2
+            Downsample(m_rasters[2][m_indices[2]], m_rasters[0][0], m_parameters.m_alpha4);
+#else
             Downsample(m_rasters[2][m_indices[2]], m_rasters[0][0],
                        m_parameters.m_alpha4 * g_glareBaseAlphaScale);
+#endif
         }
         m_indices[0] = 2;
         BlurRaster(m_rasters[2], &m_indices[2], m_parameters.m_xRepeat4, m_parameters.m_yRepeat4,
                    m_parameters.m_shift4);
     }
+#ifndef PLATFORM_PS2
     RwRGBA clear = {0, 0, 0, 0};
     RwCameraClear(m_camera, &clear, rwCAMERACLEARIMAGE);
+#endif
     if (m_parameters.m_writeBackToBase) {
         if (m_parameters.m_enable2) {
             m_indices[0] = 1;
@@ -610,12 +664,16 @@ void Glare::Render() {
     } else {
         if (m_parameters.m_enable4) {
             if (m_parameters.m_enable2) {
+#ifndef PLATFORM_PS2
                 m_indices[0] = 1;
                 AddRaster(m_rasters[1][m_indices[1]], m_rasters[1][m_indices[1]]);
+#endif
                 m_indices[0] = 2;
                 AddRaster(m_rasters[1][m_indices[1]], m_rasters[2][m_indices[2]]);
+#ifndef PLATFORM_PS2
                 RwGameCubeCameraTextureFlush(m_rasters[1][m_indices[1]], FALSE);
                 RwCameraClear(m_camera, &clear, rwCAMERACLEARIMAGE);
+#endif
             } else {
                 m_indices[0] = 2;
                 AddRaster(m_rasters[0][0], m_rasters[2][m_indices[2]]);
@@ -626,8 +684,10 @@ void Glare::Render() {
             AddRaster(m_rasters[0][0], m_rasters[1][m_indices[1]]);
         }
     }
+#ifndef PLATFORM_PS2
     m_indices[0] = 0;
     AddRaster(m_rasters[0][0], m_rasters[0][0]);
+#endif
 }
 
 } // namespace RW3

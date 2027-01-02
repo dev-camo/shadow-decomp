@@ -345,7 +345,11 @@ void FullScreenShimmer::Draw() {
     rect.w = cameraRaster->width;
     rect.h = cameraRaster->height;
     RwRasterSubRaster(m_raster, m_raster->parent, &rect);
+#ifdef PLATFORM_PS2
+    RwRaster *parent = GetSkyDrawRaster();
+#else
     RwRaster *parent = cameraRaster->parent;
+#endif
     RwUInt32 parentWidth = parent->width;
     RwUInt32 parentHeight = parent->height;
     float u[2] = {(xOffset + 0.5f) / parentWidth, (xOffset + rect.w + 0.5f) / parentWidth};
@@ -398,6 +402,42 @@ void FullScreenShimmer::Draw() {
     RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &zWrite);
     RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fog);
     RwRenderStateGet(rwRENDERSTATECULLMODE, &cullMode);
+#ifdef PLATFORM_PS2
+    RpSkyTexCacheRasterLock(m_raster->parent, TRUE);
+    camera->frameBuffer = m_raster;
+    RwRGBA clear = {0, 0, 0, 0};
+    RwCameraClear(camera, &clear, rwCAMERACLEARIMAGE);
+    if (RwCameraBeginUpdate(camera)) {
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, parent);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDZERO)));
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(TRUE)));
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,
+                         reinterpret_cast<void *>(std::uintptr_t(rwFILTERNEAREST)));
+        RwRenderStateSet(rwRENDERSTATECULLMODE,
+                         reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLNONE)));
+        RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
+        RwCameraEndUpdate(camera);
+    }
+    camera->frameBuffer = cameraRaster;
+    if (RwCameraBeginUpdate(camera)) {
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_raster->parent);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDSRCALPHA)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDINVSRCALPHA)));
+        RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_dynamicVertices, m_vertexCount);
+        RwCameraEndUpdate(camera);
+    }
+    RpSkyTexCacheRasterLock(m_raster->parent, FALSE);
+#else
     RwGameCubeCameraTextureFlush(m_raster->parent, FALSE);
     if (RwCameraBeginUpdate(camera)) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_raster->parent);
@@ -418,6 +458,7 @@ void FullScreenShimmer::Draw() {
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_dynamicVertices, m_vertexCount);
         RwCameraEndUpdate(camera);
     }
+#endif
     if (RwCameraBeginUpdate(camera)) {
         RwRenderStateSet(rwRENDERSTATESRCBLEND, reinterpret_cast<void *>(std::uintptr_t(srcBlend)));
         RwRenderStateSet(rwRENDERSTATEDESTBLEND,
@@ -637,7 +678,11 @@ void EffectShimmerRW3::Render() {
     if (!raster) {
         return;
     }
+#ifdef PLATFORM_PS2
+    RwRaster *parent = GetSkyDrawRaster();
+#else
     RwRaster *parent = cameraRaster->parent;
+#endif
     if (!parent) {
         return;
     }
@@ -848,6 +893,41 @@ void EffectShimmerRW3::Render() {
         break;
     }
     }
+#ifdef PLATFORM_PS2
+    RpSkyTexCacheRasterLock(raster->parent, TRUE);
+    camera->frameBuffer = raster;
+    RwRGBA clear = {0, 0, 0, 0};
+    RwCameraClear(camera, &clear, rwCAMERACLEARIMAGE);
+    if (RwCameraBeginUpdate(camera)) {
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, parent);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDONE)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDZERO)));
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(TRUE)));
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
+                         reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,
+                         reinterpret_cast<void *>(std::uintptr_t(rwFILTERNEAREST)));
+        RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
+        RwCameraEndUpdate(camera);
+    }
+    camera->frameBuffer = cameraRaster;
+    if (RwCameraBeginUpdate(camera)) {
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster->parent);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDSRCALPHA)));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                         reinterpret_cast<void *>(std::uintptr_t(rwBLENDINVSRCALPHA)));
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, reinterpret_cast<void *>(std::uintptr_t(TRUE)));
+        RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, m_vertexCount);
+        RwCameraEndUpdate(camera);
+    }
+    RpSkyTexCacheRasterLock(raster->parent, FALSE);
+#else
     RwGameCubeCameraTextureFlush(raster->parent, FALSE);
     if (RwCameraBeginUpdate(camera)) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster->parent);
@@ -866,6 +946,7 @@ void EffectShimmerRW3::Render() {
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_vertices, m_vertexCount);
         RwCameraEndUpdate(camera);
     }
+#endif
 }
 
 } // namespace RW3

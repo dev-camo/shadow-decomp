@@ -2160,8 +2160,14 @@ void RwGameCubeCameraTextureFlush(RwRaster *raster, RwBool boxFilter);
  * 0x8820A8 (SLPM_661.66 0x882BA8, SLES_535.42 0x884228, SLKA_253.35 0x882C28; getter at 0x24C6D8,
  * paired with the draw raster at +4, created at 0x24BA08 and updated at 0x24B508). */
 RwRaster *GetSkyDisplayRaster(void);
+/* Inferred name. Returns the current PlayStation 2 draw raster stored at SLUS_212.61 0x8820AC
+ * (SLPM_661.66 0x882BAC, SLES_535.42 0x88422C, SLKA_253.35 0x882C2C; getter at 0x24C6E0). */
+RwRaster *GetSkyDrawRaster(void);
 /* Gives the raster a place of its own in the texture cache, or takes it away again. */
 RwBool RpSkyTexCacheRasterLock(RwRaster *raster, RwBool lock);
+/* Sets a PlayStation 2 Sky render state (SLUS_212.61 0x2422B8, states 1..5; name verified against
+ * an unstripped PS2 binary of Sonic Heroes). State 2 writes the GS ALPHA_1 blend register. */
+RwBool RpSkyRenderStateSet(RwInt32 state, void *value);
 #endif
 RwRaster *RwRasterCreate(RwInt32 width, RwInt32 height, RwInt32 depth, RwInt32 flags);
 RwBool RwRasterDestroy(RwRaster *raster);
